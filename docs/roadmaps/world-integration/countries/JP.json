@@ -6,7 +6,7 @@
   "geographicScope": "Asie — périmètre national/territorial des sources",
   "geographicGroup": "Asie",
   "coverageStatus": "Pistes sourcées ; compléments locaux requis",
-  "sourceObservationCount": 515,
+  "sourceObservationCount": 516,
   "sourceFamilies": [
     "Aerophile — références constructeur",
     "JAZA",
@@ -22038,6 +22038,120 @@
           "evidence": "PARK_DATA_EDITOR:facebook:b6898e8b224343c48d70cdacb8e4554e"
         }
       }
+    },
+    {
+      "entryId": "JP-candidate-discovery-jr-tower-t38-20261128",
+      "name": "JR Tower Observatory T38",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Belvédère panoramique",
+      "locality": "Kita 5-jo Nishi 2-chome 5, Sapporo, Hokkaidō, Japon",
+      "siteId": "39e2b58e-46ad-4572-8d19-1397cd47263f",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-28",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "Exploitant actif : horaires quotidiens et tarifs datés du 1er septembre 2026 affichés sur le site officiel.",
+      "identityConfidence": "Recherche PDE Park et Standalone sous JR Tower, T38, JRタワー et Sapporo Station : aucun résultat. Belvédère avec billet séparé et accueil propre.",
+      "possibleMatches": [],
+      "aliases": [
+        "JRタワー展望室T38",
+        "Tower Three Eight",
+        "JR Tower Observation Deck T38"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-28T14:37:05.972Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-f31a35c2-5c5a-41a5-8b5a-f7e0e52adde6",
+          "appliedAt": "2026-11-28T14:35:50.581Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "39e2b58e-46ad-4572-8d19-1397cd47263f",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-jp-jr-tower-t38-20261128/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création masquée avec huit descriptions, accès, tarifs et horaires officiels."
+        },
+        {
+          "eventId": "image-6998922373124467bdca53a686e9a50e",
+          "appliedAt": "2026-11-28T14:36:52.487Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "39e2b58e-46ad-4572-8d19-1397cd47263f",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-jp-jr-tower-t38-20261128/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte interior importée avec auteur, licence, texte alternatif, légende et crédit en huit langues."
+        },
+        {
+          "eventId": "image-b2fbbdd9f571466096138c445e13927e",
+          "appliedAt": "2026-11-28T14:37:05.972Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "39e2b58e-46ad-4572-8d19-1397cd47263f",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-jp-jr-tower-t38-20261128/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-jp-jr-tower-t38-20261128/audit.json",
+          "summary": "Photo exacte night importée avec auteur, licence, texte alternatif, légende et crédit en huit langues."
+        }
+      ],
+      "nextAction": "Conserver la ligne et ses reçus. Revérifier horaires et tarifs sur le site officiel, en particulier les exceptions liées aux événements. La photo intérieure date de 2014 ; renouveler si un cliché exact et libre plus récent apparaît. Ne pas republier Facebook.",
+      "sources": [
+        {
+          "label": "Exploitant JR Tower T38 — horaires, prix, accès (mise à jour septembre 2026)",
+          "url": "https://www.jr-tower.com/t38/",
+          "accessedAt": "2026-11-28"
+        },
+        {
+          "label": "Office de tourisme de Sapporo — identité et adresse",
+          "url": "https://www.sapporo.travel/en/spot/facility/jr-tower-observation-deck-t38/",
+          "accessedAt": "2026-11-28"
+        },
+        {
+          "label": "Cartographie — point du belvédère",
+          "url": "https://www.openstreetmap.org/node/10137624670",
+          "accessedAt": "2026-11-28"
+        },
+        {
+          "label": "Wikimedia Commons — intérieur 2014, Wpcpey, CC BY 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:JR_Tower_Observatory_T38_2014.jpg",
+          "accessedAt": "2026-11-28"
+        },
+        {
+          "label": "Wikimedia Commons — panorama nocturne 2025, 掬茶, CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Night_cityscape_from_JR_Tower_(north_side).jpg",
+          "accessedAt": "2026-11-28"
+        }
+      ],
+      "discovery": {
+        "batch": "2026-11-28-global-standalone-discovery",
+        "method": "Recherche d’un observatoire avec billetterie propre ; absence vérifiée dans Park et Standalone du site, exploitant consulté et deux photos exactes libres contrôlées visuellement.",
+        "foundAt": "2026-11-28"
+      },
+      "standaloneAssessment": {
+        "relation": "AlreadyStandalone",
+        "reviewedAt": "2026-11-28",
+        "attractions": [],
+        "rationale": "Belvédère avec droit d’entrée et accueil distincts des autres commerces de JR Tower. Le complexe de gare et centre commercial n’est pas un parc de loisirs."
+      },
+      "publication": {
+        "site": {
+          "status": "Published",
+          "url": "https://amusement-parks.fun/fr/attraction/39e2b58e-46ad-4572-8d19-1397cd47263f/jr-tower-observatory-t38",
+          "publishedAtUtc": "2026-11-28T14:37:46.102Z",
+          "evidence": "PARK_DATA_EDITOR:apply:cb116757-40ea-4ed9-b4cc-588cb7832fd5"
+        },
+        "facebook": {
+          "id": "9eab00986fe04b42a853bee1e3d3eb40",
+          "status": "Published",
+          "publishedAtUtc": "2026-11-28T14:38:48.3240049Z",
+          "externalPostId": "1285475681307050_122129191803424431",
+          "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129191803424431",
+          "evidence": "PARK_DATA_EDITOR:facebook:9eab00986fe04b42a853bee1e3d3eb40"
+        }
+      },
+      "countryCodeAtInventory": "JP",
+      "countryResolution": null
     }
   ]
 }
