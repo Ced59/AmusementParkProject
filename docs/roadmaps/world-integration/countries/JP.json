@@ -6,7 +6,7 @@
   "geographicScope": "Asie — périmètre national/territorial des sources",
   "geographicGroup": "Asie",
   "coverageStatus": "Pistes sourcées ; compléments locaux requis",
-  "sourceObservationCount": 516,
+  "sourceObservationCount": 517,
   "sourceFamilies": [
     "Aerophile — références constructeur",
     "JAZA",
@@ -22148,6 +22148,160 @@
           "externalPostId": "1285475681307050_122129191803424431",
           "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129191803424431",
           "evidence": "PARK_DATA_EDITOR:facebook:9eab00986fe04b42a853bee1e3d3eb40"
+        }
+      },
+      "countryCodeAtInventory": "JP",
+      "countryResolution": null
+    },
+    {
+      "entryId": "JP-candidate-discovery-sakishima-cosmo-observatory-20261128",
+      "name": "Sakishima Cosmo Tower Observatory",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Belvédère panoramique",
+      "locality": "1-14-16 Nankokita, Suminoe-ku, Osaka, Japon",
+      "siteId": "dd1e750c-cfd5-4008-8004-7c4e828880d6",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-28",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "L’exploitant publie des horaires et billets propres au belvédère ; publication officielle du 25 novembre 2026 pour une visite spéciale en 2027.",
+      "identityConfidence": "Recherche PDE Park et Standalone sous Sakishima, Cosmo Tower, 咲洲 et 大阪府咲洲庁舎 : aucun résultat ; billetterie dédiée au belvédère.",
+      "possibleMatches": [],
+      "aliases": [
+        "さきしまコスモタワー展望台",
+        "大阪府咲洲庁舎展望台",
+        "Osaka Prefectural Government Sakishima Building Observatory"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-28T14:46:47.622Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-f03d62b0-0c9e-470e-a51d-175975bcbd39",
+          "appliedAt": "2026-11-28T14:43:21.298Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "dd1e750c-cfd5-4008-8004-7c4e828880d6",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-jp-sakishima-cosmo-20261128/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création masquée avec huit descriptions, accès, tarifs et horaires officiels."
+        },
+        {
+          "eventId": "image-da392562ec9e4435b30faaadfb3e9c0d",
+          "appliedAt": "2026-11-28T14:44:51.702Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "dd1e750c-cfd5-4008-8004-7c4e828880d6",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-jp-sakishima-cosmo-20261128/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte interior importée avec auteur, licence, texte alternatif, légende et crédit en huit langues."
+        },
+        {
+          "eventId": "image-1816e8caed2c428a9fc0e8c74d685c93",
+          "appliedAt": "2026-11-28T14:45:05.236Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "dd1e750c-cfd5-4008-8004-7c4e828880d6",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-jp-sakishima-cosmo-20261128/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte bay importée avec auteur, licence, texte alternatif, légende et crédit en huit langues."
+        },
+        {
+          "eventId": "image-396d1f553204475ab62c1f790258be2d",
+          "appliedAt": "2026-11-28T14:45:18.552Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "dd1e750c-cfd5-4008-8004-7c4e828880d6",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-jp-sakishima-cosmo-20261128/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte city importée avec auteur, licence, texte alternatif, légende et crédit en huit langues."
+        },
+        {
+          "eventId": "image-metadata-396d1f553204475ab62c1f790258be2d-1",
+          "appliedAt": "2026-11-28T14:46:14.725Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "dd1e750c-cfd5-4008-8004-7c4e828880d6",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-jp-sakishima-cosmo-20261128/receipts.json",
+          "auditEvidence": null,
+          "summary": "Première correction du texte alternatif allemand signalé par l’audit."
+        },
+        {
+          "eventId": "image-metadata-396d1f553204475ab62c1f790258be2d-2",
+          "appliedAt": "2026-11-28T14:46:47.622Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "dd1e750c-cfd5-4008-8004-7c4e828880d6",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-jp-sakishima-cosmo-20261128/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-jp-sakishima-cosmo-20261128/audit.json",
+          "summary": "Correction des textes alternatifs trop semblables dans huit langues ; audit final sans blocage."
+        }
+      ],
+      "nextAction": "Conserver la ligne et ses reçus. Vérifier les horaires événementiels et les fermetures reportées après un lundi férié sur le site officiel. Rechercher des clichés exacts plus récents que 2014. Ne pas republier Facebook.",
+      "sources": [
+        {
+          "label": "Exploitant — horaires, tarifs, itinéraire de visite et adresse",
+          "url": "https://sakishima-observatory.com/information/",
+          "accessedAt": "2026-11-28"
+        },
+        {
+          "label": "Exploitant — présentation de l’observatoire et nouvelles 2026",
+          "url": "https://sakishima-observatory.com/",
+          "accessedAt": "2026-11-28"
+        },
+        {
+          "label": "Exploitant — révision tarifaire d’avril 2025",
+          "url": "https://sakishima-observatory.com/topics/2025/04/07/revision/",
+          "accessedAt": "2026-11-28"
+        },
+        {
+          "label": "Cartographie — bâtiment Cosmo Tower",
+          "url": "https://www.openstreetmap.org/way/43979655",
+          "accessedAt": "2026-11-28"
+        },
+        {
+          "label": "Wikimedia Commons — intérieur 2012, Kirakirameister, CC BY-SA 3.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Cosmo_Tower_Observatory.JPG",
+          "accessedAt": "2026-11-28"
+        },
+        {
+          "label": "Wikimedia Commons — port au crépuscule 2014, Guilhem Vellut, CC BY 2.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Cosmo_Tower_observatory_at_night_%40_Sakishima_Island_%40_Osaka_(13381909795).jpg",
+          "accessedAt": "2026-11-28"
+        },
+        {
+          "label": "Wikimedia Commons — ville au crépuscule 2014, Guilhem Vellut, CC BY 2.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Cosmo_Tower_observatory_at_night_%40_Sakishima_Island_%40_Osaka_(13381919735).jpg",
+          "accessedAt": "2026-11-28"
+        }
+      ],
+      "discovery": {
+        "batch": "2026-11-28-global-standalone-discovery",
+        "method": "Recherche d’un observatoire avec billetterie propre ; absence vérifiée dans Park et Standalone du site, exploitant consulté et trois photos exactes libres contrôlées visuellement.",
+        "foundAt": "2026-11-28"
+      },
+      "standaloneAssessment": {
+        "relation": "AlreadyStandalone",
+        "reviewedAt": "2026-11-28",
+        "attractions": [],
+        "rationale": "Belvédère avec billet et parcours de visite propres dans un bâtiment administratif ; distinct des autres usages de la tour."
+      },
+      "publication": {
+        "site": {
+          "status": "Published",
+          "url": "https://amusement-parks.fun/fr/attraction/dd1e750c-cfd5-4008-8004-7c4e828880d6/sakishima-cosmo-tower-observatory",
+          "publishedAtUtc": "2026-11-28T14:47:26.615Z",
+          "evidence": "PARK_DATA_EDITOR:apply:c25f2980-9f34-4bd2-922e-c60c02308263"
+        },
+        "facebook": {
+          "id": "0d29ef97896846ae96297cc018cd3233",
+          "status": "Published",
+          "publishedAtUtc": "2026-11-28T14:48:00.0510622Z",
+          "externalPostId": "1285475681307050_122129192553424431",
+          "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129192553424431",
+          "evidence": "PARK_DATA_EDITOR:facebook:0d29ef97896846ae96297cc018cd3233"
         }
       },
       "countryCodeAtInventory": "JP",
