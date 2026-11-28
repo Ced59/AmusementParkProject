@@ -1,0 +1,54 @@
+{
+  "entityId": "dd1e750c-cfd5-4008-8004-7c4e828880d6",
+  "actions": [
+    {
+      "kind": "Apply",
+      "id": "f03d62b0-0c9e-470e-a51d-175975bcbd39",
+      "appliedAtUtc": "2026-11-28T14:43:21.298Z",
+      "summary": "Création masquée, huit langues, tarifs et horaires"
+    },
+    {
+      "kind": "ImportPhoto",
+      "id": "da392562ec9e4435b30faaadfb3e9c0d",
+      "appliedAtUtc": "2026-11-28T14:44:51.702Z",
+      "summary": "Photo exacte interior avec licence et métadonnées en huit langues"
+    },
+    {
+      "kind": "ImportPhoto",
+      "id": "1816e8caed2c428a9fc0e8c74d685c93",
+      "appliedAtUtc": "2026-11-28T14:45:05.236Z",
+      "summary": "Photo exacte bay avec licence et métadonnées en huit langues"
+    },
+    {
+      "kind": "ImportPhoto",
+      "id": "396d1f553204475ab62c1f790258be2d",
+      "appliedAtUtc": "2026-11-28T14:45:18.552Z",
+      "summary": "Photo exacte city avec licence et métadonnées en huit langues"
+    },
+    {
+      "kind": "UpdatePhotoMetadata",
+      "imageId": "396d1f553204475ab62c1f790258be2d",
+      "appliedAtUtc": "2026-11-28T14:46:14.725Z",
+      "summary": "Correction texte alternatif pour éviter une répétition éditoriale"
+    },
+    {
+      "kind": "UpdatePhotoMetadata",
+      "imageId": "396d1f553204475ab62c1f790258be2d",
+      "appliedAtUtc": "2026-11-28T14:46:47.622Z",
+      "summary": "Correction texte alternatif pour éviter une répétition éditoriale"
+    }
+  ],
+  "sitePublication": {
+    "operationId": "c25f2980-9f34-4bd2-922e-c60c02308263",
+    "appliedAtUtc": "2026-11-28T14:47:26.615Z",
+    "note": "Visibility-only Apply excluded from lastDataIntegrationAt"
+  },
+  "facebook": {
+    "status": "Published",
+    "publicationId": "0d29ef97896846ae96297cc018cd3233",
+    "externalPostId": "1285475681307050_122129192553424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129192553424431",
+    "publishedAtUtc": "2026-11-28T14:48:00.0510622Z",
+    "furtherRetriesProhibited": true
+  }
+}

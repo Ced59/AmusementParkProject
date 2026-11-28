@@ -1,0 +1,31 @@
+{
+  "completenessScore": 94,
+  "dataQualityLevel": "Good",
+  "applicableMaxPoints": 68,
+  "earnedPoints": 64,
+  "publicationBlockers": [],
+  "formulaicPublicTextIssue": null,
+  "manualVerification": {
+    "descriptionsLanguages": [
+      "fr",
+      "en",
+      "de",
+      "nl",
+      "it",
+      "es",
+      "pl",
+      "pt"
+    ],
+    "publishedExactPhotoCount": 3,
+    "photoDates": [
+      "2012-05-14",
+      "2014-03-19",
+      "2014-03-19"
+    ],
+    "publicAttractionApiStatus": 200,
+    "publicImageApiStatus": 200,
+    "publicImageCount": 3,
+    "facebookStatus": "Published",
+    "gap": "Holiday/event deviations require checking the operator; exact photographs are from 2012 and 2014, so a newer licensed set remains desirable."
+  }
+}

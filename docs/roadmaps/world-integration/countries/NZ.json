@@ -6,7 +6,7 @@
   "geographicScope": "Océanie — périmètre national/territorial des sources",
   "geographicGroup": "Océanie",
   "coverageStatus": "Pistes sourcées ; compléments locaux requis",
-  "sourceObservationCount": 33,
+  "sourceObservationCount": 34,
   "sourceFamilies": [
     "Découverte complémentaire — site officiel",
     "RCDB",
@@ -2801,6 +2801,71 @@
         "reviewedAt": "2026-11-27",
         "attractions": [],
         "rationale": "Swing à exploitant, réservation et transport propres ; activité autonome confirmée par la page officielle et le reçu PDE."
+      }
+    },
+    {
+      "entryId": "NZ-candidate-discovery-skyline-queenstown-gondola-20261128",
+      "name": "Skyline Queenstown Gondola",
+      "entityKind": "ToQualify",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Télécabine panoramique",
+      "locality": "Brecon Street, Queenstown, Nouvelle-Zélande",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-11-28",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "L’exploitant propose un billet aller-retour propre à la télécabine et confirme que les nouvelles cabines sont en service ; horaires variables selon la date.",
+      "identityConfidence": "Recherche PDE Park et Standalone sous Queenstown et Gondola : la luge existe, la télécabine ne ressort pas. Identité et offre distinctes confirmées par l’exploitant.",
+      "possibleMatches": [],
+      "aliases": [
+        "Skyline Gondola Queenstown",
+        "Queenstown Gondola",
+        "Bob’s Peak Gondola"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Trouver au moins une photo réutilisable et vérifiée montrant la télécabine actuelle à dix places ; les photos Commons de 2020–2021 concernent l’ancien système remplacé en 2023. Revérifier le tarif et le calendrier officiels, puis créer la fiche, publier Facebook et inscrire les reçus sans effacer cette ligne.",
+      "sources": [
+        {
+          "label": "Exploitant — télécabine, billet propre et accessibilité",
+          "url": "https://queenstown.skyline.co.nz/things-to-do/queenstown-gondola/",
+          "accessedAt": "2026-11-28"
+        },
+        {
+          "label": "Exploitant — forfaits Gondola",
+          "url": "https://queenstown.skyline.co.nz/pricing-and-packages/gondola-pricing-and-packages/",
+          "accessedAt": "2026-11-28"
+        },
+        {
+          "label": "Exploitant — nouvelles cabines mises en service",
+          "url": "https://queenstown.skyline.co.nz/project-skyline/",
+          "accessedAt": "2026-11-28"
+        },
+        {
+          "label": "Wikimedia Commons — photo de l’ancien système, à ne pas publier comme photo actuelle",
+          "url": "https://commons.wikimedia.org/wiki/File:Skyline_Queenstown_Gondola.jpg",
+          "accessedAt": "2026-11-28"
+        }
+      ],
+      "countryCodeAtInventory": "NZ",
+      "countryResolution": null,
+      "standaloneAssessment": {
+        "relation": "IndependentCandidate",
+        "reviewedAt": "2026-11-28",
+        "attractions": [],
+        "rationale": "La télécabine offre un billet aller-retour propre ; la luge déjà intégrée est une expérience distincte au sommet. Une photo libre de l’installation actuelle doit encore être vérifiée avant publication."
+      },
+      "possibleBacklogEntries": [
+        "NZ-candidate-standalone-07dc2e49aee425"
+      ],
+      "discovery": {
+        "batch": "2026-11-28-global-standalone-discovery",
+        "method": "Comparaison du produit Gondola et de la luge déjà publiée ; recherche Park/Standalone et contrôle de l’ancienneté des photos libres.",
+        "foundAt": "2026-11-28"
       }
     }
   ]

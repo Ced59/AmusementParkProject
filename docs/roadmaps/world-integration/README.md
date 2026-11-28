@@ -1,6 +1,6 @@
 # Inventaire mondial et backlog permanent — résumé par pays
 
-Photographie initiale du 22 octobre 2026. **250 pays et territoires**, plus la file des pays non résolus ; **12541 lignes conservées**. France et Portugal inclus. Les JSON nationaux sont le registre permanent ; les vues et compteurs sont régénérés par `node tools/codex/integration-backlog.mjs render`.
+Photographie initiale du 22 octobre 2026. **250 pays et territoires**, plus la file des pays non résolus ; **12543 lignes conservées**. France et Portugal inclus. Les JSON nationaux sont le registre permanent ; les vues et compteurs sont régénérés par `node tools/codex/integration-backlog.mjs render`.
 
 **Lecture des chiffres :** « publiés » répond au repère des intégrations déjà visibles sur le site. Ce recensement n’a pas réaudité leur complétude et ne prétend pas connaître leur dernière date d’intégration. Les fiches masquées ordinaires nécessitent une intégration éditoriale complète. Les fiches masquées `NotRelevant` sont comptées séparément : beaucoup sont des exploitants forains ou des anciennes identités ; une source de vrai lieu peut rouvrir leur examen.
 
@@ -17,9 +17,9 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 | Type | Publiés¹ | Fiches masquées à intégrer | Candidats sans fiche |
 | --- | ---: | ---: | ---: |
 | Parcs | 324 | 1867 | 7554 |
-| Standalone | 461 | 1 | 100 |
+| Standalone | 462 | 1 | 101 |
 
-**Reprise standalone :** en plus des 100 candidates sans correspondance, **193 fiches Park masquées** et **20 fiches Park publiées** contiennent une piste standalone à requalifier ; **533 dossiers sans identifiant du site** demandent encore un rapprochement ou une décision sur leur rattachement à un parc. Les fiches Park sont des sous-ensembles des compteurs Park, les dossiers incertains un sous-ensemble des rapprochements : ne pas les additionner deux fois. **87 dossiers rattachés à un parc structuré** restent hors des créations standalone. [Vérification dédiée, sources et limites](STANDALONE-AUDIT.md).
+**Reprise standalone :** en plus des 101 candidates sans correspondance, **193 fiches Park masquées** et **20 fiches Park publiées** contiennent une piste standalone à requalifier ; **533 dossiers sans identifiant du site** demandent encore un rapprochement ou une décision sur leur rattachement à un parc. Les fiches Park sont des sous-ensembles des compteurs Park, les dossiers incertains un sous-ensemble des rapprochements : ne pas les additionner deux fois. **87 dossiers rattachés à un parc structuré** restent hors des créations standalone. [Vérification dédiée, sources et limites](STANDALONE-AUDIT.md).
 
 À part : **767** Park masqués NotRelevant, **72** types à décider, **1249** rapprochements incertains et **18** anciens parcs déjà liés à une standalone. Ces catégories ne sont pas additionnées au nombre de créations certaines.
 
@@ -300,7 +300,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Irak](countries/IQ.md) | 1 | 3 | 0 | 57 | 72 |
 | [Iran](countries/IR.md) | 0 | 3 | 0 | 88 | 121 |
 | [Israël](countries/IL.md) | 0 | 3 | 1 | 45 | 61 |
-| [Japon](countries/JP.md) | 7 | 66 | 1 | 200 | 516 |
+| [Japon](countries/JP.md) | 7 | 66 | 1 | 200 | 517 |
 | [Jordanie](countries/JO.md) | 0 | 0 | 0 | 30 | 31 |
 | [Kirghizstan](countries/KG.md) | 0 | 0 | 0 | 12 | 12 |
 | [Koweït](countries/KW.md) | 0 | 8 | 0 | 15 | 26 |
@@ -329,7 +329,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Turkménistan](countries/TM.md) | 0 | 0 | 0 | 11 | 12 |
 | [Viêt Nam](countries/VN.md) | 3 | 16 | 2 | 73 | 143 |
 | [Yémen](countries/YE.md) | 0 | 0 | 0 | 9 | 13 |
-| **Total** | **34** | **425** | **12** | **2898** | **4505** |
+| **Total** | **34** | **425** | **12** | **2898** | **4506** |
 
 ### Attractions standalone et dossiers à trancher
 
@@ -353,7 +353,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Irak](countries/IQ.md) | 0 | 0 | 1 | 0 | 7 | 0 |
 | [Iran](countries/IR.md) | 0 | 0 | 3 | 0 | 14 | 0 |
 | [Israël](countries/IL.md) | 0 | 0 | 0 | 0 | 5 | 0 |
-| [Japon](countries/JP.md) | 39 | 0 | 1 | 0 | 197 | 0 |
+| [Japon](countries/JP.md) | 40 | 0 | 1 | 0 | 197 | 0 |
 | [Jordanie](countries/JO.md) | 1 | 0 | 0 | 0 | 0 | 0 |
 | [Kirghizstan](countries/KG.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Koweït](countries/KW.md) | 0 | 0 | 0 | 0 | 2 | 0 |
@@ -382,9 +382,9 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Turkménistan](countries/TM.md) | 0 | 0 | 0 | 0 | 1 | 0 |
 | [Viêt Nam](countries/VN.md) | 2 | 0 | 2 | 1 | 21 | 0 |
 | [Yémen](countries/YE.md) | 0 | 0 | 0 | 0 | 4 | 0 |
-| **Total** | **110** | **0** | **49** | **4** | **689** | **0** |
+| **Total** | **111** | **0** | **49** | **4** | **689** | **0** |
 
-Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **109**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
+Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **110**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
 
 - Cambodge : 2 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Chine : 8 intégrations achevées et auditées, dont 0 fiches encore masquées.
@@ -392,7 +392,7 @@ Intégrations achevées avec preuve et audit enregistrés depuis la création du
 - Émirats arabes unis : 6 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Inde : 1 intégration achevée et auditée, dont 0 fiches encore masquées.
 - Indonésie : 1 intégration achevée et auditée, dont 0 fiches encore masquées.
-- Japon : 39 intégrations achevées et auditées, dont 0 fiches encore masquées.
+- Japon : 40 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Jordanie : 1 intégration achevée et auditée, dont 0 fiches encore masquées.
 - Malaisie : 8 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Népal : 2 intégrations achevées et auditées, dont 0 fiches encore masquées.
@@ -910,7 +910,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Nauru](countries/NR.md) | 0 | 0 | 0 | 0 | 0 |
 | [Niue](countries/NU.md) | 0 | 0 | 0 | 0 | 0 |
 | [Nouvelle-Calédonie](countries/NC.md) | 0 | 0 | 0 | 2 | 2 |
-| [Nouvelle-Zélande](countries/NZ.md) | 0 | 1 | 0 | 24 | 33 |
+| [Nouvelle-Zélande](countries/NZ.md) | 0 | 1 | 0 | 24 | 34 |
 | [Palaos](countries/PW.md) | 0 | 0 | 0 | 1 | 1 |
 | [Papouasie-Nouvelle-Guinée](countries/PG.md) | 0 | 0 | 0 | 2 | 2 |
 | [Polynésie française](countries/PF.md) | 0 | 0 | 0 | 0 | 0 |
@@ -921,7 +921,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Tuvalu](countries/TV.md) | 0 | 0 | 0 | 0 | 0 |
 | [Vanuatu](countries/VU.md) | 0 | 0 | 0 | 0 | 0 |
 | [Wallis-et-Futuna](countries/WF.md) | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **2** | **14** | **2** | **89** | **175** |
+| **Total** | **2** | **14** | **2** | **89** | **176** |
 
 ### Attractions standalone et dossiers à trancher
 
@@ -942,7 +942,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Nauru](countries/NR.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Niue](countries/NU.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Nouvelle-Calédonie](countries/NC.md) | 0 | 0 | 0 | 0 | 0 | 0 |
-| [Nouvelle-Zélande](countries/NZ.md) | 12 | 0 | 4 | 0 | 1 | 0 |
+| [Nouvelle-Zélande](countries/NZ.md) | 12 | 0 | 5 | 0 | 1 | 0 |
 | [Palaos](countries/PW.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Papouasie-Nouvelle-Guinée](countries/PG.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Polynésie française](countries/PF.md) | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -953,7 +953,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Tuvalu](countries/TV.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Vanuatu](countries/VU.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Wallis-et-Futuna](countries/WF.md) | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **18** | **0** | **5** | **0** | **12** | **0** |
+| **Total** | **18** | **0** | **6** | **0** | **12** | **0** |
 
 Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **18**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
 
