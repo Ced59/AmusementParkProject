@@ -1,0 +1,30 @@
+{
+  "completenessScore": 94,
+  "dataQualityLevel": "Good",
+  "applicableMaxPoints": 68,
+  "earnedPoints": 64,
+  "publicationBlockers": [],
+  "formulaicPublicTextIssue": null,
+  "manualVerification": {
+    "descriptionsLanguages": [
+      "fr",
+      "en",
+      "de",
+      "nl",
+      "it",
+      "es",
+      "pl",
+      "pt"
+    ],
+    "publishedExactPhotoCount": 2,
+    "photoDates": [
+      "2016-05-04",
+      "2022-08-14"
+    ],
+    "publicAttractionApiStatus": 200,
+    "publicImageApiStatus": 200,
+    "publicImageCount": 2,
+    "facebookStatus": "Published",
+    "gap": "Operator can shorten hours for events or close exceptionally. The lounge is an optional separate service."
+  }
+}

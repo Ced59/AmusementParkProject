@@ -1,0 +1,42 @@
+{
+  "entityId": "54a26f3d-9359-41ef-92c0-92e2a2c522be",
+  "actions": [
+    {
+      "kind": "Apply",
+      "id": "2d09b57b-2423-4d11-9756-dc3ff911cd99",
+      "appliedAtUtc": "2026-11-28T14:54:18.404Z",
+      "summary": "Création masquée, huit langues, horaires et accès gratuit"
+    },
+    {
+      "kind": "ImportPhoto",
+      "id": "70255390eaac434cad1a3a3d74ca8c35",
+      "appliedAtUtc": "2026-11-28T14:55:16.071Z",
+      "summary": "Photo exacte tower avec licence et métadonnées en huit langues"
+    },
+    {
+      "kind": "ImportPhoto",
+      "id": "6eb0cd95e90844a3ba211b6d20455844",
+      "appliedAtUtc": "2026-11-28T14:55:29.584Z",
+      "summary": "Photo exacte view avec licence et métadonnées en huit langues"
+    },
+    {
+      "kind": "Apply",
+      "id": "784e377e-b8c9-48b0-bf11-f96c84ac42d2",
+      "appliedAtUtc": "2026-11-28T14:56:38.285Z",
+      "summary": "Tarif 0 JPY structuré en offre générale gratuite, audit 94 sans blocage"
+    }
+  ],
+  "sitePublication": {
+    "operationId": "7688fc4b-415e-4025-8ece-fd3563d475d3",
+    "appliedAtUtc": "2026-11-28T14:57:19.471Z",
+    "note": "Visibility-only Apply excluded from lastDataIntegrationAt"
+  },
+  "facebook": {
+    "status": "Published",
+    "publicationId": "87d6d04b449a40c9ac74874abffd9b0b",
+    "externalPostId": "1285475681307050_122129193273424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129193273424431",
+    "publishedAtUtc": "2026-11-28T14:57:54.3325109Z",
+    "furtherRetriesProhibited": true
+  }
+}
