@@ -6,7 +6,7 @@
   "geographicScope": "Asie — périmètre national/territorial des sources",
   "geographicGroup": "Asie",
   "coverageStatus": "Pistes sourcées ; compléments locaux requis",
-  "sourceObservationCount": 517,
+  "sourceObservationCount": 518,
   "sourceFamilies": [
     "Aerophile — références constructeur",
     "JAZA",
@@ -22302,6 +22302,135 @@
           "externalPostId": "1285475681307050_122129192553424431",
           "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129192553424431",
           "evidence": "PARK_DATA_EDITOR:facebook:0d29ef97896846ae96297cc018cd3233"
+        }
+      },
+      "countryCodeAtInventory": "JP",
+      "countryResolution": null
+    },
+    {
+      "entryId": "JP-candidate-discovery-befco-bakauke-20261128",
+      "name": "Befco Bakauke Observation Room",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Belvédère panoramique",
+      "locality": "6-1 Bandaijima, Chuo-ku, Niigata, Japon",
+      "siteId": "54a26f3d-9359-41ef-92c0-92e2a2c522be",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-28",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "L’exploitant affiche une plage d’ouverture habituelle 8 h–22 h ; l’office de tourisme préfectoral confirme la gratuité.",
+      "identityConfidence": "Recherche PDE Park et Standalone sous Befco, Bakauke, Toki Messe, 朱鷺メッセ et ばかうけ : aucun résultat.",
+      "possibleMatches": [],
+      "aliases": [
+        "Befcoばかうけ展望室",
+        "Befco Bakauke Observation Deck",
+        "Toki Messe Observation Room"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-28T14:56:38.285Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-2d09b57b-2423-4d11-9756-dc3ff911cd99",
+          "appliedAt": "2026-11-28T14:54:18.404Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "54a26f3d-9359-41ef-92c0-92e2a2c522be",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-jp-befco-bakauke-20261128/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création masquée avec huit descriptions, accès gratuit et horaires officiels."
+        },
+        {
+          "eventId": "image-70255390eaac434cad1a3a3d74ca8c35",
+          "appliedAt": "2026-11-28T14:55:16.071Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "54a26f3d-9359-41ef-92c0-92e2a2c522be",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-jp-befco-bakauke-20261128/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte tower importée avec auteur, licence, texte alternatif, légende et crédit en huit langues."
+        },
+        {
+          "eventId": "image-6eb0cd95e90844a3ba211b6d20455844",
+          "appliedAt": "2026-11-28T14:55:29.584Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "54a26f3d-9359-41ef-92c0-92e2a2c522be",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-jp-befco-bakauke-20261128/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte view importée avec auteur, licence, texte alternatif, légende et crédit en huit langues."
+        },
+        {
+          "eventId": "apply-784e377e-b8c9-48b0-bf11-f96c84ac42d2",
+          "appliedAt": "2026-11-28T14:56:38.285Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "54a26f3d-9359-41ef-92c0-92e2a2c522be",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-jp-befco-bakauke-20261128/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-jp-befco-bakauke-20261128/audit.json",
+          "summary": "Tarif gratuit structuré à 0 ¥ pour l’ensemble des visiteurs ; audit final 94/100 sans blocage."
+        }
+      ],
+      "nextAction": "Conserver la ligne et ses reçus. Vérifier les fermetures exceptionnelles liées aux événements et les horaires sur le site de l’exploitant. Le salon PANORAMA peut demander une consommation mais l’accès au belvédère reste gratuit. Ne pas republier Facebook.",
+      "sources": [
+        {
+          "label": "Exploitant — présentation, statut et panorama du belvédère",
+          "url": "https://www.hotelnikkoniigata.jp/observatory/",
+          "accessedAt": "2026-11-28"
+        },
+        {
+          "label": "Exploitant — horaires, dernière entrée et formulaire groupe",
+          "url": "https://www.hotelnikkoniigata.jp/observatory/guide.php",
+          "accessedAt": "2026-11-28"
+        },
+        {
+          "label": "Office de tourisme de Niigata — gratuité et adresse",
+          "url": "https://niigata-kankou.or.jp/spot/detail_9951.html",
+          "accessedAt": "2026-11-28"
+        },
+        {
+          "label": "Cartographie — hôtel dans la tour",
+          "url": "https://www.openstreetmap.org/node/3847384440",
+          "accessedAt": "2026-11-28"
+        },
+        {
+          "label": "Wikimedia Commons — tour Bandaijima 2016, 8-Forest, CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Bandaijima_Building_20160504.jpg",
+          "accessedAt": "2026-11-28"
+        },
+        {
+          "label": "Wikimedia Commons — vue depuis le belvédère 2022, Manishprabhune, CC BY 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Toki_Messe_Observation_Deck.jpg",
+          "accessedAt": "2026-11-28"
+        }
+      ],
+      "discovery": {
+        "batch": "2026-11-28-global-standalone-discovery",
+        "method": "Recherche d’un belvédère public gratuit, distinct du complexe hôtelier ; absence vérifiée dans Park et Standalone du site, exploitant et office de tourisme consultés, deux photos exactes libres contrôlées visuellement.",
+        "foundAt": "2026-11-28"
+      },
+      "standaloneAssessment": {
+        "relation": "AlreadyStandalone",
+        "reviewedAt": "2026-11-28",
+        "attractions": [],
+        "rationale": "Belvédère public identifié et accessible gratuitement dans une tour à usages multiples ; l’hôtel et le centre de convention ne sont pas des parcs de loisirs."
+      },
+      "publication": {
+        "site": {
+          "status": "Published",
+          "url": "https://amusement-parks.fun/fr/attraction/54a26f3d-9359-41ef-92c0-92e2a2c522be/befco-bakauke-observation-room",
+          "publishedAtUtc": "2026-11-28T14:57:19.471Z",
+          "evidence": "PARK_DATA_EDITOR:apply:7688fc4b-415e-4025-8ece-fd3563d475d3"
+        },
+        "facebook": {
+          "id": "87d6d04b449a40c9ac74874abffd9b0b",
+          "status": "Published",
+          "publishedAtUtc": "2026-11-28T14:57:54.3325109Z",
+          "externalPostId": "1285475681307050_122129193273424431",
+          "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129193273424431",
+          "evidence": "PARK_DATA_EDITOR:facebook:87d6d04b449a40c9ac74874abffd9b0b"
         }
       },
       "countryCodeAtInventory": "JP",
