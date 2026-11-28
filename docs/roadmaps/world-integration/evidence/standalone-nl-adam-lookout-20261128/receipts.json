@@ -1,0 +1,54 @@
+{
+  "entityId": "0fa2b027-99be-47af-b2dd-b4d7807afcb1",
+  "actions": [
+    {
+      "kind": "Apply",
+      "id": "f364cae7-ad9d-48b5-af4d-d7bb9937ec1b",
+      "appliedAtUtc": "2026-11-28T14:20:33.874Z",
+      "summary": "Création masquée, huit langues, tarifs et horaires"
+    },
+    {
+      "kind": "ImportPhoto",
+      "id": "267f46b87fd449f1a5fd6ef7cc94da6b",
+      "appliedAtUtc": "2026-11-28T14:21:34.402Z",
+      "summary": "Photo exacte roof avec licence et métadonnées en huit langues"
+    },
+    {
+      "kind": "ImportPhoto",
+      "id": "6d8e1a3104154e0ab54a63770f9ca63b",
+      "appliedAtUtc": "2026-11-28T14:21:47.962Z",
+      "summary": "Photo exacte top2026 avec licence et métadonnées en huit langues"
+    },
+    {
+      "kind": "ImportPhoto",
+      "id": "40ffb877290747a5beb3813f73dda49f",
+      "appliedAtUtc": "2026-11-28T14:22:00.799Z",
+      "summary": "Photo exacte entry avec licence et métadonnées en huit langues"
+    },
+    {
+      "kind": "Apply",
+      "id": "1303d68a-4589-4980-9fca-7d95b15c2f3a",
+      "appliedAtUtc": "2026-11-28T14:23:09.953Z",
+      "summary": "Correction du renvoi éditorial"
+    },
+    {
+      "kind": "Apply",
+      "id": "2571543c-e72e-4b83-b1a6-5481ff9b7c96",
+      "appliedAtUtc": "2026-11-28T14:24:26.305Z",
+      "summary": "Correction des mesures techniques brutes, audit sans blocage"
+    }
+  ],
+  "sitePublication": {
+    "operationId": "355e708c-eccc-4355-8132-7bbcab3e29fd",
+    "appliedAtUtc": "2026-11-28T14:25:13.602Z",
+    "note": "Visibility-only Apply excluded from lastDataIntegrationAt"
+  },
+  "facebook": {
+    "status": "Published",
+    "publicationId": "0443ea56727643afb9cfb8b984d3de6f",
+    "externalPostId": "1285475681307050_122129190819424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129190819424431",
+    "publishedAtUtc": "2026-11-28T14:25:53.9521038Z",
+    "furtherRetriesProhibited": true
+  }
+}

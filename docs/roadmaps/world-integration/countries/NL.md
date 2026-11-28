@@ -17,18 +17,18 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 | À qualifier | 70 |
 | En cours | 0 |
 | Bloqué | 0 |
-| Intégration achevée | 5 |
+| Intégration achevée | 6 |
 | Publié, date inconnue | 18 |
 | Hors périmètre enregistré | 35 |
 | Doublon conservé | 0 |
 
-Couverture : **Pistes sourcées ; compléments locaux requis**. Observations externes : **149**. Sources : AmusementForce, Brogent — projet constructeur, Découverte complémentaire — site officiel, EAZA, RCDB, RCDB — Mountain Coaster, WAZA, Wiegand — références constructeur, Wikipédia (découverte).
+Couverture : **Pistes sourcées ; compléments locaux requis**. Observations externes : **150**. Sources : AmusementForce, Brogent — projet constructeur, Découverte complémentaire — site officiel, EAZA, RCDB, RCDB — Mountain Coaster, WAZA, Wiegand — références constructeur, Wikipédia (découverte).
 
 Pays proposé par rapprochement pour **0** fiches du site sans code pays au relevé ; **0** code(s) déjà renseigné(s) corrigé(s) sur source. Confirmation à effectuer avant modification de production.
 
 Parcs : **18 publiés**, **14 masqués à intégrer**, **37 masqués NotRelevant à réexaminer**, **63 candidats sans fiche**.
 
-Standalone : **5 publiées**, **0 masquées**, **0 candidates sans fiche**. Autres dossiers : **0 types à décider**, **4 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
+Standalone : **6 publiées**, **0 masquées**, **0 candidates sans fiche**. Autres dossiers : **0 types à décider**, **4 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
 
 Revue standalone : **1 pistes dans des fiches Park masquées**, **0 dans des fiches Park publiées**, **3 dossiers sans ID dont l’identité ou le parent reste à résoudre**, **0 dossiers rattachés à un vrai parc**. Ces sous-ensembles ne doivent pas être ajoutés une seconde fois aux totaux précédents.
 
@@ -37,6 +37,7 @@ Chaque candidat passe par une qualification avant création. Le type proposé ne
 | ID stable | Lieu | Localité | Type / proposition | Présence relevée | État | Dernière intégration UTC | Affectation | Suite / sources |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | NL-park-00f1ab0c-df42-4512-bb44-67ac18bd2967 | A Kroon | — | Park | Hidden | Hors périmètre enregistré | Inconnue — non inventée | — | Classement NotRelevant hérité ; vérifier une preuve de lieu fixe avant toute réouverture. Les exploitants forains ne sont pas des parcs. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) |
+| NL-candidate-discovery-adam-lookout-skydeck-20261128 | A’DAM LOOKOUT Skydeck | IJpromenade 4, 1031 KT Amsterdam, Pays-Bas | StandaloneAttraction | Published | Intégration achevée | 2026-11-28T14:24:26.305Z | — | Revérifier les horaires et tarifs sur le site officiel. La balançoire et la VR sont des options séparées ; maintenir la distinction avec la fiche de la balançoire. Conserver la ligne et ne pas republier Facebook. Qualification standalone : AlreadyStandalone. Belvédère intérieur et extérieur avec billet de visite propre. La balançoire Over the Edge, déjà publiée comme standalone, et le parcours VR sont des suppléments distincts. Signal source : L’exploitant affiche des billets dédiés au belvédère, ses tarifs et horaires actuels ; la balançoire et la VR sont des suppléments.. [Exploitant — Skydeck intérieur et extérieur](https://www.adamlookout.com/en/skydeck/) · [Exploitant — billets et suppléments balançoire/VR](https://www.adamlookout.com/en/tickets/) · [Exploitant — horaires et accès](https://www.adamlookout.com/en/plan-your-visit/) · [Exploitant — adresse et étages](https://www.adamlookout.com/en/contact/) · [Exploitant — gratuité moins de quatre ans](https://www.adamlookout.com/en/faq/) · [Wikimedia Commons — roof, APK, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:A%27DAM_Tower_roof.jpg) · [Wikimedia Commons — top2026, Sneeuwvlakte, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Top_A%27DAM_tower_(2026).jpg) · [Wikimedia Commons — entry, Muck, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:A%27DAM_Lookout-01-Entry.jpg) |
 | NL-park-5e7a3dfd-dc48-4420-9f60-b78cafdd2b51 | Ad Ordelman | — | Park | Hidden | Hors périmètre enregistré | Inconnue — non inventée | — | Classement NotRelevant hérité ; vérifier une preuve de lieu fixe avant toute réouverture. Les exploitants forains ne sont pas des parcs. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) |
 | NL-park-670d39fd-a9fd-46b3-94e0-9706e4d6bfd0 | Amsterdam Dungeon | — | Park | Hidden | À qualifier | Inconnue — non inventée | — | Une source de lieu contredit potentiellement NotRelevant : résoudre la pertinence et le type avant intégration. Signal source : Operating. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) · [RCDB](https://rcdb.com/5830.htm) · [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_amusement_parks_in_Europe#Netherlands) |
 | NL-park-f95c7ed8-6564-4fce-a031-3d81d3bee764 | Amusementspark Tivoli | Berg en Dal | Park | Published | Publié, date inconnue | Inconnue — non inventée | — | Relever la prochaine intégration réelle ; audit éditorial historique non recalculé lors de ce recensement. Signal source : Operating. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) · [RCDB](https://rcdb.com/4852.htm) · [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_amusement_parks_in_Europe#Netherlands) · [Site officiel enregistré (à revérifier)](https://www.parktivoli.nl/) |
