@@ -1,0 +1,36 @@
+{
+  "entityId": "39e2b58e-46ad-4572-8d19-1397cd47263f",
+  "actions": [
+    {
+      "kind": "Apply",
+      "id": "f31a35c2-5c5a-41a5-8b5a-f7e0e52adde6",
+      "appliedAtUtc": "2026-11-28T14:35:50.581Z",
+      "summary": "Création masquée, huit langues, tarifs et horaires"
+    },
+    {
+      "kind": "ImportPhoto",
+      "id": "6998922373124467bdca53a686e9a50e",
+      "appliedAtUtc": "2026-11-28T14:36:52.487Z",
+      "summary": "Photo exacte interior avec licence et métadonnées en huit langues"
+    },
+    {
+      "kind": "ImportPhoto",
+      "id": "b2fbbdd9f571466096138c445e13927e",
+      "appliedAtUtc": "2026-11-28T14:37:05.972Z",
+      "summary": "Photo exacte night avec licence et métadonnées en huit langues"
+    }
+  ],
+  "sitePublication": {
+    "operationId": "cb116757-40ea-4ed9-b4cc-588cb7832fd5",
+    "appliedAtUtc": "2026-11-28T14:37:46.102Z",
+    "note": "Visibility-only Apply excluded from lastDataIntegrationAt"
+  },
+  "facebook": {
+    "status": "Published",
+    "publicationId": "9eab00986fe04b42a853bee1e3d3eb40",
+    "externalPostId": "1285475681307050_122129191803424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129191803424431",
+    "publishedAtUtc": "2026-11-28T14:38:48.3240049Z",
+    "furtherRetriesProhibited": true
+  }
+}
