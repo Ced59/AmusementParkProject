@@ -1,0 +1,55 @@
+{
+  "entityId": "ae242125-fe5e-409d-9b7e-f45646583d98",
+  "dataApplies": [
+    {
+      "operationId": "02b882d5-1588-4bd8-b8fe-d59db729962b",
+      "appliedAtUtc": "2026-11-29T19:40:13.5729965Z",
+      "counts": {
+        "created": 2,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "a8061aee-b176-4198-85a6-b843212f20ad",
+      "appliedAtUtc": "2026-11-29T19:41:21.962885Z",
+      "counts": {
+        "created": 1,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 1,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "photoImports": [
+    {
+      "imageId": "5bdfcf51607b415ca776ad1db7ef9b9d",
+      "createdAt": "2026-11-29T19:40:36.655Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tbilisi_-_2026-10_-_p22.jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "bf1a6b7ed67544f6b53c769e6e6a168a",
+      "createdAt": "2026-11-29T19:40:54.542Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rustaveli_-_Mtatsminda_cable_car_and_view_over_Tbilisi.jpg",
+      "isPublished": true
+    }
+  ],
+  "sitePublication": {
+    "operationId": "ccc8890b-d175-4d69-aae3-57296d8e05ea",
+    "appliedAtUtc": "2026-11-29T19:42:21.2748195Z",
+    "url": "https://amusement-parks.fun/fr/attraction/ae242125-fe5e-409d-9b7e-f45646583d98/rustaveli-mtatsminda-cable-car"
+  },
+  "facebookPublication": {
+    "id": "5deea92d41c842c88c7f65b2ef9630e6",
+    "status": "Published",
+    "publishedAtUtc": "2026-11-29T19:42:53.1428495Z",
+    "externalPostId": "1285475681307050_122129371611424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129371611424431"
+  }
+}
