@@ -34,6 +34,8 @@ Les fiches déjà publiques sans photo restent visibles et prioritaires pour le 
 
 Le [contrôle public exhaustif du 15 novembre 2026](STANDALONE-PHOTO-AUDIT-20261115.md) recense six fiches sans image propre parmi 232 standalone publiées. Les lignes nationales portent la preuve et la prochaine recherche ; ce contrôle ne change pas leur date d’intégration de données.
 
+Le [contrôle mondial du 29 novembre 2026](STANDALONE-PHOTO-AUDIT-20261129.md) couvre 466 standalone publiées : quatre sans photo propre, 39 avec une et 423 avec au moins deux. Il conserve le détail par identifiant et les recherches à poursuivre pour les quatre lacunes.
+
 ## Découverte de nouvelles fiches
 
 La [liste des créations candidates](CREATIONS-STANDALONE.md) isole les attractions sans correspondance trouvée, avec une section alpine / mountain coasters. Poursuivre la découverte hors du catalogue : annuaires spécialisés, références constructeurs, exploitants et tourisme local. Comparer les noms, alias, adresses, coordonnées et anciennes identités aux Park et StandaloneAttraction publics et masqués ; élargir la recherche au-delà du pays en cas de classement erroné.

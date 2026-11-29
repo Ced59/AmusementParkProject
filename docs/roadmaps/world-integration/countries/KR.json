@@ -4225,7 +4225,7 @@
           "summary": "Article historique approfondi et répétition éditoriale corrigée ; audit final sans blocage."
         }
       ],
-      "nextAction": "Audit public du 15 novembre 2026 : aucune photo propre publiée. Trouver une photographie de la Zipwire Arii Hills à Jeongseon, distincte du Skywalk, avec droits et auteur vérifiés ; importer et publier avant de dater le nouvel apport. Recontrôler les réservations.",
+      "nextAction": "Contrôle public du 29 novembre 2026 : aucune photo propre publiée. La galerie de Korea Tourism Organization montre une vue exacte de la Zipwire Arii Hills en octobre 2015 et indique KOGL Type 1, mais exige aussi une demande de téléchargement et limite la réutilisation par usage : clarifier cette autorisation avant import. Chercher une autre vue libre si nécessaire, puis publier avec crédit et dater le reçu réel.",
       "sources": [
         {
           "label": "ZipRider — référence constructeur",
@@ -4256,6 +4256,11 @@
           "label": "Kyunghyang Shinmun — annonce contemporaine",
           "url": "https://www.khan.co.kr/article/201206221444381",
           "accessedAt": "2026-10-28"
+        },
+        {
+          "label": "Korea Tourism Organization — photo exacte candidate, KOGL Type 1 mais téléchargement par demande et utilisation limitée par usage à clarifier",
+          "url": "https://korean1.visitkorea.or.kr/kor/nphotogallery/photo.kto?func_name=photo_view&newphotoDTO.photo_code=3312030201510004k&newphotoDTO.searchWord=&newphotoDTO.sub_menu=plan&newphotoDTO.sub_menu_detail=43047",
+          "accessedAt": "2026-11-29"
         }
       ],
       "standaloneAssessment": {

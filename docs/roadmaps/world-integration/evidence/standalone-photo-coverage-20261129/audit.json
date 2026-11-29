@@ -1,0 +1,3776 @@
+{
+  "auditedAtUtc": "2026-11-29T14:10:08.764305+00:00",
+  "scope": "All published standalone entries in backlog including the three integrated on 2026-11-29",
+  "totalEntries": 466,
+  "counts": {
+    "none": 4,
+    "one": 39,
+    "twoOrMore": 423,
+    "errors": 0
+  },
+  "withoutOwnPhoto": [
+    {
+      "countryCode": "AE",
+      "entryId": "AE-candidate-discovery-2e3c4377ca5ef9",
+      "name": "The Dubai Balloon at Atlantis",
+      "siteId": "b5460e06-51ba-4b52-81bd-445d3f144f8d",
+      "httpStatus": 200,
+      "publishedOwnImages": 0
+    },
+    {
+      "countryCode": "AT",
+      "entryId": "AT-park-5400ddc6-e650-478c-88b5-aaa1a87f7dae",
+      "name": "Speed-Gleit-Bahn",
+      "siteId": "e97f373c-a9b4-41a9-9111-92f29771fd49",
+      "httpStatus": 200,
+      "publishedOwnImages": 0
+    },
+    {
+      "countryCode": "CA",
+      "entryId": "CA-candidate-standalone-52b944d77d3979",
+      "name": "Eagle’s Flight ZipTour — Mount Washington",
+      "siteId": "1cb184a8-6579-4aae-88ba-365e15542a09",
+      "httpStatus": 200,
+      "publishedOwnImages": 0
+    },
+    {
+      "countryCode": "KR",
+      "entryId": "KR-candidate-standalone-83338432442c73",
+      "name": "Arii Hills Zipwire — Jeongseon",
+      "siteId": "56b41750-e5a1-4721-b4bf-225aaf8c3409",
+      "httpStatus": 200,
+      "publishedOwnImages": 0
+    }
+  ],
+  "errors": [],
+  "all": [
+    {
+      "countryCode": "AE",
+      "entryId": "AE-candidate-bc470aaefff20d",
+      "name": "Ain Dubai",
+      "siteId": "f70328d1-79bf-492f-955a-3db69b7cc730",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AE",
+      "entryId": "AE-candidate-discovery-at-the-top-burj-khalifa-20261125",
+      "name": "At the Top, Burj Khalifa",
+      "siteId": "e71305af-08de-4316-a492-70fc3ecc35d1",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AE",
+      "entryId": "AE-candidate-discovery-dubai-frame-20261125",
+      "name": "Dubai Frame",
+      "siteId": "8755affb-4234-4bac-8aa8-0c27091e7dc5",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AE",
+      "entryId": "AE-candidate-discovery-2e3c4377ca5ef9",
+      "name": "The Dubai Balloon at Atlantis",
+      "siteId": "b5460e06-51ba-4b52-81bd-445d3f144f8d",
+      "httpStatus": 200,
+      "publishedOwnImages": 0
+    },
+    {
+      "countryCode": "AE",
+      "entryId": "AE-candidate-discovery-view-at-the-palm-20261125",
+      "name": "The View at The Palm",
+      "siteId": "83da08c2-4ee0-4457-bc02-f5cbaf6a976b",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AE",
+      "entryId": "AE-candidate-discovery-fa74bdc4d250e2",
+      "name": "XLine Dubai Marina",
+      "siteId": "7dd2d678-1dce-45cf-9c6e-ae6e28eff077",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AM",
+      "entryId": "AM-candidate-discovery-wings-of-tatev-20261125",
+      "name": "Wings of Tatev",
+      "siteId": "caa4671d-aeb9-4b3c-b13d-b52b096d0bc1",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AR",
+      "entryId": "AR-candidate-discovery-aerosilla-cerro-campanario-20261127",
+      "name": "Aerosilla del Cerro Campanario",
+      "siteId": "9d705840-8ea1-44d3-a8d8-b3bbaeff9bac",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "AR",
+      "entryId": "AR-candidate-discovery-mirador-obelisco-20261127",
+      "name": "Mirador Obelisco",
+      "siteId": "ae5c9306-1396-44bf-ac7c-86489fa514c7",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "AR",
+      "entryId": "AR-candidate-discovery-mirador-guemes-20261127",
+      "name": "Mirador de la Galería Güemes",
+      "siteId": "011239f0-873b-4b36-bf49-2396a6eca33f",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "AR",
+      "entryId": "AR-candidate-discovery-palacio-barolo-tour-20261127",
+      "name": "Palacio Barolo — visite guidée",
+      "siteId": "b377b668-a4df-466d-b9d4-e053d76e6bba",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "AR",
+      "entryId": "AR-candidate-discovery-teleferico-cerro-otto-20261127",
+      "name": "Teleférico Cerro Otto",
+      "siteId": "eef8e391-da9a-4658-8c1e-76724e6d37f2",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "AR",
+      "entryId": "AR-candidate-discovery-teleferico-san-bernardo-20261127",
+      "name": "Teleférico San Bernardo",
+      "siteId": "503652c6-c827-4c41-90ac-653b7b1360df",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "AR",
+      "entryId": "AR-candidate-discovery-torre-monumental-20261127",
+      "name": "Torre Monumental",
+      "siteId": "fa893e6c-42c0-4f02-af9c-f060cd4b0437",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AT",
+      "entryId": "AT-candidate-discovery-876a04accdc1dc",
+      "name": "Alpbachtaler Lauser-Sauser",
+      "siteId": "212a52d7-6a44-4ef5-861d-2c6d644ed77a",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "AT",
+      "entryId": "AT-park-0c8ab99d-d1a8-434f-8785-6be618039172",
+      "name": "Alpine Coaster Imst",
+      "siteId": "3bdc9128-855e-4b7d-9b61-961c420f35bc",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AT",
+      "entryId": "AT-candidate-discovery-75e6998d61e541",
+      "name": "Arena Coaster",
+      "siteId": "a5f1a001-a685-45a5-99c3-f147dff1ff4a",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "AT",
+      "entryId": "AT-candidate-discovery-donauturm-observation-deck-20261128",
+      "name": "Donauturm Observation Deck",
+      "siteId": "2a212dcd-7aa8-416f-9267-ae6bd01b1405",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AT",
+      "entryId": "AT-candidate-discovery-5012808b5cf423",
+      "name": "Donauturm-Rutsche",
+      "siteId": "e61aee72-db7f-4b37-832b-ac4d2061b6ad",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "AT",
+      "entryId": "AT-park-d45c859f-7df4-4f80-8851-9646c9ceb7e7",
+      "name": "EIBL Jet Türnitz",
+      "siteId": "0ec05a6a-3ae7-42af-8ae0-7c22a5e905e5",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AT",
+      "entryId": "AT-candidate-standalone-03b065bdcee5e2",
+      "name": "Elfercoaster",
+      "siteId": "4fe6dc2f-bb09-4076-8b48-28486c5bc6bd",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AT",
+      "entryId": "AT-park-4b096c01-c2d1-4f44-b8ab-f6b1cd362461",
+      "name": "Grünberg-Flitzer",
+      "siteId": "1c4d259e-4c7e-43f8-9315-bd9108119bd3",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "AT",
+      "entryId": "AT-candidate-standalone-7072065e1e6372",
+      "name": "Hexenexpress",
+      "siteId": "8cba8e15-650a-4931-8c82-91c43c485771",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "AT",
+      "entryId": "AT-candidate-discovery-nordkettenbahnen-20261128",
+      "name": "Innsbrucker Nordkettenbahnen",
+      "siteId": "20131c30-c956-4072-a916-97e40b65b142",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AT",
+      "entryId": "AT-park-5c0e772c-7fcd-4081-b08b-7fb46f66c9f7",
+      "name": "Nocky Flitzer",
+      "siteId": "a3447c55-089a-4cf1-9531-223fbe763544",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "AT",
+      "entryId": "AT-park-56af967a-ce6a-4f94-b40a-911dd9effc87",
+      "name": "Osttirodler",
+      "siteId": "78d938fd-fad0-426b-b951-dd88e66f05cf",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "AT",
+      "entryId": "AT-standalone-7ca75951-9be6-4705-9536-718759c7e0f0",
+      "name": "Pendolino",
+      "siteId": "7ca75951-9be6-4705-9536-718759c7e0f0",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "AT",
+      "entryId": "AT-candidate-discovery-pfaenderbahn-20261127",
+      "name": "Pfänderbahn",
+      "siteId": "13a49d66-555e-4918-9e28-fe47b7dee060",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AT",
+      "entryId": "AT-candidate-discovery-pyramidenkogel-observation-tower-20261128",
+      "name": "Pyramidenkogel Observation Tower",
+      "siteId": "865e7550-e47b-411e-b96f-182256cbdd6f",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AT",
+      "entryId": "AT-candidate-discovery-pyramidenkogel-tunnel-slide-20261128",
+      "name": "Pyramidenkogel Tunnel Slide",
+      "siteId": "1877e892-1c03-4a9d-881f-3950872d5cf2",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AT",
+      "entryId": "AT-park-5720c9f6-0944-4161-abae-3c9bb03adae1",
+      "name": "Serlesblitz — Sommerrodelbahn Mieders",
+      "siteId": "5dc707a1-e000-4966-a85a-0a41b893dbf8",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "AT",
+      "entryId": "AT-candidate-standalone-3f84eb294e7228",
+      "name": "Sommerrodelbahn Laterns",
+      "siteId": "e530512a-1a28-4a74-b968-052fac792800",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "AT",
+      "entryId": "AT-candidate-standalone-42f17ac205f210",
+      "name": "Sommerrodelbahn Strobl am Wolfgangsee",
+      "siteId": "e57823f1-4282-4a2d-893d-d5992504465c",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AT",
+      "entryId": "AT-candidate-discovery-dd51ae961c9499fa",
+      "name": "Sommerrodelbahn am Biberg",
+      "siteId": "79d5dde0-55b5-4542-aed8-1191c9d7c061",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AT",
+      "entryId": "AT-park-5400ddc6-e650-478c-88b5-aaa1a87f7dae",
+      "name": "Speed-Gleit-Bahn",
+      "siteId": "e97f373c-a9b4-41a9-9111-92f29771fd49",
+      "httpStatus": 200,
+      "publishedOwnImages": 0
+    },
+    {
+      "countryCode": "AU",
+      "entryId": "AU-candidate-d3bccb5fb8945f",
+      "name": "Arthurs Seat Eagle",
+      "siteId": "e776be68-af58-4f31-9a9b-fd876ee48d07",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "AU",
+      "entryId": "AU-candidate-discovery-melbourne-skydeck-20261125",
+      "name": "Melbourne Skydeck",
+      "siteId": "48475d5e-ba08-4848-92f3-633c808f45c2",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AU",
+      "entryId": "AU-candidate-discovery-skypoint-observation-deck-20261127",
+      "name": "SkyPoint Observation Deck",
+      "siteId": "5e19c9bb-8e8f-4458-a6b5-4e69f92b62c1",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AU",
+      "entryId": "AU-candidate-discovery-skyrail-rainforest-cableway-20261125",
+      "name": "Skyrail Rainforest Cableway",
+      "siteId": "56f935fd-22b9-4f61-9d28-90722e512ef4",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AU",
+      "entryId": "AU-candidate-discovery-sydney-tower-eye-20261125",
+      "name": "Sydney Tower Eye",
+      "siteId": "44c456d2-c939-4e1d-bc53-355ac0469f27",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AU",
+      "entryId": "AU-candidate-61bc40d2c12cdc",
+      "name": "Wheel of Brisbane",
+      "siteId": "b62e8868-f6df-4728-9733-8b111469c42e",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AZ",
+      "entryId": "AZ-candidate-eab57a6cef47c8",
+      "name": "Baku Eye",
+      "siteId": "f09eda17-0ab4-49bd-aa78-532c532f98a3",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "AZ",
+      "entryId": "AZ-candidate-56998578936897",
+      "name": "Shahdag Mountain Resort",
+      "siteId": "ca5993d8-9074-4be2-ab6b-f62bb3bbf786",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "AZ",
+      "entryId": "AZ-candidate-f296136777add0",
+      "name": "Tufandağ Mountain Resort",
+      "siteId": "2f9a5bee-a798-4591-b46b-5a61e4f2d1aa",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "BR",
+      "entryId": "BR-candidate-da68eda712078d",
+      "name": "Roda Rico",
+      "siteId": "3a5bd0fe-58fa-5e5c-b08b-77eefa7dc5db",
+      "httpStatus": 200,
+      "publishedOwnImages": 6
+    },
+    {
+      "countryCode": "BR",
+      "entryId": "BR-candidate-discovery-torre-panoramica-curitiba-20261127",
+      "name": "Torre Panorâmica de Curitiba",
+      "siteId": "4319bf02-dee8-4753-93e6-fc77b1e5a109",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "BR",
+      "entryId": "BR-candidate-discovery-brasilia-digital-tower-20261127",
+      "name": "Torre de TV Digital de Brasília",
+      "siteId": "1174e3d6-93cd-420d-bb41-f78359a80fef",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "BR",
+      "entryId": "BR-candidate-discovery-trem-corcovado-20261127",
+      "name": "Trem do Corcovado",
+      "siteId": "cb0246fb-d037-42fa-91bc-3c2edbcb9bf3",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "BR",
+      "entryId": "BR-candidate-572a008467e195",
+      "name": "Yup Star Rio",
+      "siteId": "6153ecff-f566-5dfa-83a5-a4e2df425ab5",
+      "httpStatus": 200,
+      "publishedOwnImages": 5
+    },
+    {
+      "countryCode": "BS",
+      "entryId": "BS-candidate-discovery-cc71f37b21c4cd",
+      "name": "Up, Up and Away — CocoCay",
+      "siteId": "eb245e32-fab8-49ee-9114-8d7c548707d0",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "CA",
+      "entryId": "CA-candidate-discovery-banff-gondola-20261126",
+      "name": "Banff Gondola",
+      "siteId": "f3fb5a84-c402-42a6-bd35-fa9f33f981c6",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CA",
+      "entryId": "CA-candidate-discovery-cn-tower-20261125",
+      "name": "CN Tower",
+      "siteId": "3dddad46-f258-41c7-b528-57c18da6fdb4",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CA",
+      "entryId": "CA-candidate-discovery-calgary-tower-20261125",
+      "name": "Calgary Tower",
+      "siteId": "afc81424-2189-41df-a1a5-be2825020930",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CA",
+      "entryId": "CA-candidate-standalone-abf154c8e98f1e",
+      "name": "Downhill Karting Calgary",
+      "siteId": "b8390695-b97a-4e15-a45d-a2234703a779",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "CA",
+      "entryId": "CA-candidate-standalone-52b944d77d3979",
+      "name": "Eagle’s Flight ZipTour — Mount Washington",
+      "siteId": "1cb184a8-6579-4aae-88ba-365e15542a09",
+      "httpStatus": 200,
+      "publishedOwnImages": 0
+    },
+    {
+      "countryCode": "CA",
+      "entryId": "CA-candidate-ff82b206858b7c",
+      "name": "Flyover Vancouver",
+      "siteId": "630398c2-13b3-4e4c-b7f4-6742b0e0324e",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CA",
+      "entryId": "CA-candidate-discovery-hells-gate-airtram-20261126",
+      "name": "Hell's Gate Airtram",
+      "siteId": "7d237a3d-77f2-44ee-8618-c06ee91e14f6",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CA",
+      "entryId": "CA-candidate-discovery-jasper-skytram-20261126",
+      "name": "Jasper SkyTram",
+      "siteId": "2631d134-0f3d-4aa3-a66e-01e32defe258",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CA",
+      "entryId": "CA-candidate-discovery-c6f1d043829ef8",
+      "name": "Journey Behind the Falls",
+      "siteId": "430f69bb-2784-4672-ac80-02701af083b6",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CA",
+      "entryId": "CA-candidate-a9d972567fa851",
+      "name": "La Grande Roue de Montréal",
+      "siteId": "64ce3cb3-ead2-4420-b5c8-92c4f1533abc",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "CA",
+      "entryId": "CA-candidate-discovery-15adef96b5ca76",
+      "name": "Niagara City Cruises — Voyage to the Falls",
+      "siteId": "3532ab72-2444-4ca8-981f-33aac8e97ac0",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CA",
+      "entryId": "CA-candidate-6c82f89565e189",
+      "name": "Niagara SkyWheel",
+      "siteId": "a9836bee-4a11-4a31-870f-8b833efc3f46",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "CA",
+      "entryId": "CA-candidate-05e7f7645eafbd",
+      "name": "Panorama Mountain Resort",
+      "siteId": "f1ae87c0-93dc-4d1a-b303-97e228a549ca",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "CA",
+      "entryId": "CA-candidate-discovery-sea-to-sky-gondola-20261126",
+      "name": "Sea to Sky Gondola",
+      "siteId": "c1f2ee9d-7ebb-41c5-9332-4ccdbe41e9bf",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CA",
+      "entryId": "CA-candidate-standalone-d4c5e1d103913c",
+      "name": "Skyline Luge Mont-Tremblant",
+      "siteId": "ba136b99-e441-4569-be10-17c9a9b8ba8d",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "CA",
+      "entryId": "CA-candidate-discovery-skylon-tower-20261125",
+      "name": "Skylon Tower",
+      "siteId": "341ba7ee-8495-43ca-9f67-df9736f9efb1",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CA",
+      "entryId": "CA-candidate-discovery-vancouver-lookout-20261125",
+      "name": "Vancouver Lookout",
+      "siteId": "d1139e33-9522-42a6-9640-73128adf752d",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CA",
+      "entryId": "CA-candidate-discovery-d91c2b984195f2",
+      "name": "Whirlpool Aero Car",
+      "siteId": "f89489c6-5772-4d87-bbcc-94a86c4571d5",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CA",
+      "entryId": "CA-candidate-discovery-92b7f3030c29bc",
+      "name": "White Water Walk",
+      "siteId": "b60d069f-639b-4b81-b98d-e13c964be77f",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CA",
+      "entryId": "CA-candidate-discovery-d9d575636efe74e7",
+      "name": "WildPlay Zipline to the Falls",
+      "siteId": "80755c3e-7eac-4c69-bade-a88121694e1f",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "CH",
+      "entryId": "CH-candidate-discovery-651263f938d4c8",
+      "name": "007 Bungy Verzasca",
+      "siteId": "c380d180-ca44-4f6a-8bf4-7e24e93a184c",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CH",
+      "entryId": "CH-park-7f6fb9df-5502-4d6a-959e-dbaa568544d6",
+      "name": "FLOOMZER Flumserberg",
+      "siteId": "fa0b181b-b7e8-46ab-9cb7-2ddf2fe863d5",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CH",
+      "entryId": "CH-candidate-standalone-e173d02f42dcd1",
+      "name": "Fräkigaudi",
+      "siteId": "b43f4a36-4048-49cd-ab31-80cf7a7c7149",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "CH",
+      "entryId": "CH-candidate-discovery-hammetschwand-20261128",
+      "name": "Hammetschwand Lift",
+      "siteId": "ae2b3898-3f38-47af-b337-ea5260737167",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CH",
+      "entryId": "CH-candidate-discovery-harderbahn-20261126",
+      "name": "Harderbahn",
+      "siteId": "b94dcbac-6056-4771-907f-67607e1ec978",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CH",
+      "entryId": "CH-park-50a97efe-c9c4-4030-962e-16e35d47e079",
+      "name": "Kronberg-Bobbahn",
+      "siteId": "9f456316-348f-4664-b41c-cf55d10b9bf2",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "CH",
+      "entryId": "CH-candidate-discovery-niesenbahn-20261126",
+      "name": "Niesenbahn",
+      "siteId": "a68b47d8-41e3-40b3-8f37-c6a12fda1518",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CH",
+      "entryId": "CH-candidate-standalone-d17fc77a234de1",
+      "name": "Sommerrodelbahn Oeschinensee",
+      "siteId": "56f47184-c077-4d2a-b202-cdb09ee59dda",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "CH",
+      "entryId": "CH-candidate-discovery-stoosbahn-20261126",
+      "name": "Stoosbahn",
+      "siteId": "57fd892a-dfbd-4a8d-8ee3-75cf269182df",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CL",
+      "entryId": "CL-candidate-discovery-funicular-santiago-20261126",
+      "name": "Funicular de Santiago",
+      "siteId": "9441282b-c275-4bee-bd4e-7036b665ab6b",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CL",
+      "entryId": "CL-candidate-discovery-sky-costanera-20261126",
+      "name": "Sky Costanera",
+      "siteId": "ec98780f-a3c6-481b-b4d4-c3d903e371a1",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "CL",
+      "entryId": "CL-candidate-discovery-teleferico-pio-nono-20261126",
+      "name": "Teleférico Pío Nono",
+      "siteId": "2353bd59-6500-4cbf-a3dd-145f7be86d4b",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "CL",
+      "entryId": "CL-candidate-discovery-teleferico-pedro-valdivia-20261127",
+      "name": "Teleférico Santiago — ligne Pedro de Valdivia",
+      "siteId": "6bc78fa7-0889-40c5-afb7-1313d928312b",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "CN",
+      "entryId": "CN-candidate-82d7ed26191682",
+      "name": "Badaling Sliding Car",
+      "siteId": "34654c76-67a7-4d58-8156-95296c5a6ec4",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "CN",
+      "entryId": "CN-candidate-f6764cf6b6da95",
+      "name": "Bay Glory",
+      "siteId": "471f2f0a-3175-487c-bd16-12d7b7fef942",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CN",
+      "entryId": "CN-candidate-discovery-canton-tower-20261127",
+      "name": "Canton Tower",
+      "siteId": "b3c47825-130b-4747-ab2f-8a42bed3766d",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CN",
+      "entryId": "CN-candidate-6700528a88949c",
+      "name": "Changsha Ferris Wheel",
+      "siteId": "0ce70d70-20be-4393-aaab-6d74d5aaf815",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CN",
+      "entryId": "CN-candidate-discovery-jin-mao-tower-observation-deck-20261128",
+      "name": "Jin Mao Tower Observation Deck",
+      "siteId": "b161f371-16a1-4d10-96d1-232157e6e3a8",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "CN",
+      "entryId": "CN-candidate-64246c8ed83953",
+      "name": "Star of Nanchang",
+      "siteId": "69415b5a-ef3b-575b-83a0-17455d5ddeb0",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CN",
+      "entryId": "CN-candidate-standalone-f04450aa802ebfe6",
+      "name": "Suzhou Eye",
+      "siteId": "86a4c0a1-c37e-4dc3-8a10-e8b34773ff18",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "CN",
+      "entryId": "CN-candidate-f981b50796e94c",
+      "name": "Tianjin Eye",
+      "siteId": "8f7f349b-4e1d-5e92-b9a3-dca866363537",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "CN",
+      "entryId": "CN-candidate-discovery-top-of-shanghai-observatory-20261125",
+      "name": "Top of Shanghai Observatory",
+      "siteId": "35a5ef04-9a7a-46db-a869-892b595b94f8",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CO",
+      "entryId": "CO-candidate-discovery-funicular-monserrate-20261126",
+      "name": "Funicular de Monserrate",
+      "siteId": "07f4593a-ba40-4d39-9354-120f16c7b92c",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CO",
+      "entryId": "CO-candidate-discovery-mirador-torre-colpatria-20261127",
+      "name": "Mirador Torre Colpatria",
+      "siteId": "6f36e11e-8e3c-4902-a0b4-493ee2f193d8",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CO",
+      "entryId": "CO-candidate-discovery-teleferico-monserrate-20261126",
+      "name": "Teleférico de Monserrate",
+      "siteId": "1f251a75-812e-4906-a334-ec55c36bf2d0",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CZ",
+      "entryId": "CZ-park-181ad192-be78-4818-88b3-98df111040e4",
+      "name": "Bobovka Lipno",
+      "siteId": "3716faba-51b5-441c-8f4e-59aa8e3ff098",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "CZ",
+      "entryId": "CZ-candidate-standalone-16eabf1e7c1f3f",
+      "name": "Bobovka Prosek",
+      "siteId": "7c0caa68-3971-4854-8033-6d24f9927389",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CZ",
+      "entryId": "CZ-park-66243ab8-bdb3-43ae-8409-81fc0310c56f",
+      "name": "Bobovka u mlýna",
+      "siteId": "d6bc9920-02da-4fb1-8801-4eeb8767a427",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CZ",
+      "entryId": "CZ-park-813ec867-ebb5-48a3-b07a-e61062364612",
+      "name": "Bobová dráha Němčičky",
+      "siteId": "7d5682a2-87f0-4c70-99c0-31b363488c6e",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CZ",
+      "entryId": "CZ-park-a582a121-a620-4403-b6b6-d19e153d3ed8",
+      "name": "Bobová dráha Pastviny",
+      "siteId": "22b6e012-2b8b-4d6f-aa62-080d8756bfda",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CZ",
+      "entryId": "CZ-candidate-discovery-petrin-tower-20261125",
+      "name": "Petřín Tower",
+      "siteId": "5172ed12-f98d-490d-a8a6-b1aaddd63c98",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "CZ",
+      "entryId": "CZ-candidate-discovery-zizkov-television-tower-20261128",
+      "name": "Žižkov Television Tower Observatory",
+      "siteId": "6faddc3b-08e9-4981-8f36-4fae5ac2bcbc",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-standalone-2d246c13195b0a",
+      "name": "Allgäu-Coaster",
+      "siteId": "022e44da-a85a-41e1-9124-44b6e436fdc5",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-standalone-80836e64-0911-4e37-aef1-39cd7499d4aa",
+      "name": "Allwetterrodelbahn Schöne Aussicht Weißenfels",
+      "siteId": "80836e64-0911-4e37-aef1-39cd7499d4aa",
+      "httpStatus": 200,
+      "publishedOwnImages": 5
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-standalone-3abbd360-2390-40bb-bd04-e8fbbbcc5620",
+      "name": "Alpine Coaster Kolbensattel",
+      "siteId": "3abbd360-2390-40bb-bd04-e8fbbbcc5620",
+      "httpStatus": 200,
+      "publishedOwnImages": 5
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-standalone-b593d380-49b9-4c5d-b08c-00cc378182b3",
+      "name": "Alpsee Coaster",
+      "siteId": "b593d380-49b9-4c5d-b08c-00cc378182b3",
+      "httpStatus": 200,
+      "publishedOwnImages": 8
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-standalone-6766e963-cf8b-4210-9b02-9b6ebed6c92c",
+      "name": "AlpspitzCOASTER",
+      "siteId": "6766e963-cf8b-4210-9b02-9b6ebed6c92c",
+      "httpStatus": 200,
+      "publishedOwnImages": 5
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-discovery-berlin-tv-tower-20261125",
+      "name": "Berlin TV Tower",
+      "siteId": "6cc2d748-9b75-4f8f-adc2-68a1c5b7d98f",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-standalone-c7f13ddc-5576-4310-ac71-2e98a5d696a9",
+      "name": "Blomberg Blitz",
+      "siteId": "c7f13ddc-5576-4310-ac71-2e98a5d696a9",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-standalone-ccc33ef6-fe6b-4611-8655-c616e1a304ab",
+      "name": "Bobbahn Donnstetten",
+      "siteId": "ccc33ef6-fe6b-4611-8655-c616e1a304ab",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-standalone-8a0ad048-04c6-485a-827d-ec5c42617db4",
+      "name": "Brocken-Coaster",
+      "siteId": "8a0ad048-04c6-485a-827d-ec5c42617db4",
+      "httpStatus": 200,
+      "publishedOwnImages": 6
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-standalone-79535465-11be-4817-9e09-ca8fe376eb1f",
+      "name": "Chiemgau Coaster",
+      "siteId": "79535465-11be-4817-9e09-ca8fe376eb1f",
+      "httpStatus": 200,
+      "publishedOwnImages": 5
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-standalone-02a41616-64b5-4c8c-9c76-869b1fbb3dfa",
+      "name": "Erlebnis-Rodelbahn Ruhla",
+      "siteId": "02a41616-64b5-4c8c-9c76-869b1fbb3dfa",
+      "httpStatus": 200,
+      "publishedOwnImages": 8
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-standalone-c2b32b83-ec44-4d97-b85c-b1ffc21e5ad5",
+      "name": "Fröschbrunna Coaster",
+      "siteId": "c2b32b83-ec44-4d97-b85c-b1ffc21e5ad5",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-standalone-46a57823-75cd-4ff3-9fde-495ad0204b1b",
+      "name": "Hasenhorn Coaster",
+      "siteId": "46a57823-75cd-4ff3-9fde-495ad0204b1b",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-discovery-abeb6c93e2f038",
+      "name": "HiFlyer Hamburg",
+      "siteId": "de0ab809-1661-4421-bd91-9339fd9cec38",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-standalone-cc34b1b2-58b4-4368-8d6c-24ab6919fc48",
+      "name": "Jaudenhangflitzer",
+      "siteId": "cc34b1b2-58b4-4368-8d6c-24ab6919fc48",
+      "httpStatus": 200,
+      "publishedOwnImages": 5
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-discovery-koelntriangle-cologne-view-20261128",
+      "name": "KölnTriangle Cologne View",
+      "siteId": "67435694-d1e0-44ef-8832-6bf0b997796f",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-standalone-3bc3d9b1-b0bc-4b3d-a3ae-353411c6ec73",
+      "name": "LEITNER Natur-Bobbahn Berlin",
+      "siteId": "3bc3d9b1-b0bc-4b3d-a3ae-353411c6ec73",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-a0ac84e5a9cacb",
+      "name": "Loreley-Bob",
+      "siteId": "f86e0223-83b4-4090-b476-717b51776232",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-discovery-nerobergbahn-wiesbaden-20261126",
+      "name": "Nerobergbahn",
+      "siteId": "02737113-c512-40bc-831e-a026caece346",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-park-9f0be526-a8d7-4bfe-9932-31598aacf574",
+      "name": "Odenwaldbob — Sommerrodelbahn Wald-Michelbach",
+      "siteId": "779ee07b-a8e0-4cca-b21d-54d457b9bf94",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-discovery-panorama-tower-leipzig-20261128",
+      "name": "Panorama Tower Leipzig Observation Deck",
+      "siteId": "0a9a23ed-7450-43f8-860f-ffb97981eb36",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-discovery-rheinturm-duesseldorf-20261125",
+      "name": "Rheinturm Düsseldorf",
+      "siteId": "6691efc8-0bad-41c3-9b13-e9b3562a3940",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-standalone-5b0db31ce6dab6",
+      "name": "Ritz Racer Willingen",
+      "siteId": "8a1328ce-3105-484e-bd0f-3f09a1674768",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-standalone-8e2ee4e1-06a5-4805-bfd4-9898a9febd0c",
+      "name": "Rodelbahn Petersberg",
+      "siteId": "8e2ee4e1-06a5-4805-bfd4-9898a9febd0c",
+      "httpStatus": 200,
+      "publishedOwnImages": 5
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-20052a9d304097",
+      "name": "Rodelzentrum Kaisersbach",
+      "siteId": "83390ca7-a612-4a9f-bcf5-340c671d996c",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-discovery-schwebebahn-dresden-20261126",
+      "name": "Schwebebahn Dresden",
+      "siteId": "81f63fac-0511-406b-9041-254077a2ad0a",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-discovery-seilbahn-koblenz-20261127",
+      "name": "Seilbahn Koblenz",
+      "siteId": "a8e9e3da-bb90-482e-9c34-14b5ad4e34ef",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-f828e0f7c6953e",
+      "name": "Sommerbobbahn Erpfingen - Freizeitbetriebe Möck",
+      "siteId": "f048d619-bf35-4e4a-81bc-4000c38d591b",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-4c021d67f83d96",
+      "name": "Sommerrodelbahn Bad Doberan",
+      "siteId": "2a39c14d-48f8-4877-aac9-343e1a331354",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-standalone-a55847c8-a9ff-4026-9b6f-99e049ceb0ca",
+      "name": "Sommerrodelbahn Classic",
+      "siteId": "a55847c8-a9ff-4026-9b6f-99e049ceb0ca",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-standalone-d727843f-43ec-40b1-8c0e-8f303232c715",
+      "name": "Sommerrodelbahn Erbeskopf",
+      "siteId": "d727843f-43ec-40b1-8c0e-8f303232c715",
+      "httpStatus": 200,
+      "publishedOwnImages": 6
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-4ce70cf4ce1e8b",
+      "name": "Sommerrodelbahn Garmisch-Partenkirchen",
+      "siteId": "446f04b2-7bf3-4b30-beeb-ab822935f64f",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-park-59e34ae2-6443-4fab-8f6c-dbfda3eb850a",
+      "name": "Sommerrodelbahn Gutach",
+      "siteId": "3c36f9c6-432c-46cb-b619-d56970661efa",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-standalone-f1037f4762bef3",
+      "name": "Sommerrodelbahn Hocheck",
+      "siteId": "e9654579-f599-4e11-8873-f63714b6a45f",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-standalone-43538b2eca18f2",
+      "name": "Sommerrodelbahn Hoherodskopf",
+      "siteId": "f95ad842-8a79-4067-a063-0cf1fc625349",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-838a83725c4441",
+      "name": "Sommerrodelbahn Hündle",
+      "siteId": "a49ffd3f-3502-4b8d-985f-105f8a830efb",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-04a04741efdfd7",
+      "name": "Sommerrodelbahn Kohren-Sahlis",
+      "siteId": "76366fa2-b8da-4671-9cd8-6af017cc602e",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-2ae1371b43102d",
+      "name": "Sommerrodelbahn Oberwiesenthal",
+      "siteId": "6344aa13-1fa4-4df1-a464-42d98b493047",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-8a4f1878921880",
+      "name": "Sommerrodelbahn Oderwitz",
+      "siteId": "c3915e57-01bf-486e-a932-db220a0eea66",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-b938aeae488469",
+      "name": "Sommerrodelbahn Saar-Rodel",
+      "siteId": "9dfcb7e3-5609-4ba4-8dd8-53f9bf1eb650",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-c42faeedee8ee9",
+      "name": "Sommerrodelbahn Sankt Andreasberg",
+      "siteId": "917763c5-4d81-4546-a8f2-f67779880a07",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-standalone-schliersberg-20261115",
+      "name": "Sommerrodelbahn Schliersbergalm",
+      "siteId": "71704ca5-5720-4f2b-bc8d-d6b1a0c67d5e",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-634964be127c93",
+      "name": "Sommerrodelbahn Tegelberg",
+      "siteId": "b226a5a1-72ad-4188-b483-2e622ef02b9f",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-4d4990d71176b2",
+      "name": "Sommerrodelbahn Willingen",
+      "siteId": "af282486-25bb-4f08-a29f-e03de72a0be9",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-standalone-565d6e02d9562d",
+      "name": "Sparkassen-Sommerrodelbahn am Stausee Oberwald",
+      "siteId": "b29d69bf-e3e6-45ec-a443-b2c537330232",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-discovery-standseilbahn-dresden-20261126",
+      "name": "Standseilbahn Dresden",
+      "siteId": "a198248c-992c-480d-a5b9-2ece20c05de8",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-park-ec87d6d1-534f-4ae4-95e8-abfc4112ba82",
+      "name": "Sternrodler",
+      "siteId": "bb7a1741-c681-4883-a977-45e738cb83c0",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "DE",
+      "entryId": "DE-candidate-discovery-1f009f30180e49",
+      "name": "Weltballon Berlin",
+      "siteId": "ab7e541b-ec8c-41b9-88fa-2bd670ecbf99",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "DK",
+      "entryId": "DK-candidate-discovery-marsk-tower-20261127",
+      "name": "Marsk Tower",
+      "siteId": "ee6b68fd-00de-4e07-8ea2-10ebff7ffc08",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "EC",
+      "entryId": "EC-candidate-discovery-teleferiqo-quito-20261127",
+      "name": "TelefériQo de Quito",
+      "siteId": "c2ba09a3-60bb-4b7c-83d9-aa3b5a20574f",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "EE",
+      "entryId": "EE-candidate-847a9466f32c0b",
+      "name": "Skywheel of Tallinn",
+      "siteId": "651407c6-ba5d-4e08-86b8-07ae75b78149",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "EE",
+      "entryId": "EE-candidate-discovery-tallinn-tv-tower-20261125",
+      "name": "Tallinn TV Tower",
+      "siteId": "e077df0f-c5bb-4d5f-bd22-7730e3f49ee8",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "EG",
+      "entryId": "EG-candidate-discovery-cairo-tower-20261127",
+      "name": "Cairo Tower",
+      "siteId": "1eb69b12-25a7-4518-83d2-3abcfe8cdfa3",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "ES",
+      "entryId": "ES-candidate-discovery-faro-moncloa-20261127",
+      "name": "Faro de Moncloa",
+      "siteId": "1db77634-73a3-4627-a7cf-b4da20481941",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "ES",
+      "entryId": "ES-candidate-discovery-1182b2f2f1a8d3",
+      "name": "Límite Zero — tyrolienne Espagne–Portugal",
+      "siteId": "00946076-78d4-4db4-8841-2cf1d640094e",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "ES",
+      "entryId": "ES-candidate-discovery-mirador-madrid-cibeles-20261127",
+      "name": "Mirador Madrid",
+      "siteId": "e24e63fb-b0c6-4cdd-b3eb-fe25af4e13b3",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "ES",
+      "entryId": "ES-candidate-discovery-mirador-torre-glories-20261127",
+      "name": "Mirador Torre Glòries",
+      "siteId": "5ae63369-a550-4fa9-85df-0413e6f7040e",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "ES",
+      "entryId": "ES-candidate-discovery-montjuic-cable-car-20261125",
+      "name": "Montjuïc Cable Car",
+      "siteId": "806384d6-fa8d-4752-8432-30eed57166eb",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "ES",
+      "entryId": "ES-candidate-discovery-teleferic-del-port-20261125",
+      "name": "Telefèric del Port",
+      "siteId": "2b962d25-7998-4cdb-9a0d-732d5bffae38",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "ES",
+      "entryId": "ES-candidate-discovery-teleferico-madrid-20261127",
+      "name": "Teleférico de Madrid",
+      "siteId": "d9e69764-2e94-49c5-b064-5bd04ca75d59",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FI",
+      "entryId": "FI-candidate-d94270eac2d1c8",
+      "name": "SkyWheel Helsinki",
+      "siteId": "ae6f1412-46ec-4202-a74b-78fb4c5cac63",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-candidate-discovery-91f1e3fca6cbc6",
+      "name": "Ballon Generali de Paris",
+      "siteId": "c8823aa8-65ab-4cd0-aada-2e814d0790e9",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-9a7818e7-3539-4845-9957-ff7e97028497",
+      "name": "Clécy Gliss",
+      "siteId": "9a7818e7-3539-4845-9957-ff7e97028497",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-1e5b7e2c-331f-435a-a5d7-9842c1532b28",
+      "name": "Draco’Snow",
+      "siteId": "1e5b7e2c-331f-435a-a5d7-9842c1532b28",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-43a2af2a-30d5-4866-a3e3-47d069f902f9",
+      "name": "Déval’luge",
+      "siteId": "43a2af2a-30d5-4866-a3e3-47d069f902f9",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-5ba1d1f2-5e0e-4599-adab-386fb16b9728",
+      "name": "Dévoluge",
+      "siteId": "5ba1d1f2-5e0e-4599-adab-386fb16b9728",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-3e8cdb05-5ee8-4c0a-ad4f-34cd525240a9",
+      "name": "Guzet Express",
+      "siteId": "3e8cdb05-5ee8-4c0a-ad4f-34cd525240a9",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-9b2259ea-f82e-456c-a606-621b82f65b7f",
+      "name": "L'Orrian Express",
+      "siteId": "9b2259ea-f82e-456c-a606-621b82f65b7f",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-abb6cba3-8941-496a-adb4-831ab3c8fce0",
+      "name": "La Comète",
+      "siteId": "abb6cba3-8941-496a-adb4-831ab3c8fce0",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-0dd99206-5ff2-4721-af07-da8cfce99b1f",
+      "name": "La Luge Dévale",
+      "siteId": "0dd99206-5ff2-4721-af07-da8cfce99b1f",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-a8b462e8-1dbf-4862-9151-6840c17d9183",
+      "name": "La Mine",
+      "siteId": "a8b462e8-1dbf-4862-9151-6840c17d9183",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-ee2e2b60-e894-4cc5-b70b-82fe722ae5d4",
+      "name": "Lou Bac Mountain",
+      "siteId": "ee2e2b60-e894-4cc5-b70b-82fe722ae5d4",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-46847372-e37d-4804-9db5-86fd17f1b6e9",
+      "name": "Luge 4 Saisons",
+      "siteId": "46847372-e37d-4804-9db5-86fd17f1b6e9",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-530ffe49-3392-4aeb-9370-dd8cc0bd8817",
+      "name": "Luge 4 Saisons",
+      "siteId": "530ffe49-3392-4aeb-9370-dd8cc0bd8817",
+      "httpStatus": 200,
+      "publishedOwnImages": 5
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-49853230-a1a6-4592-90b1-ad7e03374d31",
+      "name": "Luge 4 Saisons de Bernex",
+      "siteId": "49853230-a1a6-4592-90b1-ad7e03374d31",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-3ca66a78-92be-4265-bebd-935b861fc9d9",
+      "name": "Luge 4 saisons",
+      "siteId": "3ca66a78-92be-4265-bebd-935b861fc9d9",
+      "httpStatus": 200,
+      "publishedOwnImages": 5
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-0b1678ed-01a3-4f48-9873-53ca8be2ddea",
+      "name": "Luge Alpine Coaster de Chamonix",
+      "siteId": "0b1678ed-01a3-4f48-9873-53ca8be2ddea",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-2d446d1d-f3f3-4880-9fce-88e75997e9c5",
+      "name": "Luge Coaster Chamrousse",
+      "siteId": "2d446d1d-f3f3-4880-9fce-88e75997e9c5",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-d598ac25-f4fb-4085-b366-2371ca95d7d8",
+      "name": "Luge Molines Sensation",
+      "siteId": "d598ac25-f4fb-4085-b366-2371ca95d7d8",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-1ba2e17e-e7ea-4ef7-91dd-472e6011de40",
+      "name": "Luge Monty Express",
+      "siteId": "1ba2e17e-e7ea-4ef7-91dd-472e6011de40",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-0bfdfd47-8363-4f9d-959b-6fd331dca6e4",
+      "name": "Luge alpine du Plan Incliné",
+      "siteId": "0bfdfd47-8363-4f9d-959b-6fd331dca6e4",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-3e265e8c-6dff-49da-b3d2-4a76eb4f83d8",
+      "name": "Luge des Bois",
+      "siteId": "3e265e8c-6dff-49da-b3d2-4a76eb4f83d8",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-6af61037-c7eb-476f-86f3-3815bc9e4b53",
+      "name": "Luge des Cimes",
+      "siteId": "6af61037-c7eb-476f-86f3-3815bc9e4b53",
+      "httpStatus": 200,
+      "publishedOwnImages": 5
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-30dd9346-98af-47ac-9df9-fc137eb3ed94",
+      "name": "Luge du Caribou",
+      "siteId": "30dd9346-98af-47ac-9df9-fc137eb3ed94",
+      "httpStatus": 200,
+      "publishedOwnImages": 7
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-b3b096be-faf3-4477-b340-1ee12d0803b6",
+      "name": "Luge d’été de La Colmiane",
+      "siteId": "b3b096be-faf3-4477-b340-1ee12d0803b6",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-7397a904-b8be-4077-9da2-32d71a4802ee",
+      "name": "Luge sur Rail de l'Alpe d'Huez",
+      "siteId": "7397a904-b8be-4077-9da2-32d71a4802ee",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-e579d256-0744-4f49-b887-6c3fa5b99031",
+      "name": "Luge sur rail du Markstein",
+      "siteId": "e579d256-0744-4f49-b887-6c3fa5b99031",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-258c419a-5081-484e-a827-b7728ed6587d",
+      "name": "Luge sur rails : JIM La Sambuy",
+      "siteId": "258c419a-5081-484e-a827-b7728ed6587d",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-eba6c813-59ed-4c60-9cea-14f0cc3ecb4c",
+      "name": "Luge sur rails de La Schlucht",
+      "siteId": "eba6c813-59ed-4c60-9cea-14f0cc3ecb4c",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-53f83007-496b-4e03-a8ec-2d33be9321ab",
+      "name": "Luge sur rails du col de la Faucille",
+      "siteId": "53f83007-496b-4e03-a8ec-2d33be9321ab",
+      "httpStatus": 200,
+      "publishedOwnImages": 5
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-0d88b893-b067-4368-8b1c-fd7a28440136",
+      "name": "Lugik Parc",
+      "siteId": "0d88b893-b067-4368-8b1c-fd7a28440136",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-c9110d54-f4dd-44a7-9817-7ffaf648101c",
+      "name": "Mountain Twister",
+      "siteId": "c9110d54-f4dd-44a7-9817-7ffaf648101c",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-e703f8cf-d6e7-4a2b-ac7c-f9b6665d4755",
+      "name": "Norma Loops",
+      "siteId": "e703f8cf-d6e7-4a2b-ac7c-f9b6665d4755",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-candidate-discovery-8c603a6339cbd7",
+      "name": "PanoraMagique",
+      "siteId": "21e2b789-4781-4c1d-b303-417a496ab2bc",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-88fc20bb-4927-42cf-a6c8-09ff966fee61",
+      "name": "Praloops",
+      "siteId": "88fc20bb-4927-42cf-a6c8-09ff966fee61",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-2c2d7646-80e9-4685-b911-005afef3d93b",
+      "name": "Schlitte Mountain",
+      "siteId": "2c2d7646-80e9-4685-b911-005afef3d93b",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-ac34ddc0-9887-459b-ac11-6f3fe04920ca",
+      "name": "Speed Dragoz",
+      "siteId": "ac34ddc0-9887-459b-ac11-6f3fe04920ca",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-2be7c7a1-b10b-40b0-86ba-4df584faf181",
+      "name": "Speed Luge Vercors",
+      "siteId": "2be7c7a1-b10b-40b0-86ba-4df584faf181",
+      "httpStatus": 200,
+      "publishedOwnImages": 5
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-3283d263-279b-44a3-ba32-4dc04d7489d2",
+      "name": "Super Coaster",
+      "siteId": "3283d263-279b-44a3-ba32-4dc04d7489d2",
+      "httpStatus": 200,
+      "publishedOwnImages": 6
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-ce2e1fbf-374f-4730-a193-30bb8466f877",
+      "name": "Tricky Track",
+      "siteId": "ce2e1fbf-374f-4730-a193-30bb8466f877",
+      "httpStatus": 200,
+      "publishedOwnImages": 6
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-97cd7fcb-9e78-4d2a-83f0-34d4df044836",
+      "name": "Verdon Express",
+      "siteId": "97cd7fcb-9e78-4d2a-83f0-34d4df044836",
+      "httpStatus": 200,
+      "publishedOwnImages": 5
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-cdd41c34-e9c6-4d95-8220-909f8c308690",
+      "name": "Wiz Luge",
+      "siteId": "cdd41c34-e9c6-4d95-8220-909f8c308690",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "FR",
+      "entryId": "FR-standalone-505a6507-0ee2-40b7-b127-56446ebc2ab7",
+      "name": "X’TREME Luge",
+      "siteId": "505a6507-0ee2-40b7-b127-56446ebc2ab7",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "GB",
+      "entryId": "GB-candidate-discovery-853eb2916325747e",
+      "name": "Brighton i360",
+      "siteId": "e5307935-8773-462a-bf3d-7c0061615b31",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "GB",
+      "entryId": "GB-candidate-standalone-7fe2cfe1af8ee8",
+      "name": "Chatham Toboggan Run",
+      "siteId": "5741e424-fd83-45bd-adbc-0f94155bba51",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "GB",
+      "entryId": "GB-candidate-standalone-dd9a76b82b3d48",
+      "name": "Cresta Toboggan Run — Llandudno",
+      "siteId": "5bea846d-6151-426a-bb62-d471326f8b36",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "GB",
+      "entryId": "GB-candidate-discovery-east-hill-lift-hastings-20261126",
+      "name": "East Hill Lift",
+      "siteId": "73ae74b8-49e5-41a4-826f-80fb1bd3e170",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "GB",
+      "entryId": "GB-candidate-discovery-b19f183565d402",
+      "name": "Helix — ArcelorMittal Orbit",
+      "siteId": "175b12ed-6427-4f3e-b9e5-dc2ffc8b91fd",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "GB",
+      "entryId": "GB-park-e2f54f75-6265-4aea-8752-6efaefb12f79",
+      "name": "Hillend Alpine Coaster",
+      "siteId": "162bd718-f375-4d1b-a316-e4d50f1ad91b",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "GB",
+      "entryId": "GB-candidate-discovery-163104924676f7b4",
+      "name": "Llandudno Cable Car",
+      "siteId": "b17dcec6-82dc-4dcd-93e5-85741b1e2520",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "GB",
+      "entryId": "GB-candidate-discovery-fb1f66688697ac68",
+      "name": "London Cable Car",
+      "siteId": "a05c8736-0ce5-4a3d-bcdc-fb4fc4904108",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "GB",
+      "entryId": "GB-candidate-1846c28620b223",
+      "name": "London Eye",
+      "siteId": "1950afc0-e443-4031-a325-707feda5a8e8",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "GB",
+      "entryId": "GB-candidate-discovery-sky-garden-20261125",
+      "name": "Sky Garden",
+      "siteId": "4a5a3241-1867-4cbe-b5a3-d6bc28112d2e",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "GB",
+      "entryId": "GB-candidate-discovery-spinnaker-20261127",
+      "name": "Spinnaker Tower",
+      "siteId": "5cb2b798-e0fb-4c39-8ab7-4363181c2e3d",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "GB",
+      "entryId": "GB-candidate-discovery-917b72e4fb69d19a",
+      "name": "The Falkirk Wheel",
+      "siteId": "1e9d9fdc-e99c-4ecd-8f50-64c494b36fa6",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "GB",
+      "entryId": "GB-candidate-discovery-view-from-the-shard-20261125",
+      "name": "The View from The Shard",
+      "siteId": "7e72a226-877d-41ff-aeb2-d299f794ca7e",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "GB",
+      "entryId": "GB-candidate-discovery-629e501ddf0c64",
+      "name": "Velocity — Zip World Penrhyn Quarry",
+      "siteId": "7b1438b1-f19d-4bbf-ab6c-98eb69db9b58",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "GB",
+      "entryId": "GB-candidate-discovery-87f09723f38fd673",
+      "name": "Wheel of Liverpool",
+      "siteId": "ca180ae2-dba9-4ccf-8b1e-0df2f4cbb4ac",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "GE",
+      "entryId": "GE-candidate-41eec184fd6f11",
+      "name": "Batumi Panoramic Wheel",
+      "siteId": "a2f4ecb4-3131-49bf-b35b-7ff90201dd72",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "GE",
+      "entryId": "GE-candidate-discovery-e6d02474257cb3",
+      "name": "Tbilisi Balloon",
+      "siteId": "98b9ce33-601d-4115-8c71-25ad62ccaa1d",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "HK",
+      "entryId": "HK-candidate-discovery-dhl-hong-kong-balloon-20261127",
+      "name": "DHL Hong Kong Balloon",
+      "siteId": "fdcabbc6-1385-49cc-8cbc-b4908831a049",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "HK",
+      "entryId": "HK-candidate-558e4714d0a8c2",
+      "name": "Hong Kong Observation Wheel",
+      "siteId": "b5b5127d-b1bc-49c5-a8cc-b2d73389934d",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "HK",
+      "entryId": "HK-candidate-discovery-bdf95c6242a3c6fc",
+      "name": "Ngong Ping 360 Cable Car",
+      "siteId": "d99d6e51-cb0d-4088-a7e0-557fcf945838",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "HK",
+      "entryId": "HK-candidate-discovery-peak-tram-20261125",
+      "name": "Peak Tram",
+      "siteId": "992b82f5-d27a-4480-86a6-c4d1fda644be",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "HK",
+      "entryId": "HK-candidate-discovery-sky-terrace-428-20261125",
+      "name": "Sky Terrace 428",
+      "siteId": "f98b1510-a0ee-46f3-98fc-eb1e9b0e3f3d",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "HR",
+      "entryId": "HR-candidate-discovery-dubrovnik-cable-car-20261125",
+      "name": "Dubrovnik Cable Car",
+      "siteId": "e3f86469-452a-42e2-bfb8-5cddba1c0669",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "HU",
+      "entryId": "HU-candidate-discovery-556b397ac50f58",
+      "name": "BalloonFly Budapest",
+      "siteId": "dca37ef2-9626-41e8-8cd2-4c1b77feb6a7",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "HU",
+      "entryId": "HU-candidate-624c24722c02bd",
+      "name": "Ferris Wheel of Budapest",
+      "siteId": "f2c62e9b-bab0-430c-91d7-6b55aed8f7fc",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "HU",
+      "entryId": "HU-candidate-standalone-edb60b82f0b0f0",
+      "name": "Soproni Bobpálya",
+      "siteId": "ea91d336-cd45-44b9-a458-f5bf4181e197",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "HU",
+      "entryId": "HU-park-d28e9969-89aa-45d8-a297-49eefe8cacf6",
+      "name": "Visegrádi Bobpálya",
+      "siteId": "41e3628d-6650-4988-9489-8ac31fa8c504",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "HU",
+      "entryId": "HU-park-8c51d749-cdf3-46de-9d73-6d63037eec09",
+      "name": "X-Trém Bob Szilvásvárad",
+      "siteId": "bf784c11-f31d-44ea-88c6-69f8c82e2737",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "ID",
+      "entryId": "ID-candidate-da2446813242e7",
+      "name": "J-SKY Ferris Wheel",
+      "siteId": "a05fb104-8e4d-4844-b12d-3bd2b176cad2",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "IN",
+      "entryId": "IN-candidate-discovery-gulmarg-gondola-20261126",
+      "name": "Gulmarg Gondola",
+      "siteId": "32d68a81-523a-4f25-8984-aa6701fe33dd",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "IS",
+      "entryId": "IS-candidate-631a8dcd6a53f2",
+      "name": "FlyOver Iceland",
+      "siteId": "1df9651e-07f8-4878-b7d6-b62caf5e036f",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "IT",
+      "entryId": "IT-park-aab065ef-8934-4c87-96a6-bd180e93432d",
+      "name": "Alpyland Mottarone",
+      "siteId": "a1598e76-22c8-4e81-88d8-771cdf86c1f8",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "IT",
+      "entryId": "IT-candidate-discovery-cb7eff7281ba02",
+      "name": "Ballon de la Villa Borghese (L’Ottavo Colle)",
+      "siteId": "839ff04f-11c2-4888-a66c-1adcddda86ef",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "IT",
+      "entryId": "IT-standalone-e1af2dac-4f6c-404d-9844-47b4e6048783",
+      "name": "Bardonecchia Alpine Coaster",
+      "siteId": "e1af2dac-4f6c-404d-9844-47b4e6048783",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "IT",
+      "entryId": "IT-standalone-85aea3b3-6974-4213-870e-d91a484103a3",
+      "name": "Bob Su Rotaia",
+      "siteId": "85aea3b3-6974-4213-870e-d91a484103a3",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "IT",
+      "entryId": "IT-park-c814c4dd-baaf-4b49-9c97-ce94acfefad3",
+      "name": "Funbob Monte Baranci",
+      "siteId": "9edc99d2-e242-403d-9cf0-1c73deabbf93",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "IT",
+      "entryId": "IT-candidate-discovery-mole-antonelliana-lift-20261128",
+      "name": "Mole Antonelliana — Ascensore Panoramico",
+      "siteId": "77b83522-55d7-40f3-90d9-781bb352a9ba",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "IT",
+      "entryId": "IT-candidate-discovery-skyway-monte-bianco-20261128",
+      "name": "Skyway Monte Bianco",
+      "siteId": "9b5addc1-ddb4-450f-b1df-f9340c3333af",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "IT",
+      "entryId": "IT-candidate-discovery-torre-branca-20261128",
+      "name": "Torre Branca",
+      "siteId": "225dc050-09ea-43a8-b7bc-beffbaacd36e",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "IT",
+      "entryId": "IT-candidate-discovery-12c4dd5738319d",
+      "name": "Volo dell’Angelo — Dolomiti Lucane",
+      "siteId": "347a0c05-5f7a-4258-8940-085bee1a34c4",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "JO",
+      "entryId": "JO-candidate-discovery-7db34fc67aae91",
+      "name": "Petra Balloon",
+      "siteId": "1cf37536-fa7b-4a49-a989-8250cd19c3ef",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-2a1dae09eb87da",
+      "name": "Amuran",
+      "siteId": "aacbd338-47e5-439b-ae61-6d5bcaa6449b",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-befco-bakauke-20261128",
+      "name": "Befco Bakauke Observation Room",
+      "siteId": "54a26f3d-9359-41ef-92c0-92e2a2c522be",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-beppu-ropeway-20261128",
+      "name": "Beppu Ropeway",
+      "siteId": "d0322679-e0b0-4282-a7ab-4c402b915d84",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-beppu-tower-20261128",
+      "name": "Beppu Tower",
+      "siteId": "b3e2f7bb-ef87-4fce-a44c-55ed8790048a",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-chiba-port-tower-20261128",
+      "name": "Chiba Port Tower Observation Deck",
+      "siteId": "9af4c8c5-c24b-436b-94e7-02debd61c5f6",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-mirai-tower-20261128",
+      "name": "Chubu Electric Power MIRAI TOWER",
+      "siteId": "5537f401-d9d3-42be-8cb0-fa7def639f79",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-5e9f105844edd3",
+      "name": "Diamond and Flower Ferris Wheel",
+      "siteId": "7e2dd93e-d506-4044-b6c1-8d20e913fddd",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-fukuoka-tower-20261127",
+      "name": "Fukuoka Tower",
+      "siteId": "bb28d62e-0114-4a9c-94e5-9111d2103e7c",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-goryokaku-tower-20261128",
+      "name": "Goryōkaku Tower Observation Deck",
+      "siteId": "570e68ea-6d1f-4c78-8b2a-96a40c955d2a",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-harukas-300-20261128",
+      "name": "HARUKAS 300",
+      "siteId": "427abc92-2fe7-4c04-bb81-769189963cfa",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-49204b461ffa56",
+      "name": "HEP FIVE Ferris Wheel",
+      "siteId": "74c01914-71db-4158-affe-35bf4ceed79a",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-hakata-port-tower-20261128",
+      "name": "Hakata Port Tower Observation Deck",
+      "siteId": "0ab30ad1-6f86-46ee-b7af-7019d487953a",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-hakone-komagatake-ropeway-20261126",
+      "name": "Hakone Komagatake Ropeway",
+      "siteId": "f6d63f9d-8cfb-42f2-a3d1-113c9988042d",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-hakone-ropeway-20261126",
+      "name": "Hakone Ropeway",
+      "siteId": "ca5d5cb2-e1e6-4bdc-8269-385adff8af60",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-hiroshima-orizuru-tower-20261128",
+      "name": "Hiroshima Orizuru Tower",
+      "siteId": "9d209a16-4f7b-4806-b757-6aaffdd16521",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-jr-tower-t38-20261128",
+      "name": "JR Tower Observatory T38",
+      "siteId": "39e2b58e-46ad-4572-8d19-1397cd47263f",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-kaikyo-yume-tower-20261128",
+      "name": "Kaikyō Yume Tower",
+      "siteId": "c6f99d2a-65bf-4a2d-943b-1c5ba02ed9d3",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-kobe-port-tower-20261127",
+      "name": "Kobe Port Tower",
+      "siteId": "c67bef50-0dd1-4383-925d-e0c6006aa831",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-kuchu-teien-observatory-20261125",
+      "name": "Kuchu Teien Observatory",
+      "siteId": "719cc6ad-f1e4-4cf7-a355-8b5480a5bf84",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-87570422e6c85b",
+      "name": "MOSAIC Big Ferris Wheel",
+      "siteId": "f6742708-a40b-4b45-b726-f43daff2259d",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-midland-square-sky-promenade-20261128",
+      "name": "Midland Square Sky Promenade",
+      "siteId": "02e61801-5316-487b-8a3d-e28233879286",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-miyajima-ropeway-20261126",
+      "name": "Miyajima Ropeway",
+      "siteId": "f814ea61-0d0c-480c-9b78-d8a411fbec7e",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-mojiko-retro-observation-room-20261128",
+      "name": "Mojikō Retro Observation Room",
+      "siteId": "b636d6a4-8f74-47f6-886f-16c7b3ff28a4",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-nidec-kyoto-tower-20261128",
+      "name": "Nidec Kyoto Tower",
+      "siteId": "0930ad16-5954-4de8-b763-91087b2b0025",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-395e105b7b4012",
+      "name": "OSAKA WHEEL",
+      "siteId": "e42ee082-9559-5e1d-b7cf-e8b0170b39f7",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-0c2e7732f201b4",
+      "name": "Osaka Sakai Balloon",
+      "siteId": "46389fcf-0e2c-411c-a01c-de0312afe1d5",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-shibuya-sky-20261125",
+      "name": "SHIBUYA SKY",
+      "siteId": "e4fd94f6-7bbb-433a-be43-f1ca44821bc3",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-sakishima-cosmo-observatory-20261128",
+      "name": "Sakishima Cosmo Tower Observatory",
+      "siteId": "dd1e750c-cfd5-4008-8004-7c4e828880d6",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-moiwa-ropeway-20261128",
+      "name": "Sapporo Mt. Moiwa Ropeway",
+      "siteId": "c9128559-ff97-4b5e-85b0-28e9208df0d3",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-sapporo-tv-tower-20261125",
+      "name": "Sapporo TV Tower",
+      "siteId": "bd270dd1-5cc5-4f4c-85a0-de0bdd92cd05",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-shinhotaka-ropeway-20261126",
+      "name": "Shinhotaka Ropeway",
+      "siteId": "63c6d8d1-ae68-4810-9ef1-5477e307acac",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-d0b93173cbf01d",
+      "name": "Sky-Boat",
+      "siteId": "16c6f079-ecd3-4a18-bc2b-4e7a2c337886",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-db542127e800ef",
+      "name": "Tempozan Ferris Wheel",
+      "siteId": "c694fb12-2689-4933-89be-06ee6c8c467d",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-tokyo-city-view-20261128",
+      "name": "Tokyo City View",
+      "siteId": "9f68a119-639e-4c54-8172-67b42585ad75",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-tokyo-metropolitan-government-observatories-20261128",
+      "name": "Tokyo Metropolitan Government Building Observatories",
+      "siteId": "67238c09-3f7d-4124-b72e-27f4301e68c4",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-tokyo-skytree-20261125",
+      "name": "Tokyo Skytree",
+      "siteId": "2fbcefe2-76f9-41c0-be7b-bc3638f12f2e",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-tokyo-tower-20261125",
+      "name": "Tokyo Tower",
+      "siteId": "37e2047f-bf43-46d3-be0e-72da8bf20c19",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-tsutenkaku-tower-20261127",
+      "name": "Tsutenkaku Tower",
+      "siteId": "b3718c55-4004-4111-ae58-db8a1f093782",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-yokohama-air-cabin-20261124",
+      "name": "Yokohama Air Cabin",
+      "siteId": "6a44e756-54ea-4e25-b2e8-020d23ec0f26",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-yokohama-marine-tower-20261128",
+      "name": "Yokohama Marine Tower",
+      "siteId": "a205c5fc-9e3e-45af-8d3e-586978dd987e",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "JP",
+      "entryId": "JP-candidate-discovery-d4cf8880da9b16",
+      "name": "nORIA",
+      "siteId": "7aa68b76-331f-46ee-8b5c-95795629917a",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "KH",
+      "entryId": "KH-candidate-discovery-2c16dbe92a1350",
+      "name": "Angkor Balloon",
+      "siteId": "35d56008-8574-4662-a2e3-994eb36dedae",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "KH",
+      "entryId": "KH-candidate-426ef7b6b0d835",
+      "name": "Angkor Eye",
+      "siteId": "b458da08-a3da-4e53-85e5-1b5e33b16b57",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "KR",
+      "entryId": "KR-candidate-standalone-83338432442c73",
+      "name": "Arii Hills Zipwire — Jeongseon",
+      "siteId": "56b41750-e5a1-4721-b4bf-225aaf8c3409",
+      "httpStatus": 200,
+      "publishedOwnImages": 0
+    },
+    {
+      "countryCode": "KR",
+      "entryId": "KR-candidate-discovery-busan-tower-20261128",
+      "name": "Busan Tower",
+      "siteId": "4f31f731-e638-4379-8dd0-2376b7c35ee8",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "KR",
+      "entryId": "KR-candidate-discovery-1ff4ac48854ae5",
+      "name": "Flying Suwon",
+      "siteId": "d04426fe-8ec7-425d-9e7f-80ca7d20924b",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "KR",
+      "entryId": "KR-candidate-discovery-n-seoul-tower-20261125",
+      "name": "N SEOUL TOWER",
+      "siteId": "1bfcc3e8-7a40-41f8-91a4-0e9693e73b3f",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "KR",
+      "entryId": "KR-candidate-discovery-namsan-cable-car-20261125",
+      "name": "Namsan Cable Car",
+      "siteId": "fc74c395-e211-41f8-bc0a-1bed25c36eb4",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "KR",
+      "entryId": "KR-candidate-discovery-seoul-sky-20261125",
+      "name": "SEOUL SKY",
+      "siteId": "a1d56dc1-bdc6-4159-8fc4-cb698f9df110",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "KR",
+      "entryId": "KR-candidate-discovery-220e0945c2e59e",
+      "name": "SEOULDAL — Seoul Moon",
+      "siteId": "1ee3a830-9cac-4c18-a1c5-27367ee860bd",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "KR",
+      "entryId": "KR-candidate-discovery-seorak-cable-car-20261126",
+      "name": "Seorak Cable Car",
+      "siteId": "b0633098-9aff-4841-9ff3-96c5421b7ca6",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "KR",
+      "entryId": "KR-candidate-standalone-0f95f79317187a",
+      "name": "Skyline Luge Busan",
+      "siteId": "b7da9b3e-fd8c-4dca-9a91-0542e557afec",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "KR",
+      "entryId": "KR-candidate-standalone-5f91351dd67b29",
+      "name": "Skyline Luge Tongyeong",
+      "siteId": "c4a7a4ae-bbb1-486f-aa6a-b362498628af",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "KR",
+      "entryId": "KR-candidate-standalone-25023c9dd1cd28",
+      "name": "Skyline Zipwire — Nami Island",
+      "siteId": "f619573f-a2ca-43cf-8b4a-5efe080dfa8a",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "LK",
+      "entryId": "LK-candidate-discovery-lotus-tower-observation-deck-20261128",
+      "name": "Colombo Lotus Tower Observation Deck",
+      "siteId": "c430bddf-dbaf-44c1-aadb-93b2fea287c4",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "LT",
+      "entryId": "LT-candidate-5464edde20d57d",
+      "name": "Palanga Sky Wheel",
+      "siteId": "1b45ed19-a646-4433-8b99-cd623bc0e39f",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "LT",
+      "entryId": "LT-candidate-discovery-vilnius-tv-tower-20261125",
+      "name": "Vilnius TV Tower",
+      "siteId": "d0772264-6f21-4947-9ed4-834f36a6e286",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "LV",
+      "entryId": "LV-candidate-d5b78fdaef20b9",
+      "name": "Riga Rise",
+      "siteId": "fbc98591-3b14-426f-a3f1-af8d2c3344ca",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "MO",
+      "entryId": "MO-candidate-discovery-ed48ddea6705793a",
+      "name": "Golden Reel",
+      "siteId": "a241ed1c-6ce5-456b-8126-8c1d7f08c50e",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "MO",
+      "entryId": "MO-candidate-discovery-64f20a87c649ce",
+      "name": "Macau Tower Bungy Jump",
+      "siteId": "1e6aaf84-ba08-4acd-b068-5e0ae206ed29",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "MO",
+      "entryId": "MO-candidate-discovery-macau-tower-deck-20261125",
+      "name": "Macau Tower Observation Deck",
+      "siteId": "b6e4c97e-9503-4391-8bbf-aca654e5d2b4",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "MO",
+      "entryId": "MO-candidate-discovery-ff809375516ddb2e",
+      "name": "Macau Tower Skywalk",
+      "siteId": "0c07145f-ea9d-462e-ab07-e23806ee133f",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "MO",
+      "entryId": "MO-candidate-discovery-f6b745d5b0628c86",
+      "name": "Macau Tower Tower Climb",
+      "siteId": "e4672f67-f21b-4461-b044-5ba27420898d",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "MX",
+      "entryId": "MX-candidate-discovery-mirador-torre-latino-20261125",
+      "name": "Mirador Torre Latino",
+      "siteId": "36301f79-5698-4c81-b5c2-a3e48fbb90c8",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "MX",
+      "entryId": "MX-candidate-discovery-paseo-teleferico-durango-20261127",
+      "name": "Paseo Teleférico Durango",
+      "siteId": "d1b00b4a-6744-4f93-a666-f5119594b558",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "MX",
+      "entryId": "MX-candidate-discovery-teleferico-orizaba-20261127",
+      "name": "Teleférico de Orizaba",
+      "siteId": "ee89f70d-d026-434c-b32e-733aa2cfa5f6",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "MX",
+      "entryId": "MX-candidate-discovery-teleferico-taxco-20261127",
+      "name": "Teleférico de Taxco",
+      "siteId": "ec6a22c8-4c9c-4bbf-a59a-ac8cea603db6",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "MX",
+      "entryId": "MX-candidate-discovery-teleferico-torreon-20261127",
+      "name": "Teleférico de Torreón",
+      "siteId": "2c855871-1a65-4a41-abb7-f9e1e2eb965c",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "MX",
+      "entryId": "MX-candidate-discovery-teleferico-zacatecas-20261127",
+      "name": "Teleférico de Zacatecas",
+      "siteId": "07815501-7033-4c73-b693-79f764bdc401",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "MX",
+      "entryId": "MX-candidate-standalone-0a7d7d4b4d6bd0",
+      "name": "Tobogán de la Montaña",
+      "siteId": "53a2d607-39ac-4664-9a33-cac8da552af9",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "MY",
+      "entryId": "MY-candidate-discovery-awana-skyway-20261125",
+      "name": "Awana SkyWay",
+      "siteId": "bb62c0eb-03cc-4340-b527-4575f1dd4763",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "MY",
+      "entryId": "MY-candidate-discovery-genting-gohtong-jaya-cable-car-20261125",
+      "name": "Genting Gohtong Jaya Cable Car",
+      "siteId": "9efbc5f6-a9f3-47b8-8e5e-d9e32afd5518",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "MY",
+      "entryId": "MY-candidate-discovery-kuala-lumpur-tower-20261125",
+      "name": "Kuala Lumpur Tower",
+      "siteId": "ffef4ad6-f69e-4d44-b79e-cec5bcc7458a",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "MY",
+      "entryId": "MY-candidate-discovery-menara-alor-setar-20261128",
+      "name": "Menara Alor Setar",
+      "siteId": "63044c49-3495-4ae1-b3b2-8ef583d92963",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "MY",
+      "entryId": "MY-candidate-standalone-75acc28180ff3b",
+      "name": "Menara Taming Sari — Super Gyro Melaka",
+      "siteId": "a19b5ecb-d608-4b0f-99d5-3a67e7969d88",
+      "httpStatus": 200,
+      "publishedOwnImages": 5
+    },
+    {
+      "countryCode": "MY",
+      "entryId": "MY-candidate-discovery-petronas-twin-towers-20261128",
+      "name": "PETRONAS Twin Towers Visit",
+      "siteId": "eee71b6b-44ce-4b26-a811-206cc2fc59d9",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "MY",
+      "entryId": "MY-candidate-discovery-penang-hill-railway-20261126",
+      "name": "Penang Hill Railway",
+      "siteId": "47f75587-cc43-4320-8e58-63ca4605b73f",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "MY",
+      "entryId": "MY-candidate-standalone-346db9cd03d143",
+      "name": "Skyline Luge Kuala Lumpur",
+      "siteId": "58e8c96c-2fab-4378-9ab9-8c23fc3ce22e",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "NL",
+      "entryId": "NL-candidate-discovery-adam-lookout-skydeck-20261128",
+      "name": "A’DAM LOOKOUT Skydeck",
+      "siteId": "0fa2b027-99be-47af-b2dd-b4d7807afcb1",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "NL",
+      "entryId": "NL-candidate-discovery-euromast-observation-decks-20261128",
+      "name": "Euromast Observation Decks",
+      "siteId": "48e47432-d211-4590-b64a-ad099156b94c",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "NL",
+      "entryId": "NL-candidate-discovery-1825dcfb286f92",
+      "name": "Euroscoop — Euromast",
+      "siteId": "d18eea27-684d-4023-b451-1461a9e2ccec",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "NL",
+      "entryId": "NL-candidate-discovery-80445428d4593e",
+      "name": "Over the Edge — A’DAM LOOKOUT",
+      "siteId": "6361f910-9880-4454-beaf-e2f6877991e3",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "NL",
+      "entryId": "NL-candidate-d11ee161bf385f",
+      "name": "SkyView de Pier",
+      "siteId": "4b5cb5ae-319f-4bee-8020-d177ac79e440",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "NL",
+      "entryId": "NL-candidate-standalone-d1328a7cf0c136",
+      "name": "THIS IS HOLLAND",
+      "siteId": "6dee734e-796d-4ca0-9db6-ec2538b86405",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "NO",
+      "entryId": "NO-candidate-discovery-fjellheisen-20261126",
+      "name": "Fjellheisen",
+      "siteId": "cded2cd0-af78-450e-92c7-38a0f7864655",
+      "httpStatus": 200,
+      "publishedOwnImages": 5
+    },
+    {
+      "countryCode": "NO",
+      "entryId": "NO-candidate-discovery-floibanen-bergen-20261125",
+      "name": "Fløibanen",
+      "siteId": "1fff83c6-0e9e-4f65-96c2-8a190d6ea0e6",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "NO",
+      "entryId": "NO-candidate-discovery-ulriksbanen-bergen-20261126",
+      "name": "Ulriksbanen",
+      "siteId": "5c92d7e0-0619-4afb-b553-7eeac037238e",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "NP",
+      "entryId": "NP-candidate-discovery-6fb59a2e521b2a",
+      "name": "Bungy Nepal — The Last Resort",
+      "siteId": "0283c6f1-038d-4693-8019-c30c086a4a39",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "NP",
+      "entryId": "NP-candidate-discovery-046a38de076000",
+      "name": "The Cliff — Kusma Bungy",
+      "siteId": "75cd7b7c-698e-4811-b791-f2c5cfd09a8e",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "NZ",
+      "entryId": "NZ-candidate-discovery-92659a55243cae",
+      "name": "Auckland SkyJump",
+      "siteId": "6bd9d15b-9027-460e-bd7f-fc523e08beaa",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "NZ",
+      "entryId": "NZ-candidate-discovery-09292beb69cf01",
+      "name": "Auckland SkyWalk",
+      "siteId": "1fc78bde-004c-448c-9641-1dc102a81e29",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "NZ",
+      "entryId": "NZ-candidate-discovery-christchurch-gondola-20261126",
+      "name": "Christchurch Gondola",
+      "siteId": "672f495a-f7e0-4c9a-a741-ef6265ef9b0d",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "NZ",
+      "entryId": "NZ-candidate-discovery-88a819e28a31d8",
+      "name": "Kawarau Bridge Bungy",
+      "siteId": "82cf261b-66eb-47a1-9ce2-d6ab9191e9e3",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "NZ",
+      "entryId": "NZ-candidate-discovery-40a68098840cd0",
+      "name": "Nevis Bungy",
+      "siteId": "c5dd24f5-4eac-4b88-bb65-f11592f8061a",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "NZ",
+      "entryId": "NZ-candidate-discovery-shotover-20261127",
+      "name": "Shotover Canyon Swing",
+      "siteId": "44267b1b-e1cb-49e4-8d97-3a4fb2b31989",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "NZ",
+      "entryId": "NZ-candidate-discovery-sky-tower-20261125",
+      "name": "Sky Tower",
+      "siteId": "6716776d-c60e-48a6-a2f0-f4109cc6034b",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "NZ",
+      "entryId": "NZ-candidate-standalone-07dc2e49aee425",
+      "name": "Skyline Luge Queenstown",
+      "siteId": "6b9d4991-4049-47af-8082-bfe3eedaf7f6",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "NZ",
+      "entryId": "NZ-candidate-standalone-7ec2f4b17a16c4",
+      "name": "Skyline Luge Rotorua",
+      "siteId": "08b8a7b0-0e88-48e5-8ceb-c5daf6ef79b4",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "NZ",
+      "entryId": "NZ-candidate-discovery-b7c31d2090640c",
+      "name": "Taupō Bungy",
+      "siteId": "11128785-fc14-4361-bbab-5e373e995bf5",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "NZ",
+      "entryId": "NZ-candidate-discovery-wellington-cable-car-20261125",
+      "name": "Wellington Cable Car",
+      "siteId": "750687bf-2283-4d17-af26-0afd52b2b6b4",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "NZ",
+      "entryId": "NZ-candidate-discovery-fafa5c7f080917",
+      "name": "ZORB Rotorua",
+      "siteId": "31dc1a2d-bfed-4ff8-b5fb-483e8efb9803",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "PE",
+      "entryId": "PE-candidate-discovery-telecabinas-kuelap-20261127",
+      "name": "Telecabinas Kuélap",
+      "siteId": "201ea3fd-aa12-49c1-b10a-c5c1e50ba711",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "PL",
+      "entryId": "PL-candidate-b632be72cdb88a",
+      "name": "AmberSky Gdańsk",
+      "siteId": "ccf8eb6d-bd75-40d5-b7d2-98f39c9ed11e",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "PL",
+      "entryId": "PL-candidate-discovery-472b096ce8a2e8",
+      "name": "Balon Widokowy — Kraków",
+      "siteId": "5d3b5e38-6ab6-4de4-bc8c-c2e5385556d9",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "PL",
+      "entryId": "PL-park-6316cc1b-e42a-4451-823c-26c3b9b23ed7",
+      "name": "Kolejka grawitacyjna Górka Szczęśliwicka",
+      "siteId": "1649a64c-cf6d-405d-8281-1eee955527c3",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "PL",
+      "entryId": "PL-candidate-standalone-9c584f7e2403327e",
+      "name": "Letni tor saneczkowy na Czantorii",
+      "siteId": "7b675189-9a52-4850-a970-d111c6b96443",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "PL",
+      "entryId": "PL-candidate-standalone-2fd9bb2095a3f2",
+      "name": "Sankostrada Krynica-Zdrój",
+      "siteId": "cc134245-94e5-40c6-8411-cbb88ced23a1",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "PL",
+      "entryId": "PL-candidate-standalone-7593d78959d32c",
+      "name": "Tor Saneczkowy – Stok Dębowca",
+      "siteId": "c210d410-ed07-434a-aa3e-fdc067a85b88",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "PL",
+      "entryId": "PL-candidate-standalone-191126944562f3",
+      "name": "Tor saneczkowy na Rudzkiej Górze",
+      "siteId": "ee5b03a0-7953-41fa-a6fd-6bb58f43912c",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "PL",
+      "entryId": "PL-candidate-standalone-e2010b28e2d8fff9",
+      "name": "Zjeżdżalnia grawitacyjna Gubałówka",
+      "siteId": "6573a789-58e5-4044-bda4-ba883cda7fe4",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "PR",
+      "entryId": "PR-candidate-discovery-67e6ca0dd25fda",
+      "name": "Globo Aerostático de Jayuya",
+      "siteId": "86f3c54e-95eb-4c94-b363-0f487572718c",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "PT",
+      "entryId": "PT-standalone-2a207fda-7479-405a-b1ce-d93dc3a0acd8",
+      "name": "DreamFly Lisboa",
+      "siteId": "2a207fda-7479-405a-b1ce-d93dc3a0acd8",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "PT",
+      "entryId": "PT-standalone-22507909-9fab-4452-a87d-27fded8b2e3c",
+      "name": "DreamFly Porto",
+      "siteId": "22507909-9fab-4452-a87d-27fded8b2e3c",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "RO",
+      "entryId": "RO-candidate-6fa71332367544",
+      "name": "Predeal Mountain Coaster",
+      "siteId": "d1b09350-8591-437e-82d7-2957573535b3",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "RO",
+      "entryId": "RO-candidate-discovery-5f303f6b7ebd416a",
+      "name": "Sania Alpină Sinaia",
+      "siteId": "3beac74e-685b-46b1-b3a5-ee10c882fdb5",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "RS",
+      "entryId": "RS-candidate-discovery-avala-tower-20261125",
+      "name": "Avala Tower",
+      "siteId": "711f9c63-dda0-4574-8789-9963600c59fe",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "RU",
+      "entryId": "RU-candidate-0a9f178a14f2fd",
+      "name": "Sun of Moscow",
+      "siteId": "c119655f-712a-4060-b8d1-dbe322e09ac1",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "SA",
+      "entryId": "SA-candidate-discovery-alfaisaliah-observatory-20261129",
+      "name": "Al Faisaliah Tower Observatory 360",
+      "siteId": "ea4f8322-1cd0-4817-8bb2-2aa88a0e32f3",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "SA",
+      "entryId": "SA-candidate-discovery-kingdom-sky-bridge-20261129",
+      "name": "Kingdom Centre Sky Bridge",
+      "siteId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "SE",
+      "entryId": "SE-candidate-discovery-e9ac5c40cff15d",
+      "name": "SkiStar Mountain Coaster Hammarbybacken",
+      "siteId": "ca4fcd0e-0c14-4a70-ac5d-cb20c4c15126",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "SE",
+      "entryId": "SE-candidate-discovery-5993148c7fe7c6",
+      "name": "SkyView Stockholm",
+      "siteId": "84dfb09a-802e-4fe7-a631-f63d0cffeb41",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "SG",
+      "entryId": "SG-candidate-discovery-dhl-balloon-20261127",
+      "name": "DHL Balloon",
+      "siteId": "34e2ee44-45f0-46e2-9668-6331b186893b",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "SG",
+      "entryId": "SG-candidate-discovery-0bc9f9fd511d6f",
+      "name": "Sentosa Bungy Jump",
+      "siteId": "49ec49ed-ef6b-44a0-b6d9-acd8b8d5f952",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "SG",
+      "entryId": "SG-candidate-discovery-cefe9df983d182be",
+      "name": "Sentosa Giant Swing",
+      "siteId": "7a96dc58-1a52-4255-b641-d5593eb0b441",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "SG",
+      "entryId": "SG-candidate-discovery-singapore-cable-car-20261125",
+      "name": "Singapore Cable Car",
+      "siteId": "e8e2c926-559d-4eab-9877-678c72743b70",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "SG",
+      "entryId": "SG-candidate-0b2ddef5675e0c",
+      "name": "Singapore Flyer",
+      "siteId": "4aa25a72-8a2d-4455-b932-1d151781bc42",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "SG",
+      "entryId": "SG-candidate-discovery-b43f63a4dd05a4",
+      "name": "SkyHelix Sentosa",
+      "siteId": "9ffa1230-094b-4f87-b8fd-1f59fcef9391",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "SG",
+      "entryId": "SG-candidate-discovery-skypark-observation-deck-20261125",
+      "name": "SkyPark Observation Deck",
+      "siteId": "f46d2c87-b1de-48b9-91ab-7f6da2c07b09",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "SG",
+      "entryId": "SG-candidate-standalone-864d87f292e0f6",
+      "name": "Skyline Luge Singapore",
+      "siteId": "07e8d89b-1cc2-486a-9cf0-ff3100957bdc",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "SK",
+      "entryId": "SK-candidate-37f6a177200aa3",
+      "name": "Bobová dráha Bachledka",
+      "siteId": "9e14b449-3216-4bd6-8625-239e5eb7c430",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "SK",
+      "entryId": "SK-candidate-standalone-04c8ea259b65a0",
+      "name": "Luge Wiegand — Kosice",
+      "siteId": "256948c2-8731-422e-bc5c-016970bbf5fe",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "SK",
+      "entryId": "SK-park-c0d9c7fa-c8fa-435b-b24b-659217ab68be",
+      "name": "Tatrabob",
+      "siteId": "40a2ebdd-d891-4821-8305-1d4c88f5ec6d",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "TH",
+      "entryId": "TH-candidate-discovery-baiyoke-sky-observation-deck-20261128",
+      "name": "Baiyoke Sky Observation Deck",
+      "siteId": "8d6727aa-b152-482a-bc2d-78ed98bc3590",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "TH",
+      "entryId": "TH-candidate-discovery-mahanakhon-skywalk-20261125",
+      "name": "Mahanakhon SkyWalk",
+      "siteId": "b935fa82-f374-47c2-8b69-fc4bd9973b91",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "TR",
+      "entryId": "TR-candidate-discovery-galata-tower-20261128",
+      "name": "Galata Tower Museum",
+      "siteId": "5f921e9e-fac5-4b9f-9a0f-275ca145df84",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "TR",
+      "entryId": "TR-candidate-discovery-d1ebe9bac80783",
+      "name": "Kadıköy Balonu (Turkap)",
+      "siteId": "86e6a35a-7042-4e88-8254-4fbfdc70dac5",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "TW",
+      "entryId": "TW-candidate-a2cafea4bad92a",
+      "name": "E-DA Ferris Wheel",
+      "siteId": "82c5548b-c0bd-4418-9aba-e567f15895b5",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "TW",
+      "entryId": "TW-candidate-d04f792843150d",
+      "name": "Kaohsiung Eye",
+      "siteId": "859a182e-f188-4e92-839a-b22e24a8a0e7",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "TW",
+      "entryId": "TW-candidate-discovery-maokong-gondola-20261125",
+      "name": "Maokong Gondola",
+      "siteId": "0b88021a-421e-45db-99a6-d0d51e18f335",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "TW",
+      "entryId": "TW-candidate-4c7dad24c6c000",
+      "name": "Miramar Ferris Wheel",
+      "siteId": "bdf7abcd-89d5-4393-bc04-845d92cb40f4",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "TW",
+      "entryId": "TW-candidate-discovery-taipei-101-observatory-20261125",
+      "name": "Taipei 101 Observatory",
+      "siteId": "48b7679a-d84c-4a26-9f08-5a1101405c6b",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "TW",
+      "entryId": "TW-candidate-standalone-114163f2bb283b",
+      "name": "Tamshui Lover’s Tower",
+      "siteId": "029d88ba-768f-4f1b-9d1c-d1e961ab62c5",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "TW",
+      "entryId": "TW-candidate-standalone-c86b2c13603ebd",
+      "name": "i-Ride TAIPEI",
+      "siteId": "f231948b-7a09-4040-8ae9-c20e1fef3abf",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-360-chicago-observation-deck-20261129",
+      "name": "360 CHICAGO Observation Deck",
+      "siteId": "77890de8-c3a6-4f47-8106-8619a2c0b810",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-2f0e2b642d783e",
+      "name": "Aerophile — Disney Springs",
+      "siteId": "6a0a5bcc-555a-49a0-a528-1398901ca30d",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-610c82b56f5dbe",
+      "name": "Beast Mountain Coaster",
+      "siteId": "9507ef65-57b8-405a-9d9f-b03dc3250504",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-c58b1d3f354f4f",
+      "name": "Branson Coaster",
+      "siteId": "72b0aadb-436f-47f0-a978-15610e577f4c",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-bromley-alpine-slide-20261115",
+      "name": "Bromley Alpine Slide",
+      "siteId": "39ef8fde-f6f0-4fe7-995e-16d2fc6c58c4",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-6259ed7a4dceb9",
+      "name": "Brush Creek Falls Resort",
+      "siteId": "be71f169-aec6-4e9b-8984-6640d12c9c9f",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-7fac0d5ef73c96",
+      "name": "Cave of the Winds — Niagara Falls",
+      "siteId": "3a4c8166-5edd-405b-93d5-25b036b88964",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-9bbeeac20c9b5e",
+      "name": "Centennial Wheel",
+      "siteId": "9a31ef73-1334-46aa-9686-52e143739ae1",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-central-park-carousel-20261128",
+      "name": "Central Park Carousel",
+      "siteId": "5550fa07-2bab-4fc3-8b4c-1516583369d3",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-coit-tower-observation-deck-20261128",
+      "name": "Coit Tower Observation Deck",
+      "siteId": "ba8cccd9-6a1a-482f-8e16-0c9fbd43de31",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-f5f1a9ec7a1515",
+      "name": "Dream Wheel",
+      "siteId": "29b22c8f-3822-4f7b-9f61-4aa4f35ac4ed",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-duquesne-incline-pittsburgh-20261126",
+      "name": "Duquesne Incline",
+      "siteId": "ce9af924-ba66-4318-bf0a-41b4aaf5abf9",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-edge-nyc-20261125",
+      "name": "Edge NYC",
+      "siteId": "95b3bd8a-b4ee-4d3a-955b-49b30d1f0bd0",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-empire-state-observatory-20261125",
+      "name": "Empire State Building Observatory",
+      "siteId": "f53935aa-14fd-4f5c-8f87-82e71cdd357a",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-standalone-8ae77f397d2a67",
+      "name": "Extreme Zipline — Utah Olympic Park",
+      "siteId": "e880d684-d210-4650-9748-30d293b22828",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-508928b8731e77",
+      "name": "Flathead Lake Alpine Coaster",
+      "siteId": "1b3144f7-2cdb-48b7-a3ca-daaa2f2f6213",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-standalone-cc3caa2f6fca41",
+      "name": "FlyOver America",
+      "siteId": "6256ae91-3f69-4198-b8e0-8170e21fe6e7",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-flying-horses-carousel-20261128",
+      "name": "Flying Horses Carousel",
+      "siteId": "2f7accb3-8eaa-4c95-bddc-281cad973afe",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-69a1a4b80393db",
+      "name": "Flyover Chicago",
+      "siteId": "d79ef5a0-e922-44d1-98be-bfe364a31431",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-3005be6295777b",
+      "name": "Flyover Las Vegas",
+      "siteId": "aa5209d3-2d30-4ef2-baf5-4ee4ff68c881",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-gateway-arch-tram-20261127",
+      "name": "Gateway Arch — Tram Ride to the Top",
+      "siteId": "a4d5663f-1d38-43fe-8b2a-5a0b68dc139a",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-park-1ea43ab2-e917-4420-bef8-386c3add4280",
+      "name": "Georgia Mountain Coaster",
+      "siteId": "6c3c5eae-402c-498d-9749-b96595c49f4a",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-goldbelt-tram-20261126",
+      "name": "Goldbelt Tram",
+      "siteId": "b18a007b-9b7e-4caf-b90a-551cea96d1aa",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-177cb9d986d45d",
+      "name": "Great Park Balloon",
+      "siteId": "7fbb68c5-178f-482b-bbfa-c94ce1a69239",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-fd6fcdcb5fd85b",
+      "name": "Great Smoky Mountain Wheel",
+      "siteId": "3c3cf28e-e40c-493c-baba-4062874cad4d",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-9e33a8dae9d141",
+      "name": "High Roller",
+      "siteId": "d987f074-7efc-47dd-bbf8-5ccec428538e",
+      "httpStatus": 200,
+      "publishedOwnImages": 5
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-lookout-mountain-incline-chattanooga-20261126",
+      "name": "Lookout Mountain Incline Railway",
+      "siteId": "41468be9-e565-4b93-aeaa-9bcadac80e6b",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-941071f3fdb01b",
+      "name": "Maid of the Mist",
+      "siteId": "3cbcbf94-0c5f-401a-b1d5-e2f9cc0b55aa",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-monongahela-incline-pittsburgh-20261126",
+      "name": "Monongahela Incline",
+      "siteId": "cc3f3a3e-e92b-48de-a675-e2f9751ea6a4",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-park-41ed8736-34e5-49ca-bcc6-be1a791e1939",
+      "name": "Moonshine Mountain Coaster",
+      "siteId": "593f9132-08de-45ed-8e1e-73251b7d33bc",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-mount-washington-cog-railway-20261126",
+      "name": "Mount Washington Cog Railway",
+      "siteId": "b2dab5bc-d22a-47d1-ba8b-5f2b54ecef1c",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-one-world-observatory-20261125",
+      "name": "One World Observatory",
+      "siteId": "024f3221-3e20-4348-8452-b4f03d71a3e7",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-0b298586d914cd",
+      "name": "Orlando SlingShot",
+      "siteId": "2a0c4cab-6d8e-45a4-a0d2-01329f001af7",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-f182f64e1743f5",
+      "name": "Orlando StarFlyer",
+      "siteId": "bfdc59da-2f22-42e2-a63e-ecfd4f9a4c2e",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-palm-springs-aerial-tramway-20261125",
+      "name": "Palm Springs Aerial Tramway",
+      "siteId": "601ef057-2f27-48a4-bfab-a7d6aff0d0dc",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-53834c6432eb545a",
+      "name": "Park City Alpine Slide",
+      "siteId": "147f06a4-958b-420e-a863-0807b3c06ea9",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-standalone-ad74e1b287c010",
+      "name": "Park City Mountain Coaster",
+      "siteId": "0fdd60a4-08c0-42b7-84bc-974e2600b90d",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-portland-aerial-tram-20261126",
+      "name": "Portland Aerial Tram",
+      "siteId": "1460ebee-c3d7-46a3-a27e-7231df067252",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-reunion-tower-geo-deck-20261125",
+      "name": "Reunion Tower GeO-Deck",
+      "siteId": "bf49b311-7260-4282-9141-5c762b48e3ac",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-park-5651f7c9-782c-4fe6-9f7c-1c44cfe68850",
+      "name": "Ripley's Mountain Coaster",
+      "siteId": "63469fbf-6044-42c4-bafd-54c1506336a1",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-park-df47a44c-6fad-44ee-ab40-af7c32e042ec",
+      "name": "Rocky Top Mountain Coaster",
+      "siteId": "f807c731-c7ca-4eaf-a29d-1cd0533b4822",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-roosevelt-island-tramway-20261126",
+      "name": "Roosevelt Island Tramway",
+      "siteId": "fd6f1ceb-0012-447c-bcf0-f83846c9f8e6",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-summit-one-vanderbilt-20261125",
+      "name": "SUMMIT One Vanderbilt",
+      "siteId": "00f37d15-3192-4776-9684-a63a8f1d5742",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-0cb8cee26bb3f2b9",
+      "name": "San Francisco Carousel",
+      "siteId": "da3367d0-cdca-4fbe-8790-364ac656da4c",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-sandia-peak-tramway-20261126",
+      "name": "Sandia Peak Tramway",
+      "siteId": "013f1c78-9744-4e63-958f-9d19b6cd193c",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-cc60136c844ee4",
+      "name": "Seattle Great Wheel",
+      "siteId": "d3b5033b-9520-4ab4-a5a8-96109a7784cf",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-sky-view-observatory-20261125",
+      "name": "Sky View Observatory",
+      "siteId": "d84ae7cb-aced-4608-aad9-19d0c36fa512",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-2201321359d5bd88",
+      "name": "SkyJump Las Vegas",
+      "siteId": "86100cec-397a-44a4-8c02-9803753665dd",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-a2121bfa4df7d3",
+      "name": "SkyStar Wheel",
+      "siteId": "49ae82c6-f18c-48e0-bdbd-13fa3377a870",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-5ce81bb6696419",
+      "name": "SkyView Atlanta",
+      "siteId": "3e968ae6-1ab4-436d-a16c-9ed19cef3b47",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-b580f555d9d1fb",
+      "name": "SkyWheel Myrtle Beach",
+      "siteId": "7afdd5bb-a5ae-491a-ae8a-d3f2781d3e8b",
+      "httpStatus": 200,
+      "publishedOwnImages": 6
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-skydeck-chicago-20261125",
+      "name": "Skydeck Chicago",
+      "siteId": "436b1bba-637c-4f46-b05f-e4ac1209f321",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-94cdb6c6fa968d",
+      "name": "Skyviews Miami",
+      "siteId": "998077d1-0e1b-4e1b-a263-1185a324f105",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-340f6212f0ce2e21",
+      "name": "SlotZilla Zip Line",
+      "siteId": "515db5e7-8c07-452f-83c9-ba9af1b50a2e",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-smith-tower-observatory-20261128",
+      "name": "Smith Tower Observatory",
+      "siteId": "625c5cb3-b11f-4ed8-bbc2-236797bb094e",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-fe4e16c78ab379",
+      "name": "Smoky Mountain Alpine Coaster",
+      "siteId": "54ad5095-bb99-4fdc-b54e-b52fd0d3dbc4",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-089bfcd986d055",
+      "name": "Snowbird Mountain Coaster",
+      "siteId": "7956920c-44fd-481f-9a10-6a3c9c6c7e07",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-space-needle-20261125",
+      "name": "Space Needle",
+      "siteId": "b1ea5764-ba0e-4f3c-8fed-c079be77da67",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-15a41c387081bc",
+      "name": "TILT — 360 CHICAGO",
+      "siteId": "2c4f6433-1ae4-4eef-8471-8afbd7e58f83",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-3b680ad27a9128",
+      "name": "The Branson Ferris Wheel",
+      "siteId": "b7d1a5db-854c-453a-add8-0d95751eedea",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-01cb30201aa0db",
+      "name": "The Capital Wheel",
+      "siteId": "b0335449-d1b1-43b0-a39f-fed9b33742ff",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-72972e2d343bf3",
+      "name": "The Orlando Eye",
+      "siteId": "395c043d-9aca-4e01-9725-ddcce5f1195a",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-7a55d8c10505e4",
+      "name": "The St. Louis Wheel",
+      "siteId": "794a53d9-847b-452c-8a46-ee74a42e0dd9",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-top-of-the-rock-20261125",
+      "name": "Top of the Rock Observation Deck",
+      "siteId": "0efa7403-cfdb-4af9-8ddb-9a90bd4f058e",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-tower-of-the-americas-20261125",
+      "name": "Tower of the Americas",
+      "siteId": "a9ddf403-0e7a-4de1-8ad1-6155c60e748c",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-vessel-hudson-yards-20261128",
+      "name": "Vessel at Hudson Yards",
+      "siteId": "9df821e2-c5b3-4f74-a063-369b09a15757",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-view-boston-20261128",
+      "name": "View Boston",
+      "siteId": "96d9be7f-465b-4067-9869-18afa9487acc",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-discovery-ec2477b8468fba",
+      "name": "Wings Over Washington",
+      "siteId": "3fd4fcba-ecf8-44e9-8a0e-c8c7e45d96fd",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-e1d7086e749d36",
+      "name": "Wisp Mountain Coaster",
+      "siteId": "c1a3a369-c558-43c4-9b8a-b83cc36ddd69",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "US",
+      "entryId": "US-candidate-standalone-3e5f903c59f53a",
+      "name": "ZipRider — Icy Strait Point",
+      "siteId": "0bfef2c1-04a3-4366-afa7-8649cd050b28",
+      "httpStatus": 200,
+      "publishedOwnImages": 1
+    },
+    {
+      "countryCode": "UY",
+      "entryId": "UY-candidate-discovery-palacio-salvo-tour-20261127",
+      "name": "Palacio Salvo — visite guidée",
+      "siteId": "cb68d37b-574c-45d3-aad8-34adc1c791e3",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "VN",
+      "entryId": "VN-candidate-discovery-c8ee724635c18d6e",
+      "name": "Datanla Alpine Coaster 1",
+      "siteId": "42cb1ac7-dec8-4a12-b0bc-1c514f2ef3a6",
+      "httpStatus": 200,
+      "publishedOwnImages": 2
+    },
+    {
+      "countryCode": "VN",
+      "entryId": "VN-candidate-6957b2b48e4fb7",
+      "name": "Datanla Alpine Coaster 3",
+      "siteId": "436a8669-e09a-4e44-b11a-d5ce3c8bdf7e",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "ZA",
+      "entryId": "ZA-candidate-discovery-cd0c1e03fb712f",
+      "name": "Bloukrans Bridge Bungy",
+      "siteId": "f4811d86-ec22-46b1-b3be-a8f6c6aaddc7",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "ZA",
+      "entryId": "ZA-candidate-discovery-8cc07959c6470aae",
+      "name": "Cape Wheel",
+      "siteId": "add537b0-256c-4091-9e1d-eb63a23b6863",
+      "httpStatus": 200,
+      "publishedOwnImages": 4
+    },
+    {
+      "countryCode": "ZA",
+      "entryId": "ZA-candidate-standalone-5d71e271831fe7",
+      "name": "Cool Runnings Cape Town",
+      "siteId": "95094ae6-007f-42b8-b5d2-d2b3548dc71a",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    },
+    {
+      "countryCode": "ZA",
+      "entryId": "ZA-candidate-discovery-table-mountain-cableway-20261125",
+      "name": "Table Mountain Aerial Cableway",
+      "siteId": "ddd061bc-28b4-495f-9fb7-c715a0a52d32",
+      "httpStatus": 200,
+      "publishedOwnImages": 3
+    }
+  ]
+}
