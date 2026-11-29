@@ -17,11 +17,11 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 | Type | Publiés¹ | Fiches masquées à intégrer | Candidats sans fiche |
 | --- | ---: | ---: | ---: |
 | Parcs | 324 | 1866 | 7554 |
-| Standalone | 479 | 1 | 105 |
+| Standalone | 479 | 1 | 104 |
 
-**Reprise standalone :** en plus des 105 candidates sans correspondance, **192 fiches Park masquées** et **20 fiches Park publiées** contiennent une piste standalone à requalifier ; **533 dossiers sans identifiant du site** demandent encore un rapprochement ou une décision sur leur rattachement à un parc. Les fiches Park sont des sous-ensembles des compteurs Park, les dossiers incertains un sous-ensemble des rapprochements : ne pas les additionner deux fois. **87 dossiers rattachés à un parc structuré** restent hors des créations standalone. [Vérification dédiée, sources et limites](STANDALONE-AUDIT.md).
+**Reprise standalone :** en plus des 104 candidates sans correspondance, **192 fiches Park masquées** et **20 fiches Park publiées** contiennent une piste standalone à requalifier ; **534 dossiers sans identifiant du site** demandent encore un rapprochement ou une décision sur leur rattachement à un parc. Les fiches Park sont des sous-ensembles des compteurs Park, les dossiers incertains un sous-ensemble des rapprochements : ne pas les additionner deux fois. **87 dossiers rattachés à un parc structuré** restent hors des créations standalone. [Vérification dédiée, sources et limites](STANDALONE-AUDIT.md).
 
-À part : **767** Park masqués NotRelevant, **72** types à décider, **1249** rapprochements incertains et **18** anciens parcs déjà liés à une standalone. Ces catégories ne sont pas additionnées au nombre de créations certaines.
+À part : **767** Park masqués NotRelevant, **72** types à décider, **1250** rapprochements incertains et **18** anciens parcs déjà liés à une standalone. Ces catégories ne sont pas additionnées au nombre de créations certaines.
 
 ## Europe
 
@@ -533,7 +533,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 
 | Pays | Standalone publiées¹ | Standalone masquées | Sans fiche : candidates standalone | Sans fiche : type à décider | Rapprochements incertains² | Anciens parcs liés à une standalone |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Afrique du Sud](countries/ZA.md) | 5 | 0 | 1 | 0 | 1 | 0 |
+| [Afrique du Sud](countries/ZA.md) | 5 | 0 | 0 | 0 | 2 | 0 |
 | [Algérie](countries/DZ.md) | 0 | 0 | 0 | 0 | 1 | 0 |
 | [Angola](countries/AO.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Bénin](countries/BJ.md) | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -593,7 +593,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Tunisie](countries/TN.md) | 0 | 0 | 0 | 0 | 2 | 0 |
 | [Zambie](countries/ZM.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Zimbabwe](countries/ZW.md) | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **6** | **0** | **1** | **2** | **15** | **0** |
+| **Total** | **6** | **0** | **0** | **2** | **16** | **0** |
 
 Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **6**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
 
@@ -603,7 +603,7 @@ Intégrations achevées avec preuve et audit enregistrés depuis la création du
 
 | Pays | Dans une fiche Park masquée | Dans une fiche Park publiée | Sans ID : identité / parent à résoudre² | Dossiers rattachés à un vrai parc |
 | --- | ---: | ---: | ---: | ---: |
-| [Afrique du Sud](countries/ZA.md) | 1 | 0 | 0 | 0 |
+| [Afrique du Sud](countries/ZA.md) | 1 | 0 | 1 | 0 |
 | [Algérie](countries/DZ.md) | 0 | 0 | 0 | 0 |
 | [Angola](countries/AO.md) | 0 | 0 | 0 | 0 |
 | [Bénin](countries/BJ.md) | 0 | 0 | 0 | 0 |
@@ -663,7 +663,7 @@ Intégrations achevées avec preuve et audit enregistrés depuis la création du
 | [Tunisie](countries/TN.md) | 0 | 0 | 1 | 0 |
 | [Zambie](countries/ZM.md) | 0 | 0 | 0 | 0 |
 | [Zimbabwe](countries/ZW.md) | 0 | 0 | 0 | 0 |
-| **Total** | **1** | **0** | **2** | **3** |
+| **Total** | **1** | **0** | **3** | **3** |
 
 Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la colonne sans ID est un sous-ensemble des rapprochements incertains. Ce sont des dossiers à examiner, pas un nombre garanti d’attractions autonomes distinctes.
 

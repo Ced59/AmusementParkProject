@@ -6403,7 +6403,7 @@
       "assignedTo": null,
       "lastDataIntegrationAt": null,
       "integrationHistory": [],
-      "nextAction": "Confirmer auprès de l’exploitant l’état actuel, le trajet réellement ouvert, le tarif et les horaires ; importer au moins une photo exacte avec licence, compléter huit langues, publier la fiche et Facebook, puis dater la dernière intégration dans cette entrée.",
+      "nextAction": "Confirmer auprès de l’exploitant l’état actuel, le trajet réellement ouvert, le tarif et les horaires ; importer au moins une photo exacte avec licence, compléter huit langues, publier la fiche, publier sur Facebook si la session autorise explicitement cette diffusion, puis dater la dernière intégration dans cette entrée.",
       "sources": [
         {
           "label": "Incredible India — Rangeet Valley Cable Car",
@@ -6446,7 +6446,7 @@
       "assignedTo": null,
       "lastDataIntegrationAt": null,
       "integrationHistory": [],
-      "nextAction": "Obtenir une confirmation primaire de reprise et des créneaux réservables, vérifier les tarifs et trouver une photo exacte sous licence. Alors intégrer huit langues, publier fiche et Facebook et dater la dernière intégration dans cette entrée.",
+      "nextAction": "Obtenir une confirmation primaire de reprise et des créneaux réservables, vérifier les tarifs et trouver une photo exacte sous licence. Alors intégrer huit langues, publier la fiche, publier sur Facebook si la session autorise explicitement cette diffusion et dater la dernière intégration dans cette entrée.",
       "sources": [
         {
           "label": "Dharamshala Skyway — site de l’exploitant",
