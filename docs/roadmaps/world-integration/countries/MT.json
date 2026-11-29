@@ -233,6 +233,160 @@
           "accessedAt": "2026-10-22"
         }
       ]
+    },
+    {
+      "entryId": "MT-candidate-discovery-barrakka-lift-20261129",
+      "name": "Barrakka Lift",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Ascenseur panoramique public",
+      "locality": "Lascaris Wharf – Upper Barrakka Gardens, La Valette, Malte",
+      "siteId": "13c848c6-d95f-41b8-ba5d-efa35091fea9",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T16:13:56.308Z",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "Transport Malta publie le service et les horaires d’hiver 2026–2027 ; l’ascenseur est exploité par Barrakka Company Ltd.",
+      "identityConfidence": "Haute : installation et tarif propres ; recherches PDE Park et Standalone Barrakka Lift, Upper Barrakka, Valletta Lift et Lascaris Wharf sans correspondance ; trois photos exactes de 2024.",
+      "possibleMatches": [],
+      "aliases": [
+        "Upper Barrakka Lift",
+        "Valletta Barrakka Lift",
+        "Il-Lift tal-Barrakka"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T16:13:20.464Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-4c639c33-ddd9-481c-b9e1-9e5c441da21d",
+          "appliedAt": "2026-11-29T16:09:59.905Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "13c848c6-d95f-41b8-ba5d-efa35091fea9",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-mt-barrakka-lift-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création : identité, position, huit descriptions, tarif standard et horaires d’hiver bornés."
+        },
+        {
+          "eventId": "image-bb75119166a14ec39547dadb3a9776b3",
+          "appliedAt": "2026-11-29T16:10:29.834Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "13c848c6-d95f-41b8-ba5d-efa35091fea9",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-mt-barrakka-lift-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte du Barrakka Lift prise en 2024 par Klaus Bärwinkel, licence et légendes en huit langues."
+        },
+        {
+          "eventId": "image-bc66a739012643a8a88f5317ef4c222e",
+          "appliedAt": "2026-11-29T16:10:51.205Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "13c848c6-d95f-41b8-ba5d-efa35091fea9",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-mt-barrakka-lift-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte du Barrakka Lift prise en 2024 par Noport, licence et légendes en huit langues."
+        },
+        {
+          "eventId": "image-1f15a8fb9c764774b612d74499c43e40",
+          "appliedAt": "2026-11-29T16:11:11.647Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "13c848c6-d95f-41b8-ba5d-efa35091fea9",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-mt-barrakka-lift-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte du Barrakka Lift prise en 2024 par Godwin Borg, licence et légendes en huit langues."
+        },
+        {
+          "eventId": "apply-188f3dbc-bcac-41cb-8a10-ae4937a5e3b5",
+          "appliedAt": "2026-11-29T16:12:03.663Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "13c848c6-d95f-41b8-ba5d-efa35091fea9",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-mt-barrakka-lift-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Histoire : inauguration du 15 décembre 2012 ; condition d’accès Tallinja intégrée."
+        },
+        {
+          "eventId": "apply-57e41cf6-1b66-4032-828c-3bfa825e220f",
+          "appliedAt": "2026-11-29T16:13:20.464Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "13c848c6-d95f-41b8-ba5d-efa35091fea9",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-mt-barrakka-lift-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-mt-barrakka-lift-20261129/audit.json",
+          "summary": "Descriptions corrigées et durée structurée ; audit final 100/100 sans blocage."
+        }
+      ],
+      "nextAction": "Revoir le service et le prix, puis prolonger les règles d’horaires au-delà du 30 avril 2027 uniquement sur source officielle actualisée. Conserver les reçus et dater tout nouvel Apply ou import.",
+      "sources": [
+        {
+          "label": "Transport Malta — parcours, ouverture, tarifs, horaires et gestion",
+          "url": "https://www.transport.gov.mt/land/public-transport/other-public-transport/barrakka-lift-826",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "OpenStreetMap — position du Barrakka Lift",
+          "url": "https://www.openstreetmap.org/node/2489082272",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — Barrakka Lift mai 2024, Bärwinkel,Klaus, CC BY 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:2024_Upper_Barrakka_Lift.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — Barrakka Lift janvier 2024, Noport, CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Barrakka_Lift_2024.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — Barrakka Lift juin 2024, Godwin Borg, CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Upper_Baracca_Lift%2C_Valletta.jpg",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "countryCodeAtInventory": "MT",
+      "countryResolution": null,
+      "standaloneAssessment": {
+        "relation": "AlreadyStandalone",
+        "reviewedAt": "2026-11-29",
+        "attractions": [
+          {
+            "name": "Barrakka Lift",
+            "source": "Transport Malta",
+            "url": "https://www.transport.gov.mt/land/public-transport/other-public-transport/barrakka-lift-826",
+            "family": "Panoramic lift",
+            "sourceVenueName": "Lascaris Wharf–Upper Barrakka Gardens",
+            "sourceLifecycleSignal": "Operating",
+            "sourceLocality": "La Valette, Malte"
+          }
+        ],
+        "rationale": "Ascenseur public avec billet distinct qui relie le port au jardin panoramique ; l’équipement est indépendant des jardins et du ferry. Visite pertinente pour rejoindre la terrasse historique depuis le quai."
+      },
+      "lastEditorialAudit": {
+        "evidence": "docs/roadmaps/world-integration/evidence/standalone-mt-barrakka-lift-20261129/audit.json",
+        "score": 100,
+        "publicationBlockers": []
+      },
+      "publication": {
+        "site": {
+          "status": "Published",
+          "url": "https://amusement-parks.fun/fr/attraction/13c848c6-d95f-41b8-ba5d-efa35091fea9/barrakka-lift",
+          "publishedAtUtc": "2026-11-29T16:13:56.3084708Z",
+          "evidence": "PARK_DATA_EDITOR:apply:713b00d2-241b-4f69-b56d-19750ad02718"
+        },
+        "facebook": {
+          "id": "6f100c8b4ee4471292b00fd016cef884",
+          "status": "Published",
+          "publishedAtUtc": "2026-11-29T16:17:01.0391594Z",
+          "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129329539424431",
+          "externalPostId": "1285475681307050_122129329539424431",
+          "url": "https://amusement-parks.fun/fr/attraction/13c848c6-d95f-41b8-ba5d-efa35091fea9/barrakka-lift"
+        }
+      }
     }
   ]
 }
