@@ -902,7 +902,7 @@
         "Telecabinas Kuelap"
       ],
       "assignedTo": null,
-      "lastDataIntegrationAt": "2026-11-27T22:54:38.869Z",
+      "lastDataIntegrationAt": "2026-11-29T18:36:07.153Z",
       "integrationHistory": [
         {
           "eventId": "pe-telecabinas-kuelap-data-20261127",
@@ -913,9 +913,19 @@
           "evidence": "docs/roadmaps/world-integration/evidence/standalone-pe-telecabinas-kuelap-20261127/receipts.json",
           "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-pe-telecabinas-kuelap-20261127/audit.json",
           "summary": "Fiche publiée avec deux photos exactes créditées, prix officiel en espèces, calendrier 2026 et annonce Facebook confirmée."
+        },
+        {
+          "eventId": "apply-f6bb9c6c-5279-4a22-b382-b05c9726e3b0",
+          "appliedAt": "2026-11-29T18:36:07.153Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "201ea3fd-aa12-49c1-b10a-c5c1e50ba711",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-pe-telecabinas-kuelap-canonical-refresh-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-pe-telecabinas-kuelap-canonical-refresh-20261129/audit.json",
+          "summary": "Ajout de la date commerciale du 3 mars 2017 et de son historique en huit langues ; audit canonique 97/100 sans bloqueur. Doublon technique masqué."
         }
       ],
-      "nextAction": "Recontrôler le calendrier 2027 et les modalités de paiement par carte/QR avant de prolonger les horaires ; conserver cette ligne.",
+      "nextAction": "Conserver cette fiche canonique et son annonce Facebook du 27 novembre. Recontrôler le calendrier 2027 et la tarification carte/QR ; ne pas fusionner ni republier le doublon masqué.",
       "sources": [
         {
           "label": "Exploitant — services, parcours et horaires",
@@ -951,6 +961,11 @@
           "label": "Wikimedia Commons — photo 2, Draceane / Wikimedia Commons (CC BY-SA 4.0)",
           "url": "https://commons.wikimedia.org/wiki/File%3AKu%C3%A9lap%2C_2023_%2809%29.jpg",
           "accessedAt": "2026-11-27"
+        },
+        {
+          "label": "Ministère du Commerce extérieur et du Tourisme — exploitation commerciale dès le 3 mars 2017",
+          "url": "https://transparencia.mincetur.gob.pe/documentos/newweb/Portals/0/transparencia/MemoriasMincetur/Balance_Gestion_2019_Mincetur2.pdf",
+          "accessedAt": "2026-11-29"
         }
       ],
       "standaloneAssessment": {
@@ -1111,20 +1126,20 @@
     },
     {
       "entryId": "PE-candidate-discovery-telecabinas-kuelap-20261129",
-      "name": "Telecabinas Kuélap",
+      "name": "Telecabinas Kuélap — doublon masqué",
       "entityKind": "StandaloneAttraction",
       "proposedEntityKind": "StandaloneAttraction",
-      "category": "Téléphérique touristique",
+      "category": "Doublon technique du téléphérique de Kuélap",
       "locality": "Nuevo Tingo – La Malca, Amazonas, Pérou",
       "siteId": "1aab9c0e-7438-4af0-a299-7104514376d9",
       "legacySiteIds": [],
-      "presence": "Published",
-      "presenceObservedAt": "2026-11-29T18:23:12.107Z",
-      "editorialStatus": "Integrated",
-      "siteReviewStatusAtInventory": null,
+      "presence": "Hidden",
+      "presenceObservedAt": "2026-11-29T18:34:31.875Z",
+      "editorialStatus": "Duplicate",
+      "siteReviewStatusAtInventory": "NotRelevant",
       "lifecycleAtInventory": "Operating",
-      "sourceLifecycleSignal": "Exploitant : calendrier opérationnel 2026 et tarification de transport ; fermeture d’entretien du lundi et le 25 décembre.",
-      "identityConfidence": "Haute : concession, billet et stations propres, deux photos exactes, aucune correspondance PDE.",
+      "sourceLifecycleSignal": "La fiche d’origine est publiée depuis le 27 novembre 2026 ; la seconde fiche est masquée après détection du doublon.",
+      "identityConfidence": "Identité certaine : même service Nuevo Tingo–La Malca et même nom, comparaison des deux identifiants du registre et de la recherche PDE.",
       "possibleMatches": [],
       "aliases": [
         "Teleférico de Kuélap",
@@ -1132,7 +1147,7 @@
         "Sistema de Telecabinas Kuélap"
       ],
       "assignedTo": null,
-      "lastDataIntegrationAt": "2026-11-29T18:22:35.617Z",
+      "lastDataIntegrationAt": "2026-11-29T18:34:31.875Z",
       "integrationHistory": [
         {
           "eventId": "apply-b0a36a12-aebe-457c-923f-e7cb92aebb48",
@@ -1173,9 +1188,19 @@
           "evidence": "docs/roadmaps/world-integration/evidence/standalone-pe-telecabinas-kuelap-20261129/receipts.json",
           "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-pe-telecabinas-kuelap-20261129/audit.json",
           "summary": "Historique commercial du 3 mars 2017 ; audit final à 91/100 sans bloqueur."
+        },
+        {
+          "eventId": "apply-8956d0e8-9886-41ef-a7a7-a38e5787e2d2",
+          "appliedAt": "2026-11-29T18:34:31.875Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "1aab9c0e-7438-4af0-a299-7104514376d9",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-pe-telecabinas-kuelap-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Correction après revue : fiche masquée et classée NotRelevant ; post Facebook en double supprimé. La fiche d’origine reste publiée."
         }
       ],
-      "nextAction": "Renouveler les horaires dès publication du calendrier 2027 et vérifier le montant carte/QR sur la billetterie officielle ; ne pas confondre avec l’entrée à la forteresse. Conserver la ligne et dater chaque nouvel Apply ; ne pas republier le même post Facebook.",
+      "nextAction": "Ne pas publier ni republier. Conserver la trace et le lien duplicateOf ; supprimer la fiche technique en double avec un outil administrateur adapté si disponible, sans toucher à la fiche d’origine.",
       "sources": [
         {
           "label": "Exploitant — service et stations",
@@ -1206,8 +1231,14 @@
           "label": "Wikimedia Commons — gare de Nuevo Tingo",
           "url": "https://commons.wikimedia.org/wiki/File:Teleférico_Kuelap1.JPG",
           "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Registre canonique — intégration du 27 novembre",
+          "url": "https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/countries/PE.json",
+          "accessedAt": "2026-11-29"
         }
-      ]
+      ],
+      "duplicateOf": "PE-candidate-discovery-telecabinas-kuelap-20261127"
     }
   ]
 }

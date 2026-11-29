@@ -27,5 +27,7 @@
     "Le ministère du Commerce extérieur et du Tourisme date l’exploitation commerciale du 3 mars 2017, après l’inauguration du 2 mars.",
     "Deux photos exactes inspectées : cabine en gare haute (Draceane) et gare d’embarquement (Catatine), Wikimedia Commons CC BY-SA 4.0, crédits et textes alternatifs en huit langues.",
     "Export frais : huit descriptions, deux photos, un événement, un tarif, quatre règles horaires ; 88 champs de texte sans anomalie UTF-8 ; score 91/100 sans bloqueur."
-  ]
+  ],
+  "postPublicationIdentityFinding": "Existing published Kuélap site ID 201ea3fd-aa12-49c1-b10a-c5c1e50ba711 and backlog entry dated 27 November discovered during PR review. This new entry is a duplicate, hidden and classified NotRelevant; duplicate Facebook post deleted. Original historical data enriched separately.",
+  "canonicalEntityId": "201ea3fd-aa12-49c1-b10a-c5c1e50ba711"
 }

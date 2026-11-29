@@ -51,5 +51,25 @@
     "publishedAtUtc": "2026-11-29T18:23:57.5975352Z",
     "externalPostId": "1285475681307050_122129350545424431",
     "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129350545424431"
+  },
+  "duplicateResolution": {
+    "canonicalEntityId": "201ea3fd-aa12-49c1-b10a-c5c1e50ba711",
+    "duplicateHidden": {
+      "operationId": "8956d0e8-9886-41ef-a7a7-a38e5787e2d2",
+      "appliedAtUtc": "2026-11-29T18:34:31.8754423Z",
+      "isVisible": false,
+      "adminReviewStatus": "NotRelevant"
+    },
+    "duplicateFacebookPostDeleted": {
+      "id": "48319da8b18e49568b6f74d9431a3ab9",
+      "status": "Deleted",
+      "deletedAtUtc": "2026-11-29T18:34:47.1957682Z",
+      "externalPostId": "1285475681307050_122129350545424431",
+      "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129350545424431"
+    },
+    "canonicalEnriched": {
+      "operationId": "f6bb9c6c-5279-4a22-b382-b05c9726e3b0",
+      "appliedAtUtc": "2026-11-29T18:36:07.1530857Z"
+    }
   }
 }

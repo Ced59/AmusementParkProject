@@ -1,0 +1,20 @@
+{
+  "entityId": "201ea3fd-aa12-49c1-b10a-c5c1e50ba711",
+  "dataApply": {
+    "operationId": "f6bb9c6c-5279-4a22-b382-b05c9726e3b0",
+    "appliedAtUtc": "2026-11-29T18:36:07.1530857Z",
+    "counts": {
+      "created": 1,
+      "updated": 1,
+      "deleted": 0,
+      "unchanged": 0,
+      "warnings": 0,
+      "errors": 0
+    }
+  },
+  "duplicateResolution": {
+    "duplicateEntityId": "1aab9c0e-7438-4af0-a299-7104514376d9",
+    "hiddenAtUtc": "2026-11-29T18:34:31.8754423Z",
+    "duplicateFacebookDeletedAtUtc": "2026-11-29T18:34:47.1957682Z"
+  }
+}

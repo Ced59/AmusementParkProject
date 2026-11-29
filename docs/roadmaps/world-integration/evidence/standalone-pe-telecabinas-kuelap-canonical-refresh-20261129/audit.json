@@ -1,0 +1,23 @@
+{
+  "entity": "Telecabinas Kuélap (canonical)",
+  "siteId": "201ea3fd-aa12-49c1-b10a-c5c1e50ba711",
+  "checkedAt": "2026-11-29",
+  "completenessScore": 97,
+  "publicationBlockers": [],
+  "counts": {
+    "descriptions": 8,
+    "images": 2,
+    "events": 1,
+    "pricingOffers": 1,
+    "openingRules": 1,
+    "dateOverrides": 1
+  },
+  "notes": [
+    "Existing published identity retained; new historical event added with exact commercial opening date 3 March 2017 from Peru Ministry of Foreign Trade and Tourism.",
+    "Existing two exact photos, one cash fare and operator calendar remain on the canonical page. Duplicate page is hidden and duplicate Facebook post deleted."
+  ],
+  "sources": [
+    "https://transparencia.mincetur.gob.pe/documentos/newweb/Portals/0/transparencia/MemoriasMincetur/Balance_Gestion_2019_Mincetur2.pdf",
+    "https://telecabinaskuelap.com/es/horarios-y-tarifas"
+  ]
+}

@@ -17,7 +17,7 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 | Type | Publiés¹ | Fiches masquées à intégrer | Candidats sans fiche |
 | --- | ---: | ---: | ---: |
 | Parcs | 324 | 1866 | 7554 |
-| Standalone | 484 | 1 | 104 |
+| Standalone | 483 | 1 | 104 |
 
 **Reprise standalone :** en plus des 104 candidates sans correspondance, **192 fiches Park masquées** et **20 fiches Park publiées** contiennent une piste standalone à requalifier ; **534 dossiers sans identifiant du site** demandent encore un rapprochement ou une décision sur leur rattachement à un parc. Les fiches Park sont des sous-ensembles des compteurs Park, les dossiers incertains un sous-ensemble des rapprochements : ne pas les additionner deux fois. **87 dossiers rattachés à un parc structuré** restent hors des créations standalone. [Vérification dédiée, sources et limites](STANDALONE-AUDIT.md).
 
@@ -856,20 +856,20 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Guyane française](countries/GF.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Îles Malouines](countries/FK.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Paraguay](countries/PY.md) | 0 | 0 | 0 | 0 | 0 | 0 |
-| [Pérou](countries/PE.md) | 2 | 0 | 0 | 0 | 2 | 0 |
+| [Pérou](countries/PE.md) | 1 | 0 | 0 | 0 | 2 | 0 |
 | [Suriname](countries/SR.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Uruguay](countries/UY.md) | 1 | 0 | 0 | 0 | 0 | 0 |
 | [Venezuela](countries/VE.md) | 0 | 0 | 1 | 0 | 4 | 0 |
-| **Total** | **26** | **0** | **2** | **0** | **27** | **0** |
+| **Total** | **25** | **0** | **2** | **0** | **27** | **0** |
 
-Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **26**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
+Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **25**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
 
 - Argentine : 7 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Brésil : 5 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Chili : 7 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Colombie : 3 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Équateur : 1 intégration achevée et auditée, dont 0 fiches encore masquées.
-- Pérou : 2 intégrations achevées et auditées, dont 0 fiches encore masquées.
+- Pérou : 1 intégration achevée et auditée, dont 0 fiches encore masquées.
 - Uruguay : 1 intégration achevée et auditée, dont 0 fiches encore masquées.
 ### Pistes standalone à requalifier
 
