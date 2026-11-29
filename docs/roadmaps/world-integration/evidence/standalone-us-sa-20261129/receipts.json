@@ -145,6 +145,41 @@
       "entityId": "ea4f8322-1cd0-4817-8bb2-2aa88a0e32f3",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:All_Faisaliah_Tower_Riyadh,_2023.jpeg",
       "file": "apf-faisaliah-photo-tower-2023-receipt.json"
+    },
+    {
+      "kind": "SitePublication",
+      "operationId": "8b0fe2bb-b937-4ee7-a7bc-2ade6eac16e7",
+      "appliedAtUtc": "2026-11-29T13:58:41.6479358Z",
+      "entityId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
+      "url": "https://amusement-parks.fun/fr/attraction/e9dae3f9-75cd-42fb-8fea-620389f092f1/kingdom-centre-sky-bridge"
+    },
+    {
+      "kind": "FacebookPublication",
+      "publicationId": "67aad98c039a4afcaf22d87bc5911dfd",
+      "publishedAtUtc": "2026-11-29T14:00:37.0852939Z",
+      "entityId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
+      "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129317299424431"
+    },
+    {
+      "kind": "SitePublication",
+      "operationId": "37ed8783-a184-4bd9-bc81-089f6e546231",
+      "appliedAtUtc": "2026-11-29T13:59:04.7016071Z",
+      "entityId": "ea4f8322-1cd0-4817-8bb2-2aa88a0e32f3",
+      "url": "https://amusement-parks.fun/fr/attraction/ea4f8322-1cd0-4817-8bb2-2aa88a0e32f3/al-faisaliah-tower-observatory-360"
+    },
+    {
+      "kind": "FacebookPublication",
+      "publicationId": "e5e89c5103a1488c9d44937c787b35d5",
+      "publishedAtUtc": "2026-11-29T14:01:02.4341001Z",
+      "entityId": "ea4f8322-1cd0-4817-8bb2-2aa88a0e32f3",
+      "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129317341424431"
+    },
+    {
+      "kind": "Apply",
+      "operationId": "5858df9a-cf60-4049-adeb-fce0b57e915d",
+      "appliedAtUtc": "2026-11-29T13:57:07.5372904Z",
+      "entityId": "ea4f8322-1cd0-4817-8bb2-2aa88a0e32f3",
+      "file": "apf-faisaliah-pricing-correct-apply.json"
     }
   ],
   "sitePublication": {

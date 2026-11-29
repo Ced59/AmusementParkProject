@@ -17,7 +17,7 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 | Type | Publiés¹ | Fiches masquées à intégrer | Candidats sans fiche |
 | --- | ---: | ---: | ---: |
 | Parcs | 324 | 1867 | 7554 |
-| Standalone | 464 | 3 | 101 |
+| Standalone | 466 | 1 | 101 |
 
 **Reprise standalone :** en plus des 101 candidates sans correspondance, **193 fiches Park masquées** et **20 fiches Park publiées** contiennent une piste standalone à requalifier ; **533 dossiers sans identifiant du site** demandent encore un rapprochement ou une décision sur leur rattachement à un parc. Les fiches Park sont des sous-ensembles des compteurs Park, les dossiers incertains un sous-ensemble des rapprochements : ne pas les additionner deux fois. **87 dossiers rattachés à un parc structuré** restent hors des créations standalone. [Vérification dédiée, sources et limites](STANDALONE-AUDIT.md).
 
@@ -336,7 +336,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | Pays | Standalone publiées¹ | Standalone masquées | Sans fiche : candidates standalone | Sans fiche : type à décider | Rapprochements incertains² | Anciens parcs liés à une standalone |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Afghanistan](countries/AF.md) | 0 | 0 | 0 | 0 | 1 | 0 |
-| [Arabie saoudite](countries/SA.md) | 0 | 2 | 2 | 0 | 21 | 0 |
+| [Arabie saoudite](countries/SA.md) | 2 | 0 | 2 | 0 | 21 | 0 |
 | [Bahreïn](countries/BH.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Bangladesh](countries/BD.md) | 0 | 0 | 0 | 0 | 2 | 0 |
 | [Bhoutan](countries/BT.md) | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -382,7 +382,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Turkménistan](countries/TM.md) | 0 | 0 | 0 | 0 | 1 | 0 |
 | [Viêt Nam](countries/VN.md) | 2 | 0 | 2 | 1 | 21 | 0 |
 | [Yémen](countries/YE.md) | 0 | 0 | 0 | 0 | 4 | 0 |
-| **Total** | **112** | **2** | **49** | **4** | **689** | **0** |
+| **Total** | **114** | **0** | **49** | **4** | **689** | **0** |
 
 Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **111**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
 

@@ -5849,8 +5849,8 @@
       "locality": "King Fahd Road, Al Olaya, Riyad",
       "siteId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
       "legacySiteIds": [],
-      "presence": "Hidden",
-      "presenceObservedAt": "2026-11-29T13:35:38.203Z",
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T14:01:47.677Z",
       "editorialStatus": "InProgress",
       "siteReviewStatusAtInventory": null,
       "lifecycleAtInventory": null,
@@ -5952,7 +5952,7 @@
           "summary": "Horaires 12 h–22 h 15 intégrés depuis Visit Saudi."
         }
       ],
-      "nextAction": "Fiche masquée à 78/100 sans blocage. Vérifier un tarif de visite simple auprès du gestionnaire : la billetterie trouvée vend un combiné non attribuable au seul Sky Bridge. Auditer l’export final, puis publier site et Facebook avec les informations sourcées.",
+      "nextAction": "Fiche publiée avec audit 78/100 et trois photos exactes ; conserver la ligne en cours jusqu’à confirmation par le gestionnaire du tarif d’entrée simple. La visite guidée combinée à 420 SAR ne doit pas être affichée comme prix du seul Sky Bridge. Recontrôler les horaires Visit Saudi.",
       "sources": [
         {
           "label": "Gestionnaire — Sky Bridge, 65 mètres, vue à 300 mètres",
@@ -5997,6 +5997,22 @@
         "batch": "2026-11-29-global-standalone-discovery",
         "method": "Source primaire, photos Commons exactes sous licence libre et recherche PDE des parcs et standalone, y compris les fiches masquées ; aucun doublon trouvé le 29 novembre 2026.",
         "foundAt": "2026-11-29"
+      },
+      "publication": {
+        "site": {
+          "status": "Published",
+          "url": "https://amusement-parks.fun/fr/attraction/e9dae3f9-75cd-42fb-8fea-620389f092f1/kingdom-centre-sky-bridge",
+          "publishedAtUtc": "2026-11-29T13:58:41.6479358Z",
+          "verifiedAtUtc": "2026-11-29T14:01:47.677Z",
+          "evidence": "PARK_DATA_EDITOR:apply:8b0fe2bb-b937-4ee7-a7bc-2ade6eac16e7"
+        },
+        "facebook": {
+          "id": "67aad98c039a4afcaf22d87bc5911dfd",
+          "status": "Published",
+          "publishedAtUtc": "2026-11-29T14:00:37.0852939Z",
+          "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129317299424431",
+          "externalPostId": "1285475681307050_122129317299424431"
+        }
       }
     },
     {
@@ -6008,8 +6024,8 @@
       "locality": "King Fahd Road, Al Olaya, Riyad",
       "siteId": "ea4f8322-1cd0-4817-8bb2-2aa88a0e32f3",
       "legacySiteIds": [],
-      "presence": "Hidden",
-      "presenceObservedAt": "2026-11-29T13:37:48.269Z",
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T14:01:47.941Z",
       "editorialStatus": "InProgress",
       "siteReviewStatusAtInventory": null,
       "lifecycleAtInventory": null,
@@ -6018,7 +6034,7 @@
       "possibleMatches": [],
       "aliases": [],
       "assignedTo": null,
-      "lastDataIntegrationAt": "2026-11-29T13:37:48.269Z",
+      "lastDataIntegrationAt": "2026-11-29T13:57:07.537Z",
       "integrationHistory": [
         {
           "eventId": "apply-e3d1c7b1-9b19-4d2f-8305-3def5be9511e",
@@ -6049,9 +6065,19 @@
           "evidence": "PARK_DATA_EDITOR:ImportPhoto:716a4f7ce57745e48225d377a10a0b31",
           "auditEvidence": null,
           "summary": "Photo exacte de la tour et sphère en 2023, Hamza A. Durrani, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "apply-5858df9a-cf60-4049-adeb-fce0b57e915d",
+          "appliedAt": "2026-11-29T13:57:07.537Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "ea4f8322-1cd0-4817-8bb2-2aa88a0e32f3",
+          "evidence": "PARK_DATA_EDITOR:apply:5858df9a-cf60-4049-adeb-fce0b57e915d",
+          "auditEvidence": null,
+          "summary": "Tarifs Skybridge corrigés en prix en ligne, avec lien de réservation et offre The Globe Experience distincte."
         }
       ],
-      "nextAction": "Fiche masquée à 81/100 sans blocage. Rechercher les horaires exacts auprès de l’exploitant ; les indications génériques de la billetterie ne sont pas assez fiables. Auditer l’export final, puis publier site et Facebook avec les informations sourcées.",
+      "nextAction": "Fiche publiée avec audit 81/100 et deux photos exactes ; conserver la ligne en cours jusqu’à confirmation par l’exploitant des horaires de visite. Vérifier périodiquement les prix en ligne Skybridge et distinguer l’offre séparée The Globe Experience de Mandarin Oriental.",
       "sources": [
         {
           "label": "Billetterie — offre du belvédère Al Faisaliah, 115 SAR adulte / 46 SAR enfant affichés",
@@ -6059,7 +6085,7 @@
           "accessedAt": "2026-11-29"
         },
         {
-          "label": "Mandarin Oriental — plateforme panoramique dans la sphère",
+          "label": "Mandarin Oriental — plateforme panoramique et offre The Globe Experience distincte, 30 minutes à 92 SAR par personne via demande de réservation",
           "url": "https://www.mandarinoriental.com/en/riyadh/olaya/explore/the-globe-experience",
           "accessedAt": "2026-11-29"
         },
@@ -6086,6 +6112,22 @@
         "batch": "2026-11-29-global-standalone-discovery",
         "method": "Source primaire, photos Commons exactes sous licence libre et recherche PDE des parcs et standalone, y compris les fiches masquées ; aucun doublon trouvé le 29 novembre 2026.",
         "foundAt": "2026-11-29"
+      },
+      "publication": {
+        "site": {
+          "status": "Published",
+          "url": "https://amusement-parks.fun/fr/attraction/ea4f8322-1cd0-4817-8bb2-2aa88a0e32f3/al-faisaliah-tower-observatory-360",
+          "publishedAtUtc": "2026-11-29T13:59:04.7016071Z",
+          "verifiedAtUtc": "2026-11-29T14:01:47.941Z",
+          "evidence": "PARK_DATA_EDITOR:apply:37ed8783-a184-4bd9-bc81-089f6e546231"
+        },
+        "facebook": {
+          "id": "e5e89c5103a1488c9d44937c787b35d5",
+          "status": "Published",
+          "publishedAtUtc": "2026-11-29T14:01:02.4341001Z",
+          "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129317341424431",
+          "externalPostId": "1285475681307050_122129317341424431"
+        }
       }
     }
   ]
