@@ -3762,6 +3762,116 @@
         "currentImageId": "bfb3a47f7c744ba6b931e05c8b20616f",
         "auditPath": "docs/roadmaps/world-integration/evidence/standalone-my-petronas-20261128/audit.json"
       }
+    },
+    {
+      "entryId": "MY-candidate-discovery-langkawi-skycab-20261129",
+      "name": "Langkawi SkyCab",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Téléphérique touristique",
+      "locality": "Oriental Village, Burau Bay, Langkawi, Kedah, Malaisie",
+      "siteId": "46844d46-bfbb-428e-961b-307ffedd33a9",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T18:01:45.588Z",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "Calendrier officiel SkyCab : exploitation annoncée fin novembre et décembre 2026 avec une matinée de maintenance le 2 décembre.",
+      "identityConfidence": "Haute : opérateur, stations et billetterie propres ; photos exactes ; aucune correspondance trouvée dans les recherches PDE.",
+      "possibleMatches": [],
+      "aliases": [
+        "Langkawi Cable Car",
+        "Kereta Kabel Langkawi",
+        "Panorama Langkawi SkyCab"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T18:00:47.043Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-05bab869-0206-4be4-8ca1-473dbac225ed",
+          "appliedAt": "2026-11-29T17:58:30.663Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "46844d46-bfbb-428e-961b-307ffedd33a9",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-my-langkawi-skycab-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création : identité, huit descriptions, quatre offres et calendrier officiel jusqu’à décembre 2026."
+        },
+        {
+          "eventId": "image-57b408db1227408f851d7e0ec4dfeaa4",
+          "appliedAt": "2026-11-29T17:58:55.577Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "46844d46-bfbb-428e-961b-307ffedd33a9",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-my-langkawi-skycab-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de cabines sous la station sommitale, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "image-37574d9f31d244098e3f291184f44222",
+          "appliedAt": "2026-11-29T17:59:14.816Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "46844d46-bfbb-428e-961b-307ffedd33a9",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-my-langkawi-skycab-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la gare basse à Oriental Village, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "apply-c4615b08-0879-44be-abf3-9f9e71038094",
+          "appliedAt": "2026-11-29T18:00:47.043Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "46844d46-bfbb-428e-961b-307ffedd33a9",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-my-langkawi-skycab-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-my-langkawi-skycab-20261129/audit.json",
+          "summary": "Historique : reprise de gestion le 1er août 2012 ; audit final à 97/100 sans bloqueur."
+        }
+      ],
+      "nextAction": "Actualiser les tarifs par âge et résidence à partir du sélecteur officiel, puis renouveler le calendrier après décembre 2026. Conserver la ligne et dater chaque nouvelle intégration ; ne pas republier le même post Facebook.",
+      "sources": [
+        {
+          "label": "Exploitant — parcours SkyCab",
+          "url": "https://panoramalangkawi.com/skycab/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Billetterie officielle — catégories et fourchette",
+          "url": "https://langkawiskycab.my/en/product/skycab",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Exploitant — calendrier de novembre et décembre 2026",
+          "url": "https://panoramalangkawi.com/operation-calendar/list/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Exploitant — histoire de la société",
+          "url": "https://panoramalangkawi.com/about-us/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Autorité de développement de Langkawi — stations",
+          "url": "https://www.lada.gov.my/en/langkawi-skycab/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "OpenStreetMap — gare basse",
+          "url": "https://mapcarta.com/N604085204",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — cabines et station haute",
+          "url": "https://commons.wikimedia.org/wiki/File:Langkawi_Cable_Car_SKYCAB.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — station basse",
+          "url": "https://commons.wikimedia.org/wiki/File:Lagnkawi_cable_car_base_station_view.jpg",
+          "accessedAt": "2026-11-29"
+        }
+      ]
     }
   ]
 }

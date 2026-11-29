@@ -1,0 +1,31 @@
+{
+  "entity": "Langkawi SkyCab",
+  "siteId": "46844d46-bfbb-428e-961b-307ffedd33a9",
+  "checkedAt": "2026-11-29",
+  "counts": {
+    "descriptions": 8,
+    "images": 2,
+    "events": 1,
+    "pricingOffers": 4,
+    "openingRules": 3,
+    "publicTextFieldsChecked": 106
+  },
+  "issues": [],
+  "sources": [
+    "https://panoramalangkawi.com/skycab/",
+    "https://langkawiskycab.my/en/product/skycab",
+    "https://panoramalangkawi.com/operation-calendar/list/",
+    "https://panoramalangkawi.com/about-us/"
+  ],
+  "entityId": "46844d46-bfbb-428e-961b-307ffedd33a9",
+  "completenessScore": 97,
+  "publicationBlockers": [],
+  "notes": [
+    "Billetterie propre du SkyCab ; les autres produits de Panorama Langkawi ont leurs accès distincts. Recherches PDE Park et Standalone par Langkawi, SkyCab, Cable Car et Oriental Village sans correspondance.",
+    "Calendrier officiel consulté le 29 novembre 2026 : fonctionnement normal 09:30–18:00, sauf maintenance le 2 décembre avec début à 12:00 ; couverture structurée jusqu’au 31 décembre seulement.",
+    "L’exploitant donne une fourchette RM33–85 et un sélecteur de nationalité ; les montants par âge et résidence (RM33, 43, 65, 85) sont recoupés avec des guides récents. Réviser après toute évolution de la billetterie.",
+    "L’exploitant atteste un début public en novembre 2002 et la reprise de gestion le 1er août 2012. Aucun jour précis d’ouverture en 2002 n’a été inventé.",
+    "Deux photos exactes inspectées de la ligne et de la gare basse, CC BY-SA 4.0, crédit Ttt.Osakanman et Hzh ; huit langues pour alt et légendes.",
+    "Export frais : huit descriptions, deux photos, un événement, quatre tarifs, trois règles horaires ; 106 champs de texte sans anomalie UTF-8 ; score 97/100 sans bloqueur."
+  ]
+}
