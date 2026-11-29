@@ -1,0 +1,55 @@
+{
+  "entityId": "82b6c28a-71ad-4a47-b3fe-51617a9d9630",
+  "dataApplies": [
+    {
+      "operationId": "35a6ef06-6e06-4d2b-88df-6c268c2826c1",
+      "appliedAtUtc": "2026-11-29T18:10:49.0876629Z",
+      "counts": {
+        "created": 3,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "912e69bd-5acd-4beb-a154-1b904a946fd0",
+      "appliedAtUtc": "2026-11-29T18:13:11.7645759Z",
+      "counts": {
+        "created": 0,
+        "updated": 1,
+        "deleted": 0,
+        "unchanged": 1,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "photoImports": [
+    {
+      "imageId": "d5f92b887cdb4c0fa5721f4511c85902",
+      "createdAt": "2026-11-29T18:11:09.72Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Masada_cableway.jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "6d229a1e9e2f43b2a85db12fc139fa6f",
+      "createdAt": "2026-11-29T18:11:30.778Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Masada_Cableway_station.jpg",
+      "isPublished": true
+    }
+  ],
+  "sitePublication": {
+    "operationId": "f749a069-bce9-4c81-acd7-1a7e0a56fe3d",
+    "appliedAtUtc": "2026-11-29T18:13:46.4402376Z",
+    "url": "https://amusement-parks.fun/fr/attraction/82b6c28a-71ad-4a47-b3fe-51617a9d9630/masada-cable-car"
+  },
+  "facebookPublication": {
+    "id": "378ee4a048724441ba7a92758848f4f4",
+    "status": "Published",
+    "publishedAtUtc": "2026-11-29T18:14:19.6019845Z",
+    "externalPostId": "1285475681307050_122129349315424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129349315424431"
+  }
+}
