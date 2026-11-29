@@ -1,0 +1,32 @@
+{
+  "existingPublishedEntityId": "07e8d89b-1cc2-486a-9cf0-ff3100957bdc",
+  "duplicateHiddenEntityId": "09434ab1-1911-4122-92de-edd7db24a295",
+  "duplicateCreation": {
+    "operationId": "6b10c6e5-d7b7-472a-975a-bf055238f659",
+    "appliedAtUtc": "2026-11-29T16:47:41.5039418Z",
+    "counts": {
+      "created": 2,
+      "updated": 0,
+      "deleted": 0,
+      "unchanged": 0,
+      "warnings": 0,
+      "errors": 0
+    }
+  },
+  "duplicateExclusion": {
+    "operationId": "6280e585-b18e-4a21-9b1d-c454f6ae5f84",
+    "appliedAtUtc": "2026-11-29T16:49:14.8826338Z",
+    "counts": {
+      "created": 0,
+      "updated": 1,
+      "deleted": 0,
+      "unchanged": 0,
+      "warnings": 0,
+      "errors": 0
+    }
+  },
+  "originalPublicUrl": "https://amusement-parks.fun/fr/attraction/07e8d89b-1cc2-486a-9cf0-ff3100957bdc/skyline-luge-singapore",
+  "duplicateVisibility": false,
+  "duplicateAdminReviewStatus": "NotRelevant",
+  "publishedOrFacebookForDuplicate": false
+}
