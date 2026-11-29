@@ -17,7 +17,7 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 | À qualifier | 23 |
 | En cours | 0 |
 | Bloqué | 0 |
-| Intégration achevée | 4 |
+| Intégration achevée | 5 |
 | Publié, date inconnue | 0 |
 | Hors périmètre enregistré | 0 |
 | Doublon conservé | 0 |
@@ -28,7 +28,7 @@ Pays proposé par rapprochement pour **0** fiches du site sans code pays au rele
 
 Parcs : **0 publiés**, **3 masqués à intégrer**, **0 masqués NotRelevant à réexaminer**, **21 candidats sans fiche**.
 
-Standalone : **4 publiées**, **0 masquées**, **0 candidates sans fiche**. Autres dossiers : **0 types à décider**, **2 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
+Standalone : **5 publiées**, **0 masquées**, **0 candidates sans fiche**. Autres dossiers : **0 types à décider**, **2 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
 
 Revue standalone : **0 pistes dans des fiches Park masquées**, **0 dans des fiches Park publiées**, **1 dossiers sans ID dont l’identité ou le parent reste à résoudre**, **0 dossiers rattachés à un vrai parc**. Ces sous-ensembles ne doivent pas être ajoutés une seconde fois aux totaux précédents.
 
@@ -37,6 +37,7 @@ Chaque candidat passe par une qualification avant création. Le type proposé ne
 | ID stable | Lieu | Localité | Type / proposition | Présence relevée | État | Dernière intégration UTC | Affectation | Suite / sources |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | CL-candidate-ed918be7e0d199 | Antu Circus Parque de Diversiones | Talcahuano , Biobío | Park | PossibleExisting | À qualifier | Inconnue — non inventée | — | Rapprochement incertain avec une fiche existante : trancher avant de compter un nouvel établissement. Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. Signal source : Operating. Correspondance possible : Parque Diversiones (ebc8d945-db0a-4545-9040-8c38fbf58e6b). [RCDB](https://rcdb.com/22378.htm) |
+| CL-candidate-discovery-ascensor-reina-victoria-20261129 | Ascensor Reina Victoria | Calle Elías – Paseo Dimalow, Valparaíso, Chili | StandaloneAttraction | Published | Intégration achevée | 2026-11-29T16:26:26.633Z | — | Revoir le fonctionnement pendant les travaux du talus, confirmer les tarifs à la station et renouveler les horaires pour 2027 sur une source actualisée. Conserver la ligne et dater chaque nouvel Apply ou import. Signal source : Ascenval le signale en service le 29 novembre 2026 ; la municipalité annonce des travaux sur le talus voisin.. [Ascenval — état et horaires](https://www.ascenval.cl/ascensores/reina-victoria) · [Municipalité de Valparaíso — travaux du talus](https://municipalidaddevalparaiso.cl/que-pasara-con-los-ascensores-lecheros-polanco-y-reina-victoria-valparaiso-anuncia-nuevos-avances/) · [Biblioteca Nacional Digital — inauguration en 1903](https://www.bibliotecanacionaldigital.gob.cl/visor/BND%3A612811) · [Biblioteca del Congreso Nacional — classement historique](https://www.bcn.cl/leychile/Navegar/imprimir?idNorma=124784&idVersion=1998-09-22) · [Pindoor — tarifs vérifiés en novembre 2026](https://pindoor.cl/info) · [Elijo Valparaíso — tarifs 2026](https://elijovalparaiso.cl/ascensores-de-valparaiso/) · [Wikimedia Commons — Rodrigo Fernández, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Ascensor_Reina_Victoria_f17.1_vista_desde_la_calle_Elias.jpg) · [Wikimedia Commons — Samuel Inzunza, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Subiendo_en_el_Ascensor_Reina_Victoria%2C_Valpara%C3%ADso_%282026%29.jpg) |
 | CL-candidate-8a0934c9174dca | Aventura Center | La Florida , Santiago | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. Signal source : Operating. [RCDB](https://rcdb.com/10412.htm) |
 | CL-candidate-c19fa373b52134 | Aventura Center | Las Condes , Santiago | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [RCDB](https://rcdb.com/10410.htm) |
 | CL-candidate-97ab38c406d274 | Bosque Encantado Pucón | — | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_amusement_parks_in_the_Americas#Chile) |

@@ -1445,6 +1445,125 @@
         "attractions": [],
         "rationale": "Ligne touristique Oasis–Tupahue–Cumbre avec billet aller-retour propre ; Pío Nono dessert d’autres stations et possède déjà sa fiche."
       }
+    },
+    {
+      "entryId": "CL-candidate-discovery-ascensor-reina-victoria-20261129",
+      "name": "Ascensor Reina Victoria",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Funiculaire patrimonial",
+      "locality": "Calle Elías – Paseo Dimalow, Valparaíso, Chili",
+      "siteId": "65d68b0f-93f5-43b4-b804-eed3d80769c9",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T16:27:14.635Z",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "Ascenval le signale en service le 29 novembre 2026 ; la municipalité annonce des travaux sur le talus voisin.",
+      "identityConfidence": "Haute : ligne distincte, station basse Calle Elías, recherches PDE Park et Standalone par nom et alias sans correspondance, deux photos exactes.",
+      "possibleMatches": [],
+      "aliases": [
+        "Reina Victoria funicular",
+        "Ascensor Gervasini"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T16:26:26.633Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-c627ab30-8468-4014-8681-cb74c114b9f2",
+          "appliedAt": "2026-11-29T16:23:45.258Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "65d68b0f-93f5-43b4-b804-eed3d80769c9",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-cl-ascensor-reina-victoria-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création : identité, emplacement, huit descriptions et horaires bornés à 2026."
+        },
+        {
+          "eventId": "image-faaa712351d34712a2161acc1230e184",
+          "appliedAt": "2026-11-29T16:24:28.590Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "65d68b0f-93f5-43b4-b804-eed3d80769c9",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-cl-ascensor-reina-victoria-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la ligne et de ses deux cabines par Rodrigo Fernández, licence CC BY-SA 4.0."
+        },
+        {
+          "eventId": "image-d71df66ae6a649bab8891a566cf3e555",
+          "appliedAt": "2026-11-29T16:24:48.265Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "65d68b0f-93f5-43b4-b804-eed3d80769c9",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-cl-ascensor-reina-victoria-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la voie et d’une cabine en 2026 par Samuel Inzunza, licence CC BY-SA 4.0."
+        },
+        {
+          "eventId": "apply-7c211441-f6da-4b46-bf91-2b15c87a53ef",
+          "appliedAt": "2026-11-29T16:25:34.396Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "65d68b0f-93f5-43b4-b804-eed3d80769c9",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-cl-ascensor-reina-victoria-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Historique : ouverture en mars 1903 avec source patrimoniale chilienne."
+        },
+        {
+          "eventId": "apply-d84e764c-3ded-4759-878e-7d963591868a",
+          "appliedAt": "2026-11-29T16:26:26.633Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "65d68b0f-93f5-43b4-b804-eed3d80769c9",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-cl-ascensor-reina-victoria-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-cl-ascensor-reina-victoria-20261129/audit.json",
+          "summary": "Tarifs 2026 : trajet général et touriste étranger, sources concordantes."
+        }
+      ],
+      "nextAction": "Revoir le fonctionnement pendant les travaux du talus, confirmer les tarifs à la station et renouveler les horaires pour 2027 sur une source actualisée. Conserver la ligne et dater chaque nouvel Apply ou import.",
+      "sources": [
+        {
+          "label": "Ascenval — état et horaires",
+          "url": "https://www.ascenval.cl/ascensores/reina-victoria",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Municipalité de Valparaíso — travaux du talus",
+          "url": "https://municipalidaddevalparaiso.cl/que-pasara-con-los-ascensores-lecheros-polanco-y-reina-victoria-valparaiso-anuncia-nuevos-avances/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Biblioteca Nacional Digital — inauguration en 1903",
+          "url": "https://www.bibliotecanacionaldigital.gob.cl/visor/BND%3A612811",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Biblioteca del Congreso Nacional — classement historique",
+          "url": "https://www.bcn.cl/leychile/Navegar/imprimir?idNorma=124784&idVersion=1998-09-22",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Pindoor — tarifs vérifiés en novembre 2026",
+          "url": "https://pindoor.cl/info",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Elijo Valparaíso — tarifs 2026",
+          "url": "https://elijovalparaiso.cl/ascensores-de-valparaiso/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — Rodrigo Fernández, CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Ascensor_Reina_Victoria_f17.1_vista_desde_la_calle_Elias.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — Samuel Inzunza, CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Subiendo_en_el_Ascensor_Reina_Victoria%2C_Valpara%C3%ADso_%282026%29.jpg",
+          "accessedAt": "2026-11-29"
+        }
+      ]
     }
   ]
 }

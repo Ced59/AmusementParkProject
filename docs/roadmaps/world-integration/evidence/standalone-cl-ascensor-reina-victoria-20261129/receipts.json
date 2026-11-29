@@ -1,0 +1,67 @@
+{
+  "entityId": "65d68b0f-93f5-43b4-b804-eed3d80769c9",
+  "dataApplies": [
+    {
+      "operationId": "c627ab30-8468-4014-8681-cb74c114b9f2",
+      "appliedAtUtc": "2026-11-29T16:23:45.2586926Z",
+      "counts": {
+        "created": 2,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "7c211441-f6da-4b46-bf91-2b15c87a53ef",
+      "appliedAtUtc": "2026-11-29T16:25:34.3969494Z",
+      "counts": {
+        "created": 1,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 1,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "d84e764c-3ded-4759-878e-7d963591868a",
+      "appliedAtUtc": "2026-11-29T16:26:26.6334057Z",
+      "counts": {
+        "created": 1,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 1,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "photoImports": [
+    {
+      "imageId": "faaa712351d34712a2161acc1230e184",
+      "createdAt": "2026-11-29T16:24:28.59Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ascensor_Reina_Victoria_f17.1_vista_desde_la_calle_Elias.jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "d71df66ae6a649bab8891a566cf3e555",
+      "createdAt": "2026-11-29T16:24:48.265Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Subiendo_en_el_Ascensor_Reina_Victoria%2C_Valpara%C3%ADso_%282026%29.jpg",
+      "isPublished": true
+    }
+  ],
+  "sitePublication": {
+    "operationId": "26faaeab-b0f3-4ed8-82df-3b3b6f3970fb",
+    "appliedAtUtc": "2026-11-29T16:27:14.635817Z",
+    "url": "https://amusement-parks.fun/fr/attraction/65d68b0f-93f5-43b4-b804-eed3d80769c9/ascensor-reina-victoria"
+  },
+  "facebookPublication": {
+    "id": "3b99fc0832fc484d9ec7afd09bfb3096",
+    "status": "Published",
+    "publishedAtUtc": "2026-11-29T16:28:05.9057241Z",
+    "externalPostId": "1285475681307050_122129330205424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129330205424431"
+  }
+}
