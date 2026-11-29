@@ -738,6 +738,100 @@
           "accessedAt": "2026-10-22"
         }
       ]
+    },
+    {
+      "entryId": "NP-candidate-discovery-manakamana-cable-car-20261129",
+      "name": "Manakamana Cable Car",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Téléphérique touristique et de pèlerinage",
+      "locality": "Kurintar – temple de Manakamana, Chitwan/Gorkha, Népal",
+      "siteId": "7bf7ec9d-acbc-41c3-b26f-c97d44255b8f",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T19:08:35.662Z",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "Exploitant : tarifs domestiques et internationaux et horaires de fonctionnement publiés sur la page du téléphérique.",
+      "identityConfidence": "Haute : trajet et billetterie propres confirmés par l’exploitant, deux photos exactes, aucune correspondance PDE Park ou Standalone ni dans le registre NP.",
+      "possibleMatches": [],
+      "aliases": [
+        "Manakamana Ropeway",
+        "Manakamana Darshan Cable Car"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T19:07:16.856Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-763b38dd-adc3-4198-952f-3fe0ccf3bb11",
+          "appliedAt": "2026-11-29T19:06:02.524Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "7bf7ec9d-acbc-41c3-b26f-c97d44255b8f",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-np-manakamana-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création : huit descriptions, position de Kurintar, quatre tarifs NPR et calendrier avec pause."
+        },
+        {
+          "eventId": "image-bc8da3486f794e7187125ae2cb1ff9d6",
+          "appliedAt": "2026-11-29T19:06:28.755Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "7bf7ec9d-acbc-41c3-b26f-c97d44255b8f",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-np-manakamana-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte d’une cabine au-dessus de la vallée, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "image-9ae242907908472b906082aa039d6b43",
+          "appliedAt": "2026-11-29T19:06:49.433Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "7bf7ec9d-acbc-41c3-b26f-c97d44255b8f",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-np-manakamana-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte d’une cabine passant un pylône, CC BY-SA 3.0."
+        },
+        {
+          "eventId": "apply-48256c1a-347b-4da0-b4ea-129069da08b6",
+          "appliedAt": "2026-11-29T19:07:16.856Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "7bf7ec9d-acbc-41c3-b26f-c97d44255b8f",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-np-manakamana-cable-car-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-np-manakamana-cable-car-20261129/audit.json",
+          "summary": "Ouverture du 24 novembre 1998 ; audit final 97/100 sans bloqueur."
+        }
+      ],
+      "nextAction": "Vérifier les jours de fermeture pour maintenance, Dashain et Tihar ; actualiser les prix et préciser auprès de l’exploitant les seuils enfants/âgés contradictoires. Conserver cette ligne et dater chaque Apply ; ne pas republier le même post Facebook.",
+      "sources": [
+        {
+          "label": "Exploitant — trajet, horaires et tarifs",
+          "url": "https://manakamanacablecar.com/cable-car/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Exploitant — ouverture et modernisation",
+          "url": "https://manakamanacablecar.com/about-us/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "OpenStreetMap — gare de Kurintar",
+          "url": "https://www.openstreetmap.org/search?query=Manakamana%20Cable%20Car%20Station%20Kurintar",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — cabine sur la vallée, Shadow Ayush, CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Manakamana_Cable_Car,_Manakamana.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — cabine et pylône, Krish Dulal, CC BY-SA 3.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Manakamana_Cable_Car_01.jpg",
+          "accessedAt": "2026-11-29"
+        }
+      ]
     }
   ]
 }

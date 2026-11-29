@@ -1,0 +1,55 @@
+{
+  "entityId": "7bf7ec9d-acbc-41c3-b26f-c97d44255b8f",
+  "dataApplies": [
+    {
+      "operationId": "763b38dd-adc3-4198-952f-3fe0ccf3bb11",
+      "appliedAtUtc": "2026-11-29T19:06:02.5248468Z",
+      "counts": {
+        "created": 3,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "48256c1a-347b-4da0-b4ea-129069da08b6",
+      "appliedAtUtc": "2026-11-29T19:07:16.8568791Z",
+      "counts": {
+        "created": 1,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 1,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "photoImports": [
+    {
+      "imageId": "bc8da3486f794e7187125ae2cb1ff9d6",
+      "createdAt": "2026-11-29T19:06:28.755Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Manakamana_Cable_Car,_Manakamana.jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "9ae242907908472b906082aa039d6b43",
+      "createdAt": "2026-11-29T19:06:49.433Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Manakamana_Cable_Car_01.jpg",
+      "isPublished": true
+    }
+  ],
+  "sitePublication": {
+    "operationId": "def35ac9-eca2-490c-a4ef-69ee4aa4ccb3",
+    "appliedAtUtc": "2026-11-29T19:08:35.6626042Z",
+    "url": "https://amusement-parks.fun/fr/attraction/7bf7ec9d-acbc-41c3-b26f-c97d44255b8f/manakamana-cable-car"
+  },
+  "facebookPublication": {
+    "id": "d34bbe81161e42a7b28e2238ed815378",
+    "status": "Published",
+    "publishedAtUtc": "2026-11-29T19:09:15.7390617Z",
+    "externalPostId": "1285475681307050_122129355789424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129355789424431"
+  }
+}
