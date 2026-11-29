@@ -1,0 +1,55 @@
+{
+  "entityId": "410da335-43b8-46b5-9bbe-31094815ddbe",
+  "dataApplies": [
+    {
+      "operationId": "4fa32630-409e-4dc8-83ea-a377aaf7a34f",
+      "appliedAtUtc": "2026-11-29T18:45:36.8980386Z",
+      "counts": {
+        "created": 2,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "47491020-ab33-477f-8ec9-d46e4b211e0d",
+      "appliedAtUtc": "2026-11-29T18:50:00.7560273Z",
+      "counts": {
+        "created": 0,
+        "updated": 1,
+        "deleted": 0,
+        "unchanged": 2,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "photoImports": [
+    {
+      "imageId": "e0772e17fb564df097dcadd49f9f8729",
+      "createdAt": "2026-11-29T18:46:10.022Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cable_Cars_of_Darjeeling_Ropeway.jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "f96cecd0b6bf4c69bfeeb3b3c5ad6175",
+      "createdAt": "2026-11-29T18:46:27.952Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Darjeeling_Ropeway_image_3.jpg",
+      "isPublished": true
+    }
+  ],
+  "sitePublication": {
+    "operationId": "b6dcca7c-10b0-45a8-b9d3-eec9cf708a82",
+    "appliedAtUtc": "2026-11-29T18:50:59.5624444Z",
+    "url": "https://amusement-parks.fun/fr/attraction/410da335-43b8-46b5-9bbe-31094815ddbe/darjeeling-rangeet-valley-passenger-ropeway"
+  },
+  "facebookPublication": {
+    "id": "e5cf80201c8e48f1a6781f2cd546b9d8",
+    "status": "Published",
+    "publishedAtUtc": "2026-11-29T18:51:57.170156Z",
+    "externalPostId": "1285475681307050_122129353767424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129353767424431"
+  }
+}
