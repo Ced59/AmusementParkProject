@@ -1108,6 +1108,106 @@
           "accessedAt": "2026-10-22"
         }
       ]
+    },
+    {
+      "entryId": "PE-candidate-discovery-telecabinas-kuelap-20261129",
+      "name": "Telecabinas Kuélap",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Téléphérique touristique",
+      "locality": "Nuevo Tingo – La Malca, Amazonas, Pérou",
+      "siteId": "1aab9c0e-7438-4af0-a299-7104514376d9",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T18:23:12.107Z",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "Exploitant : calendrier opérationnel 2026 et tarification de transport ; fermeture d’entretien du lundi et le 25 décembre.",
+      "identityConfidence": "Haute : concession, billet et stations propres, deux photos exactes, aucune correspondance PDE.",
+      "possibleMatches": [],
+      "aliases": [
+        "Teleférico de Kuélap",
+        "Kuelap Cable Car",
+        "Sistema de Telecabinas Kuélap"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T18:22:35.617Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-b0a36a12-aebe-457c-923f-e7cb92aebb48",
+          "appliedAt": "2026-11-29T18:20:36.678Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "1aab9c0e-7438-4af0-a299-7104514376d9",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-pe-telecabinas-kuelap-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création : identité, huit descriptions, tarif unique et calendrier officiel 2026."
+        },
+        {
+          "eventId": "image-880957134ced4f1cae86140073ebee31",
+          "appliedAt": "2026-11-29T18:21:26.364Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "1aab9c0e-7438-4af0-a299-7104514376d9",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-pe-telecabinas-kuelap-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte d’une cabine en gare haute, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "image-24d225a2a9c549afb90d310636a2885d",
+          "appliedAt": "2026-11-29T18:22:07.655Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "1aab9c0e-7438-4af0-a299-7104514376d9",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-pe-telecabinas-kuelap-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la gare d’embarquement à Nuevo Tingo, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "apply-60a6a2ad-abc2-419c-aa12-44870b259398",
+          "appliedAt": "2026-11-29T18:22:35.617Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "1aab9c0e-7438-4af0-a299-7104514376d9",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-pe-telecabinas-kuelap-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-pe-telecabinas-kuelap-20261129/audit.json",
+          "summary": "Historique commercial du 3 mars 2017 ; audit final à 91/100 sans bloqueur."
+        }
+      ],
+      "nextAction": "Renouveler les horaires dès publication du calendrier 2027 et vérifier le montant carte/QR sur la billetterie officielle ; ne pas confondre avec l’entrée à la forteresse. Conserver la ligne et dater chaque nouvel Apply ; ne pas republier le même post Facebook.",
+      "sources": [
+        {
+          "label": "Exploitant — service et stations",
+          "url": "https://telecabinaskuelap.com/es/servicios",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Exploitant — horaires et tarif",
+          "url": "https://telecabinaskuelap.com/es/horarios-y-tarifas",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Exploitant — calendrier 2026",
+          "url": "https://www.telecabinaskuelap.com/assets/doc/Calendario_Operativo_TK_2026.pdf",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Ministère du Tourisme — démarrage commercial",
+          "url": "https://transparencia.mincetur.gob.pe/documentos/newweb/Portals/0/transparencia/MemoriasMincetur/Balance_Gestion_2019_Mincetur2.pdf",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — cabine en gare",
+          "url": "https://commons.wikimedia.org/wiki/File:Kuélap,_2023_(07).jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — gare de Nuevo Tingo",
+          "url": "https://commons.wikimedia.org/wiki/File:Teleférico_Kuelap1.JPG",
+          "accessedAt": "2026-11-29"
+        }
+      ]
     }
   ]
 }
