@@ -1,0 +1,32 @@
+{
+  "entity": "Rike–Narikala Ropeway",
+  "siteId": "5b7c2b19-207a-44da-8010-d010f32840fb",
+  "checkedAt": "2026-11-29",
+  "counts": {
+    "descriptions": 8,
+    "images": 2,
+    "events": 1,
+    "pricingOffers": 1,
+    "openingRules": 1,
+    "publicTextFieldsChecked": 82
+  },
+  "issues": [],
+  "sources": [
+    "https://ttc.com.ge/index.php/en/tariff/10",
+    "https://ttc.com.ge/index.php/ka/news/703",
+    "https://ttc.com.ge/en/node/479",
+    "https://ttc.com.ge/en/tariff/49"
+  ],
+  "notes": [
+    "L’exploitant municipal distingue le tarif propre à cette ligne du tarif ordinaire de transport, ce qui justifie la fiche autonome.",
+    "Tarif TTC confirmé : 2,50 GEL pour un trajet simple. Le coût de création de la carte Metromoney ne fait pas partie du prix du trajet.",
+    "Horaire d’hiver TTC annoncé à partir du 1er novembre 2026 : 10 h–22 h tous les jours. La règle structurée prend fin par prudence le 31 décembre 2026, date éditoriale de révision et non date officielle de fin de saison.",
+    "Ouverture du 23 juin 2012 confirmée par l’article des dix ans publié par TTC.",
+    "Deux photos exactes de Bernard Gagnon datées de mai 2024 sont sous CC BY 4.0 ; textes alternatifs, légendes et crédits présents en huit langues.",
+    "Recherches PDE des deux types et registre GE du master récent : aucune fiche Rike–Narikala correspondante avant création.",
+    "Export frais : 82 champs textuels sans caractère de remplacement ou entité HTML affichée ; score Good 91/100 sans bloqueur."
+  ],
+  "entityId": "5b7c2b19-207a-44da-8010-d010f32840fb",
+  "completenessScore": 91,
+  "publicationBlockers": []
+}

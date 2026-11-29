@@ -1,0 +1,81 @@
+{
+  "entityId": "5b7c2b19-207a-44da-8010-d010f32840fb",
+  "dataApplies": [
+    {
+      "operationId": "6cc047af-f2dc-45d7-ae94-6bc8e3cbaf1e",
+      "appliedAtUtc": "2026-11-29T19:25:43.2456966Z",
+      "counts": {
+        "created": 3,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "133c1990-461a-4a08-821f-0c36116edf3e",
+      "appliedAtUtc": "2026-11-29T19:26:59.959629Z",
+      "counts": {
+        "created": 1,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 1,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "795a3462-27a3-4111-830b-79eea5d416b8",
+      "appliedAtUtc": "2026-11-29T19:29:28.9252491Z",
+      "counts": {
+        "created": 0,
+        "updated": 1,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "photoImports": [
+    {
+      "imageId": "16ff50f8e0d54ea998beee4f858ef0fc",
+      "createdAt": "2026-11-29T19:26:11.329Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tbilisi_Cable_Car_01.jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "51e5043ae3cb4c5282834b1581c8d431",
+      "createdAt": "2026-11-29T19:26:32.305Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tbilisi_Cable_Car_02.jpg",
+      "isPublished": true
+    }
+  ],
+  "photoMetadataUpdates": [
+    {
+      "imageId": "16ff50f8e0d54ea998beee4f858ef0fc",
+      "updatedAt": "2026-11-29T19:28:20.5Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tbilisi_Cable_Car_01.jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "51e5043ae3cb4c5282834b1581c8d431",
+      "updatedAt": "2026-11-29T19:28:28.045Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tbilisi_Cable_Car_02.jpg",
+      "isPublished": true
+    }
+  ],
+  "sitePublication": {
+    "operationId": "9c7ac096-92b2-49bc-a120-e23544995557",
+    "appliedAtUtc": "2026-11-29T19:30:28.7201669Z",
+    "url": "https://amusement-parks.fun/fr/attraction/5b7c2b19-207a-44da-8010-d010f32840fb/rike-narikala-ropeway"
+  },
+  "facebookPublication": {
+    "id": "26e33645a5354c6885166ec22f3bc1be",
+    "status": "Published",
+    "publishedAtUtc": "2026-11-29T19:31:06.1928746Z",
+    "externalPostId": "1285475681307050_122129369919424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129369919424431"
+  }
+}

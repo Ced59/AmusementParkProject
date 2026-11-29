@@ -19,7 +19,7 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 | À qualifier | 17 |
 | En cours | 0 |
 | Bloqué | 0 |
-| Intégration achevée | 2 |
+| Intégration achevée | 3 |
 | Publié, date inconnue | 0 |
 | Hors périmètre enregistré | 0 |
 | Doublon conservé | 3 |
@@ -30,7 +30,7 @@ Pays proposé par rapprochement pour **3** fiches du site sans code pays au rele
 
 Parcs : **0 publiés**, **3 masqués à intégrer**, **0 masqués NotRelevant à réexaminer**, **13 candidats sans fiche**.
 
-Standalone : **2 publiées**, **0 masquées**, **1 candidates sans fiche**. Autres dossiers : **0 types à décider**, **3 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
+Standalone : **3 publiées**, **0 masquées**, **1 candidates sans fiche**. Autres dossiers : **0 types à décider**, **3 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
 
 Revue standalone : **0 pistes dans des fiches Park masquées**, **0 dans des fiches Park publiées**, **2 dossiers sans ID dont l’identité ou le parent reste à résoudre**, **0 dossiers rattachés à un vrai parc**. Ces sous-ensembles ne doivent pas être ajoutés une seconde fois aux totaux précédents.
 
@@ -55,6 +55,7 @@ Chaque candidat passe par une qualification avant création. Le type proposé ne
 | GE-park-e64923f6-2167-4a8d-821b-3c0e045cde60 | Mtatsminda Park | — | Park | Hidden | À intégrer | Inconnue — non inventée | — | Pays non renseigné dans le site au relevé ; rattachement proposé par source à confirmer. Intégration éditoriale complète : la fiche masquée est une coquille, pas une intégration achevée. Signal source : Operating. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) · [RCDB](https://rcdb.com/6257.htm) · [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_amusement_parks_in_Europe#Georgia) |
 | GE-candidate-393c9fc5a0ec13 | Mushtaidi Park | Tbilisi | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. Signal source : Operating. [RCDB](https://rcdb.com/16336.htm) |
 | GE-candidate-5e66761d8343cf | Nadikvari Park | Telavi , Kakheti | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. Signal source : Operating. [RCDB](https://rcdb.com/16373.htm) |
+| GE-candidate-discovery-rike-narikala-ropeway-20261129 | Rike–Narikala Ropeway | Parc Rike – Narikala, Tbilissi, Géorgie | StandaloneAttraction | Published | Intégration achevée | 2026-11-29T19:29:28.925Z | — | Réviser le calendrier au plus tard fin décembre 2026 ; vérifier les avis TTC pour la saison suivante, le vent et la maintenance. Conserver cette ligne et dater chaque nouvel Apply ; ne pas republier le même post Facebook. Signal source : TTC publie un tarif de ligne distinct et un avis d’horaires d’hiver en vigueur au 29 novembre 2026.. [TTC — tarif propre de la ligne](https://ttc.com.ge/index.php/en/tariff/10) · [TTC — avis d’horaires d’hiver du 1er novembre 2026](https://ttc.com.ge/index.php/ka/news/703) · [TTC — dix ans de la ligne et date d’ouverture](https://ttc.com.ge/en/node/479) · [TTC — carte Metromoney](https://ttc.com.ge/en/tariff/49) · [Wikimedia Commons — photo de la cabine, Bernard Gagnon, CC BY 4.0](https://commons.wikimedia.org/wiki/File:Tbilisi_Cable_Car_01.jpg) · [Wikimedia Commons — cabine près du parc Rike, Bernard Gagnon, CC BY 4.0](https://commons.wikimedia.org/wiki/File:Tbilisi_Cable_Car_02.jpg) |
 | GE-candidate-2ccdc7bd2fff75 | Samgori Park | Tbilisi | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. Signal source : Operating. [RCDB](https://rcdb.com/17122.htm) |
 | GE-candidate-e58be30c77d9aa | Shumbaland | Tbilisi | Park | NotFound | Doublon conservé | Inconnue — non inventée | — | Identité rapprochée pendant l’extension mondiale : conserver cette trace et suivre GE-park-e3581316-b06e-454c-9558-973a2bede5d6. Ne pas créer de doublon. Signal source : Operating. Cible : GE-park-e3581316-b06e-454c-9558-973a2bede5d6. [RCDB](https://rcdb.com/16330.htm) |
 | GE-park-e3581316-b06e-454c-9558-973a2bede5d6 | Shumbaland | — | Park | Hidden | À intégrer | Inconnue — non inventée | — | Pays non renseigné dans le site au relevé ; rattachement proposé par source à confirmer. Intégration éditoriale complète : la fiche masquée est une coquille, pas une intégration achevée. Signal source : Operating. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) · [RCDB](https://rcdb.com/16330.htm) |

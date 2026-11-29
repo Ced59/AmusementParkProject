@@ -1244,6 +1244,136 @@
           "accessedAt": "2026-10-22"
         }
       ]
+    },
+    {
+      "entryId": "GE-candidate-discovery-rike-narikala-ropeway-20261129",
+      "name": "Rike–Narikala Ropeway",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Téléphérique panoramique urbain",
+      "locality": "Parc Rike – Narikala, Tbilissi, Géorgie",
+      "siteId": "5b7c2b19-207a-44da-8010-d010f32840fb",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T19:30:28.720Z",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "TTC publie un tarif de ligne distinct et un avis d’horaires d’hiver en vigueur au 29 novembre 2026.",
+      "identityConfidence": "Haute : ligne nommée et tarifiée par TTC, deux photos exactes, absence dans les recherches PDE et le registre GE.",
+      "possibleMatches": [],
+      "aliases": [
+        "Rike-Narikala Cable Car",
+        "Tbilisi Cable Car",
+        "Rike Park Cable Car"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T19:29:28.925Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-6cc047af-f2dc-45d7-ae94-6bc8e3cbaf1e",
+          "appliedAt": "2026-11-29T19:25:43.245Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "5b7c2b19-207a-44da-8010-d010f32840fb",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ge-rike-narikala-ropeway-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création : huit descriptions, tarif 2,50 GEL et calendrier d’hiver à révision datée."
+        },
+        {
+          "eventId": "image-16ff50f8e0d54ea998beee4f858ef0fc",
+          "appliedAt": "2026-11-29T19:26:11.329Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "5b7c2b19-207a-44da-8010-d010f32840fb",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ge-rike-narikala-ropeway-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte 1 de la ligne, Bernard Gagnon, CC BY 4.0."
+        },
+        {
+          "eventId": "image-51e5043ae3cb4c5282834b1581c8d431",
+          "appliedAt": "2026-11-29T19:26:32.305Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "5b7c2b19-207a-44da-8010-d010f32840fb",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ge-rike-narikala-ropeway-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte 2 de la ligne, Bernard Gagnon, CC BY 4.0."
+        },
+        {
+          "eventId": "apply-133c1990-461a-4a08-821f-0c36116edf3e",
+          "appliedAt": "2026-11-29T19:26:59.959Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "5b7c2b19-207a-44da-8010-d010f32840fb",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ge-rike-narikala-ropeway-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Ouverture précise du 23 juin 2012 selon TTC."
+        },
+        {
+          "eventId": "image-metadata-16ff50f8e0d54ea998beee4f858ef0fc",
+          "appliedAt": "2026-11-29T19:28:20.500Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "5b7c2b19-207a-44da-8010-d010f32840fb",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ge-rike-narikala-ropeway-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Métadonnées finales de la photo 1, légendes et description distinctes."
+        },
+        {
+          "eventId": "image-metadata-51e5043ae3cb4c5282834b1581c8d431",
+          "appliedAt": "2026-11-29T19:28:28.045Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "5b7c2b19-207a-44da-8010-d010f32840fb",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ge-rike-narikala-ropeway-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Métadonnées finales de la photo 2, légendes et description distinctes."
+        },
+        {
+          "eventId": "apply-795a3462-27a3-4111-830b-79eea5d416b8",
+          "appliedAt": "2026-11-29T19:29:28.925Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "5b7c2b19-207a-44da-8010-d010f32840fb",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ge-rike-narikala-ropeway-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-ge-rike-narikala-ropeway-20261129/audit.json",
+          "summary": "Textes visiteurs corrigés ; audit final 91/100 sans bloqueur."
+        }
+      ],
+      "nextAction": "Réviser le calendrier au plus tard fin décembre 2026 ; vérifier les avis TTC pour la saison suivante, le vent et la maintenance. Conserver cette ligne et dater chaque nouvel Apply ; ne pas republier le même post Facebook.",
+      "sources": [
+        {
+          "label": "TTC — tarif propre de la ligne",
+          "url": "https://ttc.com.ge/index.php/en/tariff/10",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "TTC — avis d’horaires d’hiver du 1er novembre 2026",
+          "url": "https://ttc.com.ge/index.php/ka/news/703",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "TTC — dix ans de la ligne et date d’ouverture",
+          "url": "https://ttc.com.ge/en/node/479",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "TTC — carte Metromoney",
+          "url": "https://ttc.com.ge/en/tariff/49",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — photo de la cabine, Bernard Gagnon, CC BY 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Tbilisi_Cable_Car_01.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — cabine près du parc Rike, Bernard Gagnon, CC BY 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Tbilisi_Cable_Car_02.jpg",
+          "accessedAt": "2026-11-29"
+        }
+      ]
     }
   ]
 }
