@@ -1,0 +1,29 @@
+{
+  "entity": "TF2 Eyüp–Piyer Loti Cable Car",
+  "siteId": "0ca51ffa-3e27-4f83-bdc1-dba042778f22",
+  "checkedAt": "2026-11-29",
+  "counts": {
+    "descriptions": 8,
+    "images": 2,
+    "events": 1,
+    "pricingOffers": 1,
+    "openingRules": 1,
+    "publicTextFieldsChecked": 74
+  },
+  "issues": [],
+  "sources": [
+    "https://www.metro.istanbul/en/Hatlarimiz/HatDetay?hat=TF2",
+    "https://www.metro.istanbul/SeferDurumlari/BiletUcretleri",
+    "https://mapcarta.com/N414979669"
+  ],
+  "entityId": "0ca51ffa-3e27-4f83-bdc1-dba042778f22",
+  "completenessScore": 97,
+  "publicationBlockers": [],
+  "notes": [
+    "Ligne autonome exploitée par Metro İstanbul entre Eyüp et la colline Piyer Loti ; recherches PDE Park et Standalone par Eyüp, Piyer Loti, Pierre Loti et TF2 sans correspondance.",
+    "L’exploitant indique une ouverture le 1er novembre 2005 et un service d’hiver 08:00–22:00 ; le changement d’horaire d’hiver 2026 a été annoncé pour le 1er octobre.",
+    "Tarif plein İstanbulkart par trajet : 46,20 TRY selon le tableau Metro İstanbul disponible le 29 novembre 2026, avec application à TF2 recoupée dans des guides de ligne récents ; à revérifier en cas de révision tarifaire.",
+    "Deux photos exactes inspectées visuellement, crédit Kurmanbek, licence CC BY-SA 4.0 ; 8 légendes et textes alternatifs par photo.",
+    "Contrôle UTF-8 sur export final : 74 champs de texte, zéro anomalie ; audit projeté et courant à 97/100, aucun bloqueur."
+  ]
+}
