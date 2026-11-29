@@ -1,0 +1,55 @@
+{
+  "entityId": "23923127-a845-4c97-b7d0-6e09e101d870",
+  "dataApplies": [
+    {
+      "operationId": "f3b757bc-264d-4417-9465-869476c7f851",
+      "appliedAtUtc": "2026-11-29T16:39:21.2483824Z",
+      "counts": {
+        "created": 3,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "32385067-1495-4a2d-8288-3984c6ba8c19",
+      "appliedAtUtc": "2026-11-29T16:40:31.4107011Z",
+      "counts": {
+        "created": 1,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 1,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "photoImports": [
+    {
+      "imageId": "020b8e8ecb1c4224b42bded267831271",
+      "createdAt": "2026-11-29T16:39:48.141Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ascensor_Bar%C3%B3n%2C_Valpara%C3%ADso_20230901.jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "45d6de947659413a8f0302a147351ddf",
+      "createdAt": "2026-11-29T16:40:07.394Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ascensor_Bar%C3%B3n%2C_Valpara%C3%ADso_20230903_03.jpg",
+      "isPublished": true
+    }
+  ],
+  "sitePublication": {
+    "operationId": "676441f9-b4a9-4beb-b59b-cd1b2dbbe8eb",
+    "appliedAtUtc": "2026-11-29T16:41:17.8869278Z",
+    "url": "https://amusement-parks.fun/fr/attraction/23923127-a845-4c97-b7d0-6e09e101d870/ascensor-baron"
+  },
+  "facebookPublication": {
+    "id": "fa60a49cc1e54d7e86fa4340e0f782e1",
+    "status": "Published",
+    "publishedAtUtc": "2026-11-29T16:41:54.9868544Z",
+    "externalPostId": "1285475681307050_122129332707424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129332707424431"
+  }
+}
