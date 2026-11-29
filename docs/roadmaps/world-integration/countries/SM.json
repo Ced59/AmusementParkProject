@@ -47,6 +47,150 @@
           "accessedAt": "2026-10-22"
         }
       ]
+    },
+    {
+      "entryId": "SM-candidate-discovery-funivia-di-san-marino-20261129",
+      "name": "Funivia di San Marino",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Téléphérique pendulaire",
+      "locality": "Piazzale Campo della Fiera 10, Borgo Maggiore, Saint-Marin",
+      "siteId": "84f652b6-0c73-4cd5-a65a-fe08a9b7b190",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T16:01:42.663Z",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "Visit San Marino : service quotidien et billetterie affichés en novembre 2026 ; fermeture technique d’octobre passée.",
+      "identityConfidence": "Haute : gare et opérateur distincts ; recherches PDE Park et Standalone par Funivia di San Marino, Funivia San Marino, Borgo Maggiore et San Marino Cable Car sans correspondance ; photos exactes.",
+      "possibleMatches": [],
+      "aliases": [
+        "San Marino Cable Car",
+        "Funivia San Marino",
+        "San Marino Ropeway"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T16:01:09.684Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-88d5a77e-b269-445a-b67c-c4062aac9954",
+          "appliedAt": "2026-11-29T15:58:22.334Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "84f652b6-0c73-4cd5-a65a-fe08a9b7b190",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-sm-funivia-di-san-marino-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création masquée : identité, coordonnées, huit descriptions, trois tarifs et horaire borné à fin 2026."
+        },
+        {
+          "eventId": "image-3c442912402f44f68592bcd7e237c88a",
+          "appliedAt": "2026-11-29T15:59:08.465Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "84f652b6-0c73-4cd5-a65a-fe08a9b7b190",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-sm-funivia-di-san-marino-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte des cabines près de la gare basse en 2022, NikonZ7II, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "image-2736dc5b1c8a4b99a364e4ca52d8ad1a",
+          "appliedAt": "2026-11-29T15:59:42.913Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "84f652b6-0c73-4cd5-a65a-fe08a9b7b190",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-sm-funivia-di-san-marino-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la cabine au-dessus de Borgo Maggiore en 2019, Eleassar, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "apply-80a6f559-ed06-4f2d-856b-983aae4af548",
+          "appliedAt": "2026-11-29T16:00:11.184Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "84f652b6-0c73-4cd5-a65a-fe08a9b7b190",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-sm-funivia-di-san-marino-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Histoire officielle : ouverture en 1959 et réouverture après modernisation le 25 mai 1996."
+        },
+        {
+          "eventId": "apply-85731e20-e964-42f5-8ecb-fddd0d6770ca",
+          "appliedAt": "2026-11-29T16:01:09.684Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "84f652b6-0c73-4cd5-a65a-fe08a9b7b190",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-sm-funivia-di-san-marino-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-sm-funivia-di-san-marino-20261129/audit.json",
+          "summary": "Accès gratuit sous 120 cm et accessibilité, huit langues ; audit final 100/100 sans blocage."
+        }
+      ],
+      "nextAction": "Revoir les horaires saisonniers 2027 et supprimer ou remplacer la règle datée fin 2026 après confirmation officielle. Suivre les tarifs, l’accessibilité et les interruptions techniques ; conserver la ligne et dater tout nouvel Apply ou import.",
+      "sources": [
+        {
+          "label": "Visit San Marino — parcours, gares, tarifs, horaires, accès et histoire",
+          "url": "https://visitsanmarino.com/pub2/VisitSM/en/contenuto/Vivi/Funivia.html",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "AASS — tarif du téléphérique en vigueur depuis mars 2026",
+          "url": "https://www.aass.sm/site/home/trasporti/servizio-funivia/tariffe.html",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Visit San Marino — gare basse et parking P11",
+          "url": "https://www.visitsanmarino.com/pub2/VisitSM/en/contenuto/Pianifica-il-viaggio/COME-ARRIVARE.html",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — deux cabines et gare basse, NikonZ7II, CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Funivia_di_San_Marino.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — cabine en ligne, Eleassar, CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Funivia_di_San_Marino_-_2019-05-07.jpg",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "countryCodeAtInventory": "SM",
+      "countryResolution": null,
+      "standaloneAssessment": {
+        "relation": "AlreadyStandalone",
+        "reviewedAt": "2026-11-29",
+        "attractions": [
+          {
+            "name": "Funivia di San Marino",
+            "source": "Visit San Marino — site officiel",
+            "url": "https://visitsanmarino.com/pub2/VisitSM/en/contenuto/Vivi/Funivia.html",
+            "family": "Aerial tramway",
+            "sourceVenueName": "Borgo Maggiore–Città di San Marino",
+            "sourceLifecycleSignal": "Operating",
+            "sourceLocality": "Borgo Maggiore, Saint-Marin"
+          }
+        ],
+        "rationale": "Téléphérique public autonome avec deux gares et billets propres, reliant la commune basse au centre historique ; aucun parc parent n’englobe la ligne."
+      },
+      "lastEditorialAudit": {
+        "evidence": "docs/roadmaps/world-integration/evidence/standalone-sm-funivia-di-san-marino-20261129/audit.json",
+        "score": 100,
+        "publicationBlockers": []
+      },
+      "publication": {
+        "site": {
+          "status": "Published",
+          "url": "https://amusement-parks.fun/fr/attraction/84f652b6-0c73-4cd5-a65a-fe08a9b7b190/funivia-di-san-marino",
+          "publishedAtUtc": "2026-11-29T16:01:42.6635892Z",
+          "evidence": "PARK_DATA_EDITOR:apply:94ad7480-c487-4ec0-a328-2035d24850b3"
+        },
+        "facebook": {
+          "id": "96423ba25bbf4162a5f3ca1b1808f9fc",
+          "status": "Published",
+          "publishedAtUtc": "2026-11-29T16:03:50.1546944Z",
+          "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129328171424431",
+          "externalPostId": "1285475681307050_122129328171424431",
+          "url": "https://amusement-parks.fun/fr/attraction/84f652b6-0c73-4cd5-a65a-fe08a9b7b190/funivia-di-san-marino"
+        }
+      }
     }
   ]
 }
