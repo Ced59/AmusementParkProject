@@ -1,0 +1,61 @@
+{
+  "entityId": "22c663c7-324d-4da1-bc12-f3a55fcd6167",
+  "dataApplies": [
+    {
+      "operationId": "aed3fd49-9dfb-4e7c-b699-b1f2b7488a6d",
+      "appliedAtUtc": "2026-11-29T14:42:57.902052Z",
+      "counts": {
+        "created": 1,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "9777c2f4-300c-4786-8695-3584dd37c149",
+      "appliedAtUtc": "2026-11-29T14:47:57.6316166Z",
+      "counts": {
+        "created": 2,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 1,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "photoImports": [
+    {
+      "imageId": "74ff6a018769414dbc07dd056a26ee19",
+      "createdAt": "2026-11-29T14:44:26.599Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:2018-02-24-Titlis-Rotair.jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "ef1cebf3c70e49b5847493580eb83e90",
+      "createdAt": "2026-11-29T14:45:40.116Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:00_0494_Bergbahnen_Engelberg-Tr%C3%BCbsee-Titlis.jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "0cba54de22f647a2966866742372ddd9",
+      "createdAt": "2026-11-29T14:45:56.251Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Titlis_Rotair.jpg",
+      "isPublished": true
+    }
+  ],
+  "sitePublication": {
+    "operationId": "f78c7605-7cff-4079-9b80-ec50ffbe4b3f",
+    "appliedAtUtc": "2026-11-29T14:48:26.0323961Z",
+    "url": "https://amusement-parks.fun/fr/attraction/22c663c7-324d-4da1-bc12-f3a55fcd6167/titlis-rotair"
+  },
+  "facebookPublication": {
+    "id": "a3a0d3a163ac45c1bf0efb019b7dfc31",
+    "status": "Published",
+    "publishedAtUtc": "2026-11-29T14:49:37.2302806Z",
+    "externalPostId": "1285475681307050_122129321763424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129321763424431"
+  }
+}

@@ -5169,6 +5169,160 @@
         "rationale": "Même ascenseur que la fiche principale ; brouillon non pertinent et masqué."
       },
       "duplicateOf": "CH-candidate-discovery-hammetschwand-20261128"
+    },
+    {
+      "entryId": "CH-candidate-discovery-titlis-rotair-20261129",
+      "name": "TITLIS Rotair",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Téléphérique à cabine rotative",
+      "locality": "Engelberg, Obwald, Suisse",
+      "siteId": "22c663c7-324d-4da1-bc12-f3a55fcd6167",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T14:48:26.032Z",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "TemporarilyClosed",
+      "sourceLifecycleSignal": "Exploitant : fermeture du Rotair pour maintenance du 17 août au 11 décembre 2026 ; TITLIS Connect assure temporairement le trajet vers le sommet.",
+      "identityConfidence": "Installation rotative entre Stand et Klein Titlis vérifiée par exploitant et fabricant ; aucune fiche homonyme trouvée dans la recherche officielle avant création. Trois photos exactes libres réutilisables avec époque clairement identifiée.",
+      "possibleMatches": [],
+      "aliases": [
+        "Titlis Rotair",
+        "Rotair Engelberg",
+        "Titlis revolving cable car"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T14:47:57.631Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-aed3fd49-9dfb-4e7c-b699-b1f2b7488a6d",
+          "appliedAt": "2026-11-29T14:42:57.902Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "22c663c7-324d-4da1-bc12-f3a55fcd6167",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ch-titlis-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création de la cabine rotative distincte du TITLIS Connect : identité, coordonnées, fermeture temporaire et huit descriptions sourcées."
+        },
+        {
+          "eventId": "image-74ff6a018769414dbc07dd056a26ee19",
+          "appliedAt": "2026-11-29T14:44:26.599Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "22c663c7-324d-4da1-bc12-f3a55fcd6167",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ch-titlis-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Cabine Rotair actuelle photographiée en 2018, image recadrée et créditée."
+        },
+        {
+          "eventId": "image-ef1cebf3c70e49b5847493580eb83e90",
+          "appliedAt": "2026-11-29T14:45:40.116Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "22c663c7-324d-4da1-bc12-f3a55fcd6167",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ch-titlis-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Gare supérieure photographiée en 2019, avant les travaux récents."
+        },
+        {
+          "eventId": "image-0cba54de22f647a2966866742372ddd9",
+          "appliedAt": "2026-11-29T14:45:56.251Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "22c663c7-324d-4da1-bc12-f3a55fcd6167",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ch-titlis-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Ancienne cabine photographiée en 2008, identifiée comme vue historique."
+        },
+        {
+          "eventId": "apply-9777c2f4-300c-4786-8695-3584dd37c149",
+          "appliedAt": "2026-11-29T14:47:57.631Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "22c663c7-324d-4da1-bc12-f3a55fcd6167",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ch-titlis-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-ch-titlis-20261129/audit.json",
+          "summary": "Deux événements historiques sourcés, ouverture en 1992 et changement de cabines en 2014 ; audit final 100/100, trois photos propres publiées."
+        }
+      ],
+      "nextAction": "Le 12 décembre 2026, vérifier la réouverture effective sur le site de l’exploitant ; actualiser statut, horaires et tarif applicable après vérification. Le billet Engelberg–Titlis couvre le trajet global et n’est pas un tarif propre au Rotair. Conserver la ligne et ne pas republier Facebook pour une simple mise à jour.",
+      "sources": [
+        {
+          "label": "Exploitant — activité TITLIS Rotair, rotation et durée",
+          "url": "https://www.titlis.ch/en/activities/titlis-rotair",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Exploitant — horaires et fermeture de maintenance",
+          "url": "https://www.titlis.ch/en/information/timetable-lifts",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Exploitant — billet Engelberg–Titlis global",
+          "url": "https://www.titlis.ch/en/information/prices",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Doppelmayr — remplacement des cabines en 2014",
+          "url": "https://www.doppelmayr.com/wp-content/uploads/2022/11/DM_WIR196_ENG.pdf",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — photo exacte Rotair 1",
+          "url": "https://commons.wikimedia.org/wiki/File:2018-02-24-Titlis-Rotair.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — photo exacte Rotair 2",
+          "url": "https://commons.wikimedia.org/wiki/File:00_0494_Bergbahnen_Engelberg-Tr%C3%BCbsee-Titlis.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — photo exacte Rotair 3",
+          "url": "https://commons.wikimedia.org/wiki/File:Titlis_Rotair.jpg",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "countryCodeAtInventory": "CH",
+      "countryResolution": null,
+      "standaloneAssessment": {
+        "relation": "AlreadyStandalone",
+        "reviewedAt": "2026-11-29",
+        "attractions": [
+          {
+            "name": "TITLIS Rotair",
+            "source": "Exploitant — activité TITLIS Rotair, rotation et durée",
+            "url": "https://www.titlis.ch/en/activities/titlis-rotair",
+            "family": "Revolving cable car",
+            "sourceVenueName": "TITLIS",
+            "sourceLifecycleSignal": "TemporarilyClosed",
+            "sourceLocality": "Engelberg, Obwald"
+          }
+        ],
+        "rationale": "Téléphérique nommé et documenté en propre par l’exploitant ; cabine rotative distincte du TITLIS Connect de remplacement. Billet vendu pour le trajet global, sans billet autonome attribué au Rotair."
+      },
+      "lastEditorialAudit": {
+        "evidence": "docs/roadmaps/world-integration/evidence/standalone-ch-titlis-20261129/audit.json",
+        "score": 100,
+        "publicationBlockers": []
+      },
+      "publication": {
+        "site": {
+          "status": "Published",
+          "url": "https://amusement-parks.fun/fr/attraction/22c663c7-324d-4da1-bc12-f3a55fcd6167/titlis-rotair",
+          "publishedAtUtc": "2026-11-29T14:48:26.0323961Z",
+          "evidence": "PARK_DATA_EDITOR:apply:f78c7605-7cff-4079-9b80-ec50ffbe4b3f"
+        },
+        "facebook": {
+          "id": "a3a0d3a163ac45c1bf0efb019b7dfc31",
+          "status": "Published",
+          "publishedAtUtc": "2026-11-29T14:49:37.2302806Z",
+          "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129321763424431",
+          "externalPostId": "1285475681307050_122129321763424431",
+          "url": "https://amusement-parks.fun/fr/attraction/22c663c7-324d-4da1-bc12-f3a55fcd6167/titlis-rotair"
+        }
+      }
     }
   ]
 }
