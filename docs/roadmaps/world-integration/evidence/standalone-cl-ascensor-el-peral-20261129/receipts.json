@@ -1,0 +1,55 @@
+{
+  "entityId": "9bc41955-f88f-4d91-a237-1ea5a36f3718",
+  "dataApplies": [
+    {
+      "operationId": "b17192ab-4a08-45ee-b5db-87b43aa279a2",
+      "appliedAtUtc": "2026-11-29T16:33:12.4310384Z",
+      "counts": {
+        "created": 3,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "10451361-a21b-48db-bc75-1a4a91ca4f61",
+      "appliedAtUtc": "2026-11-29T16:34:22.5223842Z",
+      "counts": {
+        "created": 1,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 1,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "photoImports": [
+    {
+      "imageId": "18bda3e05d34442d9f24de4cf367932b",
+      "createdAt": "2026-11-29T16:33:39.31Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ascensor_El_Peral%2C_Valpara%C3%ADso_20230902_01.jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "3e0d90ed861c48ebb73a48622eb18317",
+      "createdAt": "2026-11-29T16:33:58.435Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ascensor_El_Peral%2C_Valpara%C3%ADso_20230902_02.jpg",
+      "isPublished": true
+    }
+  ],
+  "sitePublication": {
+    "operationId": "53015475-c5cd-4af1-8c13-aaa9e88a22f5",
+    "appliedAtUtc": "2026-11-29T16:34:59.2939171Z",
+    "url": "https://amusement-parks.fun/fr/attraction/9bc41955-f88f-4d91-a237-1ea5a36f3718/ascensor-el-peral"
+  },
+  "facebookPublication": {
+    "id": "4b80c0bff2a840b389f55a15974e0487",
+    "status": "Published",
+    "publishedAtUtc": "2026-11-29T16:35:29.7738189Z",
+    "externalPostId": "1285475681307050_122129331195424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129331195424431"
+  }
+}
