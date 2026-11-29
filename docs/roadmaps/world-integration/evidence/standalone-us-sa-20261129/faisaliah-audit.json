@@ -1,0 +1,53 @@
+{
+  "entityKind": "StandaloneAttraction",
+  "entityId": "ea4f8322-1cd0-4817-8bb2-2aa88a0e32f3",
+  "name": "Al Faisaliah Tower Observatory 360",
+  "countryCode": "SA",
+  "auditedAtUtc": "2026-11-29T13:58:14.730089+00:00",
+  "completenessScoreProjected": 81,
+  "dataQualityLevel": "Publishable",
+  "publicationBlockers": [],
+  "formulaicPublicTextIssue": null,
+  "languages": [
+    "de",
+    "en",
+    "es",
+    "fr",
+    "it",
+    "nl",
+    "pl",
+    "pt"
+  ],
+  "descriptionCount": 8,
+  "photoIds": [
+    "62e5bab3971c45ffafbd1da985b13db6",
+    "716a4f7ce57745e48225d377a10a0b31"
+  ],
+  "exactLicensedPhotos": 2,
+  "currentPhotoId": "62e5bab3971c45ffafbd1da985b13db6",
+  "photoSources": [
+    {
+      "imageId": "62e5bab3971c45ffafbd1da985b13db6",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Al_Faisaliah_Tower_(xiquinhosilva)_-_Flickr.jpg",
+      "credit": "xiquinhosilva / Wikimedia Commons, CC BY 4.0"
+    },
+    {
+      "imageId": "716a4f7ce57745e48225d377a10a0b31",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:All_Faisaliah_Tower_Riyadh,_2023.jpeg",
+      "credit": "Hamza A. Durrani / Wikimedia Commons, CC BY-SA 4.0"
+    }
+  ],
+  "sourceGap": "Horaires de visite précis non établis ; la mention 24 hour de la billetterie ne permet pas d’affirmer une ouverture permanente.",
+  "exportSha256": "b244be162fb9a146f992d0d582d177230dfe4889935b6d75958af003452d2f71",
+  "pricing": {
+    "seller": "Skybridge",
+    "onlineAdultSar": 115,
+    "onlineChildSar": 46,
+    "source": "https://skybridge.sa/en/attraction/2",
+    "hotelAlternative": {
+      "priceSarPerGuest": 92,
+      "durationMinutes": 30,
+      "source": "https://www.mandarinoriental.com/en/riyadh/olaya/explore/the-globe-experience"
+    }
+  }
+}

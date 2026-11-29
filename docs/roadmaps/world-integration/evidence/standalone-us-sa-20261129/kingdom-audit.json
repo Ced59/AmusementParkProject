@@ -1,0 +1,53 @@
+{
+  "entityKind": "StandaloneAttraction",
+  "entityId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
+  "name": "Kingdom Centre Sky Bridge",
+  "countryCode": "SA",
+  "auditedAtUtc": "2026-11-29T13:58:14.729259+00:00",
+  "completenessScoreProjected": 78,
+  "dataQualityLevel": "Publishable",
+  "publicationBlockers": [],
+  "formulaicPublicTextIssue": null,
+  "languages": [
+    "de",
+    "en",
+    "es",
+    "fr",
+    "it",
+    "nl",
+    "pl",
+    "pt"
+  ],
+  "descriptionCount": 8,
+  "photoIds": [
+    "2fc25d6c86f34a9084d441cfb1535dac",
+    "d95ddde4e1594890867174836f58528e",
+    "85aa4407c9054fb1b62fa41bc6ef149d"
+  ],
+  "exactLicensedPhotos": 3,
+  "currentPhotoId": "2fc25d6c86f34a9084d441cfb1535dac",
+  "photoSources": [
+    {
+      "imageId": "2fc25d6c86f34a9084d441cfb1535dac",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kingdom_Centre_Tower_(xiquinhosilva)_-_Flickr.jpg",
+      "credit": "xiquinhosilva / Wikimedia Commons, CC BY 4.0"
+    },
+    {
+      "imageId": "d95ddde4e1594890867174836f58528e",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:KingdomCentre_Skybridge.JPG",
+      "credit": "Jpatokal / Wikimedia Commons, CC BY-SA 4.0"
+    },
+    {
+      "imageId": "85aa4407c9054fb1b62fa41bc6ef149d",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kingdom_Tower_Front_View.jpg",
+      "credit": "Adithyak1997 / Wikimedia Commons, CC BY-SA 3.0"
+    }
+  ],
+  "sourceGap": "Prix du billet simple non publié par le gestionnaire ; le forfait combiné à 420 SAR n’est pas attribuable à cette seule attraction.",
+  "exportSha256": "cbe45a73daa853c705e292e0e55643509d2b7ff55a37fe0864d1014ddd098f9a",
+  "openingHours": {
+    "timezone": "Asia/Riyadh",
+    "daily": "12:00–22:15",
+    "source": "https://www.visitsaudi.com/en/riyadh/attractions/sky-bridge-at-kingdom-center"
+  }
+}

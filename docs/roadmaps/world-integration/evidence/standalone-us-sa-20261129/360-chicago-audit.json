@@ -1,0 +1,51 @@
+{
+  "entityKind": "StandaloneAttraction",
+  "entityId": "77890de8-c3a6-4f47-8106-8619a2c0b810",
+  "name": "360 CHICAGO Observation Deck",
+  "countryCode": "US",
+  "auditedAtUtc": "2026-11-29T13:46:57.137964+00:00",
+  "completenessScoreProjected": 97,
+  "publicationBlockers": [],
+  "formulaicPublicTextIssue": null,
+  "languages": [
+    "de",
+    "en",
+    "es",
+    "fr",
+    "it",
+    "nl",
+    "pl",
+    "pt"
+  ],
+  "descriptionCount": 8,
+  "photoIds": [
+    "0c1058f455414c56ac9f355c6e3111a8",
+    "e72870e173634a83acd46ecb559828e7",
+    "951e5bc138aa484fbab86a09464e6ba3"
+  ],
+  "exactLicensedPhotos": 3,
+  "currentPhotoId": "0c1058f455414c56ac9f355c6e3111a8",
+  "pricing": {
+    "currency": "USD",
+    "onlineAdultFrom": 27,
+    "onlineChildFrom": 19,
+    "dynamic": true,
+    "officialSource": "https://360chicago.com/tickets"
+  },
+  "openingHours": {
+    "timezone": "America/Chicago",
+    "weeklyRules": 1,
+    "lastAdmissionAt": "22:00",
+    "officialSource": "https://360chicago.com/plan-your-visit"
+  },
+  "historyEvents": [
+    {
+      "key": "360-chicago-rebranding-2014",
+      "year": 2014,
+      "source": "https://360chicago.com/articles/news-and-press/2014-01-30-john-hancock-observatory-now-360-chicago"
+    }
+  ],
+  "narrativeReview": "Huit descriptions relues ; le belvédère et l’option TILT sont distingués ; pas de mesure technique brute, jargon interne ou phrase dupliquée.",
+  "sourceGap": "Date d’ouverture initiale du belvédère non établie assez précisément ; aucune date inventée.",
+  "exportSha256": "e5436b321d56d27652fa8769feb16439bc01fbf6cc2e4e5bb1c6217a1646f4a4"
+}

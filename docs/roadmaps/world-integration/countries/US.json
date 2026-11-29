@@ -81609,19 +81609,19 @@
     {
       "entryId": "US-candidate-discovery-360-chicago-observation-deck-20261129",
       "name": "360 CHICAGO Observation Deck",
-      "entityKind": "ToQualify",
+      "entityKind": "StandaloneAttraction",
       "proposedEntityKind": "StandaloneAttraction",
       "category": "Belvédère panoramique",
       "locality": "875 N Michigan Avenue, Chicago, Illinois",
-      "siteId": null,
+      "siteId": "77890de8-c3a6-4f47-8106-8619a2c0b810",
       "legacySiteIds": [],
-      "presence": "PossibleExisting",
-      "presenceObservedAt": "2026-11-29",
-      "editorialStatus": "ToQualify",
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T13:48:00Z",
+      "editorialStatus": "Integrated",
       "siteReviewStatusAtInventory": null,
       "lifecycleAtInventory": null,
       "sourceLifecycleSignal": "L’exploitant vend un billet General Admission indépendant de l’option TILT, avec accès au belvédère du 94e étage.",
-      "identityConfidence": "Identité, activité, billet et photos exactes établis par la source officielle et Wikimedia Commons ; recherche PDE des fiches publiques et masquées requise.",
+      "identityConfidence": "Recherche PDE des parcs et standalone, publics et masqués, sans doublon ; identité et exploitation documentées par les sources de la ligne.",
       "possibleMatches": [],
       "aliases": [
         "John Hancock Observatory",
@@ -81629,9 +81629,80 @@
         "360 Chicago"
       ],
       "assignedTo": null,
-      "lastDataIntegrationAt": null,
-      "integrationHistory": [],
-      "nextAction": "Rechercher 360 CHICAGO, John Hancock Observatory et 875 North Michigan dans Park et Standalone via PDE ; comparer à la fiche TILT déjà publiée (2c4f6433-1ae4-4eef-8471-8afbd7e58f83). Créer ou compléter la fiche distincte du belvédère, avec photo exacte, tarif et horaires officiels recontrôlés. Publier le site et Facebook seulement lorsque la demande en cours autorise explicitement ces publications ; garder cette ligne avec reçus et date du dernier Apply de données ou ImportPhoto.",
+      "lastDataIntegrationAt": "2026-11-29T13:46:09.427Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-83339149-cf4e-45dc-b768-71af56df2800",
+          "appliedAt": "2026-11-29T13:39:51.022Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "77890de8-c3a6-4f47-8106-8619a2c0b810",
+          "evidence": "PARK_DATA_EDITOR:apply:83339149-cf4e-45dc-b768-71af56df2800",
+          "auditEvidence": null,
+          "summary": "Fiche distincte du TILT créée avec huit descriptions, billets officiels et horaires. Chaque alias a été recherché avant création."
+        },
+        {
+          "eventId": "image-0c1058f455414c56ac9f355c6e3111a8",
+          "appliedAt": "2026-11-29T13:40:52.334Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "77890de8-c3a6-4f47-8106-8619a2c0b810",
+          "evidence": "PARK_DATA_EDITOR:ImportPhoto:0c1058f455414c56ac9f355c6e3111a8",
+          "auditEvidence": null,
+          "summary": "Photo exacte depuis le belvédère en 2026, Kidfly182, CC BY 4.0 ; vue actuelle."
+        },
+        {
+          "eventId": "image-951e5bc138aa484fbab86a09464e6ba3",
+          "appliedAt": "2026-11-29T13:41:07.078Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "77890de8-c3a6-4f47-8106-8619a2c0b810",
+          "evidence": "PARK_DATA_EDITOR:ImportPhoto:951e5bc138aa484fbab86a09464e6ba3",
+          "auditEvidence": null,
+          "summary": "Photo exacte du belvédère en 2017, Olivier Bruchez, CC BY-SA 2.0."
+        },
+        {
+          "eventId": "image-e72870e173634a83acd46ecb559828e7",
+          "appliedAt": "2026-11-29T13:41:20.768Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "77890de8-c3a6-4f47-8106-8619a2c0b810",
+          "evidence": "PARK_DATA_EDITOR:ImportPhoto:e72870e173634a83acd46ecb559828e7",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la tour en 2022, Chris Rycroft, CC BY 2.0."
+        },
+        {
+          "eventId": "apply-c0db0e37-367c-44b4-82ac-167de9fc3cf9",
+          "appliedAt": "2026-11-29T13:42:21.848Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "77890de8-c3a6-4f47-8106-8619a2c0b810",
+          "evidence": "PARK_DATA_EDITOR:apply:c0db0e37-367c-44b4-82ac-167de9fc3cf9",
+          "auditEvidence": null,
+          "summary": "Condition officielle du dernier accès une heure avant fermeture intégrée."
+        },
+        {
+          "eventId": "apply-83e1d887-b579-46fe-a7e2-3b83aa65c87b",
+          "appliedAt": "2026-11-29T13:45:02.409Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "77890de8-c3a6-4f47-8106-8619a2c0b810",
+          "evidence": "PARK_DATA_EDITOR:apply:83e1d887-b579-46fe-a7e2-3b83aa65c87b",
+          "auditEvidence": null,
+          "summary": "Renommage de 2014 documenté par le communiqué de l’exploitant, en huit langues."
+        },
+        {
+          "eventId": "apply-ed90e3cf-571f-402f-ba42-e83c01b0aaf1",
+          "appliedAt": "2026-11-29T13:46:09.427Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "77890de8-c3a6-4f47-8106-8619a2c0b810",
+          "evidence": "PARK_DATA_EDITOR:apply:ed90e3cf-571f-402f-ba42-e83c01b0aaf1",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-us-sa-20261129/360-chicago-audit.json",
+          "summary": "Horaire hebdomadaire 9 h–23 h et dernier accès 22 h intégrés depuis la source officielle."
+        }
+      ],
+      "nextAction": "Conserver la ligne et recontrôler régulièrement les tarifs de départ et les horaires officiels ; compléter la date d’ouverture historique seulement avec une source fiable.",
       "sources": [
         {
           "label": "360 CHICAGO — billets General Admission distincts de TILT ; tarifs de départ 27 USD adulte / 19 USD enfant",
@@ -81657,20 +81728,41 @@
           "label": "Wikimedia Commons — intérieur exact du belvédère et TILT en 2017, Olivier Bruchez, CC BY-SA 2.0",
           "url": "https://commons.wikimedia.org/wiki/File:360_Chicago_Observation_Deck_(37391854224).jpg",
           "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Exploitant — communiqué officiel du renommage en 2014",
+          "url": "https://360chicago.com/articles/news-and-press/2014-01-30-john-hancock-observatory-now-360-chicago",
+          "accessedAt": "2026-11-29"
         }
       ],
       "countryCodeAtInventory": "US",
       "countryResolution": null,
       "standaloneAssessment": {
-        "relation": "IndependentCandidate",
+        "relation": "AlreadyStandalone",
         "reviewedAt": "2026-11-29",
         "attractions": [],
         "rationale": "Billet General Admission propre au belvédère du 94e étage ; TILT est une option séparée déjà dotée de sa propre fiche, qui ne couvre pas l’observatoire."
       },
       "discovery": {
         "batch": "2026-11-29-global-standalone-discovery",
-        "method": "Site officiel, vérification visuelle de deux photos Commons exactes et libres ; recherche PDE des doublons encore à faire.",
+        "method": "Source primaire, photos Commons exactes sous licence libre et recherche PDE des parcs et standalone, y compris les fiches masquées ; aucun doublon trouvé le 29 novembre 2026.",
         "foundAt": "2026-11-29"
+      },
+      "publication": {
+        "site": {
+          "status": "Published",
+          "url": "https://amusement-parks.fun/fr/attraction/77890de8-c3a6-4f47-8106-8619a2c0b810/360-chicago-observation-deck",
+          "publishedAtUtc": "2026-11-29T13:47:24.80817Z",
+          "verifiedAtUtc": "2026-11-29T13:48:00Z",
+          "evidence": "PARK_DATA_EDITOR:apply:a6bb6577-55dd-427a-9177-ab18a876560f"
+        },
+        "facebook": {
+          "id": "649a083e348f4e85a07f1072c9a0b052",
+          "status": "Published",
+          "publishedAtUtc": "2026-11-29T13:49:37.722712Z",
+          "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129316189424431",
+          "externalPostId": "1285475681307050_122129316189424431"
+        }
       }
     }
   ]
