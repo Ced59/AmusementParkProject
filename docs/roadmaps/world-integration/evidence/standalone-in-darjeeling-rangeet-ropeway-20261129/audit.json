@@ -1,0 +1,33 @@
+{
+  "entity": "Darjeeling Rangeet Valley Passenger Ropeway",
+  "siteId": "410da335-43b8-46b5-9bbe-31094815ddbe",
+  "checkedAt": "2026-11-29",
+  "counts": {
+    "descriptions": 8,
+    "images": 2,
+    "events": 2,
+    "pricingOffers": 2,
+    "openingRules": 0,
+    "publicTextFieldsChecked": 104
+  },
+  "issues": [],
+  "sources": [
+    "https://www.incredibleindia.gov.in/en/west-bengal/darjeeling/rangeet-valley-cable-car",
+    "https://www.crspl.com/passenger-ropeway-projects/darjeeling%2C-west-bengal",
+    "https://www.crspl.com/purchase/darjeeling",
+    "https://www.crspl.com/pdf/brochures/CRSPL-CredentialPresentation.pdf"
+  ],
+  "notes": [
+    "Les heures publiques divergent ; aucune règle horaire chiffrée n’est publiée sans plage de validité vérifiée.",
+    "Prix de base adulte ₹350 et enfant ₹250 relevés dans la billetterie CRSPL ; CGST et SGST affichées séparément, tranche d’âge enfant non précisée.",
+    "Les deux photos exactes de JyotiPN sont sous CC BY-SA 4.0 et leurs crédits sont inscrits en huit langues.",
+    "L’ouverture de 1968 est datée à la précision année ; la mise en service du système rénové au 21 mars 1998 est sourcée par CRSPL.",
+    "Identité et autonomie vérifiées auprès de l’agence nationale, de CRSPL et du registre IN ; recherches PDE Park et Standalone Darjeeling/Rangeet sans correspondance.",
+    "Deux prix de base directement observés sur la billetterie de l’exploitant ; taxes et portée exacte du billet à confirmer au paiement.",
+    "Aucune règle horaire structurée : la page nationale donne deux plages contradictoires sans saisonnalité ; la qualité reste Publishable (83/100) sans bloqueur.",
+    "Export frais : 104 champs localisés contrôlés sans anomalie UTF-8."
+  ],
+  "entityId": "410da335-43b8-46b5-9bbe-31094815ddbe",
+  "completenessScore": 83,
+  "publicationBlockers": []
+}

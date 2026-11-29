@@ -17,9 +17,9 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 | Type | Publiés¹ | Fiches masquées à intégrer | Candidats sans fiche |
 | --- | ---: | ---: | ---: |
 | Parcs | 324 | 1866 | 7554 |
-| Standalone | 484 | 1 | 104 |
+| Standalone | 485 | 1 | 103 |
 
-**Reprise standalone :** en plus des 104 candidates sans correspondance, **192 fiches Park masquées** et **20 fiches Park publiées** contiennent une piste standalone à requalifier ; **534 dossiers sans identifiant du site** demandent encore un rapprochement ou une décision sur leur rattachement à un parc. Les fiches Park sont des sous-ensembles des compteurs Park, les dossiers incertains un sous-ensemble des rapprochements : ne pas les additionner deux fois. **87 dossiers rattachés à un parc structuré** restent hors des créations standalone. [Vérification dédiée, sources et limites](STANDALONE-AUDIT.md).
+**Reprise standalone :** en plus des 103 candidates sans correspondance, **192 fiches Park masquées** et **20 fiches Park publiées** contiennent une piste standalone à requalifier ; **534 dossiers sans identifiant du site** demandent encore un rapprochement ou une décision sur leur rattachement à un parc. Les fiches Park sont des sous-ensembles des compteurs Park, les dossiers incertains un sous-ensemble des rapprochements : ne pas les additionner deux fois. **87 dossiers rattachés à un parc structuré** restent hors des créations standalone. [Vérification dédiée, sources et limites](STANDALONE-AUDIT.md).
 
 À part : **767** Park masqués NotRelevant, **72** types à décider, **1250** rapprochements incertains et **18** anciens parcs déjà liés à une standalone. Ces catégories ne sont pas additionnées au nombre de créations certaines.
 
@@ -351,7 +351,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Émirats arabes unis](countries/AE.md) | 6 | 0 | 2 | 0 | 9 | 0 |
 | [Île Christmas](countries/CX.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Îles Cocos](countries/CC.md) | 0 | 0 | 0 | 0 | 0 | 0 |
-| [Inde](countries/IN.md) | 1 | 0 | 2 | 0 | 3 | 0 |
+| [Inde](countries/IN.md) | 2 | 0 | 1 | 0 | 3 | 0 |
 | [Indonésie](countries/ID.md) | 1 | 0 | 0 | 0 | 33 | 0 |
 | [Irak](countries/IQ.md) | 0 | 0 | 1 | 0 | 7 | 0 |
 | [Iran](countries/IR.md) | 0 | 0 | 3 | 0 | 14 | 0 |
@@ -385,15 +385,15 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Turkménistan](countries/TM.md) | 0 | 0 | 0 | 0 | 1 | 0 |
 | [Viêt Nam](countries/VN.md) | 2 | 0 | 2 | 1 | 21 | 0 |
 | [Yémen](countries/YE.md) | 0 | 0 | 0 | 0 | 4 | 0 |
-| **Total** | **118** | **0** | **51** | **4** | **689** | **0** |
+| **Total** | **119** | **0** | **50** | **4** | **689** | **0** |
 
-Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **115**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
+Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **116**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
 
 - Cambodge : 2 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Chine : 8 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Corée du Sud : 11 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Émirats arabes unis : 6 intégrations achevées et auditées, dont 0 fiches encore masquées.
-- Inde : 1 intégration achevée et auditée, dont 0 fiches encore masquées.
+- Inde : 2 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Indonésie : 1 intégration achevée et auditée, dont 0 fiches encore masquées.
 - Israël : 1 intégration achevée et auditée, dont 0 fiches encore masquées.
 - Japon : 43 intégrations achevées et auditées, dont 0 fiches encore masquées.

@@ -6386,24 +6386,65 @@
       "proposedEntityKind": "StandaloneAttraction",
       "category": "Téléphérique touristique",
       "locality": "Singamari, Darjeeling, Bengale-Occidental, Inde",
-      "siteId": null,
+      "siteId": "410da335-43b8-46b5-9bbe-31094815ddbe",
       "legacySiteIds": [],
-      "presence": "NotFound",
-      "presenceObservedAt": "2026-11-29",
-      "editorialStatus": "ToQualify",
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T18:50:59.562Z",
+      "editorialStatus": "Integrated",
       "siteReviewStatusAtInventory": null,
-      "lifecycleAtInventory": null,
-      "sourceLifecycleSignal": "L’agence touristique nationale décrit la ligne ; les pages de prix et horaires consultées en novembre 2026 ne concordent pas.",
-      "identityConfidence": "Haute pour l’identité : ligne Singamari–vallée du Rangeet avec billet propre ; aucune fiche Park ou Standalone trouvée par nom exact ou variante Rangeet Valley.",
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "Billetterie CRSPL pour Darjeeling ouverte avec tarifs adulte/enfant ; agence nationale et exploitant décrivent le service touristique.",
+      "identityConfidence": "Haute : ligne Singamari–vallée du Rangeet confirmée par le tourisme national et CRSPL, deux photos exactes et aucune fiche Park ou Standalone correspondante.",
       "possibleMatches": [],
       "aliases": [
         "Darjeeling Ropeway",
         "Rangeet Valley Cable Car"
       ],
       "assignedTo": null,
-      "lastDataIntegrationAt": null,
-      "integrationHistory": [],
-      "nextAction": "Confirmer auprès de l’exploitant l’état actuel, le trajet réellement ouvert, le tarif et les horaires ; importer au moins une photo exacte avec licence, compléter huit langues, publier la fiche, publier sur Facebook si la session autorise explicitement cette diffusion, puis dater la dernière intégration dans cette entrée.",
+      "lastDataIntegrationAt": "2026-11-29T18:50:00.756Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-4fa32630-409e-4dc8-83ea-a377aaf7a34f",
+          "appliedAt": "2026-11-29T18:45:36.898Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "410da335-43b8-46b5-9bbe-31094815ddbe",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-in-darjeeling-rangeet-ropeway-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création : huit descriptions, prix adulte/enfant sourcés et avertissement sur les horaires contradictoires."
+        },
+        {
+          "eventId": "image-e0772e17fb564df097dcadd49f9f8729",
+          "appliedAt": "2026-11-29T18:46:10.022Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "410da335-43b8-46b5-9bbe-31094815ddbe",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-in-darjeeling-rangeet-ropeway-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte des cabines à Singamari, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "image-f96cecd0b6bf4c69bfeeb3b3c5ad6175",
+          "appliedAt": "2026-11-29T18:46:27.952Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "410da335-43b8-46b5-9bbe-31094815ddbe",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-in-darjeeling-rangeet-ropeway-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte d’une cabine sur la ligne, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "apply-47491020-ab33-477f-8ec9-d46e4b211e0d",
+          "appliedAt": "2026-11-29T18:50:00.756Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "410da335-43b8-46b5-9bbe-31094815ddbe",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-in-darjeeling-rangeet-ropeway-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-in-darjeeling-rangeet-ropeway-20261129/audit.json",
+          "summary": "Historique 1968 et 21 mars 1998, audit final 83/100 sans bloqueur."
+        }
+      ],
+      "nextAction": "Obtenir de l’exploitant la plage horaire datée, la tranche d’âge enfant, les taxes et la portée du billet avant de structurer les horaires ou d’étendre les tarifs ; conserver cette ligne et dater chaque Apply ultérieur. Ne pas republier le même post Facebook.",
       "sources": [
         {
           "label": "Incredible India — Rangeet Valley Cable Car",
@@ -6418,6 +6459,26 @@
         {
           "label": "Wikimedia Commons — catégorie Darjeeling Ropeway",
           "url": "https://commons.wikimedia.org/wiki/Category:Darjeeling_Ropeway",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "CRSPL — billetterie Darjeeling, prix affichés",
+          "url": "https://www.crspl.com/purchase/darjeeling",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "CRSPL — présentation, mise en service des gondoles le 21 mars 1998",
+          "url": "https://www.crspl.com/pdf/brochures/CRSPL-CredentialPresentation.pdf",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — cabines de Darjeeling Ropeway, JyotiPN, CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Cable_Cars_of_Darjeeling_Ropeway.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — pylône et cabine, JyotiPN, CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Darjeeling_Ropeway_image_3.jpg",
           "accessedAt": "2026-11-29"
         }
       ]
