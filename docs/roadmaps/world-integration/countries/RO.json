@@ -2790,6 +2790,215 @@
       ]
     },
     {
+      "entryId": "RO-candidate-discovery-balea-cable-car-20261129",
+      "name": "Telecabina Bâlea Cascadă–Bâlea Lac",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Téléphérique pendulaire",
+      "locality": "Bâlea Cascadă, Cârțișoara, Sibiu, Roumanie",
+      "siteId": "babe62e8-0ad6-45af-b88a-90de1a911b2b",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T15:33:33.315Z",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "Exploitant : télécabine fonctionnelle en novembre 2026, sauf suspension météo ; route alpine fermée et accès à la gare basse depuis Cârțișoara.",
+      "identityConfidence": "Installation autonome avec exploitant, tarif et gare inférieure propres ; recherches officielles Park et Standalone par Bâlea, Balea et Telecabina sans homonyme. Trois photos exactes de 2024.",
+      "possibleMatches": [],
+      "aliases": [
+        "Telecabina Bâlea",
+        "Bâlea Lac cable car",
+        "Bâlea Cascadă aerial tramway"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T15:32:50.747Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-df427e99-9e73-4d05-86a5-83a55cb07b91",
+          "appliedAt": "2026-11-29T15:25:30.936Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "babe62e8-0ad6-45af-b88a-90de1a911b2b",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ro-balea-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création : identité, coordonnées, descriptions en huit langues, quatre tarifs au guichet et horaires d’hiver."
+        },
+        {
+          "eventId": "image-89d39ea235284233ae5065c64b636601",
+          "appliedAt": "2026-11-29T15:26:09.885Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "babe62e8-0ad6-45af-b88a-90de1a911b2b",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ro-balea-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la télécabine prise en 2024 : 018, crédit et textes en huit langues."
+        },
+        {
+          "eventId": "image-81a69670ee474c84bb9351a0946312e2",
+          "appliedAt": "2026-11-29T15:26:30.634Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "babe62e8-0ad6-45af-b88a-90de1a911b2b",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ro-balea-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la télécabine prise en 2024 : 020, crédit et textes en huit langues."
+        },
+        {
+          "eventId": "image-ae2c82f490504b5dabaa786eabc3946d",
+          "appliedAt": "2026-11-29T15:26:50.744Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "babe62e8-0ad6-45af-b88a-90de1a911b2b",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ro-balea-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la télécabine prise en 2024 : 021, crédit et textes en huit langues."
+        },
+        {
+          "eventId": "apply-30ae5f63-b669-4ea5-9c69-0262740cf5ff",
+          "appliedAt": "2026-11-29T15:27:49.658Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "babe62e8-0ad6-45af-b88a-90de1a911b2b",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ro-balea-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Conditions d’accès : dix personnes au minimum et service selon météo."
+        },
+        {
+          "eventId": "apply-a0c23939-f7db-4392-9186-28b3c2be6db9",
+          "appliedAt": "2026-11-29T15:28:12.212Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "babe62e8-0ad6-45af-b88a-90de1a911b2b",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ro-balea-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Histoire sourcée : mise en service signalée en 1976 par une archive contemporaine."
+        },
+        {
+          "eventId": "image-metadata-89d39ea235284233ae5065c64b636601-2026-11-29T152914838Z",
+          "appliedAt": "2026-11-29T15:29:14.838Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "babe62e8-0ad6-45af-b88a-90de1a911b2b",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ro-balea-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Légende multilingue de la photo 018 corrigée et distincte du texte alternatif."
+        },
+        {
+          "eventId": "image-metadata-81a69670ee474c84bb9351a0946312e2-2026-11-29T152930378Z",
+          "appliedAt": "2026-11-29T15:29:30.378Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "babe62e8-0ad6-45af-b88a-90de1a911b2b",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ro-balea-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Légende multilingue de la photo 020 corrigée et distincte du texte alternatif."
+        },
+        {
+          "eventId": "image-metadata-ae2c82f490504b5dabaa786eabc3946d-2026-11-29T152945763Z",
+          "appliedAt": "2026-11-29T15:29:45.763Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "babe62e8-0ad6-45af-b88a-90de1a911b2b",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ro-balea-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Légende multilingue de la photo 021 corrigée et distincte du texte alternatif."
+        },
+        {
+          "eventId": "apply-5e70dc42-99a9-45e2-9d65-78236b3b1f1c",
+          "appliedAt": "2026-11-29T15:32:50.747Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "babe62e8-0ad6-45af-b88a-90de1a911b2b",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ro-balea-cable-car-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-ro-balea-cable-car-20261129/audit.json",
+          "summary": "Descriptions corrigées et durée structurée ; audit final 100/100 sans blocage."
+        }
+      ],
+      "nextAction": "Vérifier la disponibilité quotidienne et la dernière descente, puis actualiser l’horaire hebdomadaire pour l’été 2027 quand l’exploitant annoncera la saison. Revoir les prix en cas de changement. Ne pas republier Facebook pour une simple mise à jour.",
+      "sources": [
+        {
+          "label": "Exploitant — parcours, tarifs, horaires, minimum dix personnes",
+          "url": "https://baleateleferic.ro/telecabina/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Exploitant — état actuel et accès routier",
+          "url": "https://baleateleferic.ro/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Exploitant — billets et contact",
+          "url": "https://baleateleferic.ro/contact/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Presse roumaine contemporaine — mise en service en 1976",
+          "url": "https://www.bibliotecadeva.ro/periodice/scanteia/1976/10/scanteia_1976_10_10636.pdf",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "OpenStreetMap — gare inférieure Bâlea Cascadă",
+          "url": "https://www.openstreetmap.org/node/1094990179",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — photo exacte 018, -wuppertaler, CC BY 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:ROM%20C%C3%A2r%C8%9Bi%C8%99oara%20Mun%C8%9Bii%20F%C4%83g%C4%83ra%C8%99ului%20018.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — photo exacte 020, -wuppertaler, CC BY 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:ROM%20C%C3%A2r%C8%9Bi%C8%99oara%20Mun%C8%9Bii%20F%C4%83g%C4%83ra%C8%99ului%20020.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — photo exacte 021, -wuppertaler, CC BY 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:ROM%20C%C3%A2r%C8%9Bi%C8%99oara%20Mun%C8%9Bii%20F%C4%83g%C4%83ra%C8%99ului%20021.jpg",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "countryCodeAtInventory": "RO",
+      "countryResolution": null,
+      "standaloneAssessment": {
+        "relation": "AlreadyStandalone",
+        "reviewedAt": "2026-11-29",
+        "attractions": [
+          {
+            "name": "Telecabina Bâlea Cascadă–Bâlea Lac",
+            "source": "Exploitant — parcours, tarifs, horaires, minimum dix personnes",
+            "url": "https://baleateleferic.ro/telecabina/",
+            "family": "Aerial tramway",
+            "sourceVenueName": "Bâlea Cascadă–Bâlea Lac",
+            "sourceLifecycleSignal": "Operating",
+            "sourceLocality": "Cârțișoara, Sibiu"
+          }
+        ],
+        "rationale": "Trajet touristique nommé, avec billetterie et exploitant propres ; l’hébergement et le lac sont des destinations et non des parkItems d’un parc structuré."
+      },
+      "lastEditorialAudit": {
+        "evidence": "docs/roadmaps/world-integration/evidence/standalone-ro-balea-cable-car-20261129/audit.json",
+        "score": 100,
+        "publicationBlockers": []
+      },
+      "publication": {
+        "site": {
+          "status": "Published",
+          "url": "https://amusement-parks.fun/fr/attraction/babe62e8-0ad6-45af-b88a-90de1a911b2b/telecabina-balea-cascada-balea-lac",
+          "publishedAtUtc": "2026-11-29T15:33:33.3151768Z",
+          "evidence": "PARK_DATA_EDITOR:apply:135f12ff-9aa7-407d-a057-50b9e0076ce5"
+        },
+        "facebook": {
+          "id": "cb05dd736eda472d8e2ae20d14ead1c5",
+          "status": "Published",
+          "publishedAtUtc": "2026-11-29T15:37:40.2283309Z",
+          "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129325927424431",
+          "externalPostId": "1285475681307050_122129325927424431",
+          "url": "https://amusement-parks.fun/fr/attraction/babe62e8-0ad6-45af-b88a-90de1a911b2b/telecabina-balea-cascada-balea-lac"
+        }
+      }
+    },
+    {
       "entryId": "RO-candidate-discovery-telecabina-sinaia-20261129",
       "name": "Telecabina Sinaia — Cota 1400",
       "entityKind": "StandaloneAttraction",
