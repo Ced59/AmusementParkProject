@@ -22540,6 +22540,111 @@
           "accessedAt": "2026-11-29"
         }
       ]
+    },
+    {
+      "entryId": "JP-candidate-discovery-mt-hakodate-ropeway-20261129",
+      "name": "Mt. Hakodate Ropeway",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Téléphérique touristique",
+      "locality": "19-7 Motomachi, Hakodate, Hokkaidō, Japon",
+      "siteId": "c46ee810-4b10-491a-9abb-035c9ebcbe7a",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T17:07:34.054Z",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "Exploitant : exploitation saisonnière, tableau en direct indiquant une fermeture le 29 novembre 2026 ; contrôler le service quotidien.",
+      "identityConfidence": "Haute : recherches PDE JP par nom exact, variante courte et nom japonais dans Park et Standalone sans correspondance ; deux photos exactes.",
+      "possibleMatches": [],
+      "aliases": [
+        "Hakodate Ropeway",
+        "函館山ロープウェイ",
+        "Mount Hakodate Ropeway"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T17:07:05.029Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-2b311da8-0318-470b-975c-338d82746f48",
+          "appliedAt": "2026-11-29T17:05:42.386Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "c46ee810-4b10-491a-9abb-035c9ebcbe7a",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-jp-hakodate-ropeway-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création : identité, gare basse, huit descriptions, tarifs et horaires saisonniers."
+        },
+        {
+          "eventId": "image-27e209866a6d435e9fd7cb3848d8ff76",
+          "appliedAt": "2026-11-29T17:05:59.768Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "c46ee810-4b10-491a-9abb-035c9ebcbe7a",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-jp-hakodate-ropeway-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la cabine actuelle en décembre 2023, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "image-8762442ecaf0478883205547e1af0067",
+          "appliedAt": "2026-11-29T17:06:15.819Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "c46ee810-4b10-491a-9abb-035c9ebcbe7a",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-jp-hakodate-ropeway-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la cabine sur la pente en juillet 2026, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "apply-0258d0ab-48e2-4dd4-a329-e16640ebd55d",
+          "appliedAt": "2026-11-29T17:07:05.029Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "c46ee810-4b10-491a-9abb-035c9ebcbe7a",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-jp-hakodate-ropeway-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-jp-hakodate-ropeway-20261129/audit.json",
+          "summary": "Histoire : ouverture de la ligne le 15 novembre 1958."
+        }
+      ],
+      "nextAction": "Contrôler le tableau de service en direct et saisir les exceptions du Nouvel An ; renouveler les horaires après décembre 2026 et les tarifs. Conserver la ligne et dater chaque intégration.",
+      "sources": [
+        {
+          "label": "Exploitant — horaires et tarifs",
+          "url": "https://334.co.jp/en/en-price/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Exploitant — état de service du jour",
+          "url": "https://334.co.jp/en/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Exploitant — histoire et caractéristiques",
+          "url": "https://334.co.jp/ropeway/outline/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Goryoukaku — ouverture le 15 novembre 1958",
+          "url": "https://www.goryoukaku.com/voorlichter/articles/hakodate-yomoyama/hakodateyama-ropeway.html",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "OpenStreetMap — gare basse",
+          "url": "https://www.openstreetmap.org/node/326603233",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — cabine 2023, 掬茶",
+          "url": "https://commons.wikimedia.org/wiki/File:Lift_of_Mt._Hakodate_Ropeway_%28since_2014_to_present%29.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — cabine 2026, Sergiy Galyonkin",
+          "url": "https://commons.wikimedia.org/wiki/File:Cable_car_in_the_mist_on_Mount_Hakodate_%2855522862748%29.jpg",
+          "accessedAt": "2026-11-29"
+        }
+      ]
     }
   ]
 }
