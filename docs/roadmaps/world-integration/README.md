@@ -1,6 +1,6 @@
 # Inventaire mondial et backlog permanent — résumé par pays
 
-Photographie initiale du 22 octobre 2026. **250 pays et territoires**, plus la file des pays non résolus ; **12550 lignes conservées**. France et Portugal inclus. Les JSON nationaux sont le registre permanent ; les vues et compteurs sont régénérés par `node tools/codex/integration-backlog.mjs render`.
+Photographie initiale du 22 octobre 2026. **250 pays et territoires**, plus la file des pays non résolus ; **12551 lignes conservées**. France et Portugal inclus. Les JSON nationaux sont le registre permanent ; les vues et compteurs sont régénérés par `node tools/codex/integration-backlog.mjs render`.
 
 **Lecture des chiffres :** « publiés » répond au repère des intégrations déjà visibles sur le site. Ce recensement n’a pas réaudité leur complétude et ne prétend pas connaître leur dernière date d’intégration. Les fiches masquées ordinaires nécessitent une intégration éditoriale complète. Les fiches masquées `NotRelevant` sont comptées séparément : beaucoup sont des exploitants forains ou des anciennes identités ; une source de vrai lieu peut rouvrir leur examen.
 
@@ -17,7 +17,7 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 | Type | Publiés¹ | Fiches masquées à intégrer | Candidats sans fiche |
 | --- | ---: | ---: | ---: |
 | Parcs | 324 | 1866 | 7554 |
-| Standalone | 470 | 1 | 101 |
+| Standalone | 471 | 1 | 101 |
 
 **Reprise standalone :** en plus des 101 candidates sans correspondance, **192 fiches Park masquées** et **20 fiches Park publiées** contiennent une piste standalone à requalifier ; **533 dossiers sans identifiant du site** demandent encore un rapprochement ou une décision sur leur rattachement à un parc. Les fiches Park sont des sous-ensembles des compteurs Park, les dossiers incertains un sous-ensemble des rapprochements : ne pas les additionner deux fois. **87 dossiers rattachés à un parc structuré** restent hors des créations standalone. [Vérification dédiée, sources et limites](STANDALONE-AUDIT.md).
 
@@ -103,7 +103,7 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 | [État de la Cité du Vatican](countries/VA.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Finlande](countries/FI.md) | 1 | 0 | 0 | 0 | 6 | 0 |
 | [France](countries/FR.md) | 42 | 0 | 7 | 1 | 23 | 0 |
-| [Gibraltar](countries/GI.md) | 0 | 0 | 0 | 0 | 0 | 0 |
+| [Gibraltar](countries/GI.md) | 1 | 0 | 0 | 0 | 0 | 0 |
 | [Grèce](countries/GR.md) | 0 | 0 | 0 | 0 | 1 | 0 |
 | [Guernesey](countries/GG.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Hongrie](countries/HU.md) | 5 | 0 | 0 | 0 | 3 | 0 |
@@ -139,9 +139,9 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 | [Svalbard et Jan Mayen](countries/SJ.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Tchéquie](countries/CZ.md) | 7 | 0 | 0 | 0 | 11 | 0 |
 | [Ukraine](countries/UA.md) | 0 | 0 | 0 | 0 | 4 | 0 |
-| **Total** | **203** | **1** | **19** | **64** | **255** | **18** |
+| **Total** | **204** | **1** | **19** | **64** | **255** | **18** |
 
-Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **180**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
+Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **181**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
 
 - Allemagne : 47 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Autriche : 22 intégrations achevées et auditées, dont 0 fiches encore masquées.
@@ -151,6 +151,7 @@ Intégrations achevées avec preuve et audit enregistrés depuis la création du
 - Estonie : 2 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Finlande : 1 intégration achevée et auditée, dont 0 fiches encore masquées.
 - France : 15 intégrations achevées et auditées, dont 0 fiches encore masquées.
+- Gibraltar : 1 intégration achevée et auditée, dont 0 fiches encore masquées.
 - Hongrie : 5 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Islande : 1 intégration achevée et auditée, dont 0 fiches encore masquées.
 - Italie : 9 intégrations achevées et auditées, dont 0 fiches encore masquées.
