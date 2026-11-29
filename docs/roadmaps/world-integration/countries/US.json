@@ -1932,11 +1932,11 @@
       "legacySiteIds": [],
       "presence": "PossibleExisting",
       "presenceObservedAt": "2026-10-22",
-      "editorialStatus": "ToQualify",
+      "editorialStatus": "Duplicate",
       "siteReviewStatusAtInventory": null,
       "lifecycleAtInventory": null,
-      "sourceLifecycleSignal": "Non vérifié",
-      "identityConfidence": "Installation documentée ; autonomie et identité finale à qualifier",
+      "sourceLifecycleSignal": "Wiegand désigne Wilderness Run, Alpine Coaster LLC comme exploitant de sa référence Banner Elk ; l’exploitant publie billets et horaires actuels.",
+      "identityConfidence": "Haute : référence Wiegand Banner Elk et fiche Wilderness Run désignent le même alpine coaster, confirmé par l’exploitant et RCDB.",
       "possibleMatches": [],
       "possibleBacklogEntries": [],
       "aliases": [
@@ -1945,29 +1945,36 @@
       "assignedTo": null,
       "lastDataIntegrationAt": null,
       "integrationHistory": [],
-      "nextAction": "Installation fixe documentée ; identité exacte, appartenance à un vrai parc ou autonomie encore à résoudre. Ne pas compter comme création standalone certaine. Rechercher noms, adresse et coordonnées dans Park et StandaloneAttraction via le client officiel avant toute décision.",
+      "nextAction": "Piste constructeur dédoublonnée et conservée ; suivre la vraie intégration, la photo et la date des données sur US-park-ef76cf50-ad0d-49f6-903f-15aa4e2f7862. La fiche Park correspondante est masquée : vérifier sa migration vers StandaloneAttraction avant publication, puis publier Facebook une seule fois.",
       "sources": [
         {
           "label": "Wiegand — références constructeur",
           "url": "https://www.wiegandslide.com/en/products/alpine-coaster/references.html?wgrls=198#location-id-2088",
           "accessedAt": "2026-10-22"
+        },
+        {
+          "label": "Wiegand — exploitant Wilderness Run à Banner Elk",
+          "url": "https://www.wiegandslide.com/en/products/alpine-coaster/references.html?wgrls=198#location-id-2088",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wilderness Run — site officiel et horaires",
+          "url": "https://www.wildernessrunalpinecoaster.com/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "RCDB — Wilderness Run Alpine Coaster à Banner Elk",
+          "url": "https://rcdb.com/17258.htm",
+          "accessedAt": "2026-11-29"
         }
       ],
       "standaloneAssessment": {
-        "relation": "ParentToResolve",
-        "reviewedAt": "2026-10-22",
-        "attractions": [
-          {
-            "name": "Banner Elk",
-            "source": "Wiegand — références constructeur",
-            "url": "https://www.wiegandslide.com/en/products/alpine-coaster/references.html?wgrls=198#location-id-2088",
-            "family": "Alpine coaster",
-            "sourceVenueName": "Banner Elk",
-            "referenceId": "location-id-2088"
-          }
-        ],
-        "rationale": "Installation fixe documentée ; identité exacte, appartenance à un vrai parc ou autonomie encore à résoudre. Ne pas compter comme création standalone certaine."
-      }
+        "relation": "IndependentCandidate",
+        "reviewedAt": "2026-11-29",
+        "attractions": [],
+        "rationale": "La référence Wiegand Banner Elk indique Wilderness Run comme exploitant ; elle renvoie à la fiche masquée Wilderness Run déjà présente dans le registre US."
+      },
+      "duplicateOf": "US-park-ef76cf50-ad0d-49f6-903f-15aa4e2f7862"
     },
     {
       "entryId": "US-candidate-standalone-92b7e094af2376",
