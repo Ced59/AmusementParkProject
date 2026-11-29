@@ -13,7 +13,7 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 | État éditorial | Nombre |
 | --- | ---: |
 | À intégrer | 6 |
-| À qualifier | 28 |
+| À qualifier | 29 |
 | En cours | 0 |
 | Bloqué | 0 |
 | Intégration achevée | 0 |
@@ -27,7 +27,7 @@ Pays proposé par rapprochement pour **6** fiches du site sans code pays au rele
 
 Parcs : **0 publiés**, **6 masqués à intégrer**, **0 masqués NotRelevant à réexaminer**, **24 candidats sans fiche**.
 
-Standalone : **0 publiées**, **0 masquées**, **0 candidates sans fiche**. Autres dossiers : **0 types à décider**, **4 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
+Standalone : **0 publiées**, **0 masquées**, **1 candidates sans fiche**. Autres dossiers : **0 types à décider**, **4 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
 
 Revue standalone : **0 pistes dans des fiches Park masquées**, **0 dans des fiches Park publiées**, **0 dossiers sans ID dont l’identité ou le parent reste à résoudre**, **0 dossiers rattachés à un vrai parc**. Ces sous-ensembles ne doivent pas être ajoutés une seconde fois aux totaux précédents.
 
@@ -68,4 +68,5 @@ Chaque candidat passe par une qualification avant création. Le type proposé ne
 | VE-candidate-b56c982f0e6f31 | Parque Mickey Mouse | Maracaibo , Zulia | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. Signal source : Operating. [RCDB](https://rcdb.com/11688.htm) |
 | VE-candidate-b3ecf7d1007270 | Parque Plaza Aventura | Pampatar , Nueva Esparta | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. Signal source : Operating. [RCDB](https://rcdb.com/13679.htm) |
 | VE-candidate-c7686241380725 | Playa Cuare | Falcón | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_water_parks_in_the_Americas#Venezuela) |
+| VE-candidate-discovery-mukumbari-merida-20261129 | Sistema Teleférico de Mérida Mukumbarí | Estación Barinitas, Mérida, Venezuela | StandaloneAttraction | NotFound | À qualifier | Inconnue — non inventée | — | Vérifier directement auprès du système officiel quelles sections circulent, les horaires et les tarifs en vigueur ; obtenir au moins une photo exacte licenciée, intégrer huit langues, publier fiche et Facebook et enregistrer les reçus dans cette entrée. Signal source : Reprise annoncée le 19 août 2026 ; les sources accessibles divergent sur les horaires et les tarifs applicables en novembre.. [Information touristique de l’hôtel Teleférico — réservation 2026](https://www.picobolivar.com/tarifas/) · [Information touristique — horaires et renvoi au compte officiel](https://picobolivar.com/horario/) · [Presse locale — annonce de reprise le 19 août 2026](https://www.noticiascol.com/2026/08/19/merida-teleferico-mukumbari-retoma-sus-operaciones-para-la-temporada-vacacional/) · [Wikimedia Commons — catégorie des photos de la ligne](https://commons.wikimedia.org/wiki/Category:M%C3%A9rida_cable_car) |
 | VE-candidate-d7812ab1937d86 | Valencia Aquarium | — | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_aquaria#Venezuela) |

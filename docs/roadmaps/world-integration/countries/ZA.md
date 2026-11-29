@@ -14,7 +14,7 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 | État éditorial | Nombre |
 | --- | ---: |
 | À intégrer | 14 |
-| À qualifier | 34 |
+| À qualifier | 35 |
 | En cours | 0 |
 | Bloqué | 0 |
 | Intégration achevée | 5 |
@@ -28,7 +28,7 @@ Pays proposé par rapprochement pour **0** fiches du site sans code pays au rele
 
 Parcs : **0 publiés**, **14 masqués à intégrer**, **4 masqués NotRelevant à réexaminer**, **31 candidats sans fiche**.
 
-Standalone : **5 publiées**, **0 masquées**, **0 candidates sans fiche**. Autres dossiers : **0 types à décider**, **1 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
+Standalone : **5 publiées**, **0 masquées**, **1 candidates sans fiche**. Autres dossiers : **0 types à décider**, **1 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
 
 Revue standalone : **1 pistes dans des fiches Park masquées**, **0 dans des fiches Park publiées**, **0 dossiers sans ID dont l’identité ou le parent reste à résoudre**, **0 dossiers rattachés à un vrai parc**. Ces sous-ensembles ne doivent pas être ajoutés une seconde fois aux totaux précédents.
 
@@ -68,6 +68,7 @@ Chaque candidat passe par une qualification avant création. Le type proposé ne
 | ZA-park-142dbbb3-cd90-4c28-8ee4-a1d004adf448 | Misty Mountain | — | Park | Hidden | À intégrer | Inconnue — non inventée | — | Installation fixe documentée ; identité exacte, appartenance à un vrai parc ou autonomie encore à résoudre. Ne pas compter comme création standalone certaine. Fiche Park existante : vérifier une migration vers StandaloneAttraction plutôt que créer un doublon. Rechercher noms, adresse et coordonnées dans Park et StandaloneAttraction via le client officiel avant toute décision. Qualification standalone : ParentToResolve. Installation fixe documentée ; identité exacte, appartenance à un vrai parc ou autonomie encore à résoudre. Ne pas compter comme création standalone certaine. Installations référencées : Long Tom Toboggan. Signal source : Operating. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) · [RCDB](https://rcdb.com/16301.htm) · [RCDB — Mountain Coaster](https://rcdb.com/16303.htm) |
 | ZA-candidate-6a4c02239f5d91 | Mitchell Park Zoo | — | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_zoos_by_country#South_Africa) |
 | ZA-candidate-e4f5f58e5923f5 | Monte Casino Entertainment Complex | Johannesburg | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_amusement_parks_in_Africa#South_Africa) |
+| ZA-candidate-discovery-moses-mabhida-skycar-20261129 | Moses Mabhida Stadium SkyCar | Moses Mabhida Stadium, Durban, Afrique du Sud | À qualifier ; proposé : StandaloneAttraction | NotFound | À qualifier | Inconnue — non inventée | — | Vérifier si la cabine peut être classée standalone plutôt qu’attraction interne du stade. Attendre une réouverture confirmée et des billets actuels avant publication ; rechercher une photo exacte sous licence et consigner toute intégration sans effacer cette piste. Signal source : Conseil municipal : SkyCar hors service ; restauration annoncée dans les travaux du stade. Aucune date de réouverture confirmée.. [Conseil municipal eThekwini — SkyCar hors service et rénovation](https://dag.durban.gov.za/uploads/0000/12/2025/12/08/minutes-council-2025-09-03.pdf) · [Ville de Durban — travaux du stade et SkyCar](https://www.durban.gov.za/press-statement/Update%2Bon%2Bthe%2BRefurbishment%2Bof%2Bthe%2BMoses%2BMabhida%2BStadium) · [Stade Moses Mabhida — site officiel](https://www.mmstadium.com/) |
 | ZA-candidate-edf63e1880ba8b | Mystic Monkeys and Feathers Wildlife Park | — | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_zoos_by_country#South_Africa) |
 | ZA-candidate-ed7f53dd999c22 | National Zoo | — | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_zoos_by_country#South_Africa) |
 | ZA-candidate-a7992310380f4e | National Zoological Garden of South Africa | — | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [WAZA](https://www.waza.org/members/waza-members/) · [Site officiel référencé](https://www.pretoriazoo.org/) |

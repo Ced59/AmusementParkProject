@@ -1193,6 +1193,55 @@
           "accessedAt": "2026-10-22"
         }
       ]
+    },
+    {
+      "entryId": "VE-candidate-discovery-mukumbari-merida-20261129",
+      "name": "Sistema Teleférico de Mérida Mukumbarí",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Téléphérique touristique",
+      "locality": "Estación Barinitas, Mérida, Venezuela",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-11-29",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Reprise annoncée le 19 août 2026 ; les sources accessibles divergent sur les horaires et les tarifs applicables en novembre.",
+      "identityConfidence": "Haute pour l’identité : installation indépendante de Mérida à Pico Espejo, absente des recherches Park et Standalone par Mukumbarí et Teleférico de Mérida.",
+      "possibleMatches": [],
+      "aliases": [
+        "Teleférico de Mérida",
+        "Mukumbarí",
+        "Mérida Cable Car"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Vérifier directement auprès du système officiel quelles sections circulent, les horaires et les tarifs en vigueur ; obtenir au moins une photo exacte licenciée, intégrer huit langues, publier fiche et Facebook et enregistrer les reçus dans cette entrée.",
+      "sources": [
+        {
+          "label": "Information touristique de l’hôtel Teleférico — réservation 2026",
+          "url": "https://www.picobolivar.com/tarifas/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Information touristique — horaires et renvoi au compte officiel",
+          "url": "https://picobolivar.com/horario/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Presse locale — annonce de reprise le 19 août 2026",
+          "url": "https://www.noticiascol.com/2026/08/19/merida-teleferico-mukumbari-retoma-sus-operaciones-para-la-temporada-vacacional/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — catégorie des photos de la ligne",
+          "url": "https://commons.wikimedia.org/wiki/Category:M%C3%A9rida_cable_car",
+          "accessedAt": "2026-11-29"
+        }
+      ]
     }
   ]
 }

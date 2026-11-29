@@ -1,6 +1,6 @@
 # Inventaire mondial et backlog permanent — résumé par pays
 
-Photographie initiale du 22 octobre 2026. **250 pays et territoires**, plus la file des pays non résolus ; **12560 lignes conservées**. France et Portugal inclus. Les JSON nationaux sont le registre permanent ; les vues et compteurs sont régénérés par `node tools/codex/integration-backlog.mjs render`.
+Photographie initiale du 22 octobre 2026. **250 pays et territoires**, plus la file des pays non résolus ; **12564 lignes conservées**. France et Portugal inclus. Les JSON nationaux sont le registre permanent ; les vues et compteurs sont régénérés par `node tools/codex/integration-backlog.mjs render`.
 
 **Lecture des chiffres :** « publiés » répond au repère des intégrations déjà visibles sur le site. Ce recensement n’a pas réaudité leur complétude et ne prétend pas connaître leur dernière date d’intégration. Les fiches masquées ordinaires nécessitent une intégration éditoriale complète. Les fiches masquées `NotRelevant` sont comptées séparément : beaucoup sont des exploitants forains ou des anciennes identités ; une source de vrai lieu peut rouvrir leur examen.
 
@@ -17,9 +17,9 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 | Type | Publiés¹ | Fiches masquées à intégrer | Candidats sans fiche |
 | --- | ---: | ---: | ---: |
 | Parcs | 324 | 1866 | 7554 |
-| Standalone | 479 | 1 | 101 |
+| Standalone | 479 | 1 | 105 |
 
-**Reprise standalone :** en plus des 101 candidates sans correspondance, **192 fiches Park masquées** et **20 fiches Park publiées** contiennent une piste standalone à requalifier ; **533 dossiers sans identifiant du site** demandent encore un rapprochement ou une décision sur leur rattachement à un parc. Les fiches Park sont des sous-ensembles des compteurs Park, les dossiers incertains un sous-ensemble des rapprochements : ne pas les additionner deux fois. **87 dossiers rattachés à un parc structuré** restent hors des créations standalone. [Vérification dédiée, sources et limites](STANDALONE-AUDIT.md).
+**Reprise standalone :** en plus des 105 candidates sans correspondance, **192 fiches Park masquées** et **20 fiches Park publiées** contiennent une piste standalone à requalifier ; **533 dossiers sans identifiant du site** demandent encore un rapprochement ou une décision sur leur rattachement à un parc. Les fiches Park sont des sous-ensembles des compteurs Park, les dossiers incertains un sous-ensemble des rapprochements : ne pas les additionner deux fois. **87 dossiers rattachés à un parc structuré** restent hors des créations standalone. [Vérification dédiée, sources et limites](STANDALONE-AUDIT.md).
 
 À part : **767** Park masqués NotRelevant, **72** types à décider, **1249** rapprochements incertains et **18** anciens parcs déjà liés à une standalone. Ces catégories ne sont pas additionnées au nombre de créations certaines.
 
@@ -351,7 +351,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Émirats arabes unis](countries/AE.md) | 6 | 0 | 2 | 0 | 9 | 0 |
 | [Île Christmas](countries/CX.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Îles Cocos](countries/CC.md) | 0 | 0 | 0 | 0 | 0 | 0 |
-| [Inde](countries/IN.md) | 1 | 0 | 0 | 0 | 3 | 0 |
+| [Inde](countries/IN.md) | 1 | 0 | 2 | 0 | 3 | 0 |
 | [Indonésie](countries/ID.md) | 1 | 0 | 0 | 0 | 33 | 0 |
 | [Irak](countries/IQ.md) | 0 | 0 | 1 | 0 | 7 | 0 |
 | [Iran](countries/IR.md) | 0 | 0 | 3 | 0 | 14 | 0 |
@@ -385,7 +385,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Turkménistan](countries/TM.md) | 0 | 0 | 0 | 0 | 1 | 0 |
 | [Viêt Nam](countries/VN.md) | 2 | 0 | 2 | 1 | 21 | 0 |
 | [Yémen](countries/YE.md) | 0 | 0 | 0 | 0 | 4 | 0 |
-| **Total** | **116** | **0** | **49** | **4** | **689** | **0** |
+| **Total** | **116** | **0** | **51** | **4** | **689** | **0** |
 
 Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **113**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
 
@@ -533,7 +533,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 
 | Pays | Standalone publiées¹ | Standalone masquées | Sans fiche : candidates standalone | Sans fiche : type à décider | Rapprochements incertains² | Anciens parcs liés à une standalone |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Afrique du Sud](countries/ZA.md) | 5 | 0 | 0 | 0 | 1 | 0 |
+| [Afrique du Sud](countries/ZA.md) | 5 | 0 | 1 | 0 | 1 | 0 |
 | [Algérie](countries/DZ.md) | 0 | 0 | 0 | 0 | 1 | 0 |
 | [Angola](countries/AO.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Bénin](countries/BJ.md) | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -593,7 +593,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Tunisie](countries/TN.md) | 0 | 0 | 0 | 0 | 2 | 0 |
 | [Zambie](countries/ZM.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Zimbabwe](countries/ZW.md) | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **6** | **0** | **0** | **2** | **15** | **0** |
+| **Total** | **6** | **0** | **1** | **2** | **15** | **0** |
 
 Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **6**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
 
@@ -858,8 +858,8 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Pérou](countries/PE.md) | 1 | 0 | 0 | 0 | 2 | 0 |
 | [Suriname](countries/SR.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Uruguay](countries/UY.md) | 1 | 0 | 0 | 0 | 0 | 0 |
-| [Venezuela](countries/VE.md) | 0 | 0 | 0 | 0 | 4 | 0 |
-| **Total** | **25** | **0** | **1** | **0** | **27** | **0** |
+| [Venezuela](countries/VE.md) | 0 | 0 | 1 | 0 | 4 | 0 |
+| **Total** | **25** | **0** | **2** | **0** | **27** | **0** |
 
 Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **25**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
 
