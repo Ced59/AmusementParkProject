@@ -16,10 +16,10 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 
 | Type | Publiés¹ | Fiches masquées à intégrer | Candidats sans fiche |
 | --- | ---: | ---: | ---: |
-| Parcs | 324 | 1867 | 7554 |
-| Standalone | 466 | 1 | 101 |
+| Parcs | 324 | 1866 | 7554 |
+| Standalone | 467 | 1 | 101 |
 
-**Reprise standalone :** en plus des 101 candidates sans correspondance, **193 fiches Park masquées** et **20 fiches Park publiées** contiennent une piste standalone à requalifier ; **533 dossiers sans identifiant du site** demandent encore un rapprochement ou une décision sur leur rattachement à un parc. Les fiches Park sont des sous-ensembles des compteurs Park, les dossiers incertains un sous-ensemble des rapprochements : ne pas les additionner deux fois. **87 dossiers rattachés à un parc structuré** restent hors des créations standalone. [Vérification dédiée, sources et limites](STANDALONE-AUDIT.md).
+**Reprise standalone :** en plus des 101 candidates sans correspondance, **192 fiches Park masquées** et **20 fiches Park publiées** contiennent une piste standalone à requalifier ; **533 dossiers sans identifiant du site** demandent encore un rapprochement ou une décision sur leur rattachement à un parc. Les fiches Park sont des sous-ensembles des compteurs Park, les dossiers incertains un sous-ensemble des rapprochements : ne pas les additionner deux fois. **87 dossiers rattachés à un parc structuré** restent hors des créations standalone. [Vérification dédiée, sources et limites](STANDALONE-AUDIT.md).
 
 À part : **767** Park masqués NotRelevant, **72** types à décider, **1249** rapprochements incertains et **18** anciens parcs déjà liés à une standalone. Ces catégories ne sont pas additionnées au nombre de créations certaines.
 
@@ -32,7 +32,7 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 | [Albanie](countries/AL.md) | 0 | 2 | 0 | 5 | 8 |
 | [Allemagne](countries/DE.md) | 36 | 129 | 92 | 355 | 1058 |
 | [Andorre](countries/AD.md) | 0 | 1 | 0 | 0 | 6 |
-| [Autriche](countries/AT.md) | 2 | 37 | 7 | 38 | 187 |
+| [Autriche](countries/AT.md) | 2 | 36 | 7 | 38 | 187 |
 | [Belgique](countries/BE.md) | 27 | 0 | 15 | 38 | 84 |
 | [Biélorussie](countries/BY.md) | 0 | 11 | 0 | 5 | 25 |
 | [Bosnie-Herzégovine](countries/BA.md) | 0 | 2 | 0 | 3 | 10 |
@@ -81,7 +81,7 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 | [Svalbard et Jan Mayen](countries/SJ.md) | 0 | 0 | 0 | 0 | 0 |
 | [Tchéquie](countries/CZ.md) | 1 | 21 | 48 | 46 | 115 |
 | [Ukraine](countries/UA.md) | 1 | 33 | 1 | 42 | 72 |
-| **Total** | **226** | **767** | **672** | **1849** | **4610** |
+| **Total** | **226** | **766** | **672** | **1849** | **4610** |
 
 ### Attractions standalone et dossiers à trancher
 
@@ -90,7 +90,7 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 | [Albanie](countries/AL.md) | 0 | 0 | 0 | 0 | 1 | 0 |
 | [Allemagne](countries/DE.md) | 48 | 0 | 6 | 46 | 60 | 15 |
 | [Andorre](countries/AD.md) | 0 | 0 | 0 | 0 | 3 | 0 |
-| [Autriche](countries/AT.md) | 21 | 0 | 0 | 0 | 16 | 1 |
+| [Autriche](countries/AT.md) | 22 | 0 | 0 | 0 | 16 | 1 |
 | [Belgique](countries/BE.md) | 0 | 0 | 1 | 1 | 1 | 0 |
 | [Biélorussie](countries/BY.md) | 0 | 0 | 0 | 0 | 5 | 0 |
 | [Bosnie-Herzégovine](countries/BA.md) | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -139,12 +139,12 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 | [Svalbard et Jan Mayen](countries/SJ.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Tchéquie](countries/CZ.md) | 7 | 0 | 0 | 0 | 11 | 0 |
 | [Ukraine](countries/UA.md) | 0 | 0 | 0 | 0 | 4 | 0 |
-| **Total** | **199** | **1** | **19** | **64** | **255** | **18** |
+| **Total** | **200** | **1** | **19** | **64** | **255** | **18** |
 
-Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **176**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
+Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **177**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
 
 - Allemagne : 47 intégrations achevées et auditées, dont 0 fiches encore masquées.
-- Autriche : 21 intégrations achevées et auditées, dont 0 fiches encore masquées.
+- Autriche : 22 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Croatie : 1 intégration achevée et auditée, dont 0 fiches encore masquées.
 - Danemark : 1 intégration achevée et auditée, dont 0 fiches encore masquées.
 - Espagne : 7 intégrations achevées et auditées, dont 0 fiches encore masquées.
@@ -174,7 +174,7 @@ Intégrations achevées avec preuve et audit enregistrés depuis la création du
 | [Albanie](countries/AL.md) | 0 | 0 | 0 | 0 |
 | [Allemagne](countries/DE.md) | 24 | 3 | 52 | 17 |
 | [Andorre](countries/AD.md) | 0 | 0 | 3 | 1 |
-| [Autriche](countries/AT.md) | 22 | 1 | 15 | 5 |
+| [Autriche](countries/AT.md) | 21 | 1 | 15 | 5 |
 | [Belgique](countries/BE.md) | 0 | 1 | 1 | 0 |
 | [Biélorussie](countries/BY.md) | 3 | 0 | 3 | 0 |
 | [Bosnie-Herzégovine](countries/BA.md) | 2 | 0 | 0 | 0 |
@@ -223,7 +223,7 @@ Intégrations achevées avec preuve et audit enregistrés depuis la création du
 | [Svalbard et Jan Mayen](countries/SJ.md) | 0 | 0 | 0 | 0 |
 | [Tchéquie](countries/CZ.md) | 11 | 1 | 8 | 1 |
 | [Ukraine](countries/UA.md) | 1 | 0 | 2 | 0 |
-| **Total** | **150** | **16** | **198** | **50** |
+| **Total** | **149** | **16** | **198** | **50** |
 
 Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la colonne sans ID est un sous-ensemble des rapprochements incertains. Ce sont des dossiers à examiner, pas un nombre garanti d’attractions autonomes distinctes.
 

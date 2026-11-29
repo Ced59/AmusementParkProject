@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-29",
+  "editor": "PARK_DATA_EDITOR",
+  "entityId": "c69bf0a3-c3cf-4617-a90e-00ceba5613cf",
+  "dataReceipts": [
+    {
+      "kind": "Apply",
+      "operationId": "c24405e8-d761-4f1e-86d4-64d0ba418794",
+      "appliedAtUtc": "2026-11-29T14:24:52.6415734Z"
+    },
+    {
+      "kind": "ImportPhoto",
+      "imageId": "986b93e96a2846bb965dee5bc6e4fbfc",
+      "appliedAtUtc": "2026-11-29T14:26:36.69Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bergstation_Sch%C3%B6ckl-Seilbahn_01.jpg",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "kind": "ImportPhoto",
+      "imageId": "63387170e4fa4169a3fb9fd138db3e53",
+      "appliedAtUtc": "2026-11-29T14:27:11.382Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sch%C3%B6ckl_Berge%C3%BCbung_mit_Rettungshunden_(17165161001).jpg",
+      "licence": "CC BY 2.0"
+    }
+  ],
+  "publication": {
+    "siteApplyOperationId": "c3c1dbc4-d29a-4846-bb87-874bde97b68a",
+    "publishedAtUtc": "2026-11-29T14:28:01.2866417Z",
+    "facebookReceiptId": "3f727ddf06bf4553a885399841795f5f",
+    "facebookPublishedAtUtc": "2026-11-29T14:29:21.0897562Z",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129320215424431"
+  },
+  "note": "Les reçus intégraux et le jeton restent hors du dépôt ; les dates de publication sont distinctes de la dernière intégration de données."
+}

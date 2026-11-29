@@ -5190,25 +5190,58 @@
     {
       "entryId": "AT-park-df12d964-2603-47f8-8a0f-54ad6864760a",
       "name": "Schöckl Seilbahn",
-      "entityKind": "Park",
+      "entityKind": "StandaloneAttraction",
       "proposedEntityKind": "StandaloneAttraction",
-      "category": null,
-      "locality": null,
-      "siteId": "df12d964-2603-47f8-8a0f-54ad6864760a",
-      "legacySiteIds": [],
-      "presence": "Hidden",
-      "presenceObservedAt": "2026-10-22",
-      "editorialStatus": "ToIntegrate",
+      "category": "Téléphérique panoramique",
+      "locality": "Sankt Radegund bei Graz, Styrie",
+      "siteId": "c69bf0a3-c3cf-4617-a90e-00ceba5613cf",
+      "legacySiteIds": [
+        "df12d964-2603-47f8-8a0f-54ad6864760a"
+      ],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T14:30:00Z",
+      "editorialStatus": "Integrated",
       "siteReviewStatusAtInventory": "ToReview",
       "lifecycleAtInventory": "Operating",
-      "sourceLifecycleSignal": "Operating",
-      "identityConfidence": "Identifiant du site pour le téléphérique ; la luge Hexenexpress possède désormais une fiche standalone distincte, sans fusion avec ce Park masqué.",
+      "sourceLifecycleSignal": "Téléphérique en exploitation selon Holding Graz, avec billet aller-retour et horaires d’hiver propres ; Hexenexpress est une attraction distincte.",
+      "identityConfidence": "Ancien Park masqué exporté : il ne contient que le parkItem Hexenexpress, déjà doté d’une fiche standalone distincte. Recherche PDE des Park et StandaloneAttraction Schöckl/Schoeckl/Schockl avant création du téléphérique ; identifiant Park historique conservé.",
       "possibleMatches": [],
       "aliases": [],
       "assignedTo": null,
-      "lastDataIntegrationAt": null,
-      "integrationHistory": [],
-      "nextAction": "Fiche Park masquée du téléphérique Schöckl Seilbahn : qualifier et préparer sa migration vers une StandaloneAttraction de téléphérique, sans supprimer cette ligne ni écraser son identifiant. La luge Hexenexpress est distincte et déjà publiée sous AT-candidate-standalone-7072065e1e6372 ; éviter de la recréer comme parkItem ou doublon. Vérifier le bon périmètre et la saison du téléphérique avant migration.",
+      "lastDataIntegrationAt": "2026-11-29T14:27:11.382Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-c24405e8-d761-4f1e-86d4-64d0ba418794",
+          "appliedAt": "2026-11-29T14:24:52.641Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "c69bf0a3-c3cf-4617-a90e-00ceba5613cf",
+          "evidence": "PARK_DATA_EDITOR:apply:c24405e8-d761-4f1e-86d4-64d0ba418794",
+          "auditEvidence": null,
+          "summary": "Fiche du téléphérique créée distinctement du Hexenexpress : huit descriptions, tarifs officiels adulte et enfant, horaire hivernal daté."
+        },
+        {
+          "eventId": "image-986b93e96a2846bb965dee5bc6e4fbfc",
+          "appliedAt": "2026-11-29T14:26:36.690Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "c69bf0a3-c3cf-4617-a90e-00ceba5613cf",
+          "evidence": "PARK_DATA_EDITOR:ImportPhoto:986b93e96a2846bb965dee5bc6e4fbfc",
+          "auditEvidence": null,
+          "summary": "Gare supérieure exacte photographiée en 2024, Zeitblick, CC BY-SA 4.0 ; légendes, textes alternatifs et crédits en huit langues."
+        },
+        {
+          "eventId": "image-63387170e4fa4169a3fb9fd138db3e53",
+          "appliedAt": "2026-11-29T14:27:11.382Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "c69bf0a3-c3cf-4617-a90e-00ceba5613cf",
+          "evidence": "PARK_DATA_EDITOR:ImportPhoto:63387170e4fa4169a3fb9fd138db3e53",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-at-schoeckl-20261129/audit.json",
+          "summary": "Cabine exacte pendant un exercice de secours en 2015, Holding Graz, CC BY 2.0 ; deuxième photo créditée et audit projeté 91/100 sans blocage."
+        }
+      ],
+      "nextAction": "Conserver cette ligne et l’identifiant historique du Park masqué. Recontrôler les tarifs et le calendrier de printemps auprès de Holding Graz avant fin février 2027 ; ne pas mélanger la télécabine et le Hexenexpress. La fiche Park historique reste masquée et son parkItem Hexenexpress ancien reste masqué.",
       "sources": [
         {
           "label": "Relevé du site — méthode",
@@ -5224,13 +5257,38 @@
           "label": "RCDB — Mountain Coaster",
           "url": "https://rcdb.com/13068.htm",
           "accessedAt": "2026-10-22"
+        },
+        {
+          "label": "Holding Graz — téléphérique Schöckl : tarifs aller-retour, gratuité moins de 6 ans, horaires saisonniers, adresse",
+          "url": "https://www.holding-graz.at/de/schoeckl-seilbahn/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Holding Graz — Hexenexpress, attraction distincte et billet propre",
+          "url": "https://www.holding-graz.at/de/freizeit/schoeckl/hexenexpress/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — gare supérieure exacte en 2024, Zeitblick, CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Bergstation_Sch%C3%B6ckl-Seilbahn_01.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — cabine exacte, exercice de secours en 2015, Holding Graz, CC BY 2.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Sch%C3%B6ckl_Berge%C3%BCbung_mit_Rettungshunden_(17165161001).jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Fiche publique Schöckl Seilbahn",
+          "url": "https://amusement-parks.fun/fr/attraction/c69bf0a3-c3cf-4617-a90e-00ceba5613cf/schoeckl-seilbahn",
+          "accessedAt": "2026-11-29"
         }
       ],
       "countryCodeAtInventory": "AT",
       "countryResolution": null,
       "standaloneAssessment": {
-        "relation": "IndependentCandidate",
-        "reviewedAt": "2026-10-22",
+        "relation": "AlreadyStandalone",
+        "reviewedAt": "2026-11-29",
         "attractions": [
           {
             "name": "Hexenexpress",
@@ -5243,7 +5301,28 @@
             "sourceOpenedYear": "2002"
           }
         ],
-        "rationale": "Piste d’attraction autonome dans un domaine touristique ou sur un site dédié. Proposition à confirmer avec l’exploitant et la recherche des anciennes identités ; aucune migration automatique."
+        "rationale": "Le téléphérique est une attraction à billet propre ; le parkItem Hexenexpress de l’ancien Park masqué renvoie à une autre attraction, déjà publiée en standalone. Création d’une fiche spécifique à la télécabine avec traçabilité du Park historique."
+      },
+      "publication": {
+        "site": {
+          "status": "Published",
+          "url": "https://amusement-parks.fun/fr/attraction/c69bf0a3-c3cf-4617-a90e-00ceba5613cf/schoeckl-seilbahn",
+          "publishedAtUtc": "2026-11-29T14:28:01.286Z",
+          "verifiedAtUtc": "2026-11-29T14:29:00Z",
+          "evidence": "PARK_DATA_EDITOR:apply:c3c1dbc4-d29a-4846-bb87-874bde97b68a"
+        },
+        "facebook": {
+          "id": "3f727ddf06bf4553a885399841795f5f",
+          "status": "Published",
+          "publishedAtUtc": "2026-11-29T14:29:21.0897562Z",
+          "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129320215424431",
+          "externalPostId": "1285475681307050_122129320215424431"
+        }
+      },
+      "lastEditorialAudit": {
+        "evidence": "docs/roadmaps/world-integration/evidence/standalone-at-schoeckl-20261129/audit.json",
+        "score": 91,
+        "publicationBlockers": []
       }
     },
     {
