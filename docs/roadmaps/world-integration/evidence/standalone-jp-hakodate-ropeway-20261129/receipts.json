@@ -1,0 +1,55 @@
+{
+  "entityId": "c46ee810-4b10-491a-9abb-035c9ebcbe7a",
+  "dataApplies": [
+    {
+      "operationId": "2b311da8-0318-470b-975c-338d82746f48",
+      "appliedAtUtc": "2026-11-29T17:05:42.3867189Z",
+      "counts": {
+        "created": 3,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "0258d0ab-48e2-4dd4-a329-e16640ebd55d",
+      "appliedAtUtc": "2026-11-29T17:07:05.0290478Z",
+      "counts": {
+        "created": 1,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 1,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "photoImports": [
+    {
+      "imageId": "27e209866a6d435e9fd7cb3848d8ff76",
+      "createdAt": "2026-11-29T17:05:59.768Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lift_of_Mt._Hakodate_Ropeway_%28since_2014_to_present%29.jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "8762442ecaf0478883205547e1af0067",
+      "createdAt": "2026-11-29T17:06:15.819Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cable_car_in_the_mist_on_Mount_Hakodate_%2855522862748%29.jpg",
+      "isPublished": true
+    }
+  ],
+  "sitePublication": {
+    "operationId": "69163086-5e1a-4a4a-9330-8989aab24174",
+    "appliedAtUtc": "2026-11-29T17:07:34.0548311Z",
+    "url": "https://amusement-parks.fun/fr/attraction/c46ee810-4b10-491a-9abb-035c9ebcbe7a/mt-hakodate-ropeway"
+  },
+  "facebookPublication": {
+    "id": "87ad50abe2f94c888aed7c593af83d2c",
+    "status": "Published",
+    "publishedAtUtc": "2026-11-29T17:08:39.2963792Z",
+    "externalPostId": "1285475681307050_122129343501424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129343501424431"
+  }
+}
