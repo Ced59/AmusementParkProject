@@ -1,0 +1,89 @@
+{
+  "entityId": "13c848c6-d95f-41b8-ba5d-efa35091fea9",
+  "dataApplies": [
+    {
+      "operationId": "4c639c33-ddd9-481c-b9e1-9e5c441da21d",
+      "appliedAtUtc": "2026-11-29T16:09:59.9056606Z",
+      "counts": {
+        "created": 3,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "188f3dbc-bcac-41cb-8a10-ae4937a5e3b5",
+      "appliedAtUtc": "2026-11-29T16:12:03.6632793Z",
+      "counts": {
+        "created": 1,
+        "updated": 1,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "57e41cf6-1b66-4032-828c-3bfa825e220f",
+      "appliedAtUtc": "2026-11-29T16:13:20.4648998Z",
+      "counts": {
+        "created": 0,
+        "updated": 1,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "photoImports": [
+    {
+      "imageId": "bb75119166a14ec39547dadb3a9776b3",
+      "createdAt": "2026-11-29T16:10:29.834Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:2024_Upper_Barrakka_Lift.jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "bc66a739012643a8a88f5317ef4c222e",
+      "createdAt": "2026-11-29T16:10:51.205Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Barrakka_Lift_2024.jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "1f15a8fb9c764774b612d74499c43e40",
+      "createdAt": "2026-11-29T16:11:11.647Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Upper_Baracca_Lift%2C_Valletta.jpg",
+      "isPublished": true
+    }
+  ],
+  "sitePublication": {
+    "operationId": "713b00d2-241b-4f69-b56d-19750ad02718",
+    "appliedAtUtc": "2026-11-29T16:13:56.3084708Z",
+    "url": "https://amusement-parks.fun/fr/attraction/13c848c6-d95f-41b8-ba5d-efa35091fea9/barrakka-lift"
+  },
+  "facebookAttempts": [
+    {
+      "id": "4449ca0ae9a64a96a12730f7c5bdddd9",
+      "status": "Failed",
+      "failureCode": "preview-page-not-ready",
+      "failureMessage": "La page publique n'a pas pu être préparée pour son aperçu Facebook.",
+      "externalPostUrl": null
+    },
+    {
+      "id": "5dab9f9759ea4e278159b12b05ce68a2",
+      "status": "Failed",
+      "failureCode": "preview-page-not-ready",
+      "failureMessage": "La page publique n'a pas pu être préparée pour son aperçu Facebook.",
+      "externalPostUrl": null
+    }
+  ],
+  "facebookPublication": {
+    "id": "6f100c8b4ee4471292b00fd016cef884",
+    "status": "Published",
+    "publishedAtUtc": "2026-11-29T16:17:01.0391594Z",
+    "externalPostId": "1285475681307050_122129329539424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129329539424431"
+  }
+}

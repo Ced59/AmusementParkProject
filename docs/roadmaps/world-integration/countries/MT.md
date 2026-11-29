@@ -16,7 +16,7 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 | À qualifier | 4 |
 | En cours | 0 |
 | Bloqué | 0 |
-| Intégration achevée | 0 |
+| Intégration achevée | 1 |
 | Publié, date inconnue | 0 |
 | Hors périmètre enregistré | 0 |
 | Doublon conservé | 1 |
@@ -27,7 +27,7 @@ Pays proposé par rapprochement pour **1** fiches du site sans code pays au rele
 
 Parcs : **0 publiés**, **1 masqués à intégrer**, **0 masqués NotRelevant à réexaminer**, **4 candidats sans fiche**.
 
-Standalone : **0 publiées**, **0 masquées**, **0 candidates sans fiche**. Autres dossiers : **0 types à décider**, **0 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
+Standalone : **1 publiées**, **0 masquées**, **0 candidates sans fiche**. Autres dossiers : **0 types à décider**, **0 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
 
 Revue standalone : **0 pistes dans des fiches Park masquées**, **0 dans des fiches Park publiées**, **0 dossiers sans ID dont l’identité ou le parent reste à résoudre**, **0 dossiers rattachés à un vrai parc**. Ces sous-ensembles ne doivent pas être ajoutés une seconde fois aux totaux précédents.
 
@@ -35,6 +35,7 @@ Chaque candidat passe par une qualification avant création. Le type proposé ne
 
 | ID stable | Lieu | Localité | Type / proposition | Présence relevée | État | Dernière intégration UTC | Affectation | Suite / sources |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| MT-candidate-discovery-barrakka-lift-20261129 | Barrakka Lift | Lascaris Wharf – Upper Barrakka Gardens, La Valette, Malte | StandaloneAttraction | Published | Intégration achevée | 2026-11-29T16:13:20.464Z | — | Revoir le service et le prix, puis prolonger les règles d’horaires au-delà du 30 avril 2027 uniquement sur source officielle actualisée. Conserver les reçus et dater tout nouvel Apply ou import. Qualification standalone : AlreadyStandalone. Ascenseur public avec billet distinct qui relie le port au jardin panoramique ; l’équipement est indépendant des jardins et du ferry. Visite pertinente pour rejoindre la terrasse historique depuis le quai. Installations référencées : Barrakka Lift. Signal source : Transport Malta publie le service et les horaires d’hiver 2026–2027 ; l’ascenseur est exploité par Barrakka Company Ltd.. [Transport Malta — parcours, ouverture, tarifs, horaires et gestion](https://www.transport.gov.mt/land/public-transport/other-public-transport/barrakka-lift-826) · [OpenStreetMap — position du Barrakka Lift](https://www.openstreetmap.org/node/2489082272) · [Wikimedia Commons — Barrakka Lift mai 2024, Bärwinkel,Klaus, CC BY 4.0](https://commons.wikimedia.org/wiki/File:2024_Upper_Barrakka_Lift.jpg) · [Wikimedia Commons — Barrakka Lift janvier 2024, Noport, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Barrakka_Lift_2024.jpg) · [Wikimedia Commons — Barrakka Lift juin 2024, Godwin Borg, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Upper_Baracca_Lift%2C_Valletta.jpg) |
 | MT-candidate-b64c3851ea2a67 | Malta National Aquarium - Qawra | Malta | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_aquaria#Malta) |
 | MT-candidate-f5be37a53e0886 | Playmobil FunPark | Ħal Far | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_amusement_parks_in_Europe#Malta) |
 | MT-candidate-d53328c8f36df5 | Popeye Village | Mellieha , Northern | Park | NotFound | Doublon conservé | Inconnue — non inventée | — | Identité rapprochée pendant l’extension mondiale : conserver cette trace et suivre MT-park-3166b3ab-84e9-4c00-abcf-b96f24603340. Ne pas créer de doublon. Signal source : Operating. Cible : MT-park-3166b3ab-84e9-4c00-abcf-b96f24603340. [RCDB](https://rcdb.com/6172.htm) · [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_amusement_parks_in_Europe#Malta) |
