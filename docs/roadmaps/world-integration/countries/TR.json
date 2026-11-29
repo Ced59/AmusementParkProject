@@ -8808,6 +8808,127 @@
       ],
       "countryCodeAtInventory": "TR",
       "countryResolution": null
+    },
+    {
+      "entryId": "TR-candidate-discovery-eyup-tf2-20261129",
+      "name": "TF2 Eyüp–Piyer Loti Cable Car",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Téléphérique touristique urbain",
+      "locality": "Eyüp–Piyer Loti, Istanbul, Turquie",
+      "siteId": "0ca51ffa-3e27-4f83-bdc1-dba042778f22",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T17:43:11.169Z",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "Metro İstanbul publie la ligne TF2, ses deux stations et son horaire d’hiver ; annonce du passage à l’hiver le 1er octobre 2026.",
+      "identityConfidence": "Haute : exploitant, deux stations et photos exactes ; recherches Park et Standalone par quatre variantes sans résultat.",
+      "possibleMatches": [],
+      "aliases": [
+        "Eyüp–Piyer Loti Teleferik Hattı",
+        "Eyüp Gondola",
+        "Pierre Loti Cable Car",
+        "TF2"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T17:41:36.757Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-edf94c4e-2ad5-4cb5-849f-09a293ceeb9b",
+          "appliedAt": "2026-11-29T17:37:34.886Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "0ca51ffa-3e27-4f83-bdc1-dba042778f22",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-tr-eyup-tf2-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création : identité, position, huit descriptions et horaires d’hiver 2026."
+        },
+        {
+          "eventId": "image-c43b29a769a84a3e811e051752ca8b7c",
+          "appliedAt": "2026-11-29T17:38:06.176Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "0ca51ffa-3e27-4f83-bdc1-dba042778f22",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-tr-eyup-tf2-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de cabine TF2 au-dessus de la Corne d’Or, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "image-4b06f60678c243cb8df436a813b48e15",
+          "appliedAt": "2026-11-29T17:38:25.478Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "0ca51ffa-3e27-4f83-bdc1-dba042778f22",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-tr-eyup-tf2-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la station basse à Eyüp, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "apply-358cb860-5f3b-40a8-bab0-876aaddcc8bd",
+          "appliedAt": "2026-11-29T17:38:53.384Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "0ca51ffa-3e27-4f83-bdc1-dba042778f22",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-tr-eyup-tf2-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Historique : ouverture de la ligne le 1er novembre 2005."
+        },
+        {
+          "eventId": "apply-9b8657c2-6d4e-431e-8ce7-cdf823f707bc",
+          "appliedAt": "2026-11-29T17:40:05.431Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "0ca51ffa-3e27-4f83-bdc1-dba042778f22",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-tr-eyup-tf2-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Réécriture des descriptions pour retirer des mesures techniques brutes."
+        },
+        {
+          "eventId": "apply-cf282e27-c151-4ff8-8f69-1638a5705c1e",
+          "appliedAt": "2026-11-29T17:41:36.757Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "0ca51ffa-3e27-4f83-bdc1-dba042778f22",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-tr-eyup-tf2-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-tr-eyup-tf2-20261129/audit.json",
+          "summary": "Descriptions finalisées et tarif officiel İstanbulkart intégré ; audit final à 97/100 sans bloqueur."
+        }
+      ],
+      "nextAction": "Renouveler la vérification tarifaire et les horaires lors de la prochaine saison ; conserver la ligne et dater chaque nouvelle intégration de données. Ne pas répéter l’annonce Facebook.",
+      "sources": [
+        {
+          "label": "Metro İstanbul — ligne TF2, histoire et horaires",
+          "url": "https://www.metro.istanbul/en/Hatlarimiz/HatDetay?hat=TF2",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Metro İstanbul — tarifs officiels İstanbulkart",
+          "url": "https://www.metro.istanbul/SeferDurumlari/BiletUcretleri",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Metro İstanbul — annonce du passage à l’horaire d’hiver",
+          "url": "https://www.metro.istanbul/Home/Duyurular",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "OpenStreetMap via Mapcarta — station basse",
+          "url": "https://mapcarta.com/N414979669",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — cabine TF2, Kurmanbek",
+          "url": "https://commons.wikimedia.org/wiki/File:Eyüp_Gondola_in_April_2023_(1).jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — station Eyüp, Kurmanbek",
+          "url": "https://commons.wikimedia.org/wiki/File:Exterior_of_Eyüp_Gondola_(1).jpg",
+          "accessedAt": "2026-11-29"
+        }
+      ]
     }
   ]
 }

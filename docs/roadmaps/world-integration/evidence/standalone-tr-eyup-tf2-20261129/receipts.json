@@ -1,0 +1,79 @@
+{
+  "entityId": "0ca51ffa-3e27-4f83-bdc1-dba042778f22",
+  "dataApplies": [
+    {
+      "operationId": "edf94c4e-2ad5-4cb5-849f-09a293ceeb9b",
+      "appliedAtUtc": "2026-11-29T17:37:34.8868925Z",
+      "counts": {
+        "created": 2,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "358cb860-5f3b-40a8-bab0-876aaddcc8bd",
+      "appliedAtUtc": "2026-11-29T17:38:53.3844918Z",
+      "counts": {
+        "created": 1,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 1,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "9b8657c2-6d4e-431e-8ce7-cdf823f707bc",
+      "appliedAtUtc": "2026-11-29T17:40:05.4313381Z",
+      "counts": {
+        "created": 0,
+        "updated": 1,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "cf282e27-c151-4ff8-8f69-1638a5705c1e",
+      "appliedAtUtc": "2026-11-29T17:41:36.7572091Z",
+      "counts": {
+        "created": 1,
+        "updated": 1,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "photoImports": [
+    {
+      "imageId": "c43b29a769a84a3e811e051752ca8b7c",
+      "createdAt": "2026-11-29T17:38:06.176Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Eyüp_Gondola_in_April_2023_(1).jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "4b06f60678c243cb8df436a813b48e15",
+      "createdAt": "2026-11-29T17:38:25.478Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Exterior_of_Eyüp_Gondola_(1).jpg",
+      "isPublished": true
+    }
+  ],
+  "sitePublication": {
+    "operationId": "a65c91ca-39f2-4568-be91-92b618522cb2",
+    "appliedAtUtc": "2026-11-29T17:43:11.1691694Z",
+    "url": "https://amusement-parks.fun/fr/attraction/0ca51ffa-3e27-4f83-bdc1-dba042778f22/tf2-eyup-piyer-loti-cable-car"
+  },
+  "facebookPublication": {
+    "id": "a2ce5acb751347d2bd7d5b936e7b1364",
+    "status": "Published",
+    "publishedAtUtc": "2026-11-29T17:44:45.9011252Z",
+    "externalPostId": "1285475681307050_122129346735424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129346735424431"
+  }
+}
