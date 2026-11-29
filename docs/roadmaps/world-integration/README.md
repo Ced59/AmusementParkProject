@@ -1,6 +1,6 @@
 # Inventaire mondial et backlog permanent — résumé par pays
 
-Photographie initiale du 22 octobre 2026. **250 pays et territoires**, plus la file des pays non résolus ; **12573 lignes conservées**. France et Portugal inclus. Les JSON nationaux sont le registre permanent ; les vues et compteurs sont régénérés par `node tools/codex/integration-backlog.mjs render`.
+Photographie initiale du 22 octobre 2026. **250 pays et territoires**, plus la file des pays non résolus ; **12574 lignes conservées**. France et Portugal inclus. Les JSON nationaux sont le registre permanent ; les vues et compteurs sont régénérés par `node tools/codex/integration-backlog.mjs render`.
 
 **Lecture des chiffres :** « publiés » répond au repère des intégrations déjà visibles sur le site. Ce recensement n’a pas réaudité leur complétude et ne prétend pas connaître leur dernière date d’intégration. Les fiches masquées ordinaires nécessitent une intégration éditoriale complète. Les fiches masquées `NotRelevant` sont comptées séparément : beaucoup sont des exploitants forains ou des anciennes identités ; une source de vrai lieu peut rouvrir leur examen.
 
@@ -17,9 +17,9 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 | Type | Publiés¹ | Fiches masquées à intégrer | Candidats sans fiche |
 | --- | ---: | ---: | ---: |
 | Parcs | 324 | 1866 | 7554 |
-| Standalone | 489 | 1 | 102 |
+| Standalone | 489 | 1 | 103 |
 
-**Reprise standalone :** en plus des 102 candidates sans correspondance, **192 fiches Park masquées** et **20 fiches Park publiées** contiennent une piste standalone à requalifier ; **534 dossiers sans identifiant du site** demandent encore un rapprochement ou une décision sur leur rattachement à un parc. Les fiches Park sont des sous-ensembles des compteurs Park, les dossiers incertains un sous-ensemble des rapprochements : ne pas les additionner deux fois. **87 dossiers rattachés à un parc structuré** restent hors des créations standalone. [Vérification dédiée, sources et limites](STANDALONE-AUDIT.md).
+**Reprise standalone :** en plus des 103 candidates sans correspondance, **192 fiches Park masquées** et **20 fiches Park publiées** contiennent une piste standalone à requalifier ; **534 dossiers sans identifiant du site** demandent encore un rapprochement ou une décision sur leur rattachement à un parc. Les fiches Park sont des sous-ensembles des compteurs Park, les dossiers incertains un sous-ensemble des rapprochements : ne pas les additionner deux fois. **87 dossiers rattachés à un parc structuré** restent hors des créations standalone. [Vérification dédiée, sources et limites](STANDALONE-AUDIT.md).
 
 À part : **767** Park masqués NotRelevant, **72** types à décider, **1250** rapprochements incertains et **18** anciens parcs déjà liés à une standalone. Ces catégories ne sont pas additionnées au nombre de créations certaines.
 
@@ -252,11 +252,11 @@ Périmètre national entier des sources. Cette rubrique conserve la distinction 
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Arménie](countries/AM.md) | 1 | 0 | 0 | 0 | 1 | 0 |
 | [Azerbaïdjan](countries/AZ.md) | 3 | 0 | 0 | 0 | 0 | 0 |
-| [Géorgie](countries/GE.md) | 3 | 0 | 1 | 0 | 3 | 0 |
+| [Géorgie](countries/GE.md) | 3 | 0 | 2 | 0 | 3 | 0 |
 | [Kazakhstan](countries/KZ.md) | 0 | 0 | 0 | 0 | 3 | 0 |
 | [Russie](countries/RU.md) | 1 | 0 | 1 | 0 | 30 | 0 |
 | [Turquie](countries/TR.md) | 4 | 0 | 0 | 0 | 17 | 0 |
-| **Total** | **12** | **0** | **2** | **0** | **54** | **0** |
+| **Total** | **12** | **0** | **3** | **0** | **54** | **0** |
 
 Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **12**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
 

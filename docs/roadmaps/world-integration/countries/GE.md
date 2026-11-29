@@ -16,7 +16,7 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 | État éditorial | Nombre |
 | --- | ---: |
 | À intégrer | 3 |
-| À qualifier | 17 |
+| À qualifier | 18 |
 | En cours | 0 |
 | Bloqué | 0 |
 | Intégration achevée | 3 |
@@ -30,7 +30,7 @@ Pays proposé par rapprochement pour **3** fiches du site sans code pays au rele
 
 Parcs : **0 publiés**, **3 masqués à intégrer**, **0 masqués NotRelevant à réexaminer**, **13 candidats sans fiche**.
 
-Standalone : **3 publiées**, **0 masquées**, **1 candidates sans fiche**. Autres dossiers : **0 types à décider**, **3 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
+Standalone : **3 publiées**, **0 masquées**, **2 candidates sans fiche**. Autres dossiers : **0 types à décider**, **3 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
 
 Revue standalone : **0 pistes dans des fiches Park masquées**, **0 dans des fiches Park publiées**, **2 dossiers sans ID dont l’identité ou le parent reste à résoudre**, **0 dossiers rattachés à un vrai parc**. Ces sous-ensembles ne doivent pas être ajoutés une seconde fois aux totaux précédents.
 
@@ -63,4 +63,5 @@ Chaque candidat passe par une qualification avant création. Le type proposé ne
 | GE-candidate-9824144c5b25d0 | Tbilisi Ferris Wheel | Mtatsminda Park, Tbilisi | À qualifier ; proposé : StandaloneAttraction | PossibleExisting | À qualifier | Inconnue — non inventée | — | Installation fixe documentée ; identité exacte, appartenance à un vrai parc ou autonomie encore à résoudre. Ne pas compter comme création standalone certaine. Rechercher noms, adresse et coordonnées dans Park et StandaloneAttraction via le client officiel avant toute décision. Qualification standalone : ParentToResolve. Installation fixe documentée ; identité exacte, appartenance à un vrai parc ou autonomie encore à résoudre. Ne pas compter comme création standalone certaine. [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_Ferris_wheels#Fixed_Ferris_wheels) |
 | GE-candidate-5a56a42d3544bb | Tbilisi Zoo | Tbilisi | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. Signal source : Operating. [RCDB](https://rcdb.com/6597.htm) · [EAZA](https://www.eaza.net/membership/) · [Site officiel référencé](http://www.zoo.ge) · [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_zoos_by_country#Georgia) |
 | GE-candidate-946b8113138d46 | Ureki Park | Ureki , Guria | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. Signal source : Operating. [RCDB](https://rcdb.com/16663.htm) |
+| GE-candidate-discovery-vake-turtle-lake-ropeway-20261129 | Vake Park–Turtle Lake Ropeway | Parc Vake – lac des Tortues, Tbilissi, Géorgie | À qualifier ; proposé : StandaloneAttraction | NotFound | À qualifier | Inconnue — non inventée | — | Obtenir de TTC une confirmation récente de reprise effective, puis vérifier tarifs et horaires. Après cette confirmation, sélectionner une photo exacte sous licence, créer la fiche, publier Facebook et consigner les reçus sans effacer cette ligne. Ne pas traiter le simple horaire du planificateur comme une preuve de reprise. Qualification standalone : IndependentCandidate. La ligne relie Vake Park au lac, avec un tarif TTC propre ; l’autonomie est plausible, mais l’arrêt officiel empêche une fiche présentée comme ouverte. Signal source : TTC annonce l’arrêt provisoire le 23 décembre 2025 pour travaux techniques, sans date de reprise dans cet avis ; le tarif demeure affiché séparément.. [TTC — avis de suspension du 23 décembre 2025](https://ttc.com.ge/ka/news/659) · [TTC — tarif distinct de la ligne](https://ttc.com.ge/index.php/en/tariff/10) · [Wikimedia Commons — catégorie des photographies de la ligne](https://commons.wikimedia.org/wiki/Category:Vake_Park-Turtle_Lake_Ropeway) |
 | GE-candidate-cdcaf064d6a313 | Youth Park | Rustavi , Kvemo Kartli | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. Signal source : Operating. [RCDB](https://rcdb.com/16323.htm) |
