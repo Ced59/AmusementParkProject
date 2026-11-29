@@ -22435,6 +22435,111 @@
       },
       "countryCodeAtInventory": "JP",
       "countryResolution": null
+    },
+    {
+      "entryId": "JP-candidate-discovery-otaru-tenguyama-ropeway-20261129",
+      "name": "Otaru Tenguyama Ropeway",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Téléphérique touristique",
+      "locality": "2-16-15 Mogami, Otaru, Hokkaidō, Japon",
+      "siteId": "02dfed3f-81ce-4578-bc1d-b9b0a81396ee",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T16:59:57.233Z",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "Site officiel : saison d’hiver ouverte du 28 novembre 2026 au 28 mars 2027.",
+      "identityConfidence": "Haute : recherches PDE filtrées JP dans parcs et standalone sans correspondance ; ligne, gare basse et cabine identifiées.",
+      "possibleMatches": [],
+      "aliases": [
+        "Tenguyama Ropeway",
+        "小樽天狗山ロープウエイ",
+        "Mt Tengu Ropeway"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T16:59:31.385Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-84e7d498-f384-4cd6-bcfd-e9b64a10245a",
+          "appliedAt": "2026-11-29T16:57:35.341Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "02dfed3f-81ce-4578-bc1d-b9b0a81396ee",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-jp-otaru-tenguyama-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création : identité, position de la gare basse, huit descriptions, tarifs et horaires hiver 2026."
+        },
+        {
+          "eventId": "image-1cdc63e6f07c4ea4a925b94d8488c4f8",
+          "appliedAt": "2026-11-29T16:57:50.808Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "02dfed3f-81ce-4578-bc1d-b9b0a81396ee",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-jp-otaru-tenguyama-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la cabine au-dessus de la neige, février 2024, CC0."
+        },
+        {
+          "eventId": "apply-9357cce2-c095-4a0d-9bb7-b5d7eb9e452c",
+          "appliedAt": "2026-11-29T16:59:08.431Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "02dfed3f-81ce-4578-bc1d-b9b0a81396ee",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-jp-otaru-tenguyama-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Correction de la date d’ouverture après recoupement des sources japonaises (1979)."
+        },
+        {
+          "eventId": "apply-c3be0fd8-c522-421f-ada8-5b1b294794a5",
+          "appliedAt": "2026-11-29T16:59:31.385Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "02dfed3f-81ce-4578-bc1d-b9b0a81396ee",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-jp-otaru-tenguyama-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-jp-otaru-tenguyama-20261129/audit.json",
+          "summary": "Ajout de l’événement d’ouverture du 22 décembre 1979."
+        }
+      ],
+      "nextAction": "Renouveler les horaires après le 30 décembre 2026 ; saisir les horaires spéciaux du 31 décembre et du 1er au 3 janvier, puis contrôler les tarifs et le service. Conserver la ligne et dater chaque nouvelle intégration.",
+      "sources": [
+        {
+          "label": "Exploitant — trajet et caractéristiques",
+          "url": "https://tenguyama.ckk.chuo-bus.co.jp/en/ropeway/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Exploitant — saison, horaires et tarifs 2026–2027",
+          "url": "https://tenguyama.ckk.chuo-bus.co.jp/en/hours-and-fees/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Exploitant — accès et adresse",
+          "url": "https://tenguyama.ckk.chuo-bus.co.jp/en/access/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Exploitant japonais — ouverture en 1979",
+          "url": "https://tenguyama.ckk.chuo-bus.co.jp/ropeway/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Office de tourisme d’Otaru — ouverture le 22 décembre 1979",
+          "url": "https://otaru.gr.jp/tourist/tenguyamaropway2019toukieigyou",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "OpenStreetMap — gare basse",
+          "url": "https://www.openstreetmap.org/way/260292979",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — cabine enneigée, Fumikas Sagisavas, CC0",
+          "url": "https://commons.wikimedia.org/wiki/File:Otaru_ropeway.jpg",
+          "accessedAt": "2026-11-29"
+        }
+      ]
     }
   ]
 }
