@@ -2500,6 +2500,125 @@
           "network": "Facebook"
         }
       }
+    },
+    {
+      "entryId": "ZA-candidate-discovery-hartbeespoort-cableway-20261129",
+      "name": "Hartbeespoort Aerial Cableway",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Téléphérique touristique",
+      "locality": "Plot 3, Melodie Agricultural Holdings, Hartbeespoort, Afrique du Sud",
+      "siteId": "80ad846c-a9f1-49f3-8a7d-937d4f8efb05",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T17:16:58.170Z",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "Site officiel : billets en vente, horaires du mercredi au dimanche et fermeture habituelle lundi-mardi.",
+      "identityConfidence": "Haute : recherches PDE Park et Standalone par variantes exactes sans correspondance, adresse et cabines identifiées.",
+      "possibleMatches": [],
+      "aliases": [
+        "Harties Cableway",
+        "Aerial Cableway Hartbeespoort"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T17:16:29.440Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-54c7088e-b1fa-42a5-9825-e41ed714162e",
+          "appliedAt": "2026-11-29T17:13:16.539Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "80ad846c-a9f1-49f3-8a7d-937d4f8efb05",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-za-harties-cableway-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création : identité, position, huit descriptions, horaires et tarifs 2026."
+        },
+        {
+          "eventId": "image-04b1873e82c347be90835aaf17f6e702",
+          "appliedAt": "2026-11-29T17:13:34.031Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "80ad846c-a9f1-49f3-8a7d-937d4f8efb05",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-za-harties-cableway-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la cabine verte et du barrage, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "image-a0936fc9d3ab424584808e9e72755361",
+          "appliedAt": "2026-11-29T17:13:53.940Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "80ad846c-a9f1-49f3-8a7d-937d4f8efb05",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-za-harties-cableway-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la cabine au-dessus du Magaliesberg, CC BY 2.0."
+        },
+        {
+          "eventId": "apply-5885556b-f8e9-43cf-bc1b-1571b75d74c6",
+          "appliedAt": "2026-11-29T17:14:56.786Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "80ad846c-a9f1-49f3-8a7d-937d4f8efb05",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-za-harties-cableway-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Histoire : inauguration officielle de la ligne rénovée le 14 août 2012."
+        },
+        {
+          "eventId": "image-meta-04b1873e82c347be90835aaf17f6e702",
+          "appliedAt": "2026-11-29T17:16:18.485Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "80ad846c-a9f1-49f3-8a7d-937d4f8efb05",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-za-harties-cableway-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Légende et description spécifiques de la première photo."
+        },
+        {
+          "eventId": "image-meta-a0936fc9d3ab424584808e9e72755361",
+          "appliedAt": "2026-11-29T17:16:29.440Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "80ad846c-a9f1-49f3-8a7d-937d4f8efb05",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-za-harties-cableway-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-za-harties-cableway-20261129/audit.json",
+          "summary": "Légende et description spécifiques de la seconde photo ; audit final sans bloqueur."
+        }
+      ],
+      "nextAction": "Réconcilier les deux heures d’ouverture du week-end sur le site officiel, confirmer les jours fériés et renouveler horaires/tarifs après décembre 2026. Conserver cette entrée et dater chaque intégration.",
+      "sources": [
+        {
+          "label": "Exploitant — tarif, horaires, adresse et réservation",
+          "url": "https://hartiescableway.co.za/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Département sud-africain du Tourisme — inauguration de 2012",
+          "url": "https://www.tourism.gov.za/AboutNDT/Branches1/domestic/News/Pages/Media-Alert1.aspx",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Département sud-africain du Tourisme — compte rendu",
+          "url": "https://www.tourism.gov.za/AboutNDT/Publications/Bojanala%20July-September.pdf",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "WorldPlaces — coordonnées de la gare basse",
+          "url": "https://south-africa.worldplaces.me/view-place/74179161-harties-cableway.html",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — cabine 2020, Claire R Crookes",
+          "url": "https://commons.wikimedia.org/wiki/File:Cable_Car_Rides.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — cabine 2015, South African Tourism",
+          "url": "https://commons.wikimedia.org/wiki/File:Hartbeespoort_Cableway%2C_North_West%2C_South_Africa_%2820332040440%29.jpg",
+          "accessedAt": "2026-11-29"
+        }
+      ]
     }
   ]
 }
