@@ -1,0 +1,34 @@
+{
+  "entity": "Sistema Teleférico de Mérida Mukumbarí",
+  "siteId": "0ca9977d-8e3f-4b5f-a5df-9c90e9912ccf",
+  "checkedAt": "2026-11-29",
+  "counts": {
+    "descriptions": 8,
+    "images": 2,
+    "events": 2,
+    "pricingOffers": 0,
+    "openingRules": 0,
+    "publicTextFieldsChecked": 88
+  },
+  "issues": [],
+  "sources": [
+    "https://www.mintur.gob.ve/news/a28af847-dfb1-4289-a20e-54c7e0b276dd",
+    "https://www.mintur.gob.ve/documents/viajandos/tuzSNR73WqdiX6SrZLdyFd2Hk4bFeA2nkEwsAIUC.pdf",
+    "https://elcooperante.com/sistema-teleferico-mukumbari-anuncia-horarios-de-temporada-navidena/",
+    "https://www.openstreetmap.org/search?query=Estaci%C3%B3n%20Barinitas%20M%C3%A9rida"
+  ],
+  "notes": [
+    "L’exploitant annonce les heures de début pour les périodes de décembre et janvier mais aucune heure de fermeture ; aucune plage horaire structurée n’est inventée.",
+    "Tarifs publiés en septembre 2026 sous forme de références USD, mais paiement en bolivars au taux variable ; aucun montant fixe en VES n’est représenté comme prix actuel.",
+    "Deux photos exactes du système rénové inspectées, source et licence CC BY-SA 4.0 / CC BY 3.0 créditées en huit langues. L’ancienne cabine jaune du système précédent a été écartée.",
+    "Position de la gare Barinitas issue du relevé OpenStreetMap.",
+    "L’ouverture 2016 et la reprise du 19 août 2026 sont sourcées auprès du ministère du Tourisme.",
+    "Identité et autonomie confirmées par le ministère du Tourisme, le site de l’opérateur et le registre VE ; recherches PDE Park et Standalone Mukumbarí/Mérida sans correspondance.",
+    "Avis publié le 29 novembre 2026 : service annoncé du mercredi au dimanche à partir de 10 h du 2 au 20 décembre, puis tous les jours dès 9 h du 23 décembre au 10 janvier ; maintenance du 11 au 20 janvier 2027. Aucune heure de fin n’est établie.",
+    "Aucun tarif courant en VES n’est structuré : les tarifs de référence USD de septembre 2026 seraient convertis au taux du jour et ne constituent pas un prix payable fixe.",
+    "Export frais : 88 champs localisés contrôlés ; qualité Publishable 77/100 sans bloqueur."
+  ],
+  "entityId": "0ca9977d-8e3f-4b5f-a5df-9c90e9912ccf",
+  "completenessScore": 77,
+  "publicationBlockers": []
+}

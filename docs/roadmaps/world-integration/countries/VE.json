@@ -1201,15 +1201,15 @@
       "proposedEntityKind": "StandaloneAttraction",
       "category": "Téléphérique touristique",
       "locality": "Estación Barinitas, Mérida, Venezuela",
-      "siteId": null,
+      "siteId": "0ca9977d-8e3f-4b5f-a5df-9c90e9912ccf",
       "legacySiteIds": [],
-      "presence": "NotFound",
-      "presenceObservedAt": "2026-11-29",
-      "editorialStatus": "ToQualify",
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T19:00:03.150Z",
+      "editorialStatus": "Integrated",
       "siteReviewStatusAtInventory": null,
-      "lifecycleAtInventory": null,
-      "sourceLifecycleSignal": "Reprise annoncée le 19 août 2026 ; les sources accessibles divergent sur les horaires et les tarifs applicables en novembre.",
-      "identityConfidence": "Haute pour l’identité : installation indépendante de Mérida à Pico Espejo, absente des recherches Park et Standalone par Mukumbarí et Teleférico de Mérida.",
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "Ministère : réouverture le 19 août 2026 ; annonce de l’opérateur rapportée le 29 novembre pour les périodes de décembre et janvier.",
+      "identityConfidence": "Haute : gare Barinitas, liaison vers Pico Espejo et exploitation Ventel confirmées ; deux photos du système rénové, aucune correspondance Park ou Standalone.",
       "possibleMatches": [],
       "aliases": [
         "Teleférico de Mérida",
@@ -1217,9 +1217,60 @@
         "Mérida Cable Car"
       ],
       "assignedTo": null,
-      "lastDataIntegrationAt": null,
-      "integrationHistory": [],
-      "nextAction": "Vérifier directement auprès du système officiel quelles sections circulent, les horaires et les tarifs en vigueur ; obtenir au moins une photo exacte licenciée, intégrer huit langues, publier la fiche, publier sur Facebook si la session autorise explicitement cette diffusion et enregistrer les reçus dans cette entrée.",
+      "lastDataIntegrationAt": "2026-11-29T18:58:57.453Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-ca61fafc-0a54-454f-8a04-807d2dc81e1f",
+          "appliedAt": "2026-11-29T18:56:56.848Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "0ca9977d-8e3f-4b5f-a5df-9c90e9912ccf",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ve-mukumbari-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création : huit descriptions, source ministérielle et avertissements sur horaires et tarifs non confirmés."
+        },
+        {
+          "eventId": "image-88decd0a08d14b7e93cf195033a34516",
+          "appliedAt": "2026-11-29T18:57:18.361Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "0ca9977d-8e3f-4b5f-a5df-9c90e9912ccf",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ve-mukumbari-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la gare Barinitas, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "image-37bac03abe334f8884437c04156ce205",
+          "appliedAt": "2026-11-29T18:57:35.942Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "0ca9977d-8e3f-4b5f-a5df-9c90e9912ccf",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ve-mukumbari-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la gare d’altitude et d’une cabine, CC BY 3.0."
+        },
+        {
+          "eventId": "apply-abc15493-a332-4da5-a111-1d774f2879a1",
+          "appliedAt": "2026-11-29T18:58:02.410Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "0ca9977d-8e3f-4b5f-a5df-9c90e9912ccf",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ve-mukumbari-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Historique de l’inauguration 2016 et de la reprise d’août 2026."
+        },
+        {
+          "eventId": "apply-76a0fb01-03a4-4582-b07a-29fab57dd69e",
+          "appliedAt": "2026-11-29T18:58:57.453Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "0ca9977d-8e3f-4b5f-a5df-9c90e9912ccf",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ve-mukumbari-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-ve-mukumbari-20261129/audit.json",
+          "summary": "Position vérifiée de la gare Barinitas ; audit final 77/100 sans bloqueur."
+        }
+      ],
+      "nextAction": "Confirmer auprès de l’opérateur les heures de fermeture, les tarifs réellement payables en VES et les modalités de vente ; structurer les horaires quand les plages complètes sont connues. Vérifier la maintenance du 11 au 20 janvier 2027. Conserver cette ligne et dater chaque Apply ; ne pas republier le même post Facebook.",
       "sources": [
         {
           "label": "Information touristique de l’hôtel Teleférico — réservation 2026",
@@ -1239,6 +1290,36 @@
         {
           "label": "Wikimedia Commons — catégorie des photos de la ligne",
           "url": "https://commons.wikimedia.org/wiki/Category:M%C3%A9rida_cable_car",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Ministère du Tourisme — réouverture le 19 août 2026",
+          "url": "https://www.mintur.gob.ve/news/a28af847-dfb1-4289-a20e-54c7e0b276dd",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Ministère du Tourisme — bulletin, inauguration 2016",
+          "url": "https://www.mintur.gob.ve/documents/viajandos/tuzSNR73WqdiX6SrZLdyFd2Hk4bFeA2nkEwsAIUC.pdf",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Programme de décembre annoncé par @stmukumbari_ve, relayé le 29 novembre",
+          "url": "https://elcooperante.com/sistema-teleferico-mukumbari-anuncia-horarios-de-temporada-navidena/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "OpenStreetMap — gare Barinitas",
+          "url": "https://www.openstreetmap.org/search?query=Estaci%C3%B3n%20Barinitas%20M%C3%A9rida",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — gare Barinitas, Ifcam, CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Telef%C3%A9rico_de_M%C3%A9rida_2023.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — gare d’altitude, Cristhopher Borrero V., CC BY 3.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Nuevo_teleferico_merida_mukumbari_febrero_2017_4.png",
           "accessedAt": "2026-11-29"
         }
       ]
