@@ -1,0 +1,55 @@
+{
+  "entityId": "46844d46-bfbb-428e-961b-307ffedd33a9",
+  "dataApplies": [
+    {
+      "operationId": "05bab869-0206-4be4-8ca1-473dbac225ed",
+      "appliedAtUtc": "2026-11-29T17:58:30.663135Z",
+      "counts": {
+        "created": 3,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "c4615b08-0879-44be-abf3-9f9e71038094",
+      "appliedAtUtc": "2026-11-29T18:00:47.0430536Z",
+      "counts": {
+        "created": 1,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 1,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "photoImports": [
+    {
+      "imageId": "57b408db1227408f851d7e0ec4dfeaa4",
+      "createdAt": "2026-11-29T17:58:55.577Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Langkawi_Cable_Car_SKYCAB.jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "37574d9f31d244098e3f291184f44222",
+      "createdAt": "2026-11-29T17:59:14.816Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lagnkawi_cable_car_base_station_view.jpg",
+      "isPublished": true
+    }
+  ],
+  "sitePublication": {
+    "operationId": "af93466e-c8bb-46f6-b34c-7b33c4a4afec",
+    "appliedAtUtc": "2026-11-29T18:01:45.5883375Z",
+    "url": "https://amusement-parks.fun/fr/attraction/46844d46-bfbb-428e-961b-307ffedd33a9/langkawi-skycab"
+  },
+  "facebookPublication": {
+    "id": "816ab5d1b11d42b1af95708066ddc7ac",
+    "status": "Published",
+    "publishedAtUtc": "2026-11-29T18:02:45.8771455Z",
+    "externalPostId": "1285475681307050_122129348439424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129348439424431"
+  }
+}
