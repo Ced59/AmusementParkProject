@@ -2619,6 +2619,49 @@
           "accessedAt": "2026-11-29"
         }
       ]
+    },
+    {
+      "entryId": "ZA-candidate-discovery-moses-mabhida-skycar-20261129",
+      "name": "Moses Mabhida Stadium SkyCar",
+      "entityKind": "ToQualify",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Cabine panoramique de stade",
+      "locality": "Moses Mabhida Stadium, Durban, Afrique du Sud",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "PossibleExisting",
+      "presenceObservedAt": "2026-11-29",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "TemporarilyClosed",
+      "sourceLifecycleSignal": "Conseil municipal : SkyCar hors service ; restauration annoncée dans les travaux du stade. Aucune date de réouverture confirmée.",
+      "identityConfidence": "Identité haute, autonomie éditoriale à qualifier : cabine vendue séparément autrefois, située dans le stade ; aucune entrée homonyme dans le registre ZA.",
+      "possibleMatches": [],
+      "aliases": [
+        "Moses Mabhida Sky Car",
+        "Durban Stadium SkyCar"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Vérifier si la cabine peut être classée standalone plutôt qu’attraction interne du stade. Attendre une réouverture confirmée et des billets actuels avant publication ; rechercher une photo exacte sous licence et consigner toute intégration sans effacer cette piste.",
+      "sources": [
+        {
+          "label": "Conseil municipal eThekwini — SkyCar hors service et rénovation",
+          "url": "https://dag.durban.gov.za/uploads/0000/12/2025/12/08/minutes-council-2025-09-03.pdf",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Ville de Durban — travaux du stade et SkyCar",
+          "url": "https://www.durban.gov.za/press-statement/Update%2Bon%2Bthe%2BRefurbishment%2Bof%2Bthe%2BMoses%2BMabhida%2BStadium",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Stade Moses Mabhida — site officiel",
+          "url": "https://www.mmstadium.com/",
+          "accessedAt": "2026-11-29"
+        }
+      ]
     }
   ]
 }

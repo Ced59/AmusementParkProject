@@ -6378,6 +6378,92 @@
         "attractions": [],
         "rationale": "Billetterie et créneaux de télécabine propres aux deux sections ; télésiège Kongdoori distinct."
       }
+    },
+    {
+      "entryId": "IN-candidate-discovery-darjeeling-rangeet-ropeway-20261129",
+      "name": "Darjeeling Rangeet Valley Passenger Ropeway",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Téléphérique touristique",
+      "locality": "Singamari, Darjeeling, Bengale-Occidental, Inde",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-11-29",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "L’agence touristique nationale décrit la ligne ; les pages de prix et horaires consultées en novembre 2026 ne concordent pas.",
+      "identityConfidence": "Haute pour l’identité : ligne Singamari–vallée du Rangeet avec billet propre ; aucune fiche Park ou Standalone trouvée par nom exact ou variante Rangeet Valley.",
+      "possibleMatches": [],
+      "aliases": [
+        "Darjeeling Ropeway",
+        "Rangeet Valley Cable Car"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Confirmer auprès de l’exploitant l’état actuel, le trajet réellement ouvert, le tarif et les horaires ; importer au moins une photo exacte avec licence, compléter huit langues, publier la fiche, publier sur Facebook si la session autorise explicitement cette diffusion, puis dater la dernière intégration dans cette entrée.",
+      "sources": [
+        {
+          "label": "Incredible India — Rangeet Valley Cable Car",
+          "url": "https://www.incredibleindia.gov.in/en/west-bengal/darjeeling/rangeet-valley-cable-car",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Fabricant CRSPL — projet Darjeeling",
+          "url": "https://www.crspl.com/passenger-ropeway-projects/darjeeling%2C-west-bengal",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — catégorie Darjeeling Ropeway",
+          "url": "https://commons.wikimedia.org/wiki/Category:Darjeeling_Ropeway",
+          "accessedAt": "2026-11-29"
+        }
+      ]
+    },
+    {
+      "entryId": "IN-candidate-discovery-dharamshala-skyway-20261129",
+      "name": "Dharamshala Skyway",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Téléphérique touristique",
+      "locality": "Kotwali Bazaar – McLeod Ganj, Dharamshala, Himachal Pradesh, Inde",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-11-29",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "L’exploitant affiche des horaires et tarifs, mais une suspension après glissement de terrain et la reprise réelle de novembre 2026 restent à confirmer.",
+      "identityConfidence": "Haute pour l’identité : ligne Dharamshala–McLeod Ganj et billetterie dédiée ; aucune fiche Park ou Standalone trouvée par nom exact ou Dharamshala.",
+      "possibleMatches": [],
+      "aliases": [
+        "Dharamshala Ropeway",
+        "McLeod Ganj Ropeway"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Obtenir une confirmation primaire de reprise et des créneaux réservables, vérifier les tarifs et trouver une photo exacte sous licence. Alors intégrer huit langues, publier la fiche, publier sur Facebook si la session autorise explicitement cette diffusion et dater la dernière intégration dans cette entrée.",
+      "sources": [
+        {
+          "label": "Dharamshala Skyway — site de l’exploitant",
+          "url": "https://www.dharamshalaskyway.in/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Dharamshala Skyway — règlement du transport",
+          "url": "https://www.dharamshalaskyway.in/terms-condition",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Himachal Pradesh PWD — inspection du téléphérique juillet 2026",
+          "url": "https://hppwd.hp.gov.in/sites/default/files/Mech%20Wing/2026/Ropeway%20Inspection%20Report%2014.07.2026.pdf",
+          "accessedAt": "2026-11-29"
+        }
+      ]
     }
   ]
 }
