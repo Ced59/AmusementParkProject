@@ -8929,6 +8929,97 @@
           "accessedAt": "2026-11-29"
         }
       ]
+    },
+    {
+      "entryId": "TR-candidate-discovery-macka-tf1-20261129",
+      "name": "TF1 Maçka–Taşkışla Cable Car",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Téléphérique touristique urbain",
+      "locality": "Maçka–Taşkışla, Istanbul, Turquie",
+      "siteId": "c34307ac-8fa9-4508-b5b5-ac0a946af784",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T17:51:14.767Z",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "Metro İstanbul publie la ligne TF1, ses stations et ses horaires d’hiver ; le service peut être interrompu ponctuellement par la météo ou la maintenance.",
+      "identityConfidence": "Haute : ligne officielle, stations distinctes et photos exactes ; aucune correspondance Park ou Standalone dans les recherches PDE.",
+      "possibleMatches": [],
+      "aliases": [
+        "Maçka–Taşkışla Teleferik Hattı",
+        "Maçka Gondola",
+        "Macka-Taskisla Cable Car",
+        "TF1"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T17:50:20.669Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-8931fed9-aebd-4381-8c7c-c4a28df9ef2d",
+          "appliedAt": "2026-11-29T17:49:08.973Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "c34307ac-8fa9-4508-b5b5-ac0a946af784",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-tr-macka-tf1-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création : identité, localisation, huit descriptions, horaires d’hiver et tarif İstanbulkart."
+        },
+        {
+          "eventId": "image-d889554dd7dc4fe5beeacf898763a585",
+          "appliedAt": "2026-11-29T17:49:31.210Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "c34307ac-8fa9-4508-b5b5-ac0a946af784",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-tr-macka-tf1-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de deux cabines au-dessus du parc de Maçka, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "image-60abb6cfdf0548f68411c87483b3d212",
+          "appliedAt": "2026-11-29T17:49:52.615Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "c34307ac-8fa9-4508-b5b5-ac0a946af784",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-tr-macka-tf1-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la station Taşkışla, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "apply-8687e7f9-64ea-4875-94e4-ae285fede375",
+          "appliedAt": "2026-11-29T17:50:20.669Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "c34307ac-8fa9-4508-b5b5-ac0a946af784",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-tr-macka-tf1-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-tr-macka-tf1-20261129/audit.json",
+          "summary": "Historique : ouverture de la ligne le 11 avril 1993 ; audit final à 97/100 sans bloqueur."
+        }
+      ],
+      "nextAction": "Renouveler horaires saisonniers et tarif İstanbulkart ; conserver cette ligne et dater les futures intégrations de données. Ne pas répéter l’annonce Facebook.",
+      "sources": [
+        {
+          "label": "Metro İstanbul — ligne TF1, ouverture et horaires",
+          "url": "https://www.metro.istanbul/en/Hatlarimiz/HatDetay?hat=TF1",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Metro İstanbul — tarifs officiels İstanbulkart",
+          "url": "https://www.metro.istanbul/SeferDurumlari/BiletUcretleri",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — cabines TF1, Krnzysf",
+          "url": "https://commons.wikimedia.org/wiki/File:TF1-Teleferik.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — entrée Taşkışla, Palpettin",
+          "url": "https://commons.wikimedia.org/wiki/File:Taşkışla_giriş.jpg",
+          "accessedAt": "2026-11-29"
+        }
+      ]
     }
   ]
 }
