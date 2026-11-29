@@ -47,6 +47,190 @@
           "accessedAt": "2026-10-22"
         }
       ]
+    },
+    {
+      "entryId": "GI-candidate-discovery-gibraltar-cable-car-20261129",
+      "name": "Gibraltar Cable Car",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Téléphérique pendulaire",
+      "locality": "Grand Parade, Gibraltar",
+      "siteId": "152ea5dc-1ce7-4bba-8d55-f95bcd73d6da",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T15:49:48.490Z",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "TemporarilyClosed",
+      "sourceLifecycleSignal": "Exploitant MH Bland : téléphérique entièrement reconstruit et actuellement hors service ; fin des trajets réguliers en novembre 2025, reprise non confirmée.",
+      "identityConfidence": "Haute : exploitant et gare inférieure propres, recherche PDE Park et Standalone par Gibraltar Cable Car, Cable Car Gibraltar, Rock of Gibraltar et Upper Rock sans correspondance ; deux photos exactes archivées.",
+      "possibleMatches": [],
+      "aliases": [
+        "Cable Car Gibraltar",
+        "Gibraltar aerial tramway",
+        "Rock of Gibraltar Cable Car"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T15:49:14.703Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-f6fb9481-230a-482d-a9d4-cf1f208d76ae",
+          "appliedAt": "2026-11-29T15:44:36.339Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "152ea5dc-1ce7-4bba-8d55-f95bcd73d6da",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-gi-gibraltar-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création : identité, géolocalisation, statut de fermeture temporaire et référence de l’exploitant."
+        },
+        {
+          "eventId": "image-d49caf9d324149809e45291c4bff5191",
+          "appliedAt": "2026-11-29T15:44:58.891Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "152ea5dc-1ce7-4bba-8d55-f95bcd73d6da",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-gi-gibraltar-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de 2022, Ymblanter, CC BY-SA 4.0, légendes et crédits en huit langues."
+        },
+        {
+          "eventId": "image-9a6315c035514585b4d7b9b3e4d55509",
+          "appliedAt": "2026-11-29T15:45:17.130Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "152ea5dc-1ce7-4bba-8d55-f95bcd73d6da",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-gi-gibraltar-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de 2024, David Stanley, CC BY 4.0, légendes et crédits en huit langues."
+        },
+        {
+          "eventId": "apply-6ce0ba68-f2be-40f2-9fdf-c5193c60238c",
+          "appliedAt": "2026-11-29T15:45:44.751Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "152ea5dc-1ce7-4bba-8d55-f95bcd73d6da",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-gi-gibraltar-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Histoire : ouverture en 1966 et fin du service régulier en novembre 2025."
+        },
+        {
+          "eventId": "image-metadata-d49caf9d324149809e45291c4bff5191-20261129T154652257Z",
+          "appliedAt": "2026-11-29T15:46:52.257Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "152ea5dc-1ce7-4bba-8d55-f95bcd73d6da",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-gi-gibraltar-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Légende de la photo 2022 corrigée pour être distincte du texte alternatif."
+        },
+        {
+          "eventId": "image-metadata-9a6315c035514585b4d7b9b3e4d55509-20261129T154708530Z",
+          "appliedAt": "2026-11-29T15:47:08.530Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "152ea5dc-1ce7-4bba-8d55-f95bcd73d6da",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-gi-gibraltar-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Légende de la photo 2024 corrigée pour être distincte du texte alternatif."
+        },
+        {
+          "eventId": "apply-0b128a20-4a02-4e53-8bc9-09eb8dc122d9",
+          "appliedAt": "2026-11-29T15:48:02.618Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "152ea5dc-1ce7-4bba-8d55-f95bcd73d6da",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-gi-gibraltar-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Condition d’accès officielle : aucun trajet pendant la reconstruction."
+        },
+        {
+          "eventId": "apply-c18cfa57-f8a6-4f0e-9e0a-bc5b0052331b",
+          "appliedAt": "2026-11-29T15:49:14.703Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "152ea5dc-1ce7-4bba-8d55-f95bcd73d6da",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-gi-gibraltar-cable-car-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-gi-gibraltar-cable-car-20261129/audit.json",
+          "summary": "Descriptions en huit langues, fermeture expliquée et audit final 100/100 sans blocage."
+        }
+      ],
+      "nextAction": "Suivre les annonces officielles de MH Bland sur la reconstruction, la réouverture, les nouvelles cabines, horaires et tarifs. Mettre à jour les photos après ouverture avec une image actuelle sous licence réutilisable. Ne pas présenter l’ancien équipement photographié comme celui à venir.",
+      "sources": [
+        {
+          "label": "MH Bland — exploitant, reconstruction en cours et ouverture en 1966",
+          "url": "https://www.mhbland.com/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "MH Bland — parcours historique et projet de reconstruction",
+          "url": "https://www.mhbland.com/cable-car",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "GBC News — fin des trajets réguliers en novembre 2025",
+          "url": "https://www.gbc.gi/news/cable-car-makes-final-journey-ahead-of-redevelopment-modernisation-of-facility",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "GBC News — dernier trajet cérémoniel en janvier 2026",
+          "url": "https://www.gbc.gi/news/farewell-ride-for-cable-car-before-works-begin",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "OpenStreetMap — gare inférieure Grand Parade",
+          "url": "https://www.openstreetmap.org/node/84769920",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — photo exacte de 2022, Ymblanter, CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Gibraltar_Cable_car_cabin_from_Queen%27s_Road.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — photo exacte de 2024, David Stanley, CC BY 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Gibraltar_Cable_Car_%2854863721228%29.jpg",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "countryCodeAtInventory": "GI",
+      "countryResolution": null,
+      "standaloneAssessment": {
+        "relation": "AlreadyStandalone",
+        "reviewedAt": "2026-11-29",
+        "attractions": [
+          {
+            "name": "Gibraltar Cable Car",
+            "source": "MH Bland — exploitant",
+            "url": "https://www.mhbland.com/",
+            "family": "Aerial tramway",
+            "sourceVenueName": "Grand Parade–Upper Rock",
+            "sourceLifecycleSignal": "TemporarilyClosed",
+            "sourceLocality": "Gibraltar"
+          }
+        ],
+        "rationale": "Téléphérique touristique autonome avec exploitant et gares propres ; le rocher et la réserve naturelle sont ses destinations, pas un parc hôte auquel rattacher la ligne comme parkItem."
+      },
+      "lastEditorialAudit": {
+        "evidence": "docs/roadmaps/world-integration/evidence/standalone-gi-gibraltar-cable-car-20261129/audit.json",
+        "score": 100,
+        "publicationBlockers": []
+      },
+      "publication": {
+        "site": {
+          "status": "Published",
+          "url": "https://amusement-parks.fun/fr/attraction/152ea5dc-1ce7-4bba-8d55-f95bcd73d6da/gibraltar-cable-car",
+          "publishedAtUtc": "2026-11-29T15:49:48.4902045Z",
+          "evidence": "PARK_DATA_EDITOR:apply:ef7a18e7-2760-4548-afc8-6d697b763ffe"
+        },
+        "facebook": {
+          "id": "e4406b917e924c31bd1c1894dd6d08d7",
+          "status": "Published",
+          "publishedAtUtc": "2026-11-29T15:50:42.4749832Z",
+          "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129326779424431",
+          "externalPostId": "1285475681307050_122129326779424431",
+          "url": "https://amusement-parks.fun/fr/attraction/152ea5dc-1ce7-4bba-8d55-f95bcd73d6da/gibraltar-cable-car"
+        }
+      }
     }
   ]
 }

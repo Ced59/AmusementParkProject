@@ -1,0 +1,93 @@
+{
+  "entityId": "152ea5dc-1ce7-4bba-8d55-f95bcd73d6da",
+  "dataApplies": [
+    {
+      "operationId": "f6fb9481-230a-482d-a9d4-cf1f208d76ae",
+      "appliedAtUtc": "2026-11-29T15:44:36.3398659Z",
+      "counts": {
+        "created": 1,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "6ce0ba68-f2be-40f2-9fdf-c5193c60238c",
+      "appliedAtUtc": "2026-11-29T15:45:44.751968Z",
+      "counts": {
+        "created": 2,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 1,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "0b128a20-4a02-4e53-8bc9-09eb8dc122d9",
+      "appliedAtUtc": "2026-11-29T15:48:02.6188064Z",
+      "counts": {
+        "created": 0,
+        "updated": 1,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "c18cfa57-f8a6-4f0e-9e0a-bc5b0052331b",
+      "appliedAtUtc": "2026-11-29T15:49:14.7037575Z",
+      "counts": {
+        "created": 0,
+        "updated": 1,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "photoImports": [
+    {
+      "imageId": "d49caf9d324149809e45291c4bff5191",
+      "createdAt": "2026-11-29T15:44:58.891Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gibraltar_Cable_car_cabin_from_Queen%27s_Road.jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "9a6315c035514585b4d7b9b3e4d55509",
+      "createdAt": "2026-11-29T15:45:17.13Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gibraltar_Cable_Car_%2854863721228%29.jpg",
+      "isPublished": true
+    }
+  ],
+  "photoMetadataUpdates": [
+    {
+      "imageId": "d49caf9d324149809e45291c4bff5191",
+      "updatedAt": "2026-11-29T15:46:52.257Z",
+      "isCurrent": true,
+      "isPublished": true
+    },
+    {
+      "imageId": "9a6315c035514585b4d7b9b3e4d55509",
+      "updatedAt": "2026-11-29T15:47:08.53Z",
+      "isCurrent": false,
+      "isPublished": true
+    }
+  ],
+  "sitePublication": {
+    "operationId": "ef7a18e7-2760-4548-afc8-6d697b763ffe",
+    "appliedAtUtc": "2026-11-29T15:49:48.4902045Z",
+    "url": "https://amusement-parks.fun/fr/attraction/152ea5dc-1ce7-4bba-8d55-f95bcd73d6da/gibraltar-cable-car"
+  },
+  "facebookPublication": {
+    "id": "e4406b917e924c31bd1c1894dd6d08d7",
+    "status": "Published",
+    "publishedAtUtc": "2026-11-29T15:50:42.4749832Z",
+    "externalPostId": "1285475681307050_122129326779424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129326779424431"
+  }
+}
