@@ -6,7 +6,7 @@
   "geographicScope": "Amérique du Nord, centrale et Caraïbes — périmètre national/territorial des sources",
   "geographicGroup": "Amérique du Nord, centrale et Caraïbes",
   "coverageStatus": "Pistes sourcées ; compléments locaux requis",
-  "sourceObservationCount": 2625,
+  "sourceObservationCount": 2626,
   "sourceFamilies": [
     "ADG — Project Book",
     "AZA",
@@ -81605,6 +81605,73 @@
       },
       "countryCodeAtInventory": "US",
       "countryResolution": null
+    },
+    {
+      "entryId": "US-candidate-discovery-360-chicago-observation-deck-20261129",
+      "name": "360 CHICAGO Observation Deck",
+      "entityKind": "ToQualify",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Belvédère panoramique",
+      "locality": "875 N Michigan Avenue, Chicago, Illinois",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "PossibleExisting",
+      "presenceObservedAt": "2026-11-29",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "L’exploitant vend un billet General Admission indépendant de l’option TILT, avec accès au belvédère du 94e étage.",
+      "identityConfidence": "Identité, activité, billet et photos exactes établis par la source officielle et Wikimedia Commons ; recherche PDE des fiches publiques et masquées requise.",
+      "possibleMatches": [],
+      "aliases": [
+        "John Hancock Observatory",
+        "John Hancock Center Observatory",
+        "360 Chicago"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher 360 CHICAGO, John Hancock Observatory et 875 North Michigan dans Park et Standalone via PDE ; comparer à la fiche TILT déjà publiée (2c4f6433-1ae4-4eef-8471-8afbd7e58f83). Créer ou compléter la fiche distincte du belvédère, avec photo exacte, tarif et horaires officiels recontrôlés. Publier le site et Facebook seulement lorsque la demande en cours autorise explicitement ces publications ; garder cette ligne avec reçus et date du dernier Apply de données ou ImportPhoto.",
+      "sources": [
+        {
+          "label": "360 CHICAGO — billets General Admission distincts de TILT ; tarifs de départ 27 USD adulte / 19 USD enfant",
+          "url": "https://360chicago.com/tickets",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "360 CHICAGO — horaires quotidiens 9 h–23 h, dernier accès une heure avant fermeture, adresse",
+          "url": "https://360chicago.com/plan-your-visit",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "360 CHICAGO — histoire du John Hancock Center et observatoire",
+          "url": "https://360chicago.com/about",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — vue exacte depuis le belvédère en février 2026, Kidfly182, CC BY 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:360_Chicago_View_003.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — intérieur exact du belvédère et TILT en 2017, Olivier Bruchez, CC BY-SA 2.0",
+          "url": "https://commons.wikimedia.org/wiki/File:360_Chicago_Observation_Deck_(37391854224).jpg",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "countryCodeAtInventory": "US",
+      "countryResolution": null,
+      "standaloneAssessment": {
+        "relation": "IndependentCandidate",
+        "reviewedAt": "2026-11-29",
+        "attractions": [],
+        "rationale": "Billet General Admission propre au belvédère du 94e étage ; TILT est une option séparée déjà dotée de sa propre fiche, qui ne couvre pas l’observatoire."
+      },
+      "discovery": {
+        "batch": "2026-11-29-global-standalone-discovery",
+        "method": "Site officiel, vérification visuelle de deux photos Commons exactes et libres ; recherche PDE des doublons encore à faire.",
+        "foundAt": "2026-11-29"
+      }
     }
   ]
 }
