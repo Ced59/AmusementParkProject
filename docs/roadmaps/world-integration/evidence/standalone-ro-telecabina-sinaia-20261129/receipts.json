@@ -1,0 +1,81 @@
+{
+  "entityId": "0f1bcafa-da43-4598-ab6a-b88bf844f0b2",
+  "dataApplies": [
+    {
+      "operationId": "6ac39c3a-d76a-4168-9e95-0fcfa4c6b05d",
+      "appliedAtUtc": "2026-11-29T15:09:45.870895Z",
+      "counts": {
+        "created": 1,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "7063fe3a-ea61-4efa-9a84-2274c6d4cbe1",
+      "appliedAtUtc": "2026-11-29T15:11:27.5191202Z",
+      "counts": {
+        "created": 0,
+        "updated": 1,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "0a69416e-d6b6-48ff-a87a-eb958180309f",
+      "appliedAtUtc": "2026-11-29T15:12:16.4267522Z",
+      "counts": {
+        "created": 1,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 1,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "01911eda-8919-4f4a-872a-443401c3f2ff",
+      "appliedAtUtc": "2026-11-29T15:13:08.8509477Z",
+      "counts": {
+        "created": 1,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 1,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "photoImports": [
+    {
+      "imageId": "137b457fb3db4d309272ea038d4b547d",
+      "createdAt": "2026-11-29T15:10:20.451Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sinaia_telecabin%C4%83.jpg",
+      "isPublished": true
+    }
+  ],
+  "sitePublication": {
+    "operationId": "8694f01f-95f8-4be6-bd4c-332961d04b5e",
+    "appliedAtUtc": "2026-11-29T15:14:13.1187675Z",
+    "url": "https://amusement-parks.fun/fr/attraction/0f1bcafa-da43-4598-ab6a-b88bf844f0b2/telecabina-sinaia-cota-1400"
+  },
+  "facebookAttempt": {
+    "id": "da56f9831830479abd2d2637ae69ad3b",
+    "status": "Failed",
+    "attemptedAtUtc": "2026-11-29T15:14:49.049066Z",
+    "failureCode": "preview-page-not-ready",
+    "failureMessage": "La page publique n'a pas pu être préparée pour son aperçu Facebook.",
+    "externalPostUrl": null
+  },
+  "facebookPublication": {
+    "id": "fa2bdabc82cf479ca75aea0579097a5e",
+    "status": "Published",
+    "publishedAtUtc": "2026-11-29T15:18:11.7217118Z",
+    "externalPostId": "1285475681307050_122129324679424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129324679424431"
+  }
+}
