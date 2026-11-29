@@ -17,7 +17,7 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 | À qualifier | 34 |
 | En cours | 0 |
 | Bloqué | 0 |
-| Intégration achevée | 4 |
+| Intégration achevée | 5 |
 | Publié, date inconnue | 0 |
 | Hors périmètre enregistré | 2 |
 | Doublon conservé | 0 |
@@ -28,7 +28,7 @@ Pays proposé par rapprochement pour **0** fiches du site sans code pays au rele
 
 Parcs : **0 publiés**, **14 masqués à intégrer**, **4 masqués NotRelevant à réexaminer**, **31 candidats sans fiche**.
 
-Standalone : **4 publiées**, **0 masquées**, **0 candidates sans fiche**. Autres dossiers : **0 types à décider**, **1 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
+Standalone : **5 publiées**, **0 masquées**, **0 candidates sans fiche**. Autres dossiers : **0 types à décider**, **1 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
 
 Revue standalone : **1 pistes dans des fiches Park masquées**, **0 dans des fiches Park publiées**, **0 dossiers sans ID dont l’identité ou le parent reste à résoudre**, **0 dossiers rattachés à un vrai parc**. Ces sous-ensembles ne doivent pas être ajoutés une seconde fois aux totaux précédents.
 
@@ -56,6 +56,7 @@ Chaque candidat passe par une qualification avant création. Le type proposé ne
 | ZA-park-117a0576-50da-4868-9b87-e6ad35d72cc1 | Grove Mall Carnival | — | Park | Hidden | À intégrer | Inconnue — non inventée | — | Intégration éditoriale complète : la fiche masquée est une coquille, pas une intégration achevée. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) · [RCDB](https://rcdb.com/23595.htm) |
 | ZA-park-09912c30-4061-4b98-851a-aa69461d7cc3 | Happy Land Amusement Park | — | Park | Hidden | À intégrer | Inconnue — non inventée | — | Intégration éditoriale complète : la fiche masquée est une coquille, pas une intégration achevée. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) |
 | ZA-park-24d4c53e-11f4-4838-80a4-dc0a6cb87138 | Happy Land Benoni | — | Park | Hidden | À intégrer | Inconnue — non inventée | — | Intégration éditoriale complète : la fiche masquée est une coquille, pas une intégration achevée. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) |
+| ZA-candidate-discovery-hartbeespoort-cableway-20261129 | Hartbeespoort Aerial Cableway | Plot 3, Melodie Agricultural Holdings, Hartbeespoort, Afrique du Sud | StandaloneAttraction | Published | Intégration achevée | 2026-11-29T17:16:29.440Z | — | Réconcilier les deux heures d’ouverture du week-end sur le site officiel, confirmer les jours fériés et renouveler horaires/tarifs après décembre 2026. Conserver cette entrée et dater chaque intégration. Signal source : Site officiel : billets en vente, horaires du mercredi au dimanche et fermeture habituelle lundi-mardi.. [Exploitant — tarif, horaires, adresse et réservation](https://hartiescableway.co.za/) · [Département sud-africain du Tourisme — inauguration de 2012](https://www.tourism.gov.za/AboutNDT/Branches1/domestic/News/Pages/Media-Alert1.aspx) · [Département sud-africain du Tourisme — compte rendu](https://www.tourism.gov.za/AboutNDT/Publications/Bojanala%20July-September.pdf) · [WorldPlaces — coordonnées de la gare basse](https://south-africa.worldplaces.me/view-place/74179161-harties-cableway.html) · [Wikimedia Commons — cabine 2020, Claire R Crookes](https://commons.wikimedia.org/wiki/File:Cable_Car_Rides.jpg) · [Wikimedia Commons — cabine 2015, South African Tourism](https://commons.wikimedia.org/wiki/File:Hartbeespoort_Cableway%2C_North_West%2C_South_Africa_%2820332040440%29.jpg) |
 | ZA-candidate-76ce3383162b8d | Hartebeesport Dam Snake and Animal Park | — | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_zoos_by_country#South_Africa) |
 | ZA-candidate-c4b90a881451f8 | Johannesburg City Parks and Zoo | — | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [WAZA](https://www.waza.org/members/waza-members/) · [Site officiel référencé](https://www.jhbcityparksandzoo.com/) |
 | ZA-candidate-72cd5cbcf0a37c | Johannesburg Zoo | — | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_zoos_by_country#South_Africa) |

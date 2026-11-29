@@ -1,0 +1,67 @@
+{
+  "entityId": "80ad846c-a9f1-49f3-8a7d-937d4f8efb05",
+  "dataApplies": [
+    {
+      "operationId": "54c7088e-b1fa-42a5-9825-e41ed714162e",
+      "appliedAtUtc": "2026-11-29T17:13:16.5391615Z",
+      "counts": {
+        "created": 3,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "5885556b-f8e9-43cf-bc1b-1571b75d74c6",
+      "appliedAtUtc": "2026-11-29T17:14:56.7862975Z",
+      "counts": {
+        "created": 1,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 1,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "photoImports": [
+    {
+      "imageId": "04b1873e82c347be90835aaf17f6e702",
+      "createdAt": "2026-11-29T17:13:34.031Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cable_Car_Rides.jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "a0936fc9d3ab424584808e9e72755361",
+      "createdAt": "2026-11-29T17:13:53.94Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hartbeespoort_Cableway%2C_North_West%2C_South_Africa_%2820332040440%29.jpg",
+      "isPublished": true
+    }
+  ],
+  "photoMetadataUpdates": [
+    {
+      "imageId": "04b1873e82c347be90835aaf17f6e702",
+      "updatedAt": "2026-11-29T17:16:18.485Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cable_Car_Rides.jpg"
+    },
+    {
+      "imageId": "a0936fc9d3ab424584808e9e72755361",
+      "updatedAt": "2026-11-29T17:16:29.44Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hartbeespoort_Cableway%2C_North_West%2C_South_Africa_%2820332040440%29.jpg"
+    }
+  ],
+  "sitePublication": {
+    "operationId": "6a45ccd1-de07-4c80-966d-f0ff068bff8d",
+    "appliedAtUtc": "2026-11-29T17:16:58.1704306Z",
+    "url": "https://amusement-parks.fun/fr/attraction/80ad846c-a9f1-49f3-8a7d-937d4f8efb05/hartbeespoort-aerial-cableway"
+  },
+  "facebookPublication": {
+    "id": "55e443113e734225a6939798ed6fa8f0",
+    "status": "Published",
+    "publishedAtUtc": "2026-11-29T17:19:10.2497424Z",
+    "externalPostId": "1285475681307050_122129344929424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129344929424431"
+  }
+}
