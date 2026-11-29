@@ -1414,7 +1414,7 @@
           "summary": "Audit final 87/100 sans blocage ; site et Facebook publiés."
         }
       ],
-      "nextAction": "Conserver la ligne ; renouveler les horaires via le calendrier dynamique, les prix selon les créneaux et les photographies de 2014.",
+      "nextAction": "Conserver la fiche publiée, renouveler les horaires via le calendrier dynamique, les prix selon les créneaux et les photographies de 2014. Le doublon masqué 09434ab1-1911-4122-92de-edd7db24a295, créé le 29 novembre 2026 puis classé NotRelevant, est suivi dans une ligne distincte du backlog et doit être supprimé avec un outil administrateur adapté.",
       "sources": [
         {
           "label": "Skyline — destinations officielles",
@@ -2468,6 +2468,54 @@
         "facebookPublishedAtUtc": "2026-11-27T14:23:55.174Z",
         "receiptsPath": "docs/roadmaps/world-integration/evidence/standalone-sg-dhl-balloon-20261127/receipts.json"
       }
+    },
+    {
+      "entryId": "SG-candidate-discovery-skyline-luge-duplicate-20261129",
+      "name": "Skyline Luge Singapore — doublon masqué",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Doublon technique de la luge à gravité et du Skyride",
+      "locality": "Sentosa, Singapour",
+      "siteId": "09434ab1-1911-4122-92de-edd7db24a295",
+      "legacySiteIds": [],
+      "presence": "Hidden",
+      "presenceObservedAt": "2026-11-29T16:47:41.503Z",
+      "editorialStatus": "Duplicate",
+      "siteReviewStatusAtInventory": "NotRelevant",
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "La fiche d’origine 07e8d89b-1cc2-486a-9cf0-ff3100957bdc est déjà publiée ; cette seconde fiche n’a jamais été rendue visible.",
+      "identityConfidence": "Identité certaine : même nom, même pays, même attraction ; comparaison des deux identifiants via recherche PDE filtrée SG.",
+      "possibleMatches": [],
+      "aliases": [
+        "Skyline Luge Sentosa"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T16:47:41.503Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-6b10c6e5-d7b7-472a-975a-bf055238f659",
+          "appliedAt": "2026-11-29T16:47:41.503Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "09434ab1-1911-4122-92de-edd7db24a295",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-sg-sentosa-duplicate-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création masquée par erreur après recherche de variantes incomplète ; aucun visuel importé ni publication."
+        }
+      ],
+      "nextAction": "Ne pas publier. La fiche a été classée NotRelevant et reste masquée. Supprimer ce doublon avec un outil administrateur adapté dès que cette opération est disponible ; conserver la fiche d’origine et les preuves de ce traitement.",
+      "sources": [
+        {
+          "label": "Registre existant — intégration d’origine",
+          "url": "https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/countries/SG.json",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Skyline Luge Singapore — site officiel",
+          "url": "https://sentosa.skylineluge.com/",
+          "accessedAt": "2026-11-29"
+        }
+      ]
     }
   ]
 }

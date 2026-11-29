@@ -1,0 +1,10 @@
+{
+  "decision": "Duplicate",
+  "existingPublishedEntityId": "07e8d89b-1cc2-486a-9cf0-ff3100957bdc",
+  "duplicateHiddenEntityId": "09434ab1-1911-4122-92de-edd7db24a295",
+  "duplicateIsVisible": false,
+  "duplicateAdminReviewStatus": "NotRelevant",
+  "discovery": "Country-filtered PDE search for Luge in SG and the pre-existing SG backlog entry identified the original entity after an alias-only search missed it.",
+  "remediation": "The new entity was never published, had no photo import or Facebook publication, and was set to NotRelevant while remaining hidden. The editor API exposes no standalone delete endpoint.",
+  "nextAction": "Remove the duplicate via an authorized admin deletion capability when available; keep the original published entity and this evidence until then."
+}
