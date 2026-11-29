@@ -17,7 +17,7 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 | Type | Publiés¹ | Fiches masquées à intégrer | Candidats sans fiche |
 | --- | ---: | ---: | ---: |
 | Parcs | 324 | 1866 | 7554 |
-| Standalone | 483 | 1 | 104 |
+| Standalone | 484 | 1 | 104 |
 
 **Reprise standalone :** en plus des 104 candidates sans correspondance, **192 fiches Park masquées** et **20 fiches Park publiées** contiennent une piste standalone à requalifier ; **534 dossiers sans identifiant du site** demandent encore un rapprochement ou une décision sur leur rattachement à un parc. Les fiches Park sont des sous-ensembles des compteurs Park, les dossiers incertains un sous-ensemble des rapprochements : ne pas les additionner deux fois. **87 dossiers rattachés à un parc structuré** restent hors des créations standalone. [Vérification dédiée, sources et limites](STANDALONE-AUDIT.md).
 
@@ -124,7 +124,7 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 | [Moldavie](countries/MD.md) | 0 | 0 | 0 | 0 | 1 | 0 |
 | [Monaco](countries/MC.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Monténégro](countries/ME.md) | 0 | 0 | 1 | 0 | 1 | 0 |
-| [Norvège](countries/NO.md) | 3 | 0 | 0 | 0 | 3 | 0 |
+| [Norvège](countries/NO.md) | 4 | 0 | 0 | 0 | 3 | 0 |
 | [Pays-Bas](countries/NL.md) | 6 | 0 | 0 | 0 | 4 | 0 |
 | [Pologne](countries/PL.md) | 8 | 0 | 1 | 2 | 18 | 0 |
 | [Portugal](countries/PT.md) | 2 | 1 | 1 | 0 | 0 | 0 |
@@ -139,9 +139,9 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 | [Svalbard et Jan Mayen](countries/SJ.md) | 0 | 0 | 0 | 0 | 0 | 0 |
 | [Tchéquie](countries/CZ.md) | 7 | 0 | 0 | 0 | 11 | 0 |
 | [Ukraine](countries/UA.md) | 0 | 0 | 0 | 0 | 4 | 0 |
-| **Total** | **206** | **1** | **19** | **64** | **255** | **18** |
+| **Total** | **207** | **1** | **19** | **64** | **255** | **18** |
 
-Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **183**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
+Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **184**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
 
 - Allemagne : 47 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Autriche : 22 intégrations achevées et auditées, dont 0 fiches encore masquées.
@@ -158,7 +158,7 @@ Intégrations achevées avec preuve et audit enregistrés depuis la création du
 - Lettonie : 1 intégration achevée et auditée, dont 0 fiches encore masquées.
 - Lituanie : 2 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Malte : 1 intégration achevée et auditée, dont 0 fiches encore masquées.
-- Norvège : 3 intégrations achevées et auditées, dont 0 fiches encore masquées.
+- Norvège : 4 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Pays-Bas : 6 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Pologne : 8 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Portugal : 7 intégrations achevées et auditées, dont 0 fiches encore masquées.

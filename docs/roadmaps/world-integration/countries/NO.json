@@ -1772,6 +1772,101 @@
         "attractions": [],
         "rationale": "Billets propres au téléphérique ; café, excursions et sentiers du sommet distincts."
       }
+    },
+    {
+      "entryId": "NO-candidate-discovery-loen-skylift-20261129",
+      "name": "Loen Skylift",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Téléphérique touristique",
+      "locality": "Loen–Hoven, Stryn, Vestland, Norvège",
+      "siteId": "291ef5ed-b4fe-4150-befc-39b72c7db130",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T18:32:27.216Z",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "Exploitant : tarifs et heures de la saison hivernale 2026–27 publiés, y compris la fermeture technique de début décembre.",
+      "identityConfidence": "Haute : exploitant autonome, trajet Loen–Hoven et billet distincts confirmés, deux photos exactes et aucune correspondance dans le registre ou la recherche PDE.",
+      "possibleMatches": [],
+      "aliases": [
+        "Loen Sky Lift",
+        "Hoven gondola",
+        "Loen gondola"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T18:31:48.968Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-38463b0c-9016-4f15-b5ff-0a3d98c91ebd",
+          "appliedAt": "2026-11-29T18:30:43.707Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "291ef5ed-b4fe-4150-befc-39b72c7db130",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-no-loen-skylift-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création : identité, huit descriptions, six tarifs et horaires hivernaux."
+        },
+        {
+          "eventId": "image-76c3baf812b74bb5b359e53d9e6a5881",
+          "appliedAt": "2026-11-29T18:31:04.538Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "291ef5ed-b4fe-4150-befc-39b72c7db130",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-no-loen-skylift-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte du Loen Skylift au-dessus du fjord, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "image-0c1db4c202c04e439933ea94de9e17cf",
+          "appliedAt": "2026-11-29T18:31:25.640Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "291ef5ed-b4fe-4150-befc-39b72c7db130",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-no-loen-skylift-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la gare supérieure au printemps, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "apply-e22d24b7-e946-46cc-a1a4-9d1eeadb7081",
+          "appliedAt": "2026-11-29T18:31:48.968Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "291ef5ed-b4fe-4150-befc-39b72c7db130",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-no-loen-skylift-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-no-loen-skylift-20261129/audit.json",
+          "summary": "Historique de l’ouverture du 20 mai 2017 ; audit final à 91/100 sans bloqueur."
+        }
+      ],
+      "nextAction": "Revoir les horaires exceptionnels de fin décembre et actualiser tarifs et calendrier 2027 depuis l’exploitant. Conserver la ligne et dater chaque nouvel Apply ; ne pas republier le même post Facebook.",
+      "sources": [
+        {
+          "label": "Exploitant — heures et prix",
+          "url": "https://en.loenskylift.no/opening-hours-and-prices",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Exploitant — date d’ouverture",
+          "url": "https://en.loenskylift.no/press",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Exploitant — état du service",
+          "url": "https://en.loenskylift.no/live",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — panorama du fjord",
+          "url": "https://commons.wikimedia.org/wiki/File:Loen_Skylift.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — gare supérieure",
+          "url": "https://commons.wikimedia.org/wiki/File:Loen_Skylift_springtime.jpg",
+          "accessedAt": "2026-11-29"
+        }
+      ]
     }
   ]
 }
