@@ -1424,6 +1424,106 @@
         "attractions": [],
         "rationale": "La ligne relie Vake Park au lac, avec un tarif TTC propre ; l’autonomie est plausible, mais l’arrêt officiel empêche une fiche présentée comme ouverte."
       }
+    },
+    {
+      "entryId": "GE-candidate-discovery-rustaveli-mtatsminda-cable-car-20261129",
+      "name": "Rustaveli–Mtatsminda Cable Car",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Téléphérique panoramique d’accès au sommet",
+      "locality": "Avenue Rustaveli – Mtatsminda, Tbilissi, Géorgie",
+      "siteId": "ae242125-fe5e-409d-9b7e-f45646583d98",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T19:42:21.274Z",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "Le parc vend un billet de téléphérique distinct et l’office national du tourisme référence la ligne ; photographie d’octobre 2026.",
+      "identityConfidence": "Haute : billetterie propre entre l’avenue et le sommet, deux photos exactes, aucune fiche de ligne autonome dans les recherches PDE ou le registre GE.",
+      "possibleMatches": [],
+      "aliases": [
+        "Mtatsminda Park Cable Car",
+        "Rustaveli Mtatsminda Ropeway"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T19:41:21.962Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-02b882d5-1588-4bd8-b8fe-d59db729962b",
+          "appliedAt": "2026-11-29T19:40:13.572Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "ae242125-fe5e-409d-9b7e-f45646583d98",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ge-rustaveli-mtatsminda-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création : huit descriptions et tarif officiel de base à 12 GEL hors taxes."
+        },
+        {
+          "eventId": "image-5bdfcf51607b415ca776ad1db7ef9b9d",
+          "appliedAt": "2026-11-29T19:40:36.655Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "ae242125-fe5e-409d-9b7e-f45646583d98",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ge-rustaveli-mtatsminda-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la ligne en octobre 2026, CC0."
+        },
+        {
+          "eventId": "image-bf1a6b7ed67544f6b53c769e6e6a168a",
+          "appliedAt": "2026-11-29T19:40:54.542Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "ae242125-fe5e-409d-9b7e-f45646583d98",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ge-rustaveli-mtatsminda-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la cabine rouge, novembre 2024, CC BY 4.0."
+        },
+        {
+          "eventId": "apply-a8061aee-b176-4198-85a6-b843212f20ad",
+          "appliedAt": "2026-11-29T19:41:21.962Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "ae242125-fe5e-409d-9b7e-f45646583d98",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ge-rustaveli-mtatsminda-cable-car-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-ge-rustaveli-mtatsminda-cable-car-20261129/audit.json",
+          "summary": "Réouverture du 18 octobre 2024 ; audit final 83/100 sans bloqueur."
+        }
+      ],
+      "nextAction": "Recontrôler le montant TTC, les éventuels tarifs résidents et les horaires auprès du parc. Lors de l’intégration éditoriale du parc Mtatsminda masqué, relier son accès à cette ligne sans doublonner la fiche. Conserver cette entrée et dater chaque nouvel Apply ; ne pas republier Facebook.",
+      "sources": [
+        {
+          "label": "Mtatsminda Park — billet de téléphérique et prix de base",
+          "url": "https://register.park.ge/app/offers/4-ropeway",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Parlement géorgien — inauguration de la ligne",
+          "url": "https://parliament.ge/en/print/news/maia-bitadze-rustavelis-gamzirisa-da-mtatsmindis-parkis-damakavshirebeli-sabagiro-gzis-gakhsnis-tseremonias-daestsro",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Office national du tourisme géorgien — Mtatsminda Park Cable car",
+          "url": "https://places.georgia.travel/en/establishments/mtatsminda-park-cable-car",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — ligne en octobre 2026, Александр Сигачёв, CC0",
+          "url": "https://commons.wikimedia.org/wiki/File:Tbilisi_-_2026-10_-_p22.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — cabine rouge, Jelger Groeneveld, CC BY 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Rustaveli_-_Mtatsminda_cable_car_and_view_over_Tbilisi.jpg",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "standaloneAssessment": {
+        "relation": "AlreadyStandalone",
+        "reviewedAt": "2026-11-29",
+        "attractions": [],
+        "rationale": "Le téléphérique relie le centre-ville au parc et possède son propre billet ; le parc au sommet reste une entité éditoriale distincte."
+      }
     }
   ]
 }

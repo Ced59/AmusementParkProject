@@ -1,0 +1,31 @@
+{
+  "entity": "Rustaveli–Mtatsminda Cable Car",
+  "siteId": "ae242125-fe5e-409d-9b7e-f45646583d98",
+  "checkedAt": "2026-11-29",
+  "counts": {
+    "descriptions": 8,
+    "images": 2,
+    "events": 1,
+    "pricingOffers": 1,
+    "openingRules": 0,
+    "publicTextFieldsChecked": 82
+  },
+  "issues": [],
+  "sources": [
+    "https://register.park.ge/app/offers/4-ropeway",
+    "https://parliament.ge/en/print/news/maia-bitadze-rustavelis-gamzirisa-da-mtatsmindis-parkis-damakavshirebeli-sabagiro-gzis-gakhsnis-tseremonias-daestsro",
+    "https://places.georgia.travel/en/establishments/mtatsminda-park-cable-car"
+  ],
+  "notes": [
+    "Le billet de téléphérique est vendu séparément des manèges du parc de Mtatsminda ; la ligne relie l’avenue Rustaveli au sommet et justifie une fiche autonome.",
+    "Le tarif affiché est 12 GEL plus taxes. La fiche indique explicitement un prix de base hors taxes ; aucune somme TTC n’est inventée.",
+    "Aucun calendrier récurrent n’est structuré : la billetterie officielle indique que les heures peuvent dépendre de la météo et des conditions opérationnelles sans horaire propre suffisamment précis.",
+    "La réouverture du 18 octobre 2024 est confirmée par le Parlement géorgien ; une source secondaire indiquant 2025 a été écartée.",
+    "Deux photos exactes, dont une datée d’octobre 2026 sous CC0, montrent la ligne reconstruite. La seconde est de novembre 2024 sous CC BY 4.0 avec attribution en huit langues.",
+    "Recherches PDE Park et Standalone sur Rustaveli/Mtatsminda et dernier registre GE : cette ligne n’avait pas de fiche autonome. Mtatsminda Park existe comme parc masqué distinct.",
+    "Export frais : 82 champs publics vérifiés ; score Publishable 83/100 sans bloqueur."
+  ],
+  "entityId": "ae242125-fe5e-409d-9b7e-f45646583d98",
+  "completenessScore": 83,
+  "publicationBlockers": []
+}
