@@ -1,0 +1,166 @@
+{
+  "date": "2026-11-29",
+  "editor": "PARK_DATA_EDITOR",
+  "receipts": [
+    {
+      "kind": "Apply",
+      "operationId": "83339149-cf4e-45dc-b768-71af56df2800",
+      "appliedAtUtc": "2026-11-29T13:39:51.0222433Z",
+      "entityId": "77890de8-c3a6-4f47-8106-8619a2c0b810",
+      "file": "apf-360-apply.json"
+    },
+    {
+      "kind": "ImportPhoto",
+      "imageId": "0c1058f455414c56ac9f355c6e3111a8",
+      "appliedAtUtc": "2026-11-29T13:40:52.334Z",
+      "entityId": "77890de8-c3a6-4f47-8106-8619a2c0b810",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:360_Chicago_View_003.jpg",
+      "file": "apf-360-photo-view-2026-receipt.json"
+    },
+    {
+      "kind": "ImportPhoto",
+      "imageId": "951e5bc138aa484fbab86a09464e6ba3",
+      "appliedAtUtc": "2026-11-29T13:41:07.078Z",
+      "entityId": "77890de8-c3a6-4f47-8106-8619a2c0b810",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:360_Chicago_Observation_Deck_(37391854224).jpg",
+      "file": "apf-360-photo-deck-2017-receipt.json"
+    },
+    {
+      "kind": "ImportPhoto",
+      "imageId": "e72870e173634a83acd46ecb559828e7",
+      "appliedAtUtc": "2026-11-29T13:41:20.768Z",
+      "entityId": "77890de8-c3a6-4f47-8106-8619a2c0b810",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chicago_in_2022_John_Hancock_Center_(52054925135)_(top).jpg",
+      "file": "apf-360-photo-tower-2022-receipt.json"
+    },
+    {
+      "kind": "Apply",
+      "operationId": "c0db0e37-367c-44b4-82ac-167de9fc3cf9",
+      "appliedAtUtc": "2026-11-29T13:42:21.8483792Z",
+      "entityId": "77890de8-c3a6-4f47-8106-8619a2c0b810",
+      "file": "apf-360-access-apply.json"
+    },
+    {
+      "kind": "Apply",
+      "operationId": "83e1d887-b579-46fe-a7e2-3b83aa65c87b",
+      "appliedAtUtc": "2026-11-29T13:45:02.4096048Z",
+      "entityId": "77890de8-c3a6-4f47-8106-8619a2c0b810",
+      "file": "apf-360-history-apply.json"
+    },
+    {
+      "kind": "Apply",
+      "operationId": "ed90e3cf-571f-402f-ba42-e83c01b0aaf1",
+      "appliedAtUtc": "2026-11-29T13:46:09.4273498Z",
+      "entityId": "77890de8-c3a6-4f47-8106-8619a2c0b810",
+      "file": "apf-360-hours-update-apply.json"
+    },
+    {
+      "kind": "Apply",
+      "operationId": "25867577-1de2-48bc-a655-ceff7fea1ad0",
+      "appliedAtUtc": "2026-11-29T13:27:05.1274669Z",
+      "entityId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
+      "file": "apf-kingdom-apply.json"
+    },
+    {
+      "kind": "ImportPhoto",
+      "imageId": "2fc25d6c86f34a9084d441cfb1535dac",
+      "appliedAtUtc": "2026-11-29T13:28:40.822Z",
+      "entityId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kingdom_Centre_Tower_(xiquinhosilva)_-_Flickr.jpg",
+      "file": "apf-kingdom-photo-bridge-2025-receipt.json"
+    },
+    {
+      "kind": "ImportPhoto",
+      "imageId": "85aa4407c9054fb1b62fa41bc6ef149d",
+      "appliedAtUtc": "2026-11-29T13:29:00.311Z",
+      "entityId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kingdom_Tower_Front_View.jpg",
+      "file": "apf-kingdom-photo-tower-2023-receipt.json"
+    },
+    {
+      "kind": "ImportPhoto",
+      "imageId": "d95ddde4e1594890867174836f58528e",
+      "appliedAtUtc": "2026-11-29T13:29:17.788Z",
+      "entityId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:KingdomCentre_Skybridge.JPG",
+      "file": "apf-kingdom-photo-inside-2008-receipt.json"
+    },
+    {
+      "kind": "Apply",
+      "operationId": "50349f95-5857-4dc4-b2fe-079fa25638d0",
+      "appliedAtUtc": "2026-11-29T13:31:23.7217675Z",
+      "entityId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
+      "file": "apf-kingdom-text-refresh-apply.json"
+    },
+    {
+      "kind": "UpdatePhotoMetadata",
+      "imageId": "2fc25d6c86f34a9084d441cfb1535dac",
+      "appliedAtUtc": "2026-11-29T13:32:44.45Z",
+      "entityId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kingdom_Centre_Tower_(xiquinhosilva)_-_Flickr.jpg",
+      "file": "apf-kingdom-photo-bridge-2025-metadata-receipt.json"
+    },
+    {
+      "kind": "UpdatePhotoMetadata",
+      "imageId": "85aa4407c9054fb1b62fa41bc6ef149d",
+      "appliedAtUtc": "2026-11-29T13:32:55.449Z",
+      "entityId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kingdom_Tower_Front_View.jpg",
+      "file": "apf-kingdom-photo-tower-2023-metadata-receipt.json"
+    },
+    {
+      "kind": "UpdatePhotoMetadata",
+      "imageId": "d95ddde4e1594890867174836f58528e",
+      "appliedAtUtc": "2026-11-29T13:33:06.372Z",
+      "entityId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:KingdomCentre_Skybridge.JPG",
+      "file": "apf-kingdom-photo-inside-2008-metadata-receipt.json"
+    },
+    {
+      "kind": "Apply",
+      "operationId": "0575b89f-ede2-410c-9483-f7a0a1ab7d71",
+      "appliedAtUtc": "2026-11-29T13:35:38.2031518Z",
+      "entityId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
+      "file": "apf-kingdom-hours-apply.json"
+    },
+    {
+      "kind": "Apply",
+      "operationId": "e3d1c7b1-9b19-4d2f-8305-3def5be9511e",
+      "appliedAtUtc": "2026-11-29T13:36:26.7272369Z",
+      "entityId": "ea4f8322-1cd0-4817-8bb2-2aa88a0e32f3",
+      "file": "apf-faisaliah-apply.json"
+    },
+    {
+      "kind": "ImportPhoto",
+      "imageId": "62e5bab3971c45ffafbd1da985b13db6",
+      "appliedAtUtc": "2026-11-29T13:37:33.998Z",
+      "entityId": "ea4f8322-1cd0-4817-8bb2-2aa88a0e32f3",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Al_Faisaliah_Tower_(xiquinhosilva)_-_Flickr.jpg",
+      "file": "apf-faisaliah-photo-globe-2025-receipt.json"
+    },
+    {
+      "kind": "ImportPhoto",
+      "imageId": "716a4f7ce57745e48225d377a10a0b31",
+      "appliedAtUtc": "2026-11-29T13:37:48.269Z",
+      "entityId": "ea4f8322-1cd0-4817-8bb2-2aa88a0e32f3",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:All_Faisaliah_Tower_Riyadh,_2023.jpeg",
+      "file": "apf-faisaliah-photo-tower-2023-receipt.json"
+    }
+  ],
+  "sitePublication": {
+    "site": {
+      "status": "Published",
+      "url": "https://amusement-parks.fun/fr/attraction/77890de8-c3a6-4f47-8106-8619a2c0b810/360-chicago-observation-deck",
+      "publishedAtUtc": "2026-11-29T13:47:24.80817Z",
+      "verifiedAtUtc": "2026-11-29T13:48:00Z",
+      "evidence": "PARK_DATA_EDITOR:apply:a6bb6577-55dd-427a-9177-ab18a876560f"
+    },
+    "facebook": {
+      "id": "649a083e348f4e85a07f1072c9a0b052",
+      "status": "Published",
+      "publishedAtUtc": "2026-11-29T13:49:37.722712Z",
+      "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129316189424431",
+      "externalPostId": "1285475681307050_122129316189424431"
+    }
+  }
+}

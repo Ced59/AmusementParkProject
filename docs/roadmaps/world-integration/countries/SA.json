@@ -5843,25 +5843,116 @@
     {
       "entryId": "SA-candidate-discovery-kingdom-sky-bridge-20261129",
       "name": "Kingdom Centre Sky Bridge",
-      "entityKind": "ToQualify",
+      "entityKind": "StandaloneAttraction",
       "proposedEntityKind": "StandaloneAttraction",
       "category": "Belvédère panoramique",
       "locality": "King Fahd Road, Al Olaya, Riyad",
-      "siteId": null,
+      "siteId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
       "legacySiteIds": [],
-      "presence": "PossibleExisting",
-      "presenceObservedAt": "2026-11-29",
-      "editorialStatus": "ToQualify",
+      "presence": "Hidden",
+      "presenceObservedAt": "2026-11-29T13:35:38.203Z",
+      "editorialStatus": "InProgress",
       "siteReviewStatusAtInventory": null,
       "lifecycleAtInventory": null,
       "sourceLifecycleSignal": "Passerelle vitrée de 65 m visitable au sommet du Kingdom Centre selon le gestionnaire.",
-      "identityConfidence": "Identité et activité établies par des sources officielles ; rapprochement PDE des fiches masquées et publiées encore à faire.",
+      "identityConfidence": "Recherche PDE des parcs et standalone, publics et masqués, sans doublon ; identité et exploitation documentées par les sources de la ligne.",
       "possibleMatches": [],
       "aliases": [],
       "assignedTo": null,
-      "lastDataIntegrationAt": null,
-      "integrationHistory": [],
-      "nextAction": "Rechercher les alias dans Park et Standalone via PDE, y compris les fiches masquées ; créer ou compléter la fiche selon le résultat et importer les photos exactes. Publier la fiche et Facebook seulement lorsque la demande en cours autorise explicitement ces publications ; consigner les reçus et la date du dernier Apply de données ou ImportPhoto sans supprimer cette ligne.",
+      "lastDataIntegrationAt": "2026-11-29T13:35:38.203Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-25867577-1de2-48bc-a655-ceff7fea1ad0",
+          "appliedAt": "2026-11-29T13:27:05.127Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
+          "evidence": "PARK_DATA_EDITOR:apply:25867577-1de2-48bc-a655-ceff7fea1ad0",
+          "auditEvidence": null,
+          "summary": "Sky Bridge créé après recherche des homonymes, avec descriptions en huit langues."
+        },
+        {
+          "eventId": "image-2fc25d6c86f34a9084d441cfb1535dac",
+          "appliedAt": "2026-11-29T13:28:40.822Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
+          "evidence": "PARK_DATA_EDITOR:ImportPhoto:2fc25d6c86f34a9084d441cfb1535dac",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la passerelle en 2025, xiquinhosilva, CC BY 4.0."
+        },
+        {
+          "eventId": "image-85aa4407c9054fb1b62fa41bc6ef149d",
+          "appliedAt": "2026-11-29T13:29:00.311Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
+          "evidence": "PARK_DATA_EDITOR:ImportPhoto:85aa4407c9054fb1b62fa41bc6ef149d",
+          "auditEvidence": null,
+          "summary": "Photo exacte du Kingdom Centre en 2023, Adithyak1997, CC BY-SA 3.0."
+        },
+        {
+          "eventId": "image-d95ddde4e1594890867174836f58528e",
+          "appliedAt": "2026-11-29T13:29:17.788Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
+          "evidence": "PARK_DATA_EDITOR:ImportPhoto:d95ddde4e1594890867174836f58528e",
+          "auditEvidence": null,
+          "summary": "Photo exacte prise dans la passerelle en 2008, Jpatokal, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "apply-50349f95-5857-4dc4-b2fe-079fa25638d0",
+          "appliedAt": "2026-11-29T13:31:23.721Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
+          "evidence": "PARK_DATA_EDITOR:apply:50349f95-5857-4dc4-b2fe-079fa25638d0",
+          "auditEvidence": null,
+          "summary": "Huit descriptions réécrites pour supprimer les mesures brutes dans le texte public."
+        },
+        {
+          "eventId": "image-metadata-2fc25d6c86f34a9084d441cfb1535dac",
+          "appliedAt": "2026-11-29T13:32:44.450Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
+          "evidence": "PARK_DATA_EDITOR:UpdatePhotoMetadata:2fc25d6c86f34a9084d441cfb1535dac",
+          "auditEvidence": null,
+          "summary": "Alt, légendes et crédits spécifiques revus en huit langues."
+        },
+        {
+          "eventId": "image-metadata-85aa4407c9054fb1b62fa41bc6ef149d",
+          "appliedAt": "2026-11-29T13:32:55.449Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
+          "evidence": "PARK_DATA_EDITOR:UpdatePhotoMetadata:85aa4407c9054fb1b62fa41bc6ef149d",
+          "auditEvidence": null,
+          "summary": "Alt, légendes et crédits spécifiques revus en huit langues."
+        },
+        {
+          "eventId": "image-metadata-d95ddde4e1594890867174836f58528e",
+          "appliedAt": "2026-11-29T13:33:06.372Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
+          "evidence": "PARK_DATA_EDITOR:UpdatePhotoMetadata:d95ddde4e1594890867174836f58528e",
+          "auditEvidence": null,
+          "summary": "Alt, légendes et crédits spécifiques revus en huit langues."
+        },
+        {
+          "eventId": "apply-0575b89f-ede2-410c-9483-f7a0a1ab7d71",
+          "appliedAt": "2026-11-29T13:35:38.203Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "e9dae3f9-75cd-42fb-8fea-620389f092f1",
+          "evidence": "PARK_DATA_EDITOR:apply:0575b89f-ede2-410c-9483-f7a0a1ab7d71",
+          "auditEvidence": null,
+          "summary": "Horaires 12 h–22 h 15 intégrés depuis Visit Saudi."
+        }
+      ],
+      "nextAction": "Fiche masquée à 78/100 sans blocage. Vérifier un tarif de visite simple auprès du gestionnaire : la billetterie trouvée vend un combiné non attribuable au seul Sky Bridge. Auditer l’export final, puis publier site et Facebook avec les informations sourcées.",
       "sources": [
         {
           "label": "Gestionnaire — Sky Bridge, 65 mètres, vue à 300 mètres",
@@ -5887,44 +5978,80 @@
           "label": "Wikimedia Commons — vue depuis la passerelle en 2008, Jpatokal, CC BY-SA 4.0",
           "url": "https://commons.wikimedia.org/wiki/File:KingdomCentre_Skybridge.JPG",
           "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Visit Saudi — horaires quotidiens 12 h–22 h 15",
+          "url": "https://www.visitsaudi.com/en/riyadh/attractions/sky-bridge-at-kingdom-center",
+          "accessedAt": "2026-11-29"
         }
       ],
       "countryCodeAtInventory": "SA",
       "countryResolution": null,
       "standaloneAssessment": {
-        "relation": "IndependentCandidate",
+        "relation": "AlreadyStandalone",
         "reviewedAt": "2026-11-29",
         "attractions": [],
         "rationale": "Le Sky Bridge est une visite panoramique distincte du centre commercial et de la tour à usages multiples."
       },
       "discovery": {
         "batch": "2026-11-29-global-standalone-discovery",
-        "method": "Source primaire, vérification visuelle des photos Commons et contrôle des droits ; recherche PDE à terminer.",
+        "method": "Source primaire, photos Commons exactes sous licence libre et recherche PDE des parcs et standalone, y compris les fiches masquées ; aucun doublon trouvé le 29 novembre 2026.",
         "foundAt": "2026-11-29"
       }
     },
     {
       "entryId": "SA-candidate-discovery-alfaisaliah-observatory-20261129",
       "name": "Al Faisaliah Tower Observatory 360",
-      "entityKind": "ToQualify",
+      "entityKind": "StandaloneAttraction",
       "proposedEntityKind": "StandaloneAttraction",
       "category": "Belvédère panoramique",
       "locality": "King Fahd Road, Al Olaya, Riyad",
-      "siteId": null,
+      "siteId": "ea4f8322-1cd0-4817-8bb2-2aa88a0e32f3",
       "legacySiteIds": [],
-      "presence": "PossibleExisting",
-      "presenceObservedAt": "2026-11-29",
-      "editorialStatus": "ToQualify",
+      "presence": "Hidden",
+      "presenceObservedAt": "2026-11-29T13:37:48.269Z",
+      "editorialStatus": "InProgress",
       "siteReviewStatusAtInventory": null,
       "lifecycleAtInventory": null,
       "sourceLifecycleSignal": "L’hôtel confirme la plateforme panoramique dans la sphère ; la billetterie vend des accès propres à ce belvédère.",
-      "identityConfidence": "Identité et activité établies par des sources officielles ; rapprochement PDE des fiches masquées et publiées encore à faire.",
+      "identityConfidence": "Recherche PDE des parcs et standalone, publics et masqués, sans doublon ; identité et exploitation documentées par les sources de la ligne.",
       "possibleMatches": [],
       "aliases": [],
       "assignedTo": null,
-      "lastDataIntegrationAt": null,
-      "integrationHistory": [],
-      "nextAction": "Rechercher les alias dans Park et Standalone via PDE, y compris les fiches masquées ; créer ou compléter la fiche selon le résultat et importer les photos exactes. Publier la fiche et Facebook seulement lorsque la demande en cours autorise explicitement ces publications ; consigner les reçus et la date du dernier Apply de données ou ImportPhoto sans supprimer cette ligne.",
+      "lastDataIntegrationAt": "2026-11-29T13:37:48.269Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-e3d1c7b1-9b19-4d2f-8305-3def5be9511e",
+          "appliedAt": "2026-11-29T13:36:26.727Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "ea4f8322-1cd0-4817-8bb2-2aa88a0e32f3",
+          "evidence": "PARK_DATA_EDITOR:apply:e3d1c7b1-9b19-4d2f-8305-3def5be9511e",
+          "auditEvidence": null,
+          "summary": "Belvédère dans la sphère créé après recherche des homonymes, avec huit descriptions et tarifs billetterie datés."
+        },
+        {
+          "eventId": "image-62e5bab3971c45ffafbd1da985b13db6",
+          "appliedAt": "2026-11-29T13:37:33.998Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "ea4f8322-1cd0-4817-8bb2-2aa88a0e32f3",
+          "evidence": "PARK_DATA_EDITOR:ImportPhoto:62e5bab3971c45ffafbd1da985b13db6",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la sphère en 2025, xiquinhosilva, CC BY 4.0."
+        },
+        {
+          "eventId": "image-716a4f7ce57745e48225d377a10a0b31",
+          "appliedAt": "2026-11-29T13:37:48.269Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "ea4f8322-1cd0-4817-8bb2-2aa88a0e32f3",
+          "evidence": "PARK_DATA_EDITOR:ImportPhoto:716a4f7ce57745e48225d377a10a0b31",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la tour et sphère en 2023, Hamza A. Durrani, CC BY-SA 4.0."
+        }
+      ],
+      "nextAction": "Fiche masquée à 81/100 sans blocage. Rechercher les horaires exacts auprès de l’exploitant ; les indications génériques de la billetterie ne sont pas assez fiables. Auditer l’export final, puis publier site et Facebook avec les informations sourcées.",
       "sources": [
         {
           "label": "Billetterie — offre du belvédère Al Faisaliah, 115 SAR adulte / 46 SAR enfant affichés",
@@ -5950,14 +6077,14 @@
       "countryCodeAtInventory": "SA",
       "countryResolution": null,
       "standaloneAssessment": {
-        "relation": "IndependentCandidate",
+        "relation": "AlreadyStandalone",
         "reviewedAt": "2026-11-29",
         "attractions": [],
         "rationale": "Le belvédère de la sphère est une attraction autonome distincte du restaurant The Globe et du Sky Bridge du Kingdom Centre."
       },
       "discovery": {
         "batch": "2026-11-29-global-standalone-discovery",
-        "method": "Source primaire, vérification visuelle des photos Commons et contrôle des droits ; recherche PDE à terminer.",
+        "method": "Source primaire, photos Commons exactes sous licence libre et recherche PDE des parcs et standalone, y compris les fiches masquées ; aucun doublon trouvé le 29 novembre 2026.",
         "foundAt": "2026-11-29"
       }
     }
