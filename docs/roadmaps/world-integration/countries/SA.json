@@ -6,7 +6,7 @@
   "geographicScope": "Asie — périmètre national/territorial des sources",
   "geographicGroup": "Asie",
   "coverageStatus": "Pistes sourcées ; compléments locaux requis",
-  "sourceObservationCount": 166,
+  "sourceObservationCount": 168,
   "sourceFamilies": [
     "Aerophile — références constructeur",
     "RCDB",
@@ -5839,6 +5839,127 @@
           "accessedAt": "2026-10-22"
         }
       ]
+    },
+    {
+      "entryId": "SA-candidate-discovery-kingdom-sky-bridge-20261129",
+      "name": "Kingdom Centre Sky Bridge",
+      "entityKind": "ToQualify",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Belvédère panoramique",
+      "locality": "King Fahd Road, Al Olaya, Riyad",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "PossibleExisting",
+      "presenceObservedAt": "2026-11-29",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Passerelle vitrée de 65 m visitable au sommet du Kingdom Centre selon le gestionnaire.",
+      "identityConfidence": "Identité et activité établies par des sources officielles ; rapprochement PDE des fiches masquées et publiées encore à faire.",
+      "possibleMatches": [],
+      "aliases": [],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher les alias dans Park et Standalone via PDE, y compris les fiches masquées ; créer ou compléter la fiche selon le résultat et importer les photos exactes. Publier la fiche et Facebook seulement lorsque la demande en cours autorise explicitement ces publications ; consigner les reçus et la date du dernier Apply de données ou ImportPhoto sans supprimer cette ligne.",
+      "sources": [
+        {
+          "label": "Gestionnaire — Sky Bridge, 65 mètres, vue à 300 mètres",
+          "url": "https://kingdomcentre.com.sa/shopping/sky-bridge/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Billetterie Skybridge — offre de visite",
+          "url": "https://skybridge.sa/en/attraction/1",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — passerelle extérieure en 2025, xiquinhosilva, CC BY 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Kingdom_Centre_Tower_(xiquinhosilva)_-_Flickr.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — passerelle extérieure en 2023, Adithyak1997, CC BY-SA 3.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Kingdom_Tower_Front_View.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — vue depuis la passerelle en 2008, Jpatokal, CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:KingdomCentre_Skybridge.JPG",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "countryCodeAtInventory": "SA",
+      "countryResolution": null,
+      "standaloneAssessment": {
+        "relation": "IndependentCandidate",
+        "reviewedAt": "2026-11-29",
+        "attractions": [],
+        "rationale": "Le Sky Bridge est une visite panoramique distincte du centre commercial et de la tour à usages multiples."
+      },
+      "discovery": {
+        "batch": "2026-11-29-global-standalone-discovery",
+        "method": "Source primaire, vérification visuelle des photos Commons et contrôle des droits ; recherche PDE à terminer.",
+        "foundAt": "2026-11-29"
+      }
+    },
+    {
+      "entryId": "SA-candidate-discovery-alfaisaliah-observatory-20261129",
+      "name": "Al Faisaliah Tower Observatory 360",
+      "entityKind": "ToQualify",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Belvédère panoramique",
+      "locality": "King Fahd Road, Al Olaya, Riyad",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "PossibleExisting",
+      "presenceObservedAt": "2026-11-29",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "L’hôtel confirme la plateforme panoramique dans la sphère ; la billetterie vend des accès propres à ce belvédère.",
+      "identityConfidence": "Identité et activité établies par des sources officielles ; rapprochement PDE des fiches masquées et publiées encore à faire.",
+      "possibleMatches": [],
+      "aliases": [],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher les alias dans Park et Standalone via PDE, y compris les fiches masquées ; créer ou compléter la fiche selon le résultat et importer les photos exactes. Publier la fiche et Facebook seulement lorsque la demande en cours autorise explicitement ces publications ; consigner les reçus et la date du dernier Apply de données ou ImportPhoto sans supprimer cette ligne.",
+      "sources": [
+        {
+          "label": "Billetterie — offre du belvédère Al Faisaliah, 115 SAR adulte / 46 SAR enfant affichés",
+          "url": "https://skybridge.sa/en/attraction/2",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Mandarin Oriental — plateforme panoramique dans la sphère",
+          "url": "https://www.mandarinoriental.com/en/riyadh/olaya/explore/the-globe-experience",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — sphère en 2025, xiquinhosilva, CC BY 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Al_Faisaliah_Tower_(xiquinhosilva)_-_Flickr.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — tour et sphère en 2023, Hamza A. Durrani, CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:All_Faisaliah_Tower_Riyadh,_2023.jpeg",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "countryCodeAtInventory": "SA",
+      "countryResolution": null,
+      "standaloneAssessment": {
+        "relation": "IndependentCandidate",
+        "reviewedAt": "2026-11-29",
+        "attractions": [],
+        "rationale": "Le belvédère de la sphère est une attraction autonome distincte du restaurant The Globe et du Sky Bridge du Kingdom Centre."
+      },
+      "discovery": {
+        "batch": "2026-11-29-global-standalone-discovery",
+        "method": "Source primaire, vérification visuelle des photos Commons et contrôle des droits ; recherche PDE à terminer.",
+        "foundAt": "2026-11-29"
+      }
     }
   ]
 }
