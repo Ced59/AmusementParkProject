@@ -1,0 +1,75 @@
+{
+  "entityId": "1aab9c0e-7438-4af0-a299-7104514376d9",
+  "dataApplies": [
+    {
+      "operationId": "b0a36a12-aebe-457c-923f-e7cb92aebb48",
+      "appliedAtUtc": "2026-11-29T18:20:36.678026Z",
+      "counts": {
+        "created": 3,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "60a6a2ad-abc2-419c-aa12-44870b259398",
+      "appliedAtUtc": "2026-11-29T18:22:35.6178946Z",
+      "counts": {
+        "created": 1,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 1,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "photoImports": [
+    {
+      "imageId": "880957134ced4f1cae86140073ebee31",
+      "createdAt": "2026-11-29T18:21:26.364Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kuélap,_2023_(07).jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "24d225a2a9c549afb90d310636a2885d",
+      "createdAt": "2026-11-29T18:22:07.655Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Teleférico_Kuelap1.JPG",
+      "isPublished": true
+    }
+  ],
+  "sitePublication": {
+    "operationId": "25e32e40-e584-4a8f-ace1-37a917982790",
+    "appliedAtUtc": "2026-11-29T18:23:12.1072374Z",
+    "url": "https://amusement-parks.fun/fr/attraction/1aab9c0e-7438-4af0-a299-7104514376d9/telecabinas-kuelap"
+  },
+  "facebookPublication": {
+    "id": "48319da8b18e49568b6f74d9431a3ab9",
+    "status": "Published",
+    "publishedAtUtc": "2026-11-29T18:23:57.5975352Z",
+    "externalPostId": "1285475681307050_122129350545424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129350545424431"
+  },
+  "duplicateResolution": {
+    "canonicalEntityId": "201ea3fd-aa12-49c1-b10a-c5c1e50ba711",
+    "duplicateHidden": {
+      "operationId": "8956d0e8-9886-41ef-a7a7-a38e5787e2d2",
+      "appliedAtUtc": "2026-11-29T18:34:31.8754423Z",
+      "isVisible": false,
+      "adminReviewStatus": "NotRelevant"
+    },
+    "duplicateFacebookPostDeleted": {
+      "id": "48319da8b18e49568b6f74d9431a3ab9",
+      "status": "Deleted",
+      "deletedAtUtc": "2026-11-29T18:34:47.1957682Z",
+      "externalPostId": "1285475681307050_122129350545424431",
+      "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129350545424431"
+    },
+    "canonicalEnriched": {
+      "operationId": "f6bb9c6c-5279-4a22-b382-b05c9726e3b0",
+      "appliedAtUtc": "2026-11-29T18:36:07.1530857Z"
+    }
+  }
+}

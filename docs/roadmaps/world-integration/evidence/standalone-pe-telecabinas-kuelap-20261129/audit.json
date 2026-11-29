@@ -1,0 +1,33 @@
+{
+  "entity": "Telecabinas Kuélap",
+  "siteId": "1aab9c0e-7438-4af0-a299-7104514376d9",
+  "checkedAt": "2026-11-29",
+  "counts": {
+    "descriptions": 8,
+    "images": 2,
+    "events": 1,
+    "pricingOffers": 1,
+    "openingRules": 4,
+    "publicTextFieldsChecked": 88
+  },
+  "issues": [],
+  "sources": [
+    "https://telecabinaskuelap.com/es/servicios",
+    "https://telecabinaskuelap.com/es/horarios-y-tarifas",
+    "https://www.telecabinaskuelap.com/assets/doc/Calendario_Operativo_TK_2026.pdf",
+    "https://transparencia.mincetur.gob.pe/documentos/newweb/Portals/0/transparencia/MemoriasMincetur/Balance_Gestion_2019_Mincetur2.pdf"
+  ],
+  "entityId": "1aab9c0e-7438-4af0-a299-7104514376d9",
+  "completenessScore": 91,
+  "publicationBlockers": [],
+  "notes": [
+    "Concession de transport propre à Kuélap, avec billet distinct de l’entrée archéologique vendue par le ministère de la Culture ; aucune correspondance trouvée dans les recherches PDE Park et Standalone par Kuélap/Kuelap.",
+    "L’exploitant publie le calendrier 2026, les horaires de mardi à dimanche, la maintenance du lundi et l’absence de service le 25 décembre. Règles structurées seulement jusqu’au 31 décembre 2026.",
+    "Tarif unique officiel de S/26,50 en espèces, également pour un trajet simple ; l’exploitant affiche S/27,31 par carte nationale ou QR, commission externe comprise. Une ancienne actualité d’avril annonçait un montant différent, donc ce montant n’est pas saisi comme offre fixe.",
+    "Le ministère du Commerce extérieur et du Tourisme date l’exploitation commerciale du 3 mars 2017, après l’inauguration du 2 mars.",
+    "Deux photos exactes inspectées : cabine en gare haute (Draceane) et gare d’embarquement (Catatine), Wikimedia Commons CC BY-SA 4.0, crédits et textes alternatifs en huit langues.",
+    "Export frais : huit descriptions, deux photos, un événement, un tarif, quatre règles horaires ; 88 champs de texte sans anomalie UTF-8 ; score 91/100 sans bloqueur."
+  ],
+  "postPublicationIdentityFinding": "Existing published Kuélap site ID 201ea3fd-aa12-49c1-b10a-c5c1e50ba711 and backlog entry dated 27 November discovered during PR review. This new entry is a duplicate, hidden and classified NotRelevant; duplicate Facebook post deleted. Original historical data enriched separately.",
+  "canonicalEntityId": "201ea3fd-aa12-49c1-b10a-c5c1e50ba711"
+}
