@@ -832,6 +832,95 @@
           "accessedAt": "2026-11-29"
         }
       ]
+    },
+    {
+      "entryId": "NP-candidate-discovery-chandragiri-cable-car-20261129",
+      "name": "Chandragiri Cable Car",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Téléphérique touristique",
+      "locality": "Chandragiri, Katmandou, Népal",
+      "siteId": "f1db1ce2-4b39-4ab2-ad93-91e51cbe442f",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T19:17:44.591Z",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "L’exploitant affiche actuellement une billetterie propre, des tarifs et des horaires de téléphérique.",
+      "identityConfidence": "Haute : billetterie distincte du parc au sommet, deux photos exactes, aucune fiche correspondante dans les recherches PDE ni le registre NP.",
+      "possibleMatches": [],
+      "aliases": [
+        "Chandragiri Hills Cable Car",
+        "Chandragiri Ropeway"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T19:15:32.679Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-4a331730-f252-4cd4-a988-f86bb3a7b3a6",
+          "appliedAt": "2026-11-29T19:14:06.867Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "f1db1ce2-4b39-4ab2-ad93-91e51cbe442f",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-np-chandragiri-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création : huit descriptions, station, trois tarifs domestiques NPR et deux règles horaires."
+        },
+        {
+          "eventId": "image-b9de4441686943a4a1a5f2127712ea9d",
+          "appliedAt": "2026-11-29T19:14:42.366Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "f1db1ce2-4b39-4ab2-ad93-91e51cbe442f",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-np-chandragiri-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la télécabine rouge au-dessus de la vallée, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "image-ea99499fcf18420c856080a9c3baa0ca",
+          "appliedAt": "2026-11-29T19:15:03.747Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "f1db1ce2-4b39-4ab2-ad93-91e51cbe442f",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-np-chandragiri-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte d’une cabine traversant le versant boisé, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "apply-4f5e6ea8-f83e-40ae-82d6-0e194dec81a0",
+          "appliedAt": "2026-11-29T19:15:32.679Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "f1db1ce2-4b39-4ab2-ad93-91e51cbe442f",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-np-chandragiri-cable-car-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-np-chandragiri-cable-car-20261129/audit.json",
+          "summary": "Année historique 2016 et audit final 91/100 sans bloqueur."
+        }
+      ],
+      "nextAction": "Vérifier les variations de jours fériés et météo, et actualiser les tarifs. Conserver cette ligne et dater chaque nouvel Apply ; ne pas republier le même post Facebook.",
+      "sources": [
+        {
+          "label": "Exploitant — téléphérique, horaires et tarifs",
+          "url": "https://www.chandragirihills.com/cable-car-ride/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Exploitant — historique",
+          "url": "https://www.chandragirihills.com/history/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — cabine au-dessus de la vallée, Sona Shrestha, CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Chadragiri_Cable_Car.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — cabine sur le versant, Sona Shrestha, CC BY-SA 4.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Cable_Car_from_Chandragiri.jpg",
+          "accessedAt": "2026-11-29"
+        }
+      ]
     }
   ]
 }

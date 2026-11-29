@@ -1,0 +1,55 @@
+{
+  "entityId": "f1db1ce2-4b39-4ab2-ad93-91e51cbe442f",
+  "dataApplies": [
+    {
+      "operationId": "4a331730-f252-4cd4-a988-f86bb3a7b3a6",
+      "appliedAtUtc": "2026-11-29T19:14:06.867478Z",
+      "counts": {
+        "created": 3,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "4f5e6ea8-f83e-40ae-82d6-0e194dec81a0",
+      "appliedAtUtc": "2026-11-29T19:15:32.6793641Z",
+      "counts": {
+        "created": 1,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 1,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "photoImports": [
+    {
+      "imageId": "b9de4441686943a4a1a5f2127712ea9d",
+      "createdAt": "2026-11-29T19:14:42.366Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chadragiri_Cable_Car.jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "ea99499fcf18420c856080a9c3baa0ca",
+      "createdAt": "2026-11-29T19:15:03.747Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cable_Car_from_Chandragiri.jpg",
+      "isPublished": true
+    }
+  ],
+  "sitePublication": {
+    "operationId": "37b1434e-e996-4c7a-87ed-2e69afb1a6a7",
+    "appliedAtUtc": "2026-11-29T19:17:44.5915099Z",
+    "url": "https://amusement-parks.fun/fr/attraction/f1db1ce2-4b39-4ab2-ad93-91e51cbe442f/chandragiri-cable-car"
+  },
+  "facebookPublication": {
+    "id": "83acc4f0b0e44954aec1a512787a723e",
+    "status": "Published",
+    "publishedAtUtc": "2026-11-29T19:18:29.292866Z",
+    "externalPostId": "1285475681307050_122129356527424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129356527424431"
+  }
+}

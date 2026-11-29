@@ -1,0 +1,30 @@
+{
+  "entity": "Chandragiri Cable Car",
+  "siteId": "f1db1ce2-4b39-4ab2-ad93-91e51cbe442f",
+  "checkedAt": "2026-11-29",
+  "counts": {
+    "descriptions": 8,
+    "images": 2,
+    "events": 1,
+    "pricingOffers": 3,
+    "openingRules": 2,
+    "publicTextFieldsChecked": 96
+  },
+  "issues": [],
+  "sources": [
+    "https://www.chandragirihills.com/cable-car-ride/",
+    "https://www.chandragirihills.com/history/"
+  ],
+  "notes": [
+    "Le téléphérique possède sa billetterie distincte du parc d’attractions et du complexe hôtelier ; autonomie éditoriale confirmée par l’exploitant.",
+    "Trois tarifs NPR concernent les visiteurs népalais ; la page officielle affiche d’autres devises pour les visiteurs SAARC et étrangers, sans conversion artificielle.",
+    "Deux règles horaires sont structurées : dimanche–vendredi avec pause midi, samedi sans pause. Les jours fériés peuvent modifier la pause et les conditions météo le service.",
+    "L’année 2016 provient de l’historique officiel. Les sources secondaires distinguent ouverture au public et inauguration ; aucun jour exact non concordant n’est affirmé.",
+    "Les fichiers Commons de la fresque murale et d’une vue générique sans cabine ont été écartés ; les deux photos importées montrent bien le téléphérique et portent les crédits CC BY-SA 4.0.",
+    "Recherche des deux types PDE et du registre NP au dernier master : aucune fiche Chandragiri correspondante avant la création.",
+    "Export de 96 champs publics localisés sans anomalie UTF-8 ; score Good 91/100 sans bloqueur."
+  ],
+  "entityId": "f1db1ce2-4b39-4ab2-ad93-91e51cbe442f",
+  "completenessScore": 91,
+  "publicationBlockers": []
+}
