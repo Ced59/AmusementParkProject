@@ -1,0 +1,55 @@
+{
+  "entityId": "c34307ac-8fa9-4508-b5b5-ac0a946af784",
+  "dataApplies": [
+    {
+      "operationId": "8931fed9-aebd-4381-8c7c-c4a28df9ef2d",
+      "appliedAtUtc": "2026-11-29T17:49:08.9731134Z",
+      "counts": {
+        "created": 3,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "8687e7f9-64ea-4875-94e4-ae285fede375",
+      "appliedAtUtc": "2026-11-29T17:50:20.6699072Z",
+      "counts": {
+        "created": 1,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 1,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "photoImports": [
+    {
+      "imageId": "d889554dd7dc4fe5beeacf898763a585",
+      "createdAt": "2026-11-29T17:49:31.21Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:TF1-Teleferik.jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "60abb6cfdf0548f68411c87483b3d212",
+      "createdAt": "2026-11-29T17:49:52.615Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Taşkışla_giriş.jpg",
+      "isPublished": true
+    }
+  ],
+  "sitePublication": {
+    "operationId": "efc79e3d-86a0-4a64-9e46-8c9b4b7b18f7",
+    "appliedAtUtc": "2026-11-29T17:51:14.7671582Z",
+    "url": "https://amusement-parks.fun/fr/attraction/c34307ac-8fa9-4508-b5b5-ac0a946af784/tf1-macka-taskisla-cable-car"
+  },
+  "facebookPublication": {
+    "id": "46b48fa526874aa7b9441e863be0e1c1",
+    "status": "Published",
+    "publishedAtUtc": "2026-11-29T17:51:55.4310125Z",
+    "externalPostId": "1285475681307050_122129347413424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129347413424431"
+  }
+}

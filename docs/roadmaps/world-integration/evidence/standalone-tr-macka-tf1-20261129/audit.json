@@ -1,0 +1,30 @@
+{
+  "entity": "TF1 Maçka–Taşkışla Cable Car",
+  "siteId": "c34307ac-8fa9-4508-b5b5-ac0a946af784",
+  "checkedAt": "2026-11-29",
+  "counts": {
+    "descriptions": 8,
+    "images": 2,
+    "events": 1,
+    "pricingOffers": 1,
+    "openingRules": 1,
+    "publicTextFieldsChecked": 74
+  },
+  "issues": [],
+  "sources": [
+    "https://www.metro.istanbul/en/Hatlarimiz/HatDetay?hat=TF1",
+    "https://www.metro.istanbul/SeferDurumlari/BiletUcretleri",
+    "https://commons.wikimedia.org/wiki/File:TF1-Teleferik.jpg",
+    "https://commons.wikimedia.org/wiki/File:Taşkışla_giriş.jpg"
+  ],
+  "entityId": "c34307ac-8fa9-4508-b5b5-ac0a946af784",
+  "completenessScore": 97,
+  "publicationBlockers": [],
+  "notes": [
+    "Ligne TF1 reliant Maçka et Taşkışla au-dessus du parc de Maçka ; recherches PDE Park et Standalone par Maçka, Taskisla et TF1 sans correspondance.",
+    "Metro İstanbul indique l’ouverture le 11 avril 1993 et des horaires d’hiver 08:00–19:00. Une interruption météo ou technique temporaire reste possible.",
+    "Tarif plein İstanbulkart par trajet 46,20 TRY selon Metro İstanbul et des guides de ligne récents ; à renouveler après toute modification tarifaire.",
+    "Photos exactes de deux cabines et de la station Taşkışla inspectées visuellement ; crédits Krnzysf et Palpettin, licence CC BY-SA 4.0.",
+    "Export frais : huit descriptions, deux photos, un événement et un tarif ; 74 champs de texte contrôlés sans anomalie UTF-8. Audit projeté et courant 97/100, zéro bloqueur."
+  ]
+}
