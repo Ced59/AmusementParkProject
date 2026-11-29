@@ -1668,6 +1668,121 @@
           "accessedAt": "2026-11-29"
         }
       ]
+    },
+    {
+      "entryId": "CL-candidate-discovery-ascensor-baron-20261129",
+      "name": "Ascensor Barón",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Funiculaire patrimonial",
+      "locality": "Avenida España – Calle Diego Portales, Cerro Barón, Valparaíso, Chili",
+      "siteId": "23923127-a845-4c97-b7d0-6e09e101d870",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T16:41:17.886Z",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "Ascenval et Pindoor le signalent en service le 29 novembre 2026.",
+      "identityConfidence": "Haute : ligne distincte du Cerro Barón, recherches PDE Park et Standalone sans correspondance, deux photos exactes.",
+      "possibleMatches": [],
+      "aliases": [
+        "Barón funicular",
+        "Ascensor Baron",
+        "El Eléctrico"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T16:40:31.410Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-f3b757bc-264d-4417-9465-869476c7f851",
+          "appliedAt": "2026-11-29T16:39:21.248Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "23923127-a845-4c97-b7d0-6e09e101d870",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-cl-ascensor-baron-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création : identité, position, huit descriptions, tarifs 2026 et horaires bornés."
+        },
+        {
+          "eventId": "image-020b8e8ecb1c4224b42bded267831271",
+          "appliedAt": "2026-11-29T16:39:48.141Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "23923127-a845-4c97-b7d0-6e09e101d870",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-cl-ascensor-baron-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la cabine rouge et de la voie en 2023, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "image-45d6de947659413a8f0302a147351ddf",
+          "appliedAt": "2026-11-29T16:40:07.394Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "23923127-a845-4c97-b7d0-6e09e101d870",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-cl-ascensor-baron-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la station supérieure en 2023, CC BY-SA 4.0."
+        },
+        {
+          "eventId": "apply-32385067-1495-4a2d-8288-3984c6ba8c19",
+          "appliedAt": "2026-11-29T16:40:31.410Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "23923127-a845-4c97-b7d0-6e09e101d870",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-cl-ascensor-baron-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-cl-ascensor-baron-20261129/audit.json",
+          "summary": "Histoire : ouverture du funiculaire électrique le 17 avril 1909."
+        }
+      ],
+      "nextAction": "Renouveler les horaires après 2026 et contrôler régulièrement le service et les tarifs. Conserver la ligne et dater chaque nouvel Apply ou import.",
+      "sources": [
+        {
+          "label": "Ascenval — état et horaires",
+          "url": "https://www.ascenval.cl/ascensores/baron",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Ascenval — histoire de l’ouverture en 1909",
+          "url": "https://www.ascenval.cl/documentos/Las%20Canas%20Memoria.pdf",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Mapa Valpo — histoire et moteur électrique",
+          "url": "https://mapa.valpo.net/content/ascensor-baron",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Biblioteca del Congreso Nacional — protection historique",
+          "url": "https://www.bcn.cl/leychile/Navegar/imprimir?idNorma=124784&idVersion=1998-09-22",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Pindoor — tarifs vérifiés en novembre 2026",
+          "url": "https://pindoor.cl/info",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Elijo Valparaíso — tarifs 2026",
+          "url": "https://elijovalparaiso.cl/ascensores-de-valparaiso/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "OpenStreetMap — Ascensor Barón",
+          "url": "https://www.openstreetmap.org/way/313492962",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — cabine en 2023, Carlos Figueroa Rojas",
+          "url": "https://commons.wikimedia.org/wiki/File:Ascensor_Bar%C3%B3n%2C_Valpara%C3%ADso_20230901.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — station en 2023, Carlos Figueroa Rojas",
+          "url": "https://commons.wikimedia.org/wiki/File:Ascensor_Bar%C3%B3n%2C_Valpara%C3%ADso_20230903_03.jpg",
+          "accessedAt": "2026-11-29"
+        }
+      ]
     }
   ]
 }
