@@ -18,6 +18,8 @@ Les 2 983 Park comprennent **307 fiches visibles et 2 676 masquées**. Les 62 st
 
 Ces lectures constituent une photographie séquentielle, pas une transaction gelée. France et Portugal peuvent continuer à intégrer après le relevé. Avant chaque création, rechercher à nouveau identité, alias, adresse et anciennes fiches dans les deux collections via le client officiel. Aucune date de création, d’export, de publication, de commit ou de revue ne remplace la date réelle d’intégration.
 
+Pour les standalone, consulter d’abord le registre du pays et les identifiants `siteId` déjà intégrés. Dans `SearchStandaloneAttractions`, filtrer par pays, essayer le nom officiel complet puis ses variantes et un terme distinctif court, et parcourir toutes les pages de résultats. La première page d’une recherche mondiale large ne suffit pas à exclure un doublon ; vérifier aussi `SearchParks`, y compris les fiches masquées, avant tout `createIfMissing`.
+
 ## Périmètre géographique et éditorial
 
 - **250 pays et territoires** : les 249 codes ISO 3166-1, plus Kosovo (`XK`), et une file technique distincte `ZZ` pour les pays non résolus. Ce découpage sert au suivi et ne prend pas position sur les souverainetés.
