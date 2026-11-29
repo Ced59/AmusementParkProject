@@ -15,7 +15,7 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 | À qualifier | 1 |
 | En cours | 0 |
 | Bloqué | 0 |
-| Intégration achevée | 0 |
+| Intégration achevée | 1 |
 | Publié, date inconnue | 0 |
 | Hors périmètre enregistré | 0 |
 | Doublon conservé | 0 |
@@ -26,7 +26,7 @@ Pays proposé par rapprochement pour **0** fiches du site sans code pays au rele
 
 Parcs : **0 publiés**, **0 masqués à intégrer**, **0 masqués NotRelevant à réexaminer**, **1 candidats sans fiche**.
 
-Standalone : **0 publiées**, **0 masquées**, **0 candidates sans fiche**. Autres dossiers : **0 types à décider**, **0 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
+Standalone : **1 publiées**, **0 masquées**, **0 candidates sans fiche**. Autres dossiers : **0 types à décider**, **0 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
 
 Revue standalone : **0 pistes dans des fiches Park masquées**, **0 dans des fiches Park publiées**, **0 dossiers sans ID dont l’identité ou le parent reste à résoudre**, **0 dossiers rattachés à un vrai parc**. Ces sous-ensembles ne doivent pas être ajoutés une seconde fois aux totaux précédents.
 
@@ -34,4 +34,5 @@ Chaque candidat passe par une qualification avant création. Le type proposé ne
 
 | ID stable | Lieu | Localité | Type / proposition | Présence relevée | État | Dernière intégration UTC | Affectation | Suite / sources |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| SM-candidate-discovery-funivia-di-san-marino-20261129 | Funivia di San Marino | Piazzale Campo della Fiera 10, Borgo Maggiore, Saint-Marin | StandaloneAttraction | Published | Intégration achevée | 2026-11-29T16:01:09.684Z | — | Revoir les horaires saisonniers 2027 et supprimer ou remplacer la règle datée fin 2026 après confirmation officielle. Suivre les tarifs, l’accessibilité et les interruptions techniques ; conserver la ligne et dater tout nouvel Apply ou import. Qualification standalone : AlreadyStandalone. Téléphérique public autonome avec deux gares et billets propres, reliant la commune basse au centre historique ; aucun parc parent n’englobe la ligne. Installations référencées : Funivia di San Marino. Signal source : Visit San Marino : service quotidien et billetterie affichés en novembre 2026 ; fermeture technique d’octobre passée.. [Visit San Marino — parcours, gares, tarifs, horaires, accès et histoire](https://visitsanmarino.com/pub2/VisitSM/en/contenuto/Vivi/Funivia.html) · [AASS — tarif du téléphérique en vigueur depuis mars 2026](https://www.aass.sm/site/home/trasporti/servizio-funivia/tariffe.html) · [Visit San Marino — gare basse et parking P11](https://www.visitsanmarino.com/pub2/VisitSM/en/contenuto/Pianifica-il-viaggio/COME-ARRIVARE.html) · [Wikimedia Commons — deux cabines et gare basse, NikonZ7II, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Funivia_di_San_Marino.jpg) · [Wikimedia Commons — cabine en ligne, Eleassar, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Funivia_di_San_Marino_-_2019-05-07.jpg) |
 | SM-candidate-4e27d1f260a67e | San Marino Adventures | Monte Cerreto | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [Source officielle complémentaire](https://www.sanmarinoadventures.sm/en/prices-schedule.php) |

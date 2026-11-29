@@ -1,0 +1,76 @@
+{
+  "entityId": "84f652b6-0c73-4cd5-a65a-fe08a9b7b190",
+  "dataApplies": [
+    {
+      "operationId": "88d5a77e-b269-445a-b67c-c4062aac9954",
+      "appliedAtUtc": "2026-11-29T15:58:22.3341082Z",
+      "counts": {
+        "created": 3,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "80a6f559-ed06-4f2d-856b-983aae4af548",
+      "appliedAtUtc": "2026-11-29T16:00:11.1843364Z",
+      "counts": {
+        "created": 2,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 1,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "85731e20-e964-42f5-8ecb-fddd0d6770ca",
+      "appliedAtUtc": "2026-11-29T16:01:09.6840025Z",
+      "counts": {
+        "created": 0,
+        "updated": 1,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "photoImports": [
+    {
+      "imageId": "3c442912402f44f68592bcd7e237c88a",
+      "createdAt": "2026-11-29T15:59:08.465Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Funivia_di_San_Marino.jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "2736dc5b1c8a4b99a364e4ca52d8ad1a",
+      "createdAt": "2026-11-29T15:59:42.913Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Funivia_di_San_Marino_-_2019-05-07.jpg",
+      "isPublished": true
+    }
+  ],
+  "sitePublication": {
+    "operationId": "94ad7480-c487-4ec0-a328-2035d24850b3",
+    "appliedAtUtc": "2026-11-29T16:01:42.6635892Z",
+    "url": "https://amusement-parks.fun/fr/attraction/84f652b6-0c73-4cd5-a65a-fe08a9b7b190/funivia-di-san-marino"
+  },
+  "facebookAttempts": [
+    {
+      "id": "a1ed571f5bc646688ef6ad6f6d003dd1",
+      "status": "Failed",
+      "failureCode": "preview-page-not-ready",
+      "failureMessage": "La page publique n'a pas pu être préparée pour son aperçu Facebook.",
+      "externalPostUrl": null
+    }
+  ],
+  "facebookPublication": {
+    "id": "96423ba25bbf4162a5f3ca1b1808f9fc",
+    "status": "Published",
+    "publishedAtUtc": "2026-11-29T16:03:50.1546944Z",
+    "externalPostId": "1285475681307050_122129328171424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129328171424431"
+  }
+}
