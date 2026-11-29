@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-29",
+  "entityId": "c69bf0a3-c3cf-4617-a90e-00ceba5613cf",
+  "legacyParkId": "df12d964-2603-47f8-8a0f-54ad6864760a",
+  "oldParkItemId": "83c1d131-f26e-4702-b72c-ef5ad3d26b0d",
+  "oldParkItemName": "Hexenexpress",
+  "duplicateCheck": "PDE SearchParks and SearchStandaloneAttractions for Schöckl, Schoeckl, Schockl; old hidden Park exported and item confirmed distinct.",
+  "officialSource": "https://www.holding-graz.at/de/schoeckl-seilbahn/",
+  "score": 91,
+  "dataQualityLevel": "Good",
+  "publicationBlockers": [],
+  "photoCount": 2,
+  "publicPhotoApi": "https://amusement-parks.fun/api/images/STANDALONE_ATTRACTION/c69bf0a3-c3cf-4617-a90e-00ceba5613cf/STANDALONE_ATTRACTION?page=1&size=10",
+  "languages": [
+    "fr",
+    "en",
+    "de",
+    "nl",
+    "it",
+    "es",
+    "pl",
+    "pt"
+  ],
+  "remainingAction": "Refresh spring timetable and fares before 2027-02-28."
+}
