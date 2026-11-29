@@ -5861,7 +5861,7 @@
       "assignedTo": null,
       "lastDataIntegrationAt": null,
       "integrationHistory": [],
-      "nextAction": "Rechercher les alias dans Park et Standalone via PDE, y compris les fiches masquées ; créer ou compléter la fiche selon le résultat, publier avec photos exactes puis Facebook, consigner les reçus et la date du dernier Apply ou ImportPhoto sans supprimer cette ligne.",
+      "nextAction": "Rechercher les alias dans Park et Standalone via PDE, y compris les fiches masquées ; créer ou compléter la fiche selon le résultat et importer les photos exactes. Publier la fiche et Facebook seulement lorsque la demande en cours autorise explicitement ces publications ; consigner les reçus et la date du dernier Apply de données ou ImportPhoto sans supprimer cette ligne.",
       "sources": [
         {
           "label": "Gestionnaire — Sky Bridge, 65 mètres, vue à 300 mètres",
@@ -5924,7 +5924,7 @@
       "assignedTo": null,
       "lastDataIntegrationAt": null,
       "integrationHistory": [],
-      "nextAction": "Rechercher les alias dans Park et Standalone via PDE, y compris les fiches masquées ; créer ou compléter la fiche selon le résultat, publier avec photos exactes puis Facebook, consigner les reçus et la date du dernier Apply ou ImportPhoto sans supprimer cette ligne.",
+      "nextAction": "Rechercher les alias dans Park et Standalone via PDE, y compris les fiches masquées ; créer ou compléter la fiche selon le résultat et importer les photos exactes. Publier la fiche et Facebook seulement lorsque la demande en cours autorise explicitement ces publications ; consigner les reçus et la date du dernier Apply de données ou ImportPhoto sans supprimer cette ligne.",
       "sources": [
         {
           "label": "Billetterie — offre du belvédère Al Faisaliah, 115 SAR adulte / 46 SAR enfant affichés",
