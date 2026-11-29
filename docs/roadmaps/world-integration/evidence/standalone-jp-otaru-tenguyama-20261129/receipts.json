@@ -1,0 +1,61 @@
+{
+  "entityId": "02dfed3f-81ce-4578-bc1d-b9b0a81396ee",
+  "dataApplies": [
+    {
+      "operationId": "84e7d498-f384-4cd6-bcfd-e9b64a10245a",
+      "appliedAtUtc": "2026-11-29T16:57:35.3414803Z",
+      "counts": {
+        "created": 3,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "9357cce2-c095-4a0d-9bb7-b5d7eb9e452c",
+      "appliedAtUtc": "2026-11-29T16:59:08.431984Z",
+      "counts": {
+        "created": 0,
+        "updated": 1,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "c3be0fd8-c522-421f-ada8-5b1b294794a5",
+      "appliedAtUtc": "2026-11-29T16:59:31.3855755Z",
+      "counts": {
+        "created": 1,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 1,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "photoImports": [
+    {
+      "imageId": "1cdc63e6f07c4ea4a925b94d8488c4f8",
+      "createdAt": "2026-11-29T16:57:50.808Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Otaru_ropeway.jpg",
+      "isPublished": true
+    }
+  ],
+  "sitePublication": {
+    "operationId": "caa60eb4-13d6-435e-a2b4-dc6c2fdea06a",
+    "appliedAtUtc": "2026-11-29T16:59:57.2333273Z",
+    "url": "https://amusement-parks.fun/fr/attraction/02dfed3f-81ce-4578-bc1d-b9b0a81396ee/otaru-tenguyama-ropeway"
+  },
+  "facebookPublication": {
+    "id": "cac868f63ea94256bfa0bd07a61364db",
+    "status": "Published",
+    "publishedAtUtc": "2026-11-29T17:00:57.0384964Z",
+    "externalPostId": "1285475681307050_122129342457424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129342457424431"
+  }
+}
