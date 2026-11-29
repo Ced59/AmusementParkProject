@@ -1,0 +1,18 @@
+{
+  "completenessScore": 89,
+  "dataQualityLevel": "Good",
+  "applicableMaxPoints": 74,
+  "earnedPoints": 66,
+  "publicationBlockers": [],
+  "formulaicPublicTextIssue": null,
+  "entityId": "0f1bcafa-da43-4598-ab6a-b88bf844f0b2",
+  "publishedPhotoCount": 1,
+  "descriptionLanguageCount": 8,
+  "historyEventCount": 1,
+  "notes": [
+    "Photo de 2007 explicitement datée et créditée, non présentée comme vue actuelle.",
+    "Horaire hebdomadaire saisi pour les jours sans contradiction ; mercredi omis car tableau 11 h et note de révision 12 h incohérents.",
+    "Tarifs affichés pour 2025–2026 : aucun tarif actuel structuré attribué à la télécabine.",
+    "Première tentative Facebook en échec avant Meta (SSR sans métadonnées SEO) ; après rétablissement SEO, publication confirmée avec URL et reçu distincts."
+  ]
+}

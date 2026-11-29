@@ -2790,6 +2790,155 @@
       ]
     },
     {
+      "entryId": "RO-candidate-discovery-telecabina-sinaia-20261129",
+      "name": "Telecabina Sinaia — Cota 1400",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Téléphérique pendulaire à grandes cabines",
+      "locality": "Sinaia, Prahova, Roumanie",
+      "siteId": "0f1bcafa-da43-4598-ab6a-b88bf844f0b2",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T15:14:13.118Z",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "Exploitant : le tronçon Sinaia–Cota 1400 annonce une circulation le 29 novembre 2026 ; Gondola Sinaia 1000–1400 reste arrêtée.",
+      "identityConfidence": "Gare du centre-ville et tracé distincts de la Gondola Sinaia (Cota 1000) et de la luge Sania Alpină ; recherches officielles Park et Standalone par nom et Cota 1400 sans homonyme.",
+      "possibleMatches": [],
+      "aliases": [
+        "Telecabina Sinaia",
+        "Telecabina 1",
+        "Sinaia–Cota 1400 cable car"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T15:13:08.850Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-6ac39c3a-d76a-4168-9e95-0fcfa4c6b05d",
+          "appliedAt": "2026-11-29T15:09:45.870Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "0f1bcafa-da43-4598-ab6a-b88bf844f0b2",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ro-telecabina-sinaia-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Identité, coordonnées, statut et huit descriptions sourcées du tronçon Sinaia–Cota 1400."
+        },
+        {
+          "eventId": "image-137b457fb3db4d309272ea038d4b547d",
+          "appliedAt": "2026-11-29T15:10:20.451Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "0f1bcafa-da43-4598-ab6a-b88bf844f0b2",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ro-telecabina-sinaia-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo de la télécabine à Cota 1400 prise en 2007, publiée avec licence CC BY 3.0, crédit et légendes en huit langues."
+        },
+        {
+          "eventId": "apply-7063fe3a-ea61-4efa-9a84-2274c6d4cbe1",
+          "appliedAt": "2026-11-29T15:11:27.519Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "0f1bcafa-da43-4598-ab6a-b88bf844f0b2",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ro-telecabina-sinaia-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Condition d’accès sourcée : vérifier le bulletin quotidien de l’exploitant."
+        },
+        {
+          "eventId": "apply-0a69416e-d6b6-48ff-a87a-eb958180309f",
+          "appliedAt": "2026-11-29T15:12:16.426Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "0f1bcafa-da43-4598-ab6a-b88bf844f0b2",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ro-telecabina-sinaia-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Événement historique d’ouverture du premier tronçon en 1971, sourcé par la presse contemporaine."
+        },
+        {
+          "eventId": "apply-01911eda-8919-4f4a-872a-443401c3f2ff",
+          "appliedAt": "2026-11-29T15:13:08.850Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "0f1bcafa-da43-4598-ab6a-b88bf844f0b2",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-ro-telecabina-sinaia-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-ro-telecabina-sinaia-20261129/audit.json",
+          "summary": "Horaires habituels sourcés pour six jours ; mercredi non codé vu la contradiction du site officiel. Audit 89/100, aucune anomalie bloquante."
+        }
+      ],
+      "nextAction": "Compléter le tarif propre à la télécabine lorsque l’exploitant publiera les prix 2026–2027. Clarifier l’horaire du mercredi (11 h dans le tableau, révision jusqu’à 12 h dans la note) avant de l’ajouter. Vérifier le service quotidien et rechercher une photo récente du premier tronçon librement réutilisable. Ne pas republier Facebook pour une simple mise à jour.",
+      "sources": [
+        {
+          "label": "Exploitant — état du 29 novembre 2026 et billet commun",
+          "url": "https://sinaiago.ro/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Exploitant — horaires et tarifs 2025–2026",
+          "url": "https://sinaiago.ro/partiile-de-schi-tarife/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Exploitant — trajet distinct de la gondole",
+          "url": "https://sinaiago.ro/partiile-de-schi-informatii/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Presse de février 1971 conservée par la bibliothèque de Deva",
+          "url": "https://www.bibliotecadeva.ro/periodice/sportul/1971/02/sportul_1971_02_6616.pdf",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "OpenStreetMap — gare Telecabina Sinaia",
+          "url": "https://www.openstreetmap.org/node/320015727",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — photo exacte de la télécabine à Cota 1400, 2007, Laurap, CC BY 3.0",
+          "url": "https://commons.wikimedia.org/wiki/File:Sinaia_telecabin%C4%83.jpg",
+          "accessedAt": "2026-11-29"
+        }
+      ],
+      "countryCodeAtInventory": "RO",
+      "countryResolution": null,
+      "standaloneAssessment": {
+        "relation": "AlreadyStandalone",
+        "reviewedAt": "2026-11-29",
+        "attractions": [
+          {
+            "name": "Telecabina Sinaia — Cota 1400",
+            "source": "Exploitant — trajet distinct de la gondole",
+            "url": "https://sinaiago.ro/partiile-de-schi-informatii/",
+            "family": "Aerial tramway",
+            "sourceVenueName": "Sinaia ski area",
+            "sourceLifecycleSignal": "Operating",
+            "sourceLocality": "Sinaia, Prahova"
+          }
+        ],
+        "rationale": "Installation de transport touristique du centre-ville vers Cota 1400, distincte de la Gondola Sinaia (Cota 1000–1400) et de la luge déjà publiée."
+      },
+      "lastEditorialAudit": {
+        "evidence": "docs/roadmaps/world-integration/evidence/standalone-ro-telecabina-sinaia-20261129/audit.json",
+        "score": 89,
+        "publicationBlockers": []
+      },
+      "publication": {
+        "site": {
+          "status": "Published",
+          "url": "https://amusement-parks.fun/fr/attraction/0f1bcafa-da43-4598-ab6a-b88bf844f0b2/telecabina-sinaia-cota-1400",
+          "publishedAtUtc": "2026-11-29T15:14:13.118Z",
+          "evidence": "PARK_DATA_EDITOR:apply:8694f01f-95f8-4be6-bd4c-332961d04b5e"
+        },
+        "facebook": {
+          "id": "fa2bdabc82cf479ca75aea0579097a5e",
+          "status": "Published",
+          "publishedAtUtc": "2026-11-29T15:18:11.7217118Z",
+          "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129324679424431",
+          "externalPostId": "1285475681307050_122129324679424431",
+          "url": "https://amusement-parks.fun/fr/attraction/0f1bcafa-da43-4598-ab6a-b88bf844f0b2/telecabina-sinaia-cota-1400"
+        }
+      }
+    },
+    {
       "entryId": "RO-park-ad4393cb-ab3c-4bc5-bbb9-ac4006b04d3f",
       "name": "Terra Park",
       "entityKind": "Park",
