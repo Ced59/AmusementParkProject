@@ -16,7 +16,7 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 | À qualifier | 19 |
 | En cours | 0 |
 | Bloqué | 0 |
-| Intégration achevée | 3 |
+| Intégration achevée | 4 |
 | Publié, date inconnue | 0 |
 | Hors périmètre enregistré | 4 |
 | Doublon conservé | 0 |
@@ -27,7 +27,7 @@ Pays proposé par rapprochement pour **0** fiches du site sans code pays au rele
 
 Parcs : **0 publiés**, **8 masqués à intégrer**, **4 masqués NotRelevant à réexaminer**, **16 candidats sans fiche**.
 
-Standalone : **3 publiées**, **0 masquées**, **0 candidates sans fiche**. Autres dossiers : **0 types à décider**, **3 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
+Standalone : **4 publiées**, **0 masquées**, **0 candidates sans fiche**. Autres dossiers : **0 types à décider**, **3 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
 
 Revue standalone : **2 pistes dans des fiches Park masquées**, **0 dans des fiches Park publiées**, **3 dossiers sans ID dont l’identité ou le parent reste à résoudre**, **1 dossiers rattachés à un vrai parc**. Ces sous-ensembles ne doivent pas être ajoutés une seconde fois aux totaux précédents.
 
@@ -55,6 +55,7 @@ Chaque candidat passe par une qualification avant création. Le type proposé ne
 | NO-candidate-859a6bcf302b48 | Kristiansand Zoo and Amusement Park | Kristiansand Municipality | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_zoos_by_country#Norway) |
 | NO-candidate-dc9007229ffe71 | Kristiansand Zoo and Amusement Park | Kristiansand , Agder | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_amusement_parks_in_Europe#Norway) |
 | NO-park-7f5879fe-03b9-4684-9289-7440f343dcb6 | Lilleputthammer | — | Park | Hidden | À intégrer | Inconnue — non inventée | — | Intégration éditoriale complète : la fiche masquée est une coquille, pas une intégration achevée. Signal source : Operating. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) · [RCDB](https://rcdb.com/5484.htm) |
+| NO-candidate-discovery-loen-skylift-20261129 | Loen Skylift | Loen–Hoven, Stryn, Vestland, Norvège | StandaloneAttraction | Published | Intégration achevée | 2026-11-29T18:31:48.968Z | — | Revoir les horaires exceptionnels de fin décembre et actualiser tarifs et calendrier 2027 depuis l’exploitant. Conserver la ligne et dater chaque nouvel Apply ; ne pas republier le même post Facebook. Signal source : Exploitant : tarifs et heures de la saison hivernale 2026–27 publiés, y compris la fermeture technique de début décembre.. [Exploitant — heures et prix](https://en.loenskylift.no/opening-hours-and-prices) · [Exploitant — date d’ouverture](https://en.loenskylift.no/press) · [Exploitant — état du service](https://en.loenskylift.no/live) · [Wikimedia Commons — panorama du fjord](https://commons.wikimedia.org/wiki/File:Loen_Skylift.jpg) · [Wikimedia Commons — gare supérieure](https://commons.wikimedia.org/wiki/File:Loen_Skylift_springtime.jpg) |
 | NO-candidate-standalone-d260da7abe6a83 | Luge Wiegand — Stavanger | — | À qualifier ; proposé : StandaloneAttraction | PossibleExisting | À qualifier | Inconnue — non inventée | — | Installation fixe documentée ; identité exacte, appartenance à un vrai parc ou autonomie encore à résoudre. Ne pas compter comme création standalone certaine. Rechercher noms, adresse et coordonnées dans Park et StandaloneAttraction via le client officiel avant toute décision. Qualification standalone : ParentToResolve. Installation fixe documentée ; identité exacte, appartenance à un vrai parc ou autonomie encore à résoudre. Ne pas compter comme création standalone certaine. Installations référencées : Stavanger. [Wiegand — références constructeur](https://www.wiegandslide.com/en/products/summer-toboggan-run/references.html?wgrls=253#location-id-1360) |
 | NO-park-6b9a6cab-0a93-497a-a936-e53bb2df69f7 | Lunds Tivoli | — | Park | Hidden | Hors périmètre enregistré | Inconnue — non inventée | — | Classement NotRelevant hérité ; vérifier une preuve de lieu fixe avant toute réouverture. Les exploitants forains ne sont pas des parcs. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) |
 | NO-park-c5458477-3b4b-4ea2-b92c-9131c8cb963a | Namsskogan Familiepark | — | Park | Hidden | À intégrer | Inconnue — non inventée | — | Intégration éditoriale complète : la fiche masquée est une coquille, pas une intégration achevée. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) |

@@ -1,0 +1,29 @@
+{
+  "entity": "Loen Skylift",
+  "siteId": "291ef5ed-b4fe-4150-befc-39b72c7db130",
+  "checkedAt": "2026-11-29",
+  "counts": {
+    "descriptions": 8,
+    "images": 2,
+    "events": 1,
+    "pricingOffers": 6,
+    "openingRules": 9,
+    "publicTextFieldsChecked": 128
+  },
+  "issues": [],
+  "sources": [
+    "https://en.loenskylift.no/opening-hours-and-prices",
+    "https://en.loenskylift.no/press",
+    "https://en.loenskylift.no/live"
+  ],
+  "entityId": "291ef5ed-b4fe-4150-befc-39b72c7db130",
+  "completenessScore": 91,
+  "publicationBlockers": [],
+  "notes": [
+    "Téléphérique touristique indépendant Loen–Hoven confirmé par son site officiel ; recherches PDE Park et Standalone et registre NO vérifiés avant création.",
+    "Six tarifs de la saison hivernale 2026–27 et neuf règles horaires structurées issues de l’exploitant ; interruption d’entretien du 30 novembre au 6 décembre. Les horaires exceptionnels de fin décembre seront à contrôler séparément.",
+    "Ouverture officielle le 20 mai 2017, histoire sourcée et traduite en huit langues.",
+    "Deux photos exactes de Loen Skylift inspectées : panorama du fjord et gare supérieure au printemps. Blak-ah, Wikimedia Commons, CC BY-SA 4.0, crédits et textes alternatifs renseignés.",
+    "Export frais : huit descriptions, deux photos, un événement, six tarifs, neuf règles horaires ; 128 champs de texte sans anomalie UTF-8 ; score 91/100 sans bloqueur."
+  ]
+}

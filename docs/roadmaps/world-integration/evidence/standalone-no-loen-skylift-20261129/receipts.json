@@ -1,0 +1,55 @@
+{
+  "entityId": "291ef5ed-b4fe-4150-befc-39b72c7db130",
+  "dataApplies": [
+    {
+      "operationId": "38463b0c-9016-4f15-b5ff-0a3d98c91ebd",
+      "appliedAtUtc": "2026-11-29T18:30:43.707814Z",
+      "counts": {
+        "created": 3,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 0,
+        "warnings": 0,
+        "errors": 0
+      }
+    },
+    {
+      "operationId": "e22d24b7-e946-46cc-a1a4-9d1eeadb7081",
+      "appliedAtUtc": "2026-11-29T18:31:48.9686731Z",
+      "counts": {
+        "created": 1,
+        "updated": 0,
+        "deleted": 0,
+        "unchanged": 1,
+        "warnings": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "photoImports": [
+    {
+      "imageId": "76c3baf812b74bb5b359e53d9e6a5881",
+      "createdAt": "2026-11-29T18:31:04.538Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Loen_Skylift.jpg",
+      "isPublished": true
+    },
+    {
+      "imageId": "0c1db4c202c04e439933ea94de9e17cf",
+      "createdAt": "2026-11-29T18:31:25.64Z",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Loen_Skylift_springtime.jpg",
+      "isPublished": true
+    }
+  ],
+  "sitePublication": {
+    "operationId": "74889ef2-15a4-4edb-ab77-d10a7e4ca131",
+    "appliedAtUtc": "2026-11-29T18:32:27.2160637Z",
+    "url": "https://amusement-parks.fun/fr/attraction/291ef5ed-b4fe-4150-befc-39b72c7db130/loen-skylift"
+  },
+  "facebookPublication": {
+    "id": "ee9092919f3641b29c0bddf5d4d2d1e3",
+    "status": "Published",
+    "publishedAtUtc": "2026-11-29T18:32:53.6783324Z",
+    "externalPostId": "1285475681307050_122129351397424431",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122129351397424431"
+  }
+}
