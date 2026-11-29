@@ -1,0 +1,30 @@
+{
+  "entity": "Masada Cable Car",
+  "siteId": "82b6c28a-71ad-4a47-b3fe-51617a9d9630",
+  "checkedAt": "2026-11-29",
+  "counts": {
+    "descriptions": 8,
+    "images": 2,
+    "events": 1,
+    "pricingOffers": 4,
+    "openingRules": 2,
+    "publicTextFieldsChecked": 112
+  },
+  "issues": [],
+  "sources": [
+    "https://en.parks.org.il/article/the-masada-cable-car/",
+    "https://en.parks.org.il/reserve-park/masada-national-park/",
+    "https://www.parks.org.il/reserve-park/%D7%92%D7%9F-%D7%9C%D7%90%D7%95%D7%9E%D7%99-%D7%9E%D7%A6%D7%93%D7%94/"
+  ],
+  "entityId": "82b6c28a-71ad-4a47-b3fe-51617a9d9630",
+  "completenessScore": 91,
+  "publicationBlockers": [],
+  "notes": [
+    "Téléphérique exploité dans le parc national mais vendu séparément de son entrée ; entité autonome pertinente. Recherches PDE Park et Standalone par Masada, Massada et Cable Car sans correspondance.",
+    "L’autorité des parcs confirme l’accès côté Est, la durée d’environ trois minutes, les horaires saisonniers, la dernière montée une heure avant fermeture et la reconstruction de 1998.",
+    "La page officielle en hébreu distingue les quatre tarifs du téléphérique des droits d’entrée au parc. Les horaires structurés couvrent uniquement l’hiver 2026–27 et les fêtes doivent être vérifiées à part.",
+    "Deux photos exactes inspectées : cabine et gare haute/passerelle. Tiia Monto, Wikimedia Commons, CC BY-SA 3.0, crédits et textes alternatifs en huit langues.",
+    "Le jour exact de la reconstruction n’étant pas documenté, l’événement historique a la précision Year pour 1998.",
+    "Export frais : huit descriptions, deux photos, un événement, quatre tarifs, deux règles horaires ; 112 champs de texte sans anomalie UTF-8 ; score 91/100 sans bloqueur."
+  ]
+}

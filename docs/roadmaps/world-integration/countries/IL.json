@@ -1895,6 +1895,101 @@
           "accessedAt": "2026-10-22"
         }
       ]
+    },
+    {
+      "entryId": "IL-candidate-discovery-masada-cable-car-20261129",
+      "name": "Masada Cable Car",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Téléphérique touristique",
+      "locality": "Entrée Est de Massada, route 90, désert de Judée, Israël",
+      "siteId": "82b6c28a-71ad-4a47-b3fe-51617a9d9630",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T18:13:46.440Z",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "Page officielle de l’autorité des parcs : exploitation courante, horaires saisonniers et tarif distinct de l’entrée au parc national.",
+      "identityConfidence": "Haute : installation et billets distincts confirmés par l’exploitant, deux photos exactes, aucune correspondance PDE.",
+      "possibleMatches": [],
+      "aliases": [
+        "Masada Cableway",
+        "Massada cable car",
+        "רכבל מצדה"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T18:13:11.764Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-35a6ef06-6e06-4d2b-88df-6c268c2826c1",
+          "appliedAt": "2026-11-29T18:10:49.087Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "82b6c28a-71ad-4a47-b3fe-51617a9d9630",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-il-masada-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création : identité, huit descriptions, quatre tarifs et horaires hivernaux."
+        },
+        {
+          "eventId": "image-d5f92b887cdb4c0fa5721f4511c85902",
+          "appliedAt": "2026-11-29T18:11:09.720Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "82b6c28a-71ad-4a47-b3fe-51617a9d9630",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-il-masada-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la cabine sur la falaise, CC BY-SA 3.0."
+        },
+        {
+          "eventId": "image-6d229a1e9e2f43b2a85db12fc139fa6f",
+          "appliedAt": "2026-11-29T18:11:30.778Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "82b6c28a-71ad-4a47-b3fe-51617a9d9630",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-il-masada-cable-car-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la gare haute et de sa passerelle, CC BY-SA 3.0."
+        },
+        {
+          "eventId": "apply-912e69bd-5acd-4beb-a154-1b904a946fd0",
+          "appliedAt": "2026-11-29T18:13:11.764Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "82b6c28a-71ad-4a47-b3fe-51617a9d9630",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-il-masada-cable-car-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-il-masada-cable-car-20261129/audit.json",
+          "summary": "Historique corrigé avec une précision à l’année 1998 ; audit final à 91/100 sans bloqueur."
+        }
+      ],
+      "nextAction": "Vérifier les jours fériés et le calendrier d’été avant d’étendre les horaires structurés ; actualiser les quatre tarifs à partir de la page officielle. Conserver la ligne et dater chaque nouvel Apply ; ne pas republier le même post Facebook.",
+      "sources": [
+        {
+          "label": "Autorité des parcs — téléphérique",
+          "url": "https://en.parks.org.il/article/the-masada-cable-car/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Autorité des parcs — parc national et horaires",
+          "url": "https://en.parks.org.il/reserve-park/masada-national-park/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Autorité des parcs — tarifs hébreux",
+          "url": "https://www.parks.org.il/reserve-park/%D7%92%D7%9F-%D7%9C%D7%90%D7%95%D7%9E%D7%99-%D7%9E%D7%A6%D7%93%D7%94/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — cabine",
+          "url": "https://commons.wikimedia.org/wiki/File:Masada_cableway.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — gare haute",
+          "url": "https://commons.wikimedia.org/wiki/File:Masada_Cableway_station.jpg",
+          "accessedAt": "2026-11-29"
+        }
+      ]
     }
   ]
 }
