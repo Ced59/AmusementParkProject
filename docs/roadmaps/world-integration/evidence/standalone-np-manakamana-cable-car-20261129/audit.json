@@ -1,0 +1,33 @@
+{
+  "entity": "Manakamana Cable Car",
+  "siteId": "7bf7ec9d-acbc-41c3-b26f-c97d44255b8f",
+  "checkedAt": "2026-11-29",
+  "counts": {
+    "descriptions": 8,
+    "images": 2,
+    "events": 1,
+    "pricingOffers": 4,
+    "openingRules": 1,
+    "publicTextFieldsChecked": 104
+  },
+  "issues": [],
+  "sources": [
+    "https://manakamanacablecar.com/cable-car/",
+    "https://manakamanacablecar.com/about-us/",
+    "https://www.openstreetmap.org/search?query=Manakamana%20Cable%20Car%20Station%20Kurintar"
+  ],
+  "notes": [
+    "Les quatre tarifs encodés sont ceux des visiteurs népalais en NPR ; la page officielle affiche d’autres devises pour les visiteurs indiens, SAARC et étrangers.",
+    "La page de l’exploitant donne des seuils contradictoires pour la taille des enfants et l’âge des personnes âgées ; les offres ne prétendent pas résoudre cette divergence.",
+    "Une règle quotidienne comporte deux plages, 08:00–12:00 et 13:30–17:00 ; les fermetures spéciales de maintenance ou de fête doivent être vérifiées auprès de l’exploitant.",
+    "Deux photos exactes de la ligne ont été inspectées et créditées en huit langues (CC BY-SA 4.0 et 3.0).",
+    "L’ouverture du 24 novembre 1998 est confirmée par la page historique de l’exploitant.",
+    "Autonomie confirmée par l’exploitant : billet de téléphérique distinct du temple ; recherches PDE Park et Standalone et dernier registre NP sans correspondance.",
+    "Quatre tarifs domestiques NPR de l’exploitant, avec limitation explicite aux voyageurs népalais ; les prix INR/USD ne sont pas convertis artificiellement.",
+    "Horaires officiels quotidiens avec pause de 12 h à 13 h 30 ; journées de fête et maintenance à vérifier séparément.",
+    "Export frais : 104 champs localisés sans anomalie UTF-8 ; score Excellent 97/100 sans bloqueur."
+  ],
+  "entityId": "7bf7ec9d-acbc-41c3-b26f-c97d44255b8f",
+  "completenessScore": 97,
+  "publicationBlockers": []
+}
