@@ -1564,6 +1564,110 @@
           "accessedAt": "2026-11-29"
         }
       ]
+    },
+    {
+      "entryId": "CL-candidate-discovery-ascensor-el-peral-20261129",
+      "name": "Ascensor El Peral",
+      "entityKind": "StandaloneAttraction",
+      "proposedEntityKind": "StandaloneAttraction",
+      "category": "Funiculaire patrimonial",
+      "locality": "Plaza de Justicia – Paseo Yugoslavo, Valparaíso, Chili",
+      "siteId": "9bc41955-f88f-4d91-a237-1ea5a36f3718",
+      "legacySiteIds": [],
+      "presence": "Published",
+      "presenceObservedAt": "2026-11-29T16:34:59.293Z",
+      "editorialStatus": "Integrated",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": "Operating",
+      "sourceLifecycleSignal": "Ascenval et Pindoor le signalent en service le 29 novembre 2026.",
+      "identityConfidence": "Haute : ligne distincte entre Plaza de Justicia et Paseo Yugoslavo ; recherches PDE Park et Standalone par nom et lieux sans correspondance ; deux photos exactes.",
+      "possibleMatches": [],
+      "aliases": [
+        "Ascensor Peral",
+        "El Peral funicular"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": "2026-11-29T16:34:22.522Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-b17192ab-4a08-45ee-b5db-87b43aa279a2",
+          "appliedAt": "2026-11-29T16:33:12.431Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "9bc41955-f88f-4d91-a237-1ea5a36f3718",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-cl-ascensor-el-peral-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Création : identité, emplacement, huit descriptions, deux tarifs 2026 et horaires bornés."
+        },
+        {
+          "eventId": "image-18bda3e05d34442d9f24de4cf367932b",
+          "appliedAt": "2026-11-29T16:33:39.310Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "9bc41955-f88f-4d91-a237-1ea5a36f3718",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-cl-ascensor-el-peral-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la voie et d’une cabine de l’Ascensor El Peral en 2023."
+        },
+        {
+          "eventId": "image-3e0d90ed861c48ebb73a48622eb18317",
+          "appliedAt": "2026-11-29T16:33:58.435Z",
+          "outcome": "partial",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "9bc41955-f88f-4d91-a237-1ea5a36f3718",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-cl-ascensor-el-peral-20261129/receipts.json",
+          "auditEvidence": null,
+          "summary": "Photo exacte de la station supérieure El Peral en 2023."
+        },
+        {
+          "eventId": "apply-10451361-a21b-48db-bc75-1a4a91ca4f61",
+          "appliedAt": "2026-11-29T16:34:22.522Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "9bc41955-f88f-4d91-a237-1ea5a36f3718",
+          "evidence": "docs/roadmaps/world-integration/evidence/standalone-cl-ascensor-el-peral-20261129/receipts.json",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-cl-ascensor-el-peral-20261129/audit.json",
+          "summary": "Histoire : remise en service d’octobre 2016 après restauration."
+        }
+      ],
+      "nextAction": "Confirmer toute modification du service et des tarifs et renouveler les horaires pour 2027 sur source récente. Les sources divergent sur 1901 ou 1902 pour l’ouverture initiale : préciser seulement si une preuve primaire permet de trancher. Conserver la ligne et dater chaque nouvel Apply ou import.",
+      "sources": [
+        {
+          "label": "Ascenval — état, horaires et restauration",
+          "url": "https://www.ascenval.cl/ascensores/el-peral",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Biblioteca del Congreso Nacional — protection historique",
+          "url": "https://www.bcn.cl/leychile/Navegar/imprimir?idNorma=124784&idVersion=1998-09-22",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Pindoor — tarifs vérifiés en novembre 2026",
+          "url": "https://pindoor.cl/info",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Elijo Valparaíso — tarifs 2026",
+          "url": "https://elijovalparaiso.cl/ascensores-de-valparaiso/",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "OpenStreetMap — station El Peral",
+          "url": "https://www.openstreetmap.org/node/257689246",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — trajet El Peral en 2023, Carlos Figueroa Rojas",
+          "url": "https://commons.wikimedia.org/wiki/File:Ascensor_El_Peral%2C_Valpara%C3%ADso_20230902_01.jpg",
+          "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "Wikimedia Commons — station El Peral en 2023, Carlos Figueroa Rojas",
+          "url": "https://commons.wikimedia.org/wiki/File:Ascensor_El_Peral%2C_Valpara%C3%ADso_20230902_02.jpg",
+          "accessedAt": "2026-11-29"
+        }
+      ]
     }
   ]
 }
