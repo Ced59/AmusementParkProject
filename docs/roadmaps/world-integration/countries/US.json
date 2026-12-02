@@ -73093,7 +73093,7 @@
       "assignedTo": null,
       "lastDataIntegrationAt": null,
       "integrationHistory": [],
-      "nextAction": "Piste d’attraction autonome dans un domaine touristique ou sur un site dédié. Proposition à confirmer avec l’exploitant et la recherche des anciennes identités ; aucune migration automatique. Fiche Park existante : vérifier une migration vers StandaloneAttraction plutôt que créer un doublon. Rechercher noms, adresse et coordonnées dans Park et StandaloneAttraction via le client officiel avant toute décision.",
+      "nextAction": "Contrôle du 2 décembre 2026 : piste indépendante exploitée sur son propre site, déjà représentée par cette fiche Park masquée. Rechercher Park et StandaloneAttraction dans le client officiel avant toute migration, sans créer de doublon. L'exploitant publie horaires et billets, mais ses images n'ont pas de licence de republication vérifiée. Le Labor Ledger du NCDOL montre la piste exacte et crédite sa photothèque ; les conditions générales de l'État excluent expressément les images de l'autorisation de copie des autres documents. Chercher une photo exacte sous licence vérifiable ou obtenir l'autorisation du titulaire avant import, publication du site et Facebook.",
       "sources": [
         {
           "label": "Relevé du site — méthode",
@@ -73114,6 +73114,21 @@
           "label": "RCDB — Mountain Coaster",
           "url": "https://rcdb.com/17259.htm",
           "accessedAt": "2026-10-22"
+        },
+        {
+          "label": "Wilderness Run — exploitant, horaires et identité de la piste",
+          "url": "https://www.wildernessrunalpinecoaster.com/",
+          "accessedAt": "2026-12-02"
+        },
+        {
+          "label": "NCDOL Labor Ledger — photographie de la piste créditée à la photothèque du département",
+          "url": "https://www.labor.nc.gov/documents/files/2020-may-june-edition/open",
+          "accessedAt": "2026-12-02"
+        },
+        {
+          "label": "État de Caroline du Nord — autorisation générale réservée aux fichiers et informations hors images",
+          "url": "https://www.nc.gov/terms",
+          "accessedAt": "2026-12-02"
         }
       ],
       "countryCodeAtInventory": "US",
