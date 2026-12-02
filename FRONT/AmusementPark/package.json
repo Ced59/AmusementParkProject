@@ -57,7 +57,8 @@
     "node-gyp": {
       "undici": "6.29.1"
     },
-    "body-parser": "1.20.9"
+    "body-parser": "1.20.9",
+    "tar": "^8.1.0"
   },
   "dependencies": {
     "@angular/animations": "21.2.25",
