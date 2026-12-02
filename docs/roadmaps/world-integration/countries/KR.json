@@ -4225,7 +4225,7 @@
           "summary": "Article historique approfondi et répétition éditoriale corrigée ; audit final sans blocage."
         }
       ],
-      "nextAction": "Contrôle public du 29 novembre 2026 : aucune photo propre publiée. La galerie de Korea Tourism Organization montre une vue exacte de la Zipwire Arii Hills en octobre 2015 et indique KOGL Type 1, mais exige aussi une demande de téléchargement et limite la réutilisation par usage : clarifier cette autorisation avant import. Chercher une autre vue libre si nécessaire, puis publier avec crédit et dater le reçu réel.",
+      "nextAction": "Contrôle du 2 décembre 2026 : aucune photo propre publiée. La galerie KTO montre une vue exacte de la Zipwire Arii Hills et l'indique KOGL Type 1, licence qui autorise en principe l'usage commercial avec attribution. Ses conditions de téléchargement exigent toutefois une inscription, une demande par usage, le crédit KTO et interdisent la redistribution à un tiers sans consentement. Clarifier la possibilité d'héberger la photo sur le site et de l'utiliser sur Facebook, ou trouver une autre vue exacte libre, avant import ; dater le reçu réel.",
       "sources": [
         {
           "label": "ZipRider — référence constructeur",
@@ -4261,6 +4261,16 @@
           "label": "Korea Tourism Organization — photo exacte candidate, KOGL Type 1 mais téléchargement par demande et utilisation limitée par usage à clarifier",
           "url": "https://korean1.visitkorea.or.kr/kor/nphotogallery/photo.kto?func_name=photo_view&newphotoDTO.photo_code=3312030201510004k&newphotoDTO.searchWord=&newphotoDTO.sub_menu=plan&newphotoDTO.sub_menu_detail=43047",
           "accessedAt": "2026-11-29"
+        },
+        {
+          "label": "KTO Photo Korea — conditions de téléchargement, usages demandés, redistribution et crédit",
+          "url": "https://phoko.visitkorea.or.kr/en/sub/award.kto",
+          "accessedAt": "2026-12-02"
+        },
+        {
+          "label": "KOGL — type 1, utilisation commerciale permise avec attribution",
+          "url": "https://www.kogl.or.kr/info/license.do",
+          "accessedAt": "2026-12-02"
         }
       ],
       "standaloneAssessment": {

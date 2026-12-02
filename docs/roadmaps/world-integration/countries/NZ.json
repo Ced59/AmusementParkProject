@@ -2828,7 +2828,7 @@
       "assignedTo": null,
       "lastDataIntegrationAt": null,
       "integrationHistory": [],
-      "nextAction": "Trouver au moins une photo réutilisable et vérifiée montrant la télécabine actuelle à dix places ; les photos Commons de 2020–2021 concernent l’ancien système remplacé en 2023. Revérifier le tarif et le calendrier officiels, puis créer la fiche, publier Facebook et inscrire les reçus sans effacer cette ligne.",
+      "nextAction": "Contrôle du 2 décembre 2026 : trouver au moins une photo réutilisable montrant la télécabine actuelle à dix places. Les photos Commons de 2020–2021 montrent l'ancien système ; deux vues Commons prises en avril 2026 depuis le sommet ne montrent pas la télécabine. La médiathèque officielle réserve ses images à la promotion des produits et services Skyline Queenstown comme objet principal et impose le crédit : ne pas présumer que la fiche éditoriale du site entre dans cette licence. Obtenir une autorisation adaptée ou une autre photo libre exacte ; revérifier tarif et calendrier, puis intégrer le site et Facebook avec les reçus.",
       "sources": [
         {
           "label": "Exploitant — télécabine, billet propre et accessibilité",
@@ -2849,6 +2849,26 @@
           "label": "Wikimedia Commons — photo de l’ancien système, à ne pas publier comme photo actuelle",
           "url": "https://commons.wikimedia.org/wiki/File:Skyline_Queenstown_Gondola.jpg",
           "accessedAt": "2026-11-28"
+        },
+        {
+          "label": "Skyline Queenstown — médiathèque officielle et conditions d'utilisation",
+          "url": "https://queenstown.skyline.co.nz/trade/",
+          "accessedAt": "2026-12-02"
+        },
+        {
+          "label": "Skyline Queenstown — licence de la médiathèque, promotion comme usage principal et crédit requis",
+          "url": "https://media.skyline.co.nz/queenstown/media/uploads/2026/01/08163320/Media-Terms-of-Use-Skyline-Queenstown.pdf",
+          "accessedAt": "2026-12-02"
+        },
+        {
+          "label": "Wikimedia Commons — vue de Queenstown prise en avril 2026 depuis Skyline, sans cabine visible",
+          "url": "https://commons.wikimedia.org/wiki/File:Queenstown_from_the_air_2026.jpg",
+          "accessedAt": "2026-12-02"
+        },
+        {
+          "label": "Wikimedia Commons — vue nocturne prise en avril 2026 depuis Skyline, sans cabine visible",
+          "url": "https://commons.wikimedia.org/wiki/File:Queenstown_Skyline_at_Night.jpg",
+          "accessedAt": "2026-12-02"
         }
       ],
       "countryCodeAtInventory": "NZ",
