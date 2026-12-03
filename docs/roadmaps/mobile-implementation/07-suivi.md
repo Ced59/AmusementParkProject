@@ -1,0 +1,153 @@
+# Registre de suivi d'implémentation mobile
+
+> Initialisé le 3 décembre 2026. [Roadmap](../mobile-implementation-roadmap.md). Ce fichier suit les lots, pas des PR GitHub déjà créées. Aucun lot exécuté par la PR documentaire. Les preuves sont à renseigner dans la PR qui réalise chaque lot ; conserver l'historique et les décisions NO-GO (ne jamais effacer les capacités du backlog).
+
+Statuts : À faire / En cours / Bloqué / PR ouverte / Merge (preuve de code) / Recetté (preuve complète) / NO-GO conditionnel / Remplacé (ADR + lien). Merge seul ne vaut pas publication ou recette. Une exigence MOB reste non livrée si son critère n'est pas satisfait. Garder liens evidence (SHA, run CI, appareil/OS, rapport, tests et preuve droits si applicable), gates et flags, sans données personnelles ou secrets.
+
+| IMP | Train | Sujet | Statut | PR/commit | Evidence / décision / version réelle |
+|---|---|---|---|---|---|
+| [IMP-001](01-pilote.md#imp-001) | 0.0 | Charte de démarrage et journal des gates | À faire | — | — |
+| [IMP-002](01-pilote.md#imp-002) | 0.0 | Audit des contrats et readiness du parc pilote | À faire | — | — |
+| [IMP-003](01-pilote.md#imp-003) | 0.0 | ADR identité, cartographie, pack, contrats et sécurité | À faire | — | — |
+| [IMP-004](01-pilote.md#imp-004) | 0.0 | Versionnement indépendant et CI isolée | À faire | — | — |
+| [IMP-005](01-pilote.md#imp-005) | 0.0 | Spike KMP/CMP isolé : Android et iOS | À faire | — | — |
+| [IMP-006](01-pilote.md#imp-006) | 0.0 | Spike natif carte, GPS et pack atomique | À faire | — | — |
+| [IMP-007](01-pilote.md#imp-007) | 0.0 | Mesures, ADR finaux, runbooks et gate A | À faire | — | — |
+| [IMP-008](01-pilote.md#imp-008) | 0.1 | Arborescence KMP et pipeline de build | À faire | — | — |
+| [IMP-009](01-pilote.md#imp-009) | 0.1 | OpenAPI et client Kotlin reproductible | À faire | — | — |
+| [IMP-010](01-pilote.md#imp-010) | 0.1 | Thème Compose V6 et composants accessibles | À faire | — | — |
+| [IMP-011](01-pilote.md#imp-011) | 0.1 | Navigation et accueil natifs | À faire | — | — |
+| [IMP-012](01-pilote.md#imp-012) | 0.1 | Capacités, compatibilité et états réseau | À faire | — | — |
+| [IMP-013](01-pilote.md#imp-013) | 0.1 | Observabilité privée et budgets de référence | À faire | — | — |
+| [IMP-014](01-pilote.md#imp-014) | 0.2 | Contrat de manifeste et schéma de pack | À faire | — | — |
+| [IMP-015](01-pilote.md#imp-015) | 0.2 | Générateur offline préconstruit et stockage objet | À faire | — | — |
+| [IMP-016](01-pilote.md#imp-016) | 0.2 | Readiness et catalogue public des packs | À faire | — | — |
+| [IMP-017](01-pilote.md#imp-017) | 0.2 | Base locale et lecture catalogue offline | À faire | — | — |
+| [IMP-018](01-pilote.md#imp-018) | 0.2 | Téléchargements reprenables et vérification | À faire | — | — |
+| [IMP-019](01-pilote.md#imp-019) | 0.2 | Installateur atomique et rollback local | À faire | — | — |
+| [IMP-020](01-pilote.md#imp-020) | 0.2 | Choix du pack, stockage et fraîcheur | À faire | — | — |
+| [IMP-021](01-pilote.md#imp-021) | 0.2 | Recette de la chaîne de packs | À faire | — | — |
+| [IMP-022](01-pilote.md#imp-022) | 0.3 | Catalogue pilote et fiches locales | À faire | — | — |
+| [IMP-023](01-pilote.md#imp-023) | 0.3 | Carte native offline et marqueurs | À faire | — | — |
+| [IMP-024](01-pilote.md#imp-024) | 0.3 | GPS premier plan, direction et précision | À faire | — | — |
+| [IMP-025](01-pilote.md#imp-025) | 0.3 | Lecteur natif de plan officiel | À faire | — | — |
+| [IMP-026](01-pilote.md#imp-026) | 0.3 | App Links du pilote et repli Web | À faire | — | — |
+| [IMP-027](01-pilote.md#imp-027) | 0.4 | Session locale et démarrage | À faire | — | — |
+| [IMP-028](01-pilote.md#imp-028) | 0.4 | Tableau de bord terrain et reprise accueil | À faire | — | — |
+| [IMP-029](01-pilote.md#imp-029) | 0.4 | Enregistrement rapide des tours | À faire | — | — |
+| [IMP-030](01-pilote.md#imp-030) | 0.4 | Expériences non-tour et correction du journal | À faire | — | — |
+| [IMP-031](01-pilote.md#imp-031) | 0.4 | Pause, fin, réouverture et récapitulatif | À faire | — | — |
+| [IMP-032](01-pilote.md#imp-032) | 0.4 | Intégrité et restauration de session | À faire | — | — |
+| [IMP-033](01-pilote.md#imp-033) | 0.5 | Recette P accessibilité, langues et terrain | À faire | — | — |
+| [IMP-034](01-pilote.md#imp-034) | 0.5 | Bêta fermée anonyme et rapport de gate P | À faire | — | — |
+| [IMP-035](02-android-v1.md#imp-035) | 0.6 | Recherche globale et filtres natifs | À faire | — | — |
+| [IMP-036](02-android-v1.md#imp-036) | 0.6 | Radar mondial et recherche géographique | À faire | — | — |
+| [IMP-037](02-android-v1.md#imp-037) | 0.6 | Horaires, tarifs, caractéristiques et restrictions | À faire | — | — |
+| [IMP-038](02-android-v1.md#imp-038) | 0.6 | Recherche terrain, filtres pratiques et repères | À faire | — | — |
+| [IMP-039](02-android-v1.md#imp-039) | 0.6 | Mises à jour de packs et readiness détaillée | À faire | — | — |
+| [IMP-040](02-android-v1.md#imp-040) | 0.6 | Partage système et classement public | À faire | — | — |
+| [IMP-041](02-android-v1.md#imp-041) | 0.7 | Flux identité natif compatible avec les comptes Web | À faire | — | — |
+| [IMP-042](02-android-v1.md#imp-042) | 0.7 | Sessions par appareil et rotation/révocation | À faire | — | — |
+| [IMP-043](02-android-v1.md#imp-043) | 0.7 | Connexion, inscription et fournisseurs externes | À faire | — | — |
+| [IMP-044](02-android-v1.md#imp-044) | 0.7 | Cache privé, isolation et changement de compte | À faire | — | — |
+| [IMP-045](02-android-v1.md#imp-045) | 0.7 | Profil, préférences et consentements | À faire | — | — |
+| [IMP-046](02-android-v1.md#imp-046) | 0.8 | Contrats de sync, idempotence et versions PASS | À faire | — | — |
+| [IMP-047](02-android-v1.md#imp-047) | 0.8 | Outbox persistante et migrations locales | À faire | — | — |
+| [IMP-048](02-android-v1.md#imp-048) | 0.8 | Envoi borné, dépendances et retries | À faire | — | — |
+| [IMP-049](02-android-v1.md#imp-049) | 0.8 | Lecture incrémentale et cohérence bidirectionnelle | À faire | — | — |
+| [IMP-050](02-android-v1.md#imp-050) | 0.8 | Conflits, suppressions et centre de synchronisation | À faire | — | — |
+| [IMP-051](02-android-v1.md#imp-051) | 0.8 | Carnet membre et lectures synchronisées | À faire | — | — |
+| [IMP-052](02-android-v1.md#imp-052) | 0.8 | Rattachement anonyme explicite et visite liée | À faire | — | — |
+| [IMP-053](02-android-v1.md#imp-053) | 0.8 | Visites passées et édition des occurrences | À faire | — | — |
+| [IMP-054](02-android-v1.md#imp-054) | 0.8 | Notes temporelles, vote global et classement personnel | À faire | — | — |
+| [IMP-055](02-android-v1.md#imp-055) | 0.8 | Statistiques essentielles et cohérence des compteurs | À faire | — | — |
+| [IMP-056](02-android-v1.md#imp-056) | 0.9 | Favoris et à visiter synchronisés | À faire | — | — |
+| [IMP-057](02-android-v1.md#imp-057) | 0.9 | Checklist, envies et programme local | À faire | — | — |
+| [IMP-058](02-android-v1.md#imp-058) | 0.9 | Voyages existants et programme du jour en lecture | À faire | — | — |
+| [IMP-059](02-android-v1.md#imp-059) | 0.9 | Signalement d'erreur catalogue minimal | À faire | — | — |
+| [IMP-060](02-android-v1.md#imp-060) | 0.9 | Export, suppression et purge vérifiée | À faire | — | — |
+| [IMP-061](02-android-v1.md#imp-061) | 0.9 | Aide, incidents et compatibilité publique | À faire | — | — |
+| [IMP-062](02-android-v1.md#imp-062) | 0.9 | Recette 8 langues, accessibilité et conformité UI | À faire | — | — |
+| [IMP-063](02-android-v1.md#imp-063) | 0.9 | Qualification multi-parcs et coûts réels | À faire | — | — |
+| [IMP-064](02-android-v1.md#imp-064) | 0.9 | Recette sécurité et gate D | À faire | — | — |
+| [IMP-065](02-android-v1.md#imp-065) | 1.0 | Dossier Play Store et release candidate signée | À faire | — | — |
+| [IMP-066](02-android-v1.md#imp-066) | 1.0 | Bêta Android, gate V1 et publication progressive | À faire | — | — |
+| [IMP-067](03-enrichissements-ios.md#imp-067) | 1.1 | Park Fit individuel et comparaison groupe | À faire | — | — |
+| [IMP-068](03-enrichissements-ios.md#imp-068) | 1.1 | Calendrier de préparation, budget et rappels locaux | À faire | — | — |
+| [IMP-069](03-enrichissements-ios.md#imp-069) | 1.1 | Contrats TRIP/FIT/collections avancés et conflits | À faire | — | — |
+| [IMP-070](03-enrichissements-ios.md#imp-070) | 1.1 | Édition de voyages, participants et préférences | À faire | — | — |
+| [IMP-071](03-enrichissements-ios.md#imp-071) | 1.1 | Transition explicite voyage vers Passeport | À faire | — | — |
+| [IMP-072](03-enrichissements-ios.md#imp-072) | 1.1 | Préchargement intelligent des packs | À faire | — | — |
+| [IMP-073](03-enrichissements-ios.md#imp-073) | 1.2 | Contrat et recette de provenance LIVE | À faire | — | — |
+| [IMP-074](03-enrichissements-ios.md#imp-074) | 1.2 | Statuts, temps d'attente et alertes terrain | À faire | — | — |
+| [IMP-075](03-enrichissements-ios.md#imp-075) | 1.2 | Historique et prévision conditionnelle | À faire | — | — |
+| [IMP-076](03-enrichissements-ios.md#imp-076) | 1.2 | Météo contextuelle et abris documentés | À faire | — | — |
+| [IMP-077](03-enrichissements-ios.md#imp-077) | 1.2 | Boussole des envies hors connexion | À faire | — | — |
+| [IMP-078](03-enrichissements-ios.md#imp-078) | 1.2 | Que faire maintenant ? avec contexte live | À faire | — | — |
+| [IMP-079](03-enrichissements-ios.md#imp-079) | 1.2 | Chronomètre privé et journal enrichi | À faire | — | — |
+| [IMP-080](03-enrichissements-ios.md#imp-080) | 1.2 | Spectacles et mode économie | À faire | — | — |
+| [IMP-081](03-enrichissements-ios.md#imp-081) | 1.3 | Détection du parc au premier plan | À faire | — | — |
+| [IMP-082](03-enrichissements-ios.md#imp-082) | 1.3 | Géoréférencement de plans autorisés | À faire | — | — |
+| [IMP-083](03-enrichissements-ios.md#imp-083) | 1.3 | Graphe piéton et qualification terrain | À faire | — | — |
+| [IMP-084](03-enrichissements-ios.md#imp-084) | 1.3 | Itinéraire piéton local et variantes documentées | À faire | — | — |
+| [IMP-085](03-enrichissements-ios.md#imp-085) | 1.3 | Rendez-vous manuels et partage volontaire | À faire | — | — |
+| [IMP-086](03-enrichissements-ios.md#imp-086) | 1.4 | Galeries autorisées, actualités et radar nouveautés | À faire | — | — |
+| [IMP-087](03-enrichissements-ios.md#imp-087) | 1.4 | Surveillances et centre de notifications existant | À faire | — | — |
+| [IMP-088](03-enrichissements-ios.md#imp-088) | 1.4 | Canal push appareil et envoi borné | À faire | — | — |
+| [IMP-089](03-enrichissements-ios.md#imp-089) | 1.4 | Push opt-in, fréquence et destinations | À faire | — | — |
+| [IMP-090](03-enrichissements-ios.md#imp-090) | 1.4 | Alertes disponibilité choisies | À faire | — | — |
+| [IMP-091](03-enrichissements-ios.md#imp-091) | 1.4 | Accueil personnalisable et découverte explicable | À faire | — | — |
+| [IMP-092](03-enrichissements-ios.md#imp-092) | 1.5 | Histoire, lignées et contexte des anciennes visites | À faire | — | — |
+| [IMP-093](03-enrichissements-ios.md#imp-093) | 1.5 | Statistiques avancées, crédits et carte personnelle | À faire | — | — |
+| [IMP-094](03-enrichissements-ios.md#imp-094) | 1.5 | Export dédié du carnet et transfert contrôlé | À faire | — | — |
+| [IMP-095](03-enrichissements-ios.md#imp-095) | 1.5 | Souvenirs privés et carte souvenir | À faire | — | — |
+| [IMP-096](03-enrichissements-ios.md#imp-096) | 1.5 | Recaps partageables et comparaison consentie | À faire | — | — |
+| [IMP-097](03-enrichissements-ios.md#imp-097) | 1.6 | Gestion des appareils et révocation distante | À faire | — | — |
+| [IMP-098](03-enrichissements-ios.md#imp-098) | 1.6 | Signalement terrain structuré et triage | À faire | — | — |
+| [IMP-099](03-enrichissements-ios.md#imp-099) | 1.6 | Recette transverse et gates E/F partielles | À faire | — | — |
+| [IMP-100](03-enrichissements-ios.md#imp-100) | 1.7 | Adapter les intégrations natives iOS et parité | À faire | — | — |
+| [IMP-101](03-enrichissements-ios.md#imp-101) | 1.7 | TestFlight, conformité Apple et publication | À faire | — | — |
+| [IMP-102](04-ecosysteme.md#imp-102) | 2.1 | Modération, signalement et réputation | À faire | — | — |
+| [IMP-103](04-ecosysteme.md#imp-103) | 2.1 | Avis/commentaires communautaires sous gate | À faire | — | — |
+| [IMP-104](04-ecosysteme.md#imp-104) | 2.1 | Observations d'attente volontaires | À faire | — | — |
+| [IMP-105](04-ecosysteme.md#imp-105) | 2.1 | Affluence contextualisée autorisée | À faire | — | — |
+| [IMP-106](04-ecosysteme.md#imp-106) | 2.1 | Mode Terrain éditorial natif et readiness administrable | À faire | — | — |
+| [IMP-107](04-ecosysteme.md#imp-107) | 2.2 | Cercles privés et session partagée | À faire | — | — |
+| [IMP-108](04-ecosysteme.md#imp-108) | 2.2 | Présence volontaire et compromis de groupe | À faire | — | — |
+| [IMP-109](04-ecosysteme.md#imp-109) | 2.2 | Localisation temporaire entre adultes consentants | À faire | — | — |
+| [IMP-110](04-ecosysteme.md#imp-110) | 2.2 | Geofencing opt-in borné | À faire | — | — |
+| [IMP-111](04-ecosysteme.md#imp-111) | 2.2 | Objectifs personnels et défis de découverte | À faire | — | — |
+| [IMP-112](04-ecosysteme.md#imp-112) | 2.3 | Sauvegarde opt-in des souvenirs | À faire | — | — |
+| [IMP-113](04-ecosysteme.md#imp-113) | 2.3 | Import d'historique externe fourni par utilisateur | À faire | — | — |
+| [IMP-114](04-ecosysteme.md#imp-114) | 2.3 | Circuits et calendrier personnel | À faire | — | — |
+| [IMP-115](04-ecosysteme.md#imp-115) | 2.3 | Découvertes récurrentes et widget personnel | À faire | — | — |
+| [IMP-116](04-ecosysteme.md#imp-116) | 2.3 | Modèle économique éventuel sans coût imposé | À faire | — | — |
+| [IMP-117](04-ecosysteme.md#imp-117) | 2.3 | Recette et décision de gate E/F complète | À faire | — | — |
+| [IMP-118](05-laboratoire.md#imp-118) | LAB | Park Rewind immersif et carte souvenir évolutive | Conditionnel | — | — |
+| [IMP-119](05-laboratoire.md#imp-119) | LAB | Park DNA et Passeport universel enrichi | Conditionnel | — | — |
+| [IMP-120](05-laboratoire.md#imp-120) | LAB | Comparateur de scénarios de journée | Conditionnel | — | — |
+| [IMP-121](05-laboratoire.md#imp-121) | LAB | Intégrations OS et widgets avancés | Conditionnel | — | — |
+| [IMP-122](05-laboratoire.md#imp-122) | LAB | Live Activity / notification persistante | Conditionnel | — | — |
+| [IMP-123](05-laboratoire.md#imp-123) | LAB | Wear OS / watchOS | Conditionnel | — | — |
+| [IMP-124](05-laboratoire.md#imp-124) | LAB | AR pour repères et histoire | Conditionnel | — | — |
+| [IMP-125](05-laboratoire.md#imp-125) | LAB | BLE/beacons et indoor | Conditionnel | — | — |
+| [IMP-126](05-laboratoire.md#imp-126) | LAB | QR/NFC volontaire et activités partenaires | Conditionnel | — | — |
+| [IMP-127](05-laboratoire.md#imp-127) | LAB | Partenariat accessibilité vérifiée | Conditionnel | — | — |
+| [IMP-128](05-laboratoire.md#imp-128) | LAB | Portail partenaires et interopérabilité | Conditionnel | — | — |
+| [IMP-129](05-laboratoire.md#imp-129) | LAB | Événements et rencontres encadrées | Conditionnel | — | — |
+| [IMP-130](05-laboratoire.md#imp-130) | LAB | Média propriétaire | Conditionnel | — | — |
+| [IMP-131](05-laboratoire.md#imp-131) | LAB | Billetterie/passes et wallet partenaires | Conditionnel | — | — |
+
+### Gates
+
+| Gate | Lot(s) de validation | État initial | Preuve / décision |
+|---|---|---|---|
+| A | [IMP-007](01-pilote.md#imp-007) | Non franchie | — |
+| B | [IMP-021](01-pilote.md#imp-021) | Non franchie | — |
+| C / P | [IMP-034](01-pilote.md#imp-034) | Non franchie | — |
+| D | [IMP-064](02-android-v1.md#imp-064) | Non franchie | — |
+| Android V1 | [IMP-066](02-android-v1.md#imp-066) | Non franchie | — |
+| V2 par capacité / E partielle | [IMP-099](03-enrichissements-ios.md#imp-099) | Non franchie | — |
+| iOS | [IMP-101](03-enrichissements-ios.md#imp-101) | Non franchie | — |
+| E/F restantes | [IMP-117](04-ecosysteme.md#imp-117) | Non franchie | — |
+| LAB | Lots conditionnels indépendants | Non engagé | — |

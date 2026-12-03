@@ -1,6 +1,6 @@
 # Amusement Parks Fun Mobile — Conception UX/UI de référence
 
-> 3 décembre 2026 — proposition de conception à valider avant la roadmap d'implémentation. Android d'abord, iOS-ready. Le présent document n'est ni une application, ni une validation des SDK, ni une recette sur téléphone physique.
+> 3 décembre 2026 — conception de référence acceptée par le propriétaire le 3 décembre 2026 et intégrée par la PR #1412 (commit `6a5700d`). Les choix de détail restent à éprouver sur appareils réels. Android d'abord, iOS-ready. Le présent document n'est ni une application, ni une validation des SDK, ni une recette sur téléphone physique.
 >
 > Source fonctionnelle : [périmètre MOB](../product/mobile-functional-scope-2026-12-03.md) (193 exigences, base master `ed67700`), [ADR KMP/CMP](../architecture/mobile-framework-decision-2026-12-03.md), [audit Web/API](../architecture/mobile-existing-capabilities-audit-2026-12-03.md), [roadmap ECO](mobile-ecosystem-roadmap.md).
 >
