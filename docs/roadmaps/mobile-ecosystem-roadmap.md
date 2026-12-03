@@ -2,7 +2,7 @@
 
 > Statut : choix technologique validé le 3 décembre 2026 — Kotlin Multiplatform + Compose Multiplatform, Android-first. Périmètre et roadmap détaillée à arbitrer ; aucune implémentation mobile n’est autorisée par ce document.
 >
-> Décision : [ADR mobile](../architecture/mobile-framework-decision-2026-12-03.md). Inventaire actualisé : [audit de réutilisation Web/API](../architecture/mobile-existing-capabilities-audit-2026-12-03.md). Périmètre fonctionnel cible proposé : [catalogue MOB et parcours](../product/mobile-functional-scope-2026-12-03.md).
+> Décision : [ADR mobile](../architecture/mobile-framework-decision-2026-12-03.md). Inventaire actualisé : [audit de réutilisation Web/API](../architecture/mobile-existing-capabilities-audit-2026-12-03.md). Périmètre fonctionnel cible proposé : [catalogue MOB et parcours](../product/mobile-functional-scope-2026-12-03.md). Conception UX/UI proposée : [architecture de l’information, écrans et parcours](mobile-ux-ui-design-2026-12-03.md).
 >
 > Base technique historique : `origin/master` au commit `36d69ab9`, le 10 août 2026. Inventaire de cadrage révisé sur `f8aff8ab0ee5b78e6fba9615d13d4714de7405b1` le 3 décembre 2026 ; disponibilité en production et qualité des données à vérifier séparément.
 >
