@@ -23,7 +23,7 @@
 <a id="imp-001"></a>
 ### IMP-001 — Charte de démarrage et journal des gates
 
-- **Statut :** charte proposée, acceptation propriétaire et clôture de la PR attendues (voir [registre de suivi](07-suivi.md)).
+- **Statut :** charte remise, accord de poursuivre reçu ; responsabilités techniques à confirmer et clôture de la PR attendue (voir [registre de suivi](07-suivi.md)).
 - **Livrables :** [charte et protocole de mesure](../../product/mobile-pilot-charter-2026-12-03.md), [journal des gates, décisions et risques](08-journal-gates-risques.md).
 - **Train / horizon :** 0.0 / P.
 - **Dépendances directes :** référentiels de cadrage déjà mergés, décision propriétaire.

@@ -2,7 +2,7 @@
 
 > IMP-001 · train 0.0 · ECO-A00 / ECO-A07 · 3 décembre 2026.
 >
-> État : **charte proposée, remise au propriétaire pour acceptation de la méthode et des responsabilités**. Le propriétaire a autorisé le démarrage du lot et la fusion de la roadmap, pas encore tous les seuils et rôles proposés ci-dessous. Aucune gate technique franchie, aucun binaire construit, aucune publication ni dépense autorisée par cette charte.
+> État : **charte remise au propriétaire ; accord explicite de poursuivre vers IMP-002 reçu le 3 décembre 2026 ; confirmation nominale des responsabilités techniques à consigner**. Le propriétaire a autorisé la poursuite et demandé l'audit de Bellewaerde et du Fleury. Cet accord autorise l'audit en lecture seule ; les seuils restent provisoires et les responsabilités techniques proposées restent à confirmer. Aucune gate technique franchie, aucun binaire construit, aucune publication ni dépense autorisée par cette charte.
 >
 > Base vérifiée : [master 466726e](https://github.com/Ced59/AmusementParkProject/tree/466726e37577a24ab5f23c3ea0f81a92eed65080). [ADR KMP/CMP](../architecture/mobile-framework-decision-2026-12-03.md), [périmètre MOB](mobile-functional-scope-2026-12-03.md), [UX/UI V6](../roadmaps/mobile-ux-ui-design-2026-12-03.md), [audit Web/API](../architecture/mobile-existing-capabilities-audit-2026-12-03.md), [roadmap ECO](../roadmaps/mobile-ecosystem-roadmap.md), [roadmap IMP](../roadmaps/mobile-implementation-roadmap.md), [lot IMP-001](../roadmaps/mobile-implementation/01-pilote.md#imp-001), [registre des gates, décisions et risques](../roadmaps/mobile-implementation/08-journal-gates-risques.md).
 >
@@ -226,4 +226,4 @@ En cas d'inconnue non bloquante : consigner décision différée, lot responsabl
 - Sources vérifiées au commit indiqué : 193 MOB uniques dont 38 P, 95 UX, 50 ECO et 131 IMP ; les 38 MOB P ont une surface UX reconnue dans le référentiel.
 - Non-objectifs P explicités : aucun compte serveur, push/live, GPS de fond ou graphe/routage piéton.
 - Protocole, plafonds proposés, moyens non inventoriés et risques tracés, sans mesure, clé, achat ou opération production.
-- Résultat attendu de ce lot : document accepté, journal des gates initialisé, registre IMP mis à jour avec référence de PR et preuves. Aucun changement de code ni de version Web.
+- Résultat attendu de ce lot : document accepté, journal des gates initialisé, registre IMP mis à jour avec référence de PR et preuves. Aucun changement de code métier. Version Web 6.0.47 et historique en huit langues conformément à AGENTS.md ; la séparation des cycles reste IMP-004.

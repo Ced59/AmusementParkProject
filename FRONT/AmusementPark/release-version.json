@@ -1,6 +1,20 @@
 {
-  "version": "6.0.46",
+  "version": "6.0.47",
   "history": [
+    {
+      "version": "6.0.47",
+      "releasedAt": "2026-12-03",
+      "labels": {
+        "fr": "Maintenance et préparation de l’application mobile",
+        "en": "Maintenance and mobile app preparation",
+        "de": "Wartung und Vorbereitung der mobilen App",
+        "nl": "Onderhoud en voorbereiding van de mobiele app",
+        "it": "Manutenzione e preparazione dell’app mobile",
+        "es": "Mantenimiento y preparación de la aplicación móvil",
+        "pl": "Konserwacja i przygotowanie aplikacji mobilnej",
+        "pt": "Manutenção e preparação da aplicação móvel"
+      }
+    },
     {
       "version": "6.0.46",
       "releasedAt": "2026-12-02",
