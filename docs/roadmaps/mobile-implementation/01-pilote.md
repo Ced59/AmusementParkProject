@@ -23,7 +23,7 @@
 <a id="imp-001"></a>
 ### IMP-001 — Charte de démarrage et journal des gates
 
-- **Statut :** charte remise, accord de poursuivre reçu ; responsabilités techniques à confirmer et clôture de la PR attendue (voir [registre de suivi](07-suivi.md)).
+- **Statut :** PR #1414 mergée, accord de poursuite reçu ; responsabilités techniques à confirmer (voir [registre de suivi](07-suivi.md)).
 - **Livrables :** [charte et protocole de mesure](../../product/mobile-pilot-charter-2026-12-03.md), [journal des gates, décisions et risques](08-journal-gates-risques.md).
 - **Train / horizon :** 0.0 / P.
 - **Dépendances directes :** référentiels de cadrage déjà mergés, décision propriétaire.
@@ -45,7 +45,8 @@
 <a id="imp-002"></a>
 ### IMP-002 — Audit des contrats et readiness du parc pilote
 
-- **Statut :** à faire.
+- **Statut :** audit préliminaire disponible ; qualification finale bloquée (données actuelles et droits).
+- **Livrable :** [audit des candidats et contrats](09-audit-parcs-pilotes-2026-12-03.md), collecte publique bornée `tools/codex/mobile-pilot-audit.mjs`.
 - **Train / horizon :** 0.0 / P.
 - **Dépendances directes :** [IMP-001](01-pilote.md#imp-001)
 - **ECO :** `ECO-A01`, `ECO-B04`.

@@ -13,7 +13,7 @@
 | DEC-003 | UX V6, cinq destinations et mode visite | Accepté | [UX](../mobile-ux-ui-design-2026-12-03.md), PR #1412 | Recette native ultérieure |
 | DEC-004 | Roadmap 131 IMP, une PR à la fois | Accepté | [Roadmap](../mobile-implementation-roadmap.md), PR #1413, merge 466726e | Registre vivant |
 | DEC-005 | Charte, responsabilités et protocole IMP-001 | Accord de poursuite reçu ; rôles techniques à confirmer | [Charte](../../product/mobile-pilot-charter-2026-12-03.md) | Consigner confirmation des responsabilités avant clôture complète IMP-001 |
-| DEC-006 | Parc pilote et second parc contrasté, droits, données | Ouvert | IMP-002 / ECO-A01 | Rapport factuel, validation propriétaire ; pas de nom présumé |
+| DEC-006 | Parc pilote et second parc contrasté, droits, données | Recommandation conditionnelle Le Fleury / Bellewaerde ; décision finale ouverte | [Audit IMP-002](09-audit-parcs-pilotes-2026-12-03.md) | Relevé actuel, droits, validation propriétaire ; aucun GO |
 | DEC-007 | SDK carto/format pack/DB/HTTP/DI | Ouvert | IMP-003/005/006/007 | ADR et preuve release, coût/licence |
 | DEC-008 | Auth native PKCE, sessions, vie privée, cache et rétention | Ouvert | IMP-003/007 puis V1 | Pas d'auth en P |
 | DEC-009 | CI/version mobile indépendante et signature | Ouvert | IMP-004 | AGENTS/workflow actuels inchangés avant merge dédié |
@@ -126,3 +126,5 @@ Statuts gate : Non franchie / En préparation / Bloquée / GO / NO-GO / Réouver
 
 - 2026-12-03 : choix KMP/CMP, périmètre, UX et roadmap intégrés ; merge roadmap `466726e`. Démarrage IMP-001 autorisé. Aucune mesure, licence, clé, compte store, signature ou build validée par ce journal.
 - 3 décembre : accord de poursuivre et audit prioritaire Bellewaerde/Le Fleury demandé par le propriétaire. Version Web 6.0.47 appliquée sur retour Codex P1 (règle AGENTS actuelle) ; CI/revue à clôturer. Confirmation des responsabilités techniques et seuils finaux restent ouverts ; aucune gate technique franchie.
+
+- 2026-12-03 : PR #1414 mergée `d3543a4` après CI et revue ; audit préliminaire IMP-002 enregistré, Le Fleury puis Bellewaerde proposés. L'accès aux réponses publiques JSON actuelles n'a pas abouti depuis l'environnement de travail ; export/collecte actuelle, droits et responsabilités techniques restent à confirmer. Aucune gate technique franchie.
