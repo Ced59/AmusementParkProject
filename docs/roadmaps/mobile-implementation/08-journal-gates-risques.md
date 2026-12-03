@@ -1,0 +1,128 @@
+# Journal des gates, décisions et risques — Amusement Parks Fun Mobile
+
+> IMP-001 · 3 décembre 2026. [Charte et protocole](../../product/mobile-pilot-charter-2026-12-03.md) · [Roadmap](../mobile-implementation-roadmap.md) · [Registre IMP](07-suivi.md).
+>
+> État initial : tous les lots techniques et gates restent non franchis. Document vivant, compléter par preuves datées et décisions du propriétaire. Ne jamais remplacer une valeur inconnue par un résultat inventé. Un merge de documentation n'est pas une preuve de faisabilité.
+
+## 1. Journal de décisions
+
+| ID | Décision / question | État initial | Autorité / preuve | Suite |
+|---|---|---|---|---|
+| DEC-001 | Android-first, iOS préparé dès le spike ; KMP + CMP | Accepté | [ADR framework](../../architecture/mobile-framework-decision-2026-12-03.md), PR #1410 | Réexamen faisabilité IMP-007 |
+| DEC-002 | Référentiel 193 MOB, P anonyme et V1 compte facultatif | Base produit acceptée pour exécution | [Périmètre](../../product/mobile-functional-scope-2026-12-03.md), PR #1411 ; roadmap #1413 | Respecter horizons ; arbitrages de détail restent ouverts |
+| DEC-003 | UX V6, cinq destinations et mode visite | Accepté | [UX](../mobile-ux-ui-design-2026-12-03.md), PR #1412 | Recette native ultérieure |
+| DEC-004 | Roadmap 131 IMP, une PR à la fois | Accepté | [Roadmap](../mobile-implementation-roadmap.md), PR #1413, merge 466726e | Registre vivant |
+| DEC-005 | Charte, responsabilités et protocole IMP-001 | Accord de poursuite reçu ; rôles techniques à confirmer | [Charte](../../product/mobile-pilot-charter-2026-12-03.md) | Consigner confirmation des responsabilités avant clôture complète IMP-001 |
+| DEC-006 | Parc pilote et second parc contrasté, droits, données | Ouvert | IMP-002 / ECO-A01 | Rapport factuel, validation propriétaire ; pas de nom présumé |
+| DEC-007 | SDK carto/format pack/DB/HTTP/DI | Ouvert | IMP-003/005/006/007 | ADR et preuve release, coût/licence |
+| DEC-008 | Auth native PKCE, sessions, vie privée, cache et rétention | Ouvert | IMP-003/007 puis V1 | Pas d'auth en P |
+| DEC-009 | CI/version mobile indépendante et signature | Ouvert | IMP-004 | AGENTS/workflow actuels inchangés avant merge dédié |
+| DEC-010 | Appareils Android réels, runner macOS, iPhone, SDK minimums | Ouvert | IMP-005/007 ; iPhone gate Apple | Identifier moyens et quotas avant dépense |
+| DEC-011 | Seuils BUD-01..14 et enveloppes de coût | Proposés, non mesurés | Charte §5, IMP-007 | Mesurer, confirmer/ajuster avec justification |
+| DEC-012 | Comptes Play/Apple, clés et frais, autorisation distribution | Ouvert | IMP-005/066/101 | Vérifier besoin et règles au lot, aucun achat implicite |
+| DEC-013 | Protocole d'événements non-tour et standalone | Ouvert | IMP-002/003 ; contrat PASS V1 | Local uniquement tant que contrat cible non validé |
+| DEC-014 | Live, routage, geofencing, UGC, modèle économique | Conditionnel | Gates E/F et LAB | Non-objectifs P ; preuve droits, valeur, coût et consentement avant GO |
+
+Les décisions acceptées sont celles du cadrage ; elles ne présument ni validation de tous les budgets nouveaux ni preuve technique. Ajouter chaque modification avec date, auteur/autorité, état précédent, motif, lien de preuve et lot concerné.
+
+## 2. Registre des gates et responsables
+
+| Gate | Lot | Vérifications incontournables | État | Autorité de passage |
+|---|---|---|---|---|
+| Cadrage IMP-001 | [IMP-001](01-pilote.md#imp-001) | Charte et protocole acceptés, responsabilités identifiées, contrôle MOB/UX/ECO, PR et revue | À valider | Propriétaire produit et responsable technique à confirmer |
+| A | [IMP-007](01-pilote.md#imp-007) | Parc/droits, ADR, release Android physique, compilation iOS, pack/carte/GPS spike, signature, budgets mesurés, sécurité et CI | Non franchie | Propriétaire + technique, référent droits |
+| B | [IMP-021](01-pilote.md#imp-021) | Pack réel autorisé, appareil neuf, mode avion, reprise, corruption/rollback, budget et ancienne compatibilité | Non franchie | Propriétaire + technique |
+| C/P | [IMP-034](01-pilote.md#imp-034) | Pilote anonyme, valeur terrain, scénarios P/U01–U04/U09/U18/U20, U19 applicable, données, langues, batterie et intégrité | Non franchie | Propriétaire + technique, retours testeurs |
+| D | [IMP-064](02-android-v1.md#imp-064) | Auth, idempotence/sync, cross-user, droits/export/suppression, anciens clients et migrations | Non franchie | Propriétaire + technique, confidentialité |
+| V1 Android | [IMP-066](02-android-v1.md#imp-066) | Toutes exigences P+V1, deux parcs qualifiés, huit langues, tests réels/fermés, règles Play revérifiées, signature, support, accord avant publication et approbation réelle | Non franchie | Propriétaire, approbation store distincte |
+| E partielle / V2 | [IMP-099](03-enrichissements-ios.md#imp-099) | Chaque capacité autorisée et mesurée ; live TTL/source, graphe, push, boussole, coût ; options non qualifiées OFF | Non franchie | Propriétaire + technique, droits |
+| Apple | [IMP-101](03-enrichissements-ios.md#imp-101) | iPhone réel, parité P/V1, signatures, TestFlight, identité, permissions/privacy, règles Apple et accord | Non franchie | Propriétaire, approbation store distincte |
+| E/F restantes | [IMP-117](04-ecosysteme.md#imp-117) | Modération, consentement, geofencing justifié, exploitation et coût, privacy/UGC, décisions conditionnelles | Non franchie | Propriétaire + technique, exploitation |
+| LAB | [Lots conditionnels](05-laboratoire.md) | Business case, preuve valeur, licences, coût, sécurité/permissions, GO/NO-GO distinct | Non engagé | Propriétaire par étude |
+
+Statuts gate : Non franchie / En préparation / Bloquée / GO / NO-GO / Réouverte. Une gate GO porte date, SHA/artefact et preuves, responsable(s), conditions de portée et éventuelles dérogations chiffrées approuvées. Aucun GO sur simple CI, ni gate globale sur option étudiée. Les critères critiques intégrité, droits, confidentialité et sécurité ne sont pas dérogeables.
+
+### 2.1 Preuves attendues par gate
+
+| Preuve | A | B | C | D | Android | iOS |
+|---|---|---|---|---|---|---|
+| ADR / contrats / compatibilité | Requis | Revalider | Revalider | Requis auth/sync | Revalider | Revalider OS |
+| Droits et readiness | Pilote | Pack réel | Terrain | Régression | Second parc | Parité |
+| Android release réel | Requis | Requis | Requis | Requis | Requis | Comparatif |
+| Compilation iOS/macOS | Requis | Régression selon lot | Régression | Régression | Régression | iPhone + signature réelle |
+| Tests offline/kill/restauration | Spike | Critiques pack | Critiques visite | Cross-user/sync | Régression | Régression |
+| Métriques BUD | Baseline et seuils acceptés | Pack/VPS | Journée/autonomie/valeur | Sync/charge | Release/qualité | iPhone |
+| Conformité, permissions, signature | Dossier/stratégie | Droits | Consentement | Droits utilisateur | Déclarations Play | Déclarations Apple |
+| Retours terrain | Protocole | Technique | Réels | Intégrité | Réels/testeurs requis | Réels/TestFlight |
+| Autorisation et décision | GO explicite | GO explicite | GO explicite | GO explicite | GO + approbation | GO + approbation |
+
+## 3. Registre des risques
+
+Échelle proposée : criticité C (blocage de gate si avéré), H (risque élevé, plan de réduction obligatoire), M (risque modéré, suivi). Il s'agit d'une qualification initiale qualitative, pas d'une probabilité mesurée. Propriétaire des actions = responsable du lot, titulaire à confirmer avec la charte.
+
+| ID | Risque | Niveau | Action préventive / preuve attendue | Lot | État |
+|---|---|---|---|---|---|
+| R-01 | Redistribution de fonds/plan/média sans droit | C | Audit usage lecture/offline/transformation, attribution et source ; repli autorisé, NO-GO si carte non qualifiée | IMP-002/003/006/007 | Ouvert |
+| R-02 | Catalogue/coords/entrées/zone incomplets | H | Matrice de readiness par champ et source, liste alternative, correction par circuit officiel | IMP-002/021/034 | Ouvert |
+| R-03 | SDK KMP/carto/SQLite iOS incompatibles | C | Spike isolé Android release + iOS compile, alternatives/coût de sortie ADR | IMP-003/005/006/007 | Ouvert |
+| R-04 | Appareils et macOS/signature indisponibles | C | Inventaire moyens et quotas, artefacts signés environnement protégé ; pas de faux benchmark | IMP-004/005/007/101 | Ouvert |
+| R-05 | Workflow mobile-only redéploie Web ou casse checks | H | Classification testée, check agrégé, préservation dispatch/rollback et bump Web pour API | IMP-004 | Ouvert |
+| R-06 | Surcoût cartes/CI/stockage/stores | H | Inventaire tarifs/quotas vérifiés, nouveaux frais soumis au propriétaire, pack borné | IMP-002/004/007/066/101 | Ouvert |
+| R-07 | CPU/RAM/IO du VPS saturés | C | Baseline, jobs préconstruits bornés, cache/ETag, aucun pack par requête ni stress test prod | IMP-007/015/021 | Ouvert |
+| R-08 | Batterie, latence, mémoire insuffisantes | H | Release sur Android physique, protocole BUD, GPS stoppé, mesures comparables | IMP-006/007/013/034 | Ouvert |
+| R-09 | Pack corrompu, crash ou disque plein | C | Install atomique, validation, rollback, migrations et injection de pannes | IMP-006/018/019/021 | Ouvert |
+| R-10 | Perte ou duplication de journal | C | ID stable, commit local, tests double geste/kill et undo exact | IMP-027 à IMP-032 selon fiche ; IMP-034 | Ouvert |
+| R-11 | Absence de valeur vs site Web | H | Parcours comparatif réel et retours, gate C avant compte/sync | IMP-033/034 | Ouvert |
+| R-12 | Fuite privée (GPS, log, compte, journal) | C | Permissions progressives, données minimales, stockage séparé et cross-user, threat model | IMP-003/013/064 | Ouvert |
+| R-13 | Auth/contrat PASS incompatible, conflit ou retry | C | ADR identité et contrat réel, non-tour local, idempotence, tombstone, pas de LWW universel | IMP-003/002 puis IMP-064 | Ouvert |
+| R-14 | Store refusé ou accès compte/testeurs manquants | H | Revalider règles et compte, signatures, testeurs, déclarations, support ; aucune date promise | IMP-066/101 | Ouvert |
+| R-15 | Fonction non accessible / longue traduction | H | Composants V6 contrastés, cibles tactiles, liste, TalkBack, 8 langues, texte agrandi | IMP-010/033/064 | Ouvert |
+| R-16 | Geofencing/UGC/partage non opérable | H | Hors P ; consentement, modération, coût et stop conditionnel | IMP-099/117 | Différé |
+| R-17 | Scope creep et multiplication de PR non indépendantes | H | Registre stable MOB/UX/IMP, une PR à la fois, sous-lot explicite et gates | IMP-001 puis transverse | Ouvert |
+| R-18 | Backups/rollback client incompatibles | C | Migration additive et versionnée, restore, forward fix, server compat, pas de wipe | IMP-019/032/064/066 | Ouvert |
+
+À chaque gate, réévaluer les risques ouverts : déclencheur constaté, gravité réelle, preuve, action, échéance liée au lot et décision. Un risque différé reste présent. Les risques C bloquent le lot concerné lorsqu'avérés ; un écart de périmètre exige accord et ne vaut pas livraison d'une capacité.
+
+## 4. Fiches d'évidence à renseigner
+
+### ENV / moyens
+
+- Appareil/OS/RAM/écran : **à identifier** ; aucun identifiant sensible.
+- Android SDK/JDK/Gradle/Kotlin/CMP/Xcode : **à relever** après vérification compatibilité.
+- Artefact/signature/checksum et commit : **à renseigner**.
+- Parc/révision/langue/droits : **à qualifier**.
+- Baseline réseau/VPS, environnement, outil, paramètres : **à mesurer**.
+- Coûts/quota et plafond approuvé : **à vérifier**.
+
+### EVID — mesure / recette
+
+| Champ | Valeur à renseigner |
+|---|---|
+| ID preuve, UTC, auteur / rôle | — |
+| IMP / ECO / MOB / U / BUD | — |
+| SHA, PR, CI, artefact et variant | — |
+| Environnement et données autorisées | — |
+| Méthode, n, conditions, outil/version | — |
+| Mesures brutes anonymisées / lien rapport | — |
+| Cible approuvée et valeur réelle | — |
+| Résultat PASS / FAIL / NON TESTÉ / N/A justifié | — |
+| Limites, écart, risque et action | — |
+| Décision et responsable | — |
+
+### DEC — passage / blocage
+
+| Champ | Valeur à renseigner |
+|---|---|
+| Gate, date UTC, décision GO/NO-GO/Bloquée | — |
+| Lots, SHA, versions et flags | — |
+| Preuves acceptées (liens) | — |
+| Invariants critiques vérifiés | — |
+| Risques non clos et conditions | — |
+| Budget réel vs approuvé / dérogation autorisée | — |
+| Signature/accord propriétaire et technique (référence) | — |
+| Prochaine action, ou raison du stop | — |
+
+## 5. Historique initial
+
+- 2026-12-03 : choix KMP/CMP, périmètre, UX et roadmap intégrés ; merge roadmap `466726e`. Démarrage IMP-001 autorisé. Aucune mesure, licence, clé, compte store, signature ou build validée par ce journal.
+- 3 décembre : accord de poursuivre et audit prioritaire Bellewaerde/Le Fleury demandé par le propriétaire. Version Web 6.0.47 appliquée sur retour Codex P1 (règle AGENTS actuelle) ; CI/revue à clôturer. Confirmation des responsabilités techniques et seuils finaux restent ouverts ; aucune gate technique franchie.
