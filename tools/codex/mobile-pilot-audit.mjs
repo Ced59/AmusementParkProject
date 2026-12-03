@@ -28,14 +28,14 @@ function validPoint(x){
   return obj(x)&&Number.isFinite(x.latitude)&&Number.isFinite(x.longitude)
     &&Math.abs(x.latitude)<=90&&Math.abs(x.longitude)<=180&&(x.latitude!==0||x.longitude!==0);
 }
-function anyPoint(x){return validPoint(x)||POINTS.some(k=>validPoint(x.attractionLocations?.[k]));}
 function visibleCurrent(x){return x.isVisible===true&&!["closeddefinitively","relocated"].includes(norm(det(x).status));}
 function tally(xs,fn){const d=Object.create(null);for(const x of xs){const k=String(fn(x)??"Unknown");d[k]=(d[k]??0)+1;}return d;}
 function languages(x){return new Set(arr(x.descriptions).filter(d=>nonempty(d?.value)).map(d=>norm(d.languageCode)));}
 function coverage(xs){
   return {items:xs.length,byCategory:tally(xs,x=>x.category),marker:xs.filter(validPoint).length,
-    markerOrFunctional:xs.filter(anyPoint).length,
-    unlocated:xs.filter(x=>!anyPoint(x)).map(x=>({id:x.id,name:x.name,category:x.category,type:x.type})),
+    // The public list Mongo projection omits AttractionLocations even when stored.
+    markerOrFunctional:null,
+    withoutMainMarker:xs.filter(x=>!validPoint(x)).map(x=>({id:x.id,name:x.name,category:x.category,type:x.type})),
     zoneAssigned:xs.filter(x=>nonempty(x.zoneId)).length,
     descriptionsByLocale:Object.fromEntries(LOCALES.map(l=>[l,xs.filter(x=>languages(x).has(l)).length]))};
 }
@@ -68,14 +68,15 @@ function summarize(park,map,itemPage,zonePage){
   const missingIds=items.filter(x=>!nonempty(x.id)).length;
   return {state:itemPage.complete&&zonePage?.complete&&mapShape&&!unknownVisibility&&!missingIds&&!duplicateIds.length?"measured":"partial",
     returnedItems:all.length,excluded:all.length-items.length,unknownVisibility,missingIds,duplicateIds,...coverage(items),
-    rides:{...coverage(rides),entrances:Object.fromEntries(POINTS.map(k=>[k,rides.filter(x=>validPoint(x.attractionLocations?.[k])).length])),
+    functionalPointCoverage:{state:"unavailable",reason:"Public list projection omits AttractionLocations; map projection has no functional points. Obtain current authorized Park Graph evidence or a bounded contract returning the field."},
+    rides:{...coverage(rides),entrances:Object.fromEntries(POINTS.map(k=>[k,null])),
       conditionsPresent:rides.filter(x=>arr(det(x).accessConditions).length>0).length,conditionCount:conditions.length,
       conditionsWithSource:conditions.filter(x=>nonempty(x.sourceUrl)||nonempty(x.sourceReference)).length,
       conditionsWithVerifiedAt:conditions.filter(x=>nonempty(x.verifiedAtUtc)).length,
       conditionsWithSchemaV1:conditions.filter(x=>x.provenanceSchemaVersion===1).length,
       accessibilityKnown:rides.filter(x=>typeof det(x).isAccessibleForReducedMobility==="boolean").length,
       indoorKnown:rides.filter(x=>typeof det(x).isIndoor==="boolean").length,statuses:tally(rides,x=>det(x).status)},
-    services:items.filter(x=>norm(x.category)==="service").map(x=>({id:x.id,name:x.name,type:x.type,located:anyPoint(x)})),
+    services:items.filter(x=>norm(x.category)==="service").map(x=>({id:x.id,name:x.name,type:x.type,hasMainMarker:validPoint(x)})),
     zones:zonePage?.complete?knownZoneIds.size:null,
     unknownZoneReferences:zonePage?.complete?items.filter(x=>nonempty(x.zoneId)&&!knownZoneIds.has(x.zoneId)).map(x=>({id:x.id,name:x.name,zoneId:x.zoneId})):null,
     map:mapShape?{located:mapLocated.length,unlocated:mapUnlocated.length,validCoordinates:mapLocated.filter(validPoint).length,
@@ -83,7 +84,7 @@ function summarize(park,map,itemPage,zonePage){
       officialMaps:arr(map.officialMaps).filter(obj).map(m=>({id:m.id,year:m.year,format:m.format,languageCode:m.languageCode,sizeInBytes:m.sizeInBytes,lastVerifiedAtUtc:m.lastVerifiedAtUtc,sourcePageUrl:m.sourcePageUrl})),
       officialMapsFieldPresent:Array.isArray(map.officialMaps)}:null,
     textProjectionByLocale:Object.fromEntries(LOCALES.map(l=>[l,projectedBytes(park,arr(zonePage?.data),items,l)])),
-    caveat:"Numerical validity is not positional accuracy; provenance fields are not proof of rights; no pack generated. Partial lists are not full coverage."};
+    caveat:"Measured refers only to the list/map/zone scope. Functional point coverage is unavailable, not zero. Numerical validity is not positional accuracy; provenance fields are not proof of rights; no pack generated."};
 }
 class AuditStop extends Error{}
 let count=0,last=0,rawDir=null;
@@ -165,15 +166,21 @@ function selfTest(){
   assert.equal(validPoint({latitude:0,longitude:0}),false);
   assert.equal(validPoint({latitude:91,longitude:3}),false);
   assert.equal(validPoint({latitude:null,longitude:3}),false);
-  assert.equal(anyPoint(entries[1]),true);
-  assert.equal(r.items,3);assert.equal(r.rides.items,2);assert.equal(r.rides.markerOrFunctional,2);
-  assert.equal(r.rides.entrances.entrance,1);assert.equal(r.rides.entrances.exit,1);
+  assert.equal(r.functionalPointCoverage.state,"unavailable");
+  assert.equal(r.items,3);assert.equal(r.rides.items,2);assert.equal(r.rides.markerOrFunctional,null);
+  assert.equal(r.rides.entrances.entrance,null);assert.equal(r.rides.entrances.exit,null);
   assert.equal(r.rides.accessibilityKnown,1);assert.equal(r.rides.conditionsWithSource,1);
-  assert.equal(r.unlocated.length,1);assert.equal(r.descriptionsByLocale.fr,1);assert.equal(r.state,"measured");
+  assert.equal(r.withoutMainMarker.length,2);assert.equal(r.descriptionsByLocale.fr,1);assert.equal(r.state,"measured");
   assert.equal(summarize(park,map,{data:entries,complete:false},{data:[],complete:true}).state,"partial");
   assert.equal(summarize(park,null,{data:entries,complete:true},{data:[],complete:true}).state,"partial");
   assert.equal(projectLocale(park,"fr").descriptions.length,1);
-  console.log("17 assertions passed (synthetic fixtures; no network).");
+  const projected=entries.map(({attractionLocations,...item})=>item);
+  const rProjected=summarize(park,map,{data:projected,complete:true},{data:[],complete:true});
+  assert.equal(rProjected.markerOrFunctional,null);
+  assert.equal(rProjected.rides.entrances.reducedMobilityEntrance,null);
+  assert.equal(rProjected.withoutMainMarker.length,r.withoutMainMarker.length);
+  assert.equal(rProjected.functionalPointCoverage.state,"unavailable");
+  console.log("21 assertions passed (synthetic fixtures; no network).");
 }
 async function main(){
   const args=process.argv.slice(2);
@@ -183,13 +190,13 @@ async function main(){
   const out=resolve(idx>=0?args[idx+1]:"imp002-audit-"+utc().replace(/[:.]/g,"-"));
   await mkdir(out,{recursive:false});
   if(args.includes("--save-raw")){rawDir=join(out,"raw");await mkdir(rawDir);}
-  const report={schemaVersion:1,startedAtUtc:utc(),sourceBase:BASE,requestLimit:MAX_REQUESTS,responseLimitBytes:MAX_BYTES,delayMs:DELAY_MS,parks:[],requests,capabilities:null,stopped:null};
+  const report={schemaVersion:2,startedAtUtc:utc(),sourceBase:BASE,requestLimit:MAX_REQUESTS,responseLimitBytes:MAX_BYTES,delayMs:DELAY_MS,parks:[],requests,capabilities:null,stopped:null};
   try{
     report.capabilities=await get("public/capabilities","capabilities");
     for(const park of PARKS.slice(0,args.includes("--alternatives")?4:2)){console.log("Audit "+park[1]);report.parks.push(await auditPark(park));}
   }catch(e){report.stopped=String(e.message??e);console.error("Audit stopped: "+report.stopped);process.exitCode=2;}
   finally{
-    report.endedAtUtc=utc();report.complete=!report.stopped&&report.parks.length===(args.includes("--alternatives")?4:2)&&report.parks.every(p=>p.state==="measured");
+    report.endedAtUtc=utc();report.completenessScope="public list, map and zones only; excludes functional points, media rights and pilot readiness";report.complete=!report.stopped&&report.parks.length===(args.includes("--alternatives")?4:2)&&report.parks.every(p=>p.state==="measured");
     await writeFile(join(out,"summary.json"),JSON.stringify(report,null,2)+"\n",{flag:"wx"});
     console.log("Report: "+join(out,"summary.json")+"; requests="+count+"; complete="+report.complete);
     if(!report.complete)process.exitCode=2;

@@ -45,7 +45,7 @@
 <a id="imp-002"></a>
 ### IMP-002 — Audit des contrats et readiness du parc pilote
 
-- **Statut :** audit préliminaire disponible ; qualification finale bloquée (données actuelles et droits).
+- **Statut :** audit préliminaire disponible ; choix Le Fleury (premier pilote) et Bellewaerde (second) validé le 3 décembre 2026 ; qualification technique en attente (données actuelles et droits).
 - **Livrable :** [audit des candidats et contrats](09-audit-parcs-pilotes-2026-12-03.md), collecte publique bornée `tools/codex/mobile-pilot-audit.mjs`.
 - **Train / horizon :** 0.0 / P.
 - **Dépendances directes :** [IMP-001](01-pilote.md#imp-001)

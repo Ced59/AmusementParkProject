@@ -7,7 +7,7 @@ Statuts : À faire / En cours / Bloqué / PR ouverte / Merge (preuve de code) / 
 | IMP | Train | Sujet | Statut | PR/commit | Evidence / décision / version réelle |
 |---|---|---|---|---|---|
 | [IMP-001](01-pilote.md#imp-001) | 0.0 | Charte de démarrage et journal des gates | Merge / accord de poursuite reçu | [PR #1414](https://github.com/Ced59/AmusementParkProject/pull/1414), merge `d3543a4` | CI 47140674792 success, revue Codex sans finding sur 8ba29a3 ; responsabilités techniques à confirmer ; Web 6.0.47 ; aucune gate technique GO |
-| [IMP-002](01-pilote.md#imp-002) | 0.0 | Audit des contrats et readiness du parc pilote | PR ouverte / qualification finale bloquée | [Branche IMP-002](https://github.com/Ced59/AmusementParkProject/tree/docs/mobile-imp-002-pilot-audit) | [Audit](09-audit-parcs-pilotes-2026-12-03.md) : Le Fleury puis Bellewaerde recommandés conditionnellement ; données courantes et droits à vérifier ; aucun parc qualifié |
+| [IMP-002](01-pilote.md#imp-002) | 0.0 | Audit des contrats et readiness du parc pilote | PR ouverte / sélection validée, qualification en attente | [PR #1415](https://github.com/Ced59/AmusementParkProject/pull/1415) | [Audit](09-audit-parcs-pilotes-2026-12-03.md) : Le Fleury premier pilote et Bellewaerde second validés par le propriétaire le 03/12/2026 ; relevé courant et droits à vérifier ; couverture fonctionnelle indisponible dans la projection publique ; aucun GO technique |
 | [IMP-003](01-pilote.md#imp-003) | 0.0 | ADR identité, cartographie, pack, contrats et sécurité | À faire | — | — |
 | [IMP-004](01-pilote.md#imp-004) | 0.0 | Versionnement indépendant et CI isolée | À faire | — | — |
 | [IMP-005](01-pilote.md#imp-005) | 0.0 | Spike KMP/CMP isolé : Android et iOS | À faire | — | — |
