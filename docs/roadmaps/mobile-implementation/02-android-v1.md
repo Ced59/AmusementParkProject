@@ -1,0 +1,896 @@
+# Roadmap mobile — Première version publique Android
+
+> Horizon V1 · proposition du 3 décembre 2026. [Index et règles](../mobile-implementation-roadmap.md) · [Matrice exhaustive](06-tracabilite.md) · [Périmètre MOB](../../product/mobile-functional-scope-2026-12-03.md) · [UX](../mobile-ux-ui-design-2026-12-03.md).
+>
+> 32 lots proposés, 55 exigences MOB affectées. Statut de départ : **non démarré**. Les numéros IMP sont des identifiants de backlog, pas des numéros GitHub. Les versions sont des trains cibles, à ajuster aux releases réelles. Un lot ne démarre qu'après ses dépendances et gates ; tous les lots exécutables appliquent la Definition of Ready/Done et les règles de rollback de l'index. Une PR de cadrage/spike/recette n'est pas une livraison de capacité.
+
+## 0.6 — Catalogue public et préparation locale
+
+**Objectif :** Étendre le pilote à la découverte mondiale en ligne, sans promettre offline pour tous les lieux.
+
+**Sortie attendue :** Version interne 0.6 : catalogue/recherche/radar/fiches, capacités par lieu, fonctions pratiques et stockage. Dépend de Gate P.
+
+| Lot | Sujet | Dépendances directes | MOB |
+|---|---|---|---:|
+| [IMP-035](#imp-035) | Recherche globale et filtres natifs | [IMP-034](01-pilote.md#imp-034) | 2 |
+| [IMP-036](#imp-036) | Radar mondial et recherche géographique | [IMP-035](02-android-v1.md#imp-035), [IMP-024](01-pilote.md#imp-024) | 1 |
+| [IMP-037](#imp-037) | Horaires, tarifs, caractéristiques et restrictions | [IMP-035](02-android-v1.md#imp-035), [IMP-002](01-pilote.md#imp-002) | 4 |
+| [IMP-038](#imp-038) | Recherche terrain, filtres pratiques et repères | [IMP-037](02-android-v1.md#imp-037), [IMP-023](01-pilote.md#imp-023) | 3 |
+| [IMP-039](#imp-039) | Mises à jour de packs et readiness détaillée | [IMP-020](01-pilote.md#imp-020), [IMP-034](01-pilote.md#imp-034) | 2 |
+| [IMP-040](#imp-040) | Partage système et classement public | [IMP-037](02-android-v1.md#imp-037), [IMP-026](01-pilote.md#imp-026) | 2 |
+
+<a id="imp-035"></a>
+### IMP-035 — Recherche globale et filtres natifs
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.6 / V1.
+- **Dépendances directes :** [IMP-034](01-pilote.md#imp-034)
+- **ECO :** `ECO-D03`, `ECO-F06`.
+- **MOB responsables :** `MOB-EXP-02`, `MOB-EXP-05`.
+- **UX concernées (principales) :** `UX-EXP-02`, `UX-EXP-05`.
+- **Zones impactées :** MOBILE catalogue ; API Search/Parks/Standalone lecture.
+
+**Travail à réaliser.** Adapter recherche par type/ID, pagination/filtres réellement exposés, standalone avec fiche dédiée et lien officiel, distinction inconnu/non visible ; cache borné, recherche manuelle sans GPS.
+
+**Tests et preuves.** Tests pagination/annulation, types et IDs, offline partiel, filtre invalide, langues/longues chaînes, no N+1.
+
+**Acceptation / condition de passage.** Recherche mondiale en ligne et standalone consultable sans faux parent ; journal standalone reste conditionné à PASS.
+
+**Déploiement, repli et rollback.** Flag filtres par contrat ; repli recherche simple, pas de changement visibilité.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-EXP-02` — Recherche globale et filtres | Recherche vide et résultats partiels explicites ; aucun chargement massif du catalogue. |
+| `MOB-EXP-05` — Fiche attraction isolée | Ne pas appeler les routes d'un parc parent fictif ; support du journal à valider séparément. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-036"></a>
+### IMP-036 — Radar mondial et recherche géographique
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.6 / V1.
+- **Dépendances directes :** [IMP-035](02-android-v1.md#imp-035), [IMP-024](01-pilote.md#imp-024)
+- **ECO :** `ECO-F06`.
+- **MOB responsables :** `MOB-EXP-03`.
+- **UX concernées (principales) :** `UX-EXP-03`.
+- **Zones impactées :** MOBILE carte et UX-EXP-03 ; API geo-search/map-visible.
+
+**Travail à réaliser.** Carte monde à clusters, rayon/point manuel, carte/liste, GPS facultatif, bornes viewport/zoom/pagination et cache ; pas de collecte permanente. Distances approximatives, pas de trajet routier.
+
+**Tests et preuves.** Tests point manuel, refus GPS, absence de données, grand viewport, débit et mémoire, carte inaccessible/list fallback.
+
+**Acceptation / condition de passage.** Radar fonctionne sans permission et sans charger catalogue mondial d'un coup ; serveur sous budget.
+
+**Déploiement, repli et rollback.** Flag radar ; fallback recherche texte et liste, pas de tuile hors droit.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-EXP-03` — Carte du monde / Radar | Sans permission, saisie de ville/point ; distance approximative distinguée d'un trajet. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-037"></a>
+### IMP-037 — Horaires, tarifs, caractéristiques et restrictions
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.6 / V1.
+- **Dépendances directes :** [IMP-035](02-android-v1.md#imp-035), [IMP-002](01-pilote.md#imp-002)
+- **ECO :** `ECO-D03`, `ECO-F03`.
+- **MOB responsables :** `MOB-EXP-07`, `MOB-EXP-08`, `MOB-EXP-09`, `MOB-FAM-02`.
+- **UX concernées (principales) :** `UX-EXP-07`, `UX-EXP-06`.
+- **Zones impactées :** MOBILE fiches ; API horaires/tarifs/références existants.
+
+**Travail à réaliser.** Calendrier fuseau parc, date/source/validité, prix/devise originale et lien officiel externe ; fiches techniques et restrictions documentées, âge et incertitude, données manquantes ≠ fermé/autorisé. Cache local des champs durables permis.
+
+**Tests et preuves.** Tests dates DST/fuseaux, monnaie, nullable, restrictions contradictoires, offline TTL, labels longs ; pas de devis ni verdict sécurité.
+
+**Acceptation / condition de passage.** Infos pratiques lisibles et sourcées, pas de réservation intégrée ni recommandation sécurité.
+
+**Déploiement, repli et rollback.** Flag champs selon qualité ; repli officiel et inconnu.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-EXP-07` — Horaires et saisons | Un jour non renseigné est inconnu, pas fermé ; horaires du jour datés. |
+| `MOB-EXP-08` — Tarifs et liens de réservation | Aucune promesse de prix ou disponibilité ; afficher date et conditions ; pas de paiement intégré. |
+| `MOB-EXP-09` — Fiches techniques des attractions | Les faits structurés absents ne sont pas déduits d'une description. |
+| `MOB-FAM-02` — Restrictions des attractions | Aucun feu vert de sécurité ; consignes du parc priment. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-038"></a>
+### IMP-038 — Recherche terrain, filtres pratiques et repères
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.6 / V1.
+- **Dépendances directes :** [IMP-037](02-android-v1.md#imp-037), [IMP-023](01-pilote.md#imp-023)
+- **ECO :** `ECO-C03`, `ECO-F03`.
+- **MOB responsables :** `MOB-MAP-06`, `MOB-MAP-07`, `MOB-FAM-01`.
+- **UX concernées (principales) :** `UX-VIS-06`, `UX-VIS-07`.
+- **Zones impactées :** MOBILE liste/carte/repositories, repères privés.
+
+**Travail à réaliser.** Recherche locale par zone/type/nom et statut fait, WC/restauration/services/accès connus, coordonnée absente visible liste ; repères parking/casier/rendez-vous choisis, privés locaux, supprimer. Pas d'itinéraire ni partage position.
+
+**Tests et preuves.** Tests offline, tri distance approximative, aucun GPS, repères sans envoi réseau, TalkBack et accès WC en peu de gestes.
+
+**Acceptation / condition de passage.** Liste et carte équivalentes ; repères corrigibles et privés.
+
+**Déploiement, repli et rollback.** Flag repères ; fallback liste et journal intacts.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-MAP-06` — Recherche sur carte | Résultats stables offline ; aucun tri par distance prétendument piétonne. |
+| `MOB-MAP-07` — Repères personnels | Coordonnées personnelles privées, pas d'envoi serveur automatique. |
+| `MOB-FAM-01` — Filtres pratiques | Information inconnue différenciée ; liste alternative à la carte. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-039"></a>
+### IMP-039 — Mises à jour de packs et readiness détaillée
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.6 / V1.
+- **Dépendances directes :** [IMP-020](01-pilote.md#imp-020), [IMP-034](01-pilote.md#imp-034)
+- **ECO :** `ECO-B03`, `ECO-B04`.
+- **MOB responsables :** `MOB-OFF-08`, `MOB-OFF-09`.
+- **UX concernées (principales) :** `UX-OFF-03`, `UX-EXP-04`.
+- **Zones impactées :** MOBILE updater/UI, API manifeste/readiness.
+
+**Travail à réaliser.** Mise à jour explicite/option Wi-Fi, ETag, diff/chunks seulement si format prouvé, rollback révision, affichage capacités indépendantes (carte, plan, horaires, live conditionnel). Aucun pack auto volumineux.
+
+**Tests et preuves.** Tests ancien/nouveau, ETag changé, différence incomplète, offline/droits retirés, update en session, taille/espace.
+
+**Acceptation / condition de passage.** Ancienne révision reste active en échec ; parc online-only clairement distingué.
+
+**Déploiement, repli et rollback.** Flag update différentielle ; full pack borné en repli, garder journal.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-OFF-08` — Mises à jour de packs | Mise à jour incompatible ou interrompue sans dégradation de la visite active. |
+| `MOB-OFF-09` — État de disponibilité | Chaque fonction sait pourquoi elle est absente ; pas de faux badge '100 % disponible'. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-040"></a>
+### IMP-040 — Partage système et classement public
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.6 / V1.
+- **Dépendances directes :** [IMP-037](02-android-v1.md#imp-037), [IMP-026](01-pilote.md#imp-026)
+- **ECO :** `ECO-D03`, `ECO-F06`.
+- **MOB responsables :** `MOB-SHARE-01`, `MOB-EXP-10`.
+- **UX concernées (principales) :** `UX-SYS-03`, `UX-EXP-08`.
+- **Zones impactées :** MOBILE UX-SYS-03/EXP-08 ; API RANK lecture.
+
+**Travail à réaliser.** Partager URL publique localisée via OS sans identifiant session ; affichage classements serveur, preuve/éligibilité/méthodologie, filtres contractuels. L'édition et classement personnel authentifiés viennent après PASS ; pas de score client divergent.
+
+**Tests et preuves.** Tests deep link privé/invalidé, absence d'app, score non éligible, égalité/proof insuffisante, cache daté et offline URL connue.
+
+**Acceptation / condition de passage.** Partage public sans donnée privée, classement et preuve identiques au Web.
+
+**Déploiement, repli et rollback.** Flag classement ; repli lien Web, pas de modification moteur RANK.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-SHARE-01` — Partage système de fiche | Ne partage pas position ni identifiant de session. |
+| `MOB-EXP-10` — Classements publics et personnels | Pas de rang inventé pour preuve insuffisante ; aucune fusion votes et tours. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+## 0.7 — Identité et confidentialité
+
+**Objectif :** Connecter le compte Web à une app native, sans supprimer l'usage anonyme.
+
+**Sortie attendue :** Gate identité intermédiaire : flux natif sécurisé, sessions appareil, cache isolé et tests de rotation/révocation. Pas encore de synchronisation de visites.
+
+| Lot | Sujet | Dépendances directes | MOB |
+|---|---|---|---:|
+| [IMP-041](#imp-041) | Flux identité natif compatible avec les comptes Web | [IMP-034](01-pilote.md#imp-034), [IMP-009](01-pilote.md#imp-009), [IMP-003](01-pilote.md#imp-003) | 0 |
+| [IMP-042](#imp-042) | Sessions par appareil et rotation/révocation | [IMP-041](02-android-v1.md#imp-041) | 0 |
+| [IMP-043](#imp-043) | Connexion, inscription et fournisseurs externes | [IMP-041](02-android-v1.md#imp-041), [IMP-042](02-android-v1.md#imp-042) | 3 |
+| [IMP-044](#imp-044) | Cache privé, isolation et changement de compte | [IMP-043](02-android-v1.md#imp-043), [IMP-017](01-pilote.md#imp-017) | 2 |
+| [IMP-045](#imp-045) | Profil, préférences et consentements | [IMP-044](02-android-v1.md#imp-044), [IMP-010](01-pilote.md#imp-010) | 3 |
+
+<a id="imp-041"></a>
+### IMP-041 — Flux identité natif compatible avec les comptes Web
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.7 / V1.
+- **Dépendances directes :** [IMP-034](01-pilote.md#imp-034), [IMP-009](01-pilote.md#imp-009), [IMP-003](01-pilote.md#imp-003)
+- **ECO :** `ECO-D01`.
+- **MOB responsables :** Préparation / recette transverse (pas de nouvelle exigence affectée)..
+- **UX concernées (principales) :** Préparation / recette transverse (pas de nouvelle exigence affectée)..
+- **Zones impactées :** API Auth/Application/Infrastructure/WebAPI + tests ; ADR identité.
+
+**Travail à réaliser.** Implémenter uniquement écarts constatés : flux code+PKCE navigateur système et redirection validée, state/nonce selon protocole, récupération et confirmation existantes, comptes Web identiques, liens externes vérifiés. Ne pas supposer que cookies Web = OAuth natif ; ne pas intégrer de secret client.
+
+**Tests et preuves.** Tests code reuse/expiration, redirect allowlist, state/PKCE, compte non confirmé, récupération, CSRF/replay, régression login Web/Google ; OpenAPI.
+
+**Acceptation / condition de passage.** Flux natif contractuel sans contournement, Web inchangé, flag désactivé par défaut jusqu'à client prêt.
+
+**Déploiement, repli et rollback.** API additive, flag off et révocation codes ; rollback Web sans invalider comptes existants.
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-042"></a>
+### IMP-042 — Sessions par appareil et rotation/révocation
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.7 / V1.
+- **Dépendances directes :** [IMP-041](02-android-v1.md#imp-041)
+- **ECO :** `ECO-D02`.
+- **MOB responsables :** Préparation / recette transverse (pas de nouvelle exigence affectée)..
+- **UX concernées (principales) :** Préparation / recette transverse (pas de nouvelle exigence affectée)..
+- **Zones impactées :** API/Core/Application/Infrastructure/WebAPI sessions ; migrations additives.
+
+**Travail à réaliser.** Étendre session existante ou créer registre appareil minimal selon ADR, refresh rotation/réutilisation, révocation, expiration et ownership, limites de débit, purge/retention, migration rétrocompatible ; ne pas exposer tokens ni coordonnée.
+
+**Tests et preuves.** Tests reuse refresh/replay, cross-user, révocation concurrente, expiration, logout, migration Mongo compatible et clients Web existants.
+
+**Acceptation / condition de passage.** Appareil révoqué ne peut écrire à reconnexion, audit minimal et rotation prouvés.
+
+**Déploiement, repli et rollback.** Flag sessions natives, révoquer appareils compromis ; pas de downgrade destructif de schéma.
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-043"></a>
+### IMP-043 — Connexion, inscription et fournisseurs externes
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.7 / V1.
+- **Dépendances directes :** [IMP-041](02-android-v1.md#imp-041), [IMP-042](02-android-v1.md#imp-042)
+- **ECO :** `ECO-D01`, `ECO-D02`.
+- **MOB responsables :** `MOB-ID-02`, `MOB-ID-03`, `MOB-ID-04`.
+- **UX concernées (principales) :** `UX-ID-01`, `UX-ID-02`.
+- **Zones impactées :** MOBILE platform/browser/secure storage + UX-ID-01/02.
+
+**Travail à réaliser.** Navigateur système, vérification redirect, échange code et tokens secure storage OS, refresh/retry, annulation, erreurs, Google si flux validé, liaison explicite jamais email non vérifié. Apple requis/condition à revalider pour iOS ; pas de WebView auth. Anonyme toujours accessible.
+
+**Tests et preuves.** Tests login/annulation/expiration, provider indisponible, retour cold/warm, rotation, absence secret/log, Android réel et iOS compilation.
+
+**Acceptation / condition de passage.** Compte existant reconnu, connexion native sûre et aucune import automatique ; échec garde carnet local.
+
+**Déploiement, repli et rollback.** Flag auth, retour anonyme sans purge involontaire ; révocation secure store et runbook.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-ID-02` — Inscription et connexion | Pas de secret client embarqué ni WebView d'identité ; erreur et annulation gérées. |
+| `MOB-ID-03` — Identités externes | Pas de fusion sur simple correspondance d'email non vérifiée. |
+| `MOB-ID-04` — Sessions et tokens | Après expiration offline, journal local privé selon politique ; aucune écriture serveur non autorisée. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-044"></a>
+### IMP-044 — Cache privé, isolation et changement de compte
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.7 / V1.
+- **Dépendances directes :** [IMP-043](02-android-v1.md#imp-043), [IMP-017](01-pilote.md#imp-017)
+- **ECO :** `ECO-D02`, `ECO-D06`.
+- **MOB responsables :** `MOB-ID-06`, `MOB-SYNC-08`.
+- **UX concernées (principales) :** `UX-ID-02`.
+- **Zones impactées :** MOBILE DB/keys/application, UX-ID-02.
+
+**Travail à réaliser.** Partitionner cache/journal/outbox par propriétaire local/serveur ; verrouiller accès en expiration selon ADR, déconnexion avec choix documenté purge/brouillon, jamais envoi sous autre compte ; conserver pack public séparément. Préparer test account switch avec mutations en attente même avant transport sync.
+
+**Tests et preuves.** Tests A/B cross-user, process death, session expire offline, rotation et purge, changement compte avec file, backup OS et accès données ; test refus de purge sans choix.
+
+**Acceptation / condition de passage.** Aucune donnée A visible ou mutation envoyée sous B ; brouillon anonyme explicitement choisi et séparé.
+
+**Déploiement, repli et rollback.** Suspendre sync et isoler DB si incident, pas de wipe automatique ; corriger via migration compatible.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-ID-06` — Isolation des comptes | Aucune donnée A visible/expédiée sous B ; pas de fusion silencieuse. |
+| `MOB-SYNC-08` — Sync et changement de compte | Aucune mutation n'est envoyée avec un autre propriétaire, même après relance. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-045"></a>
+### IMP-045 — Profil, préférences et consentements
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.7 / V1.
+- **Dépendances directes :** [IMP-044](02-android-v1.md#imp-044), [IMP-010](01-pilote.md#imp-010)
+- **ECO :** `ECO-D06`.
+- **MOB responsables :** `MOB-ID-07`, `MOB-ID-08`, `MOB-APP-07`.
+- **UX concernées (principales) :** `UX-ME-01`, `UX-ME-04`, `UX-ME-02`.
+- **Zones impactées :** MOBILE Moi/réglages, API profil/avatar/langue/préférences existants.
+
+**Travail à réaliser.** Écran Moi mode anonyme/compte, profil/avatar picker OS, langue/thème/units/qualité/Wi-Fi et consentements, permission GPS à l'usage, retrait et politique privée. Ne pas demander push/photo au lancement, n'envoyer que ce que l'utilisateur choisit.
+
+**Tests et preuves.** Tests update profil/locale, refus permission, retrait télémétrie, offline, tokens/logs, changement langue sans perte ; régression API Users.
+
+**Acceptation / condition de passage.** Préférences cohérentes, consentements indépendants, accès anonyme et session non perturbés.
+
+**Déploiement, repli et rollback.** Flag avatar/édition si incident ; réglages locaux restent disponibles.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-ID-07` — Gestion du profil | Permissions et validation serveur ; image choisie et suppression. |
+| `MOB-ID-08` — Consentements et confidentialité | Retrait effectif, pas de dark pattern ni accès bloqué à une fonction non dépendante. |
+| `MOB-APP-07` — Réglages et préférences | Paramètres persistants ; changement de langue n'efface pas un journal. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+## 0.8 — Synchronisation et Passeport commun
+
+**Objectif :** Établir la cohérence entre Android, Web et serveur avant de connecter toutes les fonctions personnelles.
+
+**Sortie attendue :** Gate intégrité intermédiaire : mutations ordonnées et idempotentes, conflits traités, aucune fuite ni perte ; compte facultatif.
+
+| Lot | Sujet | Dépendances directes | MOB |
+|---|---|---|---:|
+| [IMP-046](#imp-046) | Contrats de sync, idempotence et versions PASS | [IMP-042](02-android-v1.md#imp-042), [IMP-044](02-android-v1.md#imp-044), [IMP-009](01-pilote.md#imp-009) | 0 |
+| [IMP-047](#imp-047) | Outbox persistante et migrations locales | [IMP-046](02-android-v1.md#imp-046), [IMP-044](02-android-v1.md#imp-044) | 2 |
+| [IMP-048](#imp-048) | Envoi borné, dépendances et retries | [IMP-047](02-android-v1.md#imp-047), [IMP-046](02-android-v1.md#imp-046), [IMP-043](02-android-v1.md#imp-043) | 2 |
+| [IMP-049](#imp-049) | Lecture incrémentale et cohérence bidirectionnelle | [IMP-048](02-android-v1.md#imp-048) | 1 |
+| [IMP-050](#imp-050) | Conflits, suppressions et centre de synchronisation | [IMP-049](02-android-v1.md#imp-049) | 2 |
+| [IMP-051](#imp-051) | Carnet membre et lectures synchronisées | [IMP-050](02-android-v1.md#imp-050), [IMP-031](01-pilote.md#imp-031) | 1 |
+| [IMP-052](#imp-052) | Rattachement anonyme explicite et visite liée | [IMP-051](02-android-v1.md#imp-051), [IMP-050](02-android-v1.md#imp-050) | 2 |
+| [IMP-053](#imp-053) | Visites passées et édition des occurrences | [IMP-052](02-android-v1.md#imp-052), [IMP-037](02-android-v1.md#imp-037) | 2 |
+| [IMP-054](#imp-054) | Notes temporelles, vote global et classement personnel | [IMP-053](02-android-v1.md#imp-053), [IMP-040](02-android-v1.md#imp-040) | 3 |
+| [IMP-055](#imp-055) | Statistiques essentielles et cohérence des compteurs | [IMP-054](02-android-v1.md#imp-054), [IMP-051](02-android-v1.md#imp-051) | 1 |
+
+<a id="imp-046"></a>
+### IMP-046 — Contrats de sync, idempotence et versions PASS
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.8 / V1.
+- **Dépendances directes :** [IMP-042](02-android-v1.md#imp-042), [IMP-044](02-android-v1.md#imp-044), [IMP-009](01-pilote.md#imp-009)
+- **ECO :** `ECO-D04`, `ECO-D05`.
+- **MOB responsables :** Préparation / recette transverse (pas de nouvelle exigence affectée)..
+- **UX concernées (principales) :** Préparation / recette transverse (pas de nouvelle exigence affectée)..
+- **Zones impactées :** API/Application/WebAPI + tests et ADR sync.
+
+**Travail à réaliser.** Auditer Idempotency-Key/ExpectedVersion existants (portée, rétention, replay, réponse ambiguë, dates partielles/cibles et mapping IDs). Spécifier par agrégat visite, occurrence, note, favoris : versions, dépendances, curseurs opaques, tombstones, erreurs, limites batch, retries, conflits ; réutiliser endpoints existants, nouvel endpoint sync seulement si nécessaire et ADR. Événements non-tour local uniquement si contrat absent, aucun mapping frauduleux.
+
+**Tests et preuves.** Contract tests create/update/delete replay, version obsolète, TTL clés et retry, suppression concurrente, régression PASS/RANK Web, cross-user et charge.
+
+**Acceptation / condition de passage.** Protocole versionné et accepté par test de contrat, décisions exactes par agrégat ; API ne promet pas plus que ce qui est supporté.
+
+**Déploiement, repli et rollback.** API additive flag off, migration explicite si extension ; anciennes routes et Web inchangés.
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-047"></a>
+### IMP-047 — Outbox persistante et migrations locales
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.8 / V1.
+- **Dépendances directes :** [IMP-046](02-android-v1.md#imp-046), [IMP-044](02-android-v1.md#imp-044)
+- **ECO :** `ECO-D04`.
+- **MOB responsables :** `MOB-SYNC-01`, `MOB-SYNC-07`.
+- **UX concernées (principales) :** `UX-SYNC-01`, `UX-SYS-05`.
+- **Zones impactées :** MOBILE SQLite, application/ports, migrations et tests.
+
+**Travail à réaliser.** Écrire opération et état local atomiquement, owner/device, clientMutationId, payload/schema/version, dépendance parent, clé stable, erreur expurgée/nextRetry. Migration additive et copie de sécurité bornée, dead-letter durable, isolation stricte.
+
+**Tests et preuves.** Fault injection transaction, kill/reboot, migration avec file active, disque plein, mauvais propriétaire, replay local et restauration.
+
+**Acceptation / condition de passage.** Aucune mutation confirmée perdue, file durable et compatible ; outbox non envoyée si owner/session invalide.
+
+**Déploiement, repli et rollback.** Suspendre worker et conserver file ; rollback app seulement si schéma compatible, sinon forward fix/recovery.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-SYNC-01` — Outbox persistante | Crash après écriture ou réponse perdue ne duplique pas ni ne perd le fait. |
+| `MOB-SYNC-07` — Migrations et intégrité | Upgrade avec session active et outbox en attente sans corruption. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-048"></a>
+### IMP-048 — Envoi borné, dépendances et retries
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.8 / V1.
+- **Dépendances directes :** [IMP-047](02-android-v1.md#imp-047), [IMP-046](02-android-v1.md#imp-046), [IMP-043](02-android-v1.md#imp-043)
+- **ECO :** `ECO-D04`.
+- **MOB responsables :** `MOB-SYNC-04`, `MOB-SYNC-06`.
+- **UX concernées (principales) :** `UX-SYNC-01`, `UX-SYNC-02`.
+- **Zones impactées :** MOBILE transport/worker + API contrat si écart documenté.
+
+**Travail à réaliser.** Créer parent avant occurrence, IDs locaux ↔ serveur persistés, lots bornés, retry exponentiel jitter et Retry-After, récupération après réponse perdue, 401 réauth/403 rejet/429/5xx traités, réseau/annulation, aucun poll agressif. Tests staging avec données de test isolées.
+
+**Tests et preuves.** Test timeout après commit serveur, 429, 401, 403, 5xx, changement owner, coupure, duplicate replay et ordre ; vérifier quotas et CPU.
+
+**Acceptation / condition de passage.** Aucun double tour/visite après retry, erreurs permanentes conservées ; aucun envoi sous autre compte.
+
+**Déploiement, repli et rollback.** Kill switch push ; conserver outbox et journal, déploiement serveur en avance compatible.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-SYNC-04` — Idempotence et ordre | Timeout ambigu, relecture et retry ne créent pas un deuxième tour. |
+| `MOB-SYNC-06` — Contrat de reprise | Respect Retry-After ; pas de boucle ni de perte de texte utilisateur. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-049"></a>
+### IMP-049 — Lecture incrémentale et cohérence bidirectionnelle
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.8 / V1.
+- **Dépendances directes :** [IMP-048](02-android-v1.md#imp-048)
+- **ECO :** `ECO-D04`.
+- **MOB responsables :** `MOB-SYNC-02`.
+- **UX concernées (principales) :** `UX-SYNC-01`.
+- **Zones impactées :** MOBILE sync/read cache + API cursor/version/tombstone si requis.
+
+**Travail à réaliser.** Pull par compte avec curseur opaque/ETag et pagination/limites ; appliquer snapshots/deltas transactionnellement, maintenir mapping local, distinguer tombstone et indisponibilité, convergence Web/mobile, reprise après cursor invalide sans supprimer brouillon.
+
+**Tests et preuves.** Deux appareils + Web, modification concurrente, pull interrompu/dupliqué, curseur expiré, tombstone, accès retiré, old app/new server.
+
+**Acceptation / condition de passage.** Convergence déterministe sur scénario validé et pulls complets ; aucune résurrection ni fuite.
+
+**Déploiement, repli et rollback.** Kill switch pull, cache daté et écriture locale conservée ; fallback lecture existante si protocole le permet.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-SYNC-02` — Synchronisation bidirectionnelle | Deux appareils convergent sur scénarios validés ; pas de poll intensif. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-050"></a>
+### IMP-050 — Conflits, suppressions et centre de synchronisation
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.8 / V1.
+- **Dépendances directes :** [IMP-049](02-android-v1.md#imp-049)
+- **ECO :** `ECO-D04`.
+- **MOB responsables :** `MOB-SYNC-03`, `MOB-SYNC-05`.
+- **UX concernées (principales) :** `UX-SYNC-01`, `UX-SYNC-02`.
+- **Zones impactées :** MOBILE UX-SYNC-01/02 + tests/API selon contrat.
+
+**Travail à réaliser.** État par mutation/objet local/en attente/en cours/confirmé/conflit/rejet, dernière confirmation, différence locale/serveur et stratégie par agrégat ; union de faits distincts si valide, choix utilisateur pour destructif ; jamais LWW universel. Reprise/annulation/correction selon contrat.
+
+**Tests et preuves.** Tests conflit édition/suppression, mêmes/différents tours, tombstone, erreur permanente, relecture après kill, compteur en attente non nul et a11y.
+
+**Acceptation / condition de passage.** Aucun faux tout synchronisé, conflit explicite et résoluble ou draft conservé.
+
+**Déploiement, repli et rollback.** Stop sync sans effacer file ; UI état local ; pas de merge silencieux.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-SYNC-03` — État visible des changements | Pas de 'tout synchronisé' si outbox non vide ou pull incomplet. |
+| `MOB-SYNC-05` — Conflits et suppressions | Modification/suppression concurrente affichée et résolue sans résurrection inattendue. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-051"></a>
+### IMP-051 — Carnet membre et lectures synchronisées
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.8 / V1.
+- **Dépendances directes :** [IMP-050](02-android-v1.md#imp-050), [IMP-031](01-pilote.md#imp-031)
+- **ECO :** `ECO-D05`.
+- **MOB responsables :** `MOB-PASS-02`.
+- **UX concernées (principales) :** `UX-PASS-01`.
+- **Zones impactées :** MOBILE Passeport/cache + API PassportVisits/occurrences lecture.
+
+**Travail à réaliser.** Liste et détail PASS paginés, statut visite, cache propriétaire daté, fusion de vue local/serveur par IDs et versions, reprise active sans confusion. Montrer historique commun Web/mobile ; aucun import automatique.
+
+**Tests et preuves.** Tests compte avec/sans visites, cache offline, IDs doublons, archive/delete, pagination, A/B, local vs serveur et accès révoqué.
+
+**Acceptation / condition de passage.** Passeport authentifié correspond au Web après sync et anonyme conserve carnet indépendant.
+
+**Déploiement, repli et rollback.** Flag membre ; afficher journal local et cache sûr si backend indisponible.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-PASS-02` — Passeport du compte | Le Web et le mobile montrent la même vérité après synchronisation. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-052"></a>
+### IMP-052 — Rattachement anonyme explicite et visite liée
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.8 / V1.
+- **Dépendances directes :** [IMP-051](02-android-v1.md#imp-051), [IMP-050](02-android-v1.md#imp-050)
+- **ECO :** `ECO-D05`.
+- **MOB responsables :** `MOB-ID-05`, `MOB-VIS-09`.
+- **UX concernées (principales) :** `UX-ID-03`.
+- **Zones impactées :** MOBILE preview import, application/DB/outbox ; API PASS mutations idempotentes.
+
+**Travail à réaliser.** Prévisualiser visites locales, compte destination, doublons/ambiguïtés et sélection ; rattacher seulement après confirmation, mapping local/serveur, résultat par visite, timeout et reprise ; pour nouvelle visite membre créer parent/occurrences via protocole, non-tour incompatible conservé local et expliqué.
+
+**Tests et preuves.** Tests import sélection/annuler/différer, doublon existant, retry ambigu, crash, changement compte, Web confirme une fois ; U05/U06.
+
+**Acceptation / condition de passage.** Une visite rattachée une seule fois, aucun envoi de non-tour en tour, refus sans perte ; sync conforme au propriétaire.
+
+**Déploiement, repli et rollback.** Désactiver rattachement/push via flag, conserver données locales et mapping ; pas de suppression silencieuse.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-ID-05` — Rattacher journal anonyme | Refuser import sans perte locale ; reprise après timeout ambigu. |
+| `MOB-VIS-09` — Visite liée au compte | Même import retenté sans doublon ; conflit/visite existante proposé à l'utilisateur. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-053"></a>
+### IMP-053 — Visites passées et édition des occurrences
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.8 / V1.
+- **Dépendances directes :** [IMP-052](02-android-v1.md#imp-052), [IMP-037](02-android-v1.md#imp-037)
+- **ECO :** `ECO-D05`.
+- **MOB responsables :** `MOB-PASS-03`, `MOB-PASS-04`.
+- **UX concernées (principales) :** `UX-PASS-02`, `UX-PASS-03`.
+- **Zones impactées :** MOBILE PASS edit + API cibles historiques/visites/occurrences.
+
+**Travail à réaliser.** Créer visite passée avec précision date autorisée, sélection cibles historiques et ambiguïté explicite, batch borné, reorder/édition/suppression occurrence, versions et conflit ; ne pas créer parc parent fictif, utiliser règles historique existantes.
+
+**Tests et preuves.** Tests dates partielles, coaster déplacé/lignée, plusieurs tours, batch partiel, correction Web concurrente, ordre et delete ; U03/U11 partiel.
+
+**Acceptation / condition de passage.** Historique corrigeable, deux tours distincts, aucun jour inventé, cohérence Web après sync.
+
+**Déploiement, repli et rollback.** Flag édition historique ; conserver brouillon local, pas de mutation hors contrat.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-PASS-03` — Enregistrement rétrospectif | Ne pas inventer un jour exact ni utiliser une attraction qui n'existait pas sans traitement explicite. |
+| `MOB-PASS-04` — Occurrences multiples | Un tour = un événement, pas un vote ; compteur exact après retry. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-054"></a>
+### IMP-054 — Notes temporelles, vote global et classement personnel
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.8 / V1.
+- **Dépendances directes :** [IMP-053](02-android-v1.md#imp-053), [IMP-040](02-android-v1.md#imp-040)
+- **ECO :** `ECO-D05`.
+- **MOB responsables :** `MOB-PASS-05`, `MOB-PASS-06`, `MOB-WATCH-03`.
+- **UX concernées (principales) :** `UX-PASS-04`, `UX-EXP-08`.
+- **Zones impactées :** MOBILE UX-PASS-04/EXP-08 + API PASS/RANK existants.
+
+**Travail à réaliser.** Séparer visite/tour privé et préférence globale, exactitude demi-points, confirmation explicite vote, modification/suppression et état sync ; lire classement personnel/méthode/preuve serveur, suggestions jamais auto-vote. Outbox seulement opérations validées.
+
+**Tests et preuves.** Tests notes privées n'affectent pas rang, plusieurs tours une voix globale, demi-points, retry/conflit et suppression, Web régression.
+
+**Acceptation / condition de passage.** Trois objets métier distincts ; aucun vote implicite ni calcul local divergent.
+
+**Déploiement, repli et rollback.** Flag édition/notes, repli lecture serveur ; conserver brouillon et file.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-PASS-05` — Évaluation temporelle | Une note temporelle ne modifie aucun agrégat de classement global. |
+| `MOB-PASS-06` — Préférence globale | Confirmation explicite, correction et suppression ; pas de vote automatique. |
+| `MOB-WATCH-03` — Classements personnels | Méthodologie identique au Web ; absence de note distincte de note basse. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-055"></a>
+### IMP-055 — Statistiques essentielles et cohérence des compteurs
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.8 / V1.
+- **Dépendances directes :** [IMP-054](02-android-v1.md#imp-054), [IMP-051](02-android-v1.md#imp-051)
+- **ECO :** `ECO-D05`.
+- **MOB responsables :** `MOB-PASS-07`.
+- **UX concernées (principales) :** `UX-PASS-05`.
+- **Zones impactées :** MOBILE Passeport/compteurs ; API stats existante.
+
+**Travail à réaliser.** Parcs/visites/éléments distincts/tours/périodes, compteurs locaux provisoires identifiés, chiffres serveur après confirmation, cache daté ; distinction visite enregistrée vs réelle et données inconnues. Tables accessibles.
+
+**Tests et preuves.** Tests stats de plusieurs tours/cibles, suppression/lignée, anonyme/compte, cache provisoire, Web comparatif, lecteur écran.
+
+**Acceptation / condition de passage.** Chiffres exacts et cohérents après sync, pas de double compte ni prétention d'exhaustivité réelle.
+
+**Déploiement, repli et rollback.** Flag statistiques, repli liste et compteurs locaux étiquetés.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-PASS-07` — Statistiques essentielles | Chiffres locaux provisoires identifiés ; cohérence serveur après sync. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+## 0.9 — Préparation, vie privée et finition
+
+**Objectif :** Relier préparation Web et terrain, finaliser obligations V1 et qualifier plusieurs parcs.
+
+**Sortie attendue :** Gate D complète : preuves sync/cross-user, droits utilisateur, préparation ; candidat Android prêt pour recette store, pas encore publié.
+
+| Lot | Sujet | Dépendances directes | MOB |
+|---|---|---|---:|
+| [IMP-056](#imp-056) | Favoris et à visiter synchronisés | [IMP-050](02-android-v1.md#imp-050), [IMP-051](02-android-v1.md#imp-051) | 3 |
+| [IMP-057](#imp-057) | Checklist, envies et programme local | [IMP-056](02-android-v1.md#imp-056), [IMP-028](01-pilote.md#imp-028) | 2 |
+| [IMP-058](#imp-058) | Voyages existants et programme du jour en lecture | [IMP-057](02-android-v1.md#imp-057), [IMP-044](02-android-v1.md#imp-044) | 2 |
+| [IMP-059](#imp-059) | Signalement d'erreur catalogue minimal | [IMP-037](02-android-v1.md#imp-037), [IMP-043](02-android-v1.md#imp-043) | 1 |
+| [IMP-060](#imp-060) | Export, suppression et purge vérifiée | [IMP-052](02-android-v1.md#imp-052), [IMP-044](02-android-v1.md#imp-044), [IMP-053](02-android-v1.md#imp-053) | 2 |
+| [IMP-061](#imp-061) | Aide, incidents et compatibilité publique | [IMP-012](01-pilote.md#imp-012), [IMP-013](01-pilote.md#imp-013), [IMP-045](02-android-v1.md#imp-045) | 2 |
+| [IMP-062](#imp-062) | Recette 8 langues, accessibilité et conformité UI | [IMP-058](02-android-v1.md#imp-058), [IMP-054](02-android-v1.md#imp-054), [IMP-061](02-android-v1.md#imp-061) | 1 |
+| [IMP-063](#imp-063) | Qualification multi-parcs et coûts réels | [IMP-039](02-android-v1.md#imp-039), [IMP-037](02-android-v1.md#imp-037), [IMP-038](02-android-v1.md#imp-038), [IMP-002](01-pilote.md#imp-002) | 1 |
+| [IMP-064](#imp-064) | Recette sécurité et gate D | [IMP-060](02-android-v1.md#imp-060), [IMP-062](02-android-v1.md#imp-062), [IMP-063](02-android-v1.md#imp-063), [IMP-056](02-android-v1.md#imp-056), [IMP-058](02-android-v1.md#imp-058), [IMP-055](02-android-v1.md#imp-055) | 1 |
+
+<a id="imp-056"></a>
+### IMP-056 — Favoris et à visiter synchronisés
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.9 / V1.
+- **Dépendances directes :** [IMP-050](02-android-v1.md#imp-050), [IMP-051](02-android-v1.md#imp-051)
+- **ECO :** `ECO-D03`.
+- **MOB responsables :** `MOB-WATCH-01`, `MOB-WATCH-02`, `MOB-PRE-01`.
+- **UX concernées (principales) :** `UX-COL-01`.
+- **Zones impactées :** MOBILE collections/preparation + API UserCollections existant.
+
+**Travail à réaliser.** Deux intentions privées distinctes, UI préparation et accès fiche/pack, état local et mutations idempotentes selon protocole, union ou conflits selon règle approuvée. Visite ne supprime pas automatiquement envie.
+
+**Tests et preuves.** Tests ajouter/retirer, retry/offline, Web modification concurrente, compte A/B et liste vide.
+
+**Acceptation / condition de passage.** Favoris et à visiter convergent avec Web sans stockage serveur concurrent ; mode local anonyme clair.
+
+**Déploiement, repli et rollback.** Flag sync collections ; garder local/outbox, rétablir lecture.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-WATCH-01` — Favoris | Action idempotente et convergente avec le Web. |
+| `MOB-WATCH-02` — À visiter | Une visite n'efface pas une envie sans choix ou règle explicitement acceptée. |
+| `MOB-PRE-01` — Collections de préparation | Changement local visible et statut sync explicite ; états non confondus. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-057"></a>
+### IMP-057 — Checklist, envies et programme local
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.9 / V1.
+- **Dépendances directes :** [IMP-056](02-android-v1.md#imp-056), [IMP-028](01-pilote.md#imp-028)
+- **ECO :** `ECO-D03`.
+- **MOB responsables :** `MOB-PRE-02`, `MOB-PRE-03`.
+- **UX concernées (principales) :** `UX-TRIP-02`.
+- **Zones impactées :** MOBILE DB locale, UX-TRIP-02.
+
+**Travail à réaliser.** Checklist personnelle réutilisable, envies par parc/type/ID/priorité, exclusion, correction et états local/sync selon contrat ; distinguer envie, fait, service ; aucune donnée de groupe importée automatiquement.
+
+**Tests et preuves.** Tests offline/kill, réordonner/cocher, cible supprimée, pack absent, compte changé, contraste.
+
+**Acceptation / condition de passage.** Préparation utilisable localement, jamais de tour induit ; pas de second moteur TRIP.
+
+**Déploiement, repli et rollback.** Flag liste avancée ; conserver données locales et journal.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-PRE-02` — Checklist personnelle | Ne pas demander compte ou permissions pour cocher ; pas de promesse médicale. |
+| `MOB-PRE-03` — Liste des envies du parc | Un élément supprimé/fermé ne disparaît pas silencieusement ; proposer correction. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-058"></a>
+### IMP-058 — Voyages existants et programme du jour en lecture
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.9 / V1.
+- **Dépendances directes :** [IMP-057](02-android-v1.md#imp-057), [IMP-044](02-android-v1.md#imp-044)
+- **ECO :** `ECO-D03`.
+- **MOB responsables :** `MOB-PRE-04`, `MOB-VIS-10`.
+- **UX concernées (principales) :** `UX-TRIP-01`, `UX-VIS-10`.
+- **Zones impactées :** MOBILE TRIP lecture/cache propriétaire + UX-VIS-10.
+
+**Travail à réaliser.** Adapter TripPlans/TripProgram/participants droits, liste jours et programme daté, sélection et pack, À faire (V1) intégré ; prévu ≠ réalisé et cache privé revalidé après révocation. Pas d'édition ni transition TRIP-PASS automatique V1.
+
+**Tests et preuves.** Tests rôle lecture/absence, invitation/révocation, offline cache, changement compte, fuseau jour, élément prévu non compté.
+
+**Acceptation / condition de passage.** Programme créé sur Web consultable sur mobile selon rôle, journée utilisable hors réseau si cache autorisé.
+
+**Déploiement, repli et rollback.** Flag TRIP lecture ; masquer cache après revalidation interdite, préserver journal.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-PRE-04` — Voyages existants en lecture | Un voyage révoqué n'est plus accessible après revalidation ; affichage offline daté, isolé par compte. |
+| `MOB-VIS-10` — Vue du programme du jour | Programme n'impose ni ordre ni objectif ; possibilité d'ignorer ou corriger. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-059"></a>
+### IMP-059 — Signalement d'erreur catalogue minimal
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.9 / V1.
+- **Dépendances directes :** [IMP-037](02-android-v1.md#imp-037), [IMP-043](02-android-v1.md#imp-043)
+- **ECO :** `ECO-E04`.
+- **MOB responsables :** `MOB-DATA-01`.
+- **UX concernées (principales) :** `UX-DATA-01`.
+- **Zones impactées :** MOBILE formulaire + API/contact/signalement selon contrat ; admin Web existant.
+
+**Travail à réaliser.** Formulaire cible/type/description bornée/source facultative, brouillon optionnel, anti-abus et confirmation serveur ; réutiliser canal existant si adapté, sinon extension additive. Aucun privilège admin ni mutation directe catalogue.
+
+**Tests et preuves.** Tests validation, spam/429, offline/timeout, cible retirée, erreurs et confidentialité, triage côté Web.
+
+**Acceptation / condition de passage.** Signalement transmis seulement après confirmation, éditorial valide via circuit existant ; pas de correction automatique.
+
+**Déploiement, repli et rollback.** Flag envoi, conserver brouillon ; repli contact officiel.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-DATA-01` — Signaler une erreur de catalogue | Le signalement ne modifie pas directement la fiche ; propriétaire et abus contrôlés. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-060"></a>
+### IMP-060 — Export, suppression et purge vérifiée
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.9 / V1.
+- **Dépendances directes :** [IMP-052](02-android-v1.md#imp-052), [IMP-044](02-android-v1.md#imp-044), [IMP-053](02-android-v1.md#imp-053)
+- **ECO :** `ECO-D06`, `ECO-D05`.
+- **MOB responsables :** `MOB-ID-09`, `MOB-ID-10`.
+- **UX concernées (principales) :** `UX-ME-05`.
+- **Zones impactées :** API Users/PASS export/suppression si écart + MOBILE UX-ME-05.
+
+**Travail à réaliser.** Procédure et conséquences, authentification forte/revocation, export données personnelles incluant Passeport selon droit et contrat existant (V1 obligation ; UX export carnet dédiée V2), suppression serveur et purge cache/outbox/sessions à confirmation, packs publics séparés, sauvegardes/retention selon ADR. Offline demande non effectuée.
+
+**Tests et preuves.** Tests export propriétaire et expiration, suppression partielle/timeout, outbox, suppression multi-appareils, cross-user, caches/sauvegardes selon policy ; U13.
+
+**Acceptation / condition de passage.** Aucun faux succès, droits et purge prouvés en ligne, journal local avant choix explicite ; gate D dépend du résultat.
+
+**Déploiement, repli et rollback.** Suspendre sync/accès sur demande, conserver preuve minimale autorisée ; rollback via processus légal/technique sans restaurer compte supprimé.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-ID-09` — Suppression de compte | Une suppression échouée n'est pas présentée comme effective ; traitement outbox et sauvegardes prévu. |
+| `MOB-ID-10` — Export et droits utilisateur | Export propriétaire, pas de lien public ni secrets. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-061"></a>
+### IMP-061 — Aide, incidents et compatibilité publique
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.9 / V1.
+- **Dépendances directes :** [IMP-012](01-pilote.md#imp-012), [IMP-013](01-pilote.md#imp-013), [IMP-045](02-android-v1.md#imp-045)
+- **ECO :** `ECO-B02`, `ECO-D06`, `ECO-A07`.
+- **MOB responsables :** `MOB-APP-09`, `MOB-OPS-09`.
+- **UX concernées (principales) :** `UX-ME-03`.
+- **Zones impactées :** MOBILE support/version/aide + API flags/runbooks.
+
+**Travail à réaliser.** Aide locale, version et changelog mobile, contact/rapport expurgé volontaire, erreurs, store link si réel, maintenance et min/recommended versions ; runbooks kill switch pack/sync/live, dépendance vulnérable, rollback API, crash/ANR et support.
+
+**Tests et preuves.** Tests ancienne app/maintenance, rapport sans secret ni position, offline, feature disabled, simulation incident et reprise.
+
+**Acceptation / condition de passage.** Utilisateur comprend état/solution, support opérationnel et lecture locale compatible ; pas de mise à jour forcée abusive.
+
+**Déploiement, repli et rollback.** Désactiver fonction à distance, rollback serveur compatible ; app store ne garantit pas downgrade.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-APP-09` — Assistance et mises à jour | Aucune coordonnée précise, token ou contenu privé n'est inclus automatiquement dans un rapport. |
+| `MOB-OPS-09` — Support et incidents | Simulation d'arrêt live/sync, app ancienne et API indisponible sans perte du journal. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-062"></a>
+### IMP-062 — Recette 8 langues, accessibilité et conformité UI
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.9 / V1.
+- **Dépendances directes :** [IMP-058](02-android-v1.md#imp-058), [IMP-054](02-android-v1.md#imp-054), [IMP-061](02-android-v1.md#imp-061)
+- **ECO :** `ECO-A05`, `ECO-A07`, `ECO-D06`.
+- **MOB responsables :** `MOB-OPS-06`.
+- **UX concernées (principales) :** `UX-ME-02`.
+- **Zones impactées :** MOBILE ressources/tests, docs/evidence.
+
+**Travail à réaliser.** Compléter fr/en/de/nl/it/es/pl/pt, pluriels, devises, dates/fuseaux et longues chaînes ; TalkBack, texte 200 %, insets, faible hauteur, paysage, liste alternative, focus/contraste, états local/sync et permission. Préparer traduction de fiche store et métadonnées.
+
+**Tests et preuves.** Lint clés/locales, pseudo-localisation, tests screenshot/semantics selon outillage, appareils réels, U17/U18, recettage erreurs/états.
+
+**Acceptation / condition de passage.** Aucun libellé tronqué essentiel ni clé brute, navigation adaptée, compréhension des états ; 8 langues validées.
+
+**Déploiement, repli et rollback.** Corriger chaînes ciblées ; pas de fallback silencieux pour données essentielles.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-OPS-06` — Internationalisation | Aucun texte brut de clé ni fausse traduction de données ; offline langue choisie. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-063"></a>
+### IMP-063 — Qualification multi-parcs et coûts réels
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.9 / V1.
+- **Dépendances directes :** [IMP-039](02-android-v1.md#imp-039), [IMP-037](02-android-v1.md#imp-037), [IMP-038](02-android-v1.md#imp-038), [IMP-002](01-pilote.md#imp-002)
+- **ECO :** `ECO-B04`, `ECO-C06`.
+- **MOB responsables :** `MOB-OPS-10`.
+- **UX concernées (principales) :** `UX-OFF-01`.
+- **Zones impactées :** API readiness/génération, catalogue via circuit autorisé, docs.
+
+**Travail à réaliser.** Auditer second parc contrasté et standalone si capacité PASS supportée ; matrice indépendante langue/droits/coords/entrées/plan/horaires, taille et génération, cache/pagination et budget VPS. Activer packs uniquement qualifiés ; pas d'exposition de hidden.
+
+**Tests et preuves.** Tests deux parcs, parc incomplet online-only, données/pack retirés et invalidation, source et charge ; U10/U15/U19.
+
+**Acceptation / condition de passage.** Au moins parc pilote + parc contrasté qualifiés selon gate V1, standalone consultation sans faux parent, preuves de coût et droits.
+
+**Déploiement, repli et rollback.** Flag lieu par lieu, retrait de pack à reconnexion, ne pas modifier publication catalogue directement.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-OPS-10` — Readiness multi-parcs | Test sur parc pilote puis deuxième parc différent et cas standalone si supporté ; couverture qualifiée uniquement. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-064"></a>
+### IMP-064 — Recette sécurité et gate D
+
+- **Statut :** à faire.
+- **Train / horizon :** 0.9 / V1.
+- **Dépendances directes :** [IMP-060](02-android-v1.md#imp-060), [IMP-062](02-android-v1.md#imp-062), [IMP-063](02-android-v1.md#imp-063), [IMP-056](02-android-v1.md#imp-056), [IMP-058](02-android-v1.md#imp-058), [IMP-055](02-android-v1.md#imp-055)
+- **ECO :** `ECO-D01`, `ECO-D02`, `ECO-D03`, `ECO-D04`, `ECO-D05`, `ECO-D06`, `ECO-A05`.
+- **MOB responsables :** `MOB-OPS-07`.
+- **UX concernées (principales) :** `UX-SYS-04`.
+- **Zones impactées :** MOBILE/API sécurité, tests cross-user et runbooks.
+
+**Travail à réaliser.** Threat model final V1, vérification TLS/stockage privé, liens, auth PKCE, secrets, dépendances/SBOM si retenue, migration, suppression, compte switch, replay et droits TRIP/SHARE. Audit de charge sync, comparaison Web/app, scenarios U05–U16 applicables et preuves export/purge. Sign-off gate D.
+
+**Tests et preuves.** Tests intégration A/B, old/new app/API, token replay/révocation, lost response, retry/tombstone, URI hostile, backups, logs, OWASP selon ADR ; tests backend/frontend si touchés.
+
+**Acceptation / condition de passage.** Gate D explicite sans blocker sécurité/intégrité/confidentialité ; toute régression bloque candidate.
+
+**Déploiement, repli et rollback.** Désactiver auth/sync/feature concernée, conserver local safe ; rollback API compatible et incident documenté.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-OPS-07` — Sécurité applicative | Test cross-user, liens malveillants, token révoqué, backups/restauration et données privées. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+## 1.0 — Candidat, bêta et Google Play
+
+**Objectif :** Publier seulement une application autonome conforme et testée.
+
+**Sortie attendue :** Gate V1 : toutes exigences P+V1 acceptées, gates A/B/C/D, règles Google Play revérifiées, tests réels, droits par lieu, rollout et support. Version 1.0.0 publique uniquement après accord owner.
+
+| Lot | Sujet | Dépendances directes | MOB |
+|---|---|---|---:|
+| [IMP-065](#imp-065) | Dossier Play Store et release candidate signée | [IMP-064](02-android-v1.md#imp-064), [IMP-061](02-android-v1.md#imp-061) | 1 |
+| [IMP-066](#imp-066) | Bêta Android, gate V1 et publication progressive | [IMP-065](02-android-v1.md#imp-065), [IMP-034](01-pilote.md#imp-034) | 1 |
+
+<a id="imp-065"></a>
+### IMP-065 — Dossier Play Store et release candidate signée
+
+- **Statut :** à faire.
+- **Train / horizon :** 1.0 / V1.
+- **Dépendances directes :** [IMP-064](02-android-v1.md#imp-064), [IMP-061](02-android-v1.md#imp-061)
+- **ECO :** `ECO-A05`, `ECO-A06`, `ECO-D06`.
+- **MOB responsables :** `MOB-OPS-08`.
+- **UX concernées (principales) :** `UX-ME-04`.
+- **Zones impactées :** MOBILE Android manifest/signing/release, docs store et privacy.
+
+**Travail à réaliser.** Revalider règles actuelles Play (type compte, accès production/tests fermés, target SDK, déclarations permissions/data safety, suppression compte, contenu et éventuelles obligations). Dossier store multilingue, captures honnêtes de version, nom/icône validés, politique confidentialité et support, AAB release signée avec clés protégées, versionCode monotone, provenance/SBOM selon politique. Pas de secrets dans repo.
+
+**Tests et preuves.** Tests package/signature/version, build release/reproductibilité, bundle size réelle, permissions manifest et inventaire SDK, politique données, checks CI et URL support/suppression.
+
+**Acceptation / condition de passage.** Candidate signée et dossier cohérent avec faits ; compte développeur/testeurs/clés/accord de publication à fournir si manquants.
+
+**Déploiement, repli et rollback.** Pas d'upload production automatique ; clés owner, distribution interne protégée, correction/rotation.
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-OPS-08` — Conformité et stores | Règles et exigences SDK cibles revérifiées à soumission ; aucune approbation présumée. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-066"></a>
+### IMP-066 — Bêta Android, gate V1 et publication progressive
+
+- **Statut :** à faire.
+- **Train / horizon :** 1.0 / V1.
+- **Dépendances directes :** [IMP-065](02-android-v1.md#imp-065), [IMP-034](01-pilote.md#imp-034)
+- **ECO :** `ECO-A06`, `ECO-C06`, `ECO-D06`.
+- **MOB responsables :** `MOB-OPS-11`.
+- **UX concernées (principales) :** `UX-OPS-01`.
+- **Zones impactées :** MOBILE release Android, CI/CD et ops/evidence.
+
+**Travail à réaliser.** Distribution fermée selon règles Play en vigueur, recruter testeurs et documenter résultats réels, scénarios P/V1, tests faibles réseaux, accessibilité huit langues, intégrité, CPU/ANR, installation/migration ancienne build, support et store review. GO explicite propriétaire avant soumission puis staged rollout, suivi incident et vérification fiche/store.
+
+**Tests et preuves.** Recette U01–U20 applicables à V1, preuve signée, deux parcs, droits, check suite et revues verts, test restauration et rollback serveur/kill switch ; aucune donnée de test publique.
+
+**Acceptation / condition de passage.** Publication uniquement si GO, approbation store réelle et vérification disponibilité ; si compte/testeurs/licences absents => blocker, pas de promesse de date.
+
+**Déploiement, repli et rollback.** Halt rollout, kill switch et forward hotfix avec versionCode supérieur ; préserver données (impossible de garantir rollback binaire store).
+
+| Exigence à solder | Critère fonctionnel de référence (source MOB) |
+|---|---|
+| `MOB-OPS-11` — Bêta et publication Android | Gate P/C/D, scénarios, revues, règles Play vérifiées et aucune perte de données bloquante. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
