@@ -6,7 +6,7 @@ Statuts : À faire / En cours / Bloqué / PR ouverte / Merge (preuve de code) / 
 
 | IMP | Train | Sujet | Statut | PR/commit | Evidence / décision / version réelle |
 |---|---|---|---|---|---|
-| [IMP-001](01-pilote.md#imp-001) | 0.0 | Charte de démarrage et journal des gates | À faire | — | — |
+| [IMP-001](01-pilote.md#imp-001) | 0.0 | Charte de démarrage et journal des gates | PR ouverte / acceptation propriétaire attendue | [Branche IMP-001](https://github.com/Ced59/AmusementParkProject/tree/docs/mobile-imp-001-charter) ; CI/revue à clôturer | [Charte](../../product/mobile-pilot-charter-2026-12-03.md), [gates et risques](08-journal-gates-risques.md) ; contrôle documentaire 193 MOB / 95 UX / 50 ECO / 131 IMP ; aucun résultat technique |
 | [IMP-002](01-pilote.md#imp-002) | 0.0 | Audit des contrats et readiness du parc pilote | À faire | — | — |
 | [IMP-003](01-pilote.md#imp-003) | 0.0 | ADR identité, cartographie, pack, contrats et sécurité | À faire | — | — |
 | [IMP-004](01-pilote.md#imp-004) | 0.0 | Versionnement indépendant et CI isolée | À faire | — | — |
@@ -139,6 +139,8 @@ Statuts : À faire / En cours / Bloqué / PR ouverte / Merge (preuve de code) / 
 | [IMP-131](05-laboratoire.md#imp-131) | LAB | Billetterie/passes et wallet partenaires | Conditionnel | — | — |
 
 ### Gates
+
+[Journal détaillé des gates, décisions et risques](08-journal-gates-risques.md) — critères, autorités, preuves et décisions ; la charte IMP-001 reste à accepter. Aucun GO technique.
 
 | Gate | Lot(s) de validation | État initial | Preuve / décision |
 |---|---|---|---|
