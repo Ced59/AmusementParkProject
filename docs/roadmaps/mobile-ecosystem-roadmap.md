@@ -1,8 +1,10 @@
 # Amusement Parks Fun — Roadmap de l’écosystème Web et Mobile
 
-> Statut : proposition révisée, prête à être arbitrée — aucune phase mobile n’est engagée par ce document.
+> Statut : choix technologique validé le 3 décembre 2026 — Kotlin Multiplatform + Compose Multiplatform, Android-first. Périmètre et roadmap détaillée à arbitrer ; aucune implémentation mobile n’est autorisée par ce document.
 >
-> Base technique auditée : `origin/master` au commit `36d69ab9`, le 10 août 2026.
+> Décision : [ADR mobile](../architecture/mobile-framework-decision-2026-12-03.md). Inventaire actualisé : [audit de réutilisation Web/API](../architecture/mobile-existing-capabilities-audit-2026-12-03.md).
+>
+> Base technique historique : `origin/master` au commit `36d69ab9`, le 10 août 2026. Inventaire de cadrage révisé sur `f8aff8ab0ee5b78e6fba9615d13d4714de7405b1` le 3 décembre 2026 ; disponibilité en production et qualité des données à vérifier séparément.
 >
 > Responsable produit : à désigner avant le démarrage de la phase A.
 >
@@ -103,25 +105,26 @@ Des métriques de vanité comme le nombre brut de téléchargements ne suffisent
 
 ## 4. État actuel du dépôt
 
-Cette base évite de planifier comme si tout était à créer.
+La base d’août a été largement dépassée par le programme Product Growth et les travaux ultérieurs. Voir l’[audit de réutilisation daté](../architecture/mobile-existing-capabilities-audit-2026-12-03.md) pour les sources et les limitations. « Existant » désigne le code et les contrats inspectés, pas une preuve d’activation ou de couverture terrain.
 
-| Capacité | État au 9 août 2026 | Conséquence pour la roadmap |
+| Capacité | État au 3 décembre 2026 (inventaire de code) | Conséquence |
 |---|---|---|
-| Backend .NET 10 en Clean Architecture | Existant | Étendre les couches actuelles, sans domaine mobile parallèle côté serveur |
-| API par contrôleurs | Existant | Conserver les contrôleurs et routes publiques ; aucun basculement global vers des minimal APIs |
-| OpenAPI 3.1, document `v1` | Existant | Industrialiser le contrat et sa compatibilité, sans présenter OpenAPI comme une création nette |
-| Problem Details, compression, output cache | Existant | Réutiliser et mesurer avant d’ajouter de nouveaux mécanismes |
-| Parcs, zones et éléments géolocalisés | Existant | Auditer la précision, la complétude et les droits avant usage mobile |
-| Plusieurs types d’entrées d’attraction | Existant | Bonne base pour la carte ; ne garantit pas un graphe piéton exploitable |
-| Recherche géographique, proximité, météo et horaires | Partiel à existant | Réutiliser les services d’application au lieu de créer une API mobile concurrente |
-| JWT, rotation de refresh token et connexion Google Web | Partiel | Ne constitue pas à lui seul un flux OAuth/OIDC natif ; décision d’identité obligatoire |
-| Mode Terrain administrateur avec GPS et photos | Existant | ECO-E04 devra l’étendre, pas le dupliquer |
-| Favoris, visites, plans, carnet et sessions d’appareil | Absent | Nouvelles capacités métier à introduire progressivement |
-| Push, temps d’attente, statut live et contributions | Absent | Dépendent de la provenance, de la modération et du consentement |
-| Packs hors ligne et protocole de synchronisation | Absent | Contrat dédié requis avant l’implémentation mobile |
-| CI mobile, signature Android/iOS et distribution bêta | Absent | Pré requis de faisabilité, pas finition de fin de projet |
+| Backend .NET 10, contrôleurs et Clean Architecture | Existant | Un backend unique ; conserver les services d’application |
+| OpenAPI, cache public, sécurité HTTP | Socle existant, compatibilité Kotlin à éprouver | Génération et tests de contrat, sans migration globale |
+| Catalogue public, attractions isolées, géolocalisation, zones, médias, plans officiels | Existant | Réutiliser les lectures et la visibilité ; auditer droits et couverture |
+| Recherche, proximité, météo, horaires, tarifs | Contrats existants | Adapter aux besoins terrain et aux politiques de fraîcheur |
+| Passeport, visites, tours, notes temporelles, statistiques, brouillons anonymes Web | Existant | Réutiliser les agrégats et l’idempotence ; créer la persistance locale native et la synchronisation |
+| Classements, partages, comparaisons de profils | Existant | Préserver les règles de preuve, de confidentialité et de révocation |
+| Park Fit, profils de groupe, collections, suivis, notifications Web et e-mail | Existant | Ne pas recréer le moteur métier ; push mobile et cache privé à concevoir |
+| Voyages individuels et collaboratifs, programme et transition Passeport | Existant | Adapter les parcours à l’usage mobile ; permissions et conflits à vérifier |
+| Histoire, lignées, comparaisons temporelles | Existant | Réutilisation sélective et liens vers le Web |
+| Live, alertes, provenance, historique et prévision conditionnelle | Code existant ; activation et droits variables à vérifier | Ne pas promettre de couverture live universelle ; réutiliser les gates et TTL |
+| Authentification Web et gestion des comptes | Existant, flux natif non démontré | ADR identité et sessions appareil nécessaire |
+| Mode Terrain administrateur | Existant | Évolution distincte, sans exposer l’administration aux visiteurs |
+| Packs offline complets, protocole de synchronisation mobile, app links, push et distribution native | Non identifiés dans l’inventaire | Chantiers mobiles à valider et à créer |
+| Graphe piéton, positionnement indoor, geofencing | Non démontrés | Expérimentations séparées selon données, droits et utilité |
 
-Tout changement majeur de cette base doit déclencher une révision de la roadmap.
+Tout changement majeur de cette base doit déclencher une révision de la roadmap. Le périmètre et l’ordre des capacités restent à arbitrer, sans déduire une priorité de leur seule existence technique.
 
 ## 5. Principes directeurs
 
@@ -140,32 +143,33 @@ Tout changement majeur de cette base doit déclencher une révision de la roadma
 
 ## 6. Décision technologique mobile
 
-### 6.1 Position proposée
+### 6.1 Choix acté — Android-first, iOS-ready
 
-.NET MAUI est le candidat privilégié pour une application native Android et iOS, compte tenu du socle .NET existant et de la possibilité de mutualiser le langage, les pratiques de test et certains modèles contractuels.
+Le 3 décembre 2026, le choix de **Kotlin Multiplatform (KMP) + Compose Multiplatform (CMP)** a été validé. Jetpack Compose est la base de l’interface Android ; Kotlin commun porte les capacités réutilisables, et les intégrations système restent spécifiques à chaque OS lorsque nécessaire. CMP est le choix de partage UI, sans obligation de partager chaque écran iOS.
 
-Ce choix n’est définitif qu’après le spike ECO-A02. La formulation « version LTS de MAUI » est à éviter : le cycle de support de .NET MAUI ne suit pas toute la durée LTS de .NET. Le projet devra viser la dernière version stable encore supportée et prévoir une montée de version majeure annuelle.
+L’application Android sera la première distribuée. Le socle doit compiler pour iOS tôt via macOS/Xcode, sans conditionner la publication Android à une publication Apple simultanée. Une validation réelle sur iPhone et une distribution signée restent obligatoires avant une bêta iOS externe ou sa publication.
 
-MAUI Blazor Hybrid ou une WebView Angular ne sont pas retenus comme moyen de recycler le frontend. Une WebView ponctuelle peut rester justifiée pour un contenu externe isolé, après examen UX, sécurité et accessibilité.
+.NET MAUI est une alternative de repli uniquement si une contrainte bloquante est démontrée et qu’un nouvel ADR est accepté. Le backend .NET et le Web Angular SSR sont conservés. Une WebView ne constitue pas le socle applicatif ; un usage ponctuel isolé reste possible si justifié.
 
-### 6.2 Spike de confirmation ECO-A02
+Le choix du framework est arrêté, pas la version de tous les SDK. MapLibre Native, Room/SQLite, Ktor Client, coroutines/Flow et kotlinx.serialization sont des candidats à confirmer par les ADR et le prototype. Android Studio/Gradle Kotlin DSL et GitHub Actions sont l’outillage proposé ; versions stables, compatibilités et coûts seront vérifiés au moment du spike.
 
-Le spike, limité à un ou deux sprints, doit produire un prototype jetable ou clairement isolé et tester sur au moins un appareil Android moyen de gamme et un iPhone réel :
+### 6.2 Spike de faisabilité ECO-A02
 
-- compilation Android et iOS, dont la chaîne Mac obligatoire pour iOS ;
-- carte avec marqueurs, zones et superpositions ;
-- téléchargement puis lecture d’un petit pack hors ligne SQLite ;
-- position au premier plan, précision et changement de permission ;
-- un geofence de démonstration, sans en faire une fonction MVP ;
-- deep link vérifié depuis une URL réelle ;
-- réception d’une notification de test ;
-- stockage sécurisé et comportement après restauration/sauvegarde ;
-- démarrage à froid, mémoire, fluidité, batterie et volume réseau ;
-- navigation clavier/lecteur d’écran, taille de texte et contraste ;
-- intégration d’un SDK natif minimal via une abstraction ;
-- pipeline signé de distribution interne sur les deux plateformes.
+Le spike doit produire un prototype jetable ou isolé et valider sur un appareil Android moyen de gamme :
 
-La gate n’est franchie que si les limites observées, les dépendances et le coût annuel de maintenance sont acceptés. Sinon, un ADR compare MAUI avec les alternatives pertinentes avant tout socle durable.
+- compilation et installation d’une build Android release ; compilation iOS du socle commun sur un runner macOS dès cette étape ;
+- carte avec marqueurs, zones et superpositions, dont une lecture réelle en mode avion ;
+- téléchargement, installation atomique et reprise d’un petit pack hors ligne SQLite ;
+- position au premier plan, précision, révocation ou refus de permission ;
+- liste de parcs et images depuis un contrat public existant ;
+- restauration après fermeture forcée ; mesures démarrage à froid, mémoire, fluidité, batterie et réseau ;
+- accessibilité (lecteur d’écran, texte agrandi, contraste) ;
+- intégration d’un SDK natif derrière une abstraction et app link vérifié ;
+- AAB Android signé et chaîne de distribution interne.
+
+Une démonstration isolée de notification, stockage sécurisé et geofencing peut vérifier les interfaces de plateforme sans engager leur présence dans le pilote. Les adaptations iOS sont contrôlées tôt par compilation ; iPhone réel, universal links, signature et distribution Apple font l’objet d’une gate propre avant diffusion iOS. Aucun résultat de performance n’est réputé acquis.
+
+La gate Android n’est franchie que si les limites observées, les dépendances, les licences et coûts sont acceptés. En cas de blocage majeur, documenter la cause, mesurer les alternatives et rouvrir l’ADR ; ne pas changer de framework silencieusement.
 
 ## 7. Architecture cible
 
@@ -207,22 +211,29 @@ Le démarrage recommandé est volontairement simple :
 
 ```text
 MOBILE/
-  AmusementPark.Mobile.Domain/
-  AmusementPark.Mobile.Application/
-  AmusementPark.Mobile.Infrastructure/
-  AmusementPark.Mobile.App/
+  androidApp/
+  iosApp/                 # hôte iOS / Xcode, préparé tôt
+  shared/
+    src/
+      commonMain/         # domain, application, infrastructure, presentation
+      commonTest/
+      androidMain/        # implémentations natives Android
+      iosMain/            # implémentations natives iOS
+  gradle/
+  build.gradle.kts
+  settings.gradle.kts
 ```
 
-Les frontières sont obligatoires ; leur séparation en davantage de projets ne l’est pas. `Platform` ou `Presentation` ne seront extraits que si la taille, les tests ou la réutilisation le justifient.
+Les frontières logiques sont obligatoires ; leur séparation en modules Gradle supplémentaires ne l’est pas. Les hôtes de plateforme composent les adaptateurs concrets. Le layout physique est indicatif, à confirmer au spike ; ne pas introduire de dépendance de commonMain vers les API Android/iOS.
 
 | Couche | Contenu admis | Contenu exclu |
 |---|---|---|
 | Domain | `VisitSession`, `RideLog`, valeurs et règles locales pures | SQLite, HTTP, GPS, état de viewport, DTO OpenAPI |
-| Application | Cas d’usage, commandes, résultats et ports orientés capacité | API MAUI, SQL, contrôles UI |
+| Application | Cas d’usage, commandes, résultats et ports orientés capacité | API Android/iOS, SQL, contrôles UI |
 | Infrastructure | Client HTTP généré, SQLite, cache, sérialisation, implémentations de stockage | Règles métier serveur dupliquées |
 | App | UI, navigation, état de présentation, composition et adaptateurs de plateforme | Accès SQL direct et orchestration métier dans les pages |
 
-Exemples de ports préférables : `IParkPackStore`, `IVisitOutbox`, `IGeolocationReader`, `IDeviceNotificationScheduler` et `IAuthenticationSessionStore`. Une interface générique comme `ILocalDatabase` ou `IBackgroundTaskService` expose trop de détails et affaiblit les cas d’usage.
+Exemples de ports préférables : `ParkPackStore`, `VisitOutbox`, `GeolocationReader`, `DeviceNotificationScheduler` et `AuthenticationSessionStore`. Une interface générique comme `LocalDatabase` ou `BackgroundTaskService` expose trop de détails et affaiblit les cas d’usage.
 
 `MapViewportState` appartient à la présentation. Un manifeste de pack, une mutation en attente et une migration SQLite appartiennent aux contrats applicatifs ou à l’infrastructure, pas au domaine.
 
@@ -235,7 +246,7 @@ Les règles sont :
 - conserver les routes Web existantes et leurs contrats ;
 - privilégier les ajouts rétrocompatibles ;
 - introduire une nouvelle version uniquement pour une rupture justifiée ;
-- générer séparément le client C# mobile ;
+- générer séparément le client Kotlin mobile à partir d’OpenAPI, après validation de la compatibilité KMP des modèles et du transport ;
 - verrouiller la génération et le formatage dans la CI ;
 - comparer le contrat publié à la branche de base pour détecter les ruptures ;
 - documenter durée de support, dépréciation et retrait ;
@@ -541,14 +552,14 @@ Les phases expriment un ordre de dépendance, pas des dates. Aucune phase suivan
 |---|---|---|
 | ECO-A00 | Charte produit, publics, non-objectifs, métriques et responsables | Proposition de valeur et seuils d’arrêt validés |
 | ECO-A01 | Audit des données, précision, provenance, licences et parc pilote | Un parc de référence est juridiquement et éditorialement exploitable |
-| ECO-A02 | Spike MAUI Android/iOS | Gate technique de la section 6 franchie sur appareils réels |
+| ECO-A02 | Spike KMP + CMP Android-first | Gate Android réelle et compilation du socle iOS ; gate iOS réelle avant diffusion Apple |
 | ECO-A03 | ADR identité native | Fournisseur, PKCE, sessions, compte et Apple/Google décidés |
 | ECO-A04 | ADR cartes et protocole offline | Fournisseur, licence, pack, invalidation et stockage décidés |
 | ECO-A05 | Dossier vie privée, sécurité, stores et UGC | Risques, consentements, rétention et déclarations connus |
-| ECO-A06 | Stratégie CI, signature, distribution et versionnement | Une build interne signée des deux plateformes est démontrée |
+| ECO-A06 | Stratégie CI, signature, distribution et versionnement | Build Android interne signée, compilation iOS ; build iOS signée avant diffusion Apple |
 | ECO-A07 | Stratégie tests, feature flags, observabilité et budgets | Appareils, métriques, kill switches et gates définis |
 
-**Gate A :** la technologie, l’identité, les cartes, les droits, le parc pilote, les coûts récurrents et la chaîne iOS sont acceptés. Toute inconnue bloquante maintient la roadmap au stade d’étude.
+**Gate A :** faisabilité de la technologie choisie, identité, cartes, droits, parc pilote, coûts et chaîne de compilation iOS évalués. Toute inconnue bloquante maintient le lot concerné au stade d’étude ; la distribution iOS garde sa gate propre.
 
 ### Phase B — Fondations contractuelles et offline
 
@@ -571,7 +582,7 @@ Les phases expriment un ordre de dépendance, pas des dates. Aucune phase suivan
 | ECO-C02 | Gestion utilisateur du pack hors ligne | Taille, langue, Wi-Fi, suppression et fraîcheur compréhensibles |
 | ECO-C03 | Carte, filtres et GPS au premier plan | Refus de permission, précision faible et batterie testés |
 | ECO-C04 | Session de visite et journal local | Démarrer, marquer « fait », corriger et restaurer localement |
-| ECO-C05 | Universal links et app links | Web vers app et repli store/Web validés sur les deux OS |
+| ECO-C05 | Android App Links et préparation des Universal Links | Web vers app et repli store/Web validés sur Android ; validation iOS avant diffusion Apple |
 | ECO-C06 | Bêta terrain instrumentée | Tests réels dans le parc pilote et retours consolidés |
 
 **Gate C :** le pilote démontre une utilité terrain répétée, un hors-ligne fiable et des budgets acceptables. Si l’usage ne dépasse pas la simple consultation Web, le périmètre est réévalué avant d’ajouter un compte.
@@ -716,7 +727,7 @@ Une capability est terminée lorsque :
 - les règles d’architecture sont respectées et testées ;
 - les contrats sont compatibles ou versionnés ;
 - les tests unitaires, d’intégration, de migration et de device pertinents passent ;
-- Android et iOS sont vérifiés selon la matrice définie ;
+- Android est vérifié sur appareils réels, la compatibilité du socle iOS est contrôlée par compilation ; les scénarios iOS réels sont obligatoires pour la livraison Apple ;
 - refus de permission, offline, réseau lent, reprise et changement de compte sont couverts ;
 - l’accessibilité et les huit langues concernées sont vérifiées ;
 - les budgets performance, batterie, réseau, stockage et VPS sont tenus ;
@@ -784,7 +795,7 @@ Cette table garantit que les idées initiales ne disparaissent pas lorsqu’elle
 
 Avant la fin de la phase A :
 
-1. choix du framework mobile après spike ;
+1. choix du framework mobile : [acté le 3 décembre 2026](../architecture/mobile-framework-decision-2026-12-03.md), faisabilité à confirmer au spike ;
 2. fournisseur et flux d’identité native ;
 3. fournisseur cartographique, licences et politique offline ;
 4. format, stockage, versionnement et invalidation des packs ;
@@ -809,6 +820,15 @@ Consultées le 9 août 2026 :
 - [Apple Core Location region monitoring](https://developer.apple.com/documentation/corelocation/monitoring-the-user-s-proximity-to-geographic-regions)
 - [Google Play background location policy](https://support.google.com/googleplay/android-developer/answer/9799150)
 - [Apple privacy manifests](https://developer.apple.com/documentation/bundleresources/adding-a-privacy-manifest-to-your-app-or-third-party-sdk)
-- [.NET MAUI secure storage](https://learn.microsoft.com/en-us/dotnet/maui/platform-integration/storage/secure-storage)
+- [.NET MAUI secure storage](https://learn.microsoft.com/en-us/dotnet/maui/platform-integration/storage/secure-storage) (référence historique)
+
+Références pour le choix KMP/CMP et les études techniques à venir :
+
+- [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html)
+- [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/)
+- [Kotlin Multiplatform sur Android](https://developer.android.com/kotlin/multiplatform)
+- [MapLibre Native](https://maplibre.org/maplibre-native/)
+- [Room KMP](https://developer.android.com/kotlin/multiplatform/room)
+- [Politique des tuiles OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/)
 
 Les limites de plateforme, règles de store et versions supportées évoluent. Elles doivent être revérifiées au début de chaque phase concernée, jamais recopiées comme vérités permanentes.
