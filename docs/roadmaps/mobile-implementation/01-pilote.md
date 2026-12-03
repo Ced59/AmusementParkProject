@@ -45,7 +45,7 @@
 <a id="imp-002"></a>
 ### IMP-002 — Audit des contrats et readiness du parc pilote
 
-- **Statut :** audit préliminaire disponible ; choix Le Fleury (premier pilote) et Bellewaerde (second) validé le 3 décembre 2026 ; qualification technique en attente (données actuelles et droits).
+- **Statut :** audit mergé PR #1415 ; choix Le Fleury puis Bellewaerde validé ; qualification technique en attente (données actuelles et droits).
 - **Livrable :** [audit des candidats et contrats](09-audit-parcs-pilotes-2026-12-03.md), collecte publique bornée `tools/codex/mobile-pilot-audit.mjs`.
 - **Train / horizon :** 0.0 / P.
 - **Dépendances directes :** [IMP-001](01-pilote.md#imp-001)
@@ -67,7 +67,8 @@
 <a id="imp-003"></a>
 ### IMP-003 — ADR identité, cartographie, pack, contrats et sécurité
 
-- **Statut :** à faire.
+- **Statut :** propositions rédigées, CI/revue et arbitrage au spike attendus.
+- **Livrable :** [cinq ADR techniques, threat model et critères de preuve](../../architecture/mobile-technical-adrs-2026-12-03.md).
 - **Train / horizon :** 0.0 / P.
 - **Dépendances directes :** [IMP-001](01-pilote.md#imp-001), [IMP-002](01-pilote.md#imp-002)
 - **ECO :** `ECO-A03`, `ECO-A04`, `ECO-A05`, `ECO-A07`.

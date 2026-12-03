@@ -14,8 +14,8 @@
 | DEC-004 | Roadmap 131 IMP, une PR à la fois | Accepté | [Roadmap](../mobile-implementation-roadmap.md), PR #1413, merge 466726e | Registre vivant |
 | DEC-005 | Charte, responsabilités et protocole IMP-001 | Accord de poursuite reçu ; rôles techniques à confirmer | [Charte](../../product/mobile-pilot-charter-2026-12-03.md) | Consigner confirmation des responsabilités avant clôture complète IMP-001 |
 | DEC-006 | Parc pilote et second parc contrasté, droits, données | Sélection validée : Le Fleury puis Bellewaerde (03/12/2026) ; qualification ouverte | [Audit IMP-002](09-audit-parcs-pilotes-2026-12-03.md) | Relevé actuel, droits et vérifications ; aucun GO technique |
-| DEC-007 | SDK carto/format pack/DB/HTTP/DI | Ouvert | IMP-003/005/006/007 | ADR et preuve release, coût/licence |
-| DEC-008 | Auth native PKCE, sessions, vie privée, cache et rétention | Ouvert | IMP-003/007 puis V1 | Pas d'auth en P |
+| DEC-007 | SDK carto/format pack/DB/HTTP/DI | Propositions : MapLibre Native (wrapper à tester), Room KMP, Ktor, DI manuelle, pack signé | [ADR IMP-003](../../architecture/mobile-technical-adrs-2026-12-03.md) | Preuve release et arbitrage IMP-005/006/007 ; coût/licence à qualifier |
+| DEC-008 | Auth native PKCE, sessions, vie privée, cache et rétention | Proposition code+PKCE navigateur système, stockage sécurisé et owner isolation | [ADR IMP-003](../../architecture/mobile-technical-adrs-2026-12-03.md) | Pas d'auth en P ; contrats et tests V1, gate D |
 | DEC-009 | CI/version mobile indépendante et signature | Ouvert | IMP-004 | AGENTS/workflow actuels inchangés avant merge dédié |
 | DEC-010 | Appareils Android réels, runner macOS, iPhone, SDK minimums | Ouvert | IMP-005/007 ; iPhone gate Apple | Identifier moyens et quotas avant dépense |
 | DEC-011 | Seuils BUD-01..14 et enveloppes de coût | Proposés, non mesurés | Charte §5, IMP-007 | Mesurer, confirmer/ajuster avec justification |
@@ -130,3 +130,5 @@ Statuts gate : Non franchie / En préparation / Bloquée / GO / NO-GO / Réouver
 - 2026-12-03 : PR #1414 mergée `d3543a4` après CI et revue ; audit préliminaire IMP-002 enregistré, Le Fleury puis Bellewaerde proposés. L'accès aux réponses publiques JSON actuelles n'a pas abouti depuis l'environnement de travail ; export/collecte actuelle, droits et responsabilités techniques restent à confirmer. Aucune gate technique franchie.
 
 - 2026-12-03 : le propriétaire valide Le Fleury comme premier pilote et Bellewaerde comme second, depuis son téléphone ; aucun lancement de commandes exigé. DEC-006 choix accepté, qualification ouverte. Revue #1415 : omission de AttractionLocations dans la projection publique confirmée ; collecteur v2 rapporte null/indisponible et conserve les compteurs historiques séparés. R-01/R-02 restent ouverts.
+
+- 2026-12-03 : PR #1415 mergée `dfed01a` après CI et revue sans finding. Choix des parcs accepté, données courantes et droits encore ouverts. IMP-003 : cinq ADR proposés, threat model et preuves U04/U05/U06/U13/U16/U19 ; versions, SDK et seuils finaux non actés. Aucune gate technique franchie.
