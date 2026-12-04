@@ -14,6 +14,7 @@ The project must preserve its current architecture, SOLID principles, separation
 - `API/AmusementPark.WebAPI`: HTTP API layer.
 - `API/*Tests`: backend test projects.
 - `FRONT/AmusementPark`: Angular frontend.
+- `MOBILE/`: independent mobile application and version manifest (native project introduced by IMP-005).
 - `.github/workflows`: CI/CD workflows.
 - `deploy`: deployment files.
 - `docs`: project documentation, roadmaps, architecture, SEO, security and operations notes.
@@ -24,7 +25,9 @@ The project must preserve its current architecture, SOLID principles, separation
 - Name branches with an intent prefix such as `feat/`, `fix/`, `chore/`, `docs/`, `test/`, or `perf/` depending on the change. Do not use a generic `codex/` prefix.
 - Keep pull requests small, focused, and easy to review.
 - Open pull requests as ready for review by default. Use a draft only when the user explicitly requests one or when the work is knowingly incomplete and cannot yet be reviewed safely.
-- Increment the release version in every PR unless the user explicitly asks otherwise. Backlog-only updates, including integration evidence and the rules governing that backlog, do not require a release bump. Always base any increment on the current `origin/master` release version, not on the local `master` branch or the current working branch.
+- Increment the Web release version for implementation PRs affecting API, FRONT, deployment, workflows or shared build/runtime inputs unless the user explicitly asks otherwise. Strictly mobile-only and documentation-only PRs (including backlog-only updates and integration evidence) must not bump the Web release or trigger VPS deployment. Mixed Web/mobile changes follow both release policies. Unknown paths are classified conservatively as Web. Always base increments on the current `origin/master` version for the affected product, not local `master` or the current working branch.
+- Mobile versioning lives in `MOBILE/release-version.json`, independently of the Web release history: marketing version `major.minor.patch`, monotone Android `androidVersionCode` and iOS `iosBuildNumber`. Increase the corresponding platform build number before each distributable build; common releases must increment both when both platforms are distributed. Use separate tags `mobile/android/v<version>-<versionCode>` and `mobile/ios/v<version>-<buildNumber>` only when that platform release is authorized. Do not tag or publish stores automatically from a PR. An unreleased spike may retain the baseline until the first distributable build is prepared.
+- Keep the production workflow triggered for every PR and push to master/main, with change classification and the `Required CI` aggregate always emitted. Mobile-only changes skip Web build/deploy jobs; shared documentation checks may still run. API/Web/deployment/workflow changes and manual production dispatch preserve existing Web checks and deployment semantics. Native Android/iOS builds use distinct jobs once the native project exists; signing and distribution are protected, explicit operations, never exposed to untrusted PRs. Do not provision billable macOS runners or services without explicit budget approval.
 - When incrementing a release version, update `FRONT/AmusementPark/release-version.json`: set the new version and add or update the matching history entry with the release date and short non-technical localized labels for every supported language.
 - For admin-only changes, keep release-version labels generic and avoid describing sensitive or precise back-office capabilities. Prefer wording such as "admin ergonomics improvements".
 - Do not mix unrelated backend, frontend, SEO, security, UI, deployment, and refactoring changes in one PR.
