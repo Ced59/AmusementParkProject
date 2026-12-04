@@ -9,7 +9,7 @@ export function classify(paths, event) {
   if (!Array.isArray(paths) || paths.some(p => typeof p !== "string" || !p || p.startsWith("/") || p.split("/").some(part=>part===".." || part==="."))) throw new Error("Invalid changed paths");
   const isMobile = p => p.startsWith("MOBILE/");
   const isMobileDoc = p => p.startsWith("docs/roadmaps/mobile-implementation/") && p.endsWith(".md") || /^docs\/(?:architecture|product)\/mobile-[^/]+\.md$/.test(p) || p === "docs/roadmaps/mobile-implementation-roadmap.md";
-  const isDoc = p => p.startsWith("docs/") && p.endsWith(".md") || p === "README.md";
+  const isDoc = p => p.startsWith("docs/") && p.endsWith(".md") || p === "README.md" || p === "AGENTS.md" || p.startsWith("docs/roadmaps/world-integration/") && p.endsWith(".json");
   const mobile = paths.some(isMobile);
   const web = paths.some(p => !isMobile(p) && !isDoc(p));
   // A mobile release must not accidentally pull a Web version bump into production.
@@ -21,11 +21,11 @@ export function classify(paths, event) {
   return {web:String(web),web_ci:String(webCI),mobile:String(mobile),scope:web?(mobile?"mixed":"web"):mobile?"mobile":"docs"};
 }
 
-export function changedPaths(base, head) {
+export function changedPaths(base, head, cwd = process.cwd()) {
   if (!/^[0-9a-f]{40}$/.test(base) || !/^[0-9a-f]{40}$/.test(head)) throw new Error('Invalid diff SHA');
   // First push must never skip production checks.
   if (/^0{40}$/.test(base)) return ['.github/initial-push'];
-  const raw = execFileSync('git', ['-c', 'gc.auto=0', 'diff', '--name-only', '--no-renames', '-z', base, head, '--'], {encoding:'utf8', maxBuffer: 8 * 1024 * 1024});
+  const raw = execFileSync('git', ['-c', 'gc.auto=0', 'diff', '--name-only', '--no-renames', '-z', base, head, '--'], {cwd, encoding:'utf8', maxBuffer: 8 * 1024 * 1024});
   return raw.split('\0').filter(Boolean);
 }
 
