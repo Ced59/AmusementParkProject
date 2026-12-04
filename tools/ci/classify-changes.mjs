@@ -12,6 +12,11 @@ export function classify(paths, event) {
   const isDoc = p => p.startsWith("docs/") && p.endsWith(".md") || p === "README.md";
   const mobile = paths.some(isMobile);
   const web = paths.some(p => !isMobile(p) && !isDoc(p));
+  // A mobile release must not accidentally pull a Web version bump into production.
+  const webVersion = 'FRONT/AmusementPark/release-version.json';
+  if (mobile && paths.includes(webVersion) && !paths.some(p => p !== webVersion && !isMobile(p) && !isDoc(p))) {
+    throw new Error('Mobile-only change must not bump the Web version');
+  }
   const webCI = web || !mobile || paths.some(p=>isDoc(p) && !isMobileDoc(p));
   return {web:String(web),web_ci:String(webCI),mobile:String(mobile),scope:web?(mobile?"mixed":"web"):mobile?"mobile":"docs"};
 }
