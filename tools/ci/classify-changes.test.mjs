@@ -220,3 +220,31 @@ test('deployment freshness: later mobile/docs changes do not obsolete Web image'
   assert.equal(classify(['MOBILE/app.kt','docs/README.md'],'push').web, 'false');
   assert.equal(classify(['API/Foo.cs','MOBILE/app.kt'],'push').web, 'true');
 });
+
+test('backlog JSON and agent policy remain documentation-only', () => {
+  assert.equal(classify(['AGENTS.md','docs/roadmaps/world-integration/france.json'],'push').web, 'false');
+});
+test('real Git diff preserves deletion and cross-boundary rename', async () => {
+  const {mkdtempSync, mkdirSync, writeFileSync, renameSync, unlinkSync, rmSync} = await import('node:fs');
+  const {tmpdir} = await import('node:os');
+  const {join} = await import('node:path');
+  const {execFileSync} = await import('node:child_process');
+  const dir = mkdtempSync(join(tmpdir(),'imp004-'));
+  const git = (...args) => execFileSync('git',['-C',dir,'-c','gc.auto=0',...args],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+  try {
+    git('init','-q');
+    git('config','user.name','CI fixture');
+    git('config','user.email','ci@example.invalid');
+    mkdirSync(join(dir,'API')); mkdirSync(join(dir,'FRONT')); mkdirSync(join(dir,'MOBILE'));
+    writeFileSync(join(dir,'API','old.cs'),'fixture');
+    writeFileSync(join(dir,'FRONT','old.ts'),'fixture');
+    git('add','.'); git('commit','-qm','base');
+    const base=git('rev-parse','HEAD');
+    renameSync(join(dir,'API','old.cs'),join(dir,'MOBILE','new.cs'));
+    unlinkSync(join(dir,'FRONT','old.ts'));
+    git('add','-A'); git('commit','-qm','changes');
+    const paths=changedPaths(base,git('rev-parse','HEAD'),dir).sort();
+    assert.deepEqual(paths,['API/old.cs','FRONT/old.ts','MOBILE/new.cs']);
+    assert.equal(classify(paths,'push').scope,'mixed');
+  } finally { rmSync(dir,{recursive:true,force:true}); }
+});
