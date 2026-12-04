@@ -16,7 +16,7 @@
 | DEC-006 | Parc pilote et second parc contrasté, droits, données | Sélection validée : Le Fleury puis Bellewaerde (03/12/2026) ; qualification ouverte | [Audit IMP-002](09-audit-parcs-pilotes-2026-12-03.md) | Relevé actuel, droits et vérifications ; aucun GO technique |
 | DEC-007 | SDK carto/format pack/DB/HTTP/DI | Propositions : MapLibre Native (wrapper à tester), Room KMP, Ktor, DI manuelle, pack signé | [ADR IMP-003](../../architecture/mobile-technical-adrs-2026-12-03.md) | Preuve release et arbitrage IMP-005/006/007 ; coût/licence à qualifier |
 | DEC-008 | Auth native PKCE, sessions, vie privée, cache et rétention | Proposition code+PKCE navigateur système, stockage sécurisé et owner isolation | [ADR IMP-003](../../architecture/mobile-technical-adrs-2026-12-03.md) | Pas d'auth en P ; contrats et tests V1, gate D |
-| DEC-009 | CI/version mobile indépendante et signature | Ouvert | IMP-004 | AGENTS/workflow actuels inchangés avant merge dédié |
+| DEC-009 | CI/version mobile indépendante et signature | Proposition implémentée, non validée | [Politique IMP-004](../../architecture/mobile-ci-versioning-2026-12-04.md) | CI/revue, preuve mobile-only et quotas à confirmer ; aucun store/signature |
 | DEC-010 | Appareils Android réels, runner macOS, iPhone, SDK minimums | Ouvert | IMP-005/007 ; iPhone gate Apple | Identifier moyens et quotas avant dépense |
 | DEC-011 | Seuils BUD-01..14 et enveloppes de coût | Proposés, non mesurés | Charte §5, IMP-007 | Mesurer, confirmer/ajuster avec justification |
 | DEC-012 | Comptes Play/Apple, clés et frais, autorisation distribution | Ouvert | IMP-005/066/101 | Vérifier besoin et règles au lot, aucun achat implicite |
@@ -132,3 +132,5 @@ Statuts gate : Non franchie / En préparation / Bloquée / GO / NO-GO / Réouver
 - 2026-12-03 : le propriétaire valide Le Fleury comme premier pilote et Bellewaerde comme second, depuis son téléphone ; aucun lancement de commandes exigé. DEC-006 choix accepté, qualification ouverte. Revue #1415 : omission de AttractionLocations dans la projection publique confirmée ; collecteur v2 rapporte null/indisponible et conserve les compteurs historiques séparés. R-01/R-02 restent ouverts.
 
 - 2026-12-03 : PR #1415 mergée `dfed01a` après CI et revue sans finding. Choix des parcs accepté, données courantes et droits encore ouverts. IMP-003 : cinq ADR proposés, threat model et preuves U04/U05/U06/U13/U16/U19 ; versions, SDK et seuils finaux non actés. Aucune gate technique franchie.
+
+- 2026-12-04 : PR #1416 mergée `e1034f8`, CI 47174208173 success, Codex sans finding. IMP-004 lancé : version mobile 0.0.0 indépendante et CI classifiée ; validation et vérification des quotas en attente. Aucun GO gate A.
