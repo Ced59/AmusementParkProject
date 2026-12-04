@@ -209,3 +209,14 @@ test('invalid inputs fail closed', () => {
 test('initial push cannot skip Web', () => {
   assert.equal(classify(changedPaths('0'.repeat(40), 'a'.repeat(40)), 'push').web, 'true');
 });
+
+test('mobile-only plus accidental Web bump is rejected', () => {
+  assert.throws(() => classify(['MOBILE/app.kt','FRONT/AmusementPark/release-version.json'], 'pull_request'), /must not bump/);
+});
+test('real mixed release may bump Web', () => {
+  assert.equal(classify(['MOBILE/app.kt','API/Foo.cs','FRONT/AmusementPark/release-version.json'],'push').scope, 'mixed');
+});
+test('deployment freshness: later mobile/docs changes do not obsolete Web image', () => {
+  assert.equal(classify(['MOBILE/app.kt','docs/README.md'],'push').web, 'false');
+  assert.equal(classify(['API/Foo.cs','MOBILE/app.kt'],'push').web, 'true');
+});
