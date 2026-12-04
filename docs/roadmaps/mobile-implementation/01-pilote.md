@@ -67,7 +67,7 @@
 <a id="imp-003"></a>
 ### IMP-003 — ADR identité, cartographie, pack, contrats et sécurité
 
-- **Statut :** propositions rédigées, CI/revue et arbitrage au spike attendus.
+- **Statut :** PR #1416 mergée (`e1034f8`), ADR proposés ; décisions finales au spike/gate A.
 - **Livrable :** [cinq ADR techniques, threat model et critères de preuve](../../architecture/mobile-technical-adrs-2026-12-03.md).
 - **Train / horizon :** 0.0 / P.
 - **Dépendances directes :** [IMP-001](01-pilote.md#imp-001), [IMP-002](01-pilote.md#imp-002)
@@ -89,7 +89,7 @@
 <a id="imp-004"></a>
 ### IMP-004 — Versionnement indépendant et CI isolée
 
-- **Statut :** à faire.
+- **Statut :** implémentation sur branche, validation CI/revue et preuve mobile-only en attente.
 - **Train / horizon :** 0.0 / P.
 - **Dépendances directes :** [IMP-001](01-pilote.md#imp-001)
 - **ECO :** `ECO-A06`, `ECO-A07`.
