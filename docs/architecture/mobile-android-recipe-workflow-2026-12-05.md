@@ -41,7 +41,7 @@ Une évolution API incompatible ne peut pas être traitée comme une simple exce
 
 ## 5. Signature et sécurité
 
-Keystore exclusivement Dev, sauvegardé hors Git ; jamais de clé de production, de secret dans les sources, les logs, les artefacts ou la conversation. Provisionnement initial par le propriétaire via canal sécurisé, sans communiquer les mots de passe dans le chat. Workflow de signature de confiance sur master, environnement protégé, autorisation explicite, permissions minimales et jobs isolés. Le job qui reçoit la clé ne checkout, ne compile et n'exécute jamais le code de la PR ; il vérifie le run, dépôt, workflow, SHA, résultat des gates, empreinte et provenance de l'APK non signé avant de signer et vérifier avec apksigner. Ne pas utiliser pull_request_target pour exécuter des sources non fiables. Échec de provenance, compteur, certificat ou quota = arrêt explicite. Aucun achat ou service récurrent sans accord.
+Keystore exclusivement Dev, sauvegardé hors Git ; jamais de clé de production, de secret dans les sources, les logs, les artefacts ou la conversation. Provisionnement initial par le propriétaire via canal sécurisé, sans communiquer les mots de passe dans le chat. Workflow de signature de confiance sur master, environnement protégé, autorisation explicite de mise en service (IMP-004D : automatique uniquement pour Dev), permissions minimales et jobs isolés. Le job qui reçoit la clé ne checkout, ne compile et n'exécute jamais le code de la PR ; il vérifie le run, dépôt, workflow, SHA, résultat des gates, empreinte et provenance de l'APK non signé avant de signer et vérifier avec apksigner. Ne pas utiliser pull_request_target pour exécuter des sources non fiables. Échec de provenance, compteur, certificat ou quota = arrêt explicite. Aucun achat ou service récurrent sans accord.
 
 ## 6. Diagnostics et évolution ultérieure
 
@@ -58,3 +58,7 @@ Keystore exclusivement Dev, sauvegardé hors Git ; jamais de clé de production,
 | Futur | Vérification intégrée des mises à jour Dev, sous réserve d'utilité et de sécurité | IMP-004B | Différé |
 
 Sous-lots additionnels sans renuméroter les 131 IMP historiques, sans affectation MOB nouvelle ni changement des gates A/P/V1/Apple. Exécuter séquentiellement : suspendre IMP-006 (#1419) pendant la mise en place du circuit, puis réaligner sa branche sur master et livrer son APK Dev pour recette. Ne pas prétendre avoir la clé ou la CI prête avant preuve. Le protocole est utilisable avec les liens d'artefacts existants à titre transitoire, mais signaler explicitement l'absence de signature stable et ne pas imposer de réinstallation destructive.
+
+## 10. IMP-004D — Automatisation Dev autorisée le 5 décembre 2026
+
+Le propriétaire autorise le déclenchement et la signature automatiques du canal Dev uniquement, après CI et revue du head exact. La signature publique garde sa clé, son environnement et son approbation humaine distincts. Voir `MOBILE/distribution/README.md` pour l'opt-in, les gardes et l'arrêt. L'acceptation physique du candidat reste obligatoire avant merge fonctionnel. Recette IMP-004A/B : installations 10010 puis 10012 confirmées par le propriétaire ; Android a reconnu la mise à jour. La conservation de données métier sera vérifiée avec IMP-006. IMP-004D reste en validation jusqu'à preuve réelle du déclenchement automatique et de la signature sans approbation.
