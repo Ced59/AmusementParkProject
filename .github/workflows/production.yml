@@ -40,9 +40,63 @@ env:
   REGISTRY: ghcr.io
 
 jobs:
+  classify:
+    name: Classify changes and test CI policy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      web: ${{ steps.scope.outputs.web }}
+      web_ci: ${{ steps.scope.outputs.web_ci }}
+      mobile: ${{ steps.scope.outputs.mobile }}
+      scope: ${{ steps.scope.outputs.scope }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Test change classification and version policy
+        run: node --test tools/ci/classify-changes.test.mjs tools/ci/validate-mobile-version.test.mjs
+
+      - name: Classify complete Git diff
+        id: scope
+        env:
+          CHANGE_BASE: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+          CHANGE_HEAD: ${{ github.sha }}
+        run: node tools/ci/classify-changes.mjs
+
+  mobile-policy:
+    name: Mobile version and policy
+    runs-on: ubuntu-latest
+    needs: classify
+    if: needs.classify.outputs.mobile == 'true'
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Validate independent version and build numbers
+        env:
+          CHANGE_BASE: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+        run: node tools/ci/validate-mobile-version.mjs
+
   release-version:
     name: Release version and tag
     runs-on: ubuntu-latest
+    needs: classify
+    if: needs.classify.outputs.web_ci == 'true'
     permissions:
       contents: write
     outputs:
@@ -151,6 +205,8 @@ jobs:
   deployment-configuration-tests:
     name: Deployment configuration tests
     runs-on: ubuntu-latest
+    needs: classify
+    if: needs.classify.outputs.web_ci == 'true'
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -189,6 +245,8 @@ jobs:
   backend:
     name: Backend build and tests
     runs-on: ubuntu-latest
+    needs: classify
+    if: needs.classify.outputs.web_ci == 'true'
     env:
       BACKEND_BUILD_CONFIGURATION: ${{ (github.event_name != 'pull_request' || secrets.SIXLABORS_LICENSE_KEY != '') && 'Release' || 'Debug' }}
       SIXLABORS_LICENSE_KEY: ${{ secrets.SIXLABORS_LICENSE_KEY }}
@@ -234,7 +292,9 @@ jobs:
     name: Frontend build and tests
     runs-on: ubuntu-latest
     needs:
+      - classify
       - release-version
+    if: needs.classify.outputs.web_ci == 'true'
     env:
       SITE_VERSION: ${{ needs.release-version.outputs.version }}
     defaults:
@@ -424,6 +484,8 @@ jobs:
   dependency-security:
     name: Dependency security reports
     runs-on: ubuntu-latest
+    needs: classify
+    if: needs.classify.outputs.web_ci == 'true'
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -519,10 +581,12 @@ jobs:
     env:
       BACKEND_BUILD_CONFIGURATION: ${{ (github.event_name != 'pull_request' || secrets.SIXLABORS_LICENSE_KEY != '') && 'Release' || 'Debug' }}
     needs:
+      - classify
       - release-version
       - backend
       - frontend
       - dependency-security
+    if: needs.classify.outputs.web == 'true'
     outputs:
       api_image: ${{ steps.image-names.outputs.api_image }}
       front_image: ${{ steps.image-names.outputs.front_image }}
@@ -587,10 +651,61 @@ jobs:
           cache-from: type=gha,scope=front
           cache-to: type=gha,scope=front,mode=max
 
+  required-ci:
+    name: Required CI
+    runs-on: ubuntu-latest
+    if: always()
+    permissions:
+      contents: read
+    needs:
+      - classify
+      - mobile-policy
+      - release-version
+      - deployment-configuration-tests
+      - backend
+      - frontend
+      - dependency-security
+      - docker-images
+    steps:
+      - name: Require every applicable check
+        env:
+          CLASSIFY_RESULT: ${{ needs.classify.result }}
+          WEB: ${{ needs.classify.outputs.web }}
+          WEB_CI: ${{ needs.classify.outputs.web_ci }}
+          MOBILE: ${{ needs.classify.outputs.mobile }}
+          MOBILE_RESULT: ${{ needs.mobile-policy.result }}
+          RELEASE_RESULT: ${{ needs.release-version.result }}
+          DEPLOY_TEST_RESULT: ${{ needs.deployment-configuration-tests.result }}
+          BACKEND_RESULT: ${{ needs.backend.result }}
+          FRONTEND_RESULT: ${{ needs.frontend.result }}
+          SECURITY_RESULT: ${{ needs.dependency-security.result }}
+          DOCKER_RESULT: ${{ needs.docker-images.result }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$CLASSIFY_RESULT" == success ]]
+          require() {
+            local selected="$1" result="$2" label="$3"
+            case "$selected" in
+              true) [[ "$result" == success ]] || { echo "::error::$label did not succeed ($result)"; return 1; } ;;
+              false) [[ "$result" == skipped ]] || { echo "::error::$label unexpectedly ran ($result)"; return 1; } ;;
+              *) echo "::error::Invalid classification for $label"; return 1 ;;
+            esac
+          }
+          require "$MOBILE" "$MOBILE_RESULT" mobile-policy
+          require "$WEB_CI" "$RELEASE_RESULT" release-version
+          require "$WEB_CI" "$DEPLOY_TEST_RESULT" deployment-configuration-tests
+          require "$WEB_CI" "$BACKEND_RESULT" backend
+          require "$WEB_CI" "$FRONTEND_RESULT" frontend
+          require "$WEB_CI" "$SECURITY_RESULT" dependency-security
+          require "$WEB" "$DOCKER_RESULT" docker-images
+
   deploy-production:
     name: Deploy to VPS
     runs-on: ubuntu-latest
     needs:
+      - classify
+      - required-ci
       - docker-images
       - dependency-security
       - deployment-configuration-tests
@@ -600,6 +715,7 @@ jobs:
       cancel-in-progress: false
     if: >-
       ${{
+        needs.classify.outputs.web == 'true' &&
         github.event_name != 'pull_request' &&
         (github.ref_name == 'main' || github.ref_name == 'master') &&
         (
@@ -777,6 +893,18 @@ jobs:
           git fetch --no-tags --prune origin "${GITHUB_REF_NAME}"
           latest_sha="$(git rev-parse "origin/${GITHUB_REF_NAME}")"
           if [ "${GITHUB_SHA}" != "${latest_sha}" ]; then
+            # A mobile/docs-only merge does not supersede a pending Web release.
+            # Manual rollback/maintenance keeps the existing exact-head protection.
+            if [ "${GITHUB_EVENT_NAME}" = "push" ] && git merge-base --is-ancestor "${GITHUB_SHA}" "${latest_sha}"; then
+              classification="$(mktemp)"
+              trap 'rm -f "$classification"' EXIT
+              GITHUB_EVENT_NAME=push CHANGE_BASE="${GITHUB_SHA}" CHANGE_HEAD="${latest_sha}" GITHUB_OUTPUT="$classification" node tools/ci/classify-changes.mjs
+              if grep -qx 'web=false' "$classification"; then
+                echo "::notice::Later mobile/docs-only changes do not supersede this Web deployment."
+                echo "should_deploy=true" >> "${GITHUB_OUTPUT}"
+                exit 0
+              fi
+            fi
             echo "::notice::Skipping stale production deploy for ${GITHUB_SHA}; latest ${GITHUB_REF_NAME} is ${latest_sha}."
             echo "should_deploy=false" >> "${GITHUB_OUTPUT}"
             exit 0

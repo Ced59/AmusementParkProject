@@ -1,0 +1,250 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { classify, changedPaths } from './classify-changes.mjs';
+const cases = [
+  [
+    "docs-only",
+    [
+      "docs/README.md"
+    ],
+    "pull_request",
+    {
+      "web": "false",
+      "web_ci": "true",
+      "mobile": "false",
+      "scope": "docs"
+    }
+  ],
+  [
+    "mobile-only",
+    [
+      "MOBILE/app.kt",
+      "docs/roadmaps/mobile-implementation/07-suivi.md"
+    ],
+    "pull_request",
+    {
+      "web": "false",
+      "web_ci": "false",
+      "mobile": "true",
+      "scope": "mobile"
+    }
+  ],
+  [
+    "api-only",
+    [
+      "API/Foo.cs"
+    ],
+    "pull_request",
+    {
+      "web": "true",
+      "web_ci": "true",
+      "mobile": "false",
+      "scope": "web"
+    }
+  ],
+  [
+    "front-only",
+    [
+      "FRONT/AmusementPark/app.ts"
+    ],
+    "push",
+    {
+      "web": "true",
+      "web_ci": "true",
+      "mobile": "false",
+      "scope": "web"
+    }
+  ],
+  [
+    "mixed",
+    [
+      "MOBILE/app.kt",
+      "API/Foo.cs"
+    ],
+    "push",
+    {
+      "web": "true",
+      "web_ci": "true",
+      "mobile": "true",
+      "scope": "mixed"
+    }
+  ],
+  [
+    "workflow",
+    [
+      ".github/workflows/production.yml"
+    ],
+    "pull_request",
+    {
+      "web": "true",
+      "web_ci": "true",
+      "mobile": "false",
+      "scope": "web"
+    }
+  ],
+  [
+    "deployment",
+    [
+      "deploy/scripts/deploy.sh"
+    ],
+    "push",
+    {
+      "web": "true",
+      "web_ci": "true",
+      "mobile": "false",
+      "scope": "web"
+    }
+  ],
+  [
+    "rename across boundary",
+    [
+      "API/old.cs",
+      "MOBILE/new.cs"
+    ],
+    "pull_request",
+    {
+      "web": "true",
+      "web_ci": "true",
+      "mobile": "true",
+      "scope": "mixed"
+    }
+  ],
+  [
+    "delete web",
+    [
+      "FRONT/old.ts"
+    ],
+    "push",
+    {
+      "web": "true",
+      "web_ci": "true",
+      "mobile": "false",
+      "scope": "web"
+    }
+  ],
+  [
+    "unknown path",
+    [
+      "AmusementPark.sln"
+    ],
+    "push",
+    {
+      "web": "true",
+      "web_ci": "true",
+      "mobile": "false",
+      "scope": "web"
+    }
+  ],
+  [
+    "manual rollback and maintenance",
+    [],
+    "workflow_dispatch",
+    {
+      "web": "true",
+      "web_ci": "true",
+      "mobile": "false",
+      "scope": "manual"
+    }
+  ],
+  [
+    "empty diff",
+    [],
+    "push",
+    {
+      "web": "false",
+      "web_ci": "true",
+      "mobile": "false",
+      "scope": "docs"
+    }
+  ],
+  [
+    "mobile and shared policy docs",
+    [
+      "MOBILE/app.kt",
+      "docs/security/policy.md"
+    ],
+    "pull_request",
+    {
+      "web": "false",
+      "web_ci": "true",
+      "mobile": "true",
+      "scope": "mobile"
+    }
+  ],
+  [
+    "docs executable",
+    [
+      "docs/scripts/tool.py"
+    ],
+    "push",
+    {
+      "web": "true",
+      "web_ci": "true",
+      "mobile": "false",
+      "scope": "web"
+    }
+  ],
+  [
+    "web version bump",
+    [
+      "FRONT/AmusementPark/release-version.json"
+    ],
+    "push",
+    {
+      "web": "true",
+      "web_ci": "true",
+      "mobile": "false",
+      "scope": "web"
+    }
+  ]
+];
+for (const [name, paths, event, expected] of cases) {
+  test(name, () => assert.deepEqual(classify(paths, event), expected));
+}
+test('invalid inputs fail closed', () => {
+  assert.throws(() => classify(['../MOBILE/x'], 'push'));
+  assert.throws(() => classify([], 'schedule'));
+  assert.throws(() => changedPaths('HEAD', 'bad'));
+});
+test('initial push cannot skip Web', () => {
+  assert.equal(classify(changedPaths('0'.repeat(40), 'a'.repeat(40)), 'push').web, 'true');
+});
+
+test('mobile-only plus accidental Web bump is rejected', () => {
+  assert.throws(() => classify(['MOBILE/app.kt','FRONT/AmusementPark/release-version.json'], 'pull_request'), /must not bump/);
+});
+test('real mixed release may bump Web', () => {
+  assert.equal(classify(['MOBILE/app.kt','API/Foo.cs','FRONT/AmusementPark/release-version.json'],'push').scope, 'mixed');
+});
+test('deployment freshness: later mobile/docs changes do not obsolete Web image', () => {
+  assert.equal(classify(['MOBILE/app.kt','docs/README.md'],'push').web, 'false');
+  assert.equal(classify(['API/Foo.cs','MOBILE/app.kt'],'push').web, 'true');
+});
+
+test('backlog JSON and agent policy remain documentation-only', () => {
+  assert.equal(classify(['AGENTS.md','docs/roadmaps/world-integration/france.json'],'push').web, 'false');
+});
+test('real Git diff preserves deletion and cross-boundary rename', async () => {
+  const {mkdtempSync, mkdirSync, writeFileSync, renameSync, unlinkSync, rmSync} = await import('node:fs');
+  const {tmpdir} = await import('node:os');
+  const {join} = await import('node:path');
+  const {execFileSync} = await import('node:child_process');
+  const dir = mkdtempSync(join(tmpdir(),'imp004-'));
+  const git = (...args) => execFileSync('git',['-C',dir,'-c','gc.auto=0',...args],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+  try {
+    git('init','-q');
+    git('config','user.name','CI fixture');
+    git('config','user.email','ci@example.invalid');
+    mkdirSync(join(dir,'API')); mkdirSync(join(dir,'FRONT')); mkdirSync(join(dir,'MOBILE'));
+    writeFileSync(join(dir,'API','old.cs'),'fixture');
+    writeFileSync(join(dir,'FRONT','old.ts'),'fixture');
+    git('add','.'); git('commit','-qm','base');
+    const base=git('rev-parse','HEAD');
+    renameSync(join(dir,'API','old.cs'),join(dir,'MOBILE','new.cs'));
+    unlinkSync(join(dir,'FRONT','old.ts'));
+    git('add','-A'); git('commit','-qm','changes');
+    const paths=changedPaths(base,git('rev-parse','HEAD'),dir).sort();
+    assert.deepEqual(paths,['API/old.cs','FRONT/old.ts','MOBILE/new.cs']);
+    assert.equal(classify(paths,'push').scope,'mixed');
+  } finally { rmSync(dir,{recursive:true,force:true}); }
+});
