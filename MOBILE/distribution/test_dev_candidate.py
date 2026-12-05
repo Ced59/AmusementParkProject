@@ -97,6 +97,9 @@ class CandidateTests(unittest.TestCase):
         verify_environment(env, policies)
         auto_env = {**env, "protection_rules": []}
         verify_environment(auto_env, policies, automatic=True)
+        verify_environment({**auto_env, "protection_rules": [{"type": "branch_policy"}]}, policies, automatic=True)
+        with self.assertRaises(ValueError):
+            verify_environment({**auto_env, "protection_rules": [{"type": "wait_timer"}]}, policies, automatic=True)
         for invalid in (env, {**auto_env, "can_admins_bypass": True},
                         {**auto_env, "can_admins_bypass": None}, {**auto_env, "protection_rules": None}):
             with self.assertRaises(ValueError):
