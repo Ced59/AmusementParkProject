@@ -38,9 +38,19 @@ def validate_certificates(output, expected_digest):
         raise ValueError("Unexpected APK signing certificate")
 
 
-def run(args, capture=False):
+def tool_environment(signing=False):
+    env = os.environ.copy()
+    if not signing:
+        for key in ("APF_DEV_STORE_PASSWORD", "APF_DEV_KEY_PASSWORD", "APF_DEV_KEYSTORE_BASE64"):
+            env.pop(key, None)
+    else:
+        env.pop("APF_DEV_KEYSTORE_BASE64", None)
+    return env
+
+
+def run(args, capture=False, signing=False):
     return subprocess.run(
-        [str(arg) for arg in args], check=True, text=True,
+        [str(arg) for arg in args], check=True, text=True, env=tool_environment(signing),
         stdout=subprocess.PIPE if capture else None,
     ).stdout
 
@@ -66,14 +76,14 @@ def sign(args):
     zipalign = sdk / "zipalign"
     validate_badging(run([aapt, "dump", "badging", input_path], capture=True), args.version_code)
     if subprocess.run([apk_signer, "verify", input_path], stdout=subprocess.DEVNULL,
-                      stderr=subprocess.DEVNULL).returncode == 0:
+                      stderr=subprocess.DEVNULL, env=tool_environment()).returncode == 0:
         raise ValueError("Input APK is already signed")
     run([zipalign, "-c", "-P", "16", "4", input_path])
     # Never pass actual password values on the command line or log them.
     try:
         run([apk_signer, "sign", "--ks", keystore, "--ks-key-alias", "apf-dev",
              "--ks-pass", "env:APF_DEV_STORE_PASSWORD", "--key-pass", "env:APF_DEV_KEY_PASSWORD",
-             "--out", output_path, input_path])
+             "--v4-signing-enabled", "false", "--out", output_path, input_path], signing=True)
         verify = run([apk_signer, "verify", "--verbose", "--print-certs", output_path], capture=True)
         validate_certificates(verify, expected_cert)
         validate_badging(run([aapt, "dump", "badging", output_path], capture=True), args.version_code)
