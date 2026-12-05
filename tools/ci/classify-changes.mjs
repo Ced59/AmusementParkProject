@@ -7,17 +7,20 @@ export function classify(paths, event) {
   if (!["pull_request","push","workflow_dispatch"].includes(event)) throw new Error("Unsupported event");
   if (event === "workflow_dispatch") return {web:"true",web_ci:"true",mobile:"false",scope:"manual"};
   if (!Array.isArray(paths) || paths.some(p => typeof p !== "string" || !p || p.startsWith("/") || p.split("/").some(part=>part===".." || part==="."))) throw new Error("Invalid changed paths");
-  const isMobile = p => p.startsWith("MOBILE/");
+  const isMobile = p => p.startsWith("MOBILE/") || p === ".github/workflows/mobile-dev-distribution.yml";
+  // These two policy files are tested on every run. Only their own changes
+  // require shared Web CI, never a deployment by themselves.
+  const isScopePolicy = p => p === "tools/ci/classify-changes.mjs" || p === "tools/ci/classify-changes.test.mjs";
   const isMobileDoc = p => p.startsWith("docs/roadmaps/mobile-implementation/") && p.endsWith(".md") || /^docs\/(?:architecture|product)\/mobile-[^/]+\.md$/.test(p) || p === "docs/roadmaps/mobile-implementation-roadmap.md";
   const isDoc = p => p.startsWith("docs/") && p.endsWith(".md") || p === "README.md" || p === "AGENTS.md" || p.startsWith("docs/roadmaps/world-integration/") && p.endsWith(".json");
   const mobile = paths.some(isMobile);
-  const web = paths.some(p => !isMobile(p) && !isDoc(p));
+  const web = paths.some(p => !isMobile(p) && !isDoc(p) && !isScopePolicy(p));
   // A mobile release must not accidentally pull a Web version bump into production.
   const webVersion = 'FRONT/AmusementPark/release-version.json';
-  if (mobile && paths.includes(webVersion) && !paths.some(p => p !== webVersion && !isMobile(p) && !isDoc(p))) {
+  if (mobile && paths.includes(webVersion) && !paths.some(p => p !== webVersion && !isMobile(p) && !isDoc(p) && !isScopePolicy(p))) {
     throw new Error('Mobile-only change must not bump the Web version');
   }
-  const webCI = web || !mobile || paths.some(p=>isDoc(p) && !isMobileDoc(p));
+  const webCI = web || !mobile || paths.some(p=>isScopePolicy(p) || isDoc(p) && !isMobileDoc(p));
   return {web:String(web),web_ci:String(webCI),mobile:String(mobile),scope:web?(mobile?"mixed":"web"):mobile?"mobile":"docs"};
 }
 
