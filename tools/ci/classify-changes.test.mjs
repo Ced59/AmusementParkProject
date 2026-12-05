@@ -248,3 +248,15 @@ test('real Git diff preserves deletion and cross-boundary rename', async () => {
     assert.equal(classify(paths,'push').scope,'mixed');
   } finally { rmSync(dir,{recursive:true,force:true}); }
 });
+
+ test('dedicated Dev workflow is mobile-only; shared workflow remains Web', () => {
+  assert.deepEqual(classify(['.github/workflows/mobile-dev-distribution.yml'],'push'), {web:'false',web_ci:'false',mobile:'true',scope:'mobile'});
+  assert.equal(classify(['.github/workflows/production.yml'],'push').web,'true');
+  assert.equal(classify(['.github/workflows/unrecognized.yml'],'push').web,'true');
+});
+test('scope policy transition runs Web CI but does not deploy', () => {
+  const paths=['tools/ci/classify-changes.mjs','tools/ci/classify-changes.test.mjs','.github/workflows/mobile-dev-distribution.yml','MOBILE/release-version.json'];
+  assert.deepEqual(classify(paths,'push'), {web:'false',web_ci:'true',mobile:'true',scope:'mobile'});
+  assert.throws(()=>classify([...paths,'FRONT/AmusementPark/release-version.json'],'push'),/must not bump/);
+  assert.equal(classify([...paths,'deploy/scripts/deploy.sh'],'push').web,'true');
+});
