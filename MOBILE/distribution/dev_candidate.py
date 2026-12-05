@@ -170,7 +170,8 @@ def verify_environment(environment, policies, automatic=False):
     rules = environment.get("protection_rules")
     require(isinstance(rules, list), "Missing environment protection rules")
     if automatic:
-        require(not rules, "Automatic Dev requires explicit removal of manual environment gates")
+        require(all(rule.get("type") == "branch_policy" for rule in rules) and len(rules) <= 1,
+                "Automatic Dev requires explicit removal of manual environment gates")
         return
     reviewers = [r for r in rules
                  if r.get("type") == "required_reviewers"]
