@@ -1,0 +1,9 @@
+/.gradle/
+/.kotlin/
+**/build/
+local.properties
+**/xcuserdata/
+*.xcuserstate
+*.jks
+*.keystore
+!gradle/wrapper/gradle-wrapper.jar
