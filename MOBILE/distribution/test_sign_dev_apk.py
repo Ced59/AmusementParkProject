@@ -18,7 +18,9 @@ class DevSigningTests(unittest.TestCase):
                 require_digest(value)
 
     def test_release_identity_and_version(self):
-        validate_badging("package: name='fun.amusementparks.dev' versionCode='3' versionName='0.0.1'", 3)
+        validate_badging("package: name='fun.amusementparks.dev' versionCode='3' versionName='0.0.1'", 3, '0.0.1')
+        with self.assertRaises(ValueError):
+            validate_badging("package: name='fun.amusementparks.dev' versionCode='3' versionName='0.0.2'", 3, '0.0.1')
         for package in ("fun.amusementparks", "fun.amusementparks.dev.debug", "com.amusementparks.spike"):
             with self.assertRaises(ValueError):
                 validate_badging(f"package: name='{package}' versionCode='3'", 3)
