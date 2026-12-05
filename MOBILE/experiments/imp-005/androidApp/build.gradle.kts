@@ -8,6 +8,11 @@ plugins {
 }
 
 val release = JsonSlurper().parse(rootProject.file("../../release-version.json")) as Map<*, *>
+val baselineCode = (release["androidVersionCode"] as Number).toInt()
+val devCode = providers.gradleProperty("apfDevVersionCode").orNull?.let {
+    require(it.matches(Regex("[1-9][0-9]{0,9}"))) { "Invalid Dev build number" }
+    it.toLong().also { code -> require(code in baselineCode.toLong()..2100000000L) }.toInt()
+} ?: baselineCode
 
 android {
     namespace = "com.amusementparks.spike"
@@ -17,7 +22,7 @@ android {
         minSdk = 24
         targetSdk = 36
         versionName = release["version"] as String
-        versionCode = (release["androidVersionCode"] as Number).toInt()
+        versionCode = devCode
     }
     buildTypes {
         // The ephemeral CI debug certificate must never compete with the signed Dev channel.
