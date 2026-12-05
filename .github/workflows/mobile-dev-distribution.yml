@@ -1,0 +1,282 @@
+name: APF Dev APK distribution
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'MOBILE/distribution/**'
+      - 'MOBILE/experiments/imp-005/androidApp/**'
+      - '.github/workflows/mobile-dev-distribution.yml'
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Successful Production CI/CD run ID (current PR or master bootstrap)
+        type: string
+        required: true
+
+permissions: {}
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('apf-dev-test-{0}', github.run_id) || 'apf-dev-distribution' }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Dev signature fixture (no distribution credentials)
+    if: github.event_name == 'pull_request' && github.event.repository.private == false
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Test trusted helper logic
+        working-directory: MOBILE/distribution
+        run: python3 -m unittest -v
+      - name: Build unsigned fixture
+        working-directory: MOBILE/experiments/imp-005
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '7d3a4ac4de1c32b59bc6a4eb8e612ccd0cf1ae1e99f66902da64df296172  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
+          ./gradlew --no-daemon :androidApp:assembleRelease -PapfDevVersionCode=10000
+      - name: Sign and validate using throwaway CI key
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          export APF_DEV_STORE_PASSWORD=test-only-password
+          export APF_DEV_KEY_PASSWORD=test-only-password
+          keytool -genkeypair -keystore "$dir/fixture.p12" -storetype PKCS12 -alias apf-dev -keyalg RSA -keysize 2048 -validity 1 -dname CN=fixture -storepass:env APF_DEV_STORE_PASSWORD
+          cert=$(keytool -exportcert -keystore "$dir/fixture.p12" -alias apf-dev -storepass:env APF_DEV_STORE_PASSWORD | sha256sum | cut -d' ' -f1)
+          apk=MOBILE/experiments/imp-005/androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
+          digest=$(sha256sum "$apk" | cut -d' ' -f1)
+          python3 MOBILE/distribution/sign_dev_apk.py --input "$apk" --output "$dir/fixture.apk" --keystore "$dir/fixture.p12" --build-tools "$ANDROID_HOME/build-tools/36.0.0" --input-sha256 "$digest" --certificate-sha256 "$cert" --version-code 10000
+          test -s "$dir/fixture.apk"
+
+  prepare:
+    name: Verify source CI and current reviewed head
+    if: >-
+      github.repository == 'Ced59/AmusementParkProject' &&
+      github.ref == 'refs/heads/master' &&
+      github.event.repository.private == false &&
+      vars.APF_DEV_DISTRIBUTION_ENABLED == 'true' &&
+      ((github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+        github.event.comment.user.id == 48866272 && github.event.comment.author_association == 'OWNER' &&
+        startsWith(github.event.comment.body, '/apf-dev-apk ')) ||
+       (github.event_name == 'workflow_dispatch' && github.actor_id == '48866272'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      issues: read
+    outputs:
+      source_sha: ${{ steps.gate.outputs.source_sha }}
+      base_sha: ${{ steps.gate.outputs.base_sha }}
+      source_run: ${{ steps.gate.outputs.source_run }}
+      source_attempt: ${{ steps.gate.outputs.source_attempt }}
+      pr: ${{ steps.gate.outputs.pr }}
+      code: ${{ steps.gate.outputs.code }}
+      version: ${{ steps.gate.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Validate trusted distribution request
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+        run: python3 MOBILE/distribution/dev_candidate.py prepare
+
+  build:
+    name: Build exact candidate without secrets
+    needs: prepare
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      sha256: ${{ steps.package.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.prepare.outputs.source_sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build reviewed tree with allocated candidate number
+        working-directory: MOBILE/experiments/imp-005
+        env:
+          SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+          DEV_CODE: ${{ needs.prepare.outputs.code }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$SOURCE_SHA" ]]
+          [[ "$DEV_CODE" =~ ^[1-9][0-9]{0,9}$ ]]
+          echo '7d3a4ac4de1c32b59bc6a4eb8e612ccd0cf1ae1e99f66902da64df296172  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
+          ./gradlew --no-daemon :shared:testDebugUnitTest :androidApp:assembleRelease "-PapfDevVersionCode=$DEV_CODE"
+      - name: Stage unsigned candidate
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp MOBILE/experiments/imp-005/androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk "$RUNNER_TEMP/apf-dev-unsigned.apk"
+          printf 'sha256=%s\n' "$(sha256sum "$RUNNER_TEMP/apf-dev-unsigned.apk" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Upload single unsigned APK
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: apf-dev-unsigned.apk
+          path: ${{ runner.temp }}/apf-dev-unsigned.apk
+          archive: false
+          retention-days: 3
+          if-no-files-found: error
+
+  reserve:
+    name: Reserve unique persistent Dev versionCode
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+      pull-requests: read
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Recheck and reserve (never reuse)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          EXPECTED_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+          EXPECTED_BASE_SHA: ${{ needs.prepare.outputs.base_sha }}
+          EXPECTED_SOURCE_RUN: ${{ needs.prepare.outputs.source_run }}
+          EXPECTED_SOURCE_ATTEMPT: ${{ needs.prepare.outputs.source_attempt }}
+          EXPECTED_PR: ${{ needs.prepare.outputs.pr }}
+          EXPECTED_CODE: ${{ needs.prepare.outputs.code }}
+          EXPECTED_VERSION: ${{ needs.prepare.outputs.version }}
+        run: python3 MOBILE/distribution/dev_candidate.py reserve
+
+  sign:
+    name: Approve and sign APF Dev APK
+    needs: [prepare, build, reserve]
+    if: github.ref == 'refs/heads/master' && github.run_attempt == 1 && vars.APF_DEV_DISTRIBUTION_ENABLED == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    environment: apf-dev-signing
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Recheck source, allocation and artifact metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          EXPECTED_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+          EXPECTED_BASE_SHA: ${{ needs.prepare.outputs.base_sha }}
+          EXPECTED_SOURCE_RUN: ${{ needs.prepare.outputs.source_run }}
+          EXPECTED_SOURCE_ATTEMPT: ${{ needs.prepare.outputs.source_attempt }}
+          EXPECTED_PR: ${{ needs.prepare.outputs.pr }}
+          EXPECTED_CODE: ${{ needs.prepare.outputs.code }}
+          EXPECTED_VERSION: ${{ needs.prepare.outputs.version }}
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+          INPUT_SHA: ${{ needs.build.outputs.sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 MOBILE/distribution/dev_candidate.py recheck
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]{0,18}$ && "$INPUT_SHA" =~ ^[a-f0-9]{64}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" | jq -e --arg run "$GITHUB_RUN_ID" --arg digest "sha256:$INPUT_SHA" '.workflow_run.id == ($run|tonumber) and .name == "apf-dev-unsigned.apk" and .expired == false and .digest == $digest' > /dev/null
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          path: ${{ runner.temp }}/unsigned
+          skip-decompress: true
+          digest-mismatch: error
+      - name: Sign only the verified APK with dedicated Dev key
+        id: signing
+        env:
+          APF_DEV_KEYSTORE_BASE64: ${{ secrets.APF_DEV_KEYSTORE_BASE64 }}
+          APF_DEV_STORE_PASSWORD: ${{ secrets.APF_DEV_STORE_PASSWORD }}
+          APF_DEV_KEY_PASSWORD: ${{ secrets.APF_DEV_KEY_PASSWORD }}
+          CERT_SHA: ${{ vars.APF_DEV_CERTIFICATE_SHA256 }}
+          INPUT_SHA: ${{ needs.build.outputs.sha256 }}
+          DEV_CODE: ${{ needs.prepare.outputs.code }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$DEV_CODE" =~ ^[1-9][0-9]{0,9}$ ]]
+          apk="$RUNNER_TEMP/unsigned/apf-dev-unsigned.apk"
+          [[ -f "$apk" && ! -L "$apk" ]]
+          [[ "$(find "$RUNNER_TEMP/unsigned" -type f | wc -l)" -eq 1 ]]
+          [[ "$(sha256sum "$apk" | cut -d' ' -f1)" == "$INPUT_SHA" ]]
+          : "$APF_DEV_KEYSTORE_BASE64" "$APF_DEV_STORE_PASSWORD" "$APF_DEV_KEY_PASSWORD" "$CERT_SHA"
+          [[ -n "$APF_DEV_KEYSTORE_BASE64" && -n "$APF_DEV_STORE_PASSWORD" && -n "$APF_DEV_KEY_PASSWORD" && "$CERT_SHA" =~ ^[a-fA-F0-9]{64}$ ]]
+          keydir=$(mktemp -d)
+          trap 'rm -rf "$keydir"' EXIT
+          printf '%s' "$APF_DEV_KEYSTORE_BASE64" | base64 --decode > "$keydir/apf-dev.p12"
+          unset APF_DEV_KEYSTORE_BASE64
+          filename="APF-Dev-$VERSION-$DEV_CODE.apk"
+          mkdir "$RUNNER_TEMP/signed"
+          python3 MOBILE/distribution/sign_dev_apk.py --input "$apk" --output "$RUNNER_TEMP/signed/$filename" --keystore "$keydir/apf-dev.p12" --build-tools "$ANDROID_HOME/build-tools/36.0.0" --input-sha256 "$INPUT_SHA" --certificate-sha256 "$CERT_SHA" --version-code "$DEV_CODE"
+          printf 'filename=%s\n' "$filename" >> "$GITHUB_OUTPUT"
+          printf 'sha256=%s\n' "$(sha256sum "$RUNNER_TEMP/signed/$filename" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Publish APK directly (no ZIP)
+        id: delivery
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ steps.signing.outputs.filename }}
+          path: ${{ runner.temp }}/signed/${{ steps.signing.outputs.filename }}
+          archive: false
+          retention-days: 30
+          if-no-files-found: error
+      - name: Delivery evidence
+        env:
+          URL: ${{ steps.delivery.outputs.artifact-url }}
+          APK_SHA: ${{ steps.signing.outputs.sha256 }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          DEV_CODE: ${{ needs.prepare.outputs.code }}
+          SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+          SOURCE_RUN: ${{ needs.prepare.outputs.source_run }}
+          SOURCE_ATTEMPT: ${{ needs.prepare.outputs.source_attempt }}
+          PR: ${{ needs.prepare.outputs.pr }}
+          CERT: ${{ vars.APF_DEV_CERTIFICATE_SHA256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo '## APF Dev — Android acceptance candidate'
+            printf 'APK: %s\n\n' "$URL"
+            printf 'Version: %s / build %s\n\n' "$VERSION" "$DEV_CODE"
+            printf 'Source SHA: %s\n\nSource CI: %s (attempt %s)\n\nPR: %s\n\n' "$SOURCE_SHA" "$SOURCE_RUN" "$SOURCE_ATTEMPT" "$PR"
+            printf 'APK SHA-256: %s\n\nCertificate SHA-256: %s\n\n' "$APK_SHA" "$CERT"
+            echo 'Retention requested: 30 days. Physical acceptance pending. Not a store release.'
+          } >> "$GITHUB_STEP_SUMMARY"
