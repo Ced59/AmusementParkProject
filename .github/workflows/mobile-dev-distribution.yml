@@ -18,7 +18,7 @@ on:
 
 permissions: {}
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('apf-dev-test-{0}', github.run_id) || 'apf-dev-distribution' }}
+  group: ${{ (github.event_name == 'workflow_dispatch' && github.actor_id == '48866272' && github.ref == 'refs/heads/master' || github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.comment.user.id == 48866272 && github.event.comment.author_association == 'OWNER' && startsWith(github.event.comment.body, '/apf-dev-apk ')) && 'apf-dev-distribution' || format('apf-dev-noop-{0}', github.run_id) }}
   cancel-in-progress: false
 
 jobs:
@@ -60,7 +60,7 @@ jobs:
           cert=$(keytool -exportcert -keystore "$dir/fixture.p12" -alias apf-dev -storepass:env APF_DEV_STORE_PASSWORD | sha256sum | cut -d' ' -f1)
           apk=MOBILE/experiments/imp-005/androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
           digest=$(sha256sum "$apk" | cut -d' ' -f1)
-          python3 MOBILE/distribution/sign_dev_apk.py --input "$apk" --output "$dir/fixture.apk" --keystore "$dir/fixture.p12" --build-tools "$ANDROID_HOME/build-tools/36.0.0" --input-sha256 "$digest" --certificate-sha256 "$cert" --version-code 10000
+          python3 MOBILE/distribution/sign_dev_apk.py --input "$apk" --output "$dir/fixture.apk" --keystore "$dir/fixture.p12" --build-tools "$ANDROID_HOME/build-tools/36.0.0" --input-sha256 "$digest" --certificate-sha256 "$cert" --version-code 10000 --version-name "$(python3 -c 'import json; print(json.load(open("MOBILE/release-version.json"))["version"])')"
           test -s "$dir/fixture.apk"
 
   prepare:
@@ -246,7 +246,7 @@ jobs:
           unset APF_DEV_KEYSTORE_BASE64
           filename="APF-Dev-$VERSION-$DEV_CODE.apk"
           mkdir "$RUNNER_TEMP/signed"
-          python3 MOBILE/distribution/sign_dev_apk.py --input "$apk" --output "$RUNNER_TEMP/signed/$filename" --keystore "$keydir/apf-dev.p12" --build-tools "$ANDROID_HOME/build-tools/36.0.0" --input-sha256 "$INPUT_SHA" --certificate-sha256 "$CERT_SHA" --version-code "$DEV_CODE"
+          python3 MOBILE/distribution/sign_dev_apk.py --input "$apk" --output "$RUNNER_TEMP/signed/$filename" --keystore "$keydir/apf-dev.p12" --build-tools "$ANDROID_HOME/build-tools/36.0.0" --input-sha256 "$INPUT_SHA" --certificate-sha256 "$CERT_SHA" --version-code "$DEV_CODE" --version-name "$VERSION"
           printf 'filename=%s\n' "$filename" >> "$GITHUB_OUTPUT"
           printf 'sha256=%s\n' "$(sha256sum "$RUNNER_TEMP/signed/$filename" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Publish APK directly (no ZIP)
