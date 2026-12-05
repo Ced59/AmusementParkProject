@@ -13,14 +13,24 @@ android {
     namespace = "com.amusementparks.spike"
     compileSdk = 36
     defaultConfig {
-        applicationId = "com.amusementparks.spike"
+        applicationId = "fun.amusementparks.dev"
         minSdk = 24
         targetSdk = 36
         versionName = release["version"] as String
         versionCode = (release["androidVersionCode"] as Number).toInt()
     }
     buildTypes {
-        release { isMinifyEnabled = false }
+        // The ephemeral CI debug certificate must never compete with the signed Dev channel.
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+            manifestPlaceholders["apfAppLabel"] = "APF Dev (debug)"
+        }
+        release {
+            isMinifyEnabled = false
+            // No signingConfig here: the protected signer signs the unsigned APK.
+            manifestPlaceholders["apfAppLabel"] = "APF Dev"
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
