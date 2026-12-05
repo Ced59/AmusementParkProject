@@ -10,7 +10,7 @@ import platform.Foundation.*
 internal object IosPackDigest : PackDigest {
     override fun sha256(bytes: ByteArray): String {
         require(bytes.isNotEmpty())
-        val hash = ByteArray(CC_SHA256_DIGEST_LENGTH)
+        val hash = ByteArray(CC_SHA256_DIGEST_LENGTH.toInt())
         bytes.usePinned { input ->
             hash.usePinned { output ->
                 CC_SHA256(input.addressOf(0), bytes.size.convert(), output.addressOf(0).reinterpret())
