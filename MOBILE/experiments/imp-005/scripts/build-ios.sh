@@ -19,7 +19,7 @@ xcrun --sdk iphonesimulator swiftc -parse-as-library -sdk "$sdk" -target "${arch
 python3 - "$version" "$build" <<'PY'
 import plistlib, sys
 with open("build/ios/Spike.app/Info.plist", "wb") as stream:
-    plistlib.dump({"CFBundleIdentifier": "com.amusementparks.spike", "CFBundleName": "APF Spike", "CFBundleExecutable": "Spike", "CFBundlePackageType": "APPL", "CFBundleShortVersionString": sys.argv[1], "CFBundleVersion": sys.argv[2], "MinimumOSVersion": "16.0", "UILaunchScreen": {}, "UIDeviceFamily": [1, 2]}, stream)
+    plistlib.dump({"CFBundleIdentifier": "com.amusementparks.spike", "CFBundleName": "APF Spike", "CFBundleExecutable": "Spike", "CFBundlePackageType": "APPL", "CFBundleShortVersionString": sys.argv[1], "CFBundleVersion": sys.argv[2], "MinimumOSVersion": "16.0", "CADisableMinimumFrameDurationOnPhone": True, "UILaunchScreen": {}, "UIDeviceFamily": [1, 2]}, stream)
 PY
 
 # Local simulator only, no private key, certificate or device provisioning.

@@ -94,7 +94,7 @@ jobs:
 
   mobile-android:
     name: Mobile Android build and tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     needs: classify
     if: needs.classify.outputs.mobile == 'true' && github.event.repository.private == false
     permissions:
@@ -116,9 +116,13 @@ jobs:
       - name: Verify pinned Gradle wrapper
         shell: bash
         run: echo '7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
-      - name: Prepare Android SDK
+      - name: Verify installed Android SDK
         shell: bash
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+        run: |
+          set -euo pipefail
+          : "${ANDROID_HOME:?Android SDK location is missing}"
+          test -r "$ANDROID_HOME/platforms/android-36/android.jar"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
       - name: Build and test Android
         run: ./gradlew --no-daemon :shared:testDebugUnitTest :androidApp:assembleDebug :androidApp:assembleRelease :androidApp:bundleRelease
       - name: Verify test APK and capture dependency inventory
@@ -182,6 +186,31 @@ jobs:
         run: ./scripts/build-ios.sh
       - name: Verify simulator binary
         run: test -x build/ios/Spike.app/Spike && file build/ios/Spike.app/Spike
+      - name: Smoke-test iOS simulator app launch
+        shell: bash
+        run: |
+          set -euo pipefail
+          simulator=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          runtimes = json.load(sys.stdin)["devices"]
+          for runtime in reversed(sorted((r for r in runtimes if ".SimRuntime.iOS-" in r), key=lambda r: tuple(map(int, r.rsplit(".iOS-", 1)[1].split("-"))))):
+              device = next((d for d in runtimes[runtime] if d.get("isAvailable") and d["name"].startswith("iPhone")), None)
+              if device:
+                  print(device["udid"])
+                  break
+          else:
+              sys.exit("No available iPhone simulator")
+          ')
+          trap 'xcrun simctl shutdown "$simulator" >/dev/null 2>&1 || true' EXIT
+          xcrun simctl bootstatus "$simulator" -b
+          xcrun simctl install "$simulator" build/ios/Spike.app
+          launch=$(xcrun simctl launch "$simulator" com.amusementparks.spike)
+          echo "$launch"
+          pid=${launch##*: }
+          [[ "$pid" =~ ^[0-9]+$ ]]
+          sleep 5
+          state=$(ps -p "$pid" -o stat=)
+          [[ "$state" != *Z* ]]
 
   release-version:
     name: Release version and tag
