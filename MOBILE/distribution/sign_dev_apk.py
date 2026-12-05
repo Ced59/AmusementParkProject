@@ -24,10 +24,14 @@ def require_digest(value):
     return value.lower()
 
 
-def validate_badging(output, expected_code):
+def validate_badging(output, expected_code, expected_version=None):
     match = re.search(r"^package: name='([^']+)' versionCode='([^']+)'", output, re.MULTILINE)
     if not match or match.group(1) != APP_ID or match.group(2) != str(expected_code):
         raise ValueError("Unexpected APK package or versionCode")
+    if expected_version is not None:
+        version = re.search(r"^package: .*\bversionName='([^']+)'", output, re.MULTILINE)
+        if not version or version.group(1) != expected_version:
+            raise ValueError("Unexpected APK versionName")
     if re.search(r"^application-debuggable\b", output, re.MULTILINE):
         raise ValueError("Debuggable APK refused for the persistent Dev channel")
 
@@ -74,7 +78,7 @@ def sign(args):
     apk_signer = sdk / "apksigner"
     aapt = sdk / "aapt"
     zipalign = sdk / "zipalign"
-    validate_badging(run([aapt, "dump", "badging", input_path], capture=True), args.version_code)
+    validate_badging(run([aapt, "dump", "badging", input_path], capture=True), args.version_code, args.version_name)
     if subprocess.run([apk_signer, "verify", input_path], stdout=subprocess.DEVNULL,
                       stderr=subprocess.DEVNULL, env=tool_environment()).returncode == 0:
         raise ValueError("Input APK is already signed")
@@ -86,7 +90,7 @@ def sign(args):
              "--v4-signing-enabled", "false", "--out", output_path, input_path], signing=True)
         verify = run([apk_signer, "verify", "--verbose", "--print-certs", output_path], capture=True)
         validate_certificates(verify, expected_cert)
-        validate_badging(run([aapt, "dump", "badging", output_path], capture=True), args.version_code)
+        validate_badging(run([aapt, "dump", "badging", output_path], capture=True), args.version_code, args.version_name)
         run([zipalign, "-c", "-P", "16", "4", output_path])
         print(json.dumps({"applicationId": APP_ID, "versionCode": args.version_code,
                           "inputSha256": expected_hash, "apkSha256": sha256(output_path),
@@ -102,6 +106,7 @@ def main():
     for key in ("input", "output", "keystore", "build-tools", "input-sha256", "certificate-sha256"):
         parser.add_argument("--" + key, required=True)
     parser.add_argument("--version-code", type=int, required=True)
+    parser.add_argument("--version-name", required=True)
     sign(parser.parse_args())
 
 
