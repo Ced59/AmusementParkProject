@@ -8,7 +8,10 @@ on:
       - 'MOBILE/experiments/imp-005/androidApp/**'
       - '.github/workflows/mobile-dev-distribution.yml'
   issue_comment:
-    types: [created]
+    types: [created, edited]
+  workflow_run:
+    workflows: ['Production CI/CD']
+    types: [completed]
   workflow_dispatch:
     inputs:
       source_run_id:
@@ -18,7 +21,7 @@ on:
 
 permissions: {}
 concurrency:
-  group: ${{ (github.event_name == 'workflow_dispatch' && github.actor_id == '48866272' && github.ref == 'refs/heads/master' || github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.comment.user.id == 48866272 && github.event.comment.author_association == 'OWNER' && startsWith(github.event.comment.body, '/apf-dev-apk ')) && 'apf-dev-distribution' || format('apf-dev-noop-{0}', github.run_id) }}
+  group: ${{ ((github.event_name == 'workflow_dispatch' && github.actor_id == '48866272' && github.ref == 'refs/heads/master' || github.event_name == 'issue_comment' && github.event.action == 'created' && github.event.issue.pull_request && github.event.comment.user.id == 48866272 && github.event.comment.author_association == 'OWNER' && startsWith(github.event.comment.body, '/apf-dev-apk ')) || (vars.APF_DEV_AUTO_SIGNING_ENABLED == 'true' && ((github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.id == 709471281) || (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.comment.user.id == 199175422 && github.event.comment.performed_via_github_app.slug == 'chatgpt-codex-connector' && contains(github.event.comment.body, '<!-- codex-review-state:v1 '))))) && 'apf-dev-distribution' || format('apf-dev-noop-{0}', github.run_id) }}
   cancel-in-progress: false
 
 jobs:
@@ -88,10 +91,7 @@ jobs:
       github.ref == 'refs/heads/master' &&
       github.event.repository.private == false &&
       vars.APF_DEV_DISTRIBUTION_ENABLED == 'true' &&
-      ((github.event_name == 'issue_comment' && github.event.issue.pull_request &&
-        github.event.comment.user.id == 48866272 && github.event.comment.author_association == 'OWNER' &&
-        startsWith(github.event.comment.body, '/apf-dev-apk ')) ||
-       (github.event_name == 'workflow_dispatch' && github.actor_id == '48866272'))
+      ((github.event_name == 'workflow_dispatch' && github.actor_id == '48866272' && github.ref == 'refs/heads/master' || github.event_name == 'issue_comment' && github.event.action == 'created' && github.event.issue.pull_request && github.event.comment.user.id == 48866272 && github.event.comment.author_association == 'OWNER' && startsWith(github.event.comment.body, '/apf-dev-apk ')) || (vars.APF_DEV_AUTO_SIGNING_ENABLED == 'true' && ((github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.id == 709471281) || (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.comment.user.id == 199175422 && github.event.comment.performed_via_github_app.slug == 'chatgpt-codex-connector' && contains(github.event.comment.body, '<!-- codex-review-state:v1 ')))))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -117,11 +117,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          APF_DEV_AUTO_SIGNING_ENABLED: ${{ vars.APF_DEV_AUTO_SIGNING_ENABLED }}
         run: python3 MOBILE/distribution/dev_candidate.py prepare
 
   build:
     name: Build exact candidate without secrets
     needs: prepare
+    if: needs.prepare.outputs.source_sha != ''
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     permissions:
@@ -186,6 +188,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          APF_DEV_AUTO_SIGNING_ENABLED: ${{ vars.APF_DEV_AUTO_SIGNING_ENABLED }}
           EXPECTED_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
           EXPECTED_BASE_SHA: ${{ needs.prepare.outputs.base_sha }}
           EXPECTED_SOURCE_RUN: ${{ needs.prepare.outputs.source_run }}
@@ -196,7 +199,7 @@ jobs:
         run: python3 MOBILE/distribution/dev_candidate.py reserve
 
   sign:
-    name: Approve and sign APF Dev APK
+    name: Sign APF Dev APK (protected environment)
     needs: [prepare, build, reserve]
     if: github.ref == 'refs/heads/master' && github.run_attempt == 1 && vars.APF_DEV_DISTRIBUTION_ENABLED == 'true'
     runs-on: ubuntu-26.04
@@ -220,6 +223,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          APF_DEV_AUTO_SIGNING_ENABLED: ${{ vars.APF_DEV_AUTO_SIGNING_ENABLED }}
           EXPECTED_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
           EXPECTED_BASE_SHA: ${{ needs.prepare.outputs.base_sha }}
           EXPECTED_SOURCE_RUN: ${{ needs.prepare.outputs.source_run }}

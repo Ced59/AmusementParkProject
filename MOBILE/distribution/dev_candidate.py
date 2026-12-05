@@ -96,22 +96,56 @@ def verify_pr(pr, source, master, requested_pr):
         require(requested_pr == pr["number"], "Comment is on a different PR")
 
 
+def automatic_enabled():
+    return os.environ.get("APF_DEV_AUTO_SIGNING_ENABLED") == "true"
+
+
+def authenticated_review_comment(comment):
+    return ((comment.get("user") or {}).get("id") == REVIEW_BOT_ID
+            and (comment.get("performed_via_github_app") or {}).get("slug") == "chatgpt-codex-connector"
+            and "<!-- codex-review-state:v1 " in (comment.get("body") or ""))
+
+
+def latest_pr_run(pr):
+    head = sha(pr["head"]["sha"])
+    result = api(f"actions/workflows/{CI_WORKFLOW_ID}/runs?event=pull_request&head_sha={head}&per_page=100")
+    runs = result["workflow_runs"]
+    require(result["total_count"] == len(runs), "Incomplete CI run list")
+    matches = [r for r in runs if any(p["number"] == pr["number"] for p in r.get("pull_requests", []))]
+    require(matches, "No CI for this PR head")
+    return positive(max(matches, key=lambda r: positive(r["id"]))["id"])
+
+
 def requested_source():
     event = os.environ["GITHUB_EVENT_NAME"]
     require(os.environ["GITHUB_REPOSITORY"] == REPO
             and os.environ["GITHUB_REF"] == "refs/heads/master", "Trusted master only")
     require(os.environ["GITHUB_RUN_ATTEMPT"] == "1", "Use a fresh request, not a workflow rerun")
-    if event == "issue_comment":
+    if event in ("issue_comment", "workflow_run"):
         payload = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+        if event == "workflow_run":
+            require(automatic_enabled() and payload["action"] == "completed", "Automatic CI trigger disabled")
+            run = payload["workflow_run"]
+            verify_run(run)
+            require(run["event"] == "pull_request" and len(run["pull_requests"]) == 1,
+                    "Automatic builds require exactly one PR")
+            return positive(run["id"]), positive(run["pull_requests"][0]["number"]), True
         comment = payload["comment"]
-        require(comment["user"]["id"] == OWNER_ID and comment["author_association"] == "OWNER"
-                and payload["issue"].get("pull_request"), "Owner PR comment required")
-        match = re.fullmatch(r"/apf-dev-apk ([1-9][0-9]{0,18})", comment["body"].strip())
-        require(match, "Expected /apf-dev-apk SOURCE_RUN_ID")
-        return positive(match[1]), positive(payload["issue"]["number"])
+        require(payload["issue"].get("pull_request"), "PR comment required")
+        number = positive(payload["issue"]["number"])
+        if (payload["action"] == "created" and comment["user"]["id"] == OWNER_ID
+                and comment["author_association"] == "OWNER"):
+            match = re.fullmatch(r"/apf-dev-apk ([1-9][0-9]{0,18})", comment["body"].strip())
+            require(match, "Expected /apf-dev-apk SOURCE_RUN_ID")
+            return positive(match[1]), number, False
+        require(automatic_enabled() and payload["action"] in ("created", "edited")
+                and authenticated_review_comment(comment), "Authenticated automatic review trigger required")
+        # Subsequent trusted jobs use the exact source chosen in prepare, never a new candidate.
+        expected = os.environ.get("EXPECTED_SOURCE_RUN")
+        return (positive(expected) if expected else latest_pr_run(api(f"pulls/{number}"))), number, True
     require(event == "workflow_dispatch", "Unsupported distribution request")
     require(os.environ["GITHUB_ACTOR_ID"] == str(OWNER_ID), "Owner dispatch required")
-    return positive(os.environ["SOURCE_RUN_ID"]), None
+    return positive(os.environ["SOURCE_RUN_ID"]), None, False
 
 
 def version_code(run_number, baseline):
@@ -121,19 +155,25 @@ def version_code(run_number, baseline):
     return result
 
 
-def verify_environment(environment, policies):
+def verify_environment(environment, policies, automatic=False):
     policy = environment.get("deployment_branch_policy") or {}
     require(environment.get("name") == "apf-dev-signing"
             and policy.get("custom_branch_policies") is True
             and policy.get("protected_branches") is False,
             "Configure a dedicated custom master-only signing environment")
-    require(environment.get("can_admins_bypass") is not True, "Disable administrator bypass")
+    require(environment.get("can_admins_bypass") is False, "Disable administrator bypass")
     branches = policies.get("branch_policies") or []
     require(policies.get("total_count") == len(branches) == 1
             and branches[0].get("name") == "master"
-            and branches[0].get("type", "branch") == "branch",
+            and branches[0].get("type") == "branch",
             "Signing environment must allow only the master branch")
-    reviewers = [r for r in environment.get("protection_rules", [])
+    rules = environment.get("protection_rules")
+    require(isinstance(rules, list), "Missing environment protection rules")
+    if automatic:
+        require(all(rule.get("type") == "branch_policy" for rule in rules) and len(rules) <= 1,
+                "Automatic Dev requires explicit removal of manual environment gates")
+        return
+    reviewers = [r for r in rules
                  if r.get("type") == "required_reviewers"]
     require(len(reviewers) == 1 and reviewers[0].get("prevent_self_review") is False,
             "Require owner approval for every signature")
@@ -143,12 +183,13 @@ def verify_environment(environment, policies):
             "Only the owner may approve Dev signature")
 
 
-def candidate(source_id, requested_pr):
+def candidate(source_id, requested_pr, automatic=False):
     verify_environment(api("environments/apf-dev-signing"),
-                       api("environments/apf-dev-signing/deployment-branch-policies?per_page=100"))
+                       api("environments/apf-dev-signing/deployment-branch-policies?per_page=100"), automatic_enabled())
     source = api("actions/runs/" + str(source_id))
     verify_run(source)
     master = sha(api("git/ref/heads/master")["object"]["sha"])
+    require(os.environ["GITHUB_SHA"] == master, "Trusted workflow revision is no longer current master")
     head = sha(source["head_sha"])
     attempt = positive(source["run_attempt"])
     verify_jobs(api(f"actions/runs/{source_id}/attempts/{attempt}/jobs?per_page=100"))
@@ -158,6 +199,9 @@ def candidate(source_id, requested_pr):
         pr_number = positive(source["pull_requests"][0]["number"])
         pr = api("pulls/" + str(pr_number))
         verify_pr(pr, source, master, requested_pr)
+        if automatic:
+            require((pr.get("user") or {}).get("id") == OWNER_ID, "Automatic Dev requires owner-authored PR")
+            require(latest_pr_run(pr) == source_id, "Newer CI exists for this PR")
         comparison = api(f"compare/{master}...{head}")
         require(comparison["merge_base_commit"]["sha"] == master
                 and comparison["status"] in ("ahead", "identical"), "Update PR from master and rerun CI")
@@ -201,12 +245,22 @@ def highest_reserved(output):
     return highest
 
 
-def ledger_highest():
-    refs = subprocess.check_output(
+def ledger_refs():
+    return subprocess.check_output(
         ["git", "ls-remote", "--refs", "--tags", "https://github.com/" + REPO + ".git", LEDGER + "*"],
         text=True,
     )
-    return highest_reserved(refs)
+
+
+def ledger_highest():
+    return highest_reserved(ledger_refs())
+
+
+def require_new_automatic_head(head):
+    refs = ledger_refs()
+    highest_reserved(refs)  # validate all entries before trusting them
+    require(not any(line.split("\t")[0] == head for line in refs.splitlines()),
+            "Already allocated for this head; owner dispatch is required for a retry")
 
 
 def reserve(values):
@@ -220,8 +274,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("operation", choices=("prepare", "reserve", "recheck"))
     args = parser.parse_args()
-    source_id, requested_pr = requested_source()
-    values = candidate(source_id, requested_pr)
+    try:
+        source_id, requested_pr, automatic = requested_source()
+        values = candidate(source_id, requested_pr, automatic)
+        if automatic and args.operation in ("prepare", "reserve"):
+            require_new_automatic_head(values["source_sha"])
+    except ValueError as exc:
+        if args.operation == "prepare" and automatic_enabled() and (
+            os.environ["GITHUB_EVENT_NAME"] == "workflow_run" or
+            (os.environ["GITHUB_EVENT_NAME"] == "issue_comment" and authenticated_review_comment(
+                json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())["comment"]))
+        ):
+            print("Automatic Dev not eligible: " + str(exc))
+            return
+        raise
     if args.operation == "prepare":
         with open(os.environ["GITHUB_OUTPUT"], "a") as out:
             for key, value in values.items():
