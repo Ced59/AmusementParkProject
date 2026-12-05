@@ -21,7 +21,7 @@ The project must preserve its current architecture, SOLID principles, separation
 
 ## General rules
 
-- For implementation tasks, always start from a new branch based on `origin/master`, then implement, verify, commit, push, open a pull request targeting `master`, monitor its checks and reviews, merge it, and monitor the resulting deployment when the repository workflow deploys `master`. Do not stop at PR creation unless the user explicitly asks to stop earlier or a genuine blocker requires user input.
+- For implementation tasks, always start from a new branch based on `origin/master`, then implement, verify, commit, push, open a pull request targeting `master`, monitor its checks and reviews, merge it, and monitor the resulting deployment when the repository workflow deploys `master`. Do not stop at PR creation unless the user explicitly asks to stop earlier, a genuine blocker requires user input, or the mobile physical acceptance gate below requires the owner's test.
 - Name branches with an intent prefix such as `feat/`, `fix/`, `chore/`, `docs/`, `test/`, or `perf/` depending on the change. Do not use a generic `codex/` prefix.
 - Keep pull requests small, focused, and easy to review.
 - Open pull requests as ready for review by default. Use a draft only when the user explicitly requests one or when the work is knowingly incomplete and cannot yet be reviewed safely.
@@ -46,6 +46,16 @@ The project must preserve its current architecture, SOLID principles, separation
 - Do not spend time running heavy local test/build suites when the CI pipeline will run them after the PR is opened. Prefer lightweight local checks when useful, then monitor the CI runs and fix any failures from those runs.
 - If `.codex-remote-attachments/` exists in the local repository, remove it before committing or pushing.
 - When unsure, inspect the existing pattern and follow it.
+
+## Mobile Android acceptance and APK delivery
+
+- Follow the owner-approved [mobile acceptance workflow](docs/architecture/mobile-android-recipe-workflow-2026-12-05.md). Android and iOS remain first-class targets; physical Android acceptance is available, iOS CI/simulator evidence is not physical iPhone acceptance.
+- Classify each PR's physical acceptance requirement before coding. New mobile behavior, visible fixes, UI, location/map, authentication, offline storage and migrations require a real Android acceptance build before merge. For other changes, explain whether an APK and physical acceptance are useful. Pure documentation/test-only/Web-only PRs do not require an APK.
+- After CI and review pass, for each relevant PR deliver a verified, clickable download link to the exact candidate APK, version/build, PR/head SHA, run, expiration, installation/update instructions and a short targeted acceptance checklist. Prefer an individual APK (not a ZIP). Do not claim an APK exists before verifying it.
+- Wait for explicit owner acceptance of the tested candidate before merging when physical acceptance is required; record its identity and outcome. If code or binary changes, regenerate and retest the affected candidate. Document any explicit owner exception and keep unproven gates open. Non-acceptance PRs may merge under the normal CI/review rules.
+- Use the stable APF Dev channel (`fun.amusementparks.dev`) separate from future public `fun.amusementparks`; update in place with a stable dedicated certificate and unique increasing Dev versionCode, preserve local data and test migrations. Never require routine uninstall, never reuse a distributed versionCode for different bytes; rollback via a compatible forward-numbered build.
+- Signing is a separate trusted master workflow with protected authorization; never give signing secrets to PR code or execute it in the signing job. Verify artifact provenance, exact SHA, CI results, hash, identity and certificate. No store publication, production key, new cost or server by implication. Until the circuit is implemented, disclose the existing transient debug APK limitation and do not claim stable upgrades.
+- The owner-approved additional lots IMP-004C, IMP-004A and IMP-004B precede resumed IMP-006 physical acceptance; IMP-013A adds Dev-only redacted diagnostics later. Suspend the open functional PR during these sequential infrastructure/documentation changes, then align it with master before new builds.
 
 ## Git memory safety — absolute rule
 
@@ -200,7 +210,7 @@ Before merging every PR:
 - Inspect top-level comments, reviews, and unresolved review threads.
 - Address every relevant and actionable comment, rerun the appropriate checks, and update the PR before merging.
 - Do not implement irrelevant, outdated, duplicate, or behavior-regressing feedback blindly; document why it is not applied when a response is useful.
-- Merge only when the PR is ready, required checks are green, and no relevant actionable review feedback remains.
+- Merge only when the PR is ready, required checks are green, no relevant actionable review feedback remains, and any required mobile physical acceptance has been explicitly recorded.
 
 Do not open a PR that contains broad formatting churn, unrelated renames, unrelated dependency updates, or unrelated refactors.
 
