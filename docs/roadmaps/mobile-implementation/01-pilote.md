@@ -89,7 +89,7 @@
 <a id="imp-004"></a>
 ### IMP-004 — Versionnement indépendant et CI isolée
 
-- **Statut :** implémentation sur branche, validation CI/revue et preuve mobile-only en attente.
+- **Statut :** PR #1417 mergée (`1760d2f`), preuve mobile-only post-merge à confirmer.
 - **Train / horizon :** 0.0 / P.
 - **Dépendances directes :** [IMP-001](01-pilote.md#imp-001)
 - **ECO :** `ECO-A06`, `ECO-A07`.
@@ -110,7 +110,7 @@
 <a id="imp-005"></a>
 ### IMP-005 — Spike KMP/CMP isolé : Android et iOS
 
-- **Statut :** à faire.
+- **Statut :** prototype candidat sur branche, builds CI et recette physique en attente.
 - **Train / horizon :** 0.0 / P.
 - **Dépendances directes :** [IMP-004](01-pilote.md#imp-004), [IMP-003](01-pilote.md#imp-003)
 - **ECO :** `ECO-A02`, `ECO-A06`.

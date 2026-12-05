@@ -41,3 +41,9 @@ Le job Mobile version and policy actuel tourne sous Linux et ne lance aucun SDK.
 ## Preuves et suivi
 
 Tests Node du classificateur, des numéros de version, cas de renommage/suppression dans un dépôt Git temporaire. CI Web complète attendue pour cette PR de transition. Vérification du check agrégé, de la revue Codex, du déploiement de transition et d'une PR mobile-only de preuve après merge (ou sur IMP-005) encore nécessaire. Aucune exécution de rollback réel ni modification VPS volontaire pour le test.
+
+## Mise en œuvre IMP-005 (2026-12-05)
+
+PR #1417 fusionnée `1760d2f` (CI 47296398966 et revue Codex sans finding). Les deux jobs natifs s'ajoutent à Required CI et sont requis pour tout changement MOBILE/. Le dépôt est public et les runners standard GitHub hébergés sont gratuits selon https://docs.github.com/en/actions/concepts/billing-and-usage ; runners Linux et macOS standard, jamais larger/self-hosted payants, garde sur visibilité publique, timeout et artefacts Android à rétention 3 jours. Si le dépôt devient privé, les jobs natifs sont bloqués et l'agrégat échoue au lieu d'autoriser une validation fictive. Aucune clé de signature de distribution, publication ou compte store. Les quotas de stockage réels ne sont pas inspectables ici.
+
+La PR IMP-005 modifie le workflow partagé, classé Web par IMP-004 ; bump Web technique 6.0.51 sans code métier Web/API, plus version mobile indépendante 0.0.1. Les changements ultérieurs purement MOBILE/ (et docs mobile) ne lancent que les checks de classification/version et les builds natifs, pas Docker/VPS. Preuve réelle mobile-only encore à faire. La CI native ne remplace ni recette physique ni signature protégée ni scan complet des dépendances.
