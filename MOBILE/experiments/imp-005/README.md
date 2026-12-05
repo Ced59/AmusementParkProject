@@ -1,6 +1,6 @@
 # IMP-005 — prototype jetable Kotlin / Compose Multiplatform
 
-Projet de faisabilité, pas l'application distribuée. Identifiant indépendant `com.amusementparks.spike`. Deux écrans communs (test API et à propos), moteurs Ktor OkHttp/Darwin injectés, aucune permission autre qu'Internet Android, aucun compte ni tracking. Aucun appel automatique : un clic = un GET public limité sur le résumé du Fleury, sans authentification ni retry. Erreurs HTTP, réseau, contrat, taille et annulation couvertes par fixtures synthétiques. Aucun changement de catalogue.
+Projet de faisabilité, pas l'application distribuée. Identifiant Android historique `com.amusementparks.spike` remplacé par le canal Dev `fun.amusementparks.dev` (APK release à signer hors Gradle). Le debug de CI utilise `fun.amusementparks.dev.debug`, distinct du canal stable ; l’identifiant simulateur iOS reste celui du spike. Deux écrans communs (test API et à propos), moteurs Ktor OkHttp/Darwin injectés, aucune permission autre qu'Internet Android, aucun compte ni tracking. Aucun appel automatique : un clic = un GET public limité sur le résumé du Fleury, sans authentification ni retry. Erreurs HTTP, réseau, contrat, taille et annulation couvertes par fixtures synthétiques. Aucun changement de catalogue.
 
 ## Toolchain candidate
 
@@ -16,7 +16,7 @@ cd MOBILE/experiments/imp-005
 adb devices
 adb install -r androidApp/build/outputs/apk/debug/androidApp-debug.apk
 ```
-Le debug APK signé par clé debug est installable en interne ; release APK/AAB non signés, aucune distribution store. Le test terrain (ouvrir, À propos/Retour, Tester l'API, avion puis retry) doit être réellement exécuté et documenté ; vérifier ID, version, erreurs et absence de permissions sensibles. Le debug APK peut ne pas être réinstallable si signé par une autre clé debug ; désinstaller uniquement le spike si nécessaire. Ne pas installer sur un appareil partagé sans accord.
+Le debug APK signé par clé debug est installable séparément ; il ne constitue PAS une mise à jour du canal Dev stable. Release APK/AAB non signés, aucune distribution store. Le test terrain (ouvrir, À propos/Retour, Tester l'API, avion puis retry) doit être réellement exécuté et documenté ; vérifier ID, version, erreurs et absence de permissions sensibles. Le debug APK peut ne pas être réinstallable si signé par une autre clé debug ; ne jamais désinstaller APF Dev stable pour résoudre ce cas. Le prototype historique peut cohabiter jusqu’à validation de la transition. Voir [procédure de signature Dev](../../distribution/README.md). Ne pas installer sur un appareil partagé sans accord.
 
 ## macOS / iOS
 

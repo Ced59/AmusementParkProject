@@ -48,6 +48,19 @@ Les trains de versions ci-dessous sont **indicatifs**, pas les versions marketin
 | 2.3 | V3 | Souvenirs synchronisés et écosystème | 6 | Gate F05/F06/F08 selon droit, stockage, valeur et accord ; aucune fonctionnalité payante obligatoire. |
 | LAB | LAB | Laboratoire et partenariats conditionnels | 14 | Chaque exploration = mini business case + preuve valeur/droits/permissions/coût + décision indépendante. Un prototype ne vaut pas livraison. Si GO, créer roadmap/PR produit séparées et reprendre tests MOB. |
 
+### 1.1 Addendum validé le 5 décembre 2026 — recette Android depuis le téléphone
+
+Le [workflow de recette mobile APF](../architecture/mobile-android-recipe-workflow-2026-12-05.md) est une règle d'exécution complémentaire validée par le propriétaire. Les 131 lots historiques et les matrices MOB/UX/ECO restent inchangés ; quatre sous-lots transversaux supplémentaires sont suivis dans cet addendum, sans renumérotation ni capacité métier nouvelle.
+
+| Sous-lot | Train | Sujet | Dépendance | État |
+|---|---|---|---|---|
+| IMP-004C | 0.0 | Règles AGENTS, roadmap, livraison et recette physique | IMP-004 | PR documentaire |
+| IMP-004A | 0.0 | Canal APF Dev et signature persistante protégée | IMP-004C, provisionnement propriétaire | À faire |
+| IMP-004B | 0.0 | APK direct et compteur de builds ; preuve de mise à jour sans perte | IMP-004A | À faire |
+| IMP-013A | 0.1 | Diagnostics Dev et export expurgé | IMP-013, IMP-004A/B | À faire |
+
+IMP-006 (#1419) reste suspendu pendant IMP-004C/A/B, puis réaligné sur master avant recette. Seule la PR du sous-lot courant est active. La mise à jour intégrée à APF Dev reste une évolution future non planifiée. Aucun changement de gate, aucune publication ni achat implicite.
+
 ## 2. Dépendances et chemin critique
 
 ```mermaid
@@ -167,7 +180,7 @@ Le `AGENTS.md` actuel exige un bump de `FRONT/AmusementPark/release-version.json
 - Branche dédiée depuis master, changement focalisé et tests unitaires/comportement pertinents ; contrat, sécurité/autorisation, i18n/a11y, erreurs offline et migration selon lot. Utiliser fixtures synthétiques ou ressources expressément autorisées, jamais secrets/données de compte réel. Respecter les règles de sécurité Git mémoire et circuit data editor.
 - Vérification légère locale si possible ; CI complète appropriée, tests API/Web si touchés, common/Android et compilation iOS selon matrice ; aucune régression/alerte non traitée. Revue Codex et autres contrôles requis terminés, pas de finding bloquant. Ne pas confondre mergeable technique et CI verte.
 - PR prête à relire : références IMP/MOB/UX/ECO, impacts et version réelle, tests et résultats honnêtes, limites, flags, migration et plan rollback, aucune suppression injustifiée. Mettre à jour le registre et preuves. Si un test réel est nécessaire mais non fait, statut Merge (pas Recetté) et gate bloquée.
-- Merge seulement après contrôles et permission de travail ; vérifier workflow post-merge et santé/déploiement VPS lorsque applicable. Pour mobile, contrôler artefacts et installation physique demandée ; store submission distincte. Ne pas promettre un merge futur non exécuté.
+- Merge seulement après contrôles et permission de travail ; vérifier workflow post-merge et santé/déploiement VPS lorsque applicable. Pour mobile, appliquer le workflow de recette validé : fournir l’APK exact, obtenir et tracer l’accord physique Android avant merge lorsque pertinent ; store submission distincte. Ne pas promettre un merge futur non exécuté.
 - Critères MOB intégralement validés avant les solder. Ne jamais supprimer des exigences, remplacer une décision sans ADR, ni déclarer un prototype/lab livré. Les nouvelles idées entrent en backlog avec ID et arbitrage ; les changements de scope gardent historique. Un lot documentaire peut se terminer sans preuve appareil, mais ne valide pas gate technique.
 - Kill switches indépendants pour packs/live/sync/push/flags par parc ou plateforme, fallback local compatible. Les binaires déjà installés ne peuvent pas toujours être retirés/downgradés : halt rollout, forward hotfix version supérieure, serveur rétrocompatible, migration/recovery de données ; rollback ne restaure pas automatiquement des données légalement supprimées.
 

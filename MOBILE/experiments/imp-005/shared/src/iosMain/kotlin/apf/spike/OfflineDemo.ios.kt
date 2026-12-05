@@ -6,7 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 
 @Composable
-internal actual fun rememberDemoInstaller(): OfflinePackInstaller =
+internal actual fun rememberDemoInstaller(): OfflinePackInstaller? =
     remember { OfflinePackInstaller(IosPackDigest, IosOfflinePackStore()) }
 
 @Composable

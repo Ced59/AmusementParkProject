@@ -4,7 +4,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
-internal actual fun rememberDemoInstaller(): OfflinePackInstaller {
+internal actual fun rememberDemoInstaller(): OfflinePackInstaller? {
     val context = LocalContext.current.applicationContext
     return remember(context) {
         val store = object : DemoPackStore {
