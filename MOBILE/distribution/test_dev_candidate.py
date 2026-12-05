@@ -2,8 +2,8 @@ import json
 import unittest
 from copy import deepcopy
 from dev_candidate import (
-    CI_PATH, CI_WORKFLOW_ID, REPO_ID, REVIEW_BOT_ID, REQUIRED_JOBS,
-    highest_reserved, verify_jobs, verify_pr, verify_review, verify_run, version_code,
+    CI_PATH, CI_WORKFLOW_ID, REPO_ID, REVIEW_BOT_ID, REQUIRED_JOBS, OWNER_ID,
+    highest_reserved, verify_environment, verify_jobs, verify_pr, verify_review, verify_run, version_code,
 )
 
 HEAD = "a" * 40
@@ -82,6 +82,23 @@ class CandidateTests(unittest.TestCase):
             verify_pr(pr(), source(), HEAD, 123)
         with self.assertRaises(ValueError):
             verify_pr(pr(), source(), BASE, 124)
+
+    def test_environment_fails_closed(self):
+        env = {"name": "apf-dev-signing",
+               "deployment_branch_policy": {"custom_branch_policies": True, "protected_branches": False},
+               "protection_rules": [{"type": "required_reviewers", "prevent_self_review": False,
+                                     "reviewers": [{"type": "User", "reviewer": {"id": OWNER_ID}}]}]}
+        policies = {"total_count": 1, "branch_policies": [{"name": "master", "type": "branch"}]}
+        verify_environment(env, policies)
+        for change in ({"protection_rules": []}, {"deployment_branch_policy": None},
+                       {"can_admins_bypass": True}):
+            with self.assertRaises(ValueError):
+                verify_environment({**env, **change}, policies)
+        for branch in ("*", "feature", "main"):
+            with self.assertRaises(ValueError):
+                verify_environment(env, {"total_count": 1, "branch_policies": [{"name": branch}]})
+        with self.assertRaises(ValueError):
+            verify_environment(env, {"total_count": 1, "branch_policies": [{"name": "master", "type": "tag"}]})
 
     def test_allocation_monotone_and_bounds(self):
         self.assertEqual(version_code("1", 3), 10001)
