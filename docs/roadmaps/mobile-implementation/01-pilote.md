@@ -110,7 +110,7 @@
 <a id="imp-005"></a>
 ### IMP-005 — Spike KMP/CMP isolé : Android et iOS
 
-- **Statut :** prototype candidat sur branche, builds CI et recette physique en attente.
+- **Statut :** PR #1418 mergée (`022c145f`), CI Android/iOS verte et APK + appel API réel recettés sur Android ; autres preuves de recette ouvertes.
 - **Train / horizon :** 0.0 / P.
 - **Dépendances directes :** [IMP-004](01-pilote.md#imp-004), [IMP-003](01-pilote.md#imp-003)
 - **ECO :** `ECO-A02`, `ECO-A06`.
@@ -131,7 +131,7 @@
 <a id="imp-006"></a>
 ### IMP-006 — Spike natif carte, GPS et pack atomique
 
-- **Statut :** à faire.
+- **Statut :** candidat partiel, voir [protocole et limites](../../../MOBILE/experiments/imp-005/IMP-006.md).
 - **Train / horizon :** 0.0 / P.
 - **Dépendances directes :** [IMP-005](01-pilote.md#imp-005), [IMP-002](01-pilote.md#imp-002), [IMP-003](01-pilote.md#imp-003)
 - **ECO :** `ECO-A02`, `ECO-A04`.
@@ -171,6 +171,8 @@
 **Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
 
 ## 0.1 — Socle natif durable
+
+Orientation propriétaire du 5 décembre : cible Android/iOS maintenue, recette physique Android uniquement à ce stade, lancement sans publicité et préparation architecturale de droits optionnels sans SDK de monétisation. Voir [orientation plateformes et monétisation](../../architecture/mobile-monetization-2026-12-05.md).
 
 **Objectif :** Construire un socle reproductible, accessible et compatible avec les évolutions backend.
 
