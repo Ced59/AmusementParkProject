@@ -1,6 +1,20 @@
 {
-  "version": "6.0.50",
+  "version": "6.0.51",
   "history": [
+    {
+      "version": "6.0.51",
+      "releasedAt": "2026-12-05",
+      "labels": {
+        "fr": "Maintenance technique",
+        "en": "Technical maintenance",
+        "de": "Technische Wartung",
+        "nl": "Technisch onderhoud",
+        "it": "Manutenzione tecnica",
+        "es": "Mantenimiento técnico",
+        "pl": "Konserwacja techniczna",
+        "pt": "Manutenção técnica"
+      }
+    },
     {
       "version": "6.0.50",
       "releasedAt": "2026-12-04",
