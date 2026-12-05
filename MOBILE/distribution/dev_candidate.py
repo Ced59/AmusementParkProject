@@ -121,7 +121,31 @@ def version_code(run_number, baseline):
     return result
 
 
+def verify_environment(environment, policies):
+    policy = environment.get("deployment_branch_policy") or {}
+    require(environment.get("name") == "apf-dev-signing"
+            and policy.get("custom_branch_policies") is True
+            and policy.get("protected_branches") is False,
+            "Configure a dedicated custom master-only signing environment")
+    require(environment.get("can_admins_bypass") is not True, "Disable administrator bypass")
+    branches = policies.get("branch_policies") or []
+    require(policies.get("total_count") == len(branches) == 1
+            and branches[0].get("name") == "master"
+            and branches[0].get("type", "branch") == "branch",
+            "Signing environment must allow only the master branch")
+    reviewers = [r for r in environment.get("protection_rules", [])
+                 if r.get("type") == "required_reviewers"]
+    require(len(reviewers) == 1 and reviewers[0].get("prevent_self_review") is False,
+            "Require owner approval for every signature")
+    allowed = reviewers[0].get("reviewers") or []
+    require(len(allowed) == 1 and allowed[0].get("type") == "User"
+            and (allowed[0].get("reviewer") or {}).get("id") == OWNER_ID,
+            "Only the owner may approve Dev signature")
+
+
 def candidate(source_id, requested_pr):
+    verify_environment(api("environments/apf-dev-signing"),
+                       api("environments/apf-dev-signing/deployment-branch-policies?per_page=100"))
     source = api("actions/runs/" + str(source_id))
     verify_run(source)
     master = sha(api("git/ref/heads/master")["object"]["sha"])
@@ -177,14 +201,18 @@ def highest_reserved(output):
     return highest
 
 
-def reserve(values):
-    # No PR checkout, no PR code, no signing key in this write-enabled job.
+def ledger_highest():
     refs = subprocess.check_output(
         ["git", "ls-remote", "--refs", "--tags", "https://github.com/" + REPO + ".git", LEDGER + "*"],
         text=True,
     )
+    return highest_reserved(refs)
+
+
+def reserve(values):
+    # No PR checkout, no PR code, no signing key in this write-enabled job.
     code = int(values["code"])
-    require(code > highest_reserved(refs), "Dev versionCode already allocated or older than high-water mark")
+    require(code > ledger_highest(), "Dev versionCode already allocated or older than high-water mark")
     api("git/refs", "-X", "POST", "-f", "ref=" + LEDGER + str(code), "-f", "sha=" + values["source_sha"])
 
 
@@ -204,7 +232,8 @@ def main():
             reserve(values)
         else:
             tag = api("git/ref/tags/mobile/dev/build/" + values["code"])
-            require(tag["object"]["sha"] == values["source_sha"], "Allocation missing or altered")
+            require(tag["object"]["sha"] == values["source_sha"] and ledger_highest() == int(values["code"]),
+                    "Allocation missing, altered or superseded")
     print("Validated Dev candidate: " + json.dumps(values))
 
 
