@@ -14,6 +14,9 @@ import kotlinx.coroutines.withContext
 internal expect fun rememberDemoInstaller(): OfflinePackInstaller?
 
 @Composable
+internal expect fun rememberInterruptedReplacementProbe(): (() -> Boolean)?
+
+@Composable
 internal expect fun PlatformMapSurface(pack: DemoPack, modifier: Modifier)
 
 @Composable
@@ -22,6 +25,7 @@ internal expect fun PlatformLocationProbe()
 @Composable
 internal fun OfflineDemoScreen(onBack: () -> Unit) {
     val installer = rememberDemoInstaller()
+    val interruptionProbe = rememberInterruptedReplacementProbe()
     val scope = rememberCoroutineScope()
     var pack by remember { mutableStateOf<DemoPack?>(null) }
     var busy by remember { mutableStateOf(true) }
@@ -79,6 +83,27 @@ internal fun OfflineDemoScreen(onBack: () -> Unit) {
     Text("Scène fictive, pas un plan du Fleury. Aucun téléchargement ni appel API sur cet écran.")
     Button(onClick = { install(false) }, enabled = !busy && installer != null) { Text("Installer le pack de test") }
     OutlinedButton(onClick = { install(true) }, enabled = !busy && pack != null) { Text("Simuler un pack corrompu") }
+    if (interruptionProbe != null && installer != null) {
+        OutlinedButton(enabled = !busy && pack != null, onClick = {
+            busy = true
+            scope.launch {
+                try {
+                    val (rolledBack, active) = withContext(Dispatchers.Default) {
+                        interruptionProbe() to installer.readFixture()
+                    }
+                    pack = active
+                    status = if (rolledBack && active != null) "Transaction interrompue — pack précédent vérifié"
+                        else "Échec de la preuve de rollback"
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    status = "Échec du test de rollback"
+                } finally {
+                    busy = false
+                }
+            }
+        }) { Text("Simuler une interruption SQLite") }
+    }
     if (busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
     Text(status)
     pack?.let { active ->

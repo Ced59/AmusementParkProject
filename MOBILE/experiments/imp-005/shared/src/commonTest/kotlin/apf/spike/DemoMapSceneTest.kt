@@ -17,6 +17,15 @@ class DemoMapSceneTest {
             .jsonObject.getValue("geometry").jsonObject.getValue("coordinates").jsonArray
         assertEquals(23.5, coordinates[0].jsonPrimitive.double)
         assertEquals(12.5, coordinates[1].jsonPrimitive.double)
+        val zone = root.getValue("sources").jsonObject.getValue("zone").jsonObject
+        assertNull(zone["url"])
+        val ring = zone.getValue("data").jsonObject.getValue("geometry").jsonObject
+            .getValue("coordinates").jsonArray[0].jsonArray
+        assertEquals(ring.first(), ring.last())
+        assertTrue(root.getValue("layers").jsonArray.any {
+            it.jsonObject["id"]?.jsonPrimitive?.content == "zone-fill"
+        })
         assertFalse(style.contains("https://"))
+        assertFalse(style.contains("http://"))
     }
 }

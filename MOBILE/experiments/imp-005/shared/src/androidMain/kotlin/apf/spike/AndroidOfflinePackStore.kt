@@ -23,7 +23,22 @@ internal class AndroidOfflinePackStore(context: Context) :
         error("Unsupported demo database migration: $oldVersion to $newVersion")
     }
 
-    override fun replace(bytes: ByteArray) {
+    override fun replace(bytes: ByteArray) = replaceTransaction(bytes, interrupt = false)
+
+    /** Spike-only fault injection: write different bytes, then force SQLite to roll back. */
+    fun simulateInterruptedReplacement(): Boolean {
+        val before = read() ?: return false
+        try {
+            replaceTransaction(byteArrayOf(0, 1, 2), interrupt = true)
+            return false
+        } catch (_: SimulatedInterruption) {
+            return read()?.contentEquals(before) == true
+        }
+    }
+
+    private class SimulatedInterruption : RuntimeException()
+
+    private fun replaceTransaction(bytes: ByteArray, interrupt: Boolean) {
         val db = writableDatabase
         db.beginTransaction()
         try {
@@ -32,6 +47,7 @@ internal class AndroidOfflinePackStore(context: Context) :
                 put("payload", bytes)
             }
             check(db.insertWithOnConflict("active_pack", null, values, SQLiteDatabase.CONFLICT_REPLACE) != -1L)
+            if (interrupt) throw SimulatedInterruption()
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()

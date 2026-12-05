@@ -16,3 +16,11 @@ internal actual fun rememberDemoInstaller(): OfflinePackInstaller? {
         OfflinePackInstaller(AndroidPackDigest, store)
     }
 }
+
+@Composable
+internal actual fun rememberInterruptedReplacementProbe(): (() -> Boolean)? {
+    val context = LocalContext.current.applicationContext
+    return remember(context) {
+        { AndroidOfflinePackStore(context).use { it.simulateInterruptedReplacement() } }
+    }
+}

@@ -31,3 +31,6 @@ internal actual fun PlatformMapSurface(pack: DemoPack, modifier: Modifier) {
         OutlinedButton(onClick = { reset++ }) { Text("Recentrer la scène") }
     }
 }
+
+@Composable
+internal actual fun rememberInterruptedReplacementProbe(): (() -> Boolean)? = null
