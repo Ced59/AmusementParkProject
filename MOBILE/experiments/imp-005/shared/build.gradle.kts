@@ -34,6 +34,9 @@ kotlin {
         }
         androidMain.dependencies {
             implementation("io.ktor:ktor-client-okhttp:$ktorVersion")
+            implementation("org.maplibre.gl:android-sdk-opengl:13.0.2")
+            implementation("androidx.activity:activity-compose:1.10.1")
+            implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
         }
         iosMain.dependencies {
             implementation("io.ktor:ktor-client-darwin:$ktorVersion")

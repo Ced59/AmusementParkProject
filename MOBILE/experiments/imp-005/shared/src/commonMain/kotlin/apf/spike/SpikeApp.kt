@@ -15,6 +15,7 @@ fun SpikeApp() {
     val probe = remember(client) { ParkProbe(client) }
     val scope = rememberCoroutineScope()
     var about by remember { mutableStateOf(false) }
+    var offlineDemo by remember { mutableStateOf(false) }
     var running by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<ProbeResult?>(null) }
     DisposableEffect(client) { onDispose { client.close() } }
@@ -27,8 +28,10 @@ fun SpikeApp() {
             ) {
                 Text("Amusement Parks Fun", style = MaterialTheme.typography.headlineMedium)
                 Text("Prototype technique • ${platformName()}")
-                if (about) {
-                    Text("Ce prototype vérifie le code partagé et un appel public en lecture seule. Pas de compte, de localisation, de suivi ni de stockage de données.")
+                if (offlineDemo) {
+                    OfflineDemoScreen(onBack = { offlineDemo = false })
+                } else if (about) {
+                    Text("Ce prototype vérifie le code partagé et un appel public en lecture seule. IMP-006 ajoute des essais locaux séparés de carte, de stockage et de localisation à la demande. Aucun compte, suivi ou envoi GPS.")
                     OutlinedButton(onClick = { about = false }) { Text("Retour") }
                 } else {
                     Text("Le Fleury", style = MaterialTheme.typography.titleLarge)
@@ -54,6 +57,7 @@ fun SpikeApp() {
                         ProbeResult.NetworkError -> Text("Connexion impossible. Vérifie le réseau puis réessaie.")
                         null -> Unit
                     }
+                    Button(onClick = { offlineDemo = true }, enabled = !running) { Text("Carte et mode hors connexion") }
                     OutlinedButton(onClick = { about = true }, enabled = !running) { Text("À propos du prototype") }
                 }
             }
