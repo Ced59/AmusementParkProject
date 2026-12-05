@@ -139,8 +139,8 @@ def candidate(source_id, requested_pr):
                 and comparison["status"] in ("ahead", "identical"), "Update PR from master and rerun CI")
         # A PR cannot authorize itself by changing the production gates or the signer.
         # Bootstrap such infrastructure on master after normal CI/review instead.
-        files = comparison.get("files", [])
-        require(len(files) < 300, "Too many changed paths for verified distribution")
+        files = comparison.get("files")
+        require(isinstance(files, list) and 0 < len(files) < 300, "Missing or too many changed paths for verified distribution")
         for file in files:
             for path in (file["filename"], file.get("previous_filename", "")):
                 require(not (path.startswith(".github/workflows/") or path.startswith("tools/ci/")
