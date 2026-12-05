@@ -69,8 +69,7 @@ private class IosLocationController(
         val location = didUpdateLocations.lastOrNull() as? CLLocation ?: return
         if (location.horizontalAccuracy < 0) return
         val coordinates = location.coordinate.useContents { "$latitude, $longitude" }
-        val mode = if (manager.accuracyAuthorization == CLAccuracyAuthorizationFullAccuracy) "précise" else "approximative"
-        cancel("$coordinates • précision ${location.horizontalAccuracy.toInt()} m • autorisation $mode")
+        cancel("$coordinates • précision ${location.horizontalAccuracy.toInt()} m")
     }
 
     override fun locationManager(manager: CLLocationManager, didFailWithError: NSError) {
