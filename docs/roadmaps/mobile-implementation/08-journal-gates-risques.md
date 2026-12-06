@@ -22,6 +22,7 @@
 | DEC-012 | Comptes Play/Apple, clés et frais, autorisation distribution | Ouvert | IMP-005/066/101 | Vérifier besoin et règles au lot, aucun achat implicite |
 | DEC-013 | Protocole d'événements non-tour et standalone | Ouvert | IMP-002/003 ; contrat PASS V1 | Local uniquement tant que contrat cible non validé |
 | DEC-014 | Live, routage, geofencing, UGC, modèle économique | Conditionnel | Gates E/F et LAB | Non-objectifs P ; preuve droits, valeur, coût et consentement avant GO |
+| DEC-015 | Diagnostic Dev intégré ; production inaccessible par défaut, activation contrôlée temporaire et révocable à étudier | Orientation propriétaire acceptée 06/12/2026 | [IMP-007 dossier](10-imp-007-qualification-gate-a.md) | IMP-008 séparation Dev, IMP-013 conception privacy et autorisation avant production |
 
 Les décisions acceptées sont celles du cadrage ; elles ne présument ni validation de tous les budgets nouveaux ni preuve technique. Ajouter chaque modification avec date, auteur/autorité, état précédent, motif, lien de preuve et lot concerné.
 

@@ -17,9 +17,12 @@ import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 
+internal val LocalMapStyleReady = staticCompositionLocalOf<(() -> Unit)?> { null }
+
 @Composable
 internal actual fun PlatformMapSurface(pack: DemoPack, modifier: Modifier) {
     val context = LocalContext.current
+    val styleReady by rememberUpdatedState(LocalMapStyleReady.current)
     val owner = LocalLifecycleOwner.current
     val center = remember(pack) {
         CameraPosition.Builder().target(LatLng(
@@ -83,7 +86,9 @@ internal actual fun PlatformMapSurface(pack: DemoPack, modifier: Modifier) {
         view.getMapAsync { nativeMap ->
             if (!destroyed) {
                 nativeMap.cameraPosition = center
-                nativeMap.setStyle(Style.Builder().fromJson(demoMapStyle(pack)))
+                nativeMap.setStyle(Style.Builder().fromJson(demoMapStyle(pack))) {
+                    if (!destroyed) styleReady?.invoke()
+                }
                 map = nativeMap
             }
         }
