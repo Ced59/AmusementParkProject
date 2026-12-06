@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
 @Composable
-fun SpikeApp() {
+fun SpikeApp(onDiagnostics: (() -> Unit)? = null) {
     val client = remember { createPlatformClient() }
     val probe = remember(client) { ParkProbe(client) }
     val scope = rememberCoroutineScope()
@@ -59,6 +59,9 @@ fun SpikeApp() {
                     }
                     Button(onClick = { offlineDemo = true }, enabled = !running) { Text("Carte et mode hors connexion") }
                     OutlinedButton(onClick = { about = true }, enabled = !running) { Text("À propos du prototype") }
+                    if (onDiagnostics != null) {
+                        OutlinedButton(onClick = onDiagnostics, enabled = !running) { Text("Diagnostic technique (Dev)") }
+                    }
                 }
             }
         }

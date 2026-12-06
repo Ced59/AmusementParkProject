@@ -12,8 +12,8 @@ internal object AndroidPackDigest : PackDigest {
 }
 
 /** App-private, disposable spike database, unrelated to future user visit data. */
-internal class AndroidOfflinePackStore(context: Context) :
-    SQLiteOpenHelper(context.applicationContext, "imp006-demo.db", null, 1), DemoPackStore {
+internal class AndroidOfflinePackStore(context: Context, databaseName: String = "imp006-demo.db") :
+    SQLiteOpenHelper(context.applicationContext, databaseName, null, 1), DemoPackStore {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE active_pack (id INTEGER PRIMARY KEY CHECK(id = 1), payload BLOB NOT NULL)")

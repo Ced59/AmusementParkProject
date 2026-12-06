@@ -22,6 +22,7 @@
 | DEC-012 | Comptes Play/Apple, clés et frais, autorisation distribution | Ouvert | IMP-005/066/101 | Vérifier besoin et règles au lot, aucun achat implicite |
 | DEC-013 | Protocole d'événements non-tour et standalone | Ouvert | IMP-002/003 ; contrat PASS V1 | Local uniquement tant que contrat cible non validé |
 | DEC-014 | Live, routage, geofencing, UGC, modèle économique | Conditionnel | Gates E/F et LAB | Non-objectifs P ; preuve droits, valeur, coût et consentement avant GO |
+| DEC-015 | Diagnostic Dev intégré ; production inaccessible par défaut, activation contrôlée temporaire et révocable à étudier | Orientation propriétaire acceptée 06/12/2026 | [IMP-007 dossier](10-imp-007-qualification-gate-a.md) | IMP-008 séparation Dev, IMP-013 conception privacy et autorisation avant production |
 
 Les décisions acceptées sont celles du cadrage ; elles ne présument ni validation de tous les budgets nouveaux ni preuve technique. Ajouter chaque modification avec date, auteur/autorité, état précédent, motif, lien de preuve et lot concerné.
 
@@ -30,7 +31,7 @@ Les décisions acceptées sont celles du cadrage ; elles ne présument ni valida
 | Gate | Lot | Vérifications incontournables | État | Autorité de passage |
 |---|---|---|---|---|
 | Cadrage IMP-001 | [IMP-001](01-pilote.md#imp-001) | Charte et protocole acceptés, responsabilités identifiées, contrôle MOB/UX/ECO, PR et revue | À valider | Propriétaire produit et responsable technique à confirmer |
-| A | [IMP-007](01-pilote.md#imp-007) | Parc/droits, ADR, release Android physique, compilation iOS, pack/carte/GPS spike, signature, budgets mesurés, sécurité et CI | Non franchie | Propriétaire + technique, référent droits |
+| A | [IMP-007](01-pilote.md#imp-007) | Parc/droits, ADR, release Android physique, compilation iOS, pack/carte/GPS spike, signature, budgets mesurés, sécurité et CI | En préparation — diagnostic 0.0.3 testé ; blockers ouverts (voir dossier IMP-007) | Propriétaire + technique, référent droits |
 | B | [IMP-021](01-pilote.md#imp-021) | Pack réel autorisé, appareil neuf, mode avion, reprise, corruption/rollback, budget et ancienne compatibilité | Non franchie | Propriétaire + technique |
 | C/P | [IMP-034](01-pilote.md#imp-034) | Pilote anonyme, valeur terrain, scénarios P/U01–U04/U09/U18/U20, U19 applicable, données, langues, batterie et intégrité | Non franchie | Propriétaire + technique, retours testeurs |
 | D | [IMP-064](02-android-v1.md#imp-064) | Auth, idempotence/sync, cross-user, droits/export/suppression, anciens clients et migrations | Non franchie | Propriétaire + technique, confidentialité |
