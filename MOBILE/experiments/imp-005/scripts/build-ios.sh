@@ -13,11 +13,22 @@ sdk="$(xcrun --sdk iphonesimulator --show-sdk-path)"
 # Source: https://github.com/maplibre/maplibre-gl-native-distribution/blob/6.31.0/Package.swift
 maplibre_dir="$(mktemp -d)"
 trap 'rm -rf "$maplibre_dir"' EXIT
-curl --fail --location --retry 3 --max-time 300 \
-  https://github.com/maplibre/maplibre-native/releases/download/ios-v6.31.0/MapLibre.dynamic.xcframework.zip \
-  -o "$maplibre_dir/maplibre.zip"
-echo "de3aaa435dd86768b06d90245e630d068dd7eef1491afae7217d1654c52c462a  $maplibre_dir/maplibre.zip" | shasum -a 256 -c -
-ditto -x -k "$maplibre_dir/maplibre.zip" "$maplibre_dir"
+archive="$maplibre_dir/maplibre.zip"
+if [[ -n "${APF_MAPLIBRE_CACHE_DIR:-}" ]]; then
+  mkdir -p "$APF_MAPLIBRE_CACHE_DIR"
+  archive="$APF_MAPLIBRE_CACHE_DIR/ios-v6.31.0.zip"
+fi
+digest=de3aaa435dd86768b06d90245e630d068dd7eef1491afae7217d1654c52c462a
+if [[ ! -f "$archive" ]]; then
+  curl --fail --location --retry 3 --max-time 300 \
+    https://github.com/maplibre/maplibre-native/releases/download/ios-v6.31.0/MapLibre.dynamic.xcframework.zip \
+    -o "$maplibre_dir/download.zip"
+  echo "$digest  $maplibre_dir/download.zip" | shasum -a 256 -c
+  mv "$maplibre_dir/download.zip" "$archive"
+fi
+# Verify upstream checksum even on a cache hit.
+echo "$digest  $archive" | shasum -a 256 -c
+ditto -x -k "$archive" "$maplibre_dir"
 map_framework="$(python3 - "$maplibre_dir" "$arch" <<'PY'
 import pathlib, plistlib, sys
 root = pathlib.Path(sys.argv[1])

@@ -3,11 +3,18 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-export function classify(paths, event) {
+// One exact owner-requested transition, not a general exemption for production.yml.
+export function isPinnedMobileCiTransition(before, after) {
+  return before === '8c148c71eb63dc5638714f89526b4e6585072182' && after === '7216c9d0d65ae22437bd1370defa3cc80ce3aa4e';
+}
+function androidOnly(path) {
+  return /^(MOBILE\/|MOBILE\/experiments\/imp-005\/)(androidApp\/|shared\/src\/(androidMain|androidUnitTest|androidInstrumentedTest)\/)/.test(path);
+}
+export function classify(paths, event, pinnedTransition = false) {
   if (!["pull_request","push","workflow_dispatch"].includes(event)) throw new Error("Unsupported event");
-  if (event === "workflow_dispatch") return {web:"true",web_ci:"true",mobile:"false",scope:"manual"};
+  if (event === "workflow_dispatch") return {web:"true",web_ci:"true",mobile:"false",mobile_ios:"false",scope:"manual"};
   if (!Array.isArray(paths) || paths.some(p => typeof p !== "string" || !p || p.startsWith("/") || p.split("/").some(part=>part===".." || part==="."))) throw new Error("Invalid changed paths");
-  const isMobile = p => p.startsWith("MOBILE/") || p === ".github/workflows/mobile-dev-distribution.yml" || p === ".github/workflows/mobile-qualification.yml";
+  const isMobile = p => p.startsWith("MOBILE/") || p === ".github/workflows/mobile-dev-distribution.yml" || p === ".github/workflows/mobile-qualification.yml" || pinnedTransition && p === ".github/workflows/production.yml";
   // These two policy files are tested on every run. Only their own changes
   // require shared Web CI, never a deployment by themselves.
   const isScopePolicy = p => p === "tools/ci/classify-changes.mjs" || p === "tools/ci/classify-changes.test.mjs";
@@ -21,7 +28,8 @@ export function classify(paths, event) {
     throw new Error('Mobile-only change must not bump the Web version');
   }
   const webCI = web || !mobile || paths.some(p=>isScopePolicy(p) || isDoc(p) && !isMobileDoc(p));
-  return {web:String(web),web_ci:String(webCI),mobile:String(mobile),scope:web?(mobile?"mixed":"web"):mobile?"mobile":"docs"};
+  const mobileIOS = mobile && (web || paths.some(p => isMobile(p) && !androidOnly(p)));
+  return {web:String(web),web_ci:String(webCI),mobile:String(mobile),mobile_ios:String(mobileIOS),scope:web?(mobile?"mixed":"web"):mobile?"mobile":"docs"};
 }
 
 export function changedPaths(base, head, cwd = process.cwd()) {
@@ -34,7 +42,14 @@ export function changedPaths(base, head, cwd = process.cwd()) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const {GITHUB_EVENT_NAME: event, CHANGE_BASE: base, CHANGE_HEAD: head, GITHUB_OUTPUT: output} = process.env;
-  const result = classify(event === 'workflow_dispatch' ? [] : changedPaths(base, head), event);
+  const paths = event === 'workflow_dispatch' ? [] : changedPaths(base, head);
+  const productionPath = '.github/workflows/production.yml';
+  let pinnedTransition = false;
+  if (paths.includes(productionPath) && !/^0{40}$/.test(base)) {
+    const blob = commit => execFileSync('git', ['ls-tree', commit, '--', productionPath], {encoding:'utf8'}).trim().split(/\s+/)[2];
+    pinnedTransition = isPinnedMobileCiTransition(blob(base), blob(head));
+  }
+  const result = classify(paths, event, pinnedTransition);
   if (!output) throw new Error('Missing GITHUB_OUTPUT');
   appendFileSync(output, Object.entries(result).map(([key,value]) => key + '=' + value + '\n').join(''));
   console.log('Change scope:', result.scope);

@@ -49,6 +49,7 @@ jobs:
       web: ${{ steps.scope.outputs.web }}
       web_ci: ${{ steps.scope.outputs.web_ci }}
       mobile: ${{ steps.scope.outputs.mobile }}
+      mobile_ios: ${{ steps.scope.outputs.mobile_ios }}
       scope: ${{ steps.scope.outputs.scope }}
     steps:
       - name: Checkout
@@ -100,20 +101,35 @@ jobs:
     permissions:
       contents: read
     timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: MOBILE/experiments/imp-005
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Select current mobile project
+        id: project
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f MOBILE/settings.gradle.kts ]]; then
+            echo 'root=MOBILE' >> "$GITHUB_OUTPUT"
+            echo 'durable=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'root=MOBILE/experiments/imp-005' >> "$GITHUB_OUTPUT"
+            echo 'durable=false' >> "$GITHUB_OUTPUT"
+          fi
       - name: Setup JDK 17
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            MOBILE/**/*.gradle.kts
+            MOBILE/**/gradle-wrapper.properties
+            MOBILE/**/libs.versions.toml
       - name: Verify pinned Gradle wrapper
+        working-directory: ${{ steps.project.outputs.root }}
         shell: bash
         run: echo '7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
       - name: Verify installed Android SDK
@@ -124,29 +140,55 @@ jobs:
           test -r "$ANDROID_HOME/platforms/android-36/android.jar"
           test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
       - name: Build and test Android
-        run: ./gradlew --no-daemon :shared:testDebugUnitTest :androidApp:assembleDebug :androidApp:assembleRelease :androidApp:bundleRelease
-      - name: Verify test APK and capture dependency inventory
+        working-directory: ${{ steps.project.outputs.root }}
         shell: bash
+        env:
+          DURABLE: ${{ steps.project.outputs.durable }}
         run: |
           set -euo pipefail
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify androidApp/build/outputs/apk/debug/androidApp-debug.apk
-          ./gradlew --no-daemon :androidApp:dependencies --configuration releaseRuntimeClasspath > android-dependencies.txt
-          sha256sum androidApp/build/outputs/apk/debug/androidApp-debug.apk
+          if [[ "$DURABLE" == true ]]; then
+            ./gradlew --no-daemon :shared:testDebugUnitTest :androidApp:assembleDevDebug :androidApp:assembleDevRelease :androidApp:bundleDevRelease :androidApp:assembleStagingRelease :androidApp:assembleProductionRelease
+          else
+            ./gradlew --no-daemon :shared:testDebugUnitTest :androidApp:assembleDebug :androidApp:assembleRelease :androidApp:bundleRelease
+          fi
+      - name: Verify test APK and capture dependency inventory
+        id: evidence
+        working-directory: ${{ steps.project.outputs.root }}
+        shell: bash
+        env:
+          DURABLE: ${{ steps.project.outputs.durable }}
+        run: |
+          set -euo pipefail
+          if [[ "$DURABLE" == true ]]; then
+            apk=androidApp/build/outputs/apk/dev/debug/androidApp-dev-debug.apk
+            bundle=androidApp/build/outputs/bundle/devRelease
+            config=devReleaseRuntimeClasspath
+            prefix=apf-mobile
+          else
+            apk=androidApp/build/outputs/apk/debug/androidApp-debug.apk
+            bundle=androidApp/build/outputs/bundle/release
+            config=releaseRuntimeClasspath
+            prefix=apf-spike
+          fi
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
+          ./gradlew --no-daemon :androidApp:dependencies --configuration "$config" > android-dependencies.txt
+          sha256sum "$apk"
+          printf 'apk=%s\nbundle=%s\nprefix=%s\n' "$apk" "$bundle" "$prefix" >> "$GITHUB_OUTPUT"
       - name: Upload internal debug APK (no production signing key)
         uses: actions/upload-artifact@v7
         with:
-          name: apf-spike-android-debug
-          path: MOBILE/experiments/imp-005/androidApp/build/outputs/apk/debug/androidApp-debug.apk
+          name: ${{ steps.evidence.outputs.prefix }}-android-debug
+          path: ${{ steps.project.outputs.root }}/${{ steps.evidence.outputs.apk }}
           if-no-files-found: error
           retention-days: 3
       - name: Upload unsigned release bundle and test evidence
         uses: actions/upload-artifact@v7
         with:
-          name: apf-spike-android-release-unsigned
+          name: ${{ steps.evidence.outputs.prefix }}-android-release-unsigned
           path: |
-            MOBILE/experiments/imp-005/androidApp/build/outputs/bundle/release/*.aab
-            MOBILE/experiments/imp-005/shared/build/test-results/testDebugUnitTest/*.xml
-            MOBILE/experiments/imp-005/android-dependencies.txt
+            ${{ steps.project.outputs.root }}/${{ steps.evidence.outputs.bundle }}/*.aab
+            ${{ steps.project.outputs.root }}/shared/build/test-results/testDebugUnitTest/*.xml
+            ${{ steps.project.outputs.root }}/android-dependencies.txt
           if-no-files-found: error
           retention-days: 3
 
@@ -154,24 +196,39 @@ jobs:
     name: Mobile iOS simulator build and tests
     runs-on: macos-15
     needs: classify
-    if: needs.classify.outputs.mobile == 'true' && github.event.repository.private == false
+    if: needs.classify.outputs.mobile_ios == 'true' && github.event.repository.private == false
     permissions:
       contents: read
     timeout-minutes: 40
-    defaults:
-      run:
-        working-directory: MOBILE/experiments/imp-005
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Select current mobile project
+        id: project
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f MOBILE/settings.gradle.kts ]]; then
+            echo 'root=MOBILE' >> "$GITHUB_OUTPUT"
+            echo 'durable=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'root=MOBILE/experiments/imp-005' >> "$GITHUB_OUTPUT"
+            echo 'durable=false' >> "$GITHUB_OUTPUT"
+          fi
       - name: Setup JDK 17
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            MOBILE/**/*.gradle.kts
+            MOBILE/**/gradle-wrapper.properties
+            MOBILE/**/libs.versions.toml
       - name: Verify pinned Gradle wrapper
+        working-directory: ${{ steps.project.outputs.root }}
         shell: bash
         run: echo '7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172  gradle/wrapper/gradle-wrapper.jar' | shasum -a 256 -c
       - name: Select documented compatible Xcode
@@ -182,11 +239,20 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_26.0.1.app/Contents/Developer
           xcodebuild -version
           xcrun simctl list devices available
-      - name: Compile Kotlin framework and SwiftUI host, run simulator tests
-        run: ./scripts/build-ios.sh
-      - name: Verify simulator binary
-        run: test -x build/ios/Spike.app/Spike && file build/ios/Spike.app/Spike
-      - name: Smoke-test iOS simulator app launch
+      - name: Cache Kotlin Native toolchain
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.konan/dependencies
+            ~/.konan/kotlin-native-prebuilt-*
+          key: konan-${{ runner.os }}-${{ runner.arch }}-xcode26.0.1-${{ hashFiles('MOBILE/**/*.gradle.kts', 'MOBILE/**/libs.versions.toml', 'MOBILE/**/gradle-wrapper.properties') }}
+      - name: Cache pinned historical MapLibre archive
+        if: steps.project.outputs.durable == 'false'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/apf-maplibre/ios-v6.31.0.zip
+          key: apf-maplibre-ios-de3aaa435dd86768b06d90245e630d068dd7eef1491afae7217d1654c52c462a
+      - name: Start iOS simulator before compilation
         shell: bash
         run: |
           set -euo pipefail
@@ -201,16 +267,55 @@ jobs:
           else:
               sys.exit("No available iPhone simulator")
           ')
-          trap 'xcrun simctl shutdown "$simulator" >/dev/null 2>&1 || true' EXIT
-          xcrun simctl bootstatus "$simulator" -b
-          xcrun simctl install "$simulator" build/ios/Spike.app
-          launch=$(xcrun simctl launch "$simulator" com.amusementparks.spike)
+          echo "APF_IOS_SIMULATOR=$simulator" >> "$GITHUB_ENV"
+          state=$(xcrun simctl list devices --json | python3 -c 'import json,sys; print(next(d["state"] for ds in json.load(sys.stdin)["devices"].values() for d in ds if d["udid"] == sys.argv[1]))' "$simulator")
+          if [[ "$state" == Shutdown ]]; then
+            xcrun simctl boot "$simulator"
+          elif [[ "$state" != Booted && "$state" != Booting ]]; then
+            echo "::error::Unexpected simulator state: $state"
+            exit 1
+          fi
+      - name: Compile Kotlin framework and SwiftUI host, run simulator tests
+        working-directory: ${{ steps.project.outputs.root }}
+        shell: bash
+        run: |
+          export APF_MAPLIBRE_CACHE_DIR="$HOME/.cache/apf-maplibre"
+          ./scripts/build-ios.sh
+      - name: Verify and smoke-test iOS simulator app launch
+        working-directory: ${{ steps.project.outputs.root }}
+        shell: bash
+        env:
+          DURABLE: ${{ steps.project.outputs.durable }}
+        run: |
+          set -euo pipefail
+          if [[ "$DURABLE" == true ]]; then
+            app=build/ios/APF.app
+            executable=APF
+            bundle=fun.amusementparks.dev
+          else
+            app=build/ios/Spike.app
+            executable=Spike
+            bundle=com.amusementparks.spike
+          fi
+          test -x "$app/$executable"
+          file "$app/$executable"
+          xcrun simctl bootstatus "$APF_IOS_SIMULATOR" -b
+          xcrun simctl install "$APF_IOS_SIMULATOR" "$app"
+          launch=$(xcrun simctl launch "$APF_IOS_SIMULATOR" "$bundle")
           echo "$launch"
           pid=${launch##*: }
           [[ "$pid" =~ ^[0-9]+$ ]]
           sleep 5
           state=$(ps -p "$pid" -o stat=)
           [[ "$state" != *Z* ]]
+      - name: Shutdown simulator
+        if: always()
+        shell: bash
+        run: |
+          if [[ -n "${APF_IOS_SIMULATOR:-}" ]]; then
+            xcrun simctl shutdown "$APF_IOS_SIMULATOR" >/dev/null 2>&1 || true
+          fi
+
 
   release-version:
     name: Release version and tag
@@ -795,6 +900,7 @@ jobs:
           WEB: ${{ needs.classify.outputs.web }}
           WEB_CI: ${{ needs.classify.outputs.web_ci }}
           MOBILE: ${{ needs.classify.outputs.mobile }}
+          MOBILE_IOS: ${{ needs.classify.outputs.mobile_ios }}
           MOBILE_RESULT: ${{ needs.mobile-policy.result }}
           MOBILE_ANDROID_RESULT: ${{ needs.mobile-android.result }}
           MOBILE_IOS_RESULT: ${{ needs.mobile-ios.result }}
@@ -818,7 +924,7 @@ jobs:
           }
           require "$MOBILE" "$MOBILE_RESULT" mobile-policy
           require "$MOBILE" "$MOBILE_ANDROID_RESULT" mobile-android
-          require "$MOBILE" "$MOBILE_IOS_RESULT" mobile-ios
+          require "$MOBILE_IOS" "$MOBILE_IOS_RESULT" mobile-ios
           require "$WEB_CI" "$RELEASE_RESULT" release-version
           require "$WEB_CI" "$DEPLOY_TEST_RESULT" deployment-configuration-tests
           require "$WEB_CI" "$BACKEND_RESULT" backend
