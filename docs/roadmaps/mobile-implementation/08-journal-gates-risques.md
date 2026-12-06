@@ -26,12 +26,14 @@
 
 Les décisions acceptées sont celles du cadrage ; elles ne présument ni validation de tous les budgets nouveaux ni preuve technique. Ajouter chaque modification avec date, auteur/autorité, état précédent, motif, lien de preuve et lot concerné.
 
+| DEC-016 | Clôture préparation, MapLibre maintenu, périmètre Gate A de construction limité | Demande de finalisation propriétaire du 06/12/2026 ; GO construction interne conditionnel à merge #1425 + CI verte | [Dossier final §8](12-imp-007-final-evidence-runbook.md) | Preuves d'exploitation obligatoires avant capacité et gates B/C/P/D/Apple ; aucun GO store ni dérogation droits/privacy/intégrité/sécurité |
+
 ## 2. Registre des gates et responsables
 
 | Gate | Lot | Vérifications incontournables | État | Autorité de passage |
 |---|---|---|---|---|
 | Cadrage IMP-001 | [IMP-001](01-pilote.md#imp-001) | Charte et protocole acceptés, responsabilités identifiées, contrôle MOB/UX/ECO, PR et revue | À valider | Propriétaire produit et responsable technique à confirmer |
-| A | [IMP-007](01-pilote.md#imp-007) | Parc/droits, ADR, release Android physique, compilation iOS, pack/carte/GPS spike, signature, budgets mesurés, sécurité et CI | En préparation — diagnostic 0.0.3 testé ; blockers ouverts (voir dossier IMP-007) | Propriétaire + technique, référent droits |
+| A | [IMP-007](01-pilote.md#imp-007) | Faisabilité Android/iOS, architecture, signature Dev, sécurité contextualisée, décision de portée ; preuves restantes exigées avant capacités réelles | GO construction interne conditionnel après merge #1425 + CI post-merge verte ; exploitation non qualifiée ([DEC-016](12-imp-007-final-evidence-runbook.md)) | Propriétaire + technique, référent droits pour exploitation |
 | B | [IMP-021](01-pilote.md#imp-021) | Pack réel autorisé, appareil neuf, mode avion, reprise, corruption/rollback, budget et ancienne compatibilité | Non franchie | Propriétaire + technique |
 | C/P | [IMP-034](01-pilote.md#imp-034) | Pilote anonyme, valeur terrain, scénarios P/U01–U04/U09/U18/U20, U19 applicable, données, langues, batterie et intégrité | Non franchie | Propriétaire + technique, retours testeurs |
 | D | [IMP-064](02-android-v1.md#imp-064) | Auth, idempotence/sync, cross-user, droits/export/suppression, anciens clients et migrations | Non franchie | Propriétaire + technique, confidentialité |
@@ -137,3 +139,5 @@ Statuts gate : Non franchie / En préparation / Bloquée / GO / NO-GO / Réouver
 - 2026-12-04 : PR #1416 mergée `e1034f8`, CI 47174208173 success, Codex sans finding. IMP-004 lancé : version mobile 0.0.0 indépendante et CI classifiée ; validation et vérification des quotas en attente. Aucun GO gate A.
 
 - 2026-12-05 : PR #1417 mergée `1760d2f`, CI 47296398966 et revue Codex vertes. IMP-005 : prototype KMP/CMP, deux moteurs Ktor, jobs natifs sur runners standard publics, version mobile 0.0.1/Android 2/iOS 1 ; preuve CI, recette physique, scan du graphe exact et signature interne protégée en attente. Aucun achat ni GO gate A. Une modification de production.yml est un changement CI partagé selon la règle adoptée, donc version Web de transition 6.0.51 ; aucune modification du métier Web/API.
+
+- 2026-12-06 : DEC-016 — clôture de la préparation conditionnelle aux contrôles et au merge #1425 ; choix MapLibre maintenu avec qualification limitée ; liste de preuves différées par lot dans le dossier final. Aucun GO terrain, données non autorisées ni distribution publique.

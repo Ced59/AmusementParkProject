@@ -1,0 +1,133 @@
+# IMP-007 — Collecte des preuves de qualification restantes
+
+Ce lot ne modifie aucun comportement du candidat APF Dev 0.0.3, aucun secret, aucune version commerciale, aucun déploiement. Gate A fermée tant que les résultats et décisions ne sont pas établis. La PR #1423 est mergée sur `aa860fc96498f374e1087d2835c3404673bf5266` ; candidat physique 10043, 10056 est le même code applicatif reconstruit après correction documentaire. Le [dossier initial](10-imp-007-qualification-gate-a.md) reste la preuve de référence.
+
+## Exécution sans intervention propriétaire sur mobile
+
+Le workflow dédié `.github/workflows/mobile-qualification.yml` utilise uniquement des runners standards d'un dépôt public, permissions contents:read, sans credentials persistés, sans secret de signature, sans compte store, sans modification de données. Le classificateur reconnaît précisément ce workflow comme mobile-only ; aucun contournement du Required CI. Sur ouverture de cette PR, il lance les preuves suivantes :
+
+- Android : 170 GAV effectivement résolus pour le candidat physique, liste issue du rapport CI 47687678618, SHA-256 du rapport b3f64c708dafa52ca24035823995c916b7a7eea8f120c5b907425297f8d93cee et digest de la liste canonique be9bcac9d8759779a261de9938c3b278c5ad73cf11d67ba0d5ac2170ccb41f3b. OSV Maven par version exacte, par lots de 50, statut inconnu en cas d'erreur ou de pagination non traitée. Métadonnées de licence POM exactes (Maven Central/Google, héritage borné, chaîne de sources et hashes). Ce n'est pas un audit de conformité des textes de notices ni du code natif. Toute absence de résultat reste inconnue, tout finding exige analyse et remédiation. Les tests de l'outil sont exécutés avant le scan.
+- iOS : résolution des deux configurations Kotlin/Native (appareil et simulateur ARM64) sur le SHA historique exact, sans publication Apple, puis même collecte. Ce n'est pas une nouvelle recette iPhone ni une preuve exhaustive des composants C/C++ embarqués dans le XCFramework.
+- Parcs : exécution unique à l'ouverture du collecteur existant IMP-002 en lecture publique, deux parcs seulement, séquentielle, bornée (60 requêtes maximum, 1,2 s minimum entre départs, arrêt sur 429/5xx, sans médias ni raw). Aucun appel administrateur/PARK_DATA_EDITOR, aucune mutation. Les relances de code ne répètent pas automatiquement les lectures de production. Une collecte ultérieure nécessite une décision explicite et le dispatch propriétaire. Le résultat public n'est pas une preuve de droit ni de position fonctionnelle.
+
+Artefacts JSON et rapports de graphe conservés 30 jours. L'échec d'un job de collecte ne constitue pas un échec du build applicatif ; il signifie que cette preuve est manquante ou comporte des résultats à traiter. Les conclusions doivent être consignées avec le run exact, les inconnues, les findings, leur portée et leurs remédiations. Aucun GO sur simple workflow vert.
+
+## Source cartographique : proposition qualifiée sur le principe
+
+[Geofabrik Nord-Pas-de-Calais](https://download.geofabrik.de/europe/france/nord-pas-de-calais/) et [Belgique](https://download.geofabrik.de/europe/belgium.html) offrent des extraits PBF régionaux publics. Le [service](https://download.geofabrik.de/) est gratuit ; l'[ODbL et les conditions d'attribution](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) restent applicables. Les extraits publics excluent identifiants contributeurs et changesets. Les politiques des [tuiles raster](https://operations.osmfoundation.org/policies/tiles/) et [vectorielles](https://operations.osmfoundation.org/policies/vector/) interdisent de constituer un cache offline par téléchargement massif des services publics.
+
+Choix proposé : extraction bornée depuis un PBF source autorisé, hors VPS, datée et hashée ; séparer géométrie OSM sous ODbL et catalogue APF dont la provenance est vérifiée ; style APF original sans sprite/police tiers non qualifiés ; attribution visible © OpenStreetMap contributors et informations de licence accessibles hors connexion ; distribuer le dérivé OSM sous ODbL et permettre l'accès à la base correspondante selon les obligations applicables. Pas de reproduction de plan officiel, photo ou logo non autorisé. Aucun extrait volumineux téléchargé ici ; aucun coût engagé. Une source disponible ne prouve pas sa couverture effective des parcs ; vérifier l'emprise et les données, puis approuver les règles de redistribution avant le pack réel. La sélection Le Fleury et Bellewaerde reste inchangée.
+
+## Critères restants et décisions
+
+Les preuves de sécurité native, licences exactes et notices, vérification des droits/provenance des POI, couverture fonctionnelle, budgets physiques (TTID/TTFD, énergie 4h, trafic, mémoire 20 cycles, permissions), taille optimisée et baseline VPS restent ouvertes jusqu'à mesure ou arbitrage documenté conforme à la charte. Ne pas déplacer ni lever un invariant de sécurité, droits, intégrité ou privacy par commodité. Pour les mesures matérielles impossibles sans matériel ou recette, préparer une session globale unique plutôt que des demandes répétées. Ne pas engager IMP-008 durable avant décision explicite Gate A par propriétaire et technique.
+
+La règle durable DEC-015 de diagnostics production désactivés par défaut est maintenue. Un écran de licences tiers en production et Dev, offline et distinct des diagnostics, est proposé dans la qualification des dépendances ; il ne rend pas automatiquement conformes les binaires.
+
+## 5. Résultats réels du premier workflow (6 décembre 2026)
+
+Source : [run 47701458680](https://github.com/Ced59/AmusementParkProject/actions/runs/47701458680), HEAD `3318c49f222aec5a9761c0c9b9f9218d474c9ca1`. Trois jobs terminés success ; les rapports ont été téléchargés et lus. Les résultats restent attachés à ce SHA et au candidat historique, même si le workflow est complété.
+
+| Configuration | GAV | OSV match | OSV inconnus | Licences POM déclarées | Source |
+|---|---:|---:|---:|---:|---|
+| Android release | 170 | 0 | 0 | 170 | [JSON](https://github.com/Ced59/AmusementParkProject/actions/runs/47701458680/artifacts/16009138954), SHA-256 `514e21eddae105e2d56c24c8e29de1c82ecd9b394d942fe1d6aa6bc64fb541f6` |
+| iOS appareil ARM64 | 114 | 0 | 0 | 114 | [JSON et graphe](https://github.com/Ced59/AmusementParkProject/actions/runs/47701458680/artifacts/16008139764), SHA-256 JSON `6b09a6176c69aa16d553aa0548ded8e65e6566ca7ed9ba27631e6f09eb4966d0` |
+| iOS simulateur ARM64 | 114 | 0 | 0 | 114 | même artefact, SHA-256 JSON `541b0e9f71b1a6ed0b9bc1ce8dad201c07808bd44e4741960325e22f16b9a49d` |
+
+Android : 167 déclarations Apache 2.0, deux BSD-2-Clause (MapLibre OpenGL et gestures), une MIT (SLF4J). Deux déclarations héritées de POM parent. iOS : 114 Apache 2.0 par configuration. Comptage par coordonnée, pas par composant embarqué unique. Pas de preuve qu'OSV couvre chaque composant, ni de conformité des notices du binaire. Les avis OSV sont datés et à recontrôler à chaque changement de graphe. Ce résultat lève le manque de scan GAV exact ; pas le contrôle natif ni les licences de données.
+
+### Parc et données actuelles
+
+[Rapport JSON](https://github.com/Ced59/AmusementParkProject/actions/runs/47701458680/artifacts/16009417647), SHA-256 `44deaef132671132a0c5266f7886a9e6378f10d3ccedff4d503d2970a8ebbba6`. 17 GET publics anonymes entre 21:03:41 et 21:04:00 UTC ; 16 HTTP 200, 1 HTTP 404 (Bellewaerde pricing), aucune mutation ni retry. Collecte complète au sens liste/carte/zones, pas droits ni readiness globale.
+
+| Critère | Le Fleury | Bellewaerde |
+|---|---|---|
+| Items publics actuels | 38 | 76 |
+| Attractions | 25 | 36 |
+| Marqueurs principaux valides numériquement | 26/38 (68,4 %) | 35/76 (46,1 %) |
+| Marqueurs des attractions | 19/25 (76 %) | 26/36 (72,2 %) |
+| Écarts carte/liste | 0 | 0 |
+| Zones endpoint | 3 (résumé annonce 0, écart à traiter) | 7 |
+| Items affectés à une zone | 0 | 73 |
+| Conditions d'accès avec source et date | 44/44 | 0/133 |
+| Descriptions présentes par locale | 38/38 dans les 8 locales | 76/76 dans les 8 locales |
+| Projection texte fr JSON/gzip | 98823/15028 octets | 249504/44549 octets |
+| Pratique | Tarifs 11 offres ; horaires retournés 0, dernière date 01/11/2026 | Horaires 29 jours, tarifs 404 |
+| Services essentiels | WC, premiers secours, casiers localisés | Deux parkings, WC/premiers secours non recensés dans cette projection |
+| Points fonctionnels | indisponibles | indisponibles |
+
+Les points numériques ne garantissent pas la précision ni l'accessibilité. Pas de données AttractionLocations dans la projection actuelle. Aucun changement de catalogue ici ; utiliser le circuit PARK_DATA_EDITOR pour toute qualification/enrichissement autorisé. Le Fleury prioritaire ; Bellewaerde reste second et doit être complété. La taille texte n'est pas celle du pack réel, ni un budget réseau mesuré. Aucune licence ne découle d'une réponse publique HTTP. Exclure les plans officiels et médias non qualifiés ; fournir une liste alternative.
+
+### Derniers contrôles automatisés ajoutés
+
+Les tags amont MapLibre Android 13.0.2 et iOS 6.31.0 pointent sur `6849681f74d681585629a2438af2a1ed4e12f804` et `01791ad02c1bfe3b22c42a97619b972aba962f82`. Les gitlinks de leurs arbres complets non tronqués et URLs .gitmodules sont archivés dans `MOBILE/qualification/maplibre-source-pins.json` : 79 lignes sources, 46 commits distincts, y compris outils et composants non nécessairement liés au binaire. Un job interroge OSV par SHA Git exact ; absence de match n'est ni preuve d'indexation ni inventaire des binaires. Déterminer le sous-ensemble réellement embarqué et vérifier notices des binaires avant distribution publique.
+
+Le job bundle-size utilise le bundle historique CI exact (SHA-256 vérifié), bundletool 1.18.3 et checksum officiel GitHub a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29. Permissions actions:read uniquement pour récupérer cet artefact, clé jetable locale de test, aucune clé Dev/store, aucun APK publié. Il fournit la taille estimée compressée min/max et deux specs Android théoriques, ainsi que le manifeste fusionné réel. Le rapport est une estimation de téléchargement, pas une mesure Play ou installation. L'artefact source expire : ne pas masquer l'échec si absent, reconstruire une nouvelle preuve explicitement identifiée si nécessaire. Les preuves sont à examiner après exécution.
+
+### Décision Gate A à préparer
+
+Le cadrage initial impose aussi les mesures physiques TTID/TTFD, énergie 4h, trafic, mémoire en boucle et permissions, ainsi que droits/qualification des données. Elles ne peuvent pas être déduites des résultats Maven ou de CI. Pour ne pas transformer une validation de faisabilité en blocage artificiel du développement interne, proposition à soumettre au propriétaire : distinguer une autorisation de construction du socle interne 0.1 (fixtures autorisées, capacités non qualifiées OFF, pas de pack réel ni publication), et les gates opérationnelles B/P/Apple avant l'utilisation réelle des données, parcours, budgets terrain et distribution publique. Ce serait un **changement explicite du périmètre Gate A**, pas une preuve rétroactive ni une dérogation aux invariants droits/privacy/intégrité/sécurité. Aucun GO donné par ce document.
+
+## 6. Dernière collecte : verdict et critères de sortie (6 décembre 2026)
+
+[Run 47702171377](https://github.com/Ced59/AmusementParkProject/actions/runs/47702171377), HEAD `b99f00fe1da6c1ded6cb03eda6fc7a20f8bb5112`. CI Production/CD [47702171368](https://github.com/Ced59/AmusementParkProject/actions/runs/47702171368) success, revue Codex sans finding sur ce HEAD. Workflow de qualification failure : Android Maven, iOS et taille du bundle success, contrôle OSV natif failure, nouvelle collecte publique skipped conformément à la limitation volontaire. Résultats des artefacts consignés dans le [compte rendu de PR](https://github.com/Ced59/AmusementParkProject/pull/1425#issuecomment-7465060460) ; aucune nouvelle lecture de production.
+
+- Android 170/170 et iOS 114/114 par configuration : aucun match OSV Maven ; licences POM déclarées. Ne vaut pas certification de sécurité ou conformité des binaires.
+- [Bundletool 1.18.3](https://github.com/Ced59/AmusementParkProject/actions/runs/47702171377/artifacts/16009582348), AAB historique : estimations 13 374 288–14 230 175 octets ; arm64/fr 13 945 369, arm32/fr 13 380 215. BUD-04 estimation initiale satisfaite pour le spike seulement. Manifest fusionné : aucune permission BACKGROUND_LOCATION, allowBackup=false, usesCleartextTraffic=false ; preuve dynamique toujours manquante.
+- [Rapport natif](https://github.com/Ced59/AmusementParkProject/actions/runs/47702171377/artifacts/16010050379) : SHA-256 JSON `7ded80e58643f850abbf50823649d025ac734980bff995d98d2cab15b2d5a185`, 79 lignes sources, 46 commits distincts, 6 commits avec avis, aucune erreur de collecte. Composants signalés : cpp-httplib, FreeType, glslang, ZipArchive, HarfBuzz, vcpkg Windows. Une correspondance sur gitlink ne prouve pas l'embarquement ou l'exploitabilité. FreeType/HarfBuzz sont des dépendances core avec option de shaping activée par défaut ; glslang conditionné par Vulkan. Ne pas présumer leur absence ni corriger par simple suppression de l'échec du job.
+- [Observabilité prod préexistante](https://github.com/Ced59/AmusementParkProject/actions/runs/47688081333/artifacts/16004011663) : deux réponses 200 API health (p95 92,04 ms) et capabilities (p95 95,65 ms). Signal de disponibilité, pas capacité CPU/RAM/disque ni budget de charge.
+
+### Sortie de la qualification sans affaiblissement des garde-fous
+
+1. Pour chaque avis natif, relever l'identifiant OSV, le commit concerné, les cibles/ABI, les options de compilation effectives et la présence du composant dans le binaire livré. Conserver le verdict inconnu tant que la preuve manque. Qualifier un correctif amont, un binaire corrigé reproductible ou une non-applicabilité démontrée ; rescanner le candidat exact après changement. Aucun bypass du job, aucune distribution du composant non qualifié.
+2. Pour un éventuel socle 0.1 interne sans MapLibre, exiger un ADR explicite de changement de périmètre et un GO propriétaire + technique. Interfaces et liste/fixtures autorisées uniquement ; absence du SDK et de ses binaires dans le graphe résolu et les artefacts vérifiée en CI. Ne pas confondre désactivation UI et absence d'une dépendance vulnérable embarquée. Aucun fond/pack réel, aucune diffusion publique, aucun changement de données, aucun coût engagé. Cette option ne lève pas les exigences de sécurité, droits, confidentialité et intégrité des fonctionnalités futures.
+3. Conserver une recette physique groupée : démarrage réel TTID/TTFD, cycles carte et mémoire, trafic, énergie, permission GPS refusée/approximative/révoquée, accessibilité et interruptions. Les tests de parcours non implémentés ne peuvent pas être déclarés réussis. Consigner également les quotas, coûts, capacité VPS, et droits/provenance des POI avant activation réelle.
+
+**Décision à ce stade : NO-GO pour adoption de MapLibre dans le socle durable et Gate A non franchie selon le périmètre actuel.** IMP-008 reste bloqué jusqu'à correction/qualification ou décision explicite de périmètre. Aucun merge de la PR sur preuve rouge, aucun changement de version, aucune nouvelle distribution APK. Ce compte rendu ne constitue pas un GO et ne prétend pas avoir réexécuté les mesures physiques ou inspecté les binaires natifs.
+
+## 7. Triage d'applicabilité MapLibre — 6 décembre 2026
+
+Le ZIP de l'[audit 16010050379](https://github.com/Ced59/AmusementParkProject/actions/runs/47702171377/artifacts/16010050379) a été relu, SHA JSON vérifié contre §6 : **28 identifiants distincts sur 6 commits**. Les gitlinks amont ne sont pas un SBOM de livraison. Vérification du tag Android 13.0.2 (Gradle flavor OpenGL, CMake) et du tag iOS 6.31.0 (release Bazel Metal et règles vendor), puis de l'AAB exact 0.0.3/10043 SHA e39ecaa3b1378fdd8c92b3b2fa287cc52dac0c2a1fd1f4ce6238cc2eb351a87d. `readelf -Ws` confirme FT_New_Face et FT_New_Memory_Face dans les quatre ABI ; aucun symbole nommé hb_shape, wasm, glslang, httplib ou ziparchive observé (symboles masqués/strippés possibles, pas preuve d'absence). SHA ARM64 de libmaplibre.so : cf0c2e9ffebdfc8223c16d5d654320b27d6572d131357d26046f61b7687a5d7b. Le XCFramework iOS n'a pas été analysé au niveau binaire dans ce triage.
+
+| Composant | Avis | Applicabilité / limites |
+|---|---:|---|
+| cpp-httplib | 18 | [CMake tests Android](https://github.com/maplibre/maplibre-native/blob/android-v13.0.2/test/CMakeLists.txt), [tests Bazel](https://github.com/maplibre/maplibre-native/blob/ios-v6.31.0/test/BUILD.bazel) ; [transport Android JNI](https://github.com/maplibre/maplibre-native/blob/android-v13.0.2/platform/android/MapLibreAndroid/src/cpp/http_file_source.cpp), transport Darwin dans [BUILD](https://github.com/maplibre/maplibre-native/blob/ios-v6.31.0/platform/darwin/BUILD.bazel). Forte présomption de cible test, pas certification exhaustive d'absence. Les 18 IDs sont conservés sans dérogation générique de bibliothèque. |
+| glslang | 1 | [CMake core](https://github.com/maplibre/maplibre-native/blob/android-v13.0.2/CMakeLists.txt) conditionné par Vulkan, [flavor Android OpenGL](https://github.com/maplibre/maplibre-native/blob/android-v13.0.2/platform/android/MapLibreAndroid/build.gradle.kts), [release iOS Metal](https://github.com/maplibre/maplibre-native/blob/ios-v6.31.0/.github/workflows/ios-release.yml). OSV-2024-460 hors renderer choisi selon configuration source ; pas d'activation Vulkan sans requalification. |
+| ZipArchive | 1 | [Render-test iOS](https://github.com/maplibre/maplibre-native/blob/ios-v6.31.0/render-test/ios/BUILD.bazel) référence zip-archive. [CVE-2022-36943](https://nvd.nist.gov/vuln/detail/CVE-2022-36943) concerne extraction de ZIP avec liens symboliques. Pas d'import d'archive arbitraire dans le spike ; présence iOS finale à confirmer. |
+| vcpkg | 1 | Chemin platform/windows/vendor/vcpkg ; [CVE-2026-34054](https://github.com/microsoft/vcpkg/security/advisories/GHSA-p322-v6vw-vrq9) concerne configuration OpenSSL Windows. Hors cible Android/iOS. |
+| FreeType | 3 | Embarqué Android, source [CMake FreeType](https://github.com/maplibre/maplibre-native/blob/android-v13.0.2/vendor/freetype.cmake) inclut notamment CID et TrueType ; [API de chargement](https://github.com/maplibre/maplibre-native/blob/android-v13.0.2/src/mbgl/text/freetype.cpp) depuis fichier/mémoire. CVE-2026-23865 et CVE-2026-50811 : lectures hors limites sur polices variables ; CVE-2026-95512 : chargeur CID / épuisement ressources. [Avis Gentoo](https://glsa.gentoo.org/glsa/202611-16). Réel risque si police hostile, pas faux positif. |
+| HarfBuzz | 4 | Pin 8.2.0, [Android CMake](https://github.com/maplibre/maplibre-native/blob/android-v13.0.2/vendor/harfbuzz.cmake), [iOS BUILD](https://github.com/maplibre/maplibre-native/blob/ios-v6.31.0/BUILD.bazel) shaping par défaut. CVE-2026-113679/113680 concernent le shaper expérimental WASM, pas de définition HAVE_WASM observée dans les cibles vendor examinées ; [pin shaper-list](https://github.com/harfbuzz/harfbuzz/blob/c1eb66d4159fec311334aee5c0a59384491d3989/src/hb-shaper-list.hh) conditionne WASM ; conclusion source seulement. [CVE-2026-22693](https://github.com/harfbuzz/harfbuzz/security/advisories/GHSA-xvjr-f2r9-c7ww) DoS (5.3) notamment via pipeline de subsetting ; OSV-2023-930 signal OSS-Fuzz sur traitement variation, conserver comme risque résiduel. |
+
+### Décision de portée
+
+Le [style historique](https://github.com/Ced59/AmusementParkProject/blob/65a4c46a24babf4b532bd350d2742d903da8c9a2/MOBILE/experiments/imp-005/shared/src/commonMain/kotlin/apf/spike/DemoMapScene.kt) est généré en interne (GeoJSON inline, points et zone, aucun style/tile/sprite/glyph/font-face distant). Les hôtes Android/iOS consomment ce JSON. Sur ce seul périmètre historique, pas de police ou archive choisie par un utilisateur, pas de carte réelle ni compte. Le risque résiduel est acceptable pour examiner la faisabilité interne, sans prétendre que les bibliothèques sont sûres en production. Conserver MapLibre comme candidat plutôt que l'abandonner ; ne pas réutiliser cette disposition pour un SDK, un style ou un pack différent. Le contrôle strict brut demeure inchangé ; un évaluateur distinct conserve les 28 IDs, le digest exact de l'inventaire, les erreurs, une échéance 2027-01-05 et le verdict explicite production non établie. Tout nouvel ID, donnée inconnue, inventaire changé ou échéance passée bloque. Le workflow nommé qualification historique ne certifie pas un futur binaire ni un GO général. Le fichier d'audit brut reste dans l'artefact.
+
+Pour le futur socle et avant d'ouvrir la carte réelle : conserver adaptateur et repli liste, vérifier graphes/binaries du nouveau candidat, interdire les styles et font-faces arbitraires, maîtriser les sources de données et polices, pas d'archives non validées, qualifier les mises à jour FreeType/HarfBuzz ou démontrer non-accessibilité effective. Revoir notices et droits des données. Reprendre le scan sur tout changement et avant distribution publique. La présente décision ne clôt pas les autres conditions du Gate A et n'autorise aucun store ni nouveau coût.
+
+## 8. Clôture de la préparation : décision de portée (6 décembre 2026)
+
+Le propriétaire demande de finir IMP-007, de qualifier MapLibre avant de choisir de l'écarter, et d'être plus souple sur les vulnérabilités non bloquantes. La décision de mise en œuvre est de dissocier la faisabilité de construction du socle et l'autorisation d'exploiter les capacités réelles. **GO conditionnel pour construire le socle interne 0.1 uniquement, effectif après fusion de #1425 et CI post-merge verte.** Ce n'est pas une signature de droits, une homologation de sécurité ou un GO terrain/store. La décision ci-dessous prévaut sur les NO-GO historiques du dossier pour cette seule portée. Les preuves absentes restent absentes ; aucune responsabilité juridique ou technique nominale supplémentaire n'est attribuée par l'agent.
+
+Preuves : candidat physique 0.0.3/10043, signature Dev et CI Android/iOS (§§5–7 du dossier initial et §6 ci-dessus), rapports Maven, licences déclarées, bundletool, triage natif et [CI de triage historique 47707203391](https://github.com/Ced59/AmusementParkProject/actions/runs/47707203391) verte sur b0ade1a. La [review Codex](https://github.com/Ced59/AmusementParkProject/pull/1425#discussion_r4819076904) a détecté une substitution d'inventaire à cardinalité constante ; correctif : hash calculé du fichier épinglé, égalité des lignes complètes et des commits, tests sur inventaire réel, substitution à cardinalité constante, modification de tag/path/repository et fichier altéré. Revue et CI à revalider sur le HEAD final ; aucune nouvelle recette APK nécessaire (outillage/docs uniquement).
+
+| Décision technique de construction | Preuve et portée |
+|---|---|
+| KMP/CMP, Kotlin, coroutines/serialization, Ktor OkHttp/Darwin et DI manuelle | Faisabilité démontrée, maintenir versions du spike comme référence initiale, lock et rescan lors de l'adoption ; contrat généré reproductible ou repli typé IMP-009 |
+| MapLibre Native derrière port, Android OpenGL / iOS Metal | Candidat retenu, pas de réécriture ou d'abandon pour le scan source seul. Qualification historique bornée aux fixtures contrôlées ; tout nouveau binaire doit être vérifié avant distribution, pas d'acceptation automatique des 28 avis. La carte réelle est bloquée jusqu'à qualification du nouveau candidat, notices, données et sécurité d'entrées (IMP-023). Le socle 0.1 ne dépend pas du chargement d'une carte réelle. |
+| Room KMP + BundledSQLite candidat, SQLite et pack immuable signé | SQLite et rollback simulé prouvés pour fixture ; Room et signature/manifeste réels non démontrés, tests IMP-017–021 ; repli derrière repository, aucun pack corrompu actif. |
+| Identité code+PKCE système, P anonyme | ADR retenu comme cible V1, aucune auth active avant lot dédié, gate D et preuve sécurité. |
+| Privacy et CI | Dev uniquement, diagnostics production OFF par défaut, pas de GPS de fond, aucune coordonnée brute, version indépendante, signature isolée ; tests dynamiques à réaliser avant capacité concernée. |
+
+### Registre des preuves différées et conditions impératives
+
+| Reste ouvert | Lot responsable et condition de blocage |
+|---|---|
+| BUD-01/02/03/05 : TTID/TTFD, contenu utile, GPU/jank, PSS 20 cycles | IMP-013 baseline du vrai socle release, puis IMP-023/034 pour carte/parcours ; seuils charte restent cibles de travail. PSS instantané 95,35 Mio et proxy 42 ms non assimilés à mesures finales. Aucun achat d'appareil. |
+| BUD-04 | Estimation spike 13,95 Mo arm64/fr pour cible 50 Mo ; contrôler chaque build réel IMP-008/013, ne pas extrapoler. |
+| BUD-06/07/09/10/11 : packs réels, trafic, stockage, CPU/RAM/disque VPS, corruption, interruption/disque plein | IMP-013/015 baseline et enveloppes avant génération ; IMP-017–021 pack signé, quota, cache, zéro réseau requis pour parcours offline, intégrité critique et droits avant Gate B. Aucun stress prod ni nouveau frais. |
+| BUD-08/12 : autonomie 4h vs repos, permissions, observation trafic, sortie GPS, confidentialité | IMP-013/023–026 et IMP-034 : recette physique groupée avant terrain ; sécurité et vie privée non dérogeables. Pas de GPS actif hors contexte ni de transfert privé. |
+| BUD-13/14 : accessibilité et valeur | IMP-034 avant Gate C/P ; pas de parcours terrain prétendu livré. |
+| Parc / droits / notices | Le Fleury puis Bellewaerde ; Geofabrik/ODbL envisagé, aucun droit sur plans/photos/POI supposé ; inventaire et droits vérifiés avant tout pack réel ou carte, IMP-015/021/023 ; aucun changement catalogue hors circuit autorisé. |
+| Quotas et appareils | Runners standards publics uniquement, 0 € autorisé, aucun dépassement ; vérifier quotas avant chaque ressource facturable, iPhone physique à Gate Apple. Pas de signature store ni compte acheté. |
+
+IMP-008 peut ouvrir une nouvelle arborescence durable et CI sur master après la clôture technique de cette PR, en respectant AGENTS, sans fonctionnalités réelles non qualifiées. Aucune exigence MOB n'est soldée par IMP-007. Les gates B, C/P, D, V1 et Apple demeurent distinctes et bloquantes pour leurs périmètres, avec toutes preuves reportées exigées. En cas de nouvel avis natif non trié, d'entrée non maîtrisée, de droit inconnu, de fuite ou de violation d'intégrité : arrêter la capacité concernée ; pas de dérogation globale. Aucun changement de code applicatif, version, VPS ou diffusion par cette PR. Aucun SDK vulnérable accepté pour la production sur la seule foi du verdict historique.

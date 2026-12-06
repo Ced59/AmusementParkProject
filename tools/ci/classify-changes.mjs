@@ -7,7 +7,7 @@ export function classify(paths, event) {
   if (!["pull_request","push","workflow_dispatch"].includes(event)) throw new Error("Unsupported event");
   if (event === "workflow_dispatch") return {web:"true",web_ci:"true",mobile:"false",scope:"manual"};
   if (!Array.isArray(paths) || paths.some(p => typeof p !== "string" || !p || p.startsWith("/") || p.split("/").some(part=>part===".." || part==="."))) throw new Error("Invalid changed paths");
-  const isMobile = p => p.startsWith("MOBILE/") || p === ".github/workflows/mobile-dev-distribution.yml";
+  const isMobile = p => p.startsWith("MOBILE/") || p === ".github/workflows/mobile-dev-distribution.yml" || p === ".github/workflows/mobile-qualification.yml";
   // These two policy files are tested on every run. Only their own changes
   // require shared Web CI, never a deployment by themselves.
   const isScopePolicy = p => p === "tools/ci/classify-changes.mjs" || p === "tools/ci/classify-changes.test.mjs";

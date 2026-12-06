@@ -25,7 +25,7 @@ Les trains de versions ci-dessous sont **indicatifs**, pas les versions marketin
 
 | Train cible | Horizon | Livrable | Lots | Gate de fin |
 |---|---|---|---:|---|
-| 0.0 | P | Cadrage exécutable et spike | 7 | Gate A : dossier signé par le propriétaire, parc de référence qualifié, prototype release Android réel, compilation commune iOS, budgets, ADR, chaîne de signature et droits acceptés. Aucun GO sur simple CI. |
+| 0.0 | P | Cadrage exécutable et spike | 7 | Gate A : faisabilité et construction interne conditionnelle selon [DEC-016](mobile-implementation/12-imp-007-final-evidence-runbook.md), sans GO opérationnel ; preuves de droits, budgets et sécurité réelle obligatoires avant capacités et gates suivantes. |
 | 0.1 | P | Socle natif durable | 6 | Build interne 0.1 navigable et testable, sans promesse de visite terrain ; aucun trafic inutile sur VPS. |
 | 0.2 | P | Packs offline et contrats de données | 8 | Gate B : pack qualifié installé sur appareil neuf, mode avion, corruption/échec simulé et ancienne révision restaurée ; tous les critères et CPU mesurés. Version interne 0.2. |
 | 0.3 | P | Exploration et cartographie terrain | 5 | Version interne 0.3 : catalogue pilote, fiche parc/élément, carte offline autorisée, GPS premier plan et plan si droit ; aucune promesse de routage. |
@@ -95,7 +95,7 @@ Le diagramme montre l'ordre recommandé, pas un calendrier ni une exigence de pu
 
 | Gate | Lot responsable | Conditions incontournables |
 |---|---|---|
-| A — faisabilité | [IMP-007](mobile-implementation/01-pilote.md#imp-007) | Choix techniques secondaires, droits, parc, identité, CI/signature, mesures release Android réelles et compilation iOS. Pas de base durable si blocker. |
+| A — faisabilité | [IMP-007](mobile-implementation/01-pilote.md#imp-007) | Choix techniques, CI/signature Dev, preuves Android réelles et compilation iOS ; [DEC-016](mobile-implementation/12-imp-007-final-evidence-runbook.md) limite le GO au socle interne après clôture #1425 ; pas de capacité réelle si blocker associé. |
 | B — offline | [IMP-021](mobile-implementation/01-pilote.md#imp-021) | Pack autorisé et atomique, installation neuve, reprise, mode avion, rollback, budgets CPU/stockage. |
 | C/P — pilote | [IMP-034](mobile-implementation/01-pilote.md#imp-034) | Visite locale anonyme réellement utile, GPS facultatif, journal durable, tests terrain P. Sans compte/push/live/routage. |
 | D — identité/sync | [IMP-064](mobile-implementation/02-android-v1.md#imp-064) | Aucune fuite cross-user, perte/doublon critiques, droits/export/suppression, compatibilité Web, offline et conflits. |
