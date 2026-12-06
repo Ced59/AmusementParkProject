@@ -314,3 +314,8 @@ Documentation de référence (les versions affichées peuvent évoluer ; verroui
 - [Play target API](https://developer.android.com/google/play/requirements/target-sdk), [Play suppression compte](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en), [Apple App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/), [Apple suppression compte](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/) : obligations et revalidation aux lots stores.
 
 **Clôture documentaire :** cinq ADR proposés, mapping contrats et écarts, menace et scénarios traçables ; risques ouverts reportés au spike. Pas de preuve native, pas de licence acquise, pas de gate A, pas de MOB livré. Prochaine PR ciblée : IMP-004, après clôture des contrôles de cette PR.
+
+
+## Addendum de décision IMP-007 (6 décembre 2026)
+
+[DEC-016 et tableau ADR de clôture](../roadmaps/mobile-implementation/12-imp-007-final-evidence-runbook.md) priment sur les propositions historiques pour la seule construction interne 0.1 : KMP/CMP, Ktor et DI manuelle retenus ; MapLibre Native maintenu derrière port, risques natifs contextualisés uniquement pour le spike ; Room KMP candidat à éprouver, pack signé et PKCE cibles non activées ; privacy et sécurité inchangées. Aucun droit acquis ni autorisation d'exploitation, nouvelle qualification avant utilisation réelle. GO conditionnel au merge #1425 et CI post-merge verte.

@@ -1,11 +1,13 @@
 """Bounded disposition of the historical IMP-006/007 native source scan, not a release gate."""
 import argparse
 import datetime
+import hashlib
 import json
 from pathlib import Path
 import sys
 
 INVENTORY_SHA = "aa3281249cc6321ef3ac657a5b3ab9973dfe278e3d94dd0391e29e91a2ae1d9d"
+INVENTORY_PATH = Path(__file__).with_name("maplibre-source-pins.json")
 EXPIRES = datetime.date(2027, 1, 5)
 SCOPE = "historical-0.0.3-10043-local-fixtures-only"
 # Exact source commits and advisory IDs observed on 2026-12-06. No wildcard or future SDK approval.
@@ -25,15 +27,21 @@ KNOWN = {
     "ce613c41372b23b1f51333815feb3edd87ef8a8b": ("windows-build-only", ("CVE-2026-34054",)),
 }
 
-def evaluate(report, today):
+def evaluate(report, today, inventory_bytes=None):
     errors, findings = [], []
+    raw = INVENTORY_PATH.read_bytes() if inventory_bytes is None else inventory_bytes
+    if hashlib.sha256(raw).hexdigest() != INVENTORY_SHA:
+        errors.append("pinned-inventory-changed")
     if report.get("input_sha256") != INVENTORY_SHA:
         errors.append("inventory-changed")
+    pinned_sources = json.loads(raw)["sources"]
+    if report["sources"] != pinned_sources:
+        errors.append("source-rows-changed")
     if today > EXPIRES:
         errors.append("disposition-expired")
     sources = report["sources"]
     results = report["results"]
-    commits = {row["commit"] for row in sources}
+    commits = {row["commit"] for row in pinned_sources}
     if len(sources) != 79 or len(commits) != 46 or set(results) != commits:
         errors.append("incomplete-inventory")
     for commit, row in sorted(results.items()):

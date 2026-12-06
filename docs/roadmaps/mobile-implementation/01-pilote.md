@@ -8,7 +8,7 @@
 
 **Objectif :** Lever les risques AVANT le socle durable et établir les décisions encore ouvertes.
 
-**Sortie attendue :** Gate A : dossier signé par le propriétaire, parc de référence qualifié, prototype release Android réel, compilation commune iOS, budgets, ADR, chaîne de signature et droits acceptés. Aucun GO sur simple CI.
+**Sortie attendue :** Gate A de faisabilité et de construction interne : dossier, décision propriétaire, prototype release Android réel, compilation commune iOS, ADR, chaîne de signature Dev et qualification contextualisée. [DEC-016](12-imp-007-final-evidence-runbook.md) précise les preuves différées obligatoires avant capacités réelles ; aucun GO opérationnel ou sur simple CI.
 
 | Lot | Sujet | Dépendances directes | MOB |
 |---|---|---|---:|
@@ -152,7 +152,7 @@
 <a id="imp-007"></a>
 ### IMP-007 — Mesures, ADR finaux, runbooks et gate A
 
-- **Statut :** à faire.
+- **Statut :** PR #1425 de clôture ; GO de construction interne conditionnel au merge et à la CI post-merge verte ([DEC-016](12-imp-007-final-evidence-runbook.md)).
 - **Train / horizon :** 0.0 / P.
 - **Dépendances directes :** [IMP-006](01-pilote.md#imp-006), [IMP-005](01-pilote.md#imp-005), [IMP-002](01-pilote.md#imp-002), [IMP-004](01-pilote.md#imp-004), [IMP-003](01-pilote.md#imp-003)
 - **ECO :** `ECO-A00`, `ECO-A01`, `ECO-A02`, `ECO-A03`, `ECO-A04`, `ECO-A05`, `ECO-A06`, `ECO-A07`.
@@ -164,7 +164,7 @@
 
 **Tests et preuves.** Evidence commit/build/appareil, résultats bruts et comparaison repos, tests offline/permission, analyse dépendances ; audit licences et signatures ; aucune valeur fictive.
 
-**Acceptation / condition de passage.** GO explicite owner/technique si gate A remplie ; sinon liste des blockers et travaux autorisés uniquement pour les lever. Pas de V0.1 durable avant GO.
+**Acceptation / condition de passage.** Appliquer DEC-016 : GO construction interne après merge #1425 et CI post-merge verte. Les preuves manquantes restent bloquantes pour l'exploitation ou les capacités correspondantes selon le dossier de clôture. Pas de nouvelle capacité réelle non qualifiée ni diffusion publique.
 
 **Déploiement, repli et rollback.** Pas de promotion automatique du spike ; si blocage majeur rouvrir ADR framework, pas de MAUI parallèle.
 

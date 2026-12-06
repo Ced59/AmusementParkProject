@@ -227,3 +227,8 @@ En cas d'inconnue non bloquante : consigner décision différée, lot responsabl
 - Non-objectifs P explicités : aucun compte serveur, push/live, GPS de fond ou graphe/routage piéton.
 - Protocole, plafonds proposés, moyens non inventoriés et risques tracés, sans mesure, clé, achat ou opération production.
 - Résultat attendu de ce lot : document accepté, journal des gates initialisé, registre IMP mis à jour avec référence de PR et preuves. Aucun changement de code métier. Version Web 6.0.47 et historique en huit langues conformément à AGENTS.md ; la séparation des cycles reste IMP-004.
+
+
+## Addendum de portée IMP-007 — 6 décembre 2026
+
+[DEC-016](../roadmaps/mobile-implementation/12-imp-007-final-evidence-runbook.md) distingue la faisabilité de construction interne 0.1 (GO conditionnel après merge #1425 et CI post-merge verte) et les preuves requises avant capacités réelles. Les budgets ci-dessus restent des cibles de travail tant que non mesurés ; le dossier final affecte les preuves différées aux lots responsables. Aucun dépassement de coût, aucun droit présumé, aucun GO terrain ou store et aucune dérogation aux invariants. Les responsabilités nominales non confirmées restent ouvertes.
