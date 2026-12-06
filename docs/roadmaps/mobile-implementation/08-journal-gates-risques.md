@@ -31,7 +31,7 @@ Les décisions acceptées sont celles du cadrage ; elles ne présument ni valida
 | Gate | Lot | Vérifications incontournables | État | Autorité de passage |
 |---|---|---|---|---|
 | Cadrage IMP-001 | [IMP-001](01-pilote.md#imp-001) | Charte et protocole acceptés, responsabilités identifiées, contrôle MOB/UX/ECO, PR et revue | À valider | Propriétaire produit et responsable technique à confirmer |
-| A | [IMP-007](01-pilote.md#imp-007) | Parc/droits, ADR, release Android physique, compilation iOS, pack/carte/GPS spike, signature, budgets mesurés, sécurité et CI | Non franchie | Propriétaire + technique, référent droits |
+| A | [IMP-007](01-pilote.md#imp-007) | Parc/droits, ADR, release Android physique, compilation iOS, pack/carte/GPS spike, signature, budgets mesurés, sécurité et CI | En préparation — diagnostic 0.0.3 testé ; blockers ouverts (voir dossier IMP-007) | Propriétaire + technique, référent droits |
 | B | [IMP-021](01-pilote.md#imp-021) | Pack réel autorisé, appareil neuf, mode avion, reprise, corruption/rollback, budget et ancienne compatibilité | Non franchie | Propriétaire + technique |
 | C/P | [IMP-034](01-pilote.md#imp-034) | Pilote anonyme, valeur terrain, scénarios P/U01–U04/U09/U18/U20, U19 applicable, données, langues, batterie et intégrité | Non franchie | Propriétaire + technique, retours testeurs |
 | D | [IMP-064](02-android-v1.md#imp-064) | Auth, idempotence/sync, cross-user, droits/export/suppression, anciens clients et migrations | Non franchie | Propriétaire + technique, confidentialité |
