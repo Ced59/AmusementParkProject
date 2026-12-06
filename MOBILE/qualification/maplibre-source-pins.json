@@ -1,0 +1,479 @@
+{
+  "scope": "Conservative upstream source gitlinks, including test/tooling/other platforms; not binary SBOM",
+  "sources": [
+    {
+      "tag": "android-v13.0.2",
+      "path": ".",
+      "repository": "https://github.com/maplibre/maplibre-native.git",
+      "commit": "6849681f74d681585629a2438af2a1ed4e12f804"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "docs/doxygen/doxygen-awesome-css",
+      "repository": "https://github.com/jothepro/doxygen-awesome-css.git",
+      "commit": "a3c119b4797be2039761ec1fa0731f038e3026f6"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "platform/windows/vendor/vcpkg",
+      "repository": "https://github.com/microsoft/vcpkg.git",
+      "commit": "ce613c41372b23b1f51333815feb3edd87ef8a8b"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/PMTiles",
+      "repository": "https://github.com/protomaps/PMTiles.git",
+      "commit": "e232df55745642b39f0cc1edfc85df2633bce29c"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/Vulkan-Headers",
+      "repository": "https://github.com/KhronosGroup/Vulkan-Headers.git",
+      "commit": "d192041a2fc9c9fd8ae67d8ae3f32c5511541f04"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/VulkanMemoryAllocator",
+      "repository": "https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator.git",
+      "commit": "7942b798289f752dc23b0a79516fd8545febd718"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/args",
+      "repository": "https://github.com/Taywee/args.git",
+      "commit": "016aa8a054dd88b8e1d2a020466ce38f310444cc"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/benchmark",
+      "repository": "https://github.com/google/benchmark.git",
+      "commit": "344117638c8ff7e239044fd0fa7085839fc03021"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/boost",
+      "repository": "https://github.com/maplibre/maplibre-gl-native-boost.git",
+      "commit": "cd47f999e365875e7b4eeeb8f85667d7be57a446"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/cpp-httplib",
+      "repository": "https://github.com/yhirose/cpp-httplib.git",
+      "commit": "30b7732565c4630263b43c34267a605a1511f794"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/earcut.hpp",
+      "repository": "https://github.com/mapbox/earcut.hpp.git",
+      "commit": "0d0897a9dc462edf6396aedb335ddeb4aa302b78"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/eternal",
+      "repository": "https://github.com/mapbox/eternal.git",
+      "commit": "dd2f5b9ff38fcd36b59efd9d289127fa73efc6cb"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/expected-lite",
+      "repository": "https://github.com/martinmoene/expected-lite.git",
+      "commit": "95b9cb015fa17baa749c2b396b335906e1596a9e"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/filesystem",
+      "repository": "https://github.com/gulrak/filesystem.git",
+      "commit": "9fda7b0afbd0640f482f4aea8720a8c0afd18740"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/freetype",
+      "repository": "https://github.com/freetype/freetype.git",
+      "commit": "42608f77f20749dd6ddc9e0536788eaad70ea4b5"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/glslang",
+      "repository": "https://github.com/KhronosGroup/glslang.git",
+      "commit": "a92c61f8456fa9731c0b000a2c6fc52a740c2be7"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/googletest",
+      "repository": "https://github.com/google/googletest.git",
+      "commit": "b514bdc898e2951020cbdca1304b75f5950d1f59"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/harfbuzz",
+      "repository": "https://github.com/harfbuzz/harfbuzz",
+      "commit": "c1eb66d4159fec311334aee5c0a59384491d3989"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/kdbush.hpp",
+      "repository": "https://github.com/mourner/kdbush.hpp.git",
+      "commit": "e1e847bfe97c8cdc09edbe87a4e74babc512d18d"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/maplibre-native-base/deps/cheap-ruler-cpp",
+      "repository": "https://github.com/mapbox/cheap-ruler-cpp.git",
+      "commit": "2778eb89cb3b078d31ce225c7592360d6d9bb0a0"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/maplibre-native-base/deps/geojson-vt-cpp",
+      "repository": "https://github.com/mapbox/geojson-vt-cpp.git",
+      "commit": "b0f25fec9eb068cdf6fb9556b3cd11fd3694abf0"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/maplibre-native-base/deps/geojson.hpp",
+      "repository": "https://github.com/mapbox/geojson-cpp.git",
+      "commit": "ca4638c545183d9c138464d93f2c20975c8c4808"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/maplibre-native-base/deps/geometry.hpp",
+      "repository": "https://github.com/mapbox/geometry.hpp.git",
+      "commit": "a5571a3ace5853e0d1e8d5fbdc87163c824ebeb7"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/maplibre-native-base/deps/jni.hpp",
+      "repository": "https://github.com/mapbox/jni.hpp.git",
+      "commit": "57ca9ed4bbeb22ed8d20a55063dcaa217ba47f42"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/maplibre-native-base/deps/pixelmatch-cpp",
+      "repository": "https://github.com/mapbox/pixelmatch-cpp.git",
+      "commit": "61f433cb485d6b08dc7fe97ae5f8717007c7bda1"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/maplibre-native-base/deps/shelf-pack-cpp",
+      "repository": "https://github.com/mapbox/shelf-pack-cpp.git",
+      "commit": "450f25f710c346f9c1583eab2749e011081ed20e"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/maplibre-native-base/deps/variant",
+      "repository": "https://github.com/mapbox/variant.git",
+      "commit": "a2a4858345423a760eca300ec42acad1ad123aa3"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/maplibre-tile-spec",
+      "repository": "https://github.com/maplibre/maplibre-tile-spec.git",
+      "commit": "f493beb6272dafe172545ef314a3f044ee8c4dc1"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/polylabel",
+      "repository": "https://github.com/mapbox/polylabel.git",
+      "commit": "6ed5f1aef3510a6c43d7d9348078948a7e074868"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/protozero",
+      "repository": "https://github.com/mapbox/protozero.git",
+      "commit": "f379578a3f7c8162aac0ac31c2696de09a5b5f93"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/rapidjson",
+      "repository": "https://github.com/Tencent/rapidjson.git",
+      "commit": "27c3a8dc0e2c9218fe94986d249a12b5ed838f1d"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/supercluster",
+      "repository": "https://github.com/mapbox/supercluster.hpp.git",
+      "commit": "e5ba492754f865b475577fd85eecc3be70e050ce"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/unique_resource",
+      "repository": "https://github.com/okdshin/unique_resource.git",
+      "commit": "cba309e92ec79a95be2aa5a324a688a06af8d40a"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/unordered_dense",
+      "repository": "https://github.com/martinus/unordered_dense.git",
+      "commit": "729896c7ba8bbd9da5573679270133086d05b5dd"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/vector-tile",
+      "repository": "https://github.com/maplibre/mvt-cpp.git",
+      "commit": "8ad3bf0b78bf9cb0dba0abaccec0c180e1c27ab3"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/wagyu",
+      "repository": "https://github.com/mapbox/wagyu.git",
+      "commit": "9c87e553a51170e4ce85fd2ef3160bc3434eb751"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/webgpu-cpp",
+      "repository": "https://github.com/eliemichel/WebGPU-Cpp.git",
+      "commit": "b9507d9753960e6ca0adabd7e91c97d8c8f6e2de"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/wgpu-native",
+      "repository": "https://github.com/gfx-rs/wgpu-native.git",
+      "commit": "768f15f6ace8e4ec8e8720d5732b29e0b34250a8"
+    },
+    {
+      "tag": "android-v13.0.2",
+      "path": "vendor/zip-archive",
+      "repository": "https://github.com/ZipArchive/ZipArchive.git",
+      "commit": "b145c6f3619619fb48715c479643e2f2e0e42d2d"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": ".",
+      "repository": "https://github.com/maplibre/maplibre-native.git",
+      "commit": "01791ad02c1bfe3b22c42a97619b972aba962f82"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "docs/doxygen/doxygen-awesome-css",
+      "repository": "https://github.com/jothepro/doxygen-awesome-css.git",
+      "commit": "a3c119b4797be2039761ec1fa0731f038e3026f6"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "platform/windows/vendor/vcpkg",
+      "repository": "https://github.com/microsoft/vcpkg.git",
+      "commit": "ce613c41372b23b1f51333815feb3edd87ef8a8b"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/PMTiles",
+      "repository": "https://github.com/protomaps/PMTiles.git",
+      "commit": "e232df55745642b39f0cc1edfc85df2633bce29c"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/Vulkan-Headers",
+      "repository": "https://github.com/KhronosGroup/Vulkan-Headers.git",
+      "commit": "015e25c3c91b70eb1a754d36fb14c4ba6ad9b0b9"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/VulkanMemoryAllocator",
+      "repository": "https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator.git",
+      "commit": "7942b798289f752dc23b0a79516fd8545febd718"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/args",
+      "repository": "https://github.com/Taywee/args.git",
+      "commit": "016aa8a054dd88b8e1d2a020466ce38f310444cc"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/benchmark",
+      "repository": "https://github.com/google/benchmark.git",
+      "commit": "344117638c8ff7e239044fd0fa7085839fc03021"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/boost",
+      "repository": "https://github.com/maplibre/maplibre-gl-native-boost.git",
+      "commit": "c6eb4cbc932c74c1d341d6eece8eda2da018d1e0"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/cpp-httplib",
+      "repository": "https://github.com/yhirose/cpp-httplib.git",
+      "commit": "30b7732565c4630263b43c34267a605a1511f794"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/earcut.hpp",
+      "repository": "https://github.com/mapbox/earcut.hpp.git",
+      "commit": "0d0897a9dc462edf6396aedb335ddeb4aa302b78"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/eternal",
+      "repository": "https://github.com/mapbox/eternal.git",
+      "commit": "dd2f5b9ff38fcd36b59efd9d289127fa73efc6cb"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/expected-lite",
+      "repository": "https://github.com/martinmoene/expected-lite.git",
+      "commit": "3583e95bad46f5af7d8a826632bc68a6f7281551"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/filesystem",
+      "repository": "https://github.com/gulrak/filesystem.git",
+      "commit": "9fda7b0afbd0640f482f4aea8720a8c0afd18740"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/freetype",
+      "repository": "https://github.com/freetype/freetype.git",
+      "commit": "42608f77f20749dd6ddc9e0536788eaad70ea4b5"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/glslang",
+      "repository": "https://github.com/KhronosGroup/glslang.git",
+      "commit": "a92c61f8456fa9731c0b000a2c6fc52a740c2be7"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/googletest",
+      "repository": "https://github.com/google/googletest.git",
+      "commit": "b514bdc898e2951020cbdca1304b75f5950d1f59"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/harfbuzz",
+      "repository": "https://github.com/harfbuzz/harfbuzz",
+      "commit": "c1eb66d4159fec311334aee5c0a59384491d3989"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/kdbush.hpp",
+      "repository": "https://github.com/mourner/kdbush.hpp.git",
+      "commit": "e1e847bfe97c8cdc09edbe87a4e74babc512d18d"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/maplibre-native-base/deps/cheap-ruler-cpp",
+      "repository": "https://github.com/mapbox/cheap-ruler-cpp.git",
+      "commit": "2778eb89cb3b078d31ce225c7592360d6d9bb0a0"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/maplibre-native-base/deps/geojson-vt-cpp",
+      "repository": "https://github.com/mapbox/geojson-vt-cpp.git",
+      "commit": "b0f25fec9eb068cdf6fb9556b3cd11fd3694abf0"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/maplibre-native-base/deps/geojson.hpp",
+      "repository": "https://github.com/mapbox/geojson-cpp.git",
+      "commit": "ca4638c545183d9c138464d93f2c20975c8c4808"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/maplibre-native-base/deps/geometry.hpp",
+      "repository": "https://github.com/mapbox/geometry.hpp.git",
+      "commit": "a5571a3ace5853e0d1e8d5fbdc87163c824ebeb7"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/maplibre-native-base/deps/jni.hpp",
+      "repository": "https://github.com/mapbox/jni.hpp.git",
+      "commit": "57ca9ed4bbeb22ed8d20a55063dcaa217ba47f42"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/maplibre-native-base/deps/pixelmatch-cpp",
+      "repository": "https://github.com/mapbox/pixelmatch-cpp.git",
+      "commit": "61f433cb485d6b08dc7fe97ae5f8717007c7bda1"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/maplibre-native-base/deps/shelf-pack-cpp",
+      "repository": "https://github.com/mapbox/shelf-pack-cpp.git",
+      "commit": "450f25f710c346f9c1583eab2749e011081ed20e"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/maplibre-native-base/deps/variant",
+      "repository": "https://github.com/mapbox/variant.git",
+      "commit": "a2a4858345423a760eca300ec42acad1ad123aa3"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/maplibre-tile-spec",
+      "repository": "https://github.com/maplibre/maplibre-tile-spec.git",
+      "commit": "751ebb1837e4fd03c9074b91fce24727013c1868"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/metal-cpp",
+      "repository": "https://github.com/apple/metal-cpp",
+      "commit": "27c4382b7151d55a51692cdcb27aaa98752240de"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/polylabel",
+      "repository": "https://github.com/mapbox/polylabel.git",
+      "commit": "6ed5f1aef3510a6c43d7d9348078948a7e074868"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/protozero",
+      "repository": "https://github.com/mapbox/protozero.git",
+      "commit": "f379578a3f7c8162aac0ac31c2696de09a5b5f93"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/rapidjson",
+      "repository": "https://github.com/Tencent/rapidjson.git",
+      "commit": "27c3a8dc0e2c9218fe94986d249a12b5ed838f1d"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/supercluster",
+      "repository": "https://github.com/mapbox/supercluster.hpp.git",
+      "commit": "e5ba492754f865b475577fd85eecc3be70e050ce"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/unique_resource",
+      "repository": "https://github.com/okdshin/unique_resource.git",
+      "commit": "cba309e92ec79a95be2aa5a324a688a06af8d40a"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/unordered_dense",
+      "repository": "https://github.com/martinus/unordered_dense.git",
+      "commit": "729896c7ba8bbd9da5573679270133086d05b5dd"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/vector-tile",
+      "repository": "https://github.com/maplibre/mvt-cpp.git",
+      "commit": "8ad3bf0b78bf9cb0dba0abaccec0c180e1c27ab3"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/wagyu",
+      "repository": "https://github.com/mapbox/wagyu.git",
+      "commit": "9c87e553a51170e4ce85fd2ef3160bc3434eb751"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/webgpu-cpp",
+      "repository": "https://github.com/eliemichel/WebGPU-Cpp.git",
+      "commit": "b9507d9753960e6ca0adabd7e91c97d8c8f6e2de"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/wgpu-native",
+      "repository": "https://github.com/gfx-rs/wgpu-native.git",
+      "commit": "d2e3330ade4ae1bb238d76b485926f067e7ee64c"
+    },
+    {
+      "tag": "ios-v6.31.0",
+      "path": "vendor/zip-archive",
+      "repository": "https://github.com/ZipArchive/ZipArchive.git",
+      "commit": "b145c6f3619619fb48715c479643e2f2e0e42d2d"
+    }
+  ]
+}

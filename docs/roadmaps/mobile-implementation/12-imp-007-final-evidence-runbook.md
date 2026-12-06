@@ -23,3 +23,47 @@ Choix proposé : extraction bornée depuis un PBF source autorisé, hors VPS, da
 Les preuves de sécurité native, licences exactes et notices, vérification des droits/provenance des POI, couverture fonctionnelle, budgets physiques (TTID/TTFD, énergie 4h, trafic, mémoire 20 cycles, permissions), taille optimisée et baseline VPS restent ouvertes jusqu'à mesure ou arbitrage documenté conforme à la charte. Ne pas déplacer ni lever un invariant de sécurité, droits, intégrité ou privacy par commodité. Pour les mesures matérielles impossibles sans matériel ou recette, préparer une session globale unique plutôt que des demandes répétées. Ne pas engager IMP-008 durable avant décision explicite Gate A par propriétaire et technique.
 
 La règle durable DEC-015 de diagnostics production désactivés par défaut est maintenue. Un écran de licences tiers en production et Dev, offline et distinct des diagnostics, est proposé dans la qualification des dépendances ; il ne rend pas automatiquement conformes les binaires.
+
+## 5. Résultats réels du premier workflow (6 décembre 2026)
+
+Source : [run 47701458680](https://github.com/Ced59/AmusementParkProject/actions/runs/47701458680), HEAD `3318c49f222aec5a9761c0c9b9f9218d474c9ca1`. Trois jobs terminés success ; les rapports ont été téléchargés et lus. Les résultats restent attachés à ce SHA et au candidat historique, même si le workflow est complété.
+
+| Configuration | GAV | OSV match | OSV inconnus | Licences POM déclarées | Source |
+|---|---:|---:|---:|---:|---|
+| Android release | 170 | 0 | 0 | 170 | [JSON](https://github.com/Ced59/AmusementParkProject/actions/runs/47701458680/artifacts/16009138954), SHA-256 `514e21eddae105e2d56c24c8e29de1c82ecd9b394d942fe1d6aa6bc64fb541f6` |
+| iOS appareil ARM64 | 114 | 0 | 0 | 114 | [JSON et graphe](https://github.com/Ced59/AmusementParkProject/actions/runs/47701458680/artifacts/16008139764), SHA-256 JSON `6b09a6176c69aa16d553aa0548ded8e65e6566ca7ed9ba27631e6f09eb4966d0` |
+| iOS simulateur ARM64 | 114 | 0 | 0 | 114 | même artefact, SHA-256 JSON `541b0e9f71b1a6ed0b9bc1ce8dad201c07808bd44e4741960325e22f16b9a49d` |
+
+Android : 167 déclarations Apache 2.0, deux BSD-2-Clause (MapLibre OpenGL et gestures), une MIT (SLF4J). Deux déclarations héritées de POM parent. iOS : 114 Apache 2.0 par configuration. Comptage par coordonnée, pas par composant embarqué unique. Pas de preuve qu'OSV couvre chaque composant, ni de conformité des notices du binaire. Les avis OSV sont datés et à recontrôler à chaque changement de graphe. Ce résultat lève le manque de scan GAV exact ; pas le contrôle natif ni les licences de données.
+
+### Parc et données actuelles
+
+[Rapport JSON](https://github.com/Ced59/AmusementParkProject/actions/runs/47701458680/artifacts/16009417647), SHA-256 `44deaef132671132a0c5266f7886a9e6378f10d3ccedff4d503d2970a8ebbba6`. 17 GET publics anonymes entre 21:03:41 et 21:04:00 UTC ; 16 HTTP 200, 1 HTTP 404 (Bellewaerde pricing), aucune mutation ni retry. Collecte complète au sens liste/carte/zones, pas droits ni readiness globale.
+
+| Critère | Le Fleury | Bellewaerde |
+|---|---|---|
+| Items publics actuels | 38 | 76 |
+| Attractions | 25 | 36 |
+| Marqueurs principaux valides numériquement | 26/38 (68,4 %) | 35/76 (46,1 %) |
+| Marqueurs des attractions | 19/25 (76 %) | 26/36 (72,2 %) |
+| Écarts carte/liste | 0 | 0 |
+| Zones endpoint | 3 (résumé annonce 0, écart à traiter) | 7 |
+| Items affectés à une zone | 0 | 73 |
+| Conditions d'accès avec source et date | 44/44 | 0/133 |
+| Descriptions présentes par locale | 38/38 dans les 8 locales | 76/76 dans les 8 locales |
+| Projection texte fr JSON/gzip | 98823/15028 octets | 249504/44549 octets |
+| Pratique | Tarifs 11 offres ; horaires retournés 0, dernière date 01/11/2026 | Horaires 29 jours, tarifs 404 |
+| Services essentiels | WC, premiers secours, casiers localisés | Deux parkings, WC/premiers secours non recensés dans cette projection |
+| Points fonctionnels | indisponibles | indisponibles |
+
+Les points numériques ne garantissent pas la précision ni l'accessibilité. Pas de données AttractionLocations dans la projection actuelle. Aucun changement de catalogue ici ; utiliser le circuit PARK_DATA_EDITOR pour toute qualification/enrichissement autorisé. Le Fleury prioritaire ; Bellewaerde reste second et doit être complété. La taille texte n'est pas celle du pack réel, ni un budget réseau mesuré. Aucune licence ne découle d'une réponse publique HTTP. Exclure les plans officiels et médias non qualifiés ; fournir une liste alternative.
+
+### Derniers contrôles automatisés ajoutés
+
+Les tags amont MapLibre Android 13.0.2 et iOS 6.31.0 pointent sur `6849681f74d681585629a2438af2a1ed4e12f804` et `01791ad02c1bfe3b22c42a97619b972aba962f82`. Les gitlinks de leurs arbres complets non tronqués et URLs .gitmodules sont archivés dans `MOBILE/qualification/maplibre-source-pins.json` : 79 lignes sources, 46 commits distincts, y compris outils et composants non nécessairement liés au binaire. Un job interroge OSV par SHA Git exact ; absence de match n'est ni preuve d'indexation ni inventaire des binaires. Déterminer le sous-ensemble réellement embarqué et vérifier notices des binaires avant distribution publique.
+
+Le job bundle-size utilise le bundle historique CI exact (SHA-256 vérifié), bundletool 1.18.3 et checksum officiel GitHub a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29. Permissions actions:read uniquement pour récupérer cet artefact, clé jetable locale de test, aucune clé Dev/store, aucun APK publié. Il fournit la taille estimée compressée min/max et deux specs Android théoriques, ainsi que le manifeste fusionné réel. Le rapport est une estimation de téléchargement, pas une mesure Play ou installation. L'artefact source expire : ne pas masquer l'échec si absent, reconstruire une nouvelle preuve explicitement identifiée si nécessaire. Les preuves sont à examiner après exécution.
+
+### Décision Gate A à préparer
+
+Le cadrage initial impose aussi les mesures physiques TTID/TTFD, énergie 4h, trafic, mémoire en boucle et permissions, ainsi que droits/qualification des données. Elles ne peuvent pas être déduites des résultats Maven ou de CI. Pour ne pas transformer une validation de faisabilité en blocage artificiel du développement interne, proposition à soumettre au propriétaire : distinguer une autorisation de construction du socle interne 0.1 (fixtures autorisées, capacités non qualifiées OFF, pas de pack réel ni publication), et les gates opérationnelles B/P/Apple avant l'utilisation réelle des données, parcours, budgets terrain et distribution publique. Ce serait un **changement explicite du périmètre Gate A**, pas une preuve rétroactive ni une dérogation aux invariants droits/privacy/intégrité/sécurité. Aucun GO donné par ce document.
