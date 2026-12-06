@@ -1,0 +1,97 @@
+name: Mobile qualification evidence
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'MOBILE/qualification/**'
+      - '.github/workflows/mobile-qualification.yml'
+  workflow_dispatch:
+    inputs:
+      collect_public_parks:
+        description: 'Run one bounded public park readiness audit'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: mobile-qualification-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+jobs:
+  android:
+    name: Android GAV security and POM evidence
+    if: github.event.repository.private == false && (github.event_name == 'workflow_dispatch' && github.actor_id == '48866272' || github.event_name == 'pull_request' && github.event.pull_request.user.id == 48866272 && github.event.pull_request.head.repo.id == github.event.repository.id)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s MOBILE/qualification -p 'test_*.py'
+      - run: python3 MOBILE/qualification/audit.py --baseline --inventory MOBILE/qualification/android-0.0.3-10043.txt --out evidence/android.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: mobile-qualification-android
+          path: evidence/android.json
+          retention-days: 30
+          if-no-files-found: warn
+  ios:
+    name: Resolve iOS exact candidate graph and collect evidence
+    if: github.event.repository.private == false && (github.event_name == 'workflow_dispatch' && github.actor_id == '48866272' || github.event_name == 'pull_request' && github.event.pull_request.user.id == 48866272 && github.event.pull_request.head.repo.id == github.event.repository.id)
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 65a4c46a24babf4b532bd350d2742d903da8c9a2
+          path: tested-spike
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Resolve device and simulator configurations separately
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          cd tested-spike/MOBILE/experiments/imp-005
+          for config in iosArm64CompileKlibraries iosSimulatorArm64CompileKlibraries; do
+            ./gradlew --no-daemon --console=plain :shared:dependencies --configuration "$config" > "$GITHUB_WORKSPACE/evidence/$config.txt"
+          done
+      - name: Collect exact GAV evidence for both configurations
+        shell: bash
+        run: |
+          result=0
+          for config in iosArm64CompileKlibraries iosSimulatorArm64CompileKlibraries; do
+            python3 MOBILE/qualification/audit.py --inventory "evidence/$config.txt" --configuration "$config" --out "evidence/$config.json" || result=1
+          done
+          exit "$result"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: mobile-qualification-ios
+          path: evidence/
+          retention-days: 30
+          if-no-files-found: warn
+  parks:
+    name: One bounded public readiness snapshot
+    if: github.event.repository.private == false && (github.event_name == 'workflow_dispatch' && github.actor_id == '48866272' && inputs.collect_public_parks || github.event_name == 'pull_request' && github.event.action == 'opened' && github.event.pull_request.user.id == 48866272 && github.event.pull_request.head.repo.id == github.event.repository.id)
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: node tools/codex/mobile-pilot-audit.mjs --self-test
+      - run: node tools/codex/mobile-pilot-audit.mjs --out public-park-evidence
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: mobile-qualification-parks
+          path: public-park-evidence/summary.json
+          retention-days: 30
+          if-no-files-found: warn

@@ -260,3 +260,10 @@ test('scope policy transition runs Web CI but does not deploy', () => {
   assert.throws(()=>classify([...paths,'FRONT/AmusementPark/release-version.json'],'push'),/must not bump/);
   assert.equal(classify([...paths,'deploy/scripts/deploy.sh'],'push').web,'true');
 });
+
+test('qualification workflow is exact mobile-only, not a Web deployment or signing change', () => {
+  assert.deepEqual(classify(['.github/workflows/mobile-qualification.yml'],'push'), {web:'false',web_ci:'false',mobile:'true',scope:'mobile'});
+  assert.equal(classify(['.github/workflows/mobile-qualification-unknown.yml'],'push').web,'true');
+  assert.equal(classify(['.github/workflows/mobile-qualification.yml','tools/ci/classify-changes.mjs','AGENTS.md'],'push').web,'false');
+  assert.equal(classify(['.github/workflows/mobile-qualification.yml','API/Foo.cs'],'push').scope,'mixed');
+});
