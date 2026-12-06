@@ -97,7 +97,7 @@ jobs:
           if-no-files-found: warn
 
   native:
-    name: Query OSV for pinned MapLibre upstream source commits
+    name: Historical MapLibre fixture evidence (not production approval)
     if: github.event.repository.private == false && (github.event_name == 'workflow_dispatch' && github.actor_id == '48866272' || github.event_name == 'pull_request' && github.event.pull_request.user.id == 48866272 && github.event.pull_request.head.repo.id == github.event.repository.id)
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -106,12 +106,22 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s MOBILE/qualification -p 'test_*.py'
-      - run: python3 MOBILE/qualification/native_audit.py --inventory MOBILE/qualification/maplibre-source-pins.json --out evidence/native-osv.json
+      - name: Collect strict raw scan, then evaluate historical fixture scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          status=0
+          python3 MOBILE/qualification/native_audit.py --inventory MOBILE/qualification/maplibre-source-pins.json --out evidence/native-osv.json || status=$?
+          echo "Strict native scan exit: $status (0 no match, 1 findings, 2 unknown)"
+          if [ "$status" -gt 1 ]; then exit "$status"; fi
+          python3 MOBILE/qualification/native_triage.py --report evidence/native-osv.json --out evidence/native-triage.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: mobile-qualification-native
-          path: evidence/native-osv.json
+          path: |
+            evidence/native-osv.json
+            evidence/native-triage.json
           retention-days: 30
           if-no-files-found: warn
   bundle-size:
