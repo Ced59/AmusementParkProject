@@ -9,6 +9,7 @@ from dev_candidate import (
     CI_PATH, CI_WORKFLOW_ID, REPO_ID, REVIEW_BOT_ID, REQUIRED_JOBS, OWNER_ID,
     authenticated_review_comment, requested_source, latest_pr_run, require_new_automatic_head,
     highest_reserved, verify_environment, verify_jobs, verify_pr, verify_review, verify_run, version_code,
+    ANDROID_REQUIRED_JOBS, IOS_JOB, PendingCI, early_receipt_paths, ios_required_for_paths,
 )
 
 HEAD = "a" * 40
@@ -60,6 +61,52 @@ class CandidateTests(unittest.TestCase):
                 verify_jobs(bad)
         with self.assertRaises(ValueError):
             verify_jobs({"total_count": len(jobs) + 1, "jobs": jobs})
+
+    def test_early_android_does_not_wait_for_ios_but_never_skips_android_checks(self):
+        jobs = [{"name": n, "status": "completed", "conclusion": "success"} for n in ANDROID_REQUIRED_JOBS]
+        jobs.append({"name": IOS_JOB, "status": "in_progress", "conclusion": None})
+        payload = {"total_count": len(jobs), "jobs": jobs}
+        verify_jobs(payload, early=True)
+        with self.assertRaises(ValueError):
+            verify_jobs(payload)
+        pending = deepcopy(payload)
+        pending["jobs"][0].update(status="in_progress", conclusion=None)
+        with self.assertRaises(PendingCI):
+            verify_jobs(pending, early=True)
+        bad = deepcopy(payload)
+        bad["jobs"][-1].update(status="completed", conclusion="failure")
+        with self.assertRaises(ValueError):
+            verify_jobs(bad, early=True)
+        missing = deepcopy(payload)
+        missing["jobs"].pop(0)
+        missing["total_count"] -= 1
+        with self.assertRaises(PendingCI):
+            verify_jobs(missing, early=True)
+
+    def test_ios_skip_only_when_not_required_and_exact_scope(self):
+        jobs = [{"name": n, "status": "completed", "conclusion": "success"} for n in REQUIRED_JOBS]
+        next(j for j in jobs if j["name"] == IOS_JOB)["conclusion"] = "skipped"
+        payload = {"total_count": len(jobs), "jobs": jobs}
+        verify_jobs(payload, ios_required=False)
+        with self.assertRaises(ValueError):
+            verify_jobs(payload)
+        self.assertFalse(ios_required_for_paths(["MOBILE/androidApp/src/A.kt", "docs/roadmaps/mobile-implementation/07-suivi.md"]))
+        self.assertTrue(ios_required_for_paths(["MOBILE/shared/src/commonMain/A.kt"]))
+        self.assertTrue(ios_required_for_paths(["MOBILE/androidApp/A.kt", "API/Foo.cs"]))
+        self.assertTrue(early_receipt_paths(["MOBILE/shared/src/commonMain/A.kt", "MOBILE/androidApp/A.kt", "MOBILE/release-version.json", "docs/roadmaps/mobile-implementation/07-suivi.md"]))
+        for p in ("API/A.cs", ".github/workflows/production.yml", "MOBILE/distribution/dev_candidate.py", "tools/ci/classify-changes.mjs", "AGENTS.md", "MOBILE/unrecognized"):
+            self.assertFalse(early_receipt_paths(["MOBILE/androidApp/A.kt", p]))
+
+    def test_pending_ci_identity_still_strict(self):
+        run = {**source(), "status": "in_progress", "conclusion": None}
+        verify_run(run, allow_pending=True)
+        with self.assertRaises(ValueError):
+            verify_run(run)
+        for change in ({"event":"push"}, {"status":"completed","conclusion":"failure"}, {"workflow_id":99}):
+            with self.assertRaises(ValueError):
+                verify_run({**run, **change}, allow_pending=True)
+        event = {"action":"in_progress", "workflow_run":{**run, "id":789}}
+        self.assertEqual(self.request("workflow_run", event), (789, 123, True))
 
     def test_review_must_be_authentic_and_exact(self):
         verify_review([comment()], HEAD)

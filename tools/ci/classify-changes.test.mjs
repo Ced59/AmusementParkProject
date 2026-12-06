@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classify, changedPaths } from './classify-changes.mjs';
+import { classify, changedPaths, isPinnedMobileCiTransition } from './classify-changes.mjs';
 const cases = [
   [
     "docs-only",
@@ -199,7 +199,7 @@ const cases = [
   ]
 ];
 for (const [name, paths, event, expected] of cases) {
-  test(name, () => assert.deepEqual(classify(paths, event), expected));
+  test(name, () => assert.deepEqual(classify(paths, event), {...expected, mobile_ios: expected.mobile}));
 }
 test('invalid inputs fail closed', () => {
   assert.throws(() => classify(['../MOBILE/x'], 'push'));
@@ -250,20 +250,42 @@ test('real Git diff preserves deletion and cross-boundary rename', async () => {
 });
 
  test('dedicated Dev workflow is mobile-only; shared workflow remains Web', () => {
-  assert.deepEqual(classify(['.github/workflows/mobile-dev-distribution.yml'],'push'), {web:'false',web_ci:'false',mobile:'true',scope:'mobile'});
+  assert.deepEqual(classify(['.github/workflows/mobile-dev-distribution.yml'],'push'), {web:'false',web_ci:'false',mobile:'true',mobile_ios:'true',scope:'mobile'});
   assert.equal(classify(['.github/workflows/production.yml'],'push').web,'true');
   assert.equal(classify(['.github/workflows/unrecognized.yml'],'push').web,'true');
 });
 test('scope policy transition runs Web CI but does not deploy', () => {
   const paths=['tools/ci/classify-changes.mjs','tools/ci/classify-changes.test.mjs','.github/workflows/mobile-dev-distribution.yml','MOBILE/release-version.json'];
-  assert.deepEqual(classify(paths,'push'), {web:'false',web_ci:'true',mobile:'true',scope:'mobile'});
+  assert.deepEqual(classify(paths,'push'), {web:'false',web_ci:'true',mobile:'true',mobile_ios:'true',scope:'mobile'});
   assert.throws(()=>classify([...paths,'FRONT/AmusementPark/release-version.json'],'push'),/must not bump/);
   assert.equal(classify([...paths,'deploy/scripts/deploy.sh'],'push').web,'true');
 });
 
 test('qualification workflow is exact mobile-only, not a Web deployment or signing change', () => {
-  assert.deepEqual(classify(['.github/workflows/mobile-qualification.yml'],'push'), {web:'false',web_ci:'false',mobile:'true',scope:'mobile'});
+  assert.deepEqual(classify(['.github/workflows/mobile-qualification.yml'],'push'), {web:'false',web_ci:'false',mobile:'true',mobile_ios:'true',scope:'mobile'});
   assert.equal(classify(['.github/workflows/mobile-qualification-unknown.yml'],'push').web,'true');
   assert.equal(classify(['.github/workflows/mobile-qualification.yml','tools/ci/classify-changes.mjs','AGENTS.md'],'push').web,'false');
   assert.equal(classify(['.github/workflows/mobile-qualification.yml','API/Foo.cs'],'push').scope,'mixed');
+});
+
+test('Android-only skips iOS; shared, native iOS, version and unknown paths require it', () => {
+  for (const path of ['MOBILE/androidApp/src/main/A.kt','MOBILE/experiments/imp-005/androidApp/build.gradle.kts','MOBILE/shared/src/androidMain/kotlin/A.kt','MOBILE/shared/src/androidUnitTest/A.kt']) {
+    assert.equal(classify([path,'docs/roadmaps/mobile-implementation/07-suivi.md'],'pull_request').mobile_ios,'false');
+    assert.equal(classify([path,'API/Contract.cs'],'pull_request').mobile_ios,'true');
+  }
+  for (const path of ['MOBILE/shared/src/commonMain/A.kt','MOBILE/shared/src/iosMain/A.kt','MOBILE/iosApp/A.swift','MOBILE/release-version.json','MOBILE/unknown','MOBILE/shared/build.gradle.kts']) {
+    assert.equal(classify([path],'pull_request').mobile_ios,'true');
+  }
+  assert.equal(classify(['MOBILE/androidApp/src/A.kt','MOBILE/shared/src/commonMain/Removed.kt'],'pull_request').mobile_ios,'true');
+});
+test('only exact transition avoids Web deployment; Web changes retain normal checks', () => {
+  const paths=['.github/workflows/production.yml','tools/ci/classify-changes.mjs','MOBILE/distribution/dev_candidate.py'];
+  assert.equal(isPinnedMobileCiTransition('8c148c71eb63dc5638714f89526b4e6585072182','7216c9d0d65ae22437bd1370defa3cc80ce3aa4e'),true);
+  assert.equal(isPinnedMobileCiTransition('8c148c71eb63dc5638714f89526b4e6585072182','0'.repeat(40)),false);
+  assert.equal(isPinnedMobileCiTransition('7216c9d0d65ae22437bd1370defa3cc80ce3aa4e','8c148c71eb63dc5638714f89526b4e6585072182'),false);
+  assert.equal(classify(paths,'push',true).web,'false');
+  assert.equal(classify(paths,'push',true).web_ci,'true');
+  assert.equal(classify(paths,'push',true).mobile_ios,'true');
+  assert.equal(classify(paths,'push').web,'true');
+  assert.equal(classify([...paths,'API/Foo.cs'],'push',true).web,'true');
 });

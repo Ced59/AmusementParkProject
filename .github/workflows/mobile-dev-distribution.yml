@@ -6,12 +6,15 @@ on:
     paths:
       - 'MOBILE/distribution/**'
       - 'MOBILE/experiments/imp-005/androidApp/**'
+      - 'MOBILE/androidApp/**'
+      - 'MOBILE/shared/**'
+      - 'MOBILE/settings.gradle.kts'
       - '.github/workflows/mobile-dev-distribution.yml'
   issue_comment:
     types: [created, edited]
   workflow_run:
     workflows: ['Production CI/CD']
-    types: [completed]
+    types: [in_progress, completed]
   workflow_dispatch:
     inputs:
       source_run_id:
@@ -21,7 +24,7 @@ on:
 
 permissions: {}
 concurrency:
-  group: ${{ ((github.event_name == 'workflow_dispatch' && github.actor_id == '48866272' && github.ref == 'refs/heads/master' || github.event_name == 'issue_comment' && github.event.action == 'created' && github.event.issue.pull_request && github.event.comment.user.id == 48866272 && github.event.comment.author_association == 'OWNER' && startsWith(github.event.comment.body, '/apf-dev-apk ')) || (vars.APF_DEV_AUTO_SIGNING_ENABLED == 'true' && ((github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.id == 709471281) || (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.comment.user.id == 199175422 && github.event.comment.performed_via_github_app.slug == 'chatgpt-codex-connector' && contains(github.event.comment.body, '<!-- codex-review-state:v1 '))))) && 'apf-dev-distribution' || format('apf-dev-noop-{0}', github.run_id) }}
+  group: ${{ ((github.event_name == 'workflow_dispatch' && github.actor_id == '48866272' && github.ref == 'refs/heads/master' || github.event_name == 'issue_comment' && github.event.action == 'created' && github.event.issue.pull_request && github.event.comment.user.id == 48866272 && github.event.comment.author_association == 'OWNER' && startsWith(github.event.comment.body, '/apf-dev-apk ')) || (vars.APF_DEV_AUTO_SIGNING_ENABLED == 'true' && ((github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' && (github.event.action == 'in_progress' || github.event.workflow_run.conclusion == 'success') && github.event.workflow_run.head_repository.id == 709471281) || (github.event_name == 'issue_comment' && (github.event.action == 'created' || github.event.action == 'edited') && github.event.issue.pull_request && github.event.comment.user.id == 199175422 && github.event.comment.performed_via_github_app.slug == 'chatgpt-codex-connector' && contains(github.event.comment.body, '<!-- codex-review-state:v1 '))))) && 'apf-dev-distribution' || format('apf-dev-noop-{0}', github.run_id) }}
   cancel-in-progress: false
 
 jobs:
@@ -43,14 +46,32 @@ jobs:
       - name: Test trusted helper logic
         working-directory: MOBILE/distribution
         run: python3 -m unittest -v
+      - name: Select current mobile project
+        id: project
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f MOBILE/settings.gradle.kts ]]; then
+            echo 'root=MOBILE' >> "$GITHUB_OUTPUT"
+            echo 'task=assembleDevRelease' >> "$GITHUB_OUTPUT"
+            echo 'apk=MOBILE/androidApp/build/outputs/apk/dev/release/androidApp-dev-release-unsigned.apk' >> "$GITHUB_OUTPUT"
+          else
+            echo 'root=MOBILE/experiments/imp-005' >> "$GITHUB_OUTPUT"
+            echo 'task=assembleRelease' >> "$GITHUB_OUTPUT"
+            echo 'apk=MOBILE/experiments/imp-005/androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk' >> "$GITHUB_OUTPUT"
+          fi
       - name: Build unsigned fixture
-        working-directory: MOBILE/experiments/imp-005
+        working-directory: ${{ steps.project.outputs.root }}
+        env:
+          DEV_TASK: ${{ steps.project.outputs.task }}
         shell: bash
         run: |
           set -euo pipefail
           echo '7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
-          ./gradlew --no-daemon :androidApp:assembleRelease -PapfDevVersionCode=10000
+          ./gradlew --no-daemon ":androidApp:$DEV_TASK" -PapfDevVersionCode=10000
       - name: Sign and validate using throwaway CI key
+        env:
+          UNSIGNED_APK: ${{ steps.project.outputs.apk }}
         shell: bash
         run: |
           set -euo pipefail
@@ -61,7 +82,7 @@ jobs:
           export APF_DEV_KEY_PASSWORD=test-only-password
           keytool -genkeypair -keystore "$dir/fixture.p12" -storetype PKCS12 -alias apf-dev -keyalg RSA -keysize 2048 -validity 1 -dname CN=fixture -storepass:env APF_DEV_STORE_PASSWORD
           cert=$(keytool -exportcert -keystore "$dir/fixture.p12" -alias apf-dev -storepass:env APF_DEV_STORE_PASSWORD | sha256sum | cut -d' ' -f1)
-          apk=MOBILE/experiments/imp-005/androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
+          apk="$UNSIGNED_APK"
           digest=$(sha256sum "$apk" | cut -d' ' -f1)
           python3 MOBILE/distribution/sign_dev_apk.py --input "$apk" --output "$dir/fixture.apk" --keystore "$dir/fixture.p12" --build-tools "$ANDROID_HOME/build-tools/36.0.0" --input-sha256 "$digest" --certificate-sha256 "$cert" --version-code 10000 --version-name "$(python3 -c 'import json; print(json.load(open("MOBILE/release-version.json"))["version"])')"
           test -s "$dir/fixture.apk"
@@ -91,9 +112,9 @@ jobs:
       github.ref == 'refs/heads/master' &&
       github.event.repository.private == false &&
       vars.APF_DEV_DISTRIBUTION_ENABLED == 'true' &&
-      ((github.event_name == 'workflow_dispatch' && github.actor_id == '48866272' && github.ref == 'refs/heads/master' || github.event_name == 'issue_comment' && github.event.action == 'created' && github.event.issue.pull_request && github.event.comment.user.id == 48866272 && github.event.comment.author_association == 'OWNER' && startsWith(github.event.comment.body, '/apf-dev-apk ')) || (vars.APF_DEV_AUTO_SIGNING_ENABLED == 'true' && ((github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.id == 709471281) || (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.comment.user.id == 199175422 && github.event.comment.performed_via_github_app.slug == 'chatgpt-codex-connector' && contains(github.event.comment.body, '<!-- codex-review-state:v1 ')))))
+      ((github.event_name == 'workflow_dispatch' && github.actor_id == '48866272' && github.ref == 'refs/heads/master' || github.event_name == 'issue_comment' && github.event.action == 'created' && github.event.issue.pull_request && github.event.comment.user.id == 48866272 && github.event.comment.author_association == 'OWNER' && startsWith(github.event.comment.body, '/apf-dev-apk ')) || (vars.APF_DEV_AUTO_SIGNING_ENABLED == 'true' && ((github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' && (github.event.action == 'in_progress' || github.event.workflow_run.conclusion == 'success') && github.event.workflow_run.head_repository.id == 709471281) || (github.event_name == 'issue_comment' && (github.event.action == 'created' || github.event.action == 'edited') && github.event.issue.pull_request && github.event.comment.user.id == 199175422 && github.event.comment.performed_via_github_app.slug == 'chatgpt-codex-connector' && contains(github.event.comment.body, '<!-- codex-review-state:v1 ')))))
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 13
     permissions:
       contents: read
       actions: read
@@ -140,24 +161,41 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Select current mobile project
+        id: project
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f MOBILE/settings.gradle.kts ]]; then
+            echo 'root=MOBILE' >> "$GITHUB_OUTPUT"
+            echo 'task=assembleDevRelease' >> "$GITHUB_OUTPUT"
+            echo 'apk=MOBILE/androidApp/build/outputs/apk/dev/release/androidApp-dev-release-unsigned.apk' >> "$GITHUB_OUTPUT"
+          else
+            echo 'root=MOBILE/experiments/imp-005' >> "$GITHUB_OUTPUT"
+            echo 'task=assembleRelease' >> "$GITHUB_OUTPUT"
+            echo 'apk=MOBILE/experiments/imp-005/androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk' >> "$GITHUB_OUTPUT"
+          fi
       - name: Build reviewed tree with allocated candidate number
-        working-directory: MOBILE/experiments/imp-005
+        working-directory: ${{ steps.project.outputs.root }}
         env:
           SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
           DEV_CODE: ${{ needs.prepare.outputs.code }}
+          DEV_TASK: ${{ steps.project.outputs.task }}
         shell: bash
         run: |
           set -euo pipefail
           [[ "$(git rev-parse HEAD)" == "$SOURCE_SHA" ]]
           [[ "$DEV_CODE" =~ ^[1-9][0-9]{0,9}$ ]]
           echo '7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172  gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
-          ./gradlew --no-daemon :shared:testDebugUnitTest :androidApp:assembleRelease "-PapfDevVersionCode=$DEV_CODE"
+          ./gradlew --no-daemon :shared:testDebugUnitTest ":androidApp:$DEV_TASK" "-PapfDevVersionCode=$DEV_CODE"
       - name: Stage unsigned candidate
         id: package
+        env:
+          UNSIGNED_APK: ${{ steps.project.outputs.apk }}
         shell: bash
         run: |
           set -euo pipefail
-          cp MOBILE/experiments/imp-005/androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk "$RUNNER_TEMP/apf-dev-unsigned.apk"
+          cp "$UNSIGNED_APK" "$RUNNER_TEMP/apf-dev-unsigned.apk"
           printf 'sha256=%s\n' "$(sha256sum "$RUNNER_TEMP/apf-dev-unsigned.apk" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Upload single unsigned APK
         id: upload

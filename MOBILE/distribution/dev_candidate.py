@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import time
 
 REPO = "Ced59/AmusementParkProject"
 REPO_ID = 709471281
@@ -14,10 +15,47 @@ CI_WORKFLOW_ID = 282483164
 CI_PATH = ".github/workflows/production.yml"
 REVIEW_BOT_ID = 199175422
 LEDGER = "refs/tags/mobile/dev/build/"
-REQUIRED_JOBS = (
-    "Required CI", "Classify changes and test CI policy", "Mobile version and policy",
-    "Mobile Android build and tests", "Mobile iOS simulator build and tests",
+ANDROID_REQUIRED_JOBS = (
+    "Classify changes and test CI policy", "Mobile version and policy",
+    "Mobile Android build and tests",
 )
+IOS_JOB = "Mobile iOS simulator build and tests"
+REQUIRED_JOBS = ("Required CI", *ANDROID_REQUIRED_JOBS, IOS_JOB)
+
+
+class PendingCI(ValueError):
+    """Eligible internal receipt is waiting for its exact Android jobs."""
+
+
+def mobile_doc(path):
+    return ((path.startswith("docs/roadmaps/mobile-implementation/") and path.endswith(".md"))
+            or re.fullmatch(r"docs/(?:architecture|product)/mobile-[^/]+\.md", path) is not None
+            or path == "docs/roadmaps/mobile-implementation-roadmap.md")
+
+
+def android_only_path(path):
+    return re.match(r"^(MOBILE/|MOBILE/experiments/imp-005/)(androidApp/|shared/src/(androidMain|androidUnitTest|androidInstrumentedTest)/)", path) is not None
+
+
+def ios_required_for_paths(paths):
+    mobile_paths = [p for p in paths if not mobile_doc(p)]
+    return not mobile_paths or not all(android_only_path(p) for p in mobile_paths)
+
+
+def early_receipt_paths(paths):
+    # Closed allowlist: no web, signing infrastructure, policy, unknown root files
+    # or generic documentation. Workflow/CI changes must bootstrap on master.
+    roots = ("MOBILE/", "MOBILE/experiments/imp-005/")
+    prefixes = ("androidApp/", "iosApp/", "shared/", "gradle/", "scripts/")
+    files = ("settings.gradle.kts", "build.gradle.kts", "gradle.properties",
+             "gradlew", "gradlew.bat", ".gitignore", "README.md")
+    def app_path(p):
+        return p == "MOBILE/release-version.json" or any(
+            p.startswith(root) and (p[len(root):].startswith(prefixes) or p[len(root):] in files)
+            for root in roots)
+    return bool(paths) and any(app_path(p) for p in paths) and all(
+        app_path(p) or mobile_doc(p) for p in paths)
+
 
 
 def require(condition, message):
@@ -41,24 +79,37 @@ def api(path, *args):
     ))
 
 
-def verify_run(run):
+def verify_run(run, allow_pending=False):
     require(run.get("workflow_id") == CI_WORKFLOW_ID and run.get("path") == CI_PATH,
             "Not the approved CI workflow")
     require((run.get("repository") or {}).get("id") == REPO_ID
             and (run.get("head_repository") or {}).get("id") == REPO_ID, "Foreign repository")
-    require(run.get("status") == "completed" and run.get("conclusion") == "success", "Source CI not green")
+    green = run.get("status") == "completed" and run.get("conclusion") == "success"
+    pending = (allow_pending and run.get("event") == "pull_request"
+               and run.get("status") in ("queued", "in_progress") and run.get("conclusion") is None)
+    require(green or pending, "Source CI not green")
     require(run.get("event") in ("pull_request", "push"), "Unsupported source event")
     sha(run["head_sha"])
     positive(run["run_attempt"])
 
 
-def verify_jobs(payload):
+def verify_jobs(payload, ios_required=True, early=False):
     jobs = payload["jobs"]
     require(payload["total_count"] == len(jobs), "Incomplete CI job list")
-    for name in REQUIRED_JOBS:
+    names = ANDROID_REQUIRED_JOBS if early else REQUIRED_JOBS
+    if early:
+        # A known failure or cancellation always stops a new signature.
+        require(not any(j["status"] == "completed" and
+                        j.get("conclusion") not in ("success", "skipped") for j in jobs),
+                "CI already contains a failed or cancelled job")
+    for name in names:
         matches = [j for j in jobs if j["name"] == name]
+        require(len(matches) <= 1, "Ambiguous CI job: " + name)
+        if early and (not matches or matches[0]["status"] != "completed"):
+            raise PendingCI("Android receipt waiting for " + name)
+        allowed = ("success", "skipped") if name == IOS_JOB and not ios_required else ("success",)
         require(len(matches) == 1 and matches[0]["status"] == "completed"
-                and matches[0]["conclusion"] == "success", "CI job not green: " + name)
+                and matches[0]["conclusion"] in allowed, "CI job not green: " + name)
 
 
 def verify_review(comments, head):
@@ -124,9 +175,10 @@ def requested_source():
     if event in ("issue_comment", "workflow_run"):
         payload = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
         if event == "workflow_run":
-            require(automatic_enabled() and payload["action"] == "completed", "Automatic CI trigger disabled")
+            require(automatic_enabled() and payload["action"] in ("in_progress", "completed"),
+                    "Automatic CI trigger disabled")
             run = payload["workflow_run"]
-            verify_run(run)
+            verify_run(run, allow_pending=payload["action"] == "in_progress")
             require(run["event"] == "pull_request" and len(run["pull_requests"]) == 1,
                     "Automatic builds require exactly one PR")
             return positive(run["id"]), positive(run["pull_requests"][0]["number"]), True
@@ -187,12 +239,13 @@ def candidate(source_id, requested_pr, automatic=False):
     verify_environment(api("environments/apf-dev-signing"),
                        api("environments/apf-dev-signing/deployment-branch-policies?per_page=100"), automatic_enabled())
     source = api("actions/runs/" + str(source_id))
-    verify_run(source)
+    verify_run(source, allow_pending=automatic)
+    early = source["status"] != "completed"
+    ios_required = True
     master = sha(api("git/ref/heads/master")["object"]["sha"])
     require(os.environ["GITHUB_SHA"] == master, "Trusted workflow revision is no longer current master")
     head = sha(source["head_sha"])
     attempt = positive(source["run_attempt"])
-    verify_jobs(api(f"actions/runs/{source_id}/attempts/{attempt}/jobs?per_page=100"))
     pr_number = 0
     if source["event"] == "pull_request":
         require(len(source["pull_requests"]) == 1, "Missing PR association")
@@ -209,16 +262,26 @@ def candidate(source_id, requested_pr, automatic=False):
         # Bootstrap such infrastructure on master after normal CI/review instead.
         files = comparison.get("files")
         require(isinstance(files, list) and 0 < len(files) < 300, "Missing or too many changed paths for verified distribution")
+        paths = []
         for file in files:
             for path in (file["filename"], file.get("previous_filename", "")):
+                if not path:
+                    continue
                 require(not (path.startswith(".github/workflows/") or path.startswith("tools/ci/")
                              or path.startswith("MOBILE/distribution/")),
                         "Distribution infrastructure changes require reviewed master bootstrap")
+                paths.append(path)
+        ios_required = ios_required_for_paths(paths)
+        if early:
+            require(automatic and early_receipt_paths(paths),
+                    "Early receipt requires exact application-only changes")
         pages = api(f"issues/{pr_number}/comments?per_page=100", "--paginate", "--slurp")
         verify_review([comment for page in pages for comment in page], head)
     else:
         require(requested_pr is None and source["head_branch"] == "master" and head == master,
                 "Bootstrap requires the current master push CI")
+    verify_jobs(api(f"actions/runs/{source_id}/attempts/{attempt}/jobs?per_page=100"),
+                ios_required=ios_required, early=early)
     manifest = json.loads(base64.b64decode(api("contents/MOBILE/release-version.json?ref=" + head)["content"]))
     version = manifest["version"]
     require(isinstance(version, str) and re.fullmatch(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", version),
@@ -276,7 +339,16 @@ def main():
     args = parser.parse_args()
     try:
         source_id, requested_pr, automatic = requested_source()
-        values = candidate(source_id, requested_pr, automatic)
+        # Poll only eligible, authenticated automatic requests waiting on Android.
+        # Reserve/sign never wait and independently revalidate the current candidate.
+        for retry in range(19 if automatic and args.operation == "prepare" else 1):
+            try:
+                values = candidate(source_id, requested_pr, automatic)
+                break
+            except PendingCI:
+                if not automatic or args.operation != "prepare" or retry == 18:
+                    raise
+                time.sleep(30)
         if automatic and args.operation in ("prepare", "reserve"):
             require_new_automatic_head(values["source_sha"])
     except ValueError as exc:
