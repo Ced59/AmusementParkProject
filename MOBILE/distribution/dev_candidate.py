@@ -37,9 +37,17 @@ def android_only_path(path):
     return re.match(r"^(MOBILE/|MOBILE/experiments/imp-005/)(androidApp/|shared/src/(androidMain|androidUnitTest|androidInstrumentedTest)/)", path) is not None
 
 
+def documentation_path(path):
+    # Match the general documentation classification in tools/ci/classify-changes.mjs.
+    # This is deliberately separate from the narrower early-receipt allowlist.
+    return ((path.startswith("docs/") and path.endswith(".md"))
+            or path in ("README.md", "AGENTS.md")
+            or (path.startswith("docs/roadmaps/world-integration/") and path.endswith(".json")))
+
+
 def ios_required_for_paths(paths):
-    mobile_paths = [p for p in paths if not mobile_doc(p)]
-    return not mobile_paths or not all(android_only_path(p) for p in mobile_paths)
+    changed = [p for p in paths if not documentation_path(p)]
+    return not changed or not all(android_only_path(p) for p in changed)
 
 
 def early_receipt_paths(paths):
@@ -93,9 +101,10 @@ def verify_run(run, allow_pending=False):
     positive(run["run_attempt"])
 
 
-def verify_jobs(payload, ios_required=True, early=False):
+def verify_jobs(payload, ios_required=True, early=False, trusted_master_push=False):
     jobs = payload["jobs"]
     require(payload["total_count"] == len(jobs), "Incomplete CI job list")
+    require(not (early and trusted_master_push), "Master bootstrap requires complete CI")
     names = ANDROID_REQUIRED_JOBS if early else REQUIRED_JOBS
     if early:
         # A known failure or cancellation always stops a new signature.
@@ -107,7 +116,9 @@ def verify_jobs(payload, ios_required=True, early=False):
         require(len(matches) <= 1, "Ambiguous CI job: " + name)
         if early and (not matches or matches[0]["status"] != "completed"):
             raise PendingCI("Android receipt waiting for " + name)
-        allowed = ("success", "skipped") if name == IOS_JOB and not ios_required else ("success",)
+        # On an exact current master push, the trusted Required CI aggregate
+        # already verified the full push-range classification, including the iOS skip.
+        allowed = ("success", "skipped") if name == IOS_JOB and (not ios_required or trusted_master_push) else ("success",)
         require(len(matches) == 1 and matches[0]["status"] == "completed"
                 and matches[0]["conclusion"] in allowed, "CI job not green: " + name)
 
@@ -281,7 +292,8 @@ def candidate(source_id, requested_pr, automatic=False):
         require(requested_pr is None and source["head_branch"] == "master" and head == master,
                 "Bootstrap requires the current master push CI")
     verify_jobs(api(f"actions/runs/{source_id}/attempts/{attempt}/jobs?per_page=100"),
-                ios_required=ios_required, early=early)
+                ios_required=ios_required, early=early,
+                trusted_master_push=source["event"] == "push")
     manifest = json.loads(base64.b64decode(api("contents/MOBILE/release-version.json?ref=" + head)["content"]))
     version = manifest["version"]
     require(isinstance(version, str) and re.fullmatch(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", version),

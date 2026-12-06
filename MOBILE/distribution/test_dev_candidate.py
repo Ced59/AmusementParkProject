@@ -91,11 +91,32 @@ class CandidateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify_jobs(payload)
         self.assertFalse(ios_required_for_paths(["MOBILE/androidApp/src/A.kt", "docs/roadmaps/mobile-implementation/07-suivi.md"]))
+        for doc in ("AGENTS.md", "README.md", "docs/security/policy.md", "docs/roadmaps/world-integration/france.json"):
+            self.assertFalse(ios_required_for_paths(["MOBILE/androidApp/A.kt", doc]))
+            self.assertFalse(early_receipt_paths(["MOBILE/androidApp/A.kt", doc]))
+        self.assertTrue(ios_required_for_paths(["MOBILE/androidApp/A.kt", "docs/scripts/a.py"]))
         self.assertTrue(ios_required_for_paths(["MOBILE/shared/src/commonMain/A.kt"]))
         self.assertTrue(ios_required_for_paths(["MOBILE/androidApp/A.kt", "API/Foo.cs"]))
         self.assertTrue(early_receipt_paths(["MOBILE/shared/src/commonMain/A.kt", "MOBILE/androidApp/A.kt", "MOBILE/release-version.json", "docs/roadmaps/mobile-implementation/07-suivi.md"]))
         for p in ("API/A.cs", ".github/workflows/production.yml", "MOBILE/distribution/dev_candidate.py", "tools/ci/classify-changes.mjs", "AGENTS.md", "MOBILE/unrecognized"):
             self.assertFalse(early_receipt_paths(["MOBILE/androidApp/A.kt", p]))
+
+    def test_master_bootstrap_uses_trusted_complete_aggregate(self):
+        jobs = [{"name": n, "status": "completed", "conclusion": "success"} for n in REQUIRED_JOBS]
+        next(j for j in jobs if j["name"] == IOS_JOB)["conclusion"] = "skipped"
+        payload = {"total_count": len(jobs), "jobs": jobs}
+        verify_jobs(payload, trusted_master_push=True)
+        for name in ("Required CI", "Mobile Android build and tests", "Mobile version and policy"):
+            bad = deepcopy(payload)
+            next(j for j in bad["jobs"] if j["name"] == name)["conclusion"] = "failure"
+            with self.assertRaises(ValueError):
+                verify_jobs(bad, trusted_master_push=True)
+        with self.assertRaises(ValueError):
+            verify_jobs(payload, early=True, trusted_master_push=True)
+        bad = deepcopy(payload)
+        next(j for j in bad["jobs"] if j["name"] == IOS_JOB)["conclusion"] = "failure"
+        with self.assertRaises(ValueError):
+            verify_jobs(bad, trusted_master_push=True)
 
     def test_pending_ci_identity_still_strict(self):
         run = {**source(), "status": "in_progress", "conclusion": None}
