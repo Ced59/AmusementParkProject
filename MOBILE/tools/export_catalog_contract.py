@@ -23,7 +23,9 @@ def main():
     raw = OUT / "raw.json"
     commit = run("git", "rev-parse", "HEAD", capture_output=True, text=True).stdout.strip()
     run(sys.executable, "-m", "unittest", "discover", "-s", str(MOBILE / "tools"), "-p", "test_*openapi.py")
-    run("dotnet", "run", "--project", str(MOBILE / "tools" / "OpenApiExport"), "--configuration", "Release", "--no-launch-profile", "--", str(raw))
+    # Match the existing unprivileged backend PR configuration. No license secret
+    # is supplied and no package license/build target is disabled.
+    run("dotnet", "run", "--project", str(MOBILE / "tools" / "OpenApiExport"), "--configuration", "Debug", "--no-launch-profile", "--", str(raw))
     run(sys.executable, str(MOBILE / "tools" / "project_openapi.py"), str(raw), str(OUT), "--commit", commit)
     projected = (OUT / "catalog.openapi.json").read_bytes()
     if projected != encode(project(json.loads(raw.read_bytes()))):
