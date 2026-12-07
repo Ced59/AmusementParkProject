@@ -67,3 +67,16 @@ val verifyArchitecture by tasks.registering {
 tasks.matching { it.name == "testDebugUnitTest" || it.name == "iosSimulatorArm64Test" || it.name == "iosX64Test" }.configureEach {
     dependsOn(verifyArchitecture)
 }
+
+// Metadata-only .NET export runs on the existing Linux Android CI job; never on APK assembly/signing.
+val verifyPublicOpenApi by tasks.registering(Exec::class) {
+    group = "verification"
+    description = "Export and compare the public catalogue HTTP contract without MongoDB."
+    workingDir(rootProject.projectDir)
+    commandLine("python3", rootProject.file("tools/export_catalog_contract.py").absolutePath)
+}
+if (System.getenv("GITHUB_ACTIONS") == "true" && System.getProperty("os.name").startsWith("Linux")) {
+    tasks.matching { it.name == "testDebugUnitTest" }.configureEach {
+        dependsOn(verifyPublicOpenApi)
+    }
+}
