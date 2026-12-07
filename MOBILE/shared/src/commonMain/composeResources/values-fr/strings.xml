@@ -42,4 +42,8 @@
     <string name="upcoming">À venir</string>
     <string name="privacy">Confidentialité</string>
     <string name="retry">Réessayer</string>
+    <string name="rate_limit">Trop de requêtes. Réessaie plus tard.</string>
+    <string name="rate_limit_delay">Trop de requêtes. Le serveur recommande d’attendre %1$d secondes avant de réessayer.</string>
+    <string name="service_unavailable">Service temporairement indisponible. Réessaie plus tard.</string>
+    <string name="server_unavailable">Le serveur est temporairement inaccessible.</string>
 </resources>

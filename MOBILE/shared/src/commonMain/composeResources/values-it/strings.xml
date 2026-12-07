@@ -42,4 +42,8 @@
     <string name="upcoming">Prossimamente</string>
     <string name="privacy">Privacy</string>
     <string name="retry">Riprova</string>
+    <string name="rate_limit">Troppe richieste. Riprova più tardi.</string>
+    <string name="rate_limit_delay">Troppe richieste. Il server consiglia di attendere %1$d secondi.</string>
+    <string name="service_unavailable">Servizio temporaneamente non disponibile. Riprova più tardi.</string>
+    <string name="server_unavailable">Il server è temporaneamente irraggiungibile.</string>
 </resources>

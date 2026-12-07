@@ -42,4 +42,8 @@
     <string name="upcoming">Binnenkort</string>
     <string name="privacy">Privacy</string>
     <string name="retry">Opnieuw proberen</string>
+    <string name="rate_limit">Te veel verzoeken. Probeer het later opnieuw.</string>
+    <string name="rate_limit_delay">Te veel verzoeken. De server raadt aan %1$d seconden te wachten.</string>
+    <string name="service_unavailable">Dienst tijdelijk niet beschikbaar. Probeer het later opnieuw.</string>
+    <string name="server_unavailable">De server is tijdelijk onbereikbaar.</string>
 </resources>

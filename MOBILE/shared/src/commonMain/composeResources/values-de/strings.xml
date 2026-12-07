@@ -42,4 +42,8 @@
     <string name="upcoming">Demnächst</string>
     <string name="privacy">Datenschutz</string>
     <string name="retry">Erneut versuchen</string>
+    <string name="rate_limit">Zu viele Anfragen. Versuche es später erneut.</string>
+    <string name="rate_limit_delay">Zu viele Anfragen. Der Server empfiehlt %1$d Sekunden Wartezeit.</string>
+    <string name="service_unavailable">Dienst vorübergehend nicht verfügbar. Versuche es später erneut.</string>
+    <string name="server_unavailable">Der Server ist vorübergehend nicht erreichbar.</string>
 </resources>

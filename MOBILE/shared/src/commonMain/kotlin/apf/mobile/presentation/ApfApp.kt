@@ -29,18 +29,20 @@ fun ApfApp(
     environmentName: String,
     version: String,
     preferences: LocalPreferences,
+    onAppearanceChanged: (Boolean) -> Unit = {},
     systemBack: @Composable (Boolean, () -> Unit) -> Unit = { _, _ -> },
 ) {
     val environment = remember(environmentName) { Environment.fromName(environmentName) }
     val graph = remember(environment) { AppGraph(environment) }
     DisposableEffect(graph) { onDispose { graph.close() } }
-    ApfShell(environment, version, preferences, graph.browse, systemBack)
+    ApfShell(environment, version, preferences, graph.browse, onAppearanceChanged, systemBack)
 }
 
 @Composable
 internal fun ApfShell(
     environment: Environment, version: String, preferences: LocalPreferences,
-    browse: BrowseParks, systemBack: @Composable (Boolean, () -> Unit) -> Unit = { _, _ -> },
+    browse: BrowseParks, onAppearanceChanged: (Boolean) -> Unit = {},
+    systemBack: @Composable (Boolean, () -> Unit) -> Unit = { _, _ -> },
 ) {
     var appearance by remember(preferences) { mutableStateOf(Appearance.fromStored(preferences.readAppearance())) }
     var onboarding by remember(preferences) { mutableStateOf(!preferences.onboardingDismissed()) }
@@ -129,7 +131,9 @@ internal fun ApfShell(
     }
 
     systemBack(destination != Destination.HOME, ::goBack)
-    ApfTheme(dark = appearance.isDark(isSystemInDarkTheme())) {
+    val dark = appearance.isDark(isSystemInDarkTheme())
+    SideEffect { onAppearanceChanged(dark) }
+    ApfTheme(dark = dark) {
         ApfScaffold {
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -252,7 +256,13 @@ private fun CatalogScreen(
 }
 @Composable
 private fun message(result: CatalogResult<*>): String = when (result) {
-    is CatalogResult.HttpError -> stringResource(Res.string.http_error, result.status)
+    is CatalogResult.HttpError -> when (result.status) {
+        429 -> result.retryAfterSeconds?.let { stringResource(Res.string.rate_limit_delay, it.toInt()) }
+            ?: stringResource(Res.string.rate_limit)
+        503 -> stringResource(Res.string.service_unavailable)
+        502, 504 -> stringResource(Res.string.server_unavailable)
+        else -> stringResource(Res.string.http_error, result.status)
+    }
     CatalogResult.NetworkError -> stringResource(Res.string.network_error)
     CatalogResult.InvalidResponse -> stringResource(Res.string.invalid_response)
     CatalogResult.Unconfigured -> stringResource(Res.string.unconfigured)

@@ -42,4 +42,8 @@
     <string name="upcoming">Coming next</string>
     <string name="privacy">Privacy</string>
     <string name="retry">Try again</string>
+    <string name="rate_limit">Too many requests. Try again later.</string>
+    <string name="rate_limit_delay">Too many requests. The server suggests waiting %1$d seconds before retrying.</string>
+    <string name="service_unavailable">Service temporarily unavailable. Try again later.</string>
+    <string name="server_unavailable">The server is temporarily unreachable.</string>
 </resources>

@@ -42,4 +42,8 @@
     <string name="upcoming">Wkrótce</string>
     <string name="privacy">Prywatność</string>
     <string name="retry">Spróbuj ponownie</string>
+    <string name="rate_limit">Zbyt wiele żądań. Spróbuj ponownie później.</string>
+    <string name="rate_limit_delay">Zbyt wiele żądań. Serwer zaleca odczekanie %1$d sekund.</string>
+    <string name="service_unavailable">Usługa chwilowo niedostępna. Spróbuj ponownie później.</string>
+    <string name="server_unavailable">Serwer jest chwilowo niedostępny.</string>
 </resources>

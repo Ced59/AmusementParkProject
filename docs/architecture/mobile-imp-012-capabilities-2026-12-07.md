@@ -1,0 +1,7 @@
+# IMP-012 — audit et première tranche
+
+Le GET public/capabilities existant est une collection de {key,isEnabled}, anonymous, no-store. PublicFeatureCapabilityReader filtre ExposeToClient et applique déjà les conditions Live. Ne pas modifier ce contrat Web, ne pas transformer une liste de flags en enveloppe et ne pas mettre en cache la réponse no-store. Préférer une route mobile additive distincte si besoin, avec projection des flags publics uniquement, version/schema/pack, maintenance, TTL/ETag, valeurs sûres par défaut, aucun identifiant local. Déploiement API additif avant activation de l'app, selon CI et politique Web. Auditer coût et latence avant bootstrap automatique ; aucun fan-out initial.
+
+Première tranche : erreurs 429 et 502/503/504 distinguées, Retry-After delta-seconds borné (HTTP-date restant à traiter), aucun retry automatique. Correction du contraste des icônes de barres Android lors du thème forcé. Tests mock ajoutés, CI non encore exécutée. Ne pas interpréter 503 comme preuve de maintenance planifiée. Aucune API/Web modifiée à ce stade. Lecture locale compatible et cache borné à finaliser ; aucun pack durable ni MOB soldé.
+
+Design : les captures de la recette 0.1.3 confirment la navigation fonctionnelle, pas le design final. Prévoir amélioration progressive, navigation iconographique, accueil et cartes riches à partir des médias autorisés, respect V6 et accessibilité ; aucun média fictif dans le catalogue réel. Recherche fermés/alias reste hors périmètre.

@@ -5,7 +5,7 @@ import apf.mobile.domain.ParkDetail
 
 sealed interface CatalogResult<out T> {
     data class Data<T>(val value: T) : CatalogResult<T>
-    data class HttpError(val status: Int, val validProblemDetails: Boolean = false) : CatalogResult<Nothing>
+    data class HttpError(val status: Int, val validProblemDetails: Boolean = false, val retryAfterSeconds: Long? = null) : CatalogResult<Nothing>
     data object NetworkError : CatalogResult<Nothing>
     data object InvalidResponse : CatalogResult<Nothing>
     data object Unconfigured : CatalogResult<Nothing>
