@@ -14,8 +14,8 @@ ROOT = MOBILE.parent
 OUT = MOBILE / "tools" / "build" / "openapi"
 
 
-def run(*args, **kwargs):
-    return subprocess.run(args, cwd=ROOT, check=True, timeout=600, **kwargs)
+def run(*args, cwd=ROOT, **kwargs):
+    return subprocess.run(args, cwd=cwd, check=True, timeout=600, **kwargs)
 
 
 def main():
@@ -25,7 +25,9 @@ def main():
     run(sys.executable, "-m", "unittest", "discover", "-s", str(MOBILE / "tools"), "-p", "test_*openapi.py")
     # Match the existing unprivileged backend PR configuration. No license secret
     # is supplied and no package license/build target is disabled.
-    run("dotnet", "run", "--project", str(MOBILE / "tools" / "OpenApiExport"), "--configuration", "Debug", "--no-launch-profile", "--", str(raw))
+    exporter = MOBILE / "tools" / "OpenApiExport"
+    run("dotnet", "--version", cwd=exporter)
+    run("dotnet", "run", "--project", str(exporter), "--configuration", "Debug", "--no-launch-profile", "--", str(raw), cwd=exporter)
     run(sys.executable, str(MOBILE / "tools" / "project_openapi.py"), str(raw), str(OUT), "--commit", commit)
     projected = (OUT / "catalog.openapi.json").read_bytes()
     if projected != encode(project(json.loads(raw.read_bytes()))):
