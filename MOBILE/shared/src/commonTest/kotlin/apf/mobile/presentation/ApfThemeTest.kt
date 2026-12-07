@@ -31,9 +31,12 @@ class ApfThemeTest {
             for (accent in listOf(p.orange, p.lime, p.sky)) {
                 assertTrue(contrast(p.onAccent, accent) >= 4.5f, "dark=$dark accent=$accent")
             }
-            // The dark canonical outline is decorative on elevated panels; essential controls
-            // use the muted ink or focused action ink (verified above).
-            assertTrue(contrast(p.line, p.paper) >= 3f)
+            // Decorative outlines are distinct from essential control boundaries.
+            for (surface in listOf(p.paper, p.panel, p.field)) {
+                assertTrue(contrast(p.controlLine, surface) >= 3f)
+                assertTrue(contrast(p.ink, surface) >= 4.5f)
+            }
+            assertTrue(contrast(p.ink, p.orange) >= 3f)
         }
     }
 }

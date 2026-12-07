@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore">Ontdek parken</string>
+    <string name="park_name">Parknaam</string>
+    <string name="show_parks">Toon parken</string>
+    <string name="search">Zoeken</string>
+    <string name="back">Terug naar de parken</string>
+    <string name="discover">Ontdekken</string>
+    <string name="attractions">Attracties: %1$d</string>
+    <string name="shows">Shows: %1$d</string>
+    <string name="restaurants">Restaurants: %1$d</string>
+    <string name="shops">Winkels: %1$d</string>
+    <string name="no_stats">Statistieken zijn niet beschikbaar.</string>
+    <string name="source">Bron: openbare catalogus van Amusement Parks Fun</string>
+    <string name="staging_missing">Geen stagingserver geconfigureerd.</string>
+    <string name="no_parks">Geen parken gevonden.</string>
+    <string name="page">Pagina %1$d</string>
+    <string name="page_total">Pagina %1$d / %2$d</string>
+    <string name="previous">Vorige</string>
+    <string name="next">Volgende</string>
+    <string name="intro">Ontdek de echte catalogus. Geen account of locatie nodig.</string>
+    <string name="http_error">De server gaf HTTP %1$d terug. Probeer opnieuw.</string>
+    <string name="network_error">Verbinding niet mogelijk. Controleer je netwerk en probeer opnieuw.</string>
+    <string name="invalid_response">De ontvangen gegevens zijn niet bruikbaar. Probeer het later opnieuw.</string>
+    <string name="unconfigured">Geen server geconfigureerd.</string>
+    <string name="loading">Laden…</string>
+</resources>

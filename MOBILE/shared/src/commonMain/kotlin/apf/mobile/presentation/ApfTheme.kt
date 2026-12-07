@@ -21,6 +21,7 @@ internal data class ApfPalette(
     val orange: Color, val lime: Color, val sky: Color,
     val actionInk: Color, val successInk: Color, val infoInk: Color,
     val dangerInk: Color, val onAccent: Color,
+    val controlLine: Color = muted,
 )
 
 internal fun apfPalette(dark: Boolean): ApfPalette = if (dark) {
@@ -34,7 +35,7 @@ internal fun apfPalette(dark: Boolean): ApfPalette = if (dark) {
 } else {
     ApfPalette(
         Color(0xFFF7F6F0), Color(0xFF19201D), Color(0xFF57605A),
-        Color(0xFFEEEFE8), Color(0xFFFFFFFF), Color(0xFF57605A), Color(0xFFD8DDD5),
+        Color(0xFFEEEFE8), Color(0xFFFFFFFF), Color(0xFFAEB7AE), Color(0xFFD8DDD5),
         Color(0xFFE54B28), Color(0xFFD5ED60), Color(0xFF0C8CA3),
         Color(0xFF9A2C15), Color(0xFF495A00), Color(0xFF075F6E),
         Color(0xFF9C1643), Color(0xFF101512),
@@ -63,8 +64,11 @@ internal fun ApfTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composabl
         tertiaryContainer = p.panel, onTertiaryContainer = p.ink,
         background = p.paper, onBackground = p.ink,
         surface = p.panel, onSurface = p.ink,
+        surfaceDim = p.paper, surfaceBright = p.field,
+        surfaceContainerLowest = p.field, surfaceContainerLow = p.paper,
+        surfaceContainer = p.panel, surfaceContainerHigh = p.panel, surfaceContainerHighest = p.field,
         surfaceVariant = p.field, onSurfaceVariant = p.muted,
-        outline = p.line, outlineVariant = p.weakLine, surfaceTint = Color.Transparent,
+        outline = p.controlLine, outlineVariant = p.weakLine, surfaceTint = Color.Transparent,
         error = p.dangerInk, onError = p.onAccent,
         errorContainer = p.panel, onErrorContainer = p.dangerInk,
         inverseSurface = p.ink, inverseOnSurface = p.paper, inversePrimary = apfPalette(false).actionInk,
@@ -77,8 +81,11 @@ internal fun ApfTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composabl
         tertiaryContainer = p.panel, onTertiaryContainer = p.ink,
         background = p.paper, onBackground = p.ink,
         surface = p.panel, onSurface = p.ink,
+        surfaceDim = p.paper, surfaceBright = p.field,
+        surfaceContainerLowest = p.field, surfaceContainerLow = p.paper,
+        surfaceContainer = p.panel, surfaceContainerHigh = p.panel, surfaceContainerHighest = p.field,
         surfaceVariant = p.field, onSurfaceVariant = p.muted,
-        outline = p.line, outlineVariant = p.weakLine, surfaceTint = Color.Transparent,
+        outline = p.controlLine, outlineVariant = p.weakLine, surfaceTint = Color.Transparent,
         error = p.dangerInk, onError = Color.White,
         errorContainer = p.panel, onErrorContainer = p.dangerInk,
         inverseSurface = p.ink, inverseOnSurface = p.paper, inversePrimary = apfPalette(true).actionInk,

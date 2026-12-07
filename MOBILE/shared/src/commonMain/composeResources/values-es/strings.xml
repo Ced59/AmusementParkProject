@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore">Explorar parques</string>
+    <string name="park_name">Nombre del parque</string>
+    <string name="show_parks">Mostrar parques</string>
+    <string name="search">Buscar</string>
+    <string name="back">Volver a los parques</string>
+    <string name="discover">Descubrir</string>
+    <string name="attractions">Atracciones: %1$d</string>
+    <string name="shows">Espectáculos: %1$d</string>
+    <string name="restaurants">Restaurantes: %1$d</string>
+    <string name="shops">Tiendas: %1$d</string>
+    <string name="no_stats">Las estadísticas no están disponibles.</string>
+    <string name="source">Fuente: catálogo público de Amusement Parks Fun</string>
+    <string name="staging_missing">No hay servidor de pruebas configurado.</string>
+    <string name="no_parks">No se encontraron parques.</string>
+    <string name="page">Página %1$d</string>
+    <string name="page_total">Página %1$d / %2$d</string>
+    <string name="previous">Anterior</string>
+    <string name="next">Siguiente</string>
+    <string name="intro">Explora el catálogo real. No se requiere cuenta ni ubicación.</string>
+    <string name="http_error">El servidor devolvió HTTP %1$d. Inténtalo de nuevo.</string>
+    <string name="network_error">No se puede conectar. Comprueba tu red e inténtalo de nuevo.</string>
+    <string name="invalid_response">Los datos recibidos no se pueden utilizar. Inténtalo más tarde.</string>
+    <string name="unconfigured">No hay servidor configurado.</string>
+    <string name="loading">Cargando…</string>
+</resources>

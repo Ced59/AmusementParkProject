@@ -12,11 +12,16 @@ sdk="$(xcrun --sdk iphonesimulator --show-sdk-path)"
 version="$(python3 -c 'import json; print(json.load(open("release-version.json"))["version"])')"
 build="$(python3 -c 'import json; print(json.load(open("release-version.json"))["iosBuildNumber"])')"
 mkdir -p build/ios/APF.app
+# The standalone Swift host does not run Xcode's embedAndSign resource task.
+BUILT_PRODUCTS_DIR="$PWD/build/ios" UNLOCALIZED_RESOURCES_FOLDER_PATH=APF.app \
+    ./gradlew --no-daemon :shared:syncComposeResourcesForIos \
+    -Pcompose.ios.resources.platform=iphonesimulator -Pcompose.ios.resources.archs="$arch"
+test -n "$(find build/ios/APF.app/compose-resources -type f -print -quit)"
 xcrun --sdk iphonesimulator swiftc -parse-as-library -sdk "$sdk" -target "${arch}-apple-ios16.0-simulator" -F "$framework" -framework ApfShared iosApp/APFApp.swift -o build/ios/APF.app/APF
 python3 - "$version" "$build" <<'PY'
 import plistlib, sys
 with open("build/ios/APF.app/Info.plist", "wb") as stream:
-    plistlib.dump({"CFBundleIdentifier": "fun.amusementparks.dev", "CFBundleName": "APF Dev", "CFBundleExecutable": "APF", "CFBundlePackageType": "APPL", "CFBundleShortVersionString": sys.argv[1], "CFBundleVersion": sys.argv[2], "MinimumOSVersion": "16.0", "CADisableMinimumFrameDurationOnPhone": True, "UILaunchScreen": {}, "UIDeviceFamily": [1, 2]}, stream)
+    plistlib.dump({"CFBundleIdentifier": "fun.amusementparks.dev", "CFBundleName": "APF Dev", "CFBundleExecutable": "APF", "CFBundlePackageType": "APPL", "CFBundleShortVersionString": sys.argv[1], "CFBundleVersion": sys.argv[2], "CFBundleDevelopmentRegion": "en", "CFBundleLocalizations": ["en", "fr", "de", "es", "it", "nl", "pl", "pt"], "MinimumOSVersion": "16.0", "CADisableMinimumFrameDurationOnPhone": True, "UILaunchScreen": {}, "UIDeviceFamily": [1, 2]}, stream)
 PY
 codesign --force --sign - build/ios/APF.app
 shasum -a 256 build/ios/APF.app/APF
