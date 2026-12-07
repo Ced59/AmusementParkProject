@@ -89,4 +89,36 @@ class PublicCatalogTest {
         try { assertEquals(CatalogResult.NetworkError, PublicCatalogRepository(c, base).parks("", 1)) }
         finally { c.close() }
     }
+
+    @Test fun publicHttpErrorsRemainDistinctAndNeverDecodeAsSuccess() = runTest {
+        for (code in listOf(HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden,
+            HttpStatusCode.TooManyRequests, HttpStatusCode.InternalServerError, HttpStatusCode.ServiceUnavailable)) {
+            val c = client("""{"type":"about:blank","title":"Erreur","status":${code.value},"detail":"untrusted server text"}""", code)
+            try {
+                val repo = PublicCatalogRepository(c, base)
+                assertEquals(CatalogResult.HttpError(code.value), repo.parks("", 1))
+                assertEquals(CatalogResult.HttpError(code.value), repo.detail("park-1"))
+            } finally { c.close() }
+        }
+    }
+
+    @Test fun unicodeNullableAndFutureFieldsAreCompatible() = runTest {
+        val c = client("""{"data":[{"id":"park-1","name":"Été – 日本","isVisible":true,"city":null,"countryCode":null,"futureEnum":"NEW_VALUE"}],"pagination":{"currentPage":1,"totalPages":null},"futureProperty":true}""")
+        try {
+            val value = assertIs<CatalogResult.Data<apf.mobile.domain.ParkPage>>(PublicCatalogRepository(c, base).parks("", 1)).value
+            assertEquals("Été – 日本", value.parks.single().name)
+            assertNull(value.totalPages)
+        } finally { c.close() }
+    }
+
+    @Test fun inconsistentPaginationAndNegativeStatisticsAreRejected() = runTest {
+        val wrongPage = client("""{"data":[$park],"pagination":{"currentPage":2,"totalPages":3}}""")
+        try {
+            assertEquals(CatalogResult.InvalidResponse, PublicCatalogRepository(wrongPage, base).parks("", 1))
+        } finally { wrongPage.close() }
+        val negative = client("""{"park":$park,"stats":{"attractionCount":-1}}""")
+        try {
+            assertEquals(CatalogResult.InvalidResponse, PublicCatalogRepository(negative, base).detail("park-1"))
+        } finally { negative.close() }
+    }
 }
