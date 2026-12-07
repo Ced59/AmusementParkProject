@@ -23,12 +23,14 @@ kotlin {
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material3)
+            implementation(compose.components.resources)
             implementation(libs.ktor.client.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)
         }
         androidMain.dependencies { implementation(libs.ktor.client.okhttp) }
         iosMain.dependencies { implementation(libs.ktor.client.darwin) }
+        iosTest.dependencies { implementation("org.jetbrains.compose.ui:ui-test:1.10.3") }
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.ktor.client.mock)
@@ -66,4 +68,8 @@ val verifyArchitecture by tasks.registering {
 }
 tasks.matching { it.name == "testDebugUnitTest" || it.name == "iosSimulatorArm64Test" || it.name == "iosX64Test" }.configureEach {
     dependsOn(verifyArchitecture)
+}
+
+compose.resources {
+    packageOfResClass = "apf.mobile.resources"
 }

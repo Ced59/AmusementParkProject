@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore">Explorer les parcs</string>
+    <string name="park_name">Nom du parc</string>
+    <string name="show_parks">Afficher les parcs</string>
+    <string name="search">Rechercher</string>
+    <string name="back">Retour aux parcs</string>
+    <string name="discover">À découvrir</string>
+    <string name="attractions">Attractions : %1$d</string>
+    <string name="shows">Spectacles : %1$d</string>
+    <string name="restaurants">Restaurants : %1$d</string>
+    <string name="shops">Boutiques : %1$d</string>
+    <string name="no_stats">Les statistiques ne sont pas disponibles.</string>
+    <string name="source">Source : catalogue public Amusement Parks Fun</string>
+    <string name="staging_missing">Aucun serveur de staging configuré.</string>
+    <string name="no_parks">Aucun parc trouvé.</string>
+    <string name="page">Page %1$d</string>
+    <string name="page_total">Page %1$d / %2$d</string>
+    <string name="previous">Précédent</string>
+    <string name="next">Suivant</string>
+    <string name="intro">Consulte le catalogue réel. Aucun compte ni localisation nécessaires.</string>
+    <string name="http_error">Le serveur a renvoyé HTTP %1$d. Réessaie.</string>
+    <string name="network_error">Connexion impossible. Vérifie ton réseau puis réessaie.</string>
+    <string name="invalid_response">Les données reçues ne sont pas exploitables. Réessaie plus tard.</string>
+    <string name="unconfigured">Aucun serveur configuré.</string>
+    <string name="loading">Chargement…</string>
+</resources>

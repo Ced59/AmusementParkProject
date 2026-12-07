@@ -10,6 +10,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { ApfApp(BuildConfig.APF_ENVIRONMENT) }
+        setContent { ApfApp(BuildConfig.APF_ENVIRONMENT, BuildConfig.VERSION_NAME) }
     }
 }
