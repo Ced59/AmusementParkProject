@@ -28,13 +28,6 @@ def main():
     projected = (OUT / "catalog.openapi.json").read_bytes()
     if projected != encode(project(json.loads(raw.read_bytes()))):
         raise RuntimeError("Projection is not reproducible")
-    models = generate(json.loads(projected)).encode("utf-8")
-    if models != generate(json.loads(projected)).encode("utf-8"):
-        raise RuntimeError("Kotlin model generation is not reproducible")
-    (OUT / "CatalogModels.kt").write_bytes(models)
-    generated_baseline = MOBILE / "shared" / "src" / "commonMain" / "kotlin" / "apf" / "mobile" / "infrastructure" / "contract" / "CatalogModels.kt"
-    if generated_baseline.exists() and generated_baseline.read_bytes() != models:
-        raise RuntimeError("Generated Kotlin models differ from the committed models")
     # The first verified export is collected from the bounded CI log before the baseline is committed.
     # Never emit the complete raw document (which also contains unrelated routes).
     baseline = MOBILE / "contracts" / "catalog.openapi.json"
@@ -49,6 +42,13 @@ def main():
         print(f"APF_OPENAPI_CHUNK {start // 2048:04d} {payload[start:start + 2048]}")
     print(f"APF_OPENAPI_END {(len(payload) + 2047) // 2048}")
     print("Baseline compared" if baseline.exists() else "Initial export only: baseline not yet versioned")
+    models = generate(json.loads(projected)).encode("utf-8")
+    if models != generate(json.loads(projected)).encode("utf-8"):
+        raise RuntimeError("Kotlin model generation is not reproducible")
+    (OUT / "CatalogModels.kt").write_bytes(models)
+    generated_baseline = MOBILE / "shared" / "src" / "commonMain" / "kotlin" / "apf" / "mobile" / "infrastructure" / "contract" / "CatalogModels.kt"
+    if generated_baseline.exists() and generated_baseline.read_bytes() != models:
+        raise RuntimeError("Generated Kotlin models differ from the committed models")
 
 
 if __name__ == "__main__":
