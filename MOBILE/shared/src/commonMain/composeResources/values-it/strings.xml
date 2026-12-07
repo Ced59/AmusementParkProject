@@ -35,4 +35,11 @@
     <string name="theme_system">Segui il sistema</string>
     <string name="theme_light">Chiaro</string>
     <string name="theme_dark">Scuro</string>
+    <string name="welcome">Benvenuto</string>
+    <string name="local_intro">Usa l’app senza account. Le impostazioni e l’identità anonima restano sul dispositivo.</string>
+    <string name="system_language">La lingua segue il dispositivo. Le lingue non supportate usano l’inglese.</string>
+    <string name="continue_anonymous">Continua senza account</string>
+    <string name="upcoming">Prossimamente</string>
+    <string name="privacy">Privacy</string>
+    <string name="retry">Riprova</string>
 </resources>

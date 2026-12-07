@@ -35,4 +35,11 @@
     <string name="theme_system">Systemeinstellung</string>
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
+    <string name="welcome">Willkommen</string>
+    <string name="local_intro">Nutze die App ohne Konto. Einstellungen und anonyme Identität bleiben auf diesem Gerät.</string>
+    <string name="system_language">Die Sprache folgt dem Gerät. Nicht unterstützte Sprachen verwenden Englisch.</string>
+    <string name="continue_anonymous">Ohne Konto fortfahren</string>
+    <string name="upcoming">Demnächst</string>
+    <string name="privacy">Datenschutz</string>
+    <string name="retry">Erneut versuchen</string>
 </resources>

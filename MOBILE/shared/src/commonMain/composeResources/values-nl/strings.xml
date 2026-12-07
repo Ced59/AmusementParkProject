@@ -35,4 +35,11 @@
     <string name="theme_system">Volg systeem</string>
     <string name="theme_light">Licht</string>
     <string name="theme_dark">Donker</string>
+    <string name="welcome">Welkom</string>
+    <string name="local_intro">Gebruik de app zonder account. Instellingen en anonieme identiteit blijven op dit apparaat.</string>
+    <string name="system_language">De taal volgt het apparaat. Niet-ondersteunde talen gebruiken Engels.</string>
+    <string name="continue_anonymous">Doorgaan zonder account</string>
+    <string name="upcoming">Binnenkort</string>
+    <string name="privacy">Privacy</string>
+    <string name="retry">Opnieuw proberen</string>
 </resources>

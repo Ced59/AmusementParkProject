@@ -35,4 +35,11 @@
     <string name="theme_system">Zgodnie z systemem</string>
     <string name="theme_light">Jasny</string>
     <string name="theme_dark">Ciemny</string>
+    <string name="welcome">Witaj</string>
+    <string name="local_intro">Używaj aplikacji bez konta. Ustawienia i anonimowa tożsamość pozostają na tym urządzeniu.</string>
+    <string name="system_language">Język zależy od urządzenia. Nieobsługiwane języki używają angielskiego.</string>
+    <string name="continue_anonymous">Kontynuuj bez konta</string>
+    <string name="upcoming">Wkrótce</string>
+    <string name="privacy">Prywatność</string>
+    <string name="retry">Spróbuj ponownie</string>
 </resources>

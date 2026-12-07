@@ -35,4 +35,11 @@
     <string name="theme_system">Suivre le système</string>
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
+    <string name="welcome">Bienvenue</string>
+    <string name="local_intro">Utilise l’application sans compte. Tes réglages et ton identité anonyme restent sur cet appareil.</string>
+    <string name="system_language">La langue suit celle du téléphone. Les langues non prises en charge utilisent l’anglais.</string>
+    <string name="continue_anonymous">Continuer sans compte</string>
+    <string name="upcoming">À venir</string>
+    <string name="privacy">Confidentialité</string>
+    <string name="retry">Réessayer</string>
 </resources>
