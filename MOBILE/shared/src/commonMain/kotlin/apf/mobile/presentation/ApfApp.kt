@@ -1,6 +1,5 @@
 package apf.mobile.presentation
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -19,9 +18,7 @@ fun ApfApp(environmentName: String) {
     val environment = remember(environmentName) { Environment.fromName(environmentName) }
     val graph = remember(environment) { AppGraph(environment) }
     DisposableEffect(graph) { onDispose { graph.close() } }
-    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
-        Surface(modifier = Modifier.fillMaxSize()) { CatalogScreen(graph, environment) }
-    }
+    ApfTheme { ApfScaffold { CatalogScreen(graph, environment) } }
 }
 
 @Composable
@@ -54,68 +51,70 @@ private fun CatalogScreen(graph: AppGraph, environment: Environment) {
             finally { busy = false }
         }
     }
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Amusement Parks Fun", style = MaterialTheme.typography.headlineSmall)
-        if (environment != Environment.PRODUCTION) Text("APF " + environment.label + " · 0.1", style = MaterialTheme.typography.labelMedium)
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item { ApfHeading("Amusement Parks Fun", major = true) }
+        if (environment != Environment.PRODUCTION) item {
+            Text("APF " + environment.label + " · 0.1.2", style = MaterialTheme.typography.labelMedium, color = apfColors.muted)
+        }
         if (selected) {
-            OutlinedButton(onClick = { selected = false }, enabled = !busy) { Text("Retour aux parcs") }
-            if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            item { ApfAction("Retour aux parcs", !busy, { selected = false }, primary = false) }
+            if (busy) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             when (val item = detail) {
                 is CatalogResult.Data -> {
                     val park = item.value
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        item { Text(park.park.name, style = MaterialTheme.typography.headlineMedium) }
-                        item { if (park.park.location.isNotBlank()) Text(park.park.location) }
-                        item {
-                            Text("À découvrir", style = MaterialTheme.typography.titleLarge)
+                    item { ApfHeading(park.park.name, major = true) }
+                    if (park.park.location.isNotBlank()) item { Text(park.park.location, color = apfColors.muted) }
+                    item {
+                        ApfPanel {
+                            ApfHeading("À découvrir")
                             park.attractions?.let { Text("Attractions : $it") }
                             park.shows?.let { Text("Spectacles : $it") }
                             park.restaurants?.let { Text("Restaurants : $it") }
                             park.shops?.let { Text("Boutiques : $it") }
                             if (listOf(park.attractions, park.shows, park.restaurants, park.shops).all { it == null })
-                                Text("Les statistiques ne sont pas disponibles.")
+                                ApfStatus("Les statistiques ne sont pas disponibles.")
                         }
-                        item { Text("Source : catalogue public Amusement Parks Fun", style = MaterialTheme.typography.labelMedium) }
                     }
+                    item { Text("Source : catalogue public Amusement Parks Fun", style = MaterialTheme.typography.labelMedium, color = apfColors.muted) }
                 }
                 null -> Unit
-                else -> Text(message(item))
+                else -> item { ApfStatus(message(item), error = true) }
             }
         } else {
-            Text("Explorer les parcs", style = MaterialTheme.typography.titleLarge)
-            OutlinedTextField(value = query, onValueChange = { query = it.take(80) }, modifier = Modifier.fillMaxWidth(),
-                label = { Text("Nom du parc") }, singleLine = true, enabled = !busy)
-            Button(onClick = { load(query, 1) }, enabled = !busy && environment.baseUrl != null, modifier = Modifier.fillMaxWidth()) {
-                Text(if (query.isBlank()) "Afficher les parcs" else "Rechercher")
+            item { ApfHeading("Explorer les parcs") }
+            item { ApfField(query, { query = it.take(80) }, "Nom du parc", !busy) }
+            item {
+                ApfAction(if (query.isBlank()) "Afficher les parcs" else "Rechercher",
+                    !busy && environment.baseUrl != null, { load(query, 1) }, modifier = Modifier.fillMaxWidth())
             }
-            if (environment.baseUrl == null) Text("Aucun serveur de staging configuré.")
-            if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (environment.baseUrl == null) item { ApfStatus("Aucun serveur de staging configuré.") }
+            if (busy) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             when (val current = result) {
                 is CatalogResult.Data -> {
                     val page = current.value
-                    if (page.parks.isEmpty()) Text("Aucun parc trouvé.")
+                    if (page.parks.isEmpty()) item { ApfStatus("Aucun parc trouvé.") }
                     else {
-                        Text("Page " + page.page + (page.totalPages?.let { " / $it" } ?: ""))
-                        LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(page.parks, key = { it.id }) { park ->
-                                OutlinedCard(onClick = { open(park.id) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Text(park.name, style = MaterialTheme.typography.titleMedium)
-                                        if (park.location.isNotBlank()) Text(park.location)
-                                    }
-                                }
-                            }
+                        item { ApfStatus("Page " + page.page + (page.totalPages?.let { " / $it" } ?: "")) }
+                        items(page.parks, key = { "park:" + it.id }) { park ->
+                            ApfListEntry(park.name, park.location, !busy) { open(park.id) }
                         }
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        OutlinedButton(onClick = { load(submitted, page.page - 1) }, enabled = !busy && page.page > 1) { Text("Précédent") }
-                        OutlinedButton(onClick = { load(submitted, page.page + 1) }, enabled = !busy && page.page < 100000 &&
-                            (page.totalPages?.let { page.page < it } ?: (page.parks.size == 20))) { Text("Suivant") }
+                    item {
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            ApfAction("Précédent", !busy && page.page > 1, { load(submitted, page.page - 1) },
+                                primary = false, modifier = Modifier.fillMaxWidth())
+                            ApfAction("Suivant", !busy && page.page < 100000 &&
+                                (page.totalPages?.let { page.page < it } ?: (page.parks.size == 20)),
+                                { load(submitted, page.page + 1) }, primary = false, modifier = Modifier.fillMaxWidth())
+                        }
                     }
                 }
-                null -> Text("Consulte le catalogue réel. Aucun compte ni localisation nécessaires.")
-                else -> Text(message(current))
+                null -> item { ApfStatus("Consulte le catalogue réel. Aucun compte ni localisation nécessaires.") }
+                else -> item { ApfStatus(message(current), error = true) }
             }
         }
     }
