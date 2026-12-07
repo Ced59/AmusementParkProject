@@ -8,11 +8,11 @@ class ProjectionTests(unittest.TestCase):
             "openapi": "3.1.0", "info": {"title": "test", "version": "v1"},
             "security": [{"Bearer": []}],
             "paths": {
-                "/api/Parks": {"get": {"responses": {"200": {"content": {"application/json": {
+                "/Parks": {"get": {"responses": {"200": {"content": {"application/json": {
                     "schema": {"$ref": "#/components/schemas/Page"}}}}}}, "post": {}},
-                "/api/Parks/{id}/detail-summary": {"get": {"responses": {"200": {
+                "/Parks/{id}/detail-summary": {"get": {"responses": {"200": {
                     "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Park"}}}}}}},
-                "/api/admin": {"get": {}},
+                "/admin": {"get": {}},
             },
             "components": {"schemas": {
                 "Page": {"type": "object", "properties": {"data": {"type": "array", "items": {"$ref": "#/components/schemas/Park"}}}},
@@ -23,8 +23,8 @@ class ProjectionTests(unittest.TestCase):
 
     def test_exact_routes_and_reference_closure(self):
         projected = project(self.fixture())
-        self.assertEqual(set(projected["paths"]), {"/api/Parks", "/api/Parks/{id}/detail-summary"})
-        self.assertEqual(set(projected["paths"]["/api/Parks"]), {"get"})
+        self.assertEqual(set(projected["paths"]), {"/api/parks", "/api/parks/{id}/detail-summary"})
+        self.assertEqual(set(projected["paths"]["/api/parks"]), {"get"})
         self.assertEqual(set(projected["components"]["schemas"]), {"Page", "Park"})
         self.assertEqual(projected["security"], [{"Bearer": []}])
         self.assertEqual(set(projected["components"]["securitySchemes"]), {"Bearer"})
@@ -32,7 +32,13 @@ class ProjectionTests(unittest.TestCase):
 
     def test_missing_route_fails(self):
         document = self.fixture()
-        del document["paths"]["/api/Parks"]
+        del document["paths"]["/Parks"]
+        with self.assertRaises(ValueError):
+            project(document)
+
+    def test_already_prefixed_route_is_not_silently_accepted(self):
+        document = self.fixture()
+        document["paths"]["/api/Parks"] = document["paths"].pop("/Parks")
         with self.assertRaises(ValueError):
             project(document)
 
