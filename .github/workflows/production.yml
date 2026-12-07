@@ -72,6 +72,19 @@ jobs:
           CHANGE_HEAD: ${{ github.sha }}
         run: node tools/ci/classify-changes.mjs
 
+      # Contract producers and consumers must pass the same metadata-only check.
+      # This job has read-only permissions and never receives signing or API credentials.
+      - name: Setup .NET for catalogue contract verification
+        if: steps.scope.outputs.web == 'true' || steps.scope.outputs.mobile == 'true'
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Verify versioned public OpenAPI and generated Kotlin models
+        if: steps.scope.outputs.web == 'true' || steps.scope.outputs.mobile == 'true'
+        timeout-minutes: 12
+        run: python3 MOBILE/tools/export_catalog_contract.py
+
   mobile-policy:
     name: Mobile version and policy
     runs-on: ubuntu-latest

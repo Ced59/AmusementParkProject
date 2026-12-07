@@ -1,0 +1,9 @@
+# IMP-009 — Bootstrap du contrôle de contrat OpenAPI transversal
+
+Autorisation propriétaire du 7 décembre 2026 : PR technique intermédiaire sans déploiement VPS, avant recette APK #1428. Répond au finding P2 Codex https://github.com/Ced59/AmusementParkProject/pull/1428#discussion_r4827038952.
+
+La transition exacte du blob production.yml `7216c9d0d65ae22437bd1370defa3cc80ce3aa4e` vers `87b91f467b63bde28dda1595e9d673f031a8060a` est épinglée dans le classificateur. Web CI reste obligatoire, Web deployment faux uniquement pour cette transition et en l'absence de tout autre changement Web. Toute autre modification de workflow reste classée Web. Pas de changement de version Web/mobile, de secret, de signer ni de runtime consommé : les DTO générés déposés ici ne sont pas encore utilisés par le repository du catalogue. Pas de recette physique pour cette PR d'outillage uniquement.
+
+Le job obligatoire Classify changes and test CI policy exécute l'export .NET isolé et vérifie spec et DTO versionnés pour toute modification Web ou mobile, y compris backend-only (sans build Android pour une PR exclusivement backend). Il possède des permissions contents: read, aucun secret de licence ou distribution, et utilise le runner standard existant. Les sources/outils/baseline proviennent du head #1428 0330c95e300b94768fed27cc50ecb867ec106378, précédemment vérifié par CI 47837435352. Échec de génération, absence ou dérive du contrat bloque le job et Required CI. Les validations de classification et de version existantes restent intactes. Aucun nouveau job payant.
+
+Après merge et CI post-merge verte, réaligner #1428 sur master, retirer son hook Gradle automatique redondant (garder la commande manuelle éventuelle), relancer CI, revue et circuit protégé APK sur le nouveau head. Le client runtime reste dans #1428. La recette physique reste obligatoire avant sa fusion.
