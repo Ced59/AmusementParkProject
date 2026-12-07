@@ -12,7 +12,7 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(new WebApplicationO
 {
     Args = [],
     ApplicationName = typeof(SwaggerServiceCollectionExtensions).Assembly.GetName().Name!,
-    EnvironmentName = Environments.Development,
+    EnvironmentName = "OpenApiExport",
     ContentRootPath = AppContext.BaseDirectory,
 });
 builder.WebHost.UseUrls("http://127.0.0.1:0");
@@ -22,7 +22,9 @@ builder.Host.UseDefaultServiceProvider(options =>
     // This metadata-only host deliberately does not resolve application or persistence services.
     options.ValidateOnBuild = false;
 });
+builder.Configuration.Sources.Clear();
 builder.Services.AddHttpApi(builder.Configuration);
+builder.Services.AddControllers().AddApplicationPart(typeof(SwaggerServiceCollectionExtensions).Assembly);
 builder.Services.AddApiSwagger();
 
 await using WebApplication app = builder.Build();
