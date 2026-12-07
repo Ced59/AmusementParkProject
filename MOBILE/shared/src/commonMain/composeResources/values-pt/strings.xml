@@ -24,4 +24,15 @@
     <string name="invalid_response">Os dados recebidos não podem ser utilizados. Tenta mais tarde.</string>
     <string name="unconfigured">Nenhum servidor configurado.</string>
     <string name="loading">A carregar…</string>
+    <string name="nav_home">Início</string>
+    <string name="nav_explore">Explorar</string>
+    <string name="nav_visit">Visita</string>
+    <string name="nav_passport">Passaporte</string>
+    <string name="nav_me">Eu</string>
+    <string name="nav_soon">%1$s · Em breve</string>
+    <string name="home_title">Descobre parques de diversões</string>
+    <string name="appearance">Aparência</string>
+    <string name="theme_system">Seguir o sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
 </resources>

@@ -24,4 +24,15 @@
     <string name="invalid_response">I dati ricevuti non sono utilizzabili. Riprova più tardi.</string>
     <string name="unconfigured">Nessun server configurato.</string>
     <string name="loading">Caricamento…</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_explore">Esplora</string>
+    <string name="nav_visit">Visita</string>
+    <string name="nav_passport">Passaporto</string>
+    <string name="nav_me">Io</string>
+    <string name="nav_soon">%1$s · Prossimamente</string>
+    <string name="home_title">Scopri i parchi divertimento</string>
+    <string name="appearance">Aspetto</string>
+    <string name="theme_system">Segui il sistema</string>
+    <string name="theme_light">Chiaro</string>
+    <string name="theme_dark">Scuro</string>
 </resources>

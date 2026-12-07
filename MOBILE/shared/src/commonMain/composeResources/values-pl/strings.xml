@@ -24,4 +24,15 @@
     <string name="invalid_response">Odebranych danych nie można użyć. Spróbuj ponownie później.</string>
     <string name="unconfigured">Nie skonfigurowano serwera.</string>
     <string name="loading">Ładowanie…</string>
+    <string name="nav_home">Start</string>
+    <string name="nav_explore">Odkrywaj</string>
+    <string name="nav_visit">Wizyta</string>
+    <string name="nav_passport">Paszport</string>
+    <string name="nav_me">Ja</string>
+    <string name="nav_soon">%1$s · Wkrótce</string>
+    <string name="home_title">Odkrywaj parki rozrywki</string>
+    <string name="appearance">Wygląd</string>
+    <string name="theme_system">Zgodnie z systemem</string>
+    <string name="theme_light">Jasny</string>
+    <string name="theme_dark">Ciemny</string>
 </resources>

@@ -24,4 +24,15 @@
     <string name="invalid_response">De ontvangen gegevens zijn niet bruikbaar. Probeer het later opnieuw.</string>
     <string name="unconfigured">Geen server geconfigureerd.</string>
     <string name="loading">Laden…</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_explore">Ontdekken</string>
+    <string name="nav_visit">Bezoek</string>
+    <string name="nav_passport">Paspoort</string>
+    <string name="nav_me">Ik</string>
+    <string name="nav_soon">%1$s · Binnenkort</string>
+    <string name="home_title">Ontdek pretparken</string>
+    <string name="appearance">Weergave</string>
+    <string name="theme_system">Volg systeem</string>
+    <string name="theme_light">Licht</string>
+    <string name="theme_dark">Donker</string>
 </resources>

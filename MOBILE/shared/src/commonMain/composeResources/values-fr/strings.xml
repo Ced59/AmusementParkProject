@@ -24,4 +24,15 @@
     <string name="invalid_response">Les données reçues ne sont pas exploitables. Réessaie plus tard.</string>
     <string name="unconfigured">Aucun serveur configuré.</string>
     <string name="loading">Chargement…</string>
+    <string name="nav_home">Accueil</string>
+    <string name="nav_explore">Explorer</string>
+    <string name="nav_visit">Visite</string>
+    <string name="nav_passport">Passeport</string>
+    <string name="nav_me">Moi</string>
+    <string name="nav_soon">%1$s · À venir</string>
+    <string name="home_title">À la découverte des parcs</string>
+    <string name="appearance">Apparence</string>
+    <string name="theme_system">Suivre le système</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
 </resources>

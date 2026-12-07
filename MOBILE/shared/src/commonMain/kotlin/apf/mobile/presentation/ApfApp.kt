@@ -6,6 +6,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.foundation.isSystemInDarkTheme
+import apf.mobile.application.LocalPreferences
+import apf.mobile.application.Appearance
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import apf.mobile.application.CatalogResult
@@ -17,49 +22,81 @@ import apf.mobile.resources.*
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun ApfApp(environmentName: String, version: String) {
+fun ApfApp(environmentName: String, version: String, preferences: LocalPreferences) {
     val environment = remember(environmentName) { Environment.fromName(environmentName) }
     val graph = remember(environment) { AppGraph(environment) }
     DisposableEffect(graph) { onDispose { graph.close() } }
-    ApfTheme { ApfScaffold { CatalogScreen(graph, environment, version) } }
+    var appearance by remember(preferences) { mutableStateOf(Appearance.fromStored(preferences.readAppearance())) }
+    val catalog = remember(graph) { CatalogSession() }
+    val scope = rememberCoroutineScope()
+    val holder = rememberSaveableStateHolder()
+    var route by rememberSaveable { mutableStateOf(Destination.HOME.name) }
+    val destination = Destination.fromStored(route)
+    fun navigate(next: Destination) { if (next.available) route = next.name }
+    ApfTheme(dark = appearance.isDark(isSystemInDarkTheme())) {
+        ApfScaffold {
+            Column(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    holder.SaveableStateProvider(destination.name) {
+                        when (destination) {
+                            Destination.HOME -> HomeScreen(environment, version) { navigate(Destination.EXPLORE) }
+                            Destination.EXPLORE -> CatalogScreen(graph, environment, version, catalog, scope)
+                            Destination.ME -> AppearanceScreen(appearance) { next ->
+                                preferences.writeAppearance(next.name)
+                                appearance = next
+                            }
+                            else -> Unit
+                        }
+                    }
+                }
+                ApfNavigation(destination, ::navigate)
+            }
+        }
+    }
+}
+
+internal class CatalogSession {
+    var result by mutableStateOf<CatalogResult<ParkPage>?>(null)
+    var detail by mutableStateOf<CatalogResult<ParkDetail>?>(null)
+    var selected by mutableStateOf(false)
+    var busy by mutableStateOf(false)
 }
 
 @Composable
-private fun CatalogScreen(graph: AppGraph, environment: Environment, version: String) {
-    val scope = rememberCoroutineScope()
-    var query by remember { mutableStateOf("") }
-    var submitted by remember { mutableStateOf("") }
-    var result by remember { mutableStateOf<CatalogResult<ParkPage>?>(null) }
-    var detail by remember { mutableStateOf<CatalogResult<ParkDetail>?>(null) }
-    var selected by remember { mutableStateOf(false) }
-    var busy by remember { mutableStateOf(false) }
+private fun CatalogScreen(graph: AppGraph, environment: Environment, version: String, session: CatalogSession, scope: kotlinx.coroutines.CoroutineScope) {
+    var query by rememberSaveable { mutableStateOf("") }
+    var submitted by rememberSaveable { mutableStateOf("") }
+    val result = session.result
+    val detail = session.detail
+    val selected = session.selected
+    val busy = session.busy
     val listState = rememberLazyListState()
     val detailState = rememberLazyListState()
     fun load(text: String, page: Int) {
-        if (busy) return
-        busy = true
+        if (session.busy) return
+        session.busy = true
         submitted = text.trim()
-        selected = false
-        detail = null
+        session.selected = false
+        session.detail = null
         scope.launch {
             try {
-                result = graph.browse.search(text, page)
+                session.result = graph.browse.search(text, page)
                 listState.scrollToItem(0)
             }
-            finally { busy = false }
+            finally { session.busy = false }
         }
     }
     fun open(id: String) {
-        if (busy) return
-        busy = true
-        selected = true
-        detail = null
+        if (session.busy) return
+        session.busy = true
+        session.selected = true
+        session.detail = null
         scope.launch {
             try {
                 detailState.scrollToItem(0)
-                detail = graph.browse.detail(id)
+                session.detail = graph.browse.detail(id)
             }
-            finally { busy = false }
+            finally { session.busy = false }
         }
     }
     key(selected) {
@@ -74,7 +111,7 @@ private fun CatalogScreen(graph: AppGraph, environment: Environment, version: St
                 ApfStatusChip("APF " + environment.label + if (version.isBlank()) "" else " · $version")
             }
             if (selected) {
-                item { ApfAction(stringResource(Res.string.back), !busy, { selected = false }, primary = false) }
+                item { ApfAction(stringResource(Res.string.back), !busy, { session.selected = false }, primary = false) }
                 if (busy) item { ApfLoading(stringResource(Res.string.loading)) }
                 when (val item = detail) {
                     is CatalogResult.Data -> {

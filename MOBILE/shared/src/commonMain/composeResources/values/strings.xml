@@ -24,4 +24,15 @@
     <string name="invalid_response">The received data cannot be used. Try again later.</string>
     <string name="unconfigured">No server configured.</string>
     <string name="loading">Loading…</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_visit">Visit</string>
+    <string name="nav_passport">Passport</string>
+    <string name="nav_me">Me</string>
+    <string name="nav_soon">%1$s · Coming soon</string>
+    <string name="home_title">Discover amusement parks</string>
+    <string name="appearance">Appearance</string>
+    <string name="theme_system">Follow system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 </resources>
