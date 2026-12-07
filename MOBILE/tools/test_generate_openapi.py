@@ -1,0 +1,66 @@
+import unittest
+from generate_catalog_models import generate
+
+
+class GeneratorTests(unittest.TestCase):
+    def fixture(self):
+        def obj(**properties):
+            return {"type": "object", "properties": properties}
+
+        def ref(name):
+            return {"$ref": "#/components/schemas/" + name}
+
+        def operation(schema):
+            return {"get": {"responses": {"200": {
+                "content": {"application/json": {"schema": schema}}
+            }}}}
+
+        string = {"type": ["string", "null"]}
+        integer = {"type": ["integer", "null"], "format": "int32"}
+        park = obj(id=string, name=string, isVisible={"type": "boolean"},
+                   city=string, countryCode=string)
+        return {
+            "paths": {
+                "/api/Parks": operation(ref("Page")),
+                "/api/Parks/{id}/detail-summary": operation(ref("Detail")),
+            },
+            "components": {"schemas": {
+                "Park": park,
+                "Page": obj(data={"type": "array", "items": ref("Park")},
+                            pagination=ref("Pagination")),
+                "Pagination": obj(totalPages=integer, currentPage=integer),
+                "Detail": obj(park=ref("Park"), stats=ref("Stats")),
+                "Stats": obj(attractionCount=integer, showCount=integer,
+                             restaurantCount=integer, shopCount=integer),
+            }}
+        }
+
+    def test_repeatable_models_and_safe_consumer_defaults(self):
+        first = generate(self.fixture())
+        self.assertEqual(first, generate(self.fixture()))
+        self.assertIn("val isVisible: Boolean", first)
+        self.assertIn("val city: String? = null", first)
+        self.assertIn("val data: List<ParkDto>", first)
+        self.assertIn("val attractionCount: Int? = null", first)
+
+    def test_missing_field_is_breaking(self):
+        document = self.fixture()
+        del document["components"]["schemas"]["Park"]["properties"]["id"]
+        with self.assertRaises(KeyError):
+            generate(document)
+
+    def test_changed_type_is_breaking(self):
+        document = self.fixture()
+        document["components"]["schemas"]["Stats"]["properties"]["attractionCount"] = {"type": "string"}
+        with self.assertRaises(ValueError):
+            generate(document)
+
+    def test_additive_field_does_not_change_models(self):
+        document = self.fixture()
+        before = generate(document)
+        document["components"]["schemas"]["Park"]["properties"]["future"] = {"type": "string"}
+        self.assertEqual(before, generate(document))
+
+
+if __name__ == "__main__":
+    unittest.main()
