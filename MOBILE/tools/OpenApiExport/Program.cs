@@ -15,6 +15,7 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(new WebApplicationO
     EnvironmentName = "OpenApiExport",
     ContentRootPath = AppContext.BaseDirectory,
 });
+builder.Configuration.Sources.Clear();
 builder.WebHost.UseUrls("http://127.0.0.1:0");
 builder.Host.UseDefaultServiceProvider(options =>
 {
@@ -22,7 +23,6 @@ builder.Host.UseDefaultServiceProvider(options =>
     // This metadata-only host deliberately does not resolve application or persistence services.
     options.ValidateOnBuild = false;
 });
-builder.Configuration.Sources.Clear();
 builder.Services.AddHttpApi(builder.Configuration);
 builder.Services.AddControllers().AddApplicationPart(typeof(AmusementPark.WebAPI.DependencyInjection.SwaggerServiceCollectionExtensions).Assembly);
 builder.Services.AddApiSwagger();
