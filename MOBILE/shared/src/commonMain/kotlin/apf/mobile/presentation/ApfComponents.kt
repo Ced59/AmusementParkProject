@@ -35,7 +35,7 @@ internal fun ApfAction(text: String, enabled: Boolean, onClick: () -> Unit, prim
     var focused by remember { mutableStateOf(false) }
     val target = modifier.heightIn(min = 48.dp).onFocusChanged { focused = it.isFocused }
     if (primary) {
-        Button(onClick = onClick, enabled = enabled, modifier = if (focused) target.border(3.dp, p.ink, ApfSurfaceShape) else target, shape = ApfSurfaceShape,
+        Button(onClick = onClick, enabled = enabled, modifier = if (focused) target.border(3.dp, p.onAccent, ApfSurfaceShape) else target, shape = ApfSurfaceShape,
             colors = ButtonDefaults.buttonColors(disabledContainerColor = p.panel, disabledContentColor = p.muted)) { Text(text) }
     } else {
         OutlinedButton(onClick = onClick, enabled = enabled, modifier = target, shape = ApfSurfaceShape,
@@ -108,9 +108,9 @@ internal fun ApfChoiceChip(text: String, selected: Boolean, enabled: Boolean, on
     var focused by remember { mutableStateOf(false) }
     FilterChip(selected = selected, onClick = onClick, enabled = enabled,
         label = { Text(text) },
-        leadingIcon = if (selected) ({ Text("✓", modifier = Modifier.clearAndSetSemantics { }) }) else null,
+        leadingIcon = if (selected) { { Text("✓", modifier = Modifier.clearAndSetSemantics { }) } } else null,
         modifier = Modifier.heightIn(min = 48.dp).onFocusChanged { focused = it.isFocused }
-            .then(if (focused) Modifier.border(3.dp, p.ink, ApfSurfaceShape) else Modifier),
+            .then(if (focused) Modifier.border(3.dp, if (selected) p.onAccent else p.ink, ApfSurfaceShape) else Modifier),
         shape = ApfSurfaceShape,
         colors = FilterChipDefaults.filterChipColors(
             containerColor = p.panel, labelColor = p.ink,

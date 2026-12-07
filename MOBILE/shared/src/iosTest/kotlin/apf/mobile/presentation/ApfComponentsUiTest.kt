@@ -40,6 +40,7 @@ class ApfComponentsUiTest {
         for ((w, ht) in listOf(320 to 568, 360 to 640, 390 to 844, 414 to 896, 568 to 320)) {
             for (isDark in listOf(false, true)) {
                 runOnIdle { width = w.dp; height = ht.dp; dark = isDark; selected = false }
+                onNodeWithContentDescription(label).performScrollTo().assertIsDisplayed().assertHeightIsAtLeast(56.dp)
                 onNodeWithText("Search").performScrollTo().assertIsDisplayed().assertHeightIsAtLeast(48.dp).performClick()
                 onNodeWithText("Unavailable").performScrollTo().assertIsNotEnabled()
                 onNodeWithText("Selected filter").performScrollTo().assertIsNotSelected().performClick().assertIsSelected()

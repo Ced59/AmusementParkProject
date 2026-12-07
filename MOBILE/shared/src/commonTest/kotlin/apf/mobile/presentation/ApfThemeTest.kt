@@ -36,7 +36,8 @@ class ApfThemeTest {
                 assertTrue(contrast(p.controlLine, surface) >= 3f)
                 assertTrue(contrast(p.ink, surface) >= 4.5f)
             }
-            assertTrue(contrast(p.ink, p.orange) >= 3f)
+            assertTrue(contrast(p.onAccent, p.orange) >= 3f)
+            assertTrue(contrast(p.onAccent, p.lime) >= 3f)
         }
     }
 }
