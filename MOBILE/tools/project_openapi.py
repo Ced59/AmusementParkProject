@@ -5,7 +5,8 @@ import json
 import re
 from pathlib import Path
 
-ROUTES = ("/api/parks", "/api/parks/{id}/detail-summary")
+PUBLIC_PREFIX = "/api"  # FRONT/AmusementPark/server.ts strips this prefix before proxying.
+ROUTES = ("/parks", "/parks/{id}/detail-summary")
 
 
 def references(value):
@@ -36,7 +37,8 @@ def project(document):
         selected = {"get": operation}
         if "parameters" in item:
             selected["parameters"] = item["parameters"]
-        paths[key] = selected
+        # Canonical public paths are derived from the actual controller paths.
+        paths[PUBLIC_PREFIX + route] = selected
     result = {"openapi": document["openapi"], "info": document["info"], "paths": paths}
     # Preserve the source's declared security semantics; do not infer anonymity from Swagger.
     if "security" in document:
@@ -89,7 +91,8 @@ def main():
         "sourceCommit": args.commit,
         "rawSha256": hashlib.sha256(raw).hexdigest(),
         "projectionSha256": hashlib.sha256(result).hexdigest(),
-        "projectionVersion": 1,
+        "projectionVersion": 2,
+        "publicPrefix": PUBLIC_PREFIX,
     }))
 
 
