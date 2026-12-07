@@ -6,7 +6,8 @@ import { pathToFileURL } from 'node:url';
 // Exact owner-requested CI-only transitions, not a general exemption for production.yml.
 export function isPinnedMobileCiTransition(before, after) {
   return (before === '8c148c71eb63dc5638714f89526b4e6585072182' && after === '7216c9d0d65ae22437bd1370defa3cc80ce3aa4e') ||
-    (before === '7216c9d0d65ae22437bd1370defa3cc80ce3aa4e' && after === '87b91f467b63bde28dda1595e9d673f031a8060a');
+    (before === '7216c9d0d65ae22437bd1370defa3cc80ce3aa4e' && after === '87b91f467b63bde28dda1595e9d673f031a8060a') ||
+    (before === '87b91f467b63bde28dda1595e9d673f031a8060a' && after === 'e3dd03d25fe294fffafff2a2653b7610158e1586');
 }
 function androidOnly(path) {
   return /^(MOBILE\/|MOBILE\/experiments\/imp-005\/)(androidApp\/|shared\/src\/(androidMain|androidUnitTest|androidInstrumentedTest)\/)/.test(path);
@@ -15,7 +16,7 @@ export function classify(paths, event, pinnedTransition = false) {
   if (!["pull_request","push","workflow_dispatch"].includes(event)) throw new Error("Unsupported event");
   if (event === "workflow_dispatch") return {web:"true",web_ci:"true",mobile:"false",mobile_ios:"false",scope:"manual"};
   if (!Array.isArray(paths) || paths.some(p => typeof p !== "string" || !p || p.startsWith("/") || p.split("/").some(part=>part===".." || part==="."))) throw new Error("Invalid changed paths");
-  const isMobile = p => p.startsWith("MOBILE/") || p === ".github/workflows/mobile-dev-distribution.yml" || p === ".github/workflows/mobile-qualification.yml" || pinnedTransition && p === ".github/workflows/production.yml";
+  const isMobile = p => p.startsWith("MOBILE/") || p === ".github/workflows/mobile-dev-distribution.yml" || p === ".github/workflows/mobile-qualification.yml" || p === ".github/workflows/mobile-ios-qualification.yml" || pinnedTransition && p === ".github/workflows/production.yml";
   // These two policy files are tested on every run. Only their own changes
   // require shared Web CI, never a deployment by themselves.
   const isScopePolicy = p => p === "tools/ci/classify-changes.mjs" || p === "tools/ci/classify-changes.test.mjs";

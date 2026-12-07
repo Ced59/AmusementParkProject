@@ -21,6 +21,8 @@ ANDROID_REQUIRED_JOBS = (
 )
 IOS_JOB = "Mobile iOS simulator build and tests"
 REQUIRED_JOBS = ("Required CI", *ANDROID_REQUIRED_JOBS, IOS_JOB)
+IOS_ROUTING_JOB = "iOS qualification routing"
+INDEPENDENT_REQUIRED_JOBS = ("Required CI", *ANDROID_REQUIRED_JOBS, IOS_ROUTING_JOB)
 
 
 class PendingCI(ValueError):
@@ -101,11 +103,17 @@ def verify_run(run, allow_pending=False):
     positive(run["run_attempt"])
 
 
-def verify_jobs(payload, ios_required=True, early=False, trusted_master_push=False):
+def verify_jobs(payload, ios_required=True, early=False, trusted_master_push=False, independent_ios=False):
     jobs = payload["jobs"]
     require(payload["total_count"] == len(jobs), "Incomplete CI job list")
     require(not (early and trusted_master_push), "Master bootstrap requires complete CI")
-    names = ANDROID_REQUIRED_JOBS if early else REQUIRED_JOBS
+    if independent_ios:
+        require(not any(j["name"] == IOS_JOB for j in jobs),
+                "Legacy combined iOS CI cannot authorize independent qualification")
+        names = (*ANDROID_REQUIRED_JOBS, IOS_ROUTING_JOB) if early else INDEPENDENT_REQUIRED_JOBS
+    else:
+        # Historical combined-workflow semantics retained for regression tests.
+        names = ANDROID_REQUIRED_JOBS if early else REQUIRED_JOBS
     if early:
         # A known failure or cancellation always stops a new signature.
         require(not any(j["status"] == "completed" and
@@ -293,7 +301,7 @@ def candidate(source_id, requested_pr, automatic=False):
                 "Bootstrap requires the current master push CI")
     verify_jobs(api(f"actions/runs/{source_id}/attempts/{attempt}/jobs?per_page=100"),
                 ios_required=ios_required, early=early,
-                trusted_master_push=source["event"] == "push")
+                trusted_master_push=source["event"] == "push", independent_ios=True)
     manifest = json.loads(base64.b64decode(api("contents/MOBILE/release-version.json?ref=" + head)["content"]))
     version = manifest["version"]
     require(isinstance(version, str) and re.fullmatch(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", version),

@@ -9,7 +9,7 @@ from dev_candidate import (
     CI_PATH, CI_WORKFLOW_ID, REPO_ID, REVIEW_BOT_ID, REQUIRED_JOBS, OWNER_ID,
     authenticated_review_comment, requested_source, latest_pr_run, require_new_automatic_head,
     highest_reserved, verify_environment, verify_jobs, verify_pr, verify_review, verify_run, version_code,
-    ANDROID_REQUIRED_JOBS, IOS_JOB, PendingCI, early_receipt_paths, ios_required_for_paths,
+    ANDROID_REQUIRED_JOBS, IOS_JOB, IOS_ROUTING_JOB, INDEPENDENT_REQUIRED_JOBS, PendingCI, early_receipt_paths, ios_required_for_paths,
 )
 
 HEAD = "a" * 40
@@ -117,6 +117,43 @@ class CandidateTests(unittest.TestCase):
         next(j for j in bad["jobs"] if j["name"] == IOS_JOB)["conclusion"] = "failure"
         with self.assertRaises(ValueError):
             verify_jobs(bad, trusted_master_push=True)
+
+    def test_independent_ios_policy_requires_exact_android_and_routing(self):
+        jobs = [{"name": n, "status": "completed", "conclusion": "success"}
+                for n in INDEPENDENT_REQUIRED_JOBS]
+        payload = {"total_count": len(jobs), "jobs": jobs}
+        verify_jobs(payload, independent_ios=True)
+        verify_jobs(payload, independent_ios=True, trusted_master_push=True)
+        for name in INDEPENDENT_REQUIRED_JOBS:
+            for conclusion in ("skipped", "failure", "cancelled"):
+                bad = deepcopy(payload)
+                next(j for j in bad["jobs"] if j["name"] == name)["conclusion"] = conclusion
+                with self.assertRaises(ValueError):
+                    verify_jobs(bad, independent_ios=True)
+        for name in INDEPENDENT_REQUIRED_JOBS:
+            missing = [j for j in jobs if j["name"] != name]
+            with self.assertRaises(ValueError):
+                verify_jobs({"total_count": len(missing), "jobs": missing}, independent_ios=True)
+        legacy = jobs + [{"name": IOS_JOB, "status": "completed", "conclusion": "success"}]
+        with self.assertRaises(ValueError):
+            verify_jobs({"total_count": len(legacy), "jobs": legacy}, independent_ios=True)
+        duplicate = jobs + [next(j for j in jobs if j["name"] == IOS_ROUTING_JOB)]
+        with self.assertRaises(ValueError):
+            verify_jobs({"total_count": len(duplicate), "jobs": duplicate}, independent_ios=True)
+
+    def test_independent_early_receipt_waits_for_routing_and_android(self):
+        jobs = [{"name": n, "status": "completed", "conclusion": "success"}
+                for n in (*ANDROID_REQUIRED_JOBS, IOS_ROUTING_JOB)]
+        payload = {"total_count": len(jobs), "jobs": jobs}
+        verify_jobs(payload, early=True, independent_ios=True)
+        for job in jobs:
+            pending = deepcopy(payload)
+            next(j for j in pending["jobs"] if j["name"] == job["name"]).update(status="queued", conclusion=None)
+            with self.assertRaises(PendingCI):
+                verify_jobs(pending, early=True, independent_ios=True)
+        failed = jobs + [{"name": "Backend build and tests", "status": "completed", "conclusion": "failure"}]
+        with self.assertRaises(ValueError):
+            verify_jobs({"total_count": len(failed), "jobs": failed}, early=True, independent_ios=True)
 
     def test_pending_ci_identity_still_strict(self):
         run = {**source(), "status": "in_progress", "conclusion": None}

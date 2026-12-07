@@ -299,3 +299,14 @@ test('IMP-009 exact contract gate bootstrap preserves Web checks without deploym
   assert.equal(classify([...paths,'API/Contract.cs'],'push',true).web,'true');
   assert.equal(classify(paths,'push').web,'true');
 });
+
+test('independent iOS workflow stays mobile-only and bootstrap is exact', () => {
+  const paths=['.github/workflows/production.yml','.github/workflows/mobile-ios-qualification.yml','tools/ci/classify-changes.mjs','MOBILE/distribution/dev_candidate.py'];
+  assert.equal(isPinnedMobileCiTransition('87b91f467b63bde28dda1595e9d673f031a8060a','e3dd03d25fe294fffafff2a2653b7610158e1586'),true);
+  assert.equal(isPinnedMobileCiTransition('87b91f467b63bde28dda1595e9d673f031a8060a','0'.repeat(40)),false);
+  assert.equal(isPinnedMobileCiTransition('e3dd03d25fe294fffafff2a2653b7610158e1586','87b91f467b63bde28dda1595e9d673f031a8060a'),false);
+  assert.deepEqual(classify(paths,'push',true),{web:'false',web_ci:'true',mobile:'true',mobile_ios:'true',scope:'mobile'});
+  assert.equal(classify([...paths,'API/Contract.cs'],'push',true).web,'true');
+  assert.equal(classify(['.github/workflows/mobile-ios-qualification.yml'],'pull_request').scope,'mobile');
+  assert.equal(classify(['.github/workflows/mobile-ios-qualification-other.yml'],'push').web,'true');
+});
