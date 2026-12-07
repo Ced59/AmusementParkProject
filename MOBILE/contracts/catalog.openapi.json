@@ -1,0 +1,1167 @@
+{
+  "components": {
+    "schemas": {
+      "AdminReviewStatusDto": {
+        "description": "Statut de revue interne exposé aux écrans d'administration.",
+        "enum": [
+          "ToReview",
+          "Validated",
+          "ToProcessLater",
+          "NotRelevant",
+          "Ready"
+        ],
+        "type": "string"
+      },
+      "DataCompletenessScoreDto": {
+        "additionalProperties": false,
+        "properties": {
+          "applicableMaxPoints": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "completenessScore": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "dataQualityLevel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "earnedPoints": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "formulaicPublicTextIssue": {
+            "$ref": "#/components/schemas/FormulaicPublicTextIssueDto"
+          },
+          "publicationBlockers": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "FormulaicPublicTextIssueDto": {
+        "additionalProperties": false,
+        "properties": {
+          "fingerprintPreview": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fingerprintSha256": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "firstDocumentIndex": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "firstDocumentPreview": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "firstDocumentSha256": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "languageCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "matchType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "secondDocumentIndex": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "secondDocumentPreview": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "secondDocumentSha256": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "ImageCategoryDto": {
+        "description": "Catégorie HTTP d'image.",
+        "enum": [
+          "AVATAR",
+          "LOGO",
+          "PARK",
+          "PARK_ITEM",
+          "OPERATOR",
+          "MANUFACTURER",
+          "FOUNDER",
+          "VIDEO_THUMBNAIL",
+          "STANDALONE_ATTRACTION",
+          "COMMENT"
+        ],
+        "type": "string"
+      },
+      "ImageDto": {
+        "additionalProperties": false,
+        "description": "Contrat HTTP de lecture d'image.",
+        "properties": {
+          "altTexts": {
+            "items": {
+              "$ref": "#/components/schemas/LocalizedTextDto",
+              "description": "Contrat HTTP d'une valeur localisée."
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "captions": {
+            "items": {
+              "$ref": "#/components/schemas/LocalizedTextDto",
+              "description": "Contrat HTTP d'une valeur localisée."
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "category": {
+            "$ref": "#/components/schemas/ImageCategoryDto",
+            "description": "Catégorie HTTP d'image."
+          },
+          "contentType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "credits": {
+            "items": {
+              "$ref": "#/components/schemas/LocalizedTextDto",
+              "description": "Contrat HTTP d'une valeur localisée."
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "exifMetadata": {
+            "$ref": "#/components/schemas/ImageExifMetadataDto"
+          },
+          "geoLocation": {
+            "$ref": "#/components/schemas/ImageGeoLocationDto",
+            "description": "Coordonnées géographiques d'une image."
+          },
+          "height": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isCurrent": {
+            "type": "boolean"
+          },
+          "isPublished": {
+            "type": "boolean"
+          },
+          "isWatermarked": {
+            "type": "boolean"
+          },
+          "originalFileName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ownerId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ownerType": {
+            "$ref": "#/components/schemas/ImageOwnerTypeDto",
+            "description": "Type de propriétaire HTTP d'image."
+          },
+          "path": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sizeInBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sourceUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "tagIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "width": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "category",
+          "id",
+          "ownerType"
+        ],
+        "type": "object"
+      },
+      "ImageExifMetadataDto": {
+        "additionalProperties": false,
+        "properties": {
+          "aperture": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "cameraMaker": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cameraModel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "exposureTime": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "focalLength": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "iso": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "orientation": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "takenOnUtc": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "ImageGeoLocationDto": {
+        "additionalProperties": false,
+        "description": "Coordonnées géographiques d'une image.",
+        "properties": {
+          "latitude": {
+            "format": "double",
+            "type": "number"
+          },
+          "longitude": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "ImageOwnerTypeDto": {
+        "description": "Type de propriétaire HTTP d'image.",
+        "enum": [
+          "NONE",
+          "PARK",
+          "USER",
+          "PARK_ITEM",
+          "PARK_OPERATOR",
+          "ATTRACTION_MANUFACTURER",
+          "PARK_FOUNDER",
+          "VIDEO",
+          "STANDALONE_ATTRACTION",
+          "COMMENT_DRAFT",
+          "COMMENT"
+        ],
+        "type": "string"
+      },
+      "LocalizedTextDto": {
+        "additionalProperties": false,
+        "description": "Contrat HTTP d'une valeur localisée.",
+        "properties": {
+          "languageCode": {
+            "description": "Code langue ISO.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "value": {
+            "description": "Valeur localisée.",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "languageCode"
+        ],
+        "type": "object"
+      },
+      "PaginationDto": {
+        "additionalProperties": false,
+        "description": "Contrat HTTP de pagination aligné sur le legacy.",
+        "properties": {
+          "currentPage": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "itemsPerPage": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "totalItems": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "totalPages": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "ParkAudienceClassificationDto": {
+        "enum": [
+          "International",
+          "National",
+          "Regional",
+          "Local"
+        ],
+        "type": "string"
+      },
+      "ParkDetailReferenceSummaryDto": {
+        "additionalProperties": false,
+        "properties": {
+          "founderName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "operatorName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "ParkDetailSummaryDto": {
+        "additionalProperties": false,
+        "description": "Contrat HTTP léger pour la page publique ParkDetailLight.",
+        "properties": {
+          "hasCurrentPricing": {
+            "type": "boolean"
+          },
+          "hasPublicHistory": {
+            "type": "boolean"
+          },
+          "mainImage": {
+            "$ref": "#/components/schemas/ImageDto",
+            "description": "Contrat HTTP de lecture d'image."
+          },
+          "park": {
+            "$ref": "#/components/schemas/ParkDto"
+          },
+          "rating": {
+            "$ref": "#/components/schemas/RatingSummaryDto"
+          },
+          "references": {
+            "$ref": "#/components/schemas/ParkDetailReferenceSummaryDto"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/ParkDetailSummaryStatsDto"
+          }
+        },
+        "required": [
+          "park"
+        ],
+        "type": "object"
+      },
+      "ParkDetailSummaryStatsDto": {
+        "additionalProperties": false,
+        "properties": {
+          "attractionCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "countsByCategory": {
+            "additionalProperties": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": [
+              "null",
+              "object"
+            ]
+          },
+          "hotelCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "mappableItemsCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "officialMapsCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "restaurantCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "shopCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "showCount": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "totalItems": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "zoneCount": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ParkDto": {
+        "additionalProperties": false,
+        "properties": {
+          "adminReviewStatus": {
+            "$ref": "#/components/schemas/AdminReviewStatusDto",
+            "description": "Statut de revue interne exposé aux écrans d'administration."
+          },
+          "audienceClassification": {
+            "$ref": "#/components/schemas/ParkAudienceClassificationDto"
+          },
+          "city": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "closingDate": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "closingDateText": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "countryCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "currentLogoImageId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dataCompleteness": {
+            "$ref": "#/components/schemas/DataCompletenessScoreDto"
+          },
+          "descriptions": {
+            "items": {
+              "$ref": "#/components/schemas/LocalizedTextDto",
+              "description": "Contrat HTTP d'une valeur localisée."
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "featuredHomeOrder": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "founderId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isFeaturedOnHome": {
+            "type": "boolean"
+          },
+          "isFeaturedOnHomeSponsored": {
+            "type": "boolean"
+          },
+          "isVisible": {
+            "type": "boolean"
+          },
+          "latitude": {
+            "format": "double",
+            "type": "number"
+          },
+          "longitude": {
+            "format": "double",
+            "type": "number"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "openingDate": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "openingDateText": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "openingHours": {
+            "$ref": "#/components/schemas/ParkOpeningHoursAdminSummaryDto"
+          },
+          "operatorId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "parkItemsTotalCount": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "parkItemsVisibleCount": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "postalCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "shortDescriptions": {
+            "items": {
+              "$ref": "#/components/schemas/LocalizedTextDto",
+              "description": "Contrat HTTP d'une valeur localisée."
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/ParkStatusDto"
+          },
+          "street": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/ParkTypeDto"
+          },
+          "webSiteUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "ParkDtoPagedResponseDto": {
+        "additionalProperties": false,
+        "description": "Enveloppe HTTP paginée alignée sur le legacy.",
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ParkDto"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationDto",
+            "description": "Contrat HTTP de pagination aligné sur le legacy."
+          }
+        },
+        "type": "object"
+      },
+      "ParkOpeningHoursAdminSummaryDto": {
+        "additionalProperties": false,
+        "properties": {
+          "completeForDays": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "completeUntilDate": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "firstDate": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hasOpeningHours": {
+            "type": "boolean"
+          },
+          "lastDate": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastVerifiedAtUtc": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "timeZoneId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "updatedAtUtc": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "warningThresholdDays": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ParkStatusDto": {
+        "enum": [
+          "Operating",
+          "ClosedDefinitively",
+          "Planned",
+          "UnderConstruction",
+          "TemporarilyClosed",
+          "Cancelled"
+        ],
+        "type": "string"
+      },
+      "ParkTypeDto": {
+        "enum": [
+          "ThemePark",
+          "WaterPark",
+          "Zoo",
+          "AnimalPark",
+          "AmusementPark",
+          "Resort"
+        ],
+        "type": "string"
+      },
+      "RankingEvidenceDto": {
+        "additionalProperties": false,
+        "properties": {
+          "directParkContributorCount": {
+            "format": "int64",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "eligibleCategoryCount": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "eligibleItemCount": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "ineligibilityReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isEligibleForMainRanking": {
+            "type": "boolean"
+          },
+          "itemContributorCount": {
+            "format": "int64",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "level": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "nextThreshold": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "RatingSummaryDto": {
+        "additionalProperties": false,
+        "properties": {
+          "averageRating": {
+            "format": "double",
+            "type": "number"
+          },
+          "bayesianScore": {
+            "format": "double",
+            "type": "number"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/RankingEvidenceDto"
+          },
+          "generatedAtUtc": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "methodologyVersion": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rank": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "ratingCount": {
+            "description": "Alias historique du nombre d'observations retenues pour cette cible simple.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "ratingObservationCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "targetId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "targetType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "uniqueContributorCount": {
+            "format": "int64",
+            "type": [
+              "null",
+              "integer"
+            ]
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "bearerFormat": "JWT",
+        "description": "JWT Authorization header using the Bearer scheme.",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "title": "AmusementPark.WebAPI",
+    "version": "v1"
+  },
+  "openapi": "3.1.1",
+  "paths": {
+    "/api/parks": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "Page",
+            "schema": {
+              "format": "int32",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "IncludeItems",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "Size",
+            "schema": {
+              "format": "int32",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "region",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "visibleOnly",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "isVisible",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "adminReviewStatus",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "audienceClassification",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hasValidCoordinates",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "closedFilter",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "openingHoursStatus",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sortBy",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sortDirection",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cardView",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParkDtoPagedResponseDto",
+                  "description": "Enveloppe HTTP paginée alignée sur le legacy."
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParkDtoPagedResponseDto",
+                  "description": "Enveloppe HTTP paginée alignée sur le legacy."
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParkDtoPagedResponseDto",
+                  "description": "Enveloppe HTTP paginée alignée sur le legacy."
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "Parks"
+        ]
+      }
+    },
+    "/api/parks/{id}/detail-summary": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "closedFilter",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParkDetailSummaryDto",
+                  "description": "Contrat HTTP léger pour la page publique ParkDetailLight."
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParkDetailSummaryDto",
+                  "description": "Contrat HTTP léger pour la page publique ParkDetailLight."
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParkDetailSummaryDto",
+                  "description": "Contrat HTTP léger pour la page publique ParkDetailLight."
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "Parks"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}
