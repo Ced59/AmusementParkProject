@@ -11,7 +11,7 @@ string destination = Path.GetFullPath(args[0]);
 WebApplicationBuilder builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
     Args = [],
-    ApplicationName = typeof(SwaggerServiceCollectionExtensions).Assembly.GetName().Name!,
+    ApplicationName = typeof(AmusementPark.WebAPI.DependencyInjection.SwaggerServiceCollectionExtensions).Assembly.GetName().Name!,
     EnvironmentName = "OpenApiExport",
     ContentRootPath = AppContext.BaseDirectory,
 });
@@ -24,7 +24,7 @@ builder.Host.UseDefaultServiceProvider(options =>
 });
 builder.Configuration.Sources.Clear();
 builder.Services.AddHttpApi(builder.Configuration);
-builder.Services.AddControllers().AddApplicationPart(typeof(SwaggerServiceCollectionExtensions).Assembly);
+builder.Services.AddControllers().AddApplicationPart(typeof(AmusementPark.WebAPI.DependencyInjection.SwaggerServiceCollectionExtensions).Assembly);
 builder.Services.AddApiSwagger();
 
 await using WebApplication app = builder.Build();
