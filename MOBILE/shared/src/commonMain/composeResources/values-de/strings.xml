@@ -24,4 +24,22 @@
     <string name="invalid_response">Die empfangenen Daten sind nicht verwendbar. Versuche es später erneut.</string>
     <string name="unconfigured">Kein Server konfiguriert.</string>
     <string name="loading">Wird geladen…</string>
+    <string name="nav_home">Start</string>
+    <string name="nav_explore">Entdecken</string>
+    <string name="nav_visit">Besuch</string>
+    <string name="nav_passport">Pass</string>
+    <string name="nav_me">Ich</string>
+    <string name="nav_soon">%1$s · Demnächst</string>
+    <string name="home_title">Freizeitparks entdecken</string>
+    <string name="appearance">Erscheinungsbild</string>
+    <string name="theme_system">Systemeinstellung</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="welcome">Willkommen</string>
+    <string name="local_intro">Nutze die App ohne Konto. Einstellungen und anonyme Identität bleiben auf diesem Gerät.</string>
+    <string name="system_language">Die Sprache folgt dem Gerät. Nicht unterstützte Sprachen verwenden Englisch.</string>
+    <string name="continue_anonymous">Ohne Konto fortfahren</string>
+    <string name="upcoming">Demnächst</string>
+    <string name="privacy">Datenschutz</string>
+    <string name="retry">Erneut versuchen</string>
 </resources>

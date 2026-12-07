@@ -24,4 +24,22 @@
     <string name="invalid_response">Odebranych danych nie można użyć. Spróbuj ponownie później.</string>
     <string name="unconfigured">Nie skonfigurowano serwera.</string>
     <string name="loading">Ładowanie…</string>
+    <string name="nav_home">Start</string>
+    <string name="nav_explore">Odkrywaj</string>
+    <string name="nav_visit">Wizyta</string>
+    <string name="nav_passport">Paszport</string>
+    <string name="nav_me">Ja</string>
+    <string name="nav_soon">%1$s · Wkrótce</string>
+    <string name="home_title">Odkrywaj parki rozrywki</string>
+    <string name="appearance">Wygląd</string>
+    <string name="theme_system">Zgodnie z systemem</string>
+    <string name="theme_light">Jasny</string>
+    <string name="theme_dark">Ciemny</string>
+    <string name="welcome">Witaj</string>
+    <string name="local_intro">Używaj aplikacji bez konta. Ustawienia i anonimowa tożsamość pozostają na tym urządzeniu.</string>
+    <string name="system_language">Język zależy od urządzenia. Nieobsługiwane języki używają angielskiego.</string>
+    <string name="continue_anonymous">Kontynuuj bez konta</string>
+    <string name="upcoming">Wkrótce</string>
+    <string name="privacy">Prywatność</string>
+    <string name="retry">Spróbuj ponownie</string>
 </resources>

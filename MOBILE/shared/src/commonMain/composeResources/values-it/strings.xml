@@ -24,4 +24,22 @@
     <string name="invalid_response">I dati ricevuti non sono utilizzabili. Riprova più tardi.</string>
     <string name="unconfigured">Nessun server configurato.</string>
     <string name="loading">Caricamento…</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_explore">Esplora</string>
+    <string name="nav_visit">Visita</string>
+    <string name="nav_passport">Passaporto</string>
+    <string name="nav_me">Io</string>
+    <string name="nav_soon">%1$s · Prossimamente</string>
+    <string name="home_title">Scopri i parchi divertimento</string>
+    <string name="appearance">Aspetto</string>
+    <string name="theme_system">Segui il sistema</string>
+    <string name="theme_light">Chiaro</string>
+    <string name="theme_dark">Scuro</string>
+    <string name="welcome">Benvenuto</string>
+    <string name="local_intro">Usa l’app senza account. Le impostazioni e l’identità anonima restano sul dispositivo.</string>
+    <string name="system_language">La lingua segue il dispositivo. Le lingue non supportate usano l’inglese.</string>
+    <string name="continue_anonymous">Continua senza account</string>
+    <string name="upcoming">Prossimamente</string>
+    <string name="privacy">Privacy</string>
+    <string name="retry">Riprova</string>
 </resources>

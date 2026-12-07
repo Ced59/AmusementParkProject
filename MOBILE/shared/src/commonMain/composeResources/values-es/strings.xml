@@ -24,4 +24,22 @@
     <string name="invalid_response">Los datos recibidos no se pueden utilizar. Inténtalo más tarde.</string>
     <string name="unconfigured">No hay servidor configurado.</string>
     <string name="loading">Cargando…</string>
+    <string name="nav_home">Inicio</string>
+    <string name="nav_explore">Explorar</string>
+    <string name="nav_visit">Visita</string>
+    <string name="nav_passport">Pasaporte</string>
+    <string name="nav_me">Yo</string>
+    <string name="nav_soon">%1$s · Próximamente</string>
+    <string name="home_title">Descubre los parques de atracciones</string>
+    <string name="appearance">Apariencia</string>
+    <string name="theme_system">Seguir el sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="welcome">Bienvenido</string>
+    <string name="local_intro">Usa la aplicación sin cuenta. Tus ajustes e identidad anónima se quedan en este dispositivo.</string>
+    <string name="system_language">El idioma sigue al dispositivo. Los idiomas no compatibles usan inglés.</string>
+    <string name="continue_anonymous">Continuar sin cuenta</string>
+    <string name="upcoming">Próximamente</string>
+    <string name="privacy">Privacidad</string>
+    <string name="retry">Reintentar</string>
 </resources>
