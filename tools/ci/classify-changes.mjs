@@ -3,9 +3,10 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-// One exact owner-requested transition, not a general exemption for production.yml.
+// Exact owner-requested CI-only transitions, not a general exemption for production.yml.
 export function isPinnedMobileCiTransition(before, after) {
-  return before === '8c148c71eb63dc5638714f89526b4e6585072182' && after === '7216c9d0d65ae22437bd1370defa3cc80ce3aa4e';
+  return (before === '8c148c71eb63dc5638714f89526b4e6585072182' && after === '7216c9d0d65ae22437bd1370defa3cc80ce3aa4e') ||
+    (before === '7216c9d0d65ae22437bd1370defa3cc80ce3aa4e' && after === '87b91f467b63bde28dda1595e9d673f031a8060a');
 }
 function androidOnly(path) {
   return /^(MOBILE\/|MOBILE\/experiments\/imp-005\/)(androidApp\/|shared\/src\/(androidMain|androidUnitTest|androidInstrumentedTest)\/)/.test(path);

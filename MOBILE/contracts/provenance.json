@@ -1,0 +1,11 @@
+{
+  "projectionSha256": "e0695e5fc0745a54d455cfe82404e1b1d14856bf8b196c29ddc47e04cbc5cf54",
+  "projectionVersion": 2,
+  "publicPrefix": "/api",
+  "rawSha256": "e88eed45e3d8b11d532437e7a7e37e9e72c5ccdd389a837c49fa9736feab7611",
+  "sourceCommit": "a038af47f6767bfda81b35a1441d91e24b7daee5",
+  "sourcePr": 1428,
+  "sourceHead": "4f8053dbc379d80ace3b3754960c87ca6f63153e",
+  "sourceRun": 47826168529,
+  "sourceJob": 146653103100
+}

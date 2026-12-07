@@ -289,3 +289,13 @@ test('only exact transition avoids Web deployment; Web changes retain normal che
   assert.equal(classify(paths,'push').web,'true');
   assert.equal(classify([...paths,'API/Foo.cs'],'push',true).web,'true');
 });
+
+test('IMP-009 exact contract gate bootstrap preserves Web checks without deployment', () => {
+  const paths=['.github/workflows/production.yml','tools/ci/classify-changes.mjs','MOBILE/tools/export_catalog_contract.py'];
+  assert.equal(isPinnedMobileCiTransition('7216c9d0d65ae22437bd1370defa3cc80ce3aa4e','87b91f467b63bde28dda1595e9d673f031a8060a'),true);
+  assert.equal(isPinnedMobileCiTransition('7216c9d0d65ae22437bd1370defa3cc80ce3aa4e','0'.repeat(40)),false);
+  assert.equal(isPinnedMobileCiTransition('87b91f467b63bde28dda1595e9d673f031a8060a','7216c9d0d65ae22437bd1370defa3cc80ce3aa4e'),false);
+  assert.deepEqual(classify(paths,'push',true),{web:'false',web_ci:'true',mobile:'true',mobile_ios:'true',scope:'mobile'});
+  assert.equal(classify([...paths,'API/Contract.cs'],'push',true).web,'true');
+  assert.equal(classify(paths,'push').web,'true');
+});
