@@ -103,13 +103,13 @@ internal fun ApfStatusChip(text: String) {
 
 /** Interactive chip with native selected/disabled semantics and a minimum 48 dp target. */
 @Composable
-internal fun ApfChoiceChip(text: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
+internal fun ApfChoiceChip(text: String, selected: Boolean, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val p = apfColors
     var focused by remember { mutableStateOf(false) }
     FilterChip(selected = selected, onClick = onClick, enabled = enabled,
         label = { Text(text) },
         leadingIcon = if (selected) { { Text("✓", modifier = Modifier.clearAndSetSemantics { }) } } else null,
-        modifier = Modifier.heightIn(min = 48.dp).onFocusChanged { focused = it.isFocused }
+        modifier = modifier.heightIn(min = 48.dp).onFocusChanged { focused = it.isFocused }
             .then(if (focused) Modifier.border(3.dp, if (selected) p.onAccent else p.ink, ApfSurfaceShape) else Modifier),
         shape = ApfSurfaceShape,
         colors = FilterChipDefaults.filterChipColors(

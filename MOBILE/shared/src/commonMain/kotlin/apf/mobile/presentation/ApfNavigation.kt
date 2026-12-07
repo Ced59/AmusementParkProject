@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -43,6 +44,7 @@ internal fun ApfNavigation(current: Destination, onNavigate: (Destination) -> Un
                         if (destination.available) {
                             Surface(
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                                    .testTag("destination:" + destination.name)
                                     .selectable(current == destination, role = Role.Tab) { onNavigate(destination) },
                                 shape = ApfSurfaceShape,
                                 color = if (current == destination) p.lime else p.field,
@@ -109,7 +111,7 @@ internal fun AppearanceScreen(current: Appearance, onChange: (Appearance) -> Uni
                         Appearance.LIGHT -> stringResource(Res.string.theme_light)
                         Appearance.DARK -> stringResource(Res.string.theme_dark)
                     }
-                    ApfChoiceChip(label, current == option, true) { onChange(option) }
+                    ApfChoiceChip(label, current == option, true, modifier = Modifier.testTag("appearance:" + option.name)) { onChange(option) }
                 }
             }
         }

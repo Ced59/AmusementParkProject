@@ -43,8 +43,10 @@ fun ApfApp(
     var retry by remember { mutableStateOf(0) }
 
     fun save(next: NavigationSnapshot) {
-        navigation = next.normalized()
-        preferences.writeNavigation(NavigationSnapshot.encode(navigation))
+        val normalized = next.normalized()
+        if (navigation == normalized) return
+        navigation = normalized
+        preferences.writeNavigation(NavigationSnapshot.encode(normalized))
     }
     fun navigate(next: Destination) { save(navigation.navigate(next)) }
     fun goBack() { save(navigation.back()) }
@@ -165,7 +167,7 @@ private fun CatalogScreen(
     val result = session.result
     val detail = session.detail
     val selected = navigation.parkId.isNotBlank()
-    val busy = session.busy
+    val busy = session.busy || (selected && detail == null) || (!selected && navigation.page > 0 && result == null)
     val focus = LocalFocusManager.current
     key(selected) {
         LazyColumn(

@@ -1,0 +1,63 @@
+package apf.mobile.presentation
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.*
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import apf.mobile.application.LocalPreferences
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+@OptIn(ExperimentalTestApi::class)
+class NavigationUiTest {
+    @Test fun shellAndAppearanceSurviveRecreationWithoutNetwork() = runComposeUiTest {
+        val preferences = TestPreferences()
+        var visible by mutableStateOf(true)
+        setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
+                Box(Modifier.width(320.dp).height(568.dp)) {
+                    if (visible) ApfApp("staging", "0.1.3", preferences)
+                }
+            }
+        }
+        onNodeWithTag("destination:HOME").assertIsSelected()
+        onNodeWithTag("destination:EXPLORE").assertIsDisplayed().assertHeightIsAtLeast(48.dp).performClick()
+        onNodeWithTag("destination:EXPLORE").assertIsSelected()
+        onNodeWithTag("destination:ME").assertIsDisplayed().assertHeightIsAtLeast(48.dp).performClick()
+        onNodeWithTag("appearance:DARK").performScrollTo().performClick().assertIsSelected()
+        runOnIdle { assertEquals("DARK", preferences.appearance); visible = false }
+        waitForIdle()
+        runOnIdle { visible = true }
+        onNodeWithTag("destination:ME").assertIsSelected()
+        onNodeWithTag("appearance:DARK").performScrollTo().assertIsSelected()
+        onNodeWithTag("appearance:LIGHT").performScrollTo().performClick().assertIsSelected()
+        onNodeWithTag("destination:HOME").performClick().assertIsSelected()
+        runOnIdle {
+            assertEquals("LIGHT", preferences.appearance)
+            assertEquals(1, preferences.generations)
+        }
+    }
+}
+
+private class TestPreferences : LocalPreferences {
+    var appearance: String? = null
+    var navigation: String? = null
+    var identity: String? = null
+    var generations = 0
+    var dismissed = false
+    override fun readAppearance() = appearance
+    override fun writeAppearance(value: String) { appearance = value }
+    override fun readNavigation() = navigation
+    override fun writeNavigation(value: String) { navigation = value }
+    override fun readAnonymousId() = identity
+    override fun writeAnonymousId(value: String) { identity = value }
+    override fun newAnonymousId(): String { generations++; return "12345678-1234-4234-8234-123456789abc" }
+    override fun onboardingDismissed() = dismissed
+    override fun dismissOnboarding() { dismissed = true }
+}
