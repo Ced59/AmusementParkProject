@@ -75,7 +75,9 @@ val verifyPublicOpenApi by tasks.registering(Exec::class) {
     workingDir(rootProject.projectDir)
     commandLine("python3", rootProject.file("tools/export_catalog_contract.py").absolutePath)
 }
-if (System.getenv("GITHUB_ACTIONS") == "true" && System.getProperty("os.name").startsWith("Linux")) {
+if (System.getenv("GITHUB_ACTIONS") == "true" &&
+    System.getenv("GITHUB_WORKFLOW") == "Production CI/CD" &&
+    System.getProperty("os.name").startsWith("Linux")) {
     tasks.matching { it.name == "testDebugUnitTest" }.configureEach {
         dependsOn(verifyPublicOpenApi)
     }
