@@ -18,7 +18,9 @@ class GeneratorTests(unittest.TestCase):
         string = {"type": ["string", "null"]}
         integer = {"type": ["integer", "null"], "format": "int32"}
         park = obj(id=string, name=string, isVisible={"type": "boolean"},
-                   city=string, countryCode=string)
+                   city=string, countryCode=string,
+                   openingDate={"type": ["string", "null"], "format": "date-time"},
+                   type={"type": "string", "enum": ["ThemePark"]})
         return {
             "paths": {
                 "/api/Parks": operation(ref("Page")),
@@ -42,6 +44,12 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("val city: String? = null", first)
         self.assertIn("val data: List<ParkDto>", first)
         self.assertIn("val attractionCount: Int? = null", first)
+
+    def test_new_enum_value_keeps_wire_model_compatible(self):
+        document = self.fixture()
+        before = generate(document)
+        document["components"]["schemas"]["Park"]["properties"]["type"]["enum"].append("FuturePark")
+        self.assertEqual(before, generate(document))
 
     def test_missing_field_is_breaking(self):
         document = self.fixture()

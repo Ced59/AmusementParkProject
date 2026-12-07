@@ -1,0 +1,11 @@
+# IMP-009 — Contrat HTTP du catalogue mobile
+
+Le contrat est projeté depuis Swagger 3.1 des vrais contrôleurs .NET et du proxy SSR existant (préfixe public /api). Aucun démarrage MongoDB, aucune modification API/Angular, aucun accès secret. Export isolé avec SDK .NET 10 stable, compilation Debug identique au mode PR non privilégié.
+
+Preuve initiale : CI 47826168529, job Android 146653103100 success, checkout merge a038af47f6767bfda81b35a1441d91e24b7daee5 du head 4f8053dbc379d80ace3b3754960c87ca6f63153e ; 28 242 octets, empreinte SHA-256 dans provenance.json. iOS de ce run annulé, à revalider.
+
+Génération : générateur Python standard versionné dans MOBILE/tools/generate_catalog_models.py, sélection étroite des DTO réellement consommés, pas de runtime OpenAPI Generator ancien. Ktor 3.4.3 et kotlinx.serialization 1.10.0 existants. Dates ISO-8601 conservées comme chaînes, type enum ouvert aux valeurs inconnues, aucun mapping métier du serveur. L'identifiant reste opaque et validé par le repository. La locale explicite Accept-Language est facultative jusqu'au lot de localisation. Erreurs HTTP : statut autoritaire, ProblemDetails borné, aucune propagation de texte serveur, aucun retry automatique. Timeout et annulation gérés par le client commun.
+
+Exécuter depuis MOBILE : python3 tools/generate_catalog_models.py contracts/catalog.openapi.json shared/src/commonMain/kotlin/apf/mobile/infrastructure/contract/CatalogModels.kt ; vérifier en CI avec :shared:verifyPublicOpenApi (SDK 10 + Python 3). La CI Android vérifie le contrat et le résultat généré à l'octet ; tout écart est bloquant jusqu'à revue explicite, y compris les ajouts compatibles. Les tests de génération distinguent suppressions/types incompatibles et ajouts ignorés par le consommateur. Pas de modification manuelle des DTO générés.
+
+Recette candidate : rechercher Le Fleury (accent/Unicode), consulter sa fiche et ses compteurs, paginer le catalogue, mode avion puis reconnexion, retour vers la liste. Aucun changement de stockage ni migration. Rollback par build Dev supérieur utilisant le client antérieur compatible ; pas de désinstallation. Aucune publication store, aucun changement VPS. Le diagnostic caché en production décidé par Ced reste hors périmètre IMP-009.

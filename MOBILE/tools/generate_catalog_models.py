@@ -83,6 +83,9 @@ def generate(document):
         ("isVisible", "boolean", "Boolean"),
         ("city", "string", "String? = null"),
         ("countryCode", "string", "String? = null"),
+        # Preserve date-time and enum wire values as strings; future enum values are legal.
+        ("openingDate", "string", "String? = null"),
+        ("type", "string", "String? = null"),
     ]
     pagination_fields = [
         ("totalPages", "integer", "Int? = null"),
@@ -100,6 +103,11 @@ def generate(document):
 
     validate(list_park, park_fields)
     validate(detail_park, park_fields)
+    for park in (list_park, detail_park):
+        if nonnull(document, property_of(document, park, "openingDate")).get("format") != "date-time":
+            raise ValueError("Unexpected openingDate format")
+        if not nonnull(document, property_of(document, park, "type")).get("enum"):
+            raise ValueError("Expected the park type wire enum")
     validate(pagination, pagination_fields)
     validate(stats, stats_fields)
 

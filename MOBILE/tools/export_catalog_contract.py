@@ -35,7 +35,9 @@ def main():
     # The first verified export is collected from the bounded CI log before the baseline is committed.
     # Never emit the complete raw document (which also contains unrelated routes).
     baseline = MOBILE / "contracts" / "catalog.openapi.json"
-    if baseline.exists() and baseline.read_bytes() != projected:
+    if not baseline.is_file():
+        raise RuntimeError("Missing versioned OpenAPI baseline")
+    if baseline.read_bytes() != projected:
         raise RuntimeError("Catalogue OpenAPI differs from the versioned baseline; review the contract diff")
     provenance = (OUT / "provenance.json").read_text(encoding="utf-8")
     print("APF_OPENAPI_PROVENANCE " + json.dumps(json.loads(provenance), sort_keys=True))
@@ -51,7 +53,9 @@ def main():
         raise RuntimeError("Kotlin model generation is not reproducible")
     (OUT / "CatalogModels.kt").write_bytes(models)
     generated_baseline = MOBILE / "shared" / "src" / "commonMain" / "kotlin" / "apf" / "mobile" / "infrastructure" / "contract" / "CatalogModels.kt"
-    if generated_baseline.exists() and generated_baseline.read_bytes() != models:
+    if not generated_baseline.is_file():
+        raise RuntimeError("Missing versioned generated Kotlin models")
+    if generated_baseline.read_bytes() != models:
         raise RuntimeError("Generated Kotlin models differ from the committed models")
 
 

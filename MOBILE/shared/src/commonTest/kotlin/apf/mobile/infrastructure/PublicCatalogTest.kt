@@ -3,6 +3,9 @@ package apf.mobile.infrastructure
 import apf.mobile.application.BrowseParks
 import apf.mobile.application.CatalogResult
 import apf.mobile.application.Environment
+import apf.mobile.infrastructure.contract.ParkDto
+import io.ktor.client.plugins.HttpRequestTimeoutException
+import kotlinx.serialization.json.Json
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -103,7 +106,7 @@ class PublicCatalogTest {
     }
 
     @Test fun unicodeNullableAndFutureFieldsAreCompatible() = runTest {
-        val c = client("""{"data":[{"id":"park-1","name":"Été – 日本","isVisible":true,"city":null,"countryCode":null,"futureEnum":"NEW_VALUE"}],"pagination":{"currentPage":1,"totalPages":null},"futureProperty":true}""")
+        val c = client("""{"data":[{"id":"park-1","name":"Été – 日本","isVisible":true,"city":null,"countryCode":null,"type":"NEW_VALUE","openingDate":"2026-01-02T03:04:05Z"}],"pagination":{"currentPage":1,"totalPages":null},"futureProperty":true}""")
         try {
             val value = assertIs<CatalogResult.Data<apf.mobile.domain.ParkPage>>(PublicCatalogRepository(c, base).parks("", 1)).value
             assertEquals("Été – 日本", value.parks.single().name)
@@ -120,5 +123,46 @@ class PublicCatalogTest {
         try {
             assertEquals(CatalogResult.InvalidResponse, PublicCatalogRepository(negative, base).detail("park-1"))
         } finally { negative.close() }
+    }
+
+    @Test fun generatedModelRoundTripPreservesDatesIdsAndUnknownEnums() {
+        val json = Json { ignoreUnknownKeys = true }
+        val raw = """{"id":"park-1","name":"Été – 日本","isVisible":true,"type":"FuturePark","openingDate":"2026-01-02T03:04:05Z","city":null}"""
+        val dto = json.decodeFromString(ParkDto.serializer(), raw)
+        assertEquals("FuturePark", dto.type)
+        assertEquals("2026-01-02T03:04:05Z", dto.openingDate)
+        assertEquals("park-1", dto.id)
+        assertEquals(dto, json.decodeFromString(ParkDto.serializer(), json.encodeToString(ParkDto.serializer(), dto)))
+    }
+
+    @Test fun localeIsForwardedWhenExplicitlyConfigured() = runTest {
+        val c = client("""{"data":[$park]}""") {
+            assertEquals("fr-FR", it.headers[HttpHeaders.AcceptLanguage])
+        }
+        try {
+            assertIs<CatalogResult.Data<apf.mobile.domain.ParkPage>>(PublicCatalogRepository(c, base, "fr-FR").parks("", 1))
+        } finally { c.close() }
+    }
+
+    @Test fun problemDetailsIsBoundedAndStatusRemainsAuthoritative() = runTest {
+        for ((body, expected) in listOf(
+            """{"status":429,"detail":"do not propagate","traceId":"private"}""" to true,
+            """{"status":200}""" to false,
+            "invalid" to false,
+            """{"status":429}""" + " ".repeat(8193) to false
+        )) {
+            val c = HttpClient(MockEngine {
+                respond(body, HttpStatusCode.TooManyRequests, headersOf(HttpHeaders.ContentType, "application/problem+json"))
+            }) { configurePublicClient() }
+            try {
+                assertEquals(CatalogResult.HttpError(429, expected), PublicCatalogRepository(c, base).parks("", 1))
+            } finally { c.close() }
+        }
+    }
+
+    @Test fun timeoutMapsToNetworkError() = runTest {
+        val c = HttpClient(MockEngine { req -> throw HttpRequestTimeoutException(req.url.toString(), 15L) }) { configurePublicClient() }
+        try { assertEquals(CatalogResult.NetworkError, PublicCatalogRepository(c, base).parks("", 1)) }
+        finally { c.close() }
     }
 }
