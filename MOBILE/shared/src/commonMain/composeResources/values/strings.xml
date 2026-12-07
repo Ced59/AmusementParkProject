@@ -46,4 +46,6 @@
     <string name="rate_limit_delay">Too many requests. The server suggests waiting %1$d seconds before retrying.</string>
     <string name="service_unavailable">Service temporarily unavailable. Try again later.</string>
     <string name="server_unavailable">The server is temporarily unreachable.</string>
+    <string name="cached_catalog">Previously loaded data · temporary local copy</string>
+    <string name="refresh_catalog">Refresh</string>
 </resources>

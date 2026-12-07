@@ -46,4 +46,6 @@
     <string name="rate_limit_delay">Demasiadas solicitudes. El servidor recomienda esperar %1$d segundos.</string>
     <string name="service_unavailable">Servicio temporalmente no disponible. Inténtalo más tarde.</string>
     <string name="server_unavailable">El servidor no está disponible temporalmente.</string>
+    <string name="cached_catalog">Datos cargados anteriormente · copia local temporal</string>
+    <string name="refresh_catalog">Actualizar</string>
 </resources>

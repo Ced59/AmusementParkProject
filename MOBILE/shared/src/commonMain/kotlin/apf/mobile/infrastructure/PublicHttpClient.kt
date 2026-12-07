@@ -79,8 +79,7 @@ internal class PublicHttpClient(private val client: HttpClient, private val base
     private suspend fun readError(response: HttpResponse): CatalogResult.HttpError {
         val status = response.status.value
         // A bounded delta-seconds hint only. Never automatically retry or trust arbitrary server text.
-        val retryAfter = response.headers[HttpHeaders.RetryAfter]?.trim()?.takeIf { it.length <= 10 && it.all(Char::isDigit) }
-            ?.toLongOrNull()?.takeIf { it in 0..86400 }
+        val retryAfter = retryAfterSeconds(response.headers[HttpHeaders.RetryAfter])
         val contentType = response.headers[HttpHeaders.ContentType]?.substringBefore(';')?.trim()
         if (!contentType.equals("application/problem+json", ignoreCase = true)) return CatalogResult.HttpError(status, retryAfterSeconds = retryAfter)
         val validProblem = try {

@@ -200,6 +200,7 @@ private fun CatalogScreen(
                 when (val item = detail) {
                     is CatalogResult.Data -> {
                         val park = item.value
+                        item { CatalogFreshness(item.fallback, busy, onRetry) }
                         item { ApfHeading(park.park.name, major = true) }
                         if (park.park.location.isNotBlank()) item { Text(park.park.location, color = apfColors.muted) }
                         item {
@@ -230,6 +231,7 @@ private fun CatalogScreen(
                 when (val current = result) {
                     is CatalogResult.Data -> {
                         val page = current.value
+                        item { CatalogFreshness(current.fallback, busy, onRetry) }
                         if (page.parks.isEmpty()) item { ApfStatus(stringResource(Res.string.no_parks)) }
                         else {
                             item { ApfStatusChip(page.totalPages?.let { stringResource(Res.string.page_total, page.page, it) } ?: stringResource(Res.string.page, page.page)) }
@@ -267,4 +269,17 @@ private fun message(result: CatalogResult<*>): String = when (result) {
     CatalogResult.InvalidResponse -> stringResource(Res.string.invalid_response)
     CatalogResult.Unconfigured -> stringResource(Res.string.unconfigured)
     is CatalogResult.Data -> ""
+}
+
+@Composable
+private fun CatalogFreshness(fallback: CatalogResult<Nothing>?, busy: Boolean, onRefresh: () -> Unit) {
+    if (fallback != null) {
+        ApfPanel {
+            ApfStatus(stringResource(Res.string.cached_catalog))
+            ApfStatus(message(fallback), error = true)
+            ApfAction(stringResource(Res.string.retry), !busy, onRefresh, primary = false)
+        }
+    } else {
+        ApfAction(stringResource(Res.string.refresh_catalog), !busy, onRefresh, primary = false)
+    }
 }

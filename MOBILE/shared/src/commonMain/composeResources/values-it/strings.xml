@@ -46,4 +46,6 @@
     <string name="rate_limit_delay">Troppe richieste. Il server consiglia di attendere %1$d secondi.</string>
     <string name="service_unavailable">Servizio temporaneamente non disponibile. Riprova più tardi.</string>
     <string name="server_unavailable">Il server è temporaneamente irraggiungibile.</string>
+    <string name="cached_catalog">Dati già caricati · copia locale temporanea</string>
+    <string name="refresh_catalog">Aggiorna</string>
 </resources>

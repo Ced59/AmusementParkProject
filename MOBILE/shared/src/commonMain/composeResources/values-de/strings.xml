@@ -46,4 +46,6 @@
     <string name="rate_limit_delay">Zu viele Anfragen. Der Server empfiehlt %1$d Sekunden Wartezeit.</string>
     <string name="service_unavailable">Dienst vorübergehend nicht verfügbar. Versuche es später erneut.</string>
     <string name="server_unavailable">Der Server ist vorübergehend nicht erreichbar.</string>
+    <string name="cached_catalog">Zuvor geladene Daten · temporäre lokale Kopie</string>
+    <string name="refresh_catalog">Aktualisieren</string>
 </resources>

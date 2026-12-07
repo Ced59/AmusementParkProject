@@ -46,4 +46,6 @@
     <string name="rate_limit_delay">Te veel verzoeken. De server raadt aan %1$d seconden te wachten.</string>
     <string name="service_unavailable">Dienst tijdelijk niet beschikbaar. Probeer het later opnieuw.</string>
     <string name="server_unavailable">De server is tijdelijk onbereikbaar.</string>
+    <string name="cached_catalog">Eerder geladen gegevens · tijdelijke lokale kopie</string>
+    <string name="refresh_catalog">Vernieuwen</string>
 </resources>
