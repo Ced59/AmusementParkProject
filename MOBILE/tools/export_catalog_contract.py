@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from project_openapi import encode, project
+from generate_catalog_models import generate
 
 MOBILE = Path(__file__).resolve().parents[1]
 ROOT = MOBILE.parent
@@ -21,12 +22,19 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     raw = OUT / "raw.json"
     commit = run("git", "rev-parse", "HEAD", capture_output=True, text=True).stdout.strip()
-    run(sys.executable, "-m", "unittest", "discover", "-s", str(MOBILE / "tools"), "-p", "test_project_openapi.py")
+    run(sys.executable, "-m", "unittest", "discover", "-s", str(MOBILE / "tools"), "-p", "test_*openapi.py")
     run("dotnet", "run", "--project", str(MOBILE / "tools" / "OpenApiExport"), "--configuration", "Release", "--no-launch-profile", "--", str(raw))
     run(sys.executable, str(MOBILE / "tools" / "project_openapi.py"), str(raw), str(OUT), "--commit", commit)
     projected = (OUT / "catalog.openapi.json").read_bytes()
     if projected != encode(project(json.loads(raw.read_bytes()))):
         raise RuntimeError("Projection is not reproducible")
+    models = generate(json.loads(projected)).encode("utf-8")
+    if models != generate(json.loads(projected)).encode("utf-8"):
+        raise RuntimeError("Kotlin model generation is not reproducible")
+    (OUT / "CatalogModels.kt").write_bytes(models)
+    generated_baseline = MOBILE / "shared" / "src" / "commonMain" / "kotlin" / "apf" / "mobile" / "infrastructure" / "contract" / "CatalogModels.kt"
+    if generated_baseline.exists() and generated_baseline.read_bytes() != models:
+        raise RuntimeError("Generated Kotlin models differ from the committed models")
     # The first verified export is collected from the bounded CI log before the baseline is committed.
     # Never emit the complete raw document (which also contains unrelated routes).
     baseline = MOBILE / "contracts" / "catalog.openapi.json"
