@@ -16,7 +16,7 @@ xcrun --sdk iphonesimulator swiftc -parse-as-library -sdk "$sdk" -target "${arch
 python3 - "$version" "$build" <<'PY'
 import plistlib, sys
 with open("build/ios/APF.app/Info.plist", "wb") as stream:
-    plistlib.dump({"CFBundleIdentifier": "fun.amusementparks.dev", "CFBundleName": "APF Dev", "CFBundleExecutable": "APF", "CFBundlePackageType": "APPL", "CFBundleShortVersionString": sys.argv[1], "CFBundleVersion": sys.argv[2], "MinimumOSVersion": "16.0", "UILaunchScreen": {}, "UIDeviceFamily": [1, 2]}, stream)
+    plistlib.dump({"CFBundleIdentifier": "fun.amusementparks.dev", "CFBundleName": "APF Dev", "CFBundleExecutable": "APF", "CFBundlePackageType": "APPL", "CFBundleShortVersionString": sys.argv[1], "CFBundleVersion": sys.argv[2], "MinimumOSVersion": "16.0", "CADisableMinimumFrameDurationOnPhone": True, "UILaunchScreen": {}, "UIDeviceFamily": [1, 2]}, stream)
 PY
 codesign --force --sign - build/ios/APF.app
 shasum -a 256 build/ios/APF.app/APF
