@@ -16,6 +16,8 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(new WebApplicationO
     ContentRootPath = AppContext.BaseDirectory,
 });
 builder.Configuration.Sources.Clear();
+// Keep an isolated writable provider for host settings, without external configuration.
+builder.Configuration.AddInMemoryCollection();
 builder.WebHost.UseUrls("http://127.0.0.1:0");
 builder.Host.UseDefaultServiceProvider(options =>
 {
