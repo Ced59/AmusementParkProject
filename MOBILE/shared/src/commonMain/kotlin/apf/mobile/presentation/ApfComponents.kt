@@ -45,12 +45,12 @@ internal fun ApfAction(text: String, enabled: Boolean, onClick: () -> Unit, prim
 }
 
 @Composable
-internal fun ApfField(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean) {
+internal fun ApfField(value: String, onValueChange: (String) -> Unit, label: String, enabled: Boolean, modifier: Modifier = Modifier) {
     val p = apfColors
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
     Text(label, modifier = Modifier.clearAndSetSemantics { }, color = p.ink)
     OutlinedTextField(value = value, onValueChange = onValueChange,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).semantics { contentDescription = label },
+        modifier = modifier.fillMaxWidth().heightIn(min = 56.dp).semantics { contentDescription = label },
         singleLine = true, enabled = enabled, shape = ApfSurfaceShape,
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = p.field, unfocusedContainerColor = p.field,
@@ -71,10 +71,10 @@ internal fun ApfPanel(modifier: Modifier = Modifier, content: @Composable Column
 }
 
 @Composable
-internal fun ApfListEntry(title: String, subtitle: String, enabled: Boolean, onClick: () -> Unit) {
+internal fun ApfListEntry(title: String, subtitle: String, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     OutlinedCard(onClick = onClick, enabled = enabled,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).onFocusChanged { focused = it.isFocused }, shape = ApfSurfaceShape,
+        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).onFocusChanged { focused = it.isFocused }, shape = ApfSurfaceShape,
         border = BorderStroke(if (focused) 3.dp else 1.dp, if (enabled) apfColors.controlLine else apfColors.weakLine),
         colors = CardDefaults.outlinedCardColors(containerColor = apfColors.panel, contentColor = apfColors.ink,
             disabledContainerColor = apfColors.panel, disabledContentColor = apfColors.muted)) {

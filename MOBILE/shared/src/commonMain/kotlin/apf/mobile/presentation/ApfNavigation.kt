@@ -7,7 +7,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -42,14 +43,17 @@ internal fun ApfNavigation(current: Destination, onNavigate: (Destination) -> Un
                     all.forEach { destination ->
                         val label = destination.label()
                         if (destination.available) {
+                            var focused by remember(destination) { mutableStateOf(false) }
                             Surface(
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                                     .testTag("destination:" + destination.name)
+                                    .onFocusChanged { focused = it.isFocused }
                                     .selectable(current == destination, role = Role.Tab) { onNavigate(destination) },
                                 shape = ApfSurfaceShape,
                                 color = if (current == destination) p.lime else p.field,
                                 contentColor = if (current == destination) p.onAccent else p.ink,
-                                border = BorderStroke(if (current == destination) 2.dp else 1.dp, p.controlLine),
+                                border = BorderStroke(if (focused) 3.dp else if (current == destination) 2.dp else 1.dp,
+                                    if (focused && current == destination) p.onAccent else p.controlLine),
                             ) {
                                 Box(Modifier.padding(4.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
                                     Text(label, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelLarge)

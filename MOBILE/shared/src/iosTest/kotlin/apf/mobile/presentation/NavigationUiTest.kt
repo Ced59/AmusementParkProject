@@ -10,6 +10,14 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import apf.mobile.application.LocalPreferences
+import apf.mobile.application.BrowseParks
+import apf.mobile.application.CatalogRepository
+import apf.mobile.application.CatalogResult
+import apf.mobile.application.Environment
+import apf.mobile.domain.Park
+import apf.mobile.domain.ParkPage
+import apf.mobile.domain.ParkDetail
+import kotlinx.coroutines.awaitCancellation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -43,6 +51,38 @@ class NavigationUiTest {
             assertEquals(1, preferences.generations)
         }
     }
+    @Test fun explorerRestoresSearchAndDetailAndCancelsDetachedRequest() = runComposeUiTest {
+        val preferences = TestPreferences()
+        val repository = TestCatalog()
+        val browse = BrowseParks(repository)
+        var visible by mutableStateOf(true)
+        setContent {
+            if (visible) ApfShell(Environment.DEV, "0.1.3", preferences, browse)
+        }
+        onNodeWithTag("destination:EXPLORE").performClick()
+        onNodeWithTag("catalog:query").performTextInput("Europa")
+        onNodeWithTag("catalog:search").performClick()
+        waitUntil(5000) { repository.searches == 1 }
+        // First request intentionally suspends; leaving Explorer cancels it.
+        onNodeWithTag("destination:ME").performClick()
+        waitUntil(5000) { repository.cancelled == 1 }
+        onNodeWithTag("destination:EXPLORE").performClick()
+        waitUntil(5000) { repository.searches == 2 }
+        onNodeWithTag("catalog").performScrollToNode(hasTestTag("catalog:park:park-1"))
+        onNodeWithTag("catalog:park:park-1").performClick()
+        waitUntil(5000) { repository.details == 1 }
+        runOnIdle { visible = false }
+        waitForIdle()
+        runOnIdle { visible = true }
+        waitUntil(5000) { repository.details == 2 }
+        onNodeWithTag("catalog").performScrollToNode(hasTestTag("catalog:back"))
+        onNodeWithTag("catalog:back").performClick()
+        waitUntil(5000) { repository.searches == 3 }
+        onNodeWithTag("catalog").performScrollToNode(hasTestTag("catalog:query"))
+        onNodeWithTag("catalog:query").assertTextContains("Europa")
+        runOnIdle { assertEquals("Europa", NavigationSnapshot.decode(preferences.navigation).submitted) }
+    }
+
 }
 
 private class TestPreferences : LocalPreferences {
@@ -60,4 +100,22 @@ private class TestPreferences : LocalPreferences {
     override fun newAnonymousId(): String { generations++; return "12345678-1234-4234-8234-123456789abc" }
     override fun onboardingDismissed() = dismissed
     override fun dismissOnboarding() { dismissed = true }
+}
+
+private class TestCatalog : CatalogRepository {
+    var searches = 0
+    var cancelled = 0
+    var details = 0
+    private val park = Park("park-1", "Europa Park fixture", "Rust", "DE")
+    override suspend fun parks(query: String, page: Int): CatalogResult<ParkPage> {
+        searches++
+        if (searches == 1) {
+            try { awaitCancellation() } finally { cancelled++ }
+        }
+        return CatalogResult.Data(ParkPage(listOf(park), page, 1))
+    }
+    override suspend fun detail(id: String): CatalogResult<ParkDetail> {
+        details++
+        return CatalogResult.Data(ParkDetail(park, 1, 2, 3, 4))
+    }
 }

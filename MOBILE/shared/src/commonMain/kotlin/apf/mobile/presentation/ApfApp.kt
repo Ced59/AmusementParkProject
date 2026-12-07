@@ -12,6 +12,8 @@ import apf.mobile.application.Appearance
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import apf.mobile.application.CatalogResult
+import apf.mobile.application.BrowseParks
+import androidx.compose.ui.platform.testTag
 import apf.mobile.application.Environment
 import apf.mobile.domain.ParkPage
 import apf.mobile.domain.ParkDetail
@@ -32,6 +34,14 @@ fun ApfApp(
     val environment = remember(environmentName) { Environment.fromName(environmentName) }
     val graph = remember(environment) { AppGraph(environment) }
     DisposableEffect(graph) { onDispose { graph.close() } }
+    ApfShell(environment, version, preferences, graph.browse, systemBack)
+}
+
+@Composable
+internal fun ApfShell(
+    environment: Environment, version: String, preferences: LocalPreferences,
+    browse: BrowseParks, systemBack: @Composable (Boolean, () -> Unit) -> Unit = { _, _ -> },
+) {
     var appearance by remember(preferences) { mutableStateOf(Appearance.fromStored(preferences.readAppearance())) }
     var onboarding by remember(preferences) { mutableStateOf(!preferences.onboardingDismissed()) }
     LaunchedEffect(preferences) { ensureAnonymousIdentity(preferences) }
@@ -39,7 +49,7 @@ fun ApfApp(
     val destination = Destination.fromStored(navigation.route)
     val listState = rememberLazyListState(navigation.listIndex, navigation.listOffset)
     val detailState = rememberLazyListState(navigation.detailIndex, navigation.detailOffset)
-    val session = remember(graph) { CatalogSession() }
+    val session = remember(browse) { CatalogSession() }
     var retry by remember { mutableStateOf(0) }
 
     fun save(next: NavigationSnapshot) {
@@ -72,14 +82,14 @@ fun ApfApp(
     val submitted = navigation.submitted
     val page = navigation.page
     val parkId = navigation.parkId
-    LaunchedEffect(graph, destination, submitted, page, parkId, retry) {
+    LaunchedEffect(browse, destination, submitted, page, parkId, retry) {
         if (destination != Destination.EXPLORE) return@LaunchedEffect
         if (parkId.isNotBlank()) {
             if (session.detailKey != parkId) {
                 session.detail = null
                 session.busy = true
                 try {
-                    session.detail = graph.browse.detail(parkId)
+                    session.detail = browse.detail(parkId)
                     session.detailKey = parkId
                     detailState.requestScrollToItem(navigation.detailIndex, navigation.detailOffset)
                 } finally { session.busy = false }
@@ -90,7 +100,7 @@ fun ApfApp(
                 session.result = null
                 session.busy = true
                 try {
-                    session.result = graph.browse.search(submitted, page)
+                    session.result = browse.search(submitted, page)
                     session.listKey = request
                     listState.requestScrollToItem(navigation.listIndex, navigation.listOffset)
                 } finally { session.busy = false }
@@ -172,7 +182,7 @@ private fun CatalogScreen(
     key(selected) {
         LazyColumn(
             state = if (selected) detailState else listState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().testTag("catalog"),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -181,7 +191,7 @@ private fun CatalogScreen(
                 ApfStatusChip("APF " + environment.label + if (version.isBlank()) "" else " · $version")
             }
             if (selected) {
-                item { ApfAction(stringResource(Res.string.back), true, onBack, primary = false) }
+                item { ApfAction(stringResource(Res.string.back), true, onBack, primary = false, modifier = Modifier.testTag("catalog:back")) }
                 if (busy) item { ApfLoading(stringResource(Res.string.loading)) }
                 when (val item = detail) {
                     is CatalogResult.Data -> {
@@ -206,10 +216,10 @@ private fun CatalogScreen(
                 }
             } else {
                 item { ApfHeading(stringResource(Res.string.explore)) }
-                item { ApfField(query, onQueryChange, stringResource(Res.string.park_name), !busy) }
+                item { ApfField(query, onQueryChange, stringResource(Res.string.park_name), !busy, modifier = Modifier.testTag("catalog:query")) }
                 item {
                     ApfAction(if (query.isBlank()) stringResource(Res.string.show_parks) else stringResource(Res.string.search),
-                        !busy && environment.baseUrl != null, { focus.clearFocus(); load(query, 1) }, modifier = Modifier.fillMaxWidth())
+                        !busy && environment.baseUrl != null, { focus.clearFocus(); load(query, 1) }, modifier = Modifier.fillMaxWidth().testTag("catalog:search"))
                 }
                 if (environment.baseUrl == null) item { ApfStatus(stringResource(Res.string.staging_missing)) }
                 if (busy) item { ApfLoading(stringResource(Res.string.loading)) }
@@ -220,7 +230,7 @@ private fun CatalogScreen(
                         else {
                             item { ApfStatusChip(page.totalPages?.let { stringResource(Res.string.page_total, page.page, it) } ?: stringResource(Res.string.page, page.page)) }
                             items(page.parks, key = { "park:" + it.id }) { park ->
-                                ApfListEntry(park.name, park.location, !busy) { open(park.id) }
+                                ApfListEntry(park.name, park.location, !busy, modifier = Modifier.testTag("catalog:park:" + park.id)) { open(park.id) }
                             }
                         }
                         item {
