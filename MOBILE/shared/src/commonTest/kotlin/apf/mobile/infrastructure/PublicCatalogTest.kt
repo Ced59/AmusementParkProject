@@ -160,6 +160,20 @@ class PublicCatalogTest {
         }
     }
 
+    @Test fun retryAfterIsBoundedAndNeverTriggersAnotherRequest() = runTest {
+        for ((header, expected) in listOf("60" to 60L, "0" to 0L, "-1" to null, "86401" to null, "garbage" to null)) {
+            var requests = 0
+            val c = HttpClient(MockEngine {
+                requests++
+                respond("", HttpStatusCode.TooManyRequests, headersOf(HttpHeaders.RetryAfter, header))
+            }) { configurePublicClient() }
+            try {
+                assertEquals(CatalogResult.HttpError(429, retryAfterSeconds = expected), PublicCatalogRepository(c, base).parks("", 1))
+                assertEquals(1, requests)
+            } finally { c.close() }
+        }
+    }
+
     @Test fun timeoutMapsToNetworkError() = runTest {
         val c = HttpClient(MockEngine { req -> throw HttpRequestTimeoutException(req.url.toString(), 15L) }) { configurePublicClient() }
         try { assertEquals(CatalogResult.NetworkError, PublicCatalogRepository(c, base).parks("", 1)) }

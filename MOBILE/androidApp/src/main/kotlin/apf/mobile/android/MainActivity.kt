@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.view.WindowCompat
 import apf.mobile.presentation.ApfApp
 import apf.mobile.application.LocalPreferences
 import java.util.UUID
@@ -26,7 +27,12 @@ class MainActivity : ComponentActivity() {
             override fun dismissOnboarding() { store.edit().putBoolean("onboarding_dismissed", true).apply() }
         }
         setContent {
-            ApfApp(BuildConfig.APF_ENVIRONMENT, BuildConfig.VERSION_NAME, preferences) { enabled, onBack ->
+            ApfApp(BuildConfig.APF_ENVIRONMENT, BuildConfig.VERSION_NAME, preferences, onAppearanceChanged = { dark ->
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !dark
+                    isAppearanceLightNavigationBars = !dark
+                }
+            }) { enabled, onBack ->
                 BackHandler(enabled, onBack)
             }
         }

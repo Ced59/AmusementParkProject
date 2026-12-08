@@ -47,6 +47,9 @@ internal class PublicHttpClient(private val client: HttpClient, private val base
         serializer: DeserializationStrategy<T>,
         parameters: Map<String, String> = emptyMap(),
         language: String? = null,
+        ifNoneMatch: String? = null,
+        onNotModified: (() -> R)? = null,
+        onEntityTag: ((String?) -> Unit)? = null,
         map: (T) -> R,
     ): CatalogResult<R> {
         val base = baseUrl ?: return CatalogResult.Unconfigured
@@ -55,14 +58,22 @@ internal class PublicHttpClient(private val client: HttpClient, private val base
         return try {
             client.prepareGet(base + path) {
                 accept(ContentType.Application.Json)
+                ifNoneMatch?.let { header(HttpHeaders.IfNoneMatch, it) }
                 language?.let { header(HttpHeaders.AcceptLanguage, it) }
                 parameters.forEach { (key, value) -> parameter(key, value) }
             }.execute { response ->
+                if (response.status.value == 304 && ifNoneMatch != null && onNotModified != null) {
+                    if (response.headers[HttpHeaders.ETag] != ifNoneMatch) return@execute CatalogResult.InvalidResponse
+                    onEntityTag?.invoke(ifNoneMatch)
+                    return@execute CatalogResult.Data(onNotModified())
+                }
                 if (!response.status.isSuccess()) return@execute readError(response)
                 val bytes = response.bodyAsChannel().readRemaining(MAX_BYTES.toLong() + 1).readByteArray()
                 if (bytes.size > MAX_BYTES) return@execute CatalogResult.InvalidResponse
                 try {
-                    CatalogResult.Data(map(json.decodeFromString(serializer, bytes.decodeToString(throwOnInvalidSequence = true))))
+                    val value = map(json.decodeFromString(serializer, bytes.decodeToString(throwOnInvalidSequence = true)))
+                    onEntityTag?.invoke(response.headers[HttpHeaders.ETag])
+                    CatalogResult.Data(value)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
@@ -78,8 +89,10 @@ internal class PublicHttpClient(private val client: HttpClient, private val base
 
     private suspend fun readError(response: HttpResponse): CatalogResult.HttpError {
         val status = response.status.value
+        // A bounded delta-seconds or HTTP-date hint only. Never automatically retry or trust arbitrary server text.
+        val retryAfter = retryAfterSeconds(response.headers[HttpHeaders.RetryAfter])
         val contentType = response.headers[HttpHeaders.ContentType]?.substringBefore(';')?.trim()
-        if (!contentType.equals("application/problem+json", ignoreCase = true)) return CatalogResult.HttpError(status)
+        if (!contentType.equals("application/problem+json", ignoreCase = true)) return CatalogResult.HttpError(status, retryAfterSeconds = retryAfter)
         val validProblem = try {
             val bytes = response.bodyAsChannel().readRemaining(MAX_PROBLEM_BYTES.toLong() + 1).readByteArray()
             bytes.size <= MAX_PROBLEM_BYTES &&
@@ -90,6 +103,6 @@ internal class PublicHttpClient(private val client: HttpClient, private val base
             false
         }
         // HTTP status is authoritative. Never propagate server detail, traceId or instance into UI.
-        return CatalogResult.HttpError(status, validProblem)
+        return CatalogResult.HttpError(status, validProblem, retryAfter)
     }
 }

@@ -42,4 +42,13 @@
     <string name="upcoming">Wkrótce</string>
     <string name="privacy">Prywatność</string>
     <string name="retry">Spróbuj ponownie</string>
+    <string name="rate_limit">Zbyt wiele żądań. Spróbuj ponownie później.</string>
+    <string name="rate_limit_delay">Zbyt wiele żądań. Serwer zaleca odczekanie %1$d sekund.</string>
+    <string name="service_unavailable">Usługa chwilowo niedostępna. Spróbuj ponownie później.</string>
+    <string name="server_unavailable">Serwer jest chwilowo niedostępny.</string>
+    <string name="cached_catalog">Wcześniej wczytane dane · tymczasowa kopia lokalna</string>
+    <string name="refresh_catalog">Odśwież</string>
+    <string name="catalog_maintenance">Trwa konserwacja katalogu. Nadal możesz korzystać z dostępnych danych lokalnych.</string>
+    <string name="catalog_update_required">Zaktualizuj aplikację, aby korzystać z katalogu online. Zgodne dane lokalne pozostają dostępne.</string>
+    <string name="catalog_disabled">Dostęp do katalogu online jest tymczasowo wyłączony.</string>
 </resources>

@@ -42,4 +42,13 @@
     <string name="upcoming">Prossimamente</string>
     <string name="privacy">Privacy</string>
     <string name="retry">Riprova</string>
+    <string name="rate_limit">Troppe richieste. Riprova più tardi.</string>
+    <string name="rate_limit_delay">Troppe richieste. Il server consiglia di attendere %1$d secondi.</string>
+    <string name="service_unavailable">Servizio temporaneamente non disponibile. Riprova più tardi.</string>
+    <string name="server_unavailable">Il server è temporaneamente irraggiungibile.</string>
+    <string name="cached_catalog">Dati già caricati · copia locale temporanea</string>
+    <string name="refresh_catalog">Aggiorna</string>
+    <string name="catalog_maintenance">Il catalogo è in manutenzione. Puoi continuare a usare i dati locali disponibili.</string>
+    <string name="catalog_update_required">Aggiorna l’app per accedere al catalogo online. I dati locali compatibili restano disponibili.</string>
+    <string name="catalog_disabled">L’accesso al catalogo online è temporaneamente disattivato.</string>
 </resources>

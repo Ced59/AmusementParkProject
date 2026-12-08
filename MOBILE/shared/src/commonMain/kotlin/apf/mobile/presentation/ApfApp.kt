@@ -29,18 +29,20 @@ fun ApfApp(
     environmentName: String,
     version: String,
     preferences: LocalPreferences,
+    onAppearanceChanged: (Boolean) -> Unit = {},
     systemBack: @Composable (Boolean, () -> Unit) -> Unit = { _, _ -> },
 ) {
     val environment = remember(environmentName) { Environment.fromName(environmentName) }
-    val graph = remember(environment) { AppGraph(environment) }
+    val graph = remember(environment, version) { AppGraph(environment, version) }
     DisposableEffect(graph) { onDispose { graph.close() } }
-    ApfShell(environment, version, preferences, graph.browse, systemBack)
+    ApfShell(environment, version, preferences, graph.browse, onAppearanceChanged, systemBack)
 }
 
 @Composable
 internal fun ApfShell(
     environment: Environment, version: String, preferences: LocalPreferences,
-    browse: BrowseParks, systemBack: @Composable (Boolean, () -> Unit) -> Unit = { _, _ -> },
+    browse: BrowseParks, onAppearanceChanged: (Boolean) -> Unit = {},
+    systemBack: @Composable (Boolean, () -> Unit) -> Unit = { _, _ -> },
 ) {
     var appearance by remember(preferences) { mutableStateOf(Appearance.fromStored(preferences.readAppearance())) }
     var onboarding by remember(preferences) { mutableStateOf(!preferences.onboardingDismissed()) }
@@ -129,7 +131,9 @@ internal fun ApfShell(
     }
 
     systemBack(destination != Destination.HOME, ::goBack)
-    ApfTheme(dark = appearance.isDark(isSystemInDarkTheme())) {
+    val dark = appearance.isDark(isSystemInDarkTheme())
+    SideEffect { onAppearanceChanged(dark) }
+    ApfTheme(dark = dark) {
         ApfScaffold {
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -196,6 +200,7 @@ private fun CatalogScreen(
                 when (val item = detail) {
                     is CatalogResult.Data -> {
                         val park = item.value
+                        item { CatalogFreshness(item.fallback, busy, onRetry) }
                         item { ApfHeading(park.park.name, major = true) }
                         if (park.park.location.isNotBlank()) item { Text(park.park.location, color = apfColors.muted) }
                         item {
@@ -226,6 +231,7 @@ private fun CatalogScreen(
                 when (val current = result) {
                     is CatalogResult.Data -> {
                         val page = current.value
+                        item { CatalogFreshness(current.fallback, busy, onRetry) }
                         if (page.parks.isEmpty()) item { ApfStatus(stringResource(Res.string.no_parks)) }
                         else {
                             item { ApfStatusChip(page.totalPages?.let { stringResource(Res.string.page_total, page.page, it) } ?: stringResource(Res.string.page, page.page)) }
@@ -252,9 +258,31 @@ private fun CatalogScreen(
 }
 @Composable
 private fun message(result: CatalogResult<*>): String = when (result) {
-    is CatalogResult.HttpError -> stringResource(Res.string.http_error, result.status)
+    is CatalogResult.HttpError -> when (result.status) {
+        429 -> result.retryAfterSeconds?.let { stringResource(Res.string.rate_limit_delay, it.toInt()) }
+            ?: stringResource(Res.string.rate_limit)
+        503 -> stringResource(Res.string.service_unavailable)
+        502, 504 -> stringResource(Res.string.server_unavailable)
+        else -> stringResource(Res.string.http_error, result.status)
+    }
+    CatalogResult.Restricted.MAINTENANCE -> stringResource(Res.string.catalog_maintenance)
+    CatalogResult.Restricted.UPDATE_REQUIRED -> stringResource(Res.string.catalog_update_required)
+    CatalogResult.Restricted.CATALOG_DISABLED -> stringResource(Res.string.catalog_disabled)
     CatalogResult.NetworkError -> stringResource(Res.string.network_error)
     CatalogResult.InvalidResponse -> stringResource(Res.string.invalid_response)
     CatalogResult.Unconfigured -> stringResource(Res.string.unconfigured)
     is CatalogResult.Data -> ""
+}
+
+@Composable
+private fun CatalogFreshness(fallback: CatalogResult<Nothing>?, busy: Boolean, onRefresh: () -> Unit) {
+    if (fallback != null) {
+        ApfPanel {
+            ApfStatus(stringResource(Res.string.cached_catalog))
+            ApfStatus(message(fallback), error = true)
+            ApfAction(stringResource(Res.string.retry), !busy, onRefresh, primary = false)
+        }
+    } else {
+        ApfAction(stringResource(Res.string.refresh_catalog), !busy, onRefresh, primary = false)
+    }
 }

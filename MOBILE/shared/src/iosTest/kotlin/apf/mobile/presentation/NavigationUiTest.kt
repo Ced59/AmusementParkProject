@@ -62,22 +62,22 @@ class NavigationUiTest {
         onNodeWithTag("destination:EXPLORE").performClick()
         onNodeWithTag("catalog:query").performTextInput("Europa")
         onNodeWithTag("catalog:search").performClick()
-        waitUntil(5000) { repository.searches == 1 }
+        waitUntil(timeoutMillis = 5000) { repository.searches == 1 }
         // First request intentionally suspends; leaving Explorer cancels it.
         onNodeWithTag("destination:ME").performClick()
-        waitUntil(5000) { repository.cancelled == 1 }
+        waitUntil(timeoutMillis = 5000) { repository.cancelled == 1 }
         onNodeWithTag("destination:EXPLORE").performClick()
-        waitUntil(5000) { repository.searches == 2 }
+        waitUntil(timeoutMillis = 5000) { repository.searches == 2 }
         onNodeWithTag("catalog").performScrollToNode(hasTestTag("catalog:park:park-1"))
         onNodeWithTag("catalog:park:park-1").performClick()
-        waitUntil(5000) { repository.details == 1 }
+        waitUntil(timeoutMillis = 5000) { repository.details == 1 }
         runOnIdle { visible = false }
         waitForIdle()
         runOnIdle { visible = true }
-        waitUntil(5000) { repository.details == 2 }
+        waitUntil(timeoutMillis = 5000) { repository.details == 2 }
         onNodeWithTag("catalog").performScrollToNode(hasTestTag("catalog:back"))
         onNodeWithTag("catalog:back").performClick()
-        waitUntil(5000) { repository.searches == 3 }
+        waitUntil(timeoutMillis = 5000) { repository.searches == 3 }
         onNodeWithTag("catalog").performScrollToNode(hasTestTag("catalog:query"))
         onNodeWithTag("catalog:query").assertTextContains("Europa")
         runOnIdle { assertEquals("Europa", NavigationSnapshot.decode(preferences.navigation).submitted) }

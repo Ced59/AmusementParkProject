@@ -42,4 +42,13 @@
     <string name="upcoming">Coming next</string>
     <string name="privacy">Privacy</string>
     <string name="retry">Try again</string>
+    <string name="rate_limit">Too many requests. Try again later.</string>
+    <string name="rate_limit_delay">Too many requests. The server suggests waiting %1$d seconds before retrying.</string>
+    <string name="service_unavailable">Service temporarily unavailable. Try again later.</string>
+    <string name="server_unavailable">The server is temporarily unreachable.</string>
+    <string name="cached_catalog">Previously loaded data · temporary local copy</string>
+    <string name="refresh_catalog">Refresh</string>
+    <string name="catalog_maintenance">The catalogue is under maintenance. You can still use available local data.</string>
+    <string name="catalog_update_required">Update the app to access the online catalogue. Compatible local data remains available.</string>
+    <string name="catalog_disabled">Online catalogue access is temporarily disabled.</string>
 </resources>
