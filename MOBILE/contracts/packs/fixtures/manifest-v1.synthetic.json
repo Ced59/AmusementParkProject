@@ -1,0 +1,82 @@
+{
+  "contractMajor": 1,
+  "schemaVersion": 1,
+  "packId": "fixture-pack",
+  "parkId": "fixture-park",
+  "revisionId": "fixture-r1",
+  "revisionSequence": 1,
+  "createdAtUtc": "2026-12-01T00:00:00Z",
+  "publishedAtUtc": "2026-12-01T01:00:00Z",
+  "expiresAtUtc": "2027-01-01T00:00:00Z",
+  "locale": "fr",
+  "tier": "essential",
+  "fallbackLocales": [],
+  "compatibility": {
+    "android": {
+      "minApp": "0.2.0",
+      "maxApp": "0.2.99"
+    },
+    "ios": {
+      "minApp": "0.2.0",
+      "maxApp": "0.2.99"
+    },
+    "requiredCapabilities": [
+      "catalog"
+    ]
+  },
+  "readiness": {
+    "catalog": true,
+    "map": false,
+    "plan": false,
+    "hours": false,
+    "pricing": false,
+    "restrictions": false,
+    "live": false,
+    "routing": false
+  },
+  "sources": [
+    {
+      "id": "fixture-source",
+      "publisher": "Synthetic fixture — not a real park",
+      "publicRef": "fixture-public-reference"
+    }
+  ],
+  "rights": [
+    {
+      "id": "fixture-right",
+      "sourceId": "fixture-source",
+      "licenseId": "fixture-only",
+      "attribution": "Synthetic contract fixture only",
+      "proofRef": "fixture-proof",
+      "offline": true,
+      "transformation": true,
+      "verifiedAtUtc": "2026-12-01T00:00:00Z",
+      "expiresAtUtc": "2027-01-01T00:00:00Z"
+    }
+  ],
+  "validityByDataType": {
+    "catalog": "2027-01-01T00:00:00Z",
+    "map": null,
+    "plan": null,
+    "hours": null,
+    "pricing": null,
+    "restrictions": null
+  },
+  "chunks": [
+    {
+      "id": "fixture-catalog",
+      "role": "catalog",
+      "format": "json-gzip",
+      "path": "catalog.json.gz",
+      "transferBytes": 100,
+      "expandedBytes": 200,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "contentType": "application/gzip",
+      "rightId": "fixture-right",
+      "etag": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+    }
+  ],
+  "totalTransferBytes": 100,
+  "totalExpandedBytes": 200,
+  "requiredFreeBytes": 500
+}
