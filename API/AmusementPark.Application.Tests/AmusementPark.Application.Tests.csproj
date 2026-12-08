@@ -24,6 +24,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="../../MOBILE/contracts/packs/fixtures/manifest-v1.synthetic.json" LogicalName="Apf.OfflinePacks.SyntheticManifest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\AmusementPark.Application\AmusementPark.Application.csproj" />
     <ProjectReference Include="..\AmusementPark.Core\AmusementPark.Core.csproj" />
   </ItemGroup>

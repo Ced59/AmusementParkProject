@@ -1,0 +1,63 @@
+using System.IO.Compression;
+using System.Text.Json;
+using AmusementPark.Application.Features.OfflinePacks.Models;
+using AmusementPark.Application.Features.OfflinePacks.Services;
+using AmusementPark.Core.Domain.Parks;
+using Apf.Mobile.PackContracts;
+using Xunit;
+
+namespace AmusementPark.Application.Tests.Features.OfflinePacks;
+
+public sealed class OfflinePackBuilderTests
+{
+    [Fact]
+    public void Build_ProducesDeterministicVerifiedPublicBytes()
+    {
+        var builder = new OfflinePackBuilder();
+        var input = Fixture();
+        var first = builder.Build(input, CancellationToken.None);
+        var second = builder.Build(input, CancellationToken.None);
+        Assert.Equal(first.ManifestPayload, second.ManifestPayload);
+        Assert.Equal(first.CatalogChunk, second.CatalogChunk);
+        var chunk = Assert.Single(first.Manifest.Chunks);
+        Assert.Equal(first.CatalogChunk.Length, chunk.TransferBytes);
+        Assert.False(first.Manifest.Readiness.Map);
+        Assert.False(first.Manifest.Readiness.Plan);
+        using var compressed = new MemoryStream(first.CatalogChunk);
+        PackChunkIntegrity.VerifyTransfer(compressed, chunk);
+        compressed.Position = 0;
+        using var gzip = new GZipStream(compressed, CompressionMode.Decompress);
+        using var document = JsonDocument.Parse(gzip);
+        Assert.Equal(3, document.RootElement.EnumerateObject().Count());
+        Assert.Equal("Parc synthétique", document.RootElement.GetProperty("name").GetString());
+        Assert.True(document.RootElement.GetProperty("isVisible").GetBoolean());
+    }
+
+    [Fact]
+    public void Build_RejectsHiddenClosedUnlicensedMissingLocaleAndCancelled()
+    {
+        var builder = new OfflinePackBuilder();
+        var input = Fixture();
+        Assert.Throws<FormatException>(() => builder.Build(input with { ResolvedLocale = null }, CancellationToken.None));
+        Assert.Throws<FormatException>(() => builder.Build(input with { ResolvedLocale = "en" }, CancellationToken.None));
+        Assert.Throws<FormatException>(() => builder.Build(input with { OfflineRightConfirmed = false }, CancellationToken.None));
+        Assert.Throws<FormatException>(() => builder.Build(input with { CatalogRightId = "unknown" }, CancellationToken.None));
+        input.Park.IsVisible = false;
+        Assert.Throws<FormatException>(() => builder.Build(input, CancellationToken.None));
+        input.Park.IsVisible = true;
+        input.Park.Status = ParkStatus.ClosedDefinitively;
+        Assert.Throws<FormatException>(() => builder.Build(input, CancellationToken.None));
+        Assert.Throws<OperationCanceledException>(() => builder.Build(Fixture(), new CancellationToken(true)));
+    }
+
+    private static OfflinePackBuildInput Fixture()
+    {
+        using Stream stream = typeof(OfflinePackBuilderTests).Assembly.GetManifestResourceStream("Apf.OfflinePacks.SyntheticManifest")!;
+        var manifest = JsonSerializer.Deserialize<PackManifestV1>(stream)!;
+        var park = new Park { Id = manifest.ParkId, Name = "Parc synthétique", IsVisible = true, Status = ParkStatus.Operating };
+        var context = new PackValidationContext(manifest.ParkId, "fr", "essential", "android", "0.2.0",
+            new DateTimeOffset(2026, 12, 8, 0, 0, 0, TimeSpan.Zero), true,
+            new HashSet<string> { "catalog" }, 0, new HashSet<string>());
+        return new OfflinePackBuildInput(park, "fr", true, manifest.Rights[0].Id, manifest, context);
+    }
+}

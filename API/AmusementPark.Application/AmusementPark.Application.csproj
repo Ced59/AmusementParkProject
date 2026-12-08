@@ -10,6 +10,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Shared IMP-014 contract: one source, no dependency from Application to a mobile runtime. -->
+    <Compile Include="../../MOBILE/tools/PackContracts/*.cs" Link="Features/OfflinePacks/Contract/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../MOBILE/contracts/packs/manifest-v1.schema.json" LogicalName="Apf.OfflinePacks.manifest-v1.schema.json" />
+    <EmbeddedResource Include="../../MOBILE/contracts/packs/catalog-record-v1.schema.json" LogicalName="Apf.OfflinePacks.catalog-record-v1.schema.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\AmusementPark.Core\AmusementPark.Core.csproj" />
   </ItemGroup>
 
