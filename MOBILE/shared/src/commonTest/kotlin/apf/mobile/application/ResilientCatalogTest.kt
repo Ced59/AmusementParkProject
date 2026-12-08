@@ -49,7 +49,7 @@ class ResilientCatalogTest {
             assertEquals(restriction, repo.parks("b", 1))
         }
         now = 600001
-        assertEquals(upstream.error, repo.parks("a", 1))
+        assertEquals<CatalogResult<*>?>(upstream.error, repo.parks("a", 1))
     }
 
     private class Fixture : CatalogRepository {
