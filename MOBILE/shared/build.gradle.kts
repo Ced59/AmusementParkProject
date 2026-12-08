@@ -13,6 +13,7 @@ kotlin {
     iosArm64()
     iosSimulatorArm64()
     targets.withType<org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget>().configureEach {
+        binaries.all { linkerOpts("-lsqlite3") }
         binaries.framework {
             baseName = "ApfShared"
             isStatic = true
@@ -29,7 +30,10 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
         }
         androidMain.dependencies { implementation(libs.ktor.client.okhttp) }
-        iosMain.dependencies { implementation(libs.ktor.client.darwin) }
+        iosMain.dependencies {
+            implementation(libs.ktor.client.darwin)
+            implementation(libs.androidx.sqlite.framework)
+        }
         iosTest.dependencies { implementation("org.jetbrains.compose.ui:ui-test:1.10.3") }
         commonTest.dependencies {
             implementation(kotlin("test"))

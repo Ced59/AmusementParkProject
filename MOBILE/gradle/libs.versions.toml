@@ -6,8 +6,10 @@ ktor = "3.4.3"
 serialization = "1.10.0"
 coroutines = "1.10.2"
 activity = "1.10.1"
+sqlite = "2.6.2"
 
 [libraries]
+androidx-sqlite-framework = { module = "androidx.sqlite:sqlite-framework", version.ref = "sqlite" }
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
