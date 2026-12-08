@@ -58,4 +58,17 @@
     <string name="diagnostics_profile">Lancer le profilage local</string>
     <string name="diagnostics_profile_hint">Navigue ou fais défiler pendant 10 secondes. Mesure les images de la fenêtre, la mémoire et jusqu’à 16 arrêts antérieurs de l’application. Aucun envoi.</string>
     <string name="diagnostics_profiling">Profilage en cours…</string>
+    <string name="pack_recipe_title">Catalogue hors ligne — IMP-017</string>
+    <string name="pack_recipe_hint">Recette Dev fictive uniquement. Aucun parc réel, téléchargement ou donnée personnelle.</string>
+    <string name="pack_recipe_create">Créer le catalogue test</string>
+    <string name="pack_recipe_read">Relire le catalogue test</string>
+    <string name="pack_recipe_corrupt">Tester un bloc corrompu</string>
+    <string name="pack_recipe_clear">Effacer le catalogue test</string>
+    <string name="pack_recipe_created">Catalogue test créé.</string>
+    <string name="pack_recipe_read_ok">Lecture locale réussie.</string>
+    <string name="pack_recipe_rejected">Bloc corrompu refusé ; catalogue inchangé.</string>
+    <string name="pack_recipe_cleared">Catalogue test effacé.</string>
+    <string name="pack_recipe_missing">Aucun catalogue test pour le moment.</string>
+    <string name="pack_recipe_exists">Catalogue déjà présent ; relis-le ou efface-le.</string>
+    <string name="pack_recipe_failed">Échec du test. Efface uniquement le catalogue test et réessaie.</string>
 </resources>

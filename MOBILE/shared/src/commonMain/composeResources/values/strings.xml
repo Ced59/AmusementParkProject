@@ -58,4 +58,17 @@
     <string name="diagnostics_profile">Start local profile</string>
     <string name="diagnostics_profile_hint">For 10 seconds, navigate or scroll. Samples window frames, memory and up to 16 historical app exits. Nothing is sent.</string>
     <string name="diagnostics_profiling">Profiling…</string>
+    <string name="pack_recipe_title">Offline catalogue — IMP-017</string>
+    <string name="pack_recipe_hint">Synthetic Dev fixture only. No real park, download or personal data.</string>
+    <string name="pack_recipe_create">Create test catalogue</string>
+    <string name="pack_recipe_read">Read test catalogue</string>
+    <string name="pack_recipe_corrupt">Test corrupted chunk</string>
+    <string name="pack_recipe_clear">Clear test catalogue</string>
+    <string name="pack_recipe_created">Test catalogue created.</string>
+    <string name="pack_recipe_read_ok">Local read successful.</string>
+    <string name="pack_recipe_rejected">Corrupted chunk rejected; catalogue unchanged.</string>
+    <string name="pack_recipe_cleared">Test catalogue cleared.</string>
+    <string name="pack_recipe_missing">No test catalogue yet.</string>
+    <string name="pack_recipe_exists">Catalogue already exists; read or clear it.</string>
+    <string name="pack_recipe_failed">Test failed. Clear only the test catalogue and retry.</string>
 </resources>

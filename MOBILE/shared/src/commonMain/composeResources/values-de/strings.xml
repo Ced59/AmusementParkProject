@@ -58,4 +58,17 @@
     <string name="diagnostics_profile">Lokales Profil starten</string>
     <string name="diagnostics_profile_hint">Navigiere oder scrolle 10 Sekunden. Erfasst Fenster-Frames, Speicher und bis zu 16 frühere App-Beendigungen. Nichts wird gesendet.</string>
     <string name="diagnostics_profiling">Profil läuft…</string>
+    <string name="pack_recipe_title">Offline-Katalog — IMP-017</string>
+    <string name="pack_recipe_hint">Nur synthetischer Dev-Test. Kein echter Park, Download oder persönliche Daten.</string>
+    <string name="pack_recipe_create">Testkatalog erstellen</string>
+    <string name="pack_recipe_read">Testkatalog lesen</string>
+    <string name="pack_recipe_corrupt">Beschädigten Block testen</string>
+    <string name="pack_recipe_clear">Testkatalog löschen</string>
+    <string name="pack_recipe_created">Testkatalog erstellt.</string>
+    <string name="pack_recipe_read_ok">Lokales Lesen erfolgreich.</string>
+    <string name="pack_recipe_rejected">Beschädigter Block abgelehnt; Katalog unverändert.</string>
+    <string name="pack_recipe_cleared">Testkatalog gelöscht.</string>
+    <string name="pack_recipe_missing">Noch kein Testkatalog.</string>
+    <string name="pack_recipe_exists">Katalog vorhanden; lesen oder löschen.</string>
+    <string name="pack_recipe_failed">Test fehlgeschlagen. Nur den Testkatalog löschen und erneut versuchen.</string>
 </resources>

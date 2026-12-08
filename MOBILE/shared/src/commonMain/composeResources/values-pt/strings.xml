@@ -58,4 +58,17 @@
     <string name="diagnostics_profile">Iniciar perfil local</string>
     <string name="diagnostics_profile_hint">Navega ou desliza durante 10 segundos. Mede fotogramas da janela, memória e até 16 encerramentos anteriores da aplicação. Nada é enviado.</string>
     <string name="diagnostics_profiling">Perfil em curso…</string>
+    <string name="pack_recipe_title">Catálogo offline — IMP-017</string>
+    <string name="pack_recipe_hint">Apenas teste Dev fictício. Sem parque real, transferência ou dados pessoais.</string>
+    <string name="pack_recipe_create">Criar catálogo de teste</string>
+    <string name="pack_recipe_read">Ler catálogo de teste</string>
+    <string name="pack_recipe_corrupt">Testar bloco corrompido</string>
+    <string name="pack_recipe_clear">Apagar catálogo de teste</string>
+    <string name="pack_recipe_created">Catálogo de teste criado.</string>
+    <string name="pack_recipe_read_ok">Leitura local bem-sucedida.</string>
+    <string name="pack_recipe_rejected">Bloco corrompido rejeitado; catálogo intacto.</string>
+    <string name="pack_recipe_cleared">Catálogo de teste apagado.</string>
+    <string name="pack_recipe_missing">Ainda não há catálogo de teste.</string>
+    <string name="pack_recipe_exists">Já existe um catálogo; lê-o ou apaga-o.</string>
+    <string name="pack_recipe_failed">Teste falhou. Apaga apenas o catálogo de teste e tenta novamente.</string>
 </resources>

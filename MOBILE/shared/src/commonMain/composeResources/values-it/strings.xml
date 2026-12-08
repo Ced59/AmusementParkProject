@@ -58,4 +58,17 @@
     <string name="diagnostics_profile">Avvia profilo locale</string>
     <string name="diagnostics_profile_hint">Naviga o scorri per 10 secondi. Misura fotogrammi della finestra, memoria e fino a 16 arresti precedenti dell’app. Nessun invio.</string>
     <string name="diagnostics_profiling">Profilo in corso…</string>
+    <string name="pack_recipe_title">Catalogo offline — IMP-017</string>
+    <string name="pack_recipe_hint">Solo test Dev fittizio. Nessun parco reale, download o dato personale.</string>
+    <string name="pack_recipe_create">Crea catalogo di prova</string>
+    <string name="pack_recipe_read">Leggi catalogo di prova</string>
+    <string name="pack_recipe_corrupt">Prova blocco danneggiato</string>
+    <string name="pack_recipe_clear">Elimina catalogo di prova</string>
+    <string name="pack_recipe_created">Catalogo di prova creato.</string>
+    <string name="pack_recipe_read_ok">Lettura locale riuscita.</string>
+    <string name="pack_recipe_rejected">Blocco danneggiato rifiutato; catalogo invariato.</string>
+    <string name="pack_recipe_cleared">Catalogo di prova eliminato.</string>
+    <string name="pack_recipe_missing">Nessun catalogo di prova.</string>
+    <string name="pack_recipe_exists">Catalogo già presente; leggilo o eliminalo.</string>
+    <string name="pack_recipe_failed">Test non riuscito. Elimina solo il catalogo di prova e riprova.</string>
 </resources>

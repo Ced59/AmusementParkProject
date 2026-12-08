@@ -58,4 +58,17 @@
     <string name="diagnostics_profile">Iniciar perfil local</string>
     <string name="diagnostics_profile_hint">Navega o desplázate durante 10 segundos. Mide fotogramas de ventana, memoria y hasta 16 cierres previos de la app. No se envía nada.</string>
     <string name="diagnostics_profiling">Perfil en curso…</string>
+    <string name="pack_recipe_title">Catálogo sin conexión — IMP-017</string>
+    <string name="pack_recipe_hint">Prueba Dev ficticia. Sin parque real, descarga ni datos personales.</string>
+    <string name="pack_recipe_create">Crear catálogo de prueba</string>
+    <string name="pack_recipe_read">Leer catálogo de prueba</string>
+    <string name="pack_recipe_corrupt">Probar bloque dañado</string>
+    <string name="pack_recipe_clear">Borrar catálogo de prueba</string>
+    <string name="pack_recipe_created">Catálogo de prueba creado.</string>
+    <string name="pack_recipe_read_ok">Lectura local correcta.</string>
+    <string name="pack_recipe_rejected">Bloque dañado rechazado; catálogo intacto.</string>
+    <string name="pack_recipe_cleared">Catálogo de prueba borrado.</string>
+    <string name="pack_recipe_missing">Aún no hay catálogo de prueba.</string>
+    <string name="pack_recipe_exists">Ya existe un catálogo; léelo o bórralo.</string>
+    <string name="pack_recipe_failed">Prueba fallida. Borra solo el catálogo de prueba y vuelve a intentarlo.</string>
 </resources>
