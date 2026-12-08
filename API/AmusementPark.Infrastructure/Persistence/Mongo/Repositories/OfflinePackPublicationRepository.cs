@@ -1,0 +1,103 @@
+using AmusementPark.Application.Features.OfflinePacks.Models;
+using AmusementPark.Application.Features.OfflinePacks.Ports;
+using AmusementPark.Application.Features.OfflinePacks.Services;
+using MongoDB.Bson;
+using MongoDB.Driver;
+
+namespace AmusementPark.Infrastructure.Persistence.Mongo.Repositories;
+
+/// <summary>One atomic Mongo document per park/locale/tier. Uses compare-and-swap
+/// rather than a multi-document transaction (standalone Mongo supported).
+/// No DI registration, indexes other than _id, public readers or deletion in this tranche.</summary>
+public sealed class OfflinePackPublicationRepository : IOfflinePackPublicationStore
+{
+    private readonly IMongoCollection<BsonDocument> collection;
+
+    public OfflinePackPublicationRepository(IMongoDatabase database)
+    {
+        ArgumentNullException.ThrowIfNull(database);
+        collection = database.GetCollection<BsonDocument>("offlinePackPublications")
+            .WithWriteConcern(WriteConcern.WMajority);
+    }
+
+    public async Task<bool> IsCommittedAsync(OfflinePackBuildRequest request, CancellationToken cancellationToken)
+    {
+        if (!request.IsValid()) return false;
+        var document = await ReadAsync(request, cancellationToken);
+        if (document is null) return false;
+        var state = Decode(document);
+        return state.Current.Request == request || state.Previous?.Request == request;
+    }
+
+    public async Task<bool> TryCommitAsync(OfflinePackPublication publication, CancellationToken cancellationToken)
+    {
+        if (!OfflinePackPublicationTransition.IsValid(publication)) return false;
+        var request = publication.Request;
+        var current = await ReadAsync(request, cancellationToken);
+        var state = current is null ? null : Decode(current);
+        var next = OfflinePackPublicationTransition.Next(state, publication);
+        if (next is null) return false;
+        if (ReferenceEquals(state, next)) return true;
+
+        var replacement = Encode(Scope(request), next);
+        if (current is null)
+        {
+            try
+            {
+                await collection.InsertOneAsync(replacement, cancellationToken: cancellationToken);
+                return true;
+            }
+            catch (MongoWriteException exception) when (exception.WriteError?.Category == ServerErrorCategory.DuplicateKey)
+            {
+                return false; // Concurrent first publication: durable retry reloads state.
+            }
+        }
+
+        // Match the exact previously read pointer. A losing writer never overwrites a
+        // newer revision; cancellation after a successful write is safe to replay.
+        var filter = Builders<BsonDocument>.Filter.Eq("_id", Scope(request))
+            & Builders<BsonDocument>.Filter.Eq("current", current["current"]);
+        var result = await collection.ReplaceOneAsync(filter, replacement,
+            new ReplaceOptions { IsUpsert = false }, cancellationToken);
+        return result.MatchedCount == 1;
+    }
+
+    private Task<BsonDocument?> ReadAsync(OfflinePackBuildRequest request, CancellationToken cancellationToken) =>
+        collection.Find(Builders<BsonDocument>.Filter.Eq("_id", Scope(request)))
+            .FirstOrDefaultAsync(cancellationToken)!;
+
+    private static string Scope(OfflinePackBuildRequest request) =>
+        $"v1:{request.ParkId}:{request.Locale}:{request.Tier}";
+
+    private static BsonDocument Encode(string id, OfflinePackPublicationState state) => new()
+    {
+        { "_id", id }, { "current", EncodePublication(state.Current) },
+        { "previous", state.Previous is null ? (BsonValue)BsonNull.Value : EncodePublication(state.Previous) }
+    };
+
+    private static BsonDocument EncodePublication(OfflinePackPublication value) => new()
+    {
+        { "parkId", value.Request.ParkId }, { "revisionId", value.Request.RevisionId },
+        { "sequence", value.Request.RevisionSequence }, { "locale", value.Request.Locale },
+        { "tier", value.Request.Tier }, { "catalog", EncodeObject(value.Catalog) },
+        { "envelope", EncodeObject(value.Envelope) }, { "payloadSha256", value.PayloadSha256 }
+    };
+
+    private static BsonDocument EncodeObject(OfflinePackObjectReference value) => new()
+    {
+        { "key", value.Key }, { "sha256", value.Sha256 }, { "length", value.Length }
+    };
+
+    private static OfflinePackPublicationState Decode(BsonDocument document) => new(
+        DecodePublication(document["current"].AsBsonDocument),
+        document["previous"].IsBsonNull ? null : DecodePublication(document["previous"].AsBsonDocument));
+
+    private static OfflinePackPublication DecodePublication(BsonDocument document) => new(
+        new OfflinePackBuildRequest(document["parkId"].AsString, document["revisionId"].AsString,
+            document["sequence"].AsInt64, document["locale"].AsString, document["tier"].AsString),
+        DecodeObject(document["catalog"].AsBsonDocument), DecodeObject(document["envelope"].AsBsonDocument),
+        document["payloadSha256"].AsString);
+
+    private static OfflinePackObjectReference DecodeObject(BsonDocument document) => new(
+        document["key"].AsString, document["sha256"].AsString, document["length"].AsInt64);
+}

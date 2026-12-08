@@ -1,4 +1,7 @@
 using System.Text.RegularExpressions;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json.Serialization;
 
 namespace AmusementPark.Application.Features.OfflinePacks.Models;
 
@@ -10,7 +13,9 @@ public sealed record OfflinePackBuildRequest(string ParkId, string RevisionId, l
         && Id.IsMatch(RevisionId) && RevisionSequence is > 0 and <= int.MaxValue
         && Locale is "fr" or "en" or "de" or "es" or "it" or "nl" or "pl" or "pt"
         && Tier == "essential";
+    [JsonIgnore]
     public string IdempotencyKey => IsValid()
-        ? $"offline-pack:v1:{ParkId}:{RevisionId}:{RevisionSequence}:{Locale}:{Tier}"
+        ? "offline-pack:v1:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
+            FormattableString.Invariant($"{ParkId}:{RevisionId}:{RevisionSequence}:{Locale}:{Tier}")))).ToLowerInvariant()
         : throw new FormatException("pack_request");
 }

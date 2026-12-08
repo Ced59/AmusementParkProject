@@ -42,7 +42,10 @@ public sealed class OfflinePackGenerationJobHandler(
         OfflinePackBuildRequest? request;
         try
         {
-            if (context.PayloadVersion != PayloadVersion || context.Payload.GetRawText().Length > 2048)
+            if (context.PayloadVersion != PayloadVersion || context.Payload.ValueKind != JsonValueKind.Object
+                || context.Payload.GetRawText().Length > 2048
+                || context.Payload.EnumerateObject().Select(x => x.Name).Distinct(StringComparer.Ordinal).Count() != 5
+                || context.Payload.EnumerateObject().Count() != 5)
                 return DurableBackgroundJobHandlerResult.DeadLetter("pack_payload");
             request = context.Payload.Deserialize<OfflinePackBuildRequest>(Wire);
         }
