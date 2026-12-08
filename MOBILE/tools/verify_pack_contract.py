@@ -159,6 +159,13 @@ def semantic(m, now, platform, app, capabilities, *, last_sequence=0, revoked=()
     require(all(m["readiness"][c] for c in m["compatibility"]["requiredCapabilities"]), "capability_readiness")
 
 
+def public_catalog(record, park_id, expected_locale, resolved_locale, visible, offline_right):
+    require(visible is True and offline_right is True, "source_eligibility")
+    require(resolved_locale is not None and resolved_locale == expected_locale, "source_locale")
+    shape(record, parse_strict((ROOT / "catalog-record-v1.schema.json").read_bytes()))
+    require(record["parkId"] == park_id and bool(record["name"].strip()), "catalog_scope")
+
+
 def verify_fixture():
     m = parse_strict((ROOT / "fixtures/manifest-v1.synthetic.json").read_bytes())
     semantic(m, instant("2026-12-08T00:00:00Z"), "android", "0.2.0", {"catalog"})
@@ -171,8 +178,7 @@ def verify_fixture():
     expanded = gzip.decompress(raw)
     require(len(expanded) == c["expandedBytes"], "fixture_expansion")
     catalog = parse_strict(expanded)
-    require(set(catalog) == {"parkId", "isVisible", "name"} and catalog["isVisible"] is True
-            and catalog["parkId"] == m["parkId"], "fixture_visibility")
+    public_catalog(catalog, m["parkId"], m["locale"], m["locale"], True, True)
     vector = parse_strict((ROOT / "fixtures/signature-v1.synthetic.json").read_bytes())
     require(hashlib.sha256((ROOT / "fixtures/manifest-v1.synthetic.json").read_bytes()).hexdigest() == vector["payloadSha256"], "signed_fixture_hash")
     verify_generated()

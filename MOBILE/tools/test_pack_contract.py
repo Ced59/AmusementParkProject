@@ -1,7 +1,7 @@
 import copy
 import unittest
 
-from verify_pack_contract import ROOT, instant, parse_strict, semantic, verify_fixture
+from verify_pack_contract import ROOT, instant, parse_strict, semantic, verify_fixture, public_catalog
 
 
 class PackContractTest(unittest.TestCase):
@@ -14,6 +14,17 @@ class PackContractTest(unittest.TestCase):
     def test_fixture(self):
         verify_fixture()
         self.validate(self.manifest)
+
+    def test_public_catalog_gate(self):
+        record = {"parkId": "fixture-park", "isVisible": True, "name": "Fixture"}
+        public_catalog(record, "fixture-park", "fr", "fr", True, True)
+        for locale, visible, right in [(None, True, True), ("en", True, True), ("fr", False, True), ("fr", True, False)]:
+            with self.assertRaises(ValueError):
+                public_catalog(record, "fixture-park", "fr", locale, visible, right)
+        for invalid in [dict(record, journal="private"), dict(record, isVisible=False),
+                        dict(record, parkId="other"), dict(record, name=" ")]:
+            with self.assertRaises(ValueError):
+                public_catalog(invalid, "fixture-park", "fr", "fr", True, True)
 
     def test_duplicates(self):
         with self.assertRaises(ValueError):

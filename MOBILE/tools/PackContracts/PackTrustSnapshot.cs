@@ -23,8 +23,9 @@ public sealed class PackTrustSnapshot
                 !_keys.ContainsKey(key.Id), "trust_snapshot");
             _keys.Add(key.Id, key with { SubjectPublicKeyInfo = (byte[])key.SubjectPublicKeyInfo.Clone() });
         }
-        _revoked = revoked.Take(129).ToHashSet(StringComparer.Ordinal);
-        PackContractReader.Require(_revoked.Count <= 128, "trust_snapshot");
+        var revokedIds = revoked.Take(129).ToArray();
+        PackContractReader.Require(revokedIds.Length <= 128, "trust_snapshot");
+        _revoked = revokedIds.ToHashSet(StringComparer.Ordinal);
         _validUntil = validUntil;
     }
 

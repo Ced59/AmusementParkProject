@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Apf.Mobile.PackContracts;
@@ -83,4 +84,41 @@ var nextSignature = PackContractReader.EncodeBase64Url(replacement.SignData(payl
 _ = PackContractReader.Read(Envelope(payload, keyId, "ES256-P1363", signature), overlap, schema.RootElement, context);
 _ = PackContractReader.Read(Envelope(payload, next.Id, "ES256-P1363", nextSignature), overlap, schema.RootElement, context);
 RejectTrust(new PackTrustSnapshot(new[] { next }, Array.Empty<string>(), next.NotAfterUtc), "retired key");
-Console.WriteLine("APF_PACK_DOTNET synthetic signature, strict schema, semantic and key rotation checks passed");
+var chunk = manifest.Chunks[0];
+var chunkBytes = Convert.FromBase64String(File.ReadAllText(Path.Combine(root, "fixtures", "catalog.json.gz.base64")));
+using (var stream = new MemoryStream(chunkBytes, writable: false))
+{
+    PackChunkIntegrity.VerifyTransfer(stream, chunk);
+    stream.Position = 0;
+    PackChunkIntegrity.VerifyGzipExpansion(stream, chunk);
+    stream.Position = 0;
+    using var gzip = new GZipStream(stream, CompressionMode.Decompress);
+    using var catalog = JsonDocument.Parse(gzip);
+    using var catalogSchema = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root, "catalog-record-v1.schema.json")));
+    PackPublicCatalogGate.Validate(catalog.RootElement, catalogSchema.RootElement, manifest.ParkId, "fr", "fr", true, true);
+    void RejectCatalog(string? locale, bool visible, bool right, JsonElement record)
+    {
+        try { PackPublicCatalogGate.Validate(record, catalogSchema.RootElement, manifest.ParkId, "fr", locale, visible, right); }
+        catch (FormatException) { return; }
+        throw new Exception("Accepted forbidden catalog");
+    }
+    RejectCatalog(null, true, true, catalog.RootElement);
+    RejectCatalog("en", true, true, catalog.RootElement);
+    RejectCatalog("fr", false, true, catalog.RootElement);
+    RejectCatalog("fr", true, false, catalog.RootElement);
+    using var privateRecord = JsonDocument.Parse("{\"parkId\":\"fixture-park\",\"isVisible\":true,\"name\":\"Test\",\"journal\":\"private\"}");
+    RejectCatalog("fr", true, true, privateRecord.RootElement);
+}
+void RejectChunk(Action verify, string name)
+{
+    try { verify(); }
+    catch (FormatException) { Console.WriteLine("Rejected " + name); return; }
+    throw new Exception("Accepted invalid chunk: " + name);
+}
+var corrupted = (byte[])chunkBytes.Clone();
+corrupted[0] ^= 1;
+RejectChunk(() => PackChunkIntegrity.VerifyTransfer(new MemoryStream(corrupted), chunk), "corrupted chunk");
+RejectChunk(() => PackChunkIntegrity.VerifyTransfer(new MemoryStream(chunkBytes[..^1]), chunk), "truncated chunk");
+RejectChunk(() => PackChunkIntegrity.VerifyTransfer(new MemoryStream(chunkBytes), chunk with { TransferBytes = 1 }), "oversized chunk");
+RejectChunk(() => PackChunkIntegrity.VerifyGzipExpansion(new MemoryStream(chunkBytes), chunk with { ExpandedBytes = 1 }), "expansion bomb bound");
+Console.WriteLine("APF_PACK_DOTNET synthetic signature, schema, semantic, trust and chunk checks passed");

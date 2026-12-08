@@ -18,6 +18,14 @@ internal object PackContractReader {
 
     fun read(
         envelopeBytes: ByteArray,
+        trust: PackTrustSnapshot,
+        factory: (Map<String, ByteArray>) -> PackSignatureVerifier,
+        context: PackValidationContext,
+    ): PackManifestV1 = read(envelopeBytes, trust.verifier(context, factory), context)
+
+    /** Low-level verifier injection for tests and explicitly established native trust. */
+    fun read(
+        envelopeBytes: ByteArray,
         verifier: PackSignatureVerifier,
         context: PackValidationContext,
     ): PackManifestV1 {

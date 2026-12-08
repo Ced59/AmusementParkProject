@@ -85,6 +85,16 @@ class PackContractTest {
         assertTrue(PackP256Encoding.isP256Spki(trust.activeKeys(c).getValue(key.id)))
     }
 
+    @Test fun publicCatalogueRecordRejectsHiddenOrPrivateFields() {
+        val valid = """{"parkId":"fixture-park","isVisible":true,"name":"Fixture"}"""
+        PackPublicCatalogGate.validate(valid.encodeToByteArray(), "fixture-park")
+        listOf(valid.replace("true", "false"), valid.replace("fixture-park", "other"),
+            valid.dropLast(1) + ""","journal":"private"}""",
+            valid.replace("Fixture", " "), valid.replace("Fixture", "x".repeat(501))).forEach {
+            assertFailsWith<IllegalArgumentException> { PackPublicCatalogGate.validate(it.encodeToByteArray(), "fixture-park") }
+        }
+    }
+
     @Test fun strictJsonRejectsAmbiguousAndOversizedInputs() {
         listOf("{\"x\":1,\"x\":2}", "{\"x\":1,\"\\u0078\":2}", "{\"x\":NaN}", "[1,]", "[] trailing",
             "[".repeat(34) + "0" + "]".repeat(34)).forEach {
