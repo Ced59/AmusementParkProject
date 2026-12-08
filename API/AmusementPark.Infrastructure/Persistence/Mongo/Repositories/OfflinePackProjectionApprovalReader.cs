@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using AmusementPark.Application.Features.OfflinePacks.Models;
 using AmusementPark.Application.Features.OfflinePacks.Ports;
+using AmusementPark.Application.Features.OfflinePacks.Services;
 using Apf.Mobile.PackContracts;
 using MongoDB.Bson;
 using MongoDB.Driver;
@@ -15,7 +16,7 @@ namespace AmusementPark.Infrastructure.Persistence.Mongo.Repositories;
 /// No approval creation or inferred rights. The deployment must enforce separate write privileges.
 /// A single current approval per park/locale/tier binds the exact revision and projection.
 /// </summary>
-public sealed class OfflinePackProjectionApprovalReader : IOfflinePackProjectionApprovalReader
+public sealed class OfflinePackProjectionApprovalReader : IOfflinePackProjectionApprovalReader, IOfflinePackCurrentApprovalReader
 {
     private static readonly Regex Digest = new(@"\A[a-f0-9]{64}\z", RegexOptions.CultureInvariant);
     private static readonly JsonSerializerOptions Wire = new()
@@ -46,14 +47,7 @@ public sealed class OfflinePackProjectionApprovalReader : IOfflinePackProjection
             return null;
         }
         string scope = $"v1:{request.ParkId}:{request.Locale}:{request.Tier}";
-        FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", scope)
-            & Builders<BsonDocument>.Filter.Eq("approved", true)
-            & Builders<BsonDocument>.Filter.Eq("revisionId", request.RevisionId)
-            & Builders<BsonDocument>.Filter.Eq("revisionSequence", request.RevisionSequence);
-        BsonDocument? approval = await approvals.Find(filter)
-            .Project<BsonDocument>(Builders<BsonDocument>.Projection.Include("projectionSha256")
-                .Include("rightId").Include("manifestTemplateJson").Include("revokedRevisionIds"))
-            .FirstOrDefaultAsync(cancellationToken);
+        BsonDocument? approval = await ReadApprovalDocumentAsync(request, scope, cancellationToken);
         if (approval is null)
         {
             return null;
@@ -63,6 +57,60 @@ public sealed class OfflinePackProjectionApprovalReader : IOfflinePackProjection
             .FirstOrDefaultAsync(cancellationToken);
         long highWater = current is null ? 0 : current["current"]["sequence"].ToInt64();
         return Decode(approval, request, clock.GetUtcNow(), highWater, appVersion);
+    }
+
+    public async Task<OfflinePackProjectionApproval?> ReadForCurrentAsync(OfflinePackPublication expected, CancellationToken cancellationToken)
+    {
+        if (!clockTrusted || !OfflinePackPublicationTransition.IsValid(expected)
+            || !OfflinePackPublicationTransition.HasApprovalBinding(expected))
+        {
+            return null;
+        }
+        OfflinePackBuildRequest request = expected.Request;
+        string scope = $"v1:{request.ParkId}:{request.Locale}:{request.Tier}";
+        BsonDocument? document = await ReadApprovalDocumentAsync(request, scope, cancellationToken);
+        if (document is null)
+        {
+            return null;
+        }
+        // Match only the current pointer, never previous. This is a bounded indexed lookup.
+        FilterDefinition<BsonDocument> currentFilter = Builders<BsonDocument>.Filter.Eq("_id", scope)
+            & Builders<BsonDocument>.Filter.Eq("current.parkId", request.ParkId)
+            & Builders<BsonDocument>.Filter.Eq("current.locale", request.Locale)
+            & Builders<BsonDocument>.Filter.Eq("current.tier", request.Tier)
+            & Builders<BsonDocument>.Filter.Eq("current.revisionId", request.RevisionId)
+            & Builders<BsonDocument>.Filter.Eq("current.sequence", request.RevisionSequence)
+            & Builders<BsonDocument>.Filter.Eq("current.envelope.sha256", expected.Envelope.Sha256)
+            & Builders<BsonDocument>.Filter.Eq("current.payloadSha256", expected.PayloadSha256)
+            & Builders<BsonDocument>.Filter.Eq("current.projectionSha256", expected.ProjectionSha256)
+            & Builders<BsonDocument>.Filter.Eq("current.approvalStamp", expected.ApprovalStamp);
+        BsonDocument? current = await publications.Find(currentFilter)
+            .Project<BsonDocument>(Builders<BsonDocument>.Projection.Include("_id"))
+            .FirstOrDefaultAsync(cancellationToken);
+        if (current is null)
+        {
+            return null;
+        }
+        // The generation gate rejects <= highWater. For validating this exact current
+        // publication, use the prior sequence only within the contract validation context.
+        // This is NOT a mobile anti-rollback reset or permission to serve a previous pointer.
+        OfflinePackProjectionApproval? approval = Decode(document, request, clock.GetUtcNow(),
+            request.RevisionSequence - 1, appVersion);
+        return approval is not null && approval.ProjectionSha256 == expected.ProjectionSha256
+            && QualifiedOfflinePackSource.ComputeApprovalStamp(approval) == expected.ApprovalStamp
+            ? approval : null;
+    }
+
+    private async Task<BsonDocument?> ReadApprovalDocumentAsync(OfflinePackBuildRequest request, string scope, CancellationToken cancellationToken)
+    {
+        FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", scope)
+            & Builders<BsonDocument>.Filter.Eq("approved", true)
+            & Builders<BsonDocument>.Filter.Eq("revisionId", request.RevisionId)
+            & Builders<BsonDocument>.Filter.Eq("revisionSequence", request.RevisionSequence);
+        return await approvals.Find(filter)
+            .Project<BsonDocument>(Builders<BsonDocument>.Projection.Include("projectionSha256")
+                .Include("rightId").Include("manifestTemplateJson").Include("revokedRevisionIds"))
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     internal static OfflinePackProjectionApproval? Decode(BsonDocument document, OfflinePackBuildRequest request,
