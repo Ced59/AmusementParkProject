@@ -71,4 +71,17 @@
     <string name="pack_recipe_missing">No test catalogue yet.</string>
     <string name="pack_recipe_exists">Catalogue already exists; read or clear it.</string>
     <string name="pack_recipe_failed">Test failed. Clear only the test catalogue and retry.</string>
+    <string name="download_recipe_title">Resumable download — IMP-018</string>
+    <string name="download_recipe_hint">Dev fixture over phone-local HTTP only. No real park or installation. Pause, close the app, then resume.</string>
+    <string name="download_recipe_pause">Download and pause</string>
+    <string name="download_recipe_resume">Resume and verify</string>
+    <string name="download_recipe_corrupt">Test corrupt download</string>
+    <string name="download_recipe_clear">Clear temporary downloads</string>
+    <string name="download_recipe_paused">Paused; temporary bytes saved.</string>
+    <string name="download_recipe_verified">Signed fixture verified; installed catalogue unchanged.</string>
+    <string name="download_recipe_rejected">Corrupt download rejected; installed catalogue unchanged.</string>
+    <string name="download_recipe_cleared">Temporary downloads cleared.</string>
+    <string name="download_recipe_received">Received: %1$s B</string>
+    <string name="download_recipe_reused">Resumed from: %1$s B</string>
+    <string name="download_recipe_partial">Partial chunk: %1$s B</string>
 </resources>
