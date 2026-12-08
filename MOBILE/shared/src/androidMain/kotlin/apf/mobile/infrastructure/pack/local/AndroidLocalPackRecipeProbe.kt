@@ -3,6 +3,7 @@ package apf.mobile.infrastructure.pack.local
 import android.content.Context
 import apf.mobile.application.*
 import apf.mobile.infrastructure.contract.pack.*
+import apf.mobile.infrastructure.pack.download.AndroidFixtureChunkDownload
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -25,6 +26,7 @@ class AndroidLocalPackRecipeProbe(context: Context) : PackRecipeProbe {
     private val active = File(directory, "fixture.db")
     private val staging = File(directory, "candidate.db")
     private val mutex = Mutex()
+    private val downloadDirectory = File(app.noBackupFilesDir, "imp018-recipe-only")
 
     init {
         require(app.packageName in setOf("fun.amusementparks.dev", "fun.amusementparks.dev.debug"))
@@ -39,6 +41,13 @@ class AndroidLocalPackRecipeProbe(context: Context) : PackRecipeProbe {
                     PackRecipeAction.READ -> read()
                     PackRecipeAction.CORRUPT -> corrupt()
                     PackRecipeAction.CLEAR -> clear()
+                    PackRecipeAction.DOWNLOAD_PAUSE -> download(pause = true)
+                    PackRecipeAction.DOWNLOAD_RESUME -> download()
+                    PackRecipeAction.DOWNLOAD_CORRUPT -> download(corrupt = true)
+                    PackRecipeAction.DOWNLOAD_CLEAR -> {
+                        AndroidFixtureChunkDownload(downloadDirectory).clear()
+                        PackRecipeResult(PackRecipeOutcome.DOWNLOAD_CLEARED)
+                    }
                 }.copy(elapsedMillis = start.elapsedNow().inWholeMilliseconds)
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -124,7 +133,38 @@ class AndroidLocalPackRecipeProbe(context: Context) : PackRecipeProbe {
         return PackRecipeResult(PackRecipeOutcome.CLEARED)
     }
 
-    private fun prepare(corrupt: Boolean): PreparedLocalPack {
+    private fun download(pause: Boolean = false, corrupt: Boolean = false): PackRecipeResult {
+        val transport = AndroidFixtureChunkDownload(downloadDirectory)
+        val before = if (active.isFile) fileDigest() else null
+        if (pause || corrupt) transport.clear()
+        var paused = false
+        val result = try {
+            val pack = prepare(false) { chunk, bytes ->
+                if (corrupt && chunk.role == "items") bytes[0] = (bytes[0].toInt() xor 1).toByte()
+                transport.fetch(chunk, bytes, pause && chunk.role == "items") ?: run {
+                    paused = true
+                    throw IllegalArgumentException("fixture_paused")
+                }
+            }
+            check(!pause && !corrupt) { "fixture_expected_interruption" }
+            PackRecipeResult(PackRecipeOutcome.DOWNLOAD_VERIFIED, pack.catalog.name,
+                pack.catalog.items.map { it.name })
+        } catch (failure: IllegalArgumentException) {
+            when {
+                pause && paused && failure.message == "fixture_paused" ->
+                    PackRecipeResult(PackRecipeOutcome.DOWNLOAD_PAUSED)
+                corrupt && failure.message == "chunk_hash" ->
+                    PackRecipeResult(PackRecipeOutcome.DOWNLOAD_REJECTED)
+                else -> throw failure
+            }
+        }
+        check(if (before == null) !active.exists() else active.isFile && before.contentEquals(fileDigest()))
+        return result.copy(receivedBytes = transport.receivedBytes,
+            resumedBytes = transport.resumedBytes, partialBytes = transport.partialBytes)
+    }
+
+    private fun prepare(corrupt: Boolean,
+        transfer: ((PackManifestV1ChunksItem, ByteArray) -> ByteArray)? = null): PreparedLocalPack {
         val bytes = app.assets.open("imp017-catalog-fixture.json").use { stream ->
             val buffer = ByteArray(16 * 1024 + 1)
             var size = 0
@@ -159,9 +199,9 @@ class AndroidLocalPackRecipeProbe(context: Context) : PackRecipeProbe {
         return LocalPackImportPreparer(AndroidLocalPackGzipDecoder).prepare(
             envelope, PackTrustSnapshot(listOf(key), emptySet(), end), ::AndroidPackSignatureVerifier, context
         ) { chunk ->
-            PackContractReader.decodeBase64Url(chunks.getValue(chunk.role).jsonPrimitive.content, 2048).also {
-                if (corrupt && chunk.role == "items") it[0] = (it[0].toInt() xor 1).toByte()
-            }
+            val bytes = PackContractReader.decodeBase64Url(chunks.getValue(chunk.role).jsonPrimitive.content, 2048)
+            if (corrupt && chunk.role == "items") bytes[0] = (bytes[0].toInt() xor 1).toByte()
+            transfer?.invoke(chunk, bytes) ?: bytes
         }.also {
             check(it.payloadSha256 == "9141320318d5b4a5f7db417a512b47ad2d11ecdb9582b66104d1be1d9bca59ba")
         }
