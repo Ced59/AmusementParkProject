@@ -14,6 +14,9 @@ cleanup() {
   rm -rf -- "$fixture_dir"
 }
 trap cleanup EXIT
+export MONGO_INITDB_ROOT_USERNAME=apf-fixture-admin
+export MONGO_INITDB_ROOT_PASSWORD="$(openssl rand -hex 24)"
+export APF_OFFLINE_FIXTURE_MONGO_PASSWORD="$MONGO_INITDB_ROOT_PASSWORD"
 export MINIO_ROOT_USER=apf-fixture
 export MINIO_ROOT_PASSWORD="$(openssl rand -hex 24)"
 # Official historical images are no longer reliably available (Quay 401).
@@ -26,14 +29,14 @@ docker run --rm --cpus 2 --memory 4g \
   go install -p 2 github.com/minio/minio@v0.0.0-20250723155402-7ced9663e6a7
 test -x "$fixture_dir/minio"
 docker run --rm -v "$fixture_dir:/fixture:ro" golang:1.24.2 go version -m /fixture/minio | grep -F 'v0.0.0-20250723155402-7ced9663e6a7'
-mongo_id="$(docker run --rm -d --memory 768m --cpus 1 -p 127.0.0.1::27017 mongo:8.0)"
+mongo_id="$(docker run --rm -d --memory 768m --cpus 1 -e MONGO_INITDB_ROOT_USERNAME -e MONGO_INITDB_ROOT_PASSWORD -p 127.0.0.1::27017 mongo:8.0)"
 minio_id="$(docker run --rm -d --memory 768m --cpus 1 -e MINIO_ROOT_USER -e MINIO_ROOT_PASSWORD -p 127.0.0.1::9000 -v "$fixture_dir:/fixture:ro" --entrypoint /fixture/minio golang:1.24.2 server /data --address :9000 --console-address :9001)"
 export APF_OFFLINE_FIXTURE_MONGO_PORT="$(docker port "$mongo_id" 27017/tcp | sed 's/.*://')"
 export APF_OFFLINE_FIXTURE_MINIO_PORT="$(docker port "$minio_id" 9000/tcp | sed 's/.*://')"
 export APF_OFFLINE_FIXTURE_MINIO_PASSWORD="$MINIO_ROOT_PASSWORD"
 ready=false
 for attempt in $(seq 1 60); do
-  if docker exec "$mongo_id" mongosh --quiet --eval 'db.adminCommand({ping:1}).ok' >/dev/null 2>&1 \
+  if docker exec "$mongo_id" mongosh --quiet --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval 'if (!db.adminCommand({ping:1}).ok) quit(1)' >/dev/null 2>&1 \
     && curl --fail --silent --max-time 2 "http://127.0.0.1:${APF_OFFLINE_FIXTURE_MINIO_PORT}/minio/health/ready" >/dev/null; then
     ready=true
     break
