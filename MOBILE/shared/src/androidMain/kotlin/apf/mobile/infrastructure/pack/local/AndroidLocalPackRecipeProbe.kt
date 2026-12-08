@@ -26,6 +26,7 @@ class AndroidLocalPackRecipeProbe(context: Context) : PackRecipeProbe {
     private val active = File(directory, "fixture.db")
     private val staging = File(directory, "candidate.db")
     private val mutex = Mutex()
+    private val atomicInstall = AndroidAtomicInstallRecipe(app)
     private val downloadDirectory = File(app.noBackupFilesDir, "imp018-recipe-only")
 
     init {
@@ -44,6 +45,10 @@ class AndroidLocalPackRecipeProbe(context: Context) : PackRecipeProbe {
                     PackRecipeAction.DOWNLOAD_PAUSE -> download(pause = true)
                     PackRecipeAction.DOWNLOAD_RESUME -> download()
                     PackRecipeAction.DOWNLOAD_CORRUPT -> download(corrupt = true)
+                    PackRecipeAction.INSTALL_FIRST, PackRecipeAction.INSTALL_UPDATE,
+                    PackRecipeAction.INSTALL_FAIL_BEFORE, PackRecipeAction.INSTALL_FAIL_DURING,
+                    PackRecipeAction.INSTALL_RECOVER, PackRecipeAction.INSTALL_REVOKE,
+                    PackRecipeAction.INSTALL_RESET -> atomicInstall.run(action)
                     PackRecipeAction.DOWNLOAD_CLEAR -> {
                         AndroidFixtureChunkDownload(downloadDirectory).clear()
                         PackRecipeResult(PackRecipeOutcome.DOWNLOAD_CLEARED)
