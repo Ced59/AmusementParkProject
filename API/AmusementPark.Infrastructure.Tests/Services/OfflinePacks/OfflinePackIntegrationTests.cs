@@ -114,7 +114,14 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
     }
 
     [OfflinePackIntegrationFact]
-    public async Task FullSignedPackFromMongoThroughMinioAndGuardedCleanup()
+    public Task FullSignedPackFromMongoThroughMinioAndGuardedCleanup() =>
+        VerifySignedPackAsync(100);
+
+    [OfflinePackIntegrationFact]
+    public Task LargeSyntheticPackFromMongoThroughMinioAndGuardedCleanup() =>
+        VerifySignedPackAsync(900);
+
+    private async Task VerifySignedPackAsync(int itemCount)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
         var ct = timeout.Token;
@@ -144,13 +151,13 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
             AttractionDetails = new() { Status = status, ExternalId = "NOT_IN_PACK" },
             AttractionLocations = new() { Entrance = new GeoPointDocument { Latitude = 50.12, Longitude = 3.12 } }
         };
-        var rides = Enumerable.Range(1, 100).Select(n => Ride($"ride-{n:D3}", true, "Operating"))
+        var rides = Enumerable.Range(1, itemCount).Select(n => Ride($"ride-{n:D3}", true, "Operating"))
             .Concat(new[] { Ride("hidden-ride", false, "Operating"), Ride("closed-ride", true, "ClosedDefinitively") });
         await items.InsertManyAsync(rides, cancellationToken: ct);
         var catalog = new OfflinePackCatalogReader(db, settings);
         var projection = Assert.IsType<OfflinePackCatalogProjection>(await catalog.ReadAsync(parkId, "fr", ct));
         Assert.Single(projection.Zones);
-        Assert.Equal(100, projection.Items.Count);
+        Assert.Equal(itemCount, projection.Items.Count);
         Assert.All(projection.Items, x => Assert.Null(x.ZoneId));
         Assert.DoesNotContain(projection.Points, x => x.EntityId == "hidden-ride" || x.EntityId == "closed-ride");
         Assert.Contains(projection.Points, x => x.EntityId == "ride-001" && x.Kind == "entrance" && x.LatitudeE6 == 50_120_000);
@@ -181,7 +188,7 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
         var minio = new MinioClient().WithEndpoint("127.0.0.1", FixturePort("APF_OFFLINE_FIXTURE_MINIO_PORT"))
             .WithCredentials("apf-fixture", Environment.GetEnvironmentVariable("APF_OFFLINE_FIXTURE_MINIO_PASSWORD")!)
             .WithSSL(false).Build();
-        const string bucket = "apf-offline-e2e";
+        string bucket = $"apf-offline-e2e-{itemCount}";
         await minio.MakeBucketAsync(new MakeBucketArgs().WithBucket(bucket), ct);
         var store = new MinioOfflinePackObjectStore(minio, bucket, "fixture-images", budget);
         string directory = Directory.CreateTempSubdirectory("apf-offline-e2e-").FullName;
@@ -210,7 +217,7 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
             var result = await handler.HandleAsync(context, ct);
             elapsed.Stop();
             process.Refresh();
-            output.WriteLine($"APF_OFFLINE_E2E synthetic_items=100 elapsed_ms={elapsed.ElapsedMilliseconds} test_process_cpu_ms={(process.TotalProcessorTime - cpuBefore).TotalMilliseconds:F0} test_process_peak_working_set_bytes={process.PeakWorkingSet64} (not isolated pack RAM or VPS measurements)");
+            output.WriteLine($"APF_OFFLINE_E2E synthetic_items={itemCount} elapsed_ms={elapsed.ElapsedMilliseconds} test_process_cpu_ms={(process.TotalProcessorTime - cpuBefore).TotalMilliseconds:F0} test_process_peak_working_set_bytes={process.PeakWorkingSet64} (not isolated pack RAM or VPS measurements)");
             Assert.Equal(DurableBackgroundJobHandlerOutcome.Succeeded, result.Outcome);
             Assert.True(await publications.IsCommittedAsync(request, ct));
             var pointer = OfflinePackPublicationRepository.Decode(await db.GetCollection<BsonDocument>("offlinePackPublications")
@@ -242,7 +249,7 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
                 Assert.DoesNotContain("hidden-ride", json);
                 Assert.DoesNotContain("closed-ride", json);
             }
-            output.WriteLine($"APF_OFFLINE_E2E transfer_bytes={manifest.TotalTransferBytes} expanded_bytes={manifest.TotalExpandedBytes} envelope_bytes={envelope.Length}");
+            output.WriteLine($"APF_OFFLINE_E2E synthetic_items={itemCount} transfer_bytes={manifest.TotalTransferBytes} expanded_bytes={manifest.TotalExpandedBytes} envelope_bytes={envelope.Length}");
             Assert.Equal(DurableBackgroundJobHandlerOutcome.Succeeded, (await handler.HandleAsync(context, ct)).Outcome);
 
             // The test owns this private unversioned bucket and has no serving route or readers.
@@ -261,7 +268,7 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
             Assert.Equal(envelope, retainedEnvelope);
             Assert.Equal(5, (await new OfflinePackCleanupInventory(db).ReadReservationsAsync(ct)).Count);
             Assert.Equal(0, await cleanup.RunBatchAsync(ct));
-            output.WriteLine("APF_OFFLINE_E2E verified signed four-chunk pack, hidden records excluded, exact retry, orphan cleanup and retained manifest");
+            output.WriteLine($"APF_OFFLINE_E2E synthetic_items={itemCount} verified signed four-chunk pack, hidden records excluded, exact retry, orphan cleanup and retained manifest");
         }
         finally { Directory.Delete(directory, recursive: true); }
 

@@ -44,8 +44,29 @@ if [[ "$ready" != true ]]; then
   echo "Offline fixture did not become ready" >&2
   exit 1
 fi
+# Record cumulative fixture-only resource observations. Missing cgroup fields are explicitly
+# unavailable; never substitute zero. These are not measurements of the production VPS.
+fixture_snapshot() {
+  local phase="$1" service id data_path
+  for service in mongo minio; do
+    if [[ "$service" == mongo ]]; then
+      id="$mongo_id"; data_path=/data/db
+    else
+      id="$minio_id"; data_path=/data
+    fi
+    echo "APF_OFFLINE_RESOURCE phase=$phase service=$service"
+    timeout 15s docker stats --no-stream --format '{{.CPUPerc}} {{.MemUsage}} {{.BlockIO}}' "$id" \
+      || echo "APF_OFFLINE_RESOURCE docker_stats=unavailable"
+    timeout 15s docker exec "$id" sh -c 'for f in cpu.stat memory.current memory.peak io.stat; do printf "%s\n" "$f"; if [ -r "/sys/fs/cgroup/$f" ]; then cat "/sys/fs/cgroup/$f"; else echo unavailable; fi; done' \
+      || echo "APF_OFFLINE_RESOURCE cgroup=unavailable"
+    timeout 15s docker exec "$id" du -sk "$data_path" \
+      || echo "APF_OFFLINE_RESOURCE data_kib=unavailable"
+  done
+}
+fixture_snapshot before
 export APF_OFFLINE_FIXTURE_ENABLED=1
 dotnet test API/AmusementPark.Infrastructure.Tests/AmusementPark.Infrastructure.Tests.csproj \
   --configuration "${BACKEND_BUILD_CONFIGURATION:-Debug}" --no-build \
   --filter FullyQualifiedName~OfflinePackIntegrationTests \
-  --logger "console;verbosity=normal" --logger "trx;LogFileName=offline-pack-integration.trx" --results-directory TestResults
+  --logger "console;verbosity=detailed" --logger "trx;LogFileName=offline-pack-integration.trx" --results-directory TestResults
+fixture_snapshot after
