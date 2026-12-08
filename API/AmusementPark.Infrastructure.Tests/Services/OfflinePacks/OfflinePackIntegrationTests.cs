@@ -160,7 +160,19 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
         IEnumerable<ParkItemDocument> rides = Enumerable.Range(1, itemCount).Select(n => Ride($"ride-{n:D3}", true, "Operating"))
             .Concat(new[] { Ride("hidden-ride", false, "Operating"), Ride("closed-ride", true, "ClosedDefinitively") });
         await items.InsertManyAsync(rides, cancellationToken: ct);
-        OfflinePackCatalogReader catalog = new OfflinePackCatalogReader(db, settings);
+        string runtimeName = db.DatabaseNamespace.DatabaseName;
+        string approvalName = approvalsDb.DatabaseNamespace.DatabaseName;
+        string suffix = Guid.NewGuid().ToString("N");
+        string runtimeUser = "e2e_runtime_" + suffix;
+        string approvalUser = "e2e_approval_" + suffix;
+        string runtimePassword = Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
+        string approvalPassword = Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
+        IMongoDatabase admin = db.Client.GetDatabase("admin");
+        await CreateScopedUserAsync(runtimeUser, runtimePassword, runtimeName, "readWrite");
+        await CreateScopedUserAsync(approvalUser, approvalPassword, approvalName, "read");
+        IMongoDatabase runtimeDb = CreateFixtureMongoClient(runtimeUser, runtimePassword).GetDatabase(runtimeName);
+        IMongoDatabase approvalReaderDb = CreateFixtureMongoClient(approvalUser, approvalPassword).GetDatabase(approvalName);
+        OfflinePackCatalogReader catalog = new OfflinePackCatalogReader(runtimeDb, settings);
         OfflinePackCatalogProjection projection = Assert.IsType<OfflinePackCatalogProjection>(await catalog.ReadAsync(parkId, "fr", ct));
         Assert.Single(projection.Zones);
         Assert.Equal(itemCount, projection.Items.Count);
@@ -183,19 +195,18 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
             { "rightId", template.Rights[0].Id }, { "manifestTemplateJson", JsonSerializer.Serialize(template) },
             { "revokedRevisionIds", new BsonArray() }
         }, cancellationToken: ct);
-        OfflinePackProjectionApprovalReader approvalReader = new OfflinePackProjectionApprovalReader(approvalsDb, db,
+        OfflinePackProjectionApprovalReader approvalReader = new OfflinePackProjectionApprovalReader(approvalReaderDb, runtimeDb,
             new OfflinePackFixtureClock(now), "0.2.0", clockTrusted: true);
         QualifiedOfflinePackSource source = new QualifiedOfflinePackSource(catalog, approvalReader);
-        OfflinePackAdmissionLedger admission = new OfflinePackAdmissionLedger(db);
+        OfflinePackAdmissionLedger admission = new OfflinePackAdmissionLedger(runtimeDb);
         Assert.True(await admission.TryReserveAsync(request, ct));
-        OfflinePackStorageBudget budget = new OfflinePackStorageBudget(db);
-        OfflinePackPublicationRepository publications = new OfflinePackPublicationRepository(db);
-        OfflinePackGenerationLock mutex = new OfflinePackGenerationLock(db);
-        IMinioClient minio = new MinioClient().WithEndpoint("127.0.0.1", FixturePort("APF_OFFLINE_FIXTURE_MINIO_PORT"))
-            .WithCredentials("apf-fixture", Environment.GetEnvironmentVariable("APF_OFFLINE_FIXTURE_MINIO_PASSWORD")!)
-            .WithSSL(false).Build();
+        OfflinePackStorageBudget budget = new OfflinePackStorageBudget(runtimeDb);
+        OfflinePackPublicationRepository publications = new OfflinePackPublicationRepository(runtimeDb);
+        OfflinePackGenerationLock mutex = new OfflinePackGenerationLock(runtimeDb);
+        IMinioClient minio = CreateScopedMinioClient("e2ewriter", "APF_OFFLINE_FIXTURE_WRITER_PASSWORD");
+        IMinioClient readMinio = CreateScopedMinioClient("e2ereader", "APF_OFFLINE_FIXTURE_READER_PASSWORD");
+        IMinioClient maintenanceMinio = CreateScopedMinioClient("e2emaintenance", "APF_OFFLINE_FIXTURE_MAINTENANCE_PASSWORD");
         string bucket = $"apf-offline-e2e-{itemCount}";
-        await minio.MakeBucketAsync(new MakeBucketArgs().WithBucket(bucket), ct);
         MinioOfflinePackObjectStore store = new MinioOfflinePackObjectStore(minio, bucket, "fixture-images", budget);
         string directory = Directory.CreateTempSubdirectory("apf-offline-e2e-").FullName;
         try
@@ -226,7 +237,7 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
             output.WriteLine($"APF_OFFLINE_E2E synthetic_items={itemCount} elapsed_ms={elapsed.ElapsedMilliseconds} test_process_cpu_ms={(process.TotalProcessorTime - cpuBefore).TotalMilliseconds:F0} test_process_peak_working_set_bytes={process.PeakWorkingSet64} (not isolated pack RAM or VPS measurements)");
             Assert.Equal(DurableBackgroundJobHandlerOutcome.Succeeded, result.Outcome);
             Assert.True(await publications.IsCommittedAsync(request, ct));
-            OfflinePackPublicationState pointer = OfflinePackPublicationRepository.Decode(await db.GetCollection<BsonDocument>("offlinePackPublications")
+            OfflinePackPublicationState pointer = OfflinePackPublicationRepository.Decode(await runtimeDb.GetCollection<BsonDocument>("offlinePackPublications")
                 .Find(Builders<BsonDocument>.Filter.Empty).SingleAsync(ct));
             Assert.Equal(3, pointer.Current.AdditionalChunks.Count);
             byte[] envelope = await ReadObject(pointer.Current.Envelope.Key);
@@ -265,23 +276,40 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
             Mock<IAsyncDisposable> fenceHandle = new Mock<IAsyncDisposable>();
             fenceHandle.Setup(x => x.DisposeAsync()).Returns(ValueTask.CompletedTask);
             fence.Setup(x => x.TryEnterAsync(It.IsAny<CancellationToken>())).ReturnsAsync(fenceHandle.Object);
-            OfflinePackCleanupService cleanup = new OfflinePackCleanupService(fence.Object, mutex, new OfflinePackCleanupInventory(db),
-                new MinioOfflinePackCleanupObjectStore(minio, bucket, "fixture-images"));
+            OfflinePackCleanupService cleanup = new OfflinePackCleanupService(fence.Object, mutex, new OfflinePackCleanupInventory(runtimeDb),
+                new MinioOfflinePackCleanupObjectStore(maintenanceMinio, bucket, "fixture-images"));
             Assert.Equal(1, await cleanup.RunBatchAsync(ct));
             await Assert.ThrowsAsync<Minio.Exceptions.ObjectNotFoundException>(() =>
-                minio.StatObjectAsync(new StatObjectArgs().WithBucket(bucket).WithObject(orphan.Key), ct));
+                readMinio.StatObjectAsync(new StatObjectArgs().WithBucket(bucket).WithObject(orphan.Key), ct));
             byte[] retainedEnvelope = await ReadObject(pointer.Current.Envelope.Key);
             Assert.Equal(envelope, retainedEnvelope);
-            Assert.Equal(5, (await new OfflinePackCleanupInventory(db).ReadReservationsAsync(ct)).Count);
+            Assert.Equal(5, (await new OfflinePackCleanupInventory(runtimeDb).ReadReservationsAsync(ct)).Count);
             Assert.Equal(0, await cleanup.RunBatchAsync(ct));
-            output.WriteLine($"APF_OFFLINE_E2E synthetic_items={itemCount} verified signed four-chunk pack, hidden records excluded, exact retry, orphan cleanup and retained manifest");
+            output.WriteLine($"APF_OFFLINE_E2E synthetic_items={itemCount} verified signed four-chunk pack under scoped runtime/approval and separate MinIO writer/reader/maintenance identities; hidden records excluded, exact retry, orphan cleanup and retained manifest");
         }
         finally { Directory.Delete(directory, recursive: true); }
+
+        async Task CreateScopedUserAsync(string user, string password, string database, string role)
+        {
+            await admin.RunCommandAsync<BsonDocument>(new BsonDocument
+            {
+                { "createUser", user }, { "pwd", password },
+                { "roles", new BsonArray { new BsonDocument { { "role", role }, { "db", database } } } }
+            }, cancellationToken: ct);
+        }
+
+        static IMinioClient CreateScopedMinioClient(string user, string passwordVariable)
+        {
+            string password = Environment.GetEnvironmentVariable(passwordVariable)
+                ?? throw new InvalidOperationException("Missing scoped MinIO fixture credential.");
+            return new MinioClient().WithEndpoint("127.0.0.1", FixturePort("APF_OFFLINE_FIXTURE_MINIO_PORT"))
+                .WithCredentials(user, password).WithSSL(false).Build();
+        }
 
         async Task<byte[]> ReadObject(string objectKey)
         {
             using MemoryStream memory = new MemoryStream();
-            await minio.GetObjectAsync(new GetObjectArgs().WithBucket(bucket).WithObject(objectKey)
+            await readMinio.GetObjectAsync(new GetObjectArgs().WithBucket(bucket).WithObject(objectKey)
                 .WithCallbackStream((stream, token) => stream.CopyToAsync(memory, token)), ct);
             return memory.ToArray();
         }
