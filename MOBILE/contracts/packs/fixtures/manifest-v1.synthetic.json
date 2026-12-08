@@ -68,15 +68,15 @@
       "role": "catalog",
       "format": "json-gzip",
       "path": "catalog.json.gz",
-      "transferBytes": 100,
-      "expandedBytes": 200,
-      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "transferBytes": 79,
+      "expandedBytes": 63,
+      "sha256": "54cdd790df54db2d5942e2e358a25340b3967e2d001bdb975354d2325fa349f1",
       "contentType": "application/gzip",
       "rightId": "fixture-right",
-      "etag": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\""
+      "etag": "\"54cdd790df54db2d5942e2e358a25340b3967e2d001bdb975354d2325fa349f1\""
     }
   ],
-  "totalTransferBytes": 100,
-  "totalExpandedBytes": 200,
-  "requiredFreeBytes": 500
+  "totalTransferBytes": 79,
+  "totalExpandedBytes": 63,
+  "requiredFreeBytes": 142
 }
