@@ -36,6 +36,22 @@ class ResilientCatalogTest {
         assertEquals(CatalogResult.NetworkError, repo.detail("park"))
     }
 
+    @Test fun explicitOperationalRestrictionsKeepOnlyCompatibleTemporaryReads() = runTest {
+        val upstream = Fixture()
+        var now = 0L
+        val repo = ResilientCatalogRepository(upstream) { now }
+        val initial = assertIs<CatalogResult.Data<ParkPage>>(repo.parks("a", 1))
+        for (restriction in CatalogResult.Restricted.entries) {
+            upstream.error = restriction
+            val cached = assertIs<CatalogResult.Data<ParkPage>>(repo.parks("a", 1))
+            assertEquals(initial.value, cached.value)
+            assertEquals(restriction, cached.fallback)
+            assertEquals(restriction, repo.parks("b", 1))
+        }
+        now = 600001
+        assertEquals(upstream.error, repo.parks("a", 1))
+    }
+
     private class Fixture : CatalogRepository {
         var error: CatalogResult<Nothing>? = null
         private val park = Park("park", "Test", null, null)

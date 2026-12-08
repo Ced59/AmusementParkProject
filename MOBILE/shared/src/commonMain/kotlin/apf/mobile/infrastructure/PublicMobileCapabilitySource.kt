@@ -43,9 +43,9 @@ internal class PublicMobileCapabilitySource(client: HttpClient, baseUrl: String?
         return when (response) {
             is CatalogResult.Data -> CatalogResult.Data(CapabilitySnapshot(response.value, responseTag))
             is CatalogResult.HttpError -> response
-            CatalogResult.NetworkError -> response
-            CatalogResult.InvalidResponse -> response
-            CatalogResult.Unconfigured -> response
+            CatalogResult.NetworkError -> CatalogResult.NetworkError
+            CatalogResult.InvalidResponse -> CatalogResult.InvalidResponse
+            CatalogResult.Unconfigured -> CatalogResult.Unconfigured
             is CatalogResult.Restricted -> response
         }
     }
