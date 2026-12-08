@@ -27,3 +27,7 @@ Tests unitaires de cette tranche : visibilité false/null, flag/policy/horloge/d
 ## Passage
 
 PR draft volontairement non fusionnable fonctionnellement : IMP-015, preuves réelles, implémentation adapters/HTTP/cache/lease/UI, CI/revue exacte et recette mobile applicable restent nécessaires. MOB-OFF-01 et ECO/BUD non soldés. Le numéro Web de cette branche de travail doit être réconcilié avec master après IMP-015 avant tout merge autorisé. Aucun coût nouveau, aucune activation et aucun catalogue modifié hors PARK_DATA_EDITOR.
+
+## Frontière Clean Architecture
+
+La politique pure de disponibilité et ses trois modèles résident dans `AmusementPark.Core/OfflinePacks/Readiness` ; tests dans `AmusementPark.Core.Tests/OfflinePacks/Readiness`. Application orchestrera exclusivement la collecte de preuves via ports. Déplacement des cinq nouveaux fichiers de la tranche draft, anciennes copies Application retirées, aucun fichier préexistant supprimé. Correction du finding P1 4847271671.
