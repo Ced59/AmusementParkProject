@@ -1,4 +1,5 @@
 using System.Text;
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
@@ -82,6 +83,11 @@ public sealed class OfflinePackProjectionApprovalReader : IOfflinePackProjection
                 || template.Sources.Count is < 1 or > 128
                 || !template.Rights.Any(r => r.Id == rightId && r.Offline && r.Transformation))
                 return null;
+            if (!TryInstant(template.PublishedAtUtc, out var published)
+                || !TryInstant(template.ExpiresAtUtc, out var expiry) || published > now || expiry <= now
+                || template.Rights.Any(r => !TryInstant(r.VerifiedAtUtc, out var verified)
+                    || verified > published || !TryInstant(r.ExpiresAtUtc, out var rightExpiry) || rightExpiry < expiry))
+                return null;
             // Exact dates, source references and full contract are checked after the builder
             // replaces all chunk descriptors/readiness with the actual produced bytes.
             var context = new PackValidationContext(request.ParkId, request.Locale, request.Tier, "android",
@@ -94,6 +100,10 @@ public sealed class OfflinePackProjectionApprovalReader : IOfflinePackProjection
             return null;
         }
     }
+
+    private static bool TryInstant(string value, out DateTimeOffset instant) =>
+        DateTimeOffset.TryParseExact(value, "yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture,
+            DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out instant);
 
     private static bool HasDuplicateMembers(JsonElement value)
     {

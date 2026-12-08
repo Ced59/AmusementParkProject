@@ -21,7 +21,7 @@ public sealed class PinnedOfflinePackTrustProvider(string registryPath) : IOffli
         byte[] bytes = await OfflinePackProtectedFiles.ReadAsync(registryPath, 16 * 1024, cancellationToken);
         using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 8 });
         CheckNames(document.RootElement);
-        var registry = document.RootElement.Deserialize<Registry>(Wire) ?? throw new FormatException("pack_trust");
+        var registry = document.RootElement.Deserialize<OfflinePackTrustRegistry>(Wire) ?? throw new FormatException("pack_trust");
         if (registry.Keys.Length is < 1 or > 32 || registry.Revoked.Length > 128)
             throw new FormatException("pack_trust_size");
         var keys = registry.Keys.Select(x => new PackTrustedKey(x.Id,
@@ -44,6 +44,4 @@ public sealed class PinnedOfflinePackTrustProvider(string registryPath) : IOffli
         }
     }
 
-    private sealed record Registry(DateTimeOffset ValidUntilUtc, Key[] Keys, string[] Revoked);
-    private sealed record Key(string Id, string SpkiBase64Url, DateTimeOffset NotBeforeUtc, DateTimeOffset NotAfterUtc);
 }
