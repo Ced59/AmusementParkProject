@@ -12,6 +12,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun DiagnosticsPanel(diagnostics: LocalDiagnostics, version: String) {
     val state by diagnostics.state.collectAsState()
+    var json by remember(state.generation) { mutableStateOf(false) }
     ApfPanel(Modifier.testTag("dev:diagnostics")) {
         ApfHeading(stringResource(Res.string.diagnostics_title))
         Text(stringResource(Res.string.diagnostics_local))
@@ -21,7 +22,8 @@ internal fun DiagnosticsPanel(diagnostics: LocalDiagnostics, version: String) {
         }
         if (state.enabled) {
             ApfAction(stringResource(Res.string.diagnostics_clear), true, diagnostics::clear, primary = false)
-            SelectionContainer { Text(diagnostics.report(version, state)) }
+            ApfChoiceChip("JSON", json, true, modifier = Modifier.testTag("dev:diagnostics:json")) { json = !json }
+            SelectionContainer { Text(if (json) diagnostics.reportJson(version, state) else diagnostics.report(version, state)) }
         }
     }
 }
