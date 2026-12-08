@@ -1,5 +1,15 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
+using System.Text.Json;
+using AmusementPark.Application.Features.BackgroundJobs.Models;
+using AmusementPark.Application.Features.OfflinePacks.Ports;
+using AmusementPark.Application.Features.OfflinePacks.Services;
+using AmusementPark.Core.Domain.Parks;
+using AmusementPark.Infrastructure.Configuration.Mongo;
+using AmusementPark.Infrastructure.Persistence.Mongo.Documents.Parks;
+using AmusementPark.Infrastructure.Persistence.Mongo.Documents.Common;
+using Apf.Mobile.PackContracts;
+using Moq;
 using AmusementPark.Application.Features.OfflinePacks.Models;
 using AmusementPark.Infrastructure.Persistence.Mongo.Repositories;
 using AmusementPark.Infrastructure.Services.OfflinePacks;
@@ -98,6 +108,165 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
             .WithStreamData(corrupted).WithObjectSize(invalid.LongLength).WithContentType("application/json"), ct);
         await Assert.ThrowsAsync<FormatException>(() => store.PutVerifiedAsync(bytes, "application/json", ct));
         output.WriteLine($"APF_OFFLINE_MINIO exact bytes/dedup/corruption passed; synthetic elapsed_ms={stopwatch.ElapsedMilliseconds}");
+    }
+
+    [OfflinePackIntegrationFact]
+    public async Task FullSignedPackFromMongoThroughMinioAndGuardedCleanup()
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        var ct = timeout.Token;
+        var db = CreateFixtureDatabase();
+        var approvalsDb = db.Client.GetDatabase(db.DatabaseNamespace.DatabaseName + "_approvals");
+        var settings = new MongoDbSettings();
+        var parks = db.GetCollection<ParkDocument>(settings.ParksCollectionName);
+        var zones = db.GetCollection<ParkZoneDocument>(settings.ParkZonesCollectionName);
+        var items = db.GetCollection<ParkItemDocument>(settings.ParkItemsCollectionName);
+        const string parkId = "fixture-park";
+        await parks.InsertOneAsync(new ParkDocument
+        {
+            Id = parkId, Name = "Synthetic park", IsVisible = true, Status = ParkStatus.Operating,
+            Latitude = 50.1, Longitude = 3.1, Descriptions = new() { new() { LanguageCode = "fr", Value = "NOT_IN_PACK" } }
+        }, cancellationToken: ct);
+        await zones.InsertManyAsync(new[]
+        {
+            new ParkZoneDocument { Id = "public-zone", ParkId = parkId, IsVisible = true,
+                Names = new() { new() { LanguageCode = "fr", Value = "Zone visible" } } },
+            new ParkZoneDocument { Id = "hidden-zone", ParkId = parkId, IsVisible = false,
+                Names = new() { new() { LanguageCode = "fr", Value = "NOT_IN_PACK" } } }
+        }, cancellationToken: ct);
+        ParkItemDocument Ride(string id, bool visible, string status) => new()
+        {
+            Id = id, ParkId = parkId, ZoneId = "hidden-zone", Name = id, IsVisible = visible,
+            Category = ParkItemCategory.Attraction, Type = ParkItemType.RollerCoaster,
+            AttractionDetails = new() { Status = status, ExternalId = "NOT_IN_PACK" },
+            AttractionLocations = new() { Entrance = new GeoPointDocument { Latitude = 50.12, Longitude = 3.12 } }
+        };
+        var rides = Enumerable.Range(1, 100).Select(n => Ride($"ride-{n:D3}", true, "Operating"))
+            .Concat(new[] { Ride("hidden-ride", false, "Operating"), Ride("closed-ride", true, "ClosedDefinitively") });
+        await items.InsertManyAsync(rides, cancellationToken: ct);
+        var catalog = new OfflinePackCatalogReader(db, settings);
+        var projection = Assert.IsType<OfflinePackCatalogProjection>(await catalog.ReadAsync(parkId, "fr", ct));
+        Assert.Single(projection.Zones);
+        Assert.Equal(100, projection.Items.Count);
+        Assert.All(projection.Items, x => Assert.Null(x.ZoneId));
+        Assert.DoesNotContain(projection.Points, x => x.EntityId == "hidden-ride" || x.EntityId == "closed-ride");
+        Assert.Contains(projection.Points, x => x.EntityId == "ride-001" && x.Kind == "entrance" && x.LatitudeE6 == 50_120_000);
+        Assert.Null(await catalog.ReadAsync(parkId, "en", ct));
+
+        using Stream templateStream = typeof(OfflinePackIntegrationTests).Assembly
+            .GetManifestResourceStream("Apf.OfflinePacks.SyntheticManifest")!;
+        var template = JsonSerializer.Deserialize<PackManifestV1>(templateStream)!;
+        var request = new OfflinePackBuildRequest(parkId, template.RevisionId, template.RevisionSequence, "fr", "essential");
+        var now = new DateTimeOffset(2026, 12, 8, 0, 0, 0, TimeSpan.Zero);
+        var approvalCollection = approvalsDb.GetCollection<BsonDocument>("offlinePackApprovals");
+        await approvalCollection.InsertOneAsync(new BsonDocument
+        {
+            { "_id", "v1:fixture-park:fr:essential" }, { "approved", true },
+            { "revisionId", request.RevisionId }, { "revisionSequence", request.RevisionSequence },
+            { "projectionSha256", OfflinePackProjectionCodec.Fingerprint(projection) },
+            { "rightId", template.Rights[0].Id }, { "manifestTemplateJson", JsonSerializer.Serialize(template) },
+            { "revokedRevisionIds", new BsonArray() }
+        }, cancellationToken: ct);
+        var approvalReader = new OfflinePackProjectionApprovalReader(approvalsDb, db,
+            new OfflinePackFixtureClock(now), "0.2.0", clockTrusted: true);
+        var source = new QualifiedOfflinePackSource(catalog, approvalReader);
+        var admission = new OfflinePackAdmissionLedger(db);
+        Assert.True(await admission.TryReserveAsync(request, ct));
+        var budget = new OfflinePackStorageBudget(db);
+        var publications = new OfflinePackPublicationRepository(db);
+        var mutex = new OfflinePackGenerationLock(db);
+        var minio = new MinioClient().WithEndpoint("127.0.0.1", FixturePort("APF_OFFLINE_FIXTURE_MINIO_PORT"))
+            .WithCredentials("apf-fixture", Environment.GetEnvironmentVariable("APF_OFFLINE_FIXTURE_MINIO_PASSWORD")!)
+            .WithSSL(false).Build();
+        const string bucket = "apf-offline-e2e";
+        await minio.MakeBucketAsync(new MakeBucketArgs().WithBucket(bucket), ct);
+        var store = new MinioOfflinePackObjectStore(minio, bucket, "fixture-images", budget);
+        string directory = Directory.CreateTempSubdirectory("apf-offline-e2e-").FullName;
+        try
+        {
+            using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+            string keyPath = Path.Combine(directory, "fixture.der");
+            string trustPath = Path.Combine(directory, "trust.json");
+            byte[] secret = key.ExportPkcs8PrivateKey();
+            try { await File.WriteAllBytesAsync(keyPath, secret, ct); }
+            finally { CryptographicOperations.ZeroMemory(secret); }
+            await File.WriteAllTextAsync(trustPath, JsonSerializer.Serialize(new
+            {
+                ValidUntilUtc = now.AddDays(1),
+                Keys = new[] { new { Id = "fixture-key", SpkiBase64Url = PackContractReader.EncodeBase64Url(key.ExportSubjectPublicKeyInfo()),
+                    NotBeforeUtc = now.AddDays(-1), NotAfterUtc = now.AddDays(1) } },
+                Revoked = Array.Empty<string>()
+            }), ct);
+            var trust = new PinnedOfflinePackTrustProvider(trustPath);
+            var handler = new OfflinePackGenerationJobHandler(new(true), source, new OfflinePackBuilder(),
+                new FileOfflinePackSigner("fixture-key", keyPath), trust, store, publications, admission, mutex);
+            using var process = Process.GetCurrentProcess();
+            var cpuBefore = process.TotalProcessorTime;
+            var elapsed = Stopwatch.StartNew();
+            var context = new DurableBackgroundJobExecutionContext("fixture-job", 1, JsonSerializer.SerializeToElement(request), null, 1, null);
+            var result = await handler.HandleAsync(context, ct);
+            elapsed.Stop();
+            process.Refresh();
+            output.WriteLine($"APF_OFFLINE_E2E synthetic_items=100 elapsed_ms={elapsed.ElapsedMilliseconds} test_process_cpu_ms={(process.TotalProcessorTime - cpuBefore).TotalMilliseconds:F0} test_process_peak_working_set_bytes={process.PeakWorkingSet64} (not isolated pack RAM or VPS measurements)");
+            Assert.Equal(DurableBackgroundJobHandlerOutcome.Succeeded, result.Outcome);
+            Assert.True(await publications.IsCommittedAsync(request, ct));
+            var pointer = OfflinePackPublicationRepository.Decode(await db.GetCollection<BsonDocument>("offlinePackPublications")
+                .Find(Builders<BsonDocument>.Filter.Empty).SingleAsync(ct));
+            Assert.Equal(3, pointer.Current.AdditionalChunks.Count);
+            var envelope = await ReadObject(pointer.Current.Envelope.Key);
+            using Stream schemaStream = typeof(OfflinePackBuilder).Assembly.GetManifestResourceStream("Apf.OfflinePacks.manifest-v1.schema.json")!;
+            using var schema = JsonDocument.Parse(schemaStream);
+            var validation = new PackValidationContext(parkId, "fr", "essential", "android", "0.2.0", now, true,
+                new HashSet<string> { "catalog" }, 0, new HashSet<string>());
+            var manifest = PackContractReader.Read(envelope, await trust.GetAsync(ct), schema.RootElement, validation);
+            Assert.Equal(4, manifest.Chunks.Count);
+            foreach (var chunk in manifest.Chunks)
+            {
+                var reference = chunk.Role == "catalog" ? pointer.Current.Catalog :
+                    pointer.Current.AdditionalChunks.Single(x => x.Path == chunk.Path).Object;
+                byte[] compressed = await ReadObject(reference.Key);
+                using var buffer = new MemoryStream(compressed);
+                PackChunkIntegrity.VerifyTransfer(buffer, chunk);
+                buffer.Position = 0;
+                PackChunkIntegrity.VerifyGzipExpansion(buffer, chunk);
+                buffer.Position = 0;
+                using var gzip = new System.IO.Compression.GZipStream(buffer, System.IO.Compression.CompressionMode.Decompress);
+                using var reader = new StreamReader(gzip);
+                string json = await reader.ReadToEndAsync(ct);
+                Assert.DoesNotContain("NOT_IN_PACK", json);
+                Assert.DoesNotContain("hidden-zone", json);
+                Assert.DoesNotContain("hidden-ride", json);
+                Assert.DoesNotContain("closed-ride", json);
+            }
+            output.WriteLine($"APF_OFFLINE_E2E transfer_bytes={manifest.TotalTransferBytes} expanded_bytes={manifest.TotalExpandedBytes} envelope_bytes={envelope.Length}");
+            Assert.Equal(DurableBackgroundJobHandlerOutcome.Succeeded, (await handler.HandleAsync(context, ct)).Outcome);
+
+            // The test owns this private unversioned bucket and has no serving route or readers.
+            // A real maintenance-fence provider is deliberately not registered in production.
+            var orphan = await store.PutVerifiedAsync("synthetic orphan"u8.ToArray(), "application/json", ct);
+            var fence = new Mock<IOfflinePackMaintenanceFence>(MockBehavior.Strict);
+            var fenceHandle = new Mock<IAsyncDisposable>();
+            fenceHandle.Setup(x => x.DisposeAsync()).Returns(ValueTask.CompletedTask);
+            fence.Setup(x => x.TryEnterAsync(It.IsAny<CancellationToken>())).ReturnsAsync(fenceHandle.Object);
+            var cleanup = new OfflinePackCleanupService(fence.Object, mutex, new OfflinePackCleanupInventory(db),
+                new MinioOfflinePackCleanupObjectStore(minio, bucket, "fixture-images"));
+            Assert.Equal(1, await cleanup.RunBatchAsync(ct));
+            await Assert.ThrowsAsync<Minio.Exceptions.ObjectNotFoundException>(() =>
+                minio.StatObjectAsync(new StatObjectArgs().WithBucket(bucket).WithObject(orphan.Key), ct));
+            Assert.Equal(envelope, await ReadObject(pointer.Current.Envelope.Key));
+            Assert.Equal(5, (await new OfflinePackCleanupInventory(db).ReadReservationsAsync(ct)).Count);
+            Assert.Equal(0, await cleanup.RunBatchAsync(ct));
+            output.WriteLine("APF_OFFLINE_E2E verified signed four-chunk pack, hidden records excluded, exact retry, orphan cleanup and retained manifest");
+        }
+        finally { Directory.Delete(directory, recursive: true); }
+
+        async Task<byte[]> ReadObject(string objectKey)
+        {
+            using var memory = new MemoryStream();
+            await minio.GetObjectAsync(new GetObjectArgs().WithBucket(bucket).WithObject(objectKey)
+                .WithCallbackStream((stream, token) => stream.CopyToAsync(memory, token)), ct);
+            return memory.ToArray();
+        }
     }
 
     private static IMongoDatabase CreateFixtureDatabase()
