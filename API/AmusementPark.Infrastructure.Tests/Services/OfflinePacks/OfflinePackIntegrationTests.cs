@@ -365,12 +365,98 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
         }
     }
 
+    [OfflinePackIntegrationFact]
+    public async Task MongoApprovalAndRuntimeIdentitiesCannotCrossWrite()
+    {
+        using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase rootRuntime = CreateFixtureDatabase();
+        IMongoDatabase rootApprovals = CreateFixtureDatabase();
+        string runtimeName = rootRuntime.DatabaseNamespace.DatabaseName;
+        string approvalName = rootApprovals.DatabaseNamespace.DatabaseName;
+        string suffix = Guid.NewGuid().ToString("N");
+        string runtimeUser = "runtime_" + suffix;
+        string approverUser = "approval_" + suffix;
+        string runtimePassword = Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
+        string approvalPassword = Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
+        IMongoDatabase admin = rootRuntime.Client.GetDatabase("admin");
+        const string approvals = "offlinePackApprovals";
+        const string publications = "offlinePackPublications";
+        await rootApprovals.GetCollection<BsonDocument>(approvals).InsertOneAsync(
+            new BsonDocument { { "_id", "fixture" }, { "approved", true } }, cancellationToken: ct);
+        await rootRuntime.GetCollection<BsonDocument>(publications).InsertOneAsync(
+            new BsonDocument { { "_id", "fixture" }, { "revision", 1 } }, cancellationToken: ct);
+        await CreateUser(runtimeUser, runtimePassword, runtimeName, "readWrite");
+        await CreateUser(approverUser, approvalPassword, approvalName, "read");
+
+        MongoClient runtime = CreateFixtureMongoClient(runtimeUser, runtimePassword);
+        MongoClient approver = CreateFixtureMongoClient(approverUser, approvalPassword);
+        IMongoDatabase runtimeDb = runtime.GetDatabase(runtimeName);
+        IMongoDatabase runtimeApprovals = runtime.GetDatabase(approvalName);
+        IMongoDatabase approverDb = approver.GetDatabase(approvalName);
+        IMongoDatabase approverRuntime = approver.GetDatabase(runtimeName);
+        Assert.True((await approverDb.GetCollection<BsonDocument>(approvals)
+            .Find(Builders<BsonDocument>.Filter.Eq("_id", "fixture")).SingleAsync(ct))["approved"].AsBoolean);
+        await runtimeDb.GetCollection<BsonDocument>(publications).UpdateOneAsync(
+            Builders<BsonDocument>.Filter.Eq("_id", "fixture"),
+            Builders<BsonDocument>.Update.Set("revision", 2), cancellationToken: ct);
+
+        await Denied(runtimeApprovals, new BsonDocument { { "find", approvals }, { "filter", new BsonDocument() } });
+        await Denied(runtimeApprovals, Insert(approvals));
+        await Denied(approverDb, Insert(approvals));
+        await Denied(approverRuntime, Insert(publications));
+        await Denied(approverRuntime, new BsonDocument { { "find", publications }, { "filter", new BsonDocument() } });
+        await Denied(runtimeApprovals, new BsonDocument
+        {
+            { "delete", approvals },
+            { "deletes", new BsonArray { new BsonDocument { { "q", new BsonDocument("_id", "fixture") }, { "limit", 1 } } } }
+        });
+        Assert.Equal(1L, await rootApprovals.GetCollection<BsonDocument>(approvals).CountDocumentsAsync(
+            Builders<BsonDocument>.Filter.Empty, cancellationToken: ct));
+        Assert.True((await rootApprovals.GetCollection<BsonDocument>(approvals)
+            .Find(Builders<BsonDocument>.Filter.Eq("_id", "fixture")).SingleAsync(ct))["approved"].AsBoolean);
+        Assert.Equal(2, (await rootRuntime.GetCollection<BsonDocument>(publications)
+            .Find(Builders<BsonDocument>.Filter.Eq("_id", "fixture")).SingleAsync(ct))["revision"].AsInt32);
+        output.WriteLine("APF_OFFLINE_ACL Mongo authenticated separate runtime/approval identities: positive read/write and six forbidden operations passed (fixture only)");
+
+        async Task CreateUser(string user, string password, string database, string role)
+        {
+            await admin.RunCommandAsync<BsonDocument>(new BsonDocument
+            {
+                { "createUser", user }, { "pwd", password },
+                { "roles", new BsonArray { new BsonDocument { { "role", role }, { "db", database } } } }
+            }, cancellationToken: ct);
+        }
+
+        static BsonDocument Insert(string collection) => new BsonDocument
+        {
+            { "insert", collection },
+            { "documents", new BsonArray { new BsonDocument("_id", "forbidden") } }
+        };
+
+        async Task Denied(IMongoDatabase database, BsonDocument command)
+        {
+            MongoCommandException exception = await Assert.ThrowsAsync<MongoCommandException>(() =>
+                database.RunCommandAsync<BsonDocument>(command, cancellationToken: ct));
+            Assert.Equal(13, exception.Code);
+        }
+    }
+
     private static IMongoDatabase CreateFixtureDatabase()
+    {
+        string password = Environment.GetEnvironmentVariable("APF_OFFLINE_FIXTURE_MONGO_PASSWORD")
+            ?? throw new InvalidOperationException("Missing isolated Mongo fixture credential.");
+        return CreateFixtureMongoClient("apf-fixture-admin", password)
+            .GetDatabase("apf_offline_fixture_" + Guid.NewGuid().ToString("N"));
+    }
+
+    private static MongoClient CreateFixtureMongoClient(string user, string password)
     {
         int port = FixturePort("APF_OFFLINE_FIXTURE_MONGO_PORT");
         MongoClientSettings settings = MongoClientSettings.FromConnectionString($"mongodb://127.0.0.1:{port}/?directConnection=true");
         settings.ServerSelectionTimeout = TimeSpan.FromSeconds(10);
-        return new MongoClient(settings).GetDatabase("apf_offline_fixture_" + Guid.NewGuid().ToString("N"));
+        settings.Credential = MongoCredential.CreateCredential("admin", user, password);
+        return new MongoClient(settings);
     }
 
     private static int FixturePort(string variable)
