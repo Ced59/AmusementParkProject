@@ -39,7 +39,10 @@ internal fun DiagnosticsPanel(diagnostics: LocalDiagnostics, version: String) {
                     modifier = Modifier.testTag("dev:diagnostics:profile"))
             }
             ApfChoiceChip("JSON", json, true, modifier = Modifier.testTag("dev:diagnostics:json")) { json = !json }
-            SelectionContainer { Text(if (json) diagnostics.reportJson(version, state) else diagnostics.report(version, state)) }
+            SelectionContainer {
+                Text(if (json) diagnostics.reportJson(version, state) else diagnostics.report(version, state),
+                    modifier = Modifier.testTag("dev:diagnostics:report"))
+            }
         }
     }
 }

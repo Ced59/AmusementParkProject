@@ -14,6 +14,7 @@ import apf.mobile.application.BrowseParks
 import apf.mobile.application.CatalogRepository
 import apf.mobile.application.CatalogResult
 import apf.mobile.application.Environment
+import apf.mobile.application.LocalDiagnostics
 import apf.mobile.domain.Park
 import apf.mobile.domain.ParkPage
 import apf.mobile.domain.ParkDetail
@@ -81,6 +82,28 @@ class NavigationUiTest {
         onNodeWithTag("catalog").performScrollToNode(hasTestTag("catalog:query"))
         onNodeWithTag("catalog:query").assertTextContains("Europa")
         runOnIdle { assertEquals("Europa", NavigationSnapshot.decode(preferences.navigation).submitted) }
+    }
+
+    @Test fun diagnosticsRequireDevAndExplicitActivation() = runComposeUiTest {
+        val preferences = TestPreferences()
+        val diagnostics = LocalDiagnostics()
+        val browse = BrowseParks(TestCatalog())
+        var environment by mutableStateOf(Environment.DEV)
+        setContent {
+            ApfShell(environment, "0.1.5", preferences, browse, diagnostics = diagnostics)
+        }
+        onNodeWithTag("destination:ME").performClick()
+        onNodeWithTag("dev:diagnostics").assertExists()
+        onNodeWithTag("dev:diagnostics:json").assertDoesNotExist()
+        onNodeWithTag("dev:diagnostics:enable").performScrollTo().performClick()
+        onNodeWithTag("dev:diagnostics:json").performScrollTo().performClick()
+        onNodeWithTag("dev:diagnostics:report").assertTextContains("reportVersion", substring = true)
+        onNodeWithTag("dev:diagnostics:enable").performScrollTo().performClick()
+        onNodeWithTag("dev:diagnostics:report").assertDoesNotExist()
+        runOnIdle { environment = Environment.PRODUCTION }
+        onNodeWithTag("dev:diagnostics").assertDoesNotExist()
+        runOnIdle { environment = Environment.STAGING }
+        onNodeWithTag("dev:diagnostics").assertDoesNotExist()
     }
 
 }

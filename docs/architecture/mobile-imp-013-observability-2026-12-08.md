@@ -18,6 +18,16 @@ PR #1436, version marketing 0.1.5. **Recette physique, CI et revue du HEAD exact
 4. Lancer le profilage, naviguer/défiler pendant dix secondes, revenir dans Moi. Vérifier mémoire et frames ou indisponibilité explicite. Refaire en quittant l'application et en effaçant/désactivant durant la mesure : aucun résultat tardif de l'ancienne génération.
 5. Fermer puis relancer : opt-in et mesures non persistés. Vérifier absence du panneau en production/staging dans les preuves de build/test, ne pas distribuer de production.
 
+## Profilage de démarrage reproductible (optionnel sur PC)
+
+Le script `MOBILE/tools/measure-apf-dev-startup.ps1` réutilise la méthode du spike avec le vrai composant actuel, validation version/build, SHA déclaré et garde-fou mode avion/Wi-Fi désactivé. Installer le candidat signé, revenir à l'accueil, activer le mode avion et couper le Wi-Fi avant exécution. Le script ne modifie aucun réglage et ne supprime aucune donnée ; il force uniquement l'arrêt de l'application Dev entre les lancements.
+
+```powershell
+.\MOBILE\tools\measure-apf-dev-startup.ps1 -Serial '<local>' -ExpectedVersion '0.1.5' -ExpectedBuild <code> -DeclaredSourceSha '<SHA>' -ConfirmOfflineHome
+```
+
+Le JSON donne n/p50/p95 du proxy `am start -W TotalTime`, PSS après boucle et SDK ; pas de serial, modèle, dumps ou logs bruts. Le SHA est déclaré par l'opérateur, à confronter à l'artefact signé ; aucun résultat n'est inventé. Ce n'est pas Macrobenchmark ni TTFD. Les mesures de la vraie UI utile locale avec pack sont à qualifier lorsque le pack existe. Comparer les scénarios répétés à conditions identiques ; ne pas assimiler une mesure à une preuve d'absence de fuite.
+
 ## Preuves restantes avant clôture
 
 Démarrage froid TTID/TTFD, Macrobenchmark/profilage reproductible release, overhead comparé opt-in/off, mesures VPS CPU/RAM/taux d'échec sur scénario borné autorisé (pas de stress test), vérification de non-accessibilité production et provenance exacte du build, revue Codex et CI. Aucun MOB-OPS-01/04 ni BUD déclaré acquis. Le prérequis API IMP-012 n'a pas de preuve de déploiement VPS (job skipped) : ne pas activer de politique distante. Pas de nouveau coût ni déploiement Web. Repli immédiat en désactivant la mesure, aucune migration.
