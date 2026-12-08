@@ -67,19 +67,19 @@ internal class AndroidAtomicInstallRecipe(context: Context) {
                     val before = registry.state()
                     val outcome = when (action) {
                         PackRecipeAction.INSTALL_FIRST -> {
-                            if (before.highWater == 0L) install(registry, fixture, 1, eligible, null)
+                            if (before.highWater == 0L) install(registry, fixture, 1, ::eligible, null)
                             else require(before.active?.revisionSequence == 1L) { "fixture_reset_required" }
                             PackRecipeOutcome.INSTALL_COMMITTED
                         }
                         PackRecipeAction.INSTALL_UPDATE -> {
                             require(before.highWater == 1L && before.active?.revisionSequence == 1L)
-                            install(registry, fixture, 2, eligible, null)
+                            install(registry, fixture, 2, ::eligible, null)
                             PackRecipeOutcome.INSTALL_COMMITTED
                         }
                         PackRecipeAction.INSTALL_FAIL_BEFORE, PackRecipeAction.INSTALL_FAIL_DURING -> {
                             require(before.highWater == 1L && before.active?.revisionSequence == 1L)
                             try {
-                                install(registry, fixture, 2, eligible, action)
+                                install(registry, fixture, 2, ::eligible, action)
                                 error("fixture_expected_failure")
                             } catch (_: InjectedFailure) {
                                 require(registry.state() == before && eligible(checkNotNull(before.active)))
@@ -146,8 +146,8 @@ internal class AndroidAtomicInstallRecipe(context: Context) {
         try {
             val reader = LocalPackCatalogReader(db, identity)
             return db.query("PRAGMA quick_check(1)", maximumRows = 1) == listOf(listOf("ok")) &&
-                reader.parkName() == pack.catalog.name && reader.zones() == pack.catalog.zones &&
-                reader.items(limit = 10) == pack.catalog.items.sortedWith(compareBy<LocalPackItem> { it.name }.thenBy { it.id })
+                db.query("PRAGMA foreign_key_check", maximumRows = 1).isEmpty() &&
+                reader.matchesSignedCatalog(pack.catalog)
         } finally { db.close() }
     }
 
@@ -170,7 +170,11 @@ internal class AndroidAtomicInstallRecipe(context: Context) {
     }
 
     private fun syncDirectory(file: File) {
-        val fd = Os.open(file.absolutePath, OsConstants.O_RDONLY or OsConstants.O_DIRECTORY, 0)
-        try { Os.fsync(fd) } finally { Os.close(fd) }
+        val fd = Os.open(file.absolutePath, OsConstants.O_RDONLY, 0)
+        try {
+            // O_DIRECTORY is not exposed by the Android SDK; check the opened descriptor itself.
+            require(OsConstants.S_ISDIR(Os.fstat(fd).st_mode)) { "fixture_not_directory" }
+            Os.fsync(fd)
+        } finally { Os.close(fd) }
     }
 }
