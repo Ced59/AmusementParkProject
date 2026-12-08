@@ -90,7 +90,7 @@ public sealed class OfflinePackPublicationRepository : IOfflinePackPublicationSt
         { "key", value.Key }, { "sha256", value.Sha256 }, { "length", value.Length }
     };
 
-    private static OfflinePackPublicationState Decode(BsonDocument document) => new(
+    internal static OfflinePackPublicationState Decode(BsonDocument document) => new(
         DecodePublication(document["current"].AsBsonDocument),
         document["previous"].IsBsonNull ? null : DecodePublication(document["previous"].AsBsonDocument));
 

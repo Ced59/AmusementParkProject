@@ -1,0 +1,51 @@
+using AmusementPark.Application.Features.OfflinePacks.Models;
+using AmusementPark.Application.Features.OfflinePacks.Ports;
+using AmusementPark.Application.Features.OfflinePacks.Services;
+using MongoDB.Bson;
+using MongoDB.Driver;
+
+namespace AmusementPark.Infrastructure.Persistence.Mongo.Repositories;
+
+/// <summary>Maintenance-only adapter. No DI registration, no public API or timer.</summary>
+public sealed class OfflinePackCleanupInventory(IMongoDatabase database) : IOfflinePackCleanupInventory
+{
+    private readonly IMongoCollection<BsonDocument> publications = database.GetCollection<BsonDocument>("offlinePackPublications");
+    private readonly IMongoCollection<BsonDocument> budget = database.GetCollection<BsonDocument>("offlinePackStorageBudget")
+        .WithWriteConcern(WriteConcern.WMajority);
+    private static FilterDefinition<BsonDocument> Identity => Builders<BsonDocument>.Filter.Eq("_id", "storage-v1");
+
+    public async Task<IReadOnlyList<OfflinePackPublicationState>> ReadPublicationsAsync(CancellationToken cancellationToken)
+    {
+        var documents = await publications.Find(Builders<BsonDocument>.Filter.Empty)
+            .Limit(OfflinePackCleanupPlanner.MaximumScopes + 1).ToListAsync(cancellationToken);
+        if (documents.Count > OfflinePackCleanupPlanner.MaximumScopes)
+            throw new FormatException("pack_cleanup_scopes");
+        return documents.Select(OfflinePackPublicationRepository.Decode).ToArray();
+    }
+
+    public async Task<IReadOnlyList<OfflinePackStorageReservation>> ReadReservationsAsync(CancellationToken cancellationToken)
+    {
+        var document = await budget.Find(Identity).FirstOrDefaultAsync(cancellationToken);
+        if (document is null) return Array.Empty<OfflinePackStorageReservation>();
+        var objects = document["objects"].AsBsonDocument;
+        if (objects.ElementCount > OfflinePackStorageLimits.MaximumObjects
+            || document["count"].ToInt32() != objects.ElementCount)
+            throw new FormatException("pack_cleanup_budget");
+        var entries = objects.Elements.Select(x => new OfflinePackStorageReservation(x.Name, x.Value.ToInt64())).ToArray();
+        if (entries.Any(x => !OfflinePackStorageLimits.IsValid(x.Sha256, x.Length))
+            || document["bytes"].ToInt64() != entries.Sum(x => x.Length))
+            throw new FormatException("pack_cleanup_budget");
+        return entries;
+    }
+
+    public async Task<bool> ReleaseAbsentAsync(OfflinePackStorageReservation reservation, CancellationToken cancellationToken)
+    {
+        if (!OfflinePackStorageLimits.IsValid(reservation.Sha256, reservation.Length)) return false;
+        string field = "objects." + reservation.Sha256;
+        var filter = Identity & Builders<BsonDocument>.Filter.Eq(field, reservation.Length)
+            & Builders<BsonDocument>.Filter.Gte("count", 1) & Builders<BsonDocument>.Filter.Gte("bytes", reservation.Length);
+        var update = Builders<BsonDocument>.Update.Unset(field).Inc("count", -1).Inc("bytes", -reservation.Length);
+        var result = await budget.UpdateOneAsync(filter, update, cancellationToken: cancellationToken);
+        return result.ModifiedCount == 1;
+    }
+}
