@@ -51,4 +51,8 @@
     <string name="catalog_maintenance">El catálogo está en mantenimiento. Puedes seguir usando los datos locales disponibles.</string>
     <string name="catalog_update_required">Actualiza la app para acceder al catálogo en línea. Los datos locales compatibles siguen disponibles.</string>
     <string name="catalog_disabled">El acceso al catálogo en línea está desactivado temporalmente.</string>
+    <string name="diagnostics_title">Diagnóstico local (Dev)</string>
+    <string name="diagnostics_local">Mediciones opcionales de la sesión. Sin envío automático. Selecciona el informe para copiarlo.</string>
+    <string name="diagnostics_enable">Activar mediciones locales</string>
+    <string name="diagnostics_clear">Borrar mediciones</string>
 </resources>

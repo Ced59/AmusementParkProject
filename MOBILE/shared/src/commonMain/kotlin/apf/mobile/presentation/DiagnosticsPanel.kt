@@ -1,0 +1,27 @@
+package apf.mobile.presentation
+
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import apf.mobile.application.LocalDiagnostics
+import apf.mobile.resources.*
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+internal fun DiagnosticsPanel(diagnostics: LocalDiagnostics, version: String) {
+    val state by diagnostics.state.collectAsState()
+    ApfPanel(Modifier.testTag("dev:diagnostics")) {
+        ApfHeading(stringResource(Res.string.diagnostics_title))
+        Text(stringResource(Res.string.diagnostics_local))
+        ApfChoiceChip(stringResource(Res.string.diagnostics_enable), state.enabled, true,
+            modifier = Modifier.testTag("dev:diagnostics:enable")) {
+            diagnostics.setEnabled(!state.enabled)
+        }
+        if (state.enabled) {
+            ApfAction(stringResource(Res.string.diagnostics_clear), true, diagnostics::clear, primary = false)
+            SelectionContainer { Text(diagnostics.report(version, state)) }
+        }
+    }
+}

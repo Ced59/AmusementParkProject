@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import apf.mobile.application.Appearance
+import apf.mobile.application.LocalDiagnostics
 import apf.mobile.application.Environment
 import apf.mobile.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -102,7 +103,7 @@ internal fun HomeScreen(environment: Environment, version: String, onboarding: B
 }
 
 @Composable
-internal fun AppearanceScreen(current: Appearance, onChange: (Appearance) -> Unit) {
+internal fun AppearanceScreen(current: Appearance, diagnostics: LocalDiagnostics? = null, version: String = "", onChange: (Appearance) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         ApfHeading(stringResource(Res.string.nav_me), major = true)
@@ -124,5 +125,6 @@ internal fun AppearanceScreen(current: Appearance, onChange: (Appearance) -> Uni
             Text(stringResource(Res.string.local_intro))
             Text(stringResource(Res.string.system_language))
         }
+        if (diagnostics != null) DiagnosticsPanel(diagnostics, version)
     }
 }

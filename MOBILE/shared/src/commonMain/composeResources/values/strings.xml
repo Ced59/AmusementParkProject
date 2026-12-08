@@ -51,4 +51,8 @@
     <string name="catalog_maintenance">The catalogue is under maintenance. You can still use available local data.</string>
     <string name="catalog_update_required">Update the app to access the online catalogue. Compatible local data remains available.</string>
     <string name="catalog_disabled">Online catalogue access is temporarily disabled.</string>
+    <string name="diagnostics_title">Local diagnostics (Dev)</string>
+    <string name="diagnostics_local">Optional session measurements. No automatic upload. Select report text to copy it.</string>
+    <string name="diagnostics_enable">Enable local measurements</string>
+    <string name="diagnostics_clear">Clear measurements</string>
 </resources>

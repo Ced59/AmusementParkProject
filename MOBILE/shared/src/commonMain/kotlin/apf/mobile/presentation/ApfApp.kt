@@ -8,6 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.foundation.isSystemInDarkTheme
 import apf.mobile.application.LocalPreferences
+import apf.mobile.application.LocalDiagnostics
 import apf.mobile.application.Appearance
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -35,7 +36,7 @@ fun ApfApp(
     val environment = remember(environmentName) { Environment.fromName(environmentName) }
     val graph = remember(environment, version) { AppGraph(environment, version) }
     DisposableEffect(graph) { onDispose { graph.close() } }
-    ApfShell(environment, version, preferences, graph.browse, onAppearanceChanged, systemBack)
+    ApfShell(environment, version, preferences, graph.browse, onAppearanceChanged, systemBack, graph.diagnostics)
 }
 
 @Composable
@@ -43,6 +44,7 @@ internal fun ApfShell(
     environment: Environment, version: String, preferences: LocalPreferences,
     browse: BrowseParks, onAppearanceChanged: (Boolean) -> Unit = {},
     systemBack: @Composable (Boolean, () -> Unit) -> Unit = { _, _ -> },
+    diagnostics: LocalDiagnostics? = null,
 ) {
     var appearance by remember(preferences) { mutableStateOf(Appearance.fromStored(preferences.readAppearance())) }
     var onboarding by remember(preferences) { mutableStateOf(!preferences.onboardingDismissed()) }
@@ -148,7 +150,7 @@ internal fun ApfShell(
                                 if (navigation.parkId.isNotBlank()) session.detailKey = null else session.listKey = null
                                 retry++
                             })
-                        Destination.ME -> AppearanceScreen(appearance) { next ->
+                        Destination.ME -> AppearanceScreen(appearance, if (environment == Environment.DEV) diagnostics else null, version) { next ->
                             preferences.writeAppearance(next.name)
                             appearance = next
                         }

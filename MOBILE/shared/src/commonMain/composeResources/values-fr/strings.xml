@@ -51,4 +51,8 @@
     <string name="catalog_maintenance">Le catalogue est en maintenance. Tu peux toujours utiliser les données locales disponibles.</string>
     <string name="catalog_update_required">Mets à jour l’application pour accéder au catalogue en ligne. Les données locales compatibles restent accessibles.</string>
     <string name="catalog_disabled">L’accès au catalogue en ligne est temporairement désactivé.</string>
+    <string name="diagnostics_title">Diagnostics locaux (Dev)</string>
+    <string name="diagnostics_local">Mesures facultatives de la session. Aucun envoi automatique. Sélectionne le rapport pour le copier.</string>
+    <string name="diagnostics_enable">Activer les mesures locales</string>
+    <string name="diagnostics_clear">Effacer les mesures</string>
 </resources>

@@ -51,4 +51,8 @@
     <string name="catalog_maintenance">Il catalogo è in manutenzione. Puoi continuare a usare i dati locali disponibili.</string>
     <string name="catalog_update_required">Aggiorna l’app per accedere al catalogo online. I dati locali compatibili restano disponibili.</string>
     <string name="catalog_disabled">L’accesso al catalogo online è temporaneamente disattivato.</string>
+    <string name="diagnostics_title">Diagnostica locale (Dev)</string>
+    <string name="diagnostics_local">Misurazioni facoltative della sessione. Nessun invio automatico. Seleziona il rapporto per copiarlo.</string>
+    <string name="diagnostics_enable">Attiva misurazioni locali</string>
+    <string name="diagnostics_clear">Cancella misurazioni</string>
 </resources>
