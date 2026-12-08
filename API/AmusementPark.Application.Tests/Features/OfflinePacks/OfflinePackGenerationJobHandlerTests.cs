@@ -21,7 +21,8 @@ public sealed class OfflinePackGenerationJobHandlerTests
         var store = new Mock<IOfflinePackObjectStore>(MockBehavior.Strict);
         var publications = new Mock<IOfflinePackPublicationStore>(MockBehavior.Strict);
         var handler = new OfflinePackGenerationJobHandler(new(), source.Object, new(), signer.Object,
-            trust.Object, store.Object, publications.Object, new Mock<IOfflinePackAdmissionLedger>(MockBehavior.Strict).Object);
+            trust.Object, store.Object, publications.Object, new Mock<IOfflinePackAdmissionLedger>(MockBehavior.Strict).Object,
+            new Mock<IOfflinePackGenerationLock>(MockBehavior.Strict).Object);
         var result = await handler.HandleAsync(Context(Request()), CancellationToken.None);
         Assert.Equal("pack_disabled", result.ErrorCode);
         Assert.Equal(1, handler.Definition.MaximumConcurrency);
@@ -74,8 +75,11 @@ public sealed class OfflinePackGenerationJobHandlerTests
             .ReturnsAsync(() => { events.Add("commit"); return true; });
         var admission = new Mock<IOfflinePackAdmissionLedger>();
         admission.Setup(x => x.IsReservedAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        var mutex = new Mock<IOfflinePackGenerationLock>();
+        var handle = new OfflinePackTestLockHandle();
+        mutex.Setup(x => x.TryAcquireAsync(It.IsAny<CancellationToken>())).ReturnsAsync(handle);
         var handler = new OfflinePackGenerationJobHandler(new(true), source.Object, new(), signer.Object,
-            trust.Object, store.Object, publications.Object, admission.Object);
+            trust.Object, store.Object, publications.Object, admission.Object, mutex.Object);
         if (failSecondObject)
         {
             await Assert.ThrowsAsync<IOException>(() => handler.HandleAsync(Context(request), CancellationToken.None));
@@ -101,8 +105,27 @@ public sealed class OfflinePackGenerationJobHandlerTests
                 Assert.Equal(Enumerable.Repeat("application/gzip", extended ? 4 : 1).Concat(new[] { "application/json", "current", "commit" }), events);
             }
         }
+        Assert.Equal(1, handle.DisposeCount);
         publications.Verify(x => x.TryCommitAsync(It.IsAny<OfflinePackPublication>(), It.IsAny<CancellationToken>()),
             current && !failSecondObject && !alreadyCommitted ? Times.Once() : Times.Never());
+    }
+
+    [Fact]
+    public async Task BusyGlobalLockNeverLoadsOrWritesPack()
+    {
+        var request = Request();
+        var admission = new Mock<IOfflinePackAdmissionLedger>();
+        admission.Setup(x => x.IsReservedAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        var mutex = new Mock<IOfflinePackGenerationLock>();
+        mutex.Setup(x => x.TryAcquireAsync(It.IsAny<CancellationToken>())).ReturnsAsync((IAsyncDisposable?)null);
+        var handler = new OfflinePackGenerationJobHandler(new(true),
+            new Mock<IOfflinePackSource>(MockBehavior.Strict).Object, new(),
+            new Mock<IOfflinePackSigner>(MockBehavior.Strict).Object,
+            new Mock<IOfflinePackTrustProvider>(MockBehavior.Strict).Object,
+            new Mock<IOfflinePackObjectStore>(MockBehavior.Strict).Object,
+            new Mock<IOfflinePackPublicationStore>(MockBehavior.Strict).Object, admission.Object, mutex.Object);
+        var result = await handler.HandleAsync(Context(request), CancellationToken.None);
+        Assert.Equal("pack_generation_busy", result.ErrorCode);
     }
 
     private static OfflinePackBuildRequest Request() => new("fixture-park", "fixture-r1", 1, "fr", "essential");
