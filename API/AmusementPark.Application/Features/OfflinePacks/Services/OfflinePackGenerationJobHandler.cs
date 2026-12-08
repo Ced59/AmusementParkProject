@@ -89,6 +89,10 @@ public sealed class OfflinePackGenerationJobHandler(
             {
                 return DurableBackgroundJobHandlerResult.DeadLetter("pack_source");
             }
+            if (!OfflinePackPublicationTransition.IsApprovalBinding(input.ProjectionSha256, input.ApprovalStamp))
+            {
+                return DurableBackgroundJobHandlerResult.DeadLetter("pack_approval_binding");
+            }
             PackManifestV1 m = input.ManifestTemplate;
             if (m.ParkId != request.ParkId || m.RevisionId != request.RevisionId
                 || m.RevisionSequence != request.RevisionSequence || m.Locale != request.Locale || m.Tier != request.Tier)
@@ -137,7 +141,7 @@ public sealed class OfflinePackGenerationJobHandler(
             _ = PackContractReader.Read(envelopeBytes, freshTrust, schema.RootElement, freshContext);
             cancellationToken.ThrowIfCancellationRequested();
             OfflinePackPublication publication = new OfflinePackPublication(request, catalog, signed, Hash(artifact.ManifestPayload))
-            { AdditionalChunks = additional };
+            { AdditionalChunks = additional, ProjectionSha256 = input.ProjectionSha256, ApprovalStamp = input.ApprovalStamp };
             return await publications.TryCommitAsync(publication, cancellationToken)
                 ? DurableBackgroundJobHandlerResult.Success()
                 : DurableBackgroundJobHandlerResult.Retry("pack_publication_conflict");
