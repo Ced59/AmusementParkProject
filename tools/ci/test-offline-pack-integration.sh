@@ -26,9 +26,11 @@ docker run --rm --cpus 2 --memory 4g \
   -e CGO_ENABLED=0 -e GOMAXPROCS=2 -e GOGC=50 -e GOBIN=/out \
   -e GOPROXY=https://proxy.golang.org -e GOSUMDB=sum.golang.org -e GOTOOLCHAIN=local \
   -v "$fixture_dir:/out" golang:1.24.2 \
-  go install -p 2 github.com/minio/minio@v0.0.0-20250723155402-7ced9663e6a7
+  sh -ec 'go install -p 2 github.com/minio/minio@v0.0.0-20250723155402-7ced9663e6a7; go install -p 2 github.com/minio/mc@v0.0.0-20250721052808-ee72571936f1'
 test -x "$fixture_dir/minio"
+test -x "$fixture_dir/mc"
 docker run --rm -v "$fixture_dir:/fixture:ro" golang:1.24.2 go version -m /fixture/minio | grep -F 'v0.0.0-20250723155402-7ced9663e6a7'
+docker run --rm -v "$fixture_dir:/fixture:ro" golang:1.24.2 go version -m /fixture/mc | grep -F 'v0.0.0-20250721052808-ee72571936f1'
 mongo_id="$(docker run --rm -d --memory 768m --cpus 1 -e MONGO_INITDB_ROOT_USERNAME -e MONGO_INITDB_ROOT_PASSWORD -p 127.0.0.1::27017 mongo:8.0)"
 minio_id="$(docker run --rm -d --memory 768m --cpus 1 -e MINIO_ROOT_USER -e MINIO_ROOT_PASSWORD -p 127.0.0.1::9000 -v "$fixture_dir:/fixture:ro" --entrypoint /fixture/minio golang:1.24.2 server /data --address :9000 --console-address :9001)"
 export APF_OFFLINE_FIXTURE_MONGO_PORT="$(docker port "$mongo_id" 27017/tcp | sed 's/.*://')"
@@ -36,7 +38,8 @@ export APF_OFFLINE_FIXTURE_MINIO_PORT="$(docker port "$minio_id" 9000/tcp | sed 
 export APF_OFFLINE_FIXTURE_MINIO_PASSWORD="$MINIO_ROOT_PASSWORD"
 ready=false
 for attempt in $(seq 1 60); do
-  if docker exec "$mongo_id" mongosh --quiet --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval 'if (!db.adminCommand({ping:1}).ok) quit(1)' >/dev/null 2>&1 \
+  if docker exec "$mongo_id" sh -c 'test "$(cat /proc/1/comm)" = mongod' >/dev/null 2>&1 \
+    && docker exec "$mongo_id" mongosh --quiet --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval 'if (!db.adminCommand({ping:1}).ok) quit(1)' >/dev/null 2>&1 \
     && curl --fail --silent --max-time 2 "http://127.0.0.1:${APF_OFFLINE_FIXTURE_MINIO_PORT}/minio/health/ready" >/dev/null; then
     ready=true
     break
@@ -73,3 +76,5 @@ dotnet test API/AmusementPark.Infrastructure.Tests/AmusementPark.Infrastructure.
   --filter FullyQualifiedName~OfflinePackIntegrationTests \
   --logger "console;verbosity=detailed" --logger "trx;LogFileName=offline-pack-integration.trx" --results-directory TestResults
 fixture_snapshot after
+# Separate ACL/quota probes from the pack-generation resource observations.
+bash tools/ci/test-offline-pack-minio-acl.sh "$fixture_dir/mc"
