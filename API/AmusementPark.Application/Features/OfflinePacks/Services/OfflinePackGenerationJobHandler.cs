@@ -93,7 +93,7 @@ public sealed class OfflinePackGenerationJobHandler(
             var signed = await objects.PutVerifiedAsync(envelopeBytes, "application/json", cancellationToken);
             if (!Matches(catalog, artifact.CatalogChunk) || !Matches(signed, envelopeBytes))
                 return DurableBackgroundJobHandlerResult.DeadLetter("pack_storage_integrity");
-            if (!await source.IsCurrentAsync(request, input.ApprovalStamp, cancellationToken))
+            if (!await source.IsCurrentAsync(request, input.ApprovalStamp, artifact.Manifest, cancellationToken))
                 return DurableBackgroundJobHandlerResult.DeadLetter("pack_source_changed");
             cancellationToken.ThrowIfCancellationRequested();
             var publication = new OfflinePackPublication(request, catalog, signed, Hash(artifact.ManifestPayload))

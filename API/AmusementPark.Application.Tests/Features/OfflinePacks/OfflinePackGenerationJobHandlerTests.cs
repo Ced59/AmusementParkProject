@@ -52,7 +52,7 @@ public sealed class OfflinePackGenerationJobHandlerTests
         var events = new List<string>();
         publications.Setup(x => x.IsCommittedAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(alreadyCommitted);
         source.Setup(x => x.LoadAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(input);
-        source.Setup(x => x.IsCurrentAsync(request, It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+        source.Setup(x => x.IsCurrentAsync(request, It.IsAny<string?>(), It.IsAny<PackManifestV1>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => { events.Add("current"); return current; });
         signer.Setup(x => x.SignAsync(It.IsAny<ReadOnlyMemory<byte>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((ReadOnlyMemory<byte> payload, CancellationToken _) => new PackEnvelopeV1

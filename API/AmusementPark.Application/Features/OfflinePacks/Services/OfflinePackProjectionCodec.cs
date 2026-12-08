@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using AmusementPark.Application.Features.OfflinePacks.Models;
 using AmusementPark.Core.Domain.Parks;
+using Apf.Mobile.PackContracts;
 
 namespace AmusementPark.Application.Features.OfflinePacks.Services;
 
@@ -56,6 +57,12 @@ public static class OfflinePackProjectionCodec
         if (result["catalog"].Length > OfflinePackBuilder.MaximumCatalogBytes
             || result.Values.Any(bytes => bytes.Length > MaximumRoleBytes))
             throw new FormatException("projection_bytes");
+        foreach (var role in new[] { "zones", "items", "points" })
+        {
+            using var document = JsonDocument.Parse(result[role]);
+            using var schema = OfflinePackContractSchemas.Open(role + "-records-v1.schema.json");
+            PackSchemaValidator.Validate(document.RootElement, schema.RootElement);
+        }
         return result;
     }
 

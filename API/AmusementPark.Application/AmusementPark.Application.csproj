@@ -14,6 +14,9 @@
     <Compile Include="../../MOBILE/tools/PackContracts/*.cs" Link="Features/OfflinePacks/Contract/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../MOBILE/contracts/packs/manifest-v1.schema.json" LogicalName="Apf.OfflinePacks.manifest-v1.schema.json" />
     <EmbeddedResource Include="../../MOBILE/contracts/packs/catalog-record-v1.schema.json" LogicalName="Apf.OfflinePacks.catalog-record-v1.schema.json" />
+    <EmbeddedResource Include="../../MOBILE/contracts/packs/zones-records-v1.schema.json" LogicalName="Apf.OfflinePacks.zones-records-v1.schema.json" />
+    <EmbeddedResource Include="../../MOBILE/contracts/packs/items-records-v1.schema.json" LogicalName="Apf.OfflinePacks.items-records-v1.schema.json" />
+    <EmbeddedResource Include="../../MOBILE/contracts/packs/points-records-v1.schema.json" LogicalName="Apf.OfflinePacks.points-records-v1.schema.json" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,4 +1,5 @@
 using AmusementPark.Application.Features.OfflinePacks.Models;
+using Apf.Mobile.PackContracts;
 
 namespace AmusementPark.Application.Features.OfflinePacks.Ports;
 
@@ -9,5 +10,5 @@ namespace AmusementPark.Application.Features.OfflinePacks.Ports;
 public interface IOfflinePackSource
 {
     Task<OfflinePackBuildInput?> LoadAsync(OfflinePackBuildRequest request, CancellationToken cancellationToken);
-    Task<bool> IsCurrentAsync(OfflinePackBuildRequest request, string? expectedApprovalStamp, CancellationToken cancellationToken);
+    Task<bool> IsCurrentAsync(OfflinePackBuildRequest request, string? expectedApprovalStamp, PackManifestV1 expectedManifest, CancellationToken cancellationToken);
 }

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "APF offline points records v1",
+  "type": "array",
+  "minItems": 0,
+  "maxItems": 5257,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "entityKind": {
+        "enum": [
+          "park",
+          "zone",
+          "item"
+        ]
+      },
+      "entityId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 96,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$"
+      },
+      "kind": {
+        "enum": [
+          "position",
+          "entrance",
+          "exit",
+          "fastPassEntrance",
+          "reducedMobilityEntrance"
+        ]
+      },
+      "latitudeE6": {
+        "type": "integer",
+        "minimum": -90000000,
+        "maximum": 90000000
+      },
+      "longitudeE6": {
+        "type": "integer",
+        "minimum": -180000000,
+        "maximum": 180000000
+      }
+    },
+    "required": [
+      "entityKind",
+      "entityId",
+      "kind",
+      "latitudeE6",
+      "longitudeE6"
+    ]
+  }
+}

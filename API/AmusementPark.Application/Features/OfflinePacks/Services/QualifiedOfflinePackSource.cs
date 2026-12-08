@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
+using Apf.Mobile.PackContracts;
 using AmusementPark.Application.Features.OfflinePacks.Models;
 using AmusementPark.Application.Features.OfflinePacks.Ports;
 
@@ -30,13 +31,14 @@ public sealed class QualifiedOfflinePackSource(
         { Projection = projection, ApprovalStamp = Stamp(approval) };
     }
 
-    public async Task<bool> IsCurrentAsync(OfflinePackBuildRequest request, string? expectedApprovalStamp, CancellationToken cancellationToken)
+    public async Task<bool> IsCurrentAsync(OfflinePackBuildRequest request, string? expectedApprovalStamp, PackManifestV1 expectedManifest, CancellationToken cancellationToken)
     {
         if (expectedApprovalStamp is null) return false;
         var current = await LoadAsync(request, cancellationToken);
-        if (current?.ApprovalStamp != expectedApprovalStamp) return false;
-        // Re-run the same schema/rights/expiry gates using the freshly established context.
-        _ = new OfflinePackBuilder().Build(current, cancellationToken);
+        if (current is null || current.ApprovalStamp != expectedApprovalStamp) return false;
+        // The signed manifest was already schema-validated. Recheck semantics and freshness
+        // against the independently refreshed context without recompressing or uploading again.
+        PackManifestValidator.ValidateNewRevision(expectedManifest, current.ValidationContext);
         return true;
     }
 
