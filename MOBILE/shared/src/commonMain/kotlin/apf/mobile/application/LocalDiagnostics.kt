@@ -7,6 +7,20 @@ import kotlinx.coroutines.flow.update
 import kotlin.time.TimeSource
 import kotlinx.serialization.json.*
 
+enum class DiagnosticPlatform { ANDROID, IOS, UNKNOWN }
+
+/** Coarse non-identifying release context; no device model, unique ID, locale or location. */
+data class DiagnosticContext(
+    val platform: DiagnosticPlatform = DiagnosticPlatform.UNKNOWN,
+    val build: Int? = null,
+    val osMajor: Int? = null,
+    val androidSdk: Int? = null,
+) {
+    internal val safeBuild get() = build?.takeIf { it in 1..2100000000 }
+    internal val safeOsMajor get() = osMajor?.takeIf { it in 1..200 }
+    internal val safeAndroidSdk get() = androidSdk?.takeIf { platform == DiagnosticPlatform.ANDROID && it in 1..200 }
+}
+
 internal enum class DiagnosticOperation { SEARCH, DETAIL }
 internal enum class DiagnosticOutcome { SUCCESS, CACHED, NETWORK, HTTP, RESTRICTED, INVALID, UNCONFIGURED }
 
@@ -14,7 +28,7 @@ internal data class DiagnosticSample(val operation: DiagnosticOperation, val out
 internal data class DiagnosticState(val enabled: Boolean = false, val samples: List<DiagnosticSample> = emptyList(), val generation: Long = 0)
 
 /** Session-only, opt-in and bounded. No arbitrary strings, identifiers, URLs or exception payloads. */
-internal class LocalDiagnostics {
+internal class LocalDiagnostics(private val context: DiagnosticContext = DiagnosticContext()) {
     private val mutable = MutableStateFlow(DiagnosticState())
     val state: StateFlow<DiagnosticState> = mutable.asStateFlow()
 
@@ -53,6 +67,11 @@ internal class LocalDiagnostics {
     fun report(version: String, snapshot: DiagnosticState = state.value): String = buildString {
         appendLine("APF Dev - local diagnostics v1")
         appendLine("app=" + safeVersion(version))
+        appendLine("platform=" + context.platform.name)
+        appendLine("build=" + (context.safeBuild ?: "unknown"))
+        appendLine("os_major=" + (context.safeOsMajor ?: "unknown"))
+        appendLine("android_sdk=" + (context.safeAndroidSdk ?: "n/a"))
+        appendLine("pack=not_available; pack_schema=not_available")
         appendLine("enabled=" + snapshot.enabled)
         appendLine("samples=" + snapshot.samples.size)
         for (operation in DiagnosticOperation.entries) {
@@ -70,6 +89,12 @@ internal class LocalDiagnostics {
     fun reportJson(version: String, snapshot: DiagnosticState = state.value): String = buildJsonObject {
         put("reportVersion", 1)
         put("app", safeVersion(version))
+        put("platform", context.platform.name)
+        put("build", context.safeBuild?.let { JsonPrimitive(it) } ?: JsonNull)
+        put("os_major", context.safeOsMajor?.let { JsonPrimitive(it) } ?: JsonNull)
+        put("android_sdk", context.safeAndroidSdk?.let { JsonPrimitive(it) } ?: JsonNull)
+        put("pack", "not_available")
+        put("pack_schema", JsonNull)
         put("enabled", snapshot.enabled)
         put("samples", snapshot.samples.size)
         put("scope", "session")
