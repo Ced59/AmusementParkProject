@@ -9,6 +9,8 @@ public sealed class OfflinePackIntegrationFactAttribute : FactAttribute
     public OfflinePackIntegrationFactAttribute()
     {
         if (Environment.GetEnvironmentVariable("APF_OFFLINE_FIXTURE_ENABLED") != "1")
+        {
             Skip = "Requires the isolated disposable Mongo/MinIO fixture.";
+        }
     }
 }

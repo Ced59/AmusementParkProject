@@ -14,13 +14,13 @@ public sealed class FileOfflinePackSignerTests
         string directory = Directory.CreateTempSubdirectory("apf-pack-test-").FullName;
         try
         {
-            using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+            using ECDsa key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
             string keyPath = Path.Combine(directory, "test.der");
             string trustPath = Path.Combine(directory, "trust.json");
             byte[] secret = key.ExportPkcs8PrivateKey();
             try { await File.WriteAllBytesAsync(keyPath, secret); }
             finally { CryptographicOperations.ZeroMemory(secret); }
-            var now = DateTimeOffset.UtcNow;
+            DateTimeOffset now = DateTimeOffset.UtcNow;
             await File.WriteAllTextAsync(trustPath, JsonSerializer.Serialize(new
             {
                 ValidUntilUtc = now.AddDays(1),
@@ -29,8 +29,8 @@ public sealed class FileOfflinePackSignerTests
                 Revoked = Array.Empty<string>()
             }));
             byte[] payload = "synthetic payload"u8.ToArray();
-            var signer = new FileOfflinePackSigner("test-key", keyPath);
-            var envelope = await signer.SignAsync(payload, CancellationToken.None);
+            FileOfflinePackSigner signer = new FileOfflinePackSigner("test-key", keyPath);
+            PackEnvelopeV1 envelope = await signer.SignAsync(payload, CancellationToken.None);
             Assert.Equal(PackContractReader.EncodeBase64Url(payload), envelope.PayloadBase64Url);
             Assert.True(key.VerifyData(payload, PackContractReader.DecodeBase64Url(envelope.SignatureBase64Url, 86),
                 HashAlgorithmName.SHA256, DSASignatureFormat.IeeeP1363FixedFieldConcatenation));
@@ -39,7 +39,7 @@ public sealed class FileOfflinePackSignerTests
                 .SignAsync(payload, CancellationToken.None));
             await File.WriteAllTextAsync(trustPath, "{\"Keys\":[],\"Keys\":[]}");
             await Assert.ThrowsAsync<FormatException>(() => new PinnedOfflinePackTrustProvider(trustPath).GetAsync(CancellationToken.None));
-            using var wrong = ECDsa.Create(ECCurve.NamedCurves.nistP384);
+            using ECDsa wrong = ECDsa.Create(ECCurve.NamedCurves.nistP384);
             byte[] wrongBytes = wrong.ExportPkcs8PrivateKey();
             try { await File.WriteAllBytesAsync(keyPath, wrongBytes); }
             finally { CryptographicOperations.ZeroMemory(wrongBytes); }
