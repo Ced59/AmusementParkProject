@@ -55,4 +55,7 @@
     <string name="diagnostics_local">Opcjonalne pomiary sesji. Bez automatycznej wysyłki. Zaznacz raport, aby go skopiować.</string>
     <string name="diagnostics_enable">Włącz pomiary lokalne</string>
     <string name="diagnostics_clear">Wyczyść pomiary</string>
+    <string name="diagnostics_profile">Rozpocznij profilowanie lokalne</string>
+    <string name="diagnostics_profile_hint">Nawiguj lub przewijaj przez 10 sekund. Mierzy klatki okna, pamięć i do 16 wcześniejszych zakończeń aplikacji. Nic nie jest wysyłane.</string>
+    <string name="diagnostics_profiling">Profilowanie…</string>
 </resources>

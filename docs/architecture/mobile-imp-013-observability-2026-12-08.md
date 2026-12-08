@@ -1,5 +1,23 @@
-# IMP-013 / IMP-013A — première tranche
+# IMP-013 / IMP-013A — diagnostics locaux privés
 
-Recette physique requise : nouveau panneau Dev dans Moi, activation explicite de mesures locales, effacement à la désactivation, rapport texte sélectionnable. Aucun SDK, stockage, envoi réseau, changement API, coût ou identifiant utilisateur. Production et staging n'instancient pas l'instrumentation et n'affichent pas le panneau. Le rapport est un agrégat borné aux 128 dernières opérations, avec p50/p95 nearest-rank ; catégories fermées, aucune requête, ID de parc, URL, exception, coordonnée ni contenu du journal. Annulations/erreurs non retournées ne sont pas mesurées. Mesures de durée d'opération catalogue, pas de mesure HTTP pure ni de performance UI. Version marketing 0.1.5. Repli immédiat en désactivant la mesure ; pas de migration.
+PR #1436, version marketing 0.1.5. **Recette physique, CI et revue du HEAD exact obligatoires ; aucune mesure ni budget déclaré atteint.**
 
-À compléter avant clôture : diagnostic Dev version/build/provenance, contexte OS/pack/schema non identifiant, export texte/JSON explicite, preuve absence prod, crash/ANR et mesures de démarrage/frame/mémoire et overhead sur appareil, Macrobenchmark/profilage reproductible, métriques VPS sur scénario borné autorisé. Aucun budget ni MOB déclaré atteint. Pas de transmission de télémétrie sans consentement séparé. Le prérequis API IMP-012 n'a pas de preuve de déploiement VPS (job skipped), ne pas activer la politique distante. CI postmerge IMP-012 48057121743 et iOS 48057121800 à contrôler.
+## Périmètre du candidat
+
+- Dev uniquement : Moi > Diagnostics locaux. Production/staging ne créent ni instrumentation de catalogue ni sonde Android ; aucune activation de diagnostic en production. Une activation future en production exigerait une autorisation temporaire, révocable, auditée et un consentement distinct.
+- Activation volontaire, session mémoire, 128 dernières opérations, résultats agrégés nearest-rank p50/p95. Désactivation/effacement invalident les mesures en cours. Aucun SDK payant, stockage de télémétrie, transfert automatique, identifiant, requête, ID de parc, URL, log brut, coordonnée ou journal.
+- Rapport texte ou JSON sélectionnable. Version, build, plateforme, version majeure OS et SDK Android (valeurs bornées) ; absence de pack et de schéma signalée explicitement. Les SHA et provenance du candidat sont vérifiés par la chaîne de distribution, non inventés dans le rapport.
+- Profil Android lancé séparément après activation : instantané PSS processus, jusqu'à 16 sorties historiques de l'application via API 30+ (crash, crash natif, ANR, pas un taux), 10 secondes de FrameMetrics de fenêtre, 512 durées maximum, p50/p95/max, callbacks perdus et cap explicites. Une perte de focus observée invalide les frames. Listener retiré lors de la fin/annulation. Aucun contenu de vue ou trace de crash. Métriques indisponibles = null/n/a. iOS ne prétend pas disposer de cette sonde.
+- Durées catalogue incluent politique/cache ; ni HTTP brut, ni TTID/TTFD. Les frames de fenêtre ne mesurent pas les FPS GPU. Le PSS est un instantané, pas une preuve d'absence de fuite. Le profilage lui-même a un coût à mesurer.
+
+## Recette sur appareil Android
+
+1. Installer le candidat APF Dev signé par-dessus le précédent, sans désinstallation. Vérifier version/build contre les preuves de distribution.
+2. Moi : diagnostics visibles, désactivés par défaut. Activer, rechercher un parc, ouvrir une fiche, passer en mode avion, réessayer puis revenir en ligne.
+3. Vérifier agrégats, catégories fermées, version/build et OS ; basculer JSON, copier les deux formats sur action volontaire, vérifier l'absence de requêtes/identifiants/coordonnées.
+4. Lancer le profilage, naviguer/défiler pendant dix secondes, revenir dans Moi. Vérifier mémoire et frames ou indisponibilité explicite. Refaire en quittant l'application et en effaçant/désactivant durant la mesure : aucun résultat tardif de l'ancienne génération.
+5. Fermer puis relancer : opt-in et mesures non persistés. Vérifier absence du panneau en production/staging dans les preuves de build/test, ne pas distribuer de production.
+
+## Preuves restantes avant clôture
+
+Démarrage froid TTID/TTFD, Macrobenchmark/profilage reproductible release, overhead comparé opt-in/off, mesures VPS CPU/RAM/taux d'échec sur scénario borné autorisé (pas de stress test), vérification de non-accessibilité production et provenance exacte du build, revue Codex et CI. Aucun MOB-OPS-01/04 ni BUD déclaré acquis. Le prérequis API IMP-012 n'a pas de preuve de déploiement VPS (job skipped) : ne pas activer de politique distante. Pas de nouveau coût ni déploiement Web. Repli immédiat en désactivant la mesure, aucune migration.

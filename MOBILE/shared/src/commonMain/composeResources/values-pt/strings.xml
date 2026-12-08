@@ -55,4 +55,7 @@
     <string name="diagnostics_local">Medições opcionais da sessão. Sem envio automático. Seleciona o relatório para o copiar.</string>
     <string name="diagnostics_enable">Ativar medições locais</string>
     <string name="diagnostics_clear">Limpar medições</string>
+    <string name="diagnostics_profile">Iniciar perfil local</string>
+    <string name="diagnostics_profile_hint">Navega ou desliza durante 10 segundos. Mede fotogramas da janela, memória e até 16 encerramentos anteriores da aplicação. Nada é enviado.</string>
+    <string name="diagnostics_profiling">Perfil em curso…</string>
 </resources>

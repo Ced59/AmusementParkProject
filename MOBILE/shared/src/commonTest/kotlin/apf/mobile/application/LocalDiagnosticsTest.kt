@@ -3,6 +3,8 @@ package apf.mobile.application
 import kotlin.test.*
 import kotlinx.serialization.json.*
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import apf.mobile.domain.ParkPage
 import apf.mobile.domain.ParkDetail
@@ -122,5 +124,54 @@ class LocalDiagnosticsTest {
         assertEquals(JsonNull, invalidReport.getValue("build"))
         assertEquals(JsonNull, invalidReport.getValue("os_major"))
         assertEquals(JsonNull, invalidReport.getValue("android_sdk"))
+    }
+
+    @Test fun profileIsExplicitAndClearingRejectsAnInFlightResult() = runTest {
+        val started = CompletableDeferred<Unit>()
+        val finish = CompletableDeferred<Unit>()
+        var calls = 0
+        val diagnostics = LocalDiagnostics(probe = DiagnosticDeviceProbe {
+            calls++
+            started.complete(Unit)
+            finish.await()
+            DiagnosticDeviceProfile(1024, DiagnosticExitCounts(2, 1, 0))
+        })
+        diagnostics.requestProfile()
+        diagnostics.runRequestedProfile(diagnostics.state.value)
+        assertEquals(0, calls)
+        diagnostics.setEnabled(true)
+        diagnostics.runRequestedProfile(diagnostics.state.value)
+        assertEquals(0, calls)
+        diagnostics.requestProfile()
+        val request = diagnostics.state.value
+        val job = launch { diagnostics.runRequestedProfile(request) }
+        started.await()
+        diagnostics.clear()
+        finish.complete(Unit)
+        job.join()
+        assertEquals(1, calls)
+        assertNull(diagnostics.state.value.profile)
+        assertFalse(diagnostics.state.value.profiling)
+    }
+
+    @Test fun profileReportsOnlyValidatedAggregatesAndUnknowns() = runTest {
+        val diagnostics = LocalDiagnostics(probe = DiagnosticDeviceProbe {
+            DiagnosticDeviceProfile(4096, DiagnosticExitCounts(4, 1, 2),
+                DiagnosticFrameSummary.fromWindowSamples(listOf(10L, 20L, 30L, 40L), 1, false))
+        })
+        diagnostics.setEnabled(true)
+        diagnostics.requestProfile()
+        diagnostics.runRequestedProfile(diagnostics.state.value)
+        val profile = Json.parseToJsonElement(diagnostics.reportJson("0.1.5")).jsonObject.getValue("profile").jsonObject
+        assertEquals(4096L, profile.getValue("process_pss_kib").jsonPrimitive.long)
+        assertEquals(2, profile.getValue("historical_app_exits").jsonObject.getValue("anrs").jsonPrimitive.int)
+        val frames = profile.getValue("window_frames").jsonObject
+        assertEquals(20L, frames.getValue("p50_us").jsonPrimitive.long)
+        assertEquals(40L, frames.getValue("p95_us").jsonPrimitive.long)
+        assertNull(DiagnosticExitCounts(2, 2, 1).validated())
+        assertNull(DiagnosticFrameSummary.fromWindowSamples(emptyList(), 0, false))
+        assertEquals(512, DiagnosticFrameSummary.fromWindowSamples(List(600) { 5L }, 0, false)?.samples)
+        diagnostics.setEnabled(false)
+        assertEquals(JsonNull, Json.parseToJsonElement(diagnostics.reportJson("0.1.5")).jsonObject.getValue("profile"))
     }
 }

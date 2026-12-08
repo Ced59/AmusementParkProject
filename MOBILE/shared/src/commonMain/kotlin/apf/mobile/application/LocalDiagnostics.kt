@@ -1,5 +1,6 @@
 package apf.mobile.application
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,10 +26,21 @@ internal enum class DiagnosticOperation { SEARCH, DETAIL }
 internal enum class DiagnosticOutcome { SUCCESS, CACHED, NETWORK, HTTP, RESTRICTED, INVALID, UNCONFIGURED }
 
 internal data class DiagnosticSample(val operation: DiagnosticOperation, val outcome: DiagnosticOutcome, val millis: Long)
-internal data class DiagnosticState(val enabled: Boolean = false, val samples: List<DiagnosticSample> = emptyList(), val generation: Long = 0)
+internal data class DiagnosticState(
+    val enabled: Boolean = false,
+    val samples: List<DiagnosticSample> = emptyList(),
+    val generation: Long = 0,
+    val profileRequest: Long = 0,
+    val profiling: Boolean = false,
+    val profile: DiagnosticDeviceProfile? = null,
+)
 
 /** Session-only, opt-in and bounded. No arbitrary strings, identifiers, URLs or exception payloads. */
-internal class LocalDiagnostics(private val context: DiagnosticContext = DiagnosticContext()) {
+internal class LocalDiagnostics(
+    private val context: DiagnosticContext = DiagnosticContext(),
+    private val probe: DiagnosticDeviceProbe? = null,
+) {
+    val canProfile: Boolean get() = probe != null
     private val mutable = MutableStateFlow(DiagnosticState())
     val state: StateFlow<DiagnosticState> = mutable.asStateFlow()
 
@@ -39,6 +51,40 @@ internal class LocalDiagnostics(private val context: DiagnosticContext = Diagnos
     fun clear() { mutable.update { DiagnosticState(it.enabled, generation = it.generation + 1) } }
 
     fun begin(): Long? = state.value.let { if (it.enabled) it.generation else null }
+
+    fun requestProfile() {
+        if (!canProfile) return
+        mutable.update {
+            if (!it.enabled || it.profiling) it
+            else it.copy(profileRequest = it.profileRequest + 1, profiling = true, profile = null)
+        }
+    }
+
+    suspend fun runRequestedProfile(request: DiagnosticState) {
+        val provider = probe ?: return
+        fun isCurrent(current: DiagnosticState) =
+            current.enabled && current.profiling && current.generation == request.generation &&
+                current.profileRequest == request.profileRequest
+        if (!request.profiling || !isCurrent(state.value)) return
+        val profile = try {
+            provider.profile().validated()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        }
+        mutable.update {
+            if (!isCurrent(it)) it else it.copy(profiling = false, profile = profile)
+        }
+    }
+
+    private fun profileStatus(snapshot: DiagnosticState): String = when {
+        !canProfile -> "unsupported"
+        snapshot.profiling -> "running"
+        snapshot.profileRequest == 0L -> "not_requested"
+        snapshot.profile == null -> "unavailable"
+        else -> "finished"
+    }
 
     fun record(generation: Long?, operation: DiagnosticOperation, outcome: DiagnosticOutcome, millis: Long) {
         if (generation == null) return
@@ -81,7 +127,20 @@ internal class LocalDiagnostics(private val context: DiagnosticContext = Diagnos
                 if (count > 0) appendLine("  " + outcome.name + "=" + count)
             }
         }
-        appendLine("Timings include catalogue policy and cache; not raw HTTP, TTID, TTFD or frame metrics.")
+        appendLine("profile=" + profileStatus(snapshot))
+        snapshot.profile?.let { profile ->
+            appendLine("process_pss_kib=" + (profile.processPssKiB ?: "n/a"))
+            val exits = profile.historicalExits
+            appendLine("historical_app_exits_inspected=" + (exits?.inspected ?: "n/a") +
+                "; crashes=" + (exits?.crashes ?: "n/a") + "; anrs=" + (exits?.anrs ?: "n/a"))
+            val frames = profile.windowFrames
+            appendLine("window_frames_n=" + (frames?.samples ?: "n/a") +
+                "; p50_us=" + (frames?.p50Us ?: "n/a") + "; p95_us=" + (frames?.p95Us ?: "n/a") +
+                "; max_us=" + (frames?.maxUs ?: "n/a") + "; dropped_callbacks=" + (frames?.droppedCallbacks ?: "n/a") +
+                "; capped=" + (frames?.capped ?: "n/a"))
+        }
+        appendLine("Catalogue timings include policy and cache; not raw HTTP, TTID or TTFD.")
+        appendLine("Profile: one PSS snapshot, up to 16 historical app exits (not a rate), and a bounded Android window frame sample (not GPU FPS).")
         appendLine("No automatic upload. Session only.")
     }
 
@@ -100,6 +159,31 @@ internal class LocalDiagnostics(private val context: DiagnosticContext = Diagnos
         put("scope", "session")
         put("timing", "catalogue_operation_including_policy_and_cache")
         put("automaticUpload", false)
+        put("profileStatus", profileStatus(snapshot))
+        put("profile", snapshot.profile?.let { profile ->
+            buildJsonObject {
+                put("process_pss_kib", profile.processPssKiB?.let { JsonPrimitive(it) } ?: JsonNull)
+                put("historical_app_exits", profile.historicalExits?.let { exits ->
+                    buildJsonObject {
+                        put("inspected", exits.inspected)
+                        put("crashes", exits.crashes)
+                        put("anrs", exits.anrs)
+                        put("scope", "up_to_16_historical_records_not_rate")
+                    }
+                } ?: JsonNull)
+                put("window_frames", profile.windowFrames?.let { frames ->
+                    buildJsonObject {
+                        put("n", frames.samples)
+                        put("p50_us", frames.p50Us)
+                        put("p95_us", frames.p95Us)
+                        put("max_us", frames.maxUs)
+                        put("dropped_callbacks", frames.droppedCallbacks)
+                        put("capped", frames.capped)
+                        put("scope", "bounded_android_window_not_gpu_fps")
+                    }
+                } ?: JsonNull)
+            }
+        } ?: JsonNull)
         putJsonObject("operations") {
             for (operation in DiagnosticOperation.entries) {
                 val summary = summarize(operation, snapshot)

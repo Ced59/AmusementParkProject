@@ -55,4 +55,7 @@
     <string name="diagnostics_local">Mediciones opcionales de la sesión. Sin envío automático. Selecciona el informe para copiarlo.</string>
     <string name="diagnostics_enable">Activar mediciones locales</string>
     <string name="diagnostics_clear">Borrar mediciones</string>
+    <string name="diagnostics_profile">Iniciar perfil local</string>
+    <string name="diagnostics_profile_hint">Navega o desplázate durante 10 segundos. Mide fotogramas de ventana, memoria y hasta 16 cierres previos de la app. No se envía nada.</string>
+    <string name="diagnostics_profiling">Perfil en curso…</string>
 </resources>

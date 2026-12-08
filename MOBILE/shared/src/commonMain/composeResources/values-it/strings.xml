@@ -55,4 +55,7 @@
     <string name="diagnostics_local">Misurazioni facoltative della sessione. Nessun invio automatico. Seleziona il rapporto per copiarlo.</string>
     <string name="diagnostics_enable">Attiva misurazioni locali</string>
     <string name="diagnostics_clear">Cancella misurazioni</string>
+    <string name="diagnostics_profile">Avvia profilo locale</string>
+    <string name="diagnostics_profile_hint">Naviga o scorri per 10 secondi. Misura fotogrammi della finestra, memoria e fino a 16 arresti precedenti dell’app. Nessun invio.</string>
+    <string name="diagnostics_profiling">Profilo in corso…</string>
 </resources>

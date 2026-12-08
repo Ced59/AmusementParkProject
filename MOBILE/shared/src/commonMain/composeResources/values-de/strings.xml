@@ -55,4 +55,7 @@
     <string name="diagnostics_local">Optionale Sitzungsmessungen. Kein automatischer Upload. Bericht zum Kopieren auswählen.</string>
     <string name="diagnostics_enable">Lokale Messungen aktivieren</string>
     <string name="diagnostics_clear">Messungen löschen</string>
+    <string name="diagnostics_profile">Lokales Profil starten</string>
+    <string name="diagnostics_profile_hint">Navigiere oder scrolle 10 Sekunden. Erfasst Fenster-Frames, Speicher und bis zu 16 frühere App-Beendigungen. Nichts wird gesendet.</string>
+    <string name="diagnostics_profiling">Profil läuft…</string>
 </resources>
