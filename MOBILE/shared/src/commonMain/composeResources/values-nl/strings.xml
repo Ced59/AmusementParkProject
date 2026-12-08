@@ -58,4 +58,17 @@
     <string name="diagnostics_profile">Lokaal profiel starten</string>
     <string name="diagnostics_profile_hint">Navigeer of scrol 10 seconden. Meet vensterframes, geheugen en maximaal 16 eerdere app-afsluitingen. Er wordt niets verzonden.</string>
     <string name="diagnostics_profiling">Profilering bezig…</string>
+    <string name="pack_recipe_title">Offlinecatalogus — IMP-017</string>
+    <string name="pack_recipe_hint">Alleen fictieve Dev-test. Geen echt park, download of persoonsgegevens.</string>
+    <string name="pack_recipe_create">Testcatalogus maken</string>
+    <string name="pack_recipe_read">Testcatalogus lezen</string>
+    <string name="pack_recipe_corrupt">Beschadigd blok testen</string>
+    <string name="pack_recipe_clear">Testcatalogus wissen</string>
+    <string name="pack_recipe_created">Testcatalogus gemaakt.</string>
+    <string name="pack_recipe_read_ok">Lokaal lezen gelukt.</string>
+    <string name="pack_recipe_rejected">Beschadigd blok geweigerd; catalogus ongewijzigd.</string>
+    <string name="pack_recipe_cleared">Testcatalogus gewist.</string>
+    <string name="pack_recipe_missing">Nog geen testcatalogus.</string>
+    <string name="pack_recipe_exists">Catalogus bestaat al; lees of wis deze.</string>
+    <string name="pack_recipe_failed">Test mislukt. Wis alleen de testcatalogus en probeer opnieuw.</string>
 </resources>

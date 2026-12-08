@@ -58,4 +58,17 @@
     <string name="diagnostics_profile">Rozpocznij profilowanie lokalne</string>
     <string name="diagnostics_profile_hint">Nawiguj lub przewijaj przez 10 sekund. Mierzy klatki okna, pamięć i do 16 wcześniejszych zakończeń aplikacji. Nic nie jest wysyłane.</string>
     <string name="diagnostics_profiling">Profilowanie…</string>
+    <string name="pack_recipe_title">Katalog offline — IMP-017</string>
+    <string name="pack_recipe_hint">Wyłącznie fikcyjny test Dev. Bez prawdziwego parku, pobierania i danych osobowych.</string>
+    <string name="pack_recipe_create">Utwórz katalog testowy</string>
+    <string name="pack_recipe_read">Odczytaj katalog testowy</string>
+    <string name="pack_recipe_corrupt">Sprawdź uszkodzony blok</string>
+    <string name="pack_recipe_clear">Usuń katalog testowy</string>
+    <string name="pack_recipe_created">Utworzono katalog testowy.</string>
+    <string name="pack_recipe_read_ok">Odczyt lokalny udany.</string>
+    <string name="pack_recipe_rejected">Odrzucono uszkodzony blok; katalog bez zmian.</string>
+    <string name="pack_recipe_cleared">Usunięto katalog testowy.</string>
+    <string name="pack_recipe_missing">Brak katalogu testowego.</string>
+    <string name="pack_recipe_exists">Katalog już istnieje; odczytaj go lub usuń.</string>
+    <string name="pack_recipe_failed">Test nieudany. Usuń tylko katalog testowy i spróbuj ponownie.</string>
 </resources>
