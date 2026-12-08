@@ -84,4 +84,21 @@
     <string name="download_recipe_received">Recebidos: %1$s B</string>
     <string name="download_recipe_reused">Retoma desde: %1$s B</string>
     <string name="download_recipe_partial">Bloco parcial: %1$s B</string>
+    <string name="install_recipe_title">Instalação atómica — IMP-019</string>
+    <string name="install_recipe_hint">Apenas revisões fictícias assinadas. Instala R1, simula falhas, instala R2, reabre e revoga R2.</string>
+    <string name="install_recipe_first">Instalar R1</string>
+    <string name="install_recipe_before">Falha antes da troca</string>
+    <string name="install_recipe_during">Falha durante a transação</string>
+    <string name="install_recipe_update">Instalar R2</string>
+    <string name="install_recipe_recover">Ler e recuperar</string>
+    <string name="install_recipe_revoke">Revogar R2 e recuperar R1</string>
+    <string name="install_recipe_reset">Repor apenas este teste</string>
+    <string name="install_recipe_committed">Revisão ativada.</string>
+    <string name="install_recipe_preserved">Falha simulada; catálogo anterior preservado.</string>
+    <string name="install_recipe_recovered">Registo recuperado e verificado.</string>
+    <string name="install_recipe_reset_ok">Teste de instalação reposto.</string>
+    <string name="install_recipe_none">Nenhuma</string>
+    <string name="install_recipe_active">Ativa: %1$s</string>
+    <string name="install_recipe_previous">Anterior: %1$s</string>
+    <string name="install_recipe_highwater">Sequência máxima: %1$s</string>
 </resources>
