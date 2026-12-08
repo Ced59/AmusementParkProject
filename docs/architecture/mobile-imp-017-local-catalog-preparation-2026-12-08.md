@@ -17,3 +17,7 @@ LocalPackImportPreparer authentifie une copie bornée de l'enveloppe avec le tru
 ## Gzip Android
 
 AndroidLocalPackGzipDecoder utilise Inflater natif JVM en mode raw DEFLATE, vérifie le header fixe sans options du profil émis par le builder .NET, la taille ISIZE et le CRC32, et exige un seul membre, zéro octet résiduel, expansion exacte sous 256 Kio. Les variantes gzip à flags optionnels ne sont pas supportées dans cette tranche ; pas de concaténation silencieuse. Tests Android unitaires sur le gzip réel IMP-014, troncature/corruption/concaténation/overflow et ISIZE falsifiée. Pas de nouveau runtime/dépendance externe. Le pendant iOS et le driver SQLite restent nécessaires ; non câblé à une UI, aucun APK utile à ce stade. CI exacte à qualifier.
+
+## Gzip iOS
+
+IosLocalPackGzipDecoder utilise zlib natif avec wrapper gzip (windowBits 31), une sortie bornée à taille attendue + 1 octet, Z_STREAM_END et consommation exacte de l'entrée, CRC/ISIZE validés par zlib. Le même profil à header fixe est exigé, pas de membres concaténés, données résiduelles ni expansion supplémentaire. Tests simulateur sur le fixture réel et mutations négatives. Compatibilité du binding Kotlin/Native et résultat des tests encore à constater en CI, aucune preuve iPhone physique. Aucune nouvelle bibliothèque applicative.
