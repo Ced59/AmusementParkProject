@@ -2,6 +2,7 @@ package apf.mobile.infrastructure
 
 import apf.mobile.application.*
 import apf.mobile.domain.ParkPage
+import apf.mobile.domain.ParkDetail
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -90,6 +91,50 @@ class PublicMobileCapabilitySourceTest {
             assertEquals(CatalogResult.Restricted.MAINTENANCE, repo.parks("other", 1))
             assertEquals(2, policyRequests)
             assertEquals(2, catalogueRequests)
+        } finally { client.close() }
+    }
+
+    @Test fun legacyUnknownPolicyRoute401DoesNotBlockPublicCatalogueOrHideActualDenials() = runTest {
+        var policyRequests = 0
+        var catalogueRequests = 0
+        var denied: HttpStatusCode? = null
+        val client = HttpClient(MockEngine { request ->
+            assertNull(request.headers[HttpHeaders.Authorization])
+            assertNull(request.headers[HttpHeaders.Cookie])
+            when (request.url.encodedPath) {
+                "/api/public/mobile-capabilities" -> {
+                    policyRequests++
+                    respond("", HttpStatusCode.Unauthorized)
+                }
+                "/api/parks" -> {
+                    catalogueRequests++
+                    denied?.let { respond("", it) } ?: respond(
+                        """{"data":[{"id":"park-1","name":"Parc test","isVisible":true}]}""",
+                        HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+                }
+                "/api/parks/park-1/detail-summary" -> {
+                    catalogueRequests++
+                    denied?.let { respond("", it) } ?: respond(
+                        """{"park":{"id":"park-1","name":"Parc test","isVisible":true}}""",
+                        HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+                }
+                else -> error("Unexpected request")
+            }
+        }) { configurePublicClient() }
+        try {
+            val base = "https://example.test/api"
+            val gate = MobileCapabilityGate(PublicMobileCapabilitySource(client, base), "0.1.4") { 0L }
+            val repo = ResilientCatalogRepository(
+                CapabilityCatalogRepository(PublicCatalogRepository(client, base), gate)) { 0L }
+            assertIs<CatalogResult.Data<ParkPage>>(repo.parks("", 1))
+            assertIs<CatalogResult.Data<ParkDetail>>(repo.detail("park-1"))
+            assertFalse(gate.isFlagEnabled("live"))
+            denied = HttpStatusCode.Unauthorized
+            assertEquals(CatalogResult.HttpError(401), repo.parks("", 1))
+            denied = HttpStatusCode.Forbidden
+            assertEquals(CatalogResult.HttpError(403), repo.detail("park-1"))
+            assertEquals(1, policyRequests)
+            assertEquals(4, catalogueRequests)
         } finally { client.close() }
     }
 }

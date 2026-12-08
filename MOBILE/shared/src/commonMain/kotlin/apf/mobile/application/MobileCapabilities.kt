@@ -92,9 +92,12 @@ internal class MobileCapabilityGate(
                 candidate.policy.restriction(appVersion)
             }
             is CatalogResult.HttpError -> {
-                // Older servers only expose the legacy catalogue. Never infer optional
-                // capability enablement, nor bypass a previously observed restriction.
-                if (result.status == 404 && current == null) {
+                // The old API's authenticated fallback policy also challenges unknown
+                // routes with 401. Only this anonymous policy lookup can use the legacy
+                // path, and only before any valid mobile policy has been observed.
+                // This does not authorize anything: the public catalogue still enforces
+                // its own access checks. Optional flags remain disabled.
+                if (current == null && (result.status == 404 || result.status == 401)) {
                     legacyAt = nowMillis()
                     null
                 } else current?.policy?.restriction(appVersion) ?: result
