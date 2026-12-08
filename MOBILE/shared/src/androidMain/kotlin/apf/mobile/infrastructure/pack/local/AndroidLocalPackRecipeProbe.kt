@@ -10,6 +10,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
 import java.io.File
+import java.security.MessageDigest
 import kotlin.time.Instant
 import kotlin.time.TimeSource
 
@@ -83,14 +84,33 @@ class AndroidLocalPackRecipeProbe(context: Context) : PackRecipeProbe {
     private fun corrupt(): PackRecipeResult {
         val before = read()
         if (before.outcome != PackRecipeOutcome.READ) return before
+        val beforeDigest = fileDigest()
         val error = try {
             prepare(true)
             null
         } catch (e: IllegalArgumentException) { e.message }
         check(error == "chunk_hash") { "recipe_expected_hash_rejection" }
         val after = read()
-        check(after == before) { "recipe_fixture_changed" }
+        check(after == before && beforeDigest.contentEquals(fileDigest())) { "recipe_fixture_changed" }
         return after.copy(outcome = PackRecipeOutcome.CORRUPTION_REJECTED)
+    }
+
+    private fun fileDigest(): ByteArray {
+        require(active.length() in 1L..2_097_152L)
+        val digest = MessageDigest.getInstance("SHA-256")
+        active.inputStream().use { input ->
+            val buffer = ByteArray(8192)
+            var total = 0L
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                check(count > 0)
+                total += count
+                require(total <= 2_097_152L)
+                digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest()
     }
 
     private fun clear(): PackRecipeResult {

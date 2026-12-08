@@ -77,3 +77,8 @@ tasks.matching { it.name == "testDebugUnitTest" || it.name == "iosSimulatorArm64
 compose.resources {
     packageOfResClass = "apf.mobile.resources"
 }
+
+// Verify the exact Dev asset, without copying a fixture into production resources.
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    systemProperty("apf.local.recipe.fixture", rootProject.file("androidApp/src/dev/assets/imp017-catalog-fixture.json").absolutePath)
+}
