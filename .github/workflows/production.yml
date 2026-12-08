@@ -412,6 +412,10 @@ jobs:
             dotnet test "${test_project}" --configuration "${BACKEND_BUILD_CONFIGURATION}" --no-build --logger trx --results-directory TestResults
           done
 
+      - name: Test offline pack Mongo and MinIO integration
+        timeout-minutes: 8
+        run: bash tools/ci/test-offline-pack-integration.sh
+
       - name: Upload backend test results
         if: always()
         continue-on-error: true
