@@ -11,4 +11,7 @@ public sealed record OfflinePackBuildInput(
     bool OfflineRightConfirmed,
     string CatalogRightId,
     PackManifestV1 ManifestTemplate,
-    PackValidationContext ValidationContext);
+    PackValidationContext ValidationContext)
+{
+    public OfflinePackCatalogProjection? Projection { get; init; }
+}
