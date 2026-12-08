@@ -32,7 +32,9 @@ public sealed class OfflinePackPublicationRepository : IOfflinePackPublicationSt
             return false;
         }
         OfflinePackPublicationState state = Decode(document);
-        return state.Current.Request == request || state.Previous?.Request == request;
+        return state.Current.Request == request && OfflinePackPublicationTransition.HasApprovalBinding(state.Current)
+            || state.Previous is OfflinePackPublication previous && previous.Request == request
+                && OfflinePackPublicationTransition.HasApprovalBinding(previous);
     }
 
     public async Task<bool> TryCommitAsync(OfflinePackPublication publication, CancellationToken cancellationToken)
@@ -96,6 +98,8 @@ public sealed class OfflinePackPublicationRepository : IOfflinePackPublicationSt
         { "sequence", value.Request.RevisionSequence }, { "locale", value.Request.Locale },
         { "tier", value.Request.Tier }, { "catalog", EncodeObject(value.Catalog) },
         { "envelope", EncodeObject(value.Envelope) }, { "payloadSha256", value.PayloadSha256 },
+        { "projectionSha256", value.ProjectionSha256 is null ? BsonNull.Value : new BsonString(value.ProjectionSha256) },
+        { "approvalStamp", value.ApprovalStamp is null ? BsonNull.Value : new BsonString(value.ApprovalStamp) },
         { "additionalChunks", new BsonArray(value.AdditionalChunks.OrderBy(x => x.Path, StringComparer.Ordinal)
             .Select(x => new BsonDocument { { "path", x.Path }, { "object", EncodeObject(x.Object) } })) }
     };
@@ -115,10 +119,18 @@ public sealed class OfflinePackPublicationRepository : IOfflinePackPublicationSt
         DecodeObject(document["catalog"].AsBsonDocument), DecodeObject(document["envelope"].AsBsonDocument),
         document["payloadSha256"].AsString)
     {
+        ProjectionSha256 = ReadOptionalDigest(document, "projectionSha256"),
+        ApprovalStamp = ReadOptionalDigest(document, "approvalStamp"),
         AdditionalChunks = document.GetValue("additionalChunks", new BsonArray()).AsBsonArray.Select(x =>
             new OfflinePackPublishedChunk(x.AsBsonDocument["path"].AsString,
                 DecodeObject(x.AsBsonDocument["object"].AsBsonDocument))).ToArray()
     };
+
+    private static string? ReadOptionalDigest(BsonDocument document, string field)
+    {
+        BsonValue value = document.GetValue(field, BsonNull.Value);
+        return value.IsString ? value.AsString : null;
+    }
 
     private static OfflinePackObjectReference DecodeObject(BsonDocument document) => new(
         document["key"].AsString, document["sha256"].AsString, document["length"].AsInt64);
