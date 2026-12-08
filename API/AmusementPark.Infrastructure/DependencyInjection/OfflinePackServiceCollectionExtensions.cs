@@ -1,0 +1,59 @@
+using AmusementPark.Application.Features.OfflinePacks.Models;
+using AmusementPark.Application.Features.OfflinePacks.Ports;
+using AmusementPark.Application.Features.OfflinePacks.Services;
+using AmusementPark.Application.Features.BackgroundJobs.Ports;
+using AmusementPark.Infrastructure.Configuration.OfflinePacks;
+using AmusementPark.Infrastructure.Configuration.BackgroundJobs;
+using AmusementPark.Infrastructure.Configuration.Images;
+using AmusementPark.Infrastructure.Configuration.Mongo;
+using AmusementPark.Infrastructure.Persistence.Mongo.Repositories;
+using AmusementPark.Infrastructure.Services.OfflinePacks;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Minio;
+using MongoDB.Driver;
+
+namespace AmusementPark.Infrastructure.DependencyInjection;
+
+internal static class OfflinePackServiceCollectionExtensions
+{
+    internal static IServiceCollection AddOfflinePackGeneration(this IServiceCollection services,
+        IConfiguration configuration, MongoDbSettings mongo, MinioImageStorageSettings images,
+        DurableBackgroundJobWorkerSettings worker)
+    {
+        var settings = configuration.GetSection(OfflinePackGenerationSettings.SectionName)
+            .Get<OfflinePackGenerationSettings>() ?? new OfflinePackGenerationSettings();
+        settings.Validate(mongo.Url, images.Bucket, images.AccessKey, worker.Enabled && worker.HeavyWorkerCount == 1);
+        services.AddSingleton(new OfflinePackGenerationPolicy(settings.Enabled));
+        if (!settings.Enabled) return services; // no client, secrets, handler or background work resolved
+
+        // Separately provisioned read-only approval identity. The runtime Mongo user
+        // must not be able to write approvals; deployment must verify ACL independently.
+        services.AddKeyedSingleton<IMongoClient>("offline-pack-approval",
+            (_, _) => new MongoClient(settings.ApprovalMongoUrl));
+        services.AddKeyedSingleton<IMinioClient>("offline-pack-storage",
+            (_, _) => new MinioClient().WithEndpoint(settings.StorageEndpoint)
+                .WithCredentials(settings.StorageAccessKey, settings.StorageSecretKey)
+                .WithSSL(settings.StorageWithSsl).Build());
+
+        services.AddSingleton<OfflinePackBuilder>();
+        services.AddScoped<IOfflinePackCatalogReader, OfflinePackCatalogReader>();
+        services.AddScoped<IOfflinePackProjectionApprovalReader>(provider =>
+            new OfflinePackProjectionApprovalReader(
+                provider.GetRequiredKeyedService<IMongoClient>("offline-pack-approval")
+                    .GetDatabase(settings.ApprovalDatabaseName),
+                provider.GetRequiredService<IMongoDatabase>(), TimeProvider.System,
+                settings.AppVersion, settings.ClockTrusted));
+        services.AddScoped<IOfflinePackSource, QualifiedOfflinePackSource>();
+        services.AddScoped<IOfflinePackAdmissionLedger, OfflinePackAdmissionLedger>();
+        services.AddScoped<IOfflinePackPublicationStore, OfflinePackPublicationRepository>();
+        services.AddScoped<IOfflinePackGenerationLock, OfflinePackGenerationLock>();
+        services.AddSingleton<IOfflinePackSigner>(_ => new FileOfflinePackSigner(settings.SigningKeyId, settings.SigningKeyPath));
+        services.AddSingleton<IOfflinePackTrustProvider>(_ => new PinnedOfflinePackTrustProvider(settings.TrustRegistryPath));
+        services.AddScoped<IOfflinePackObjectStore>(provider => new MinioOfflinePackObjectStore(
+            provider.GetRequiredKeyedService<IMinioClient>("offline-pack-storage"), settings.StorageBucket, images.Bucket));
+        services.AddScoped<OfflinePackAdmissionService>();
+        services.AddScoped<IDurableBackgroundJobHandler, OfflinePackGenerationJobHandler>();
+        return services;
+    }
+}

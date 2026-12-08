@@ -29,11 +29,11 @@ public sealed class OfflinePackProjectionApprovalReader : IOfflinePackProjection
     private readonly string appVersion;
     private readonly bool clockTrusted;
 
-    public OfflinePackProjectionApprovalReader(IMongoDatabase database, TimeProvider clock,
+    public OfflinePackProjectionApprovalReader(IMongoDatabase approvalDatabase, IMongoDatabase publicationDatabase, TimeProvider clock,
         string appVersion, bool clockTrusted = false)
     {
-        approvals = database.GetCollection<BsonDocument>("offlinePackApprovals");
-        publications = database.GetCollection<BsonDocument>("offlinePackPublications");
+        approvals = approvalDatabase.GetCollection<BsonDocument>("offlinePackApprovals");
+        publications = publicationDatabase.GetCollection<BsonDocument>("offlinePackPublications");
         this.clock = clock;
         this.appVersion = appVersion;
         this.clockTrusted = clockTrusted;
