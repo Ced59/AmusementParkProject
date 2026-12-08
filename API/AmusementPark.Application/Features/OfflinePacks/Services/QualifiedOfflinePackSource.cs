@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text.Json;
 using AmusementPark.Application.Features.OfflinePacks.Models;
 using AmusementPark.Application.Features.OfflinePacks.Ports;
 
@@ -24,9 +26,23 @@ public sealed class QualifiedOfflinePackSource(
         if (projection is null || OfflinePackProjectionCodec.Fingerprint(projection) != approval.ProjectionSha256)
             return null;
         return new OfflinePackBuildInput(projection.Park, request.Locale, true, approval.RightId,
-            m, approval.ValidationContext) { Projection = projection };
+            m, approval.ValidationContext)
+        { Projection = projection, ApprovalStamp = Stamp(approval) };
     }
 
-    public async Task<bool> IsCurrentAsync(OfflinePackBuildRequest request, CancellationToken cancellationToken) =>
-        await LoadAsync(request, cancellationToken) is not null;
+    public async Task<bool> IsCurrentAsync(OfflinePackBuildRequest request, string? expectedApprovalStamp, CancellationToken cancellationToken)
+    {
+        if (expectedApprovalStamp is null) return false;
+        var current = await LoadAsync(request, cancellationToken);
+        if (current?.ApprovalStamp != expectedApprovalStamp) return false;
+        // Re-run the same schema/rights/expiry gates using the freshly established context.
+        _ = new OfflinePackBuilder().Build(current, cancellationToken);
+        return true;
+    }
+
+    private static string Stamp(OfflinePackProjectionApproval approval) =>
+        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            approval.ProjectionSha256, approval.RightId, approval.ManifestTemplate
+        }))).ToLowerInvariant();
 }

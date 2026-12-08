@@ -13,5 +13,6 @@ public sealed record OfflinePackBuildInput(
     PackManifestV1 ManifestTemplate,
     PackValidationContext ValidationContext)
 {
+    public string? ApprovalStamp { get; init; }
     public OfflinePackCatalogProjection? Projection { get; init; }
 }

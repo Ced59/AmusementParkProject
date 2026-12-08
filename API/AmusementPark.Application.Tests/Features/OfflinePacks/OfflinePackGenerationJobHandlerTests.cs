@@ -29,13 +29,16 @@ public sealed class OfflinePackGenerationJobHandlerTests
     }
 
     [Theory]
-    [InlineData(true, false, false)]
-    [InlineData(false, false, false)]
-    [InlineData(true, true, false)]
-    [InlineData(true, false, true)]
-    public async Task CommitOnlyAfterSignedObjectsAndCurrentSource(bool current, bool failSecondObject, bool alreadyCommitted)
+    [InlineData(true, false, false, false)]
+    [InlineData(false, false, false, false)]
+    [InlineData(true, true, false, false)]
+    [InlineData(true, false, true, false)]
+    [InlineData(true, false, false, true)]
+    [InlineData(true, true, false, true)]
+    public async Task CommitOnlyAfterSignedObjectsAndCurrentSource(bool current, bool failSecondObject, bool alreadyCommitted, bool extended)
     {
         var input = OfflinePackBuilderTests.Fixture();
+        if (extended) input = input with { Projection = OfflinePackProjectionCodecTests.Fixture() with { Park = input.Park } };
         var request = Request();
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var entry = new PackTrustedKey("test-key", key.ExportSubjectPublicKeyInfo(),
@@ -49,7 +52,7 @@ public sealed class OfflinePackGenerationJobHandlerTests
         var events = new List<string>();
         publications.Setup(x => x.IsCommittedAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(alreadyCommitted);
         source.Setup(x => x.LoadAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(input);
-        source.Setup(x => x.IsCurrentAsync(request, It.IsAny<CancellationToken>()))
+        source.Setup(x => x.IsCurrentAsync(request, It.IsAny<string?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => { events.Add("current"); return current; });
         signer.Setup(x => x.SignAsync(It.IsAny<ReadOnlyMemory<byte>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((ReadOnlyMemory<byte> payload, CancellationToken _) => new PackEnvelopeV1
@@ -74,7 +77,7 @@ public sealed class OfflinePackGenerationJobHandlerTests
         if (failSecondObject)
         {
             await Assert.ThrowsAsync<IOException>(() => handler.HandleAsync(Context(request), CancellationToken.None));
-            Assert.Equal(new[] { "application/gzip", "application/json" }, events);
+            Assert.Equal(Enumerable.Repeat("application/gzip", extended ? 4 : 1).Append("application/json"), events);
         }
         else
         {
@@ -93,7 +96,7 @@ public sealed class OfflinePackGenerationJobHandlerTests
             else
             {
                 Assert.Equal(DurableBackgroundJobHandlerOutcome.Succeeded, result.Outcome);
-                Assert.Equal(new[] { "application/gzip", "application/json", "current", "commit" }, events);
+                Assert.Equal(Enumerable.Repeat("application/gzip", extended ? 4 : 1).Concat(new[] { "application/json", "current", "commit" }), events);
             }
         }
         publications.Verify(x => x.TryCommitAsync(It.IsAny<OfflinePackPublication>(), It.IsAny<CancellationToken>()),

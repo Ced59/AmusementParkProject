@@ -9,5 +9,5 @@ namespace AmusementPark.Application.Features.OfflinePacks.Ports;
 public interface IOfflinePackSource
 {
     Task<OfflinePackBuildInput?> LoadAsync(OfflinePackBuildRequest request, CancellationToken cancellationToken);
-    Task<bool> IsCurrentAsync(OfflinePackBuildRequest request, CancellationToken cancellationToken);
+    Task<bool> IsCurrentAsync(OfflinePackBuildRequest request, string? expectedApprovalStamp, CancellationToken cancellationToken);
 }

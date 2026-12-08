@@ -6,4 +6,7 @@ public sealed record OfflinePackPublication(
     OfflinePackBuildRequest Request,
     OfflinePackObjectReference Catalog,
     OfflinePackObjectReference Envelope,
-    string PayloadSha256);
+    string PayloadSha256)
+{
+    public IReadOnlyList<OfflinePackPublishedChunk> AdditionalChunks { get; init; } = Array.Empty<OfflinePackPublishedChunk>();
+}

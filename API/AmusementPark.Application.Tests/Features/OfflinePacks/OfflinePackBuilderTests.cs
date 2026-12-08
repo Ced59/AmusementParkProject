@@ -34,6 +34,28 @@ public sealed class OfflinePackBuilderTests
     }
 
     [Fact]
+    public void Build_ExtendedProjectionProducesFourVerifiedChunksAndStableManifest()
+    {
+        var input = Fixture();
+        input = input with { Projection = OfflinePackProjectionCodecTests.Fixture() with { Park = input.Park } };
+        var builder = new OfflinePackBuilder();
+        var first = builder.Build(input, CancellationToken.None);
+        var second = builder.Build(input, CancellationToken.None);
+        Assert.Equal(first.ManifestPayload, second.ManifestPayload);
+        Assert.Equal(4, first.Manifest.Chunks.Count);
+        Assert.Equal(first.Manifest.Chunks.Sum(x => x.TransferBytes), first.Manifest.TotalTransferBytes);
+        Assert.Equal(first.Manifest.Chunks.Sum(x => x.ExpandedBytes), first.Manifest.TotalExpandedBytes);
+        Assert.False(first.Manifest.Readiness.Map); // coordinates are not a map tile pack.
+        foreach (var chunk in first.AdditionalChunks)
+        {
+            using var stream = new MemoryStream(chunk.Bytes);
+            PackChunkIntegrity.VerifyTransfer(stream, chunk.Descriptor);
+            stream.Position = 0;
+            PackChunkIntegrity.VerifyGzipExpansion(stream, chunk.Descriptor);
+        }
+    }
+
+    [Fact]
     public void Build_RejectsHiddenClosedUnlicensedMissingLocaleAndCancelled()
     {
         var builder = new OfflinePackBuilder();

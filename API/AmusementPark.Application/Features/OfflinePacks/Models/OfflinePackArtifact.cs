@@ -6,4 +6,7 @@ namespace AmusementPark.Application.Features.OfflinePacks.Models;
 public sealed record OfflinePackArtifact(
     PackManifestV1 Manifest,
     byte[] ManifestPayload,
-    byte[] CatalogChunk);
+    byte[] CatalogChunk)
+{
+    public IReadOnlyList<OfflinePackChunkArtifact> AdditionalChunks { get; init; } = Array.Empty<OfflinePackChunkArtifact>();
+}

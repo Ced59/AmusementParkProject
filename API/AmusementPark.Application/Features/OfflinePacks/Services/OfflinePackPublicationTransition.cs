@@ -12,7 +12,11 @@ public static class OfflinePackPublicationTransition
 
     public static bool IsValid(OfflinePackPublication value) =>
         value.Request.IsValid() && IsHash(value.PayloadSha256)
-        && ValidObject(value.Catalog) && ValidObject(value.Envelope);
+        && ValidObject(value.Catalog) && ValidObject(value.Envelope)
+        && value.AdditionalChunks.Count <= 3
+        && value.AdditionalChunks.Select(x => x.Path).Distinct(StringComparer.Ordinal).Count() == value.AdditionalChunks.Count
+        && value.AdditionalChunks.All(x => x.Path is "items.json.gz" or "points.json.gz" or "zones.json.gz"
+            && ValidObject(x.Object));
 
     private static bool IsHash(string value) => value is not null && Hash.IsMatch(value);
 
@@ -31,6 +35,8 @@ public static class OfflinePackPublicationTransition
         if (!SameScope(current.Request, candidate.Request)) return null;
         if (current.Request == candidate.Request)
             return current.PayloadSha256 == candidate.PayloadSha256 && current.Catalog == candidate.Catalog
+                && current.AdditionalChunks.OrderBy(x => x.Path, StringComparer.Ordinal)
+                    .SequenceEqual(candidate.AdditionalChunks.OrderBy(x => x.Path, StringComparer.Ordinal))
                 ? state : null;
         if (candidate.Request.RevisionSequence <= current.Request.RevisionSequence
             || candidate.Request.RevisionId == current.Request.RevisionId

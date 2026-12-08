@@ -80,7 +80,9 @@ public sealed class OfflinePackPublicationRepository : IOfflinePackPublicationSt
         { "parkId", value.Request.ParkId }, { "revisionId", value.Request.RevisionId },
         { "sequence", value.Request.RevisionSequence }, { "locale", value.Request.Locale },
         { "tier", value.Request.Tier }, { "catalog", EncodeObject(value.Catalog) },
-        { "envelope", EncodeObject(value.Envelope) }, { "payloadSha256", value.PayloadSha256 }
+        { "envelope", EncodeObject(value.Envelope) }, { "payloadSha256", value.PayloadSha256 },
+        { "additionalChunks", new BsonArray(value.AdditionalChunks.OrderBy(x => x.Path, StringComparer.Ordinal)
+            .Select(x => new BsonDocument { { "path", x.Path }, { "object", EncodeObject(x.Object) } })) }
     };
 
     private static BsonDocument EncodeObject(OfflinePackObjectReference value) => new()
@@ -96,7 +98,12 @@ public sealed class OfflinePackPublicationRepository : IOfflinePackPublicationSt
         new OfflinePackBuildRequest(document["parkId"].AsString, document["revisionId"].AsString,
             document["sequence"].AsInt64, document["locale"].AsString, document["tier"].AsString),
         DecodeObject(document["catalog"].AsBsonDocument), DecodeObject(document["envelope"].AsBsonDocument),
-        document["payloadSha256"].AsString);
+        document["payloadSha256"].AsString)
+    {
+        AdditionalChunks = document.GetValue("additionalChunks", new BsonArray()).AsBsonArray.Select(x =>
+            new OfflinePackPublishedChunk(x.AsBsonDocument["path"].AsString,
+                DecodeObject(x.AsBsonDocument["object"].AsBsonDocument))).ToArray()
+    };
 
     private static OfflinePackObjectReference DecodeObject(BsonDocument document) => new(
         document["key"].AsString, document["sha256"].AsString, document["length"].AsInt64);

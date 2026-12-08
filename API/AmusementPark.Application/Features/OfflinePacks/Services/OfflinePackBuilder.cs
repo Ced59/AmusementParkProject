@@ -7,9 +7,8 @@ using Apf.Mobile.PackContracts;
 
 namespace AmusementPark.Application.Features.OfflinePacks.Services;
 
-/// <summary>First bounded generator: a minimal public catalogue chunk only.
-/// No media, maps, private fields, user data, signing keys, storage or network.
-/// The full revision projection must be implemented before enabling generation.</summary>
+/// <summary>Bounded public catalogue metadata generator. No media, map tiles, private fields,
+/// user data, signing keys, storage or network. A qualified projection is mandatory for real jobs.</summary>
 public sealed class OfflinePackBuilder
 {
     public const int MaximumCatalogBytes = 4096;
@@ -35,22 +34,24 @@ public sealed class OfflinePackBuilder
             template.Locale, input.ResolvedLocale, park.IsPubliclyDiscoverable(), input.OfflineRightConfirmed);
         if (!template.Rights.Any(r => r.Id == input.CatalogRightId && r.Offline))
             throw new FormatException("source_right");
-        using var destination = new MemoryStream();
-        using (var gzip = new GZipStream(destination, CompressionLevel.Fastest, leaveOpen: true))
-            gzip.Write(raw);
-        cancellationToken.ThrowIfCancellationRequested();
-        byte[] compressed = destination.ToArray();
-        string hash = Convert.ToHexString(SHA256.HashData(compressed)).ToLowerInvariant();
-        var chunk = new PackManifestV1ChunksItem
+        var catalogChunk = Compress("catalog", raw, input.CatalogRightId, cancellationToken);
+        var additional = new List<OfflinePackChunkArtifact>();
+        if (input.Projection is not null)
         {
-            Id = "catalog", Role = "catalog", Format = "json-gzip", Path = "catalog.json.gz",
-            TransferBytes = compressed.Length, ExpandedBytes = raw.Length, Sha256 = hash,
-            ContentType = "application/gzip", RightId = input.CatalogRightId, Etag = "\"" + hash + "\""
-        };
-        // Build readiness from what actually exists, never from a caller's optimistic claims.
+            if (!ReferenceEquals(input.Projection.Park, park) ||
+                !template.Rights.Any(r => r.Id == input.CatalogRightId && r.Offline && r.Transformation))
+                throw new FormatException("projection_right");
+            var roles = OfflinePackProjectionCodec.Encode(input.Projection);
+            if (!roles["catalog"].AsSpan().SequenceEqual(raw)) throw new FormatException("projection_catalog");
+            foreach (var role in new[] { "items", "points", "zones" })
+                additional.Add(Compress(role, roles[role], input.CatalogRightId, cancellationToken));
+        }
+        var chunks = new[] { catalogChunk }.Concat(additional).Select(x => x.Descriptor).ToArray();
+        var transfer = chunks.Sum(x => x.TransferBytes);
+        var expanded = chunks.Sum(x => x.ExpandedBytes);
         var manifest = template with
         {
-            Chunks = new[] { chunk },
+            Chunks = chunks,
             Readiness = new PackManifestV1Readiness
             {
                 Catalog = true, Map = false, Plan = false, Hours = false,
@@ -61,15 +62,35 @@ public sealed class OfflinePackBuilder
                 Catalog = template.ExpiresAtUtc, Map = null, Plan = null, Hours = null,
                 Pricing = null, Restrictions = null
             },
-            TotalTransferBytes = compressed.Length, TotalExpandedBytes = raw.Length,
-            RequiredFreeBytes = compressed.Length + raw.Length
+            TotalTransferBytes = transfer, TotalExpandedBytes = expanded,
+            RequiredFreeBytes = transfer + expanded
         };
         using var schema = OfflinePackContractSchemas.Open("manifest-v1.schema.json");
         byte[] payload = PackManifestWriter.Write(manifest, schema.RootElement, input.ValidationContext);
+        return new OfflinePackArtifact(manifest, payload, catalogChunk.Bytes) { AdditionalChunks = additional };
+    }
+
+    private static OfflinePackChunkArtifact Compress(string role, byte[] raw, string rightId, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (raw.Length is <= 0 or > OfflinePackProjectionCodec.MaximumRoleBytes) throw new FormatException("chunk_size");
+        using var destination = new MemoryStream();
+        using (var gzip = new GZipStream(destination, CompressionLevel.Fastest, leaveOpen: true))
+            gzip.Write(raw);
+        cancellationToken.ThrowIfCancellationRequested();
+        byte[] compressed = destination.ToArray();
+        if (compressed.Length > 256 * 1024) throw new FormatException("chunk_transfer_limit");
+        string hash = Convert.ToHexString(SHA256.HashData(compressed)).ToLowerInvariant();
+        var chunk = new PackManifestV1ChunksItem
+        {
+            Id = role, Role = role, Format = "json-gzip", Path = role + ".json.gz",
+            TransferBytes = compressed.Length, ExpandedBytes = raw.Length, Sha256 = hash,
+            ContentType = "application/gzip", RightId = rightId, Etag = "\"" + hash + "\""
+        };
         using var verify = new MemoryStream(compressed, writable: false);
         PackChunkIntegrity.VerifyTransfer(verify, chunk);
         verify.Position = 0;
         PackChunkIntegrity.VerifyGzipExpansion(verify, chunk);
-        return new OfflinePackArtifact(manifest, payload, compressed);
+        return new OfflinePackChunkArtifact(chunk, compressed);
     }
 }

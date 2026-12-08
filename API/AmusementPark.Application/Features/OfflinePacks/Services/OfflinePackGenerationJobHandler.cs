@@ -82,13 +82,22 @@ public sealed class OfflinePackGenerationJobHandler(
 
             // No commit until both immutable objects have been uploaded and verified.
             var catalog = await objects.PutVerifiedAsync(artifact.CatalogChunk, "application/gzip", cancellationToken);
+            var additional = new List<OfflinePackPublishedChunk>();
+            foreach (var chunk in artifact.AdditionalChunks)
+            {
+                var stored = await objects.PutVerifiedAsync(chunk.Bytes, chunk.Descriptor.ContentType, cancellationToken);
+                if (!Matches(stored, chunk.Bytes))
+                    return DurableBackgroundJobHandlerResult.DeadLetter("pack_storage_integrity");
+                additional.Add(new(chunk.Descriptor.Path, stored));
+            }
             var signed = await objects.PutVerifiedAsync(envelopeBytes, "application/json", cancellationToken);
             if (!Matches(catalog, artifact.CatalogChunk) || !Matches(signed, envelopeBytes))
                 return DurableBackgroundJobHandlerResult.DeadLetter("pack_storage_integrity");
-            if (!await source.IsCurrentAsync(request, cancellationToken))
+            if (!await source.IsCurrentAsync(request, input.ApprovalStamp, cancellationToken))
                 return DurableBackgroundJobHandlerResult.DeadLetter("pack_source_changed");
             cancellationToken.ThrowIfCancellationRequested();
-            var publication = new OfflinePackPublication(request, catalog, signed, Hash(artifact.ManifestPayload));
+            var publication = new OfflinePackPublication(request, catalog, signed, Hash(artifact.ManifestPayload))
+            { AdditionalChunks = additional };
             return await publications.TryCommitAsync(publication, cancellationToken)
                 ? DurableBackgroundJobHandlerResult.Success()
                 : DurableBackgroundJobHandlerResult.Retry("pack_publication_conflict");
