@@ -108,4 +108,19 @@ class LocalDiagnosticsTest {
         assertEquals(0, disabled.getValue("samples").jsonPrimitive.int)
         assertFalse(disabled.getValue("enabled").jsonPrimitive.boolean)
     }
+
+    @Test fun releaseContextUsesCoarseBoundedValuesOnly() {
+        val diagnostics = LocalDiagnostics(DiagnosticContext(DiagnosticPlatform.ANDROID, 10402, 17, 37))
+        val report = Json.parseToJsonElement(diagnostics.reportJson("0.1.5")).jsonObject
+        assertEquals("ANDROID", report.getValue("platform").jsonPrimitive.content)
+        assertEquals(10402, report.getValue("build").jsonPrimitive.int)
+        assertEquals(17, report.getValue("os_major").jsonPrimitive.int)
+        assertEquals(37, report.getValue("android_sdk").jsonPrimitive.int)
+        assertEquals(JsonNull, report.getValue("pack_schema"))
+        val invalid = LocalDiagnostics(DiagnosticContext(DiagnosticPlatform.IOS, -1, 300, 37))
+        val invalidReport = Json.parseToJsonElement(invalid.reportJson("0.1.5")).jsonObject
+        assertEquals(JsonNull, invalidReport.getValue("build"))
+        assertEquals(JsonNull, invalidReport.getValue("os_major"))
+        assertEquals(JsonNull, invalidReport.getValue("android_sdk"))
+    }
 }
