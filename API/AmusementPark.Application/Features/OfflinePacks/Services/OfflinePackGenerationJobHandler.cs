@@ -19,7 +19,8 @@ public sealed class OfflinePackGenerationJobHandler(
     IOfflinePackSigner signer,
     IOfflinePackTrustProvider trustProvider,
     IOfflinePackObjectStore objects,
-    IOfflinePackPublicationStore publications) : IDurableBackgroundJobHandler
+    IOfflinePackPublicationStore publications,
+    IOfflinePackAdmissionLedger admission) : IDurableBackgroundJobHandler
 {
     public const string Kind = "mobile.offline-pack.generate";
     public const int PayloadVersion = 1;
@@ -55,6 +56,9 @@ public sealed class OfflinePackGenerationJobHandler(
         }
         if (request is null || !request.IsValid())
             return DurableBackgroundJobHandlerResult.DeadLetter("pack_payload");
+
+        if (!await admission.IsReservedAsync(request, cancellationToken))
+            return DurableBackgroundJobHandlerResult.DeadLetter("pack_not_admitted");
 
         // A retry after successful publication need not regenerate or sign again.
         if (await publications.IsCommittedAsync(request, cancellationToken))

@@ -21,7 +21,7 @@ public sealed class OfflinePackGenerationJobHandlerTests
         var store = new Mock<IOfflinePackObjectStore>(MockBehavior.Strict);
         var publications = new Mock<IOfflinePackPublicationStore>(MockBehavior.Strict);
         var handler = new OfflinePackGenerationJobHandler(new(), source.Object, new(), signer.Object,
-            trust.Object, store.Object, publications.Object);
+            trust.Object, store.Object, publications.Object, new Mock<IOfflinePackAdmissionLedger>(MockBehavior.Strict).Object);
         var result = await handler.HandleAsync(Context(Request()), CancellationToken.None);
         Assert.Equal("pack_disabled", result.ErrorCode);
         Assert.Equal(1, handler.Definition.MaximumConcurrency);
@@ -72,8 +72,10 @@ public sealed class OfflinePackGenerationJobHandlerTests
             });
         publications.Setup(x => x.TryCommitAsync(It.IsAny<OfflinePackPublication>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => { events.Add("commit"); return true; });
+        var admission = new Mock<IOfflinePackAdmissionLedger>();
+        admission.Setup(x => x.IsReservedAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var handler = new OfflinePackGenerationJobHandler(new(true), source.Object, new(), signer.Object,
-            trust.Object, store.Object, publications.Object);
+            trust.Object, store.Object, publications.Object, admission.Object);
         if (failSecondObject)
         {
             await Assert.ThrowsAsync<IOException>(() => handler.HandleAsync(Context(request), CancellationToken.None));
