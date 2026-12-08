@@ -21,11 +21,14 @@ internal static class OfflinePackServiceCollectionExtensions
         IConfiguration configuration, MongoDbSettings mongo, MinioImageStorageSettings images,
         DurableBackgroundJobWorkerSettings worker)
     {
-        var settings = configuration.GetSection(OfflinePackGenerationSettings.SectionName)
+        OfflinePackGenerationSettings settings = configuration.GetSection(OfflinePackGenerationSettings.SectionName)
             .Get<OfflinePackGenerationSettings>() ?? new OfflinePackGenerationSettings();
         settings.Validate(mongo.Url, images.Bucket, images.AccessKey, worker.Enabled && worker.HeavyWorkerCount == 1);
         services.AddSingleton(new OfflinePackGenerationPolicy(settings.Enabled));
-        if (!settings.Enabled) return services; // no client, secrets, handler or background work resolved
+        if (!settings.Enabled)
+        {
+            return services;
+        } // no client, secrets, handler or background work resolved
 
         // Separately provisioned read-only approval identity. The runtime Mongo user
         // must not be able to write approvals; deployment must verify ACL independently.

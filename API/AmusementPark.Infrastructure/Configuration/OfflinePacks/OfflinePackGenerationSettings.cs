@@ -24,7 +24,10 @@ public sealed class OfflinePackGenerationSettings
 
     internal void Validate(string runtimeMongoUrl, string imageBucket, string imageAccessKey, bool heavyWorkerEnabled)
     {
-        if (!Enabled) return;
+        if (!Enabled)
+        {
+            return;
+        }
         // An explicit operational gate is necessary but does not establish ACL or NTP evidence itself.
         if (!OperationalPrerequisitesVerified || !ClockTrusted || !heavyWorkerEnabled
             || !Regex.IsMatch(AppVersion, @"\A(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\z")
@@ -36,6 +39,8 @@ public sealed class OfflinePackGenerationSettings
             || !Regex.IsMatch(SigningKeyId, @"\A[A-Za-z0-9][A-Za-z0-9_-]{0,95}\z")
             || !Path.IsPathFullyQualified(SigningKeyPath) || !Path.IsPathFullyQualified(TrustRegistryPath)
             || string.Equals(Path.GetFullPath(SigningKeyPath), Path.GetFullPath(TrustRegistryPath), StringComparison.OrdinalIgnoreCase))
+        {
             throw new InvalidOperationException("Offline pack generation prerequisites are not configured.");
+        }
     }
 }

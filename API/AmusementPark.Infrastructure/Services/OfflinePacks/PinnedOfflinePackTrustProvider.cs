@@ -19,12 +19,14 @@ public sealed class PinnedOfflinePackTrustProvider(string registryPath) : IOffli
     public async Task<PackTrustSnapshot> GetAsync(CancellationToken cancellationToken)
     {
         byte[] bytes = await OfflinePackProtectedFiles.ReadAsync(registryPath, 16 * 1024, cancellationToken);
-        using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 8 });
+        using JsonDocument document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 8 });
         CheckNames(document.RootElement);
-        var registry = document.RootElement.Deserialize<OfflinePackTrustRegistry>(Wire) ?? throw new FormatException("pack_trust");
+        OfflinePackTrustRegistry registry = document.RootElement.Deserialize<OfflinePackTrustRegistry>(Wire) ?? throw new FormatException("pack_trust");
         if (registry.Keys.Length is < 1 or > 32 || registry.Revoked.Length > 128)
+        {
             throw new FormatException("pack_trust_size");
-        var keys = registry.Keys.Select(x => new PackTrustedKey(x.Id,
+        }
+        IEnumerable<PackTrustedKey> keys = registry.Keys.Select(x => new PackTrustedKey(x.Id,
             PackContractReader.DecodeBase64Url(x.SpkiBase64Url, 200), x.NotBeforeUtc, x.NotAfterUtc));
         return new PackTrustSnapshot(keys, registry.Revoked, registry.ValidUntilUtc);
     }
@@ -32,13 +34,21 @@ public sealed class PinnedOfflinePackTrustProvider(string registryPath) : IOffli
     private static void CheckNames(JsonElement value)
     {
         if (value.ValueKind == JsonValueKind.Array)
-            foreach (var item in value.EnumerateArray()) CheckNames(item);
+        {
+            foreach (JsonElement item in value.EnumerateArray())
+            {
+                CheckNames(item);
+            }
+        }
         else if (value.ValueKind == JsonValueKind.Object)
         {
-            var names = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var member in value.EnumerateObject())
+            HashSet<string> names = new HashSet<string>(StringComparer.Ordinal);
+            foreach (JsonProperty member in value.EnumerateObject())
             {
-                if (!names.Add(member.Name)) throw new FormatException("pack_trust_duplicate");
+                if (!names.Add(member.Name))
+                {
+                    throw new FormatException("pack_trust_duplicate");
+                }
                 CheckNames(member.Value);
             }
         }

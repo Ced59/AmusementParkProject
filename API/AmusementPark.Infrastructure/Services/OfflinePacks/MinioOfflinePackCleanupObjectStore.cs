@@ -1,6 +1,7 @@
 using AmusementPark.Application.Features.OfflinePacks.Models;
 using AmusementPark.Application.Features.OfflinePacks.Ports;
 using Minio;
+using Minio.DataModel;
 using Minio.DataModel.Args;
 
 namespace AmusementPark.Infrastructure.Services.OfflinePacks;
@@ -17,7 +18,9 @@ public sealed class MinioOfflinePackCleanupObjectStore : IOfflinePackCleanupObje
         ArgumentNullException.ThrowIfNull(client);
         if (string.IsNullOrWhiteSpace(privateBucket) || string.IsNullOrWhiteSpace(imageBucket)
             || string.Equals(privateBucket, imageBucket, StringComparison.OrdinalIgnoreCase))
+        {
             throw new ArgumentException("A distinct private pack bucket is required.");
+        }
         this.client = client;
         bucket = privateBucket;
     }
@@ -25,11 +28,16 @@ public sealed class MinioOfflinePackCleanupObjectStore : IOfflinePackCleanupObje
     public async Task ConfirmAbsentAfterDeleteAsync(OfflinePackStorageReservation reservation, CancellationToken cancellationToken)
     {
         if (!OfflinePackStorageLimits.IsValid(reservation.Sha256, reservation.Length))
+        {
             throw new FormatException("pack_cleanup_object");
+        }
         try
         {
-            var stat = await client.StatObjectAsync(new StatObjectArgs().WithBucket(bucket).WithObject(reservation.Key), cancellationToken);
-            if (stat.Size != reservation.Length) throw new FormatException("pack_cleanup_size");
+            ObjectStat stat = await client.StatObjectAsync(new StatObjectArgs().WithBucket(bucket).WithObject(reservation.Key), cancellationToken);
+            if (stat.Size != reservation.Length)
+            {
+                throw new FormatException("pack_cleanup_size");
+            }
         }
         catch (Minio.Exceptions.ObjectNotFoundException) { return; }
         await client.RemoveObjectAsync(new RemoveObjectArgs().WithBucket(bucket).WithObject(reservation.Key), cancellationToken);
