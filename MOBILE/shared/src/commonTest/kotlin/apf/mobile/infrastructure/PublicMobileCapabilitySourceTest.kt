@@ -1,6 +1,7 @@
 package apf.mobile.infrastructure
 
 import apf.mobile.application.*
+import apf.mobile.domain.ParkPage
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -48,6 +49,47 @@ class PublicMobileCapabilitySourceTest {
             assertEquals(CatalogResult.InvalidResponse, source.read(null))
             assertEquals(CatalogResult.HttpError(429, retryAfterSeconds = 30), source.read(null))
             assertEquals(2, count)
+        } finally { client.close() }
+    }
+    @Test fun gateAndCatalogueUseOneLazyPolicyAndKeepLocalReadOnMaintenance() = runTest {
+        var clock = 0L
+        var policyRequests = 0
+        var catalogueRequests = 0
+        val client = HttpClient(MockEngine { request ->
+            when (request.url.encodedPath) {
+                "/api/public/mobile-capabilities" -> {
+                    policyRequests++
+                    val payload = if (policyRequests == 1) body else
+                        body.replace("\"maintenance\":false", "\"maintenance\":true")
+                    respond(payload, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+                }
+                "/api/parks" -> {
+                    catalogueRequests++
+                    respond("""{"data":[{"id":"park-1","name":"Parc test","isVisible":true}]}""",
+                        HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+                }
+                else -> error("Unexpected request")
+            }
+        }) { configurePublicClient() }
+        try {
+            val base = "https://example.test/api"
+            val gate = MobileCapabilityGate(PublicMobileCapabilitySource(client, base), "0.1.4") { clock }
+            val repo = ResilientCatalogRepository(
+                CapabilityCatalogRepository(PublicCatalogRepository(client, base), gate)) { clock }
+            assertEquals(0, policyRequests)
+            assertEquals(0, catalogueRequests)
+            val initial = assertIs<CatalogResult.Data<ParkPage>>(repo.parks("", 1))
+            assertNull(initial.fallback)
+            assertIs<CatalogResult.Data<ParkPage>>(repo.parks("", 1))
+            assertEquals(1, policyRequests)
+            assertEquals(2, catalogueRequests)
+            clock = 60000L
+            val cached = assertIs<CatalogResult.Data<ParkPage>>(repo.parks("", 1))
+            assertEquals(initial.value, cached.value)
+            assertEquals(CatalogResult.Restricted.MAINTENANCE, cached.fallback)
+            assertEquals(CatalogResult.Restricted.MAINTENANCE, repo.parks("other", 1))
+            assertEquals(2, policyRequests)
+            assertEquals(2, catalogueRequests)
         } finally { client.close() }
     }
 }

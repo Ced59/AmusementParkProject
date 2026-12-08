@@ -8,6 +8,7 @@ from pathlib import Path
 
 from project_openapi import encode, project
 from generate_catalog_models import generate
+from verify_mobile_capabilities import verify as verify_mobile_capabilities
 
 MOBILE = Path(__file__).resolve().parents[1]
 ROOT = MOBILE.parent
@@ -28,6 +29,8 @@ def main():
     exporter = MOBILE / "tools" / "OpenApiExport"
     run("dotnet", "--version", cwd=exporter)
     run("dotnet", "run", "--project", str(exporter), "--configuration", "Debug", "--no-launch-profile", "--", str(raw), cwd=exporter)
+    verify_mobile_capabilities(json.loads(raw.read_bytes()))
+    print("APF_CAPABILITIES_CONTRACT legacy list and mobile v1 verified against actual API")
     run(sys.executable, str(MOBILE / "tools" / "project_openapi.py"), str(raw), str(OUT), "--commit", commit)
     projected = (OUT / "catalog.openapi.json").read_bytes()
     if projected != encode(project(json.loads(raw.read_bytes()))):
