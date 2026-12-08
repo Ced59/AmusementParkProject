@@ -239,6 +239,8 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
             Assert.True(await publications.IsCommittedAsync(request, ct));
             OfflinePackPublicationState pointer = OfflinePackPublicationRepository.Decode(await runtimeDb.GetCollection<BsonDocument>("offlinePackPublications")
                 .Find(Builders<BsonDocument>.Filter.Empty).SingleAsync(ct));
+            Assert.Equal(OfflinePackProjectionCodec.Fingerprint(projection), pointer.Current.ProjectionSha256);
+            Assert.True(OfflinePackPublicationTransition.HasApprovalBinding(pointer.Current));
             Assert.Equal(3, pointer.Current.AdditionalChunks.Count);
             byte[] envelope = await ReadObject(pointer.Current.Envelope.Key);
             using Stream schemaStream = typeof(OfflinePackBuilder).Assembly.GetManifestResourceStream("Apf.OfflinePacks.manifest-v1.schema.json")!;
@@ -498,7 +500,8 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
     }
 
     private static OfflinePackBuildRequest Request(int n) => new("fixture-park", $"r{n}", n, "fr", "essential");
-    private static OfflinePackPublication Publication(int n) => new(Request(n), Object('a'), Object('b'), new string('c',64));
+    private static OfflinePackPublication Publication(int n) => new(Request(n), Object('a'), Object('b'), new string('c',64))
+        { ProjectionSha256 = new string('1', 64), ApprovalStamp = new string('2', 64) };
     private static OfflinePackObjectReference Object(char value)
     {
         string hash = new(value,64);
