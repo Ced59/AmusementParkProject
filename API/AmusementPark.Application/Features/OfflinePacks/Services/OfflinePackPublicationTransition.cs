@@ -12,6 +12,7 @@ public static class OfflinePackPublicationTransition
 
     public static bool IsValid(OfflinePackPublication value) =>
         value.Request.IsValid() && IsHash(value.PayloadSha256)
+        && ((value.ProjectionSha256 is null && value.ApprovalStamp is null) || HasApprovalBinding(value))
         && ValidObject(value.Catalog) && ValidObject(value.Envelope)
         && value.AdditionalChunks.Count <= (value.Request.Tier == "complete" ? 3 + OfflinePackMediaPolicy.MaximumAssets : 3)
         && value.AdditionalChunks.Count(x => x.Path.StartsWith("images/", StringComparison.Ordinal)) <= OfflinePackMediaPolicy.MaximumImages
@@ -20,7 +21,13 @@ public static class OfflinePackPublicationTransition
         && value.AdditionalChunks.All(x => (x.Path is "items.json.gz" or "points.json.gz" or "zones.json.gz"
             || value.Request.Tier == "complete" && OfflinePackMediaPolicy.IsPath(x.Path)) && ValidObject(x.Object));
 
-    private static bool IsHash(string value) => value is not null && Hash.IsMatch(value);
+    public static bool HasApprovalBinding(OfflinePackPublication value) =>
+        IsHash(value.ProjectionSha256) && IsHash(value.ApprovalStamp);
+
+    public static bool IsApprovalBinding(string? projectionSha256, string? approvalStamp) =>
+        IsHash(projectionSha256) && IsHash(approvalStamp);
+
+    private static bool IsHash(string? value) => value is not null && Hash.IsMatch(value);
 
     private static bool ValidObject(OfflinePackObjectReference value) =>
         value is not null && IsHash(value.Sha256) && value.Length is > 0 and <= 256 * 1024
@@ -31,7 +38,7 @@ public static class OfflinePackPublicationTransition
     /// retain the original committed envelope when payload and catalogue are identical.</summary>
     public static OfflinePackPublicationState? Next(OfflinePackPublicationState? state, OfflinePackPublication candidate)
     {
-        if (!IsValid(candidate))
+        if (!IsValid(candidate) || !HasApprovalBinding(candidate))
         {
             return null;
         }
@@ -47,6 +54,7 @@ public static class OfflinePackPublicationTransition
         if (current.Request == candidate.Request)
         {
             return current.PayloadSha256 == candidate.PayloadSha256 && current.Catalog == candidate.Catalog
+                && current.ProjectionSha256 == candidate.ProjectionSha256 && current.ApprovalStamp == candidate.ApprovalStamp
                 && current.AdditionalChunks.OrderBy(x => x.Path, StringComparer.Ordinal)
                     .SequenceEqual(candidate.AdditionalChunks.OrderBy(x => x.Path, StringComparer.Ordinal))
                 ? state : null;
