@@ -51,4 +51,11 @@
     <string name="catalog_maintenance">De catalogus is in onderhoud. Je kunt beschikbare lokale gegevens blijven gebruiken.</string>
     <string name="catalog_update_required">Werk de app bij voor toegang tot de online catalogus. Compatibele lokale gegevens blijven beschikbaar.</string>
     <string name="catalog_disabled">Toegang tot de online catalogus is tijdelijk uitgeschakeld.</string>
+    <string name="diagnostics_title">Lokale diagnose (Dev)</string>
+    <string name="diagnostics_local">Optionele sessiemetingen. Geen automatische upload. Selecteer het rapport om te kopiëren.</string>
+    <string name="diagnostics_enable">Lokale metingen inschakelen</string>
+    <string name="diagnostics_clear">Metingen wissen</string>
+    <string name="diagnostics_profile">Lokaal profiel starten</string>
+    <string name="diagnostics_profile_hint">Navigeer of scrol 10 seconden. Meet vensterframes, geheugen en maximaal 16 eerdere app-afsluitingen. Er wordt niets verzonden.</string>
+    <string name="diagnostics_profiling">Profilering bezig…</string>
 </resources>

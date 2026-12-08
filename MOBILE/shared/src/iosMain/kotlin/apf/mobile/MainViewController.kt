@@ -3,6 +3,10 @@ package apf.mobile
 import androidx.compose.ui.window.ComposeUIViewController
 import apf.mobile.presentation.ApfApp
 import apf.mobile.application.LocalPreferences
+import apf.mobile.application.DiagnosticContext
+import apf.mobile.application.DiagnosticPlatform
+import platform.Foundation.NSBundle
+import platform.UIKit.UIDevice
 import platform.Foundation.NSUserDefaults
 import platform.Foundation.NSUUID
 
@@ -20,5 +24,10 @@ fun MainViewController(environment: String, version: String): platform.UIKit.UIV
         override fun onboardingDismissed(): Boolean = store.boolForKey(prefix + "onboarding_dismissed")
         override fun dismissOnboarding() { store.setBool(true, forKey = prefix + "onboarding_dismissed") }
     }
-    return ComposeUIViewController { ApfApp(environment, version, preferences) }
+    val diagnosticContext = if (environment == "dev") DiagnosticContext(
+        platform = DiagnosticPlatform.IOS,
+        build = (NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleVersion") as? String)?.toIntOrNull(),
+        osMajor = UIDevice.currentDevice.systemVersion.substringBefore('.').toIntOrNull(),
+    ) else DiagnosticContext()
+    return ComposeUIViewController { ApfApp(environment, version, preferences, diagnosticContext = diagnosticContext) }
 }
