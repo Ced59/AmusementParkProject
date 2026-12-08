@@ -106,11 +106,14 @@ def by_id(items):
     return result
 
 
-def semantic(m, now, platform, app, capabilities, *, last_sequence=0, revoked=()):
+def semantic(m, now, platform, app, capabilities, *, last_sequence=0, revoked=(), expected_scope=None, clock_trusted=True):
     shape(m, parse_strict((ROOT / "manifest-v1.schema.json").read_bytes()))
     def version(s):
         require(re.fullmatch(r"(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})", s) is not None, "app_version")
         return tuple(map(int, s.split(".")))
+    require(clock_trusted and last_sequence >= 0, "policy")
+    if expected_scope is not None:
+        require((m["parkId"], m["locale"], m["tier"]) == expected_scope, "scope")
     require(platform in ("android", "ios"), "platform")
     for p in ("android", "ios"):
         r = m["compatibility"][p]
@@ -152,7 +155,7 @@ def semantic(m, now, platform, app, capabilities, *, last_sequence=0, revoked=()
         expiry = m["validityByDataType"][category]
         require(ready == (expiry is not None), "validity")
         if ready:
-            require(published < instant(expiry) <= expires, "validity_time")
+            require(published < instant(expiry) <= expires and now < instant(expiry), "validity_time")
     require(all(m["readiness"][c] for c in m["compatibility"]["requiredCapabilities"]), "capability_readiness")
 
 

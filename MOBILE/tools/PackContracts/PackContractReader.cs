@@ -29,7 +29,8 @@ public static class PackContractReader
     public static PackManifestV1 Read(
         ReadOnlySpan<byte> envelopeBytes,
         IReadOnlyDictionary<string, byte[]> trustedKeys,
-        JsonElement manifestSchema)
+        JsonElement manifestSchema,
+        PackValidationContext context)
     {
         using var outer = Parse(envelopeBytes, MaxEnvelopeBytes);
         var obj = outer.RootElement;
@@ -51,7 +52,9 @@ public static class PackContractReader
         // Only authenticated bytes enter the business parser.
         using var document = Parse(payload, MaxPayloadBytes);
         PackSchemaValidator.Validate(document.RootElement, manifestSchema);
-        return document.RootElement.Deserialize<PackManifestV1>(Wire) ?? throw Invalid("manifest");
+        var manifest = document.RootElement.Deserialize<PackManifestV1>(Wire) ?? throw Invalid("manifest");
+        PackManifestValidator.ValidateNewRevision(manifest, context);
+        return manifest;
     }
 
     private static JsonDocument Parse(ReadOnlySpan<byte> bytes, int limit)

@@ -60,6 +60,10 @@ class PackContractTest(unittest.TestCase):
             self.validate(self.manifest, last_sequence=1)
         with self.assertRaises(ValueError):
             self.validate(self.manifest, revoked={"fixture-r1"})
+        with self.assertRaises(ValueError):
+            self.validate(self.manifest, clock_trusted=False)
+        with self.assertRaises(ValueError):
+            self.validate(self.manifest, expected_scope=("other", "fr", "essential"))
 
 
 if __name__ == "__main__":
