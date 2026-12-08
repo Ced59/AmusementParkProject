@@ -50,7 +50,7 @@ public sealed class OfflinePackBuilderTests
         Assert.Throws<OperationCanceledException>(() => builder.Build(Fixture(), new CancellationToken(true)));
     }
 
-    private static OfflinePackBuildInput Fixture()
+    internal static OfflinePackBuildInput Fixture()
     {
         using Stream stream = typeof(OfflinePackBuilderTests).Assembly.GetManifestResourceStream("Apf.OfflinePacks.SyntheticManifest")!;
         var manifest = JsonSerializer.Deserialize<PackManifestV1>(stream)!;

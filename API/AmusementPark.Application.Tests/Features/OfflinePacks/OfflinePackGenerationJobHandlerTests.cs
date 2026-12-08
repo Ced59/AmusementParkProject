@@ -1,0 +1,106 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using AmusementPark.Application.Features.BackgroundJobs.Models;
+using AmusementPark.Application.Features.OfflinePacks.Models;
+using AmusementPark.Application.Features.OfflinePacks.Ports;
+using AmusementPark.Application.Features.OfflinePacks.Services;
+using Apf.Mobile.PackContracts;
+using Moq;
+using Xunit;
+
+namespace AmusementPark.Application.Tests.Features.OfflinePacks;
+
+public sealed class OfflinePackGenerationJobHandlerTests
+{
+    [Fact]
+    public async Task Disabled_DoesNotTouchDependencies()
+    {
+        var source = new Mock<IOfflinePackSource>(MockBehavior.Strict);
+        var signer = new Mock<IOfflinePackSigner>(MockBehavior.Strict);
+        var trust = new Mock<IOfflinePackTrustProvider>(MockBehavior.Strict);
+        var store = new Mock<IOfflinePackObjectStore>(MockBehavior.Strict);
+        var publications = new Mock<IOfflinePackPublicationStore>(MockBehavior.Strict);
+        var handler = new OfflinePackGenerationJobHandler(new(), source.Object, new(), signer.Object,
+            trust.Object, store.Object, publications.Object);
+        var result = await handler.HandleAsync(Context(Request()), CancellationToken.None);
+        Assert.Equal("pack_disabled", result.ErrorCode);
+        Assert.Equal(1, handler.Definition.MaximumConcurrency);
+        Assert.Equal(DurableBackgroundJobWorkload.Heavy, handler.Definition.Workload);
+    }
+
+    [Theory]
+    [InlineData(true, false, false)]
+    [InlineData(false, false, false)]
+    [InlineData(true, true, false)]
+    [InlineData(true, false, true)]
+    public async Task CommitOnlyAfterSignedObjectsAndCurrentSource(bool current, bool failSecondObject, bool alreadyCommitted)
+    {
+        var input = OfflinePackBuilderTests.Fixture();
+        var request = Request();
+        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var entry = new PackTrustedKey("test-key", key.ExportSubjectPublicKeyInfo(),
+            input.ValidationContext.NowUtc.AddDays(-1), input.ValidationContext.NowUtc.AddDays(1));
+        var snapshot = new PackTrustSnapshot(new[] { entry }, Array.Empty<string>(), entry.NotAfterUtc);
+        var source = new Mock<IOfflinePackSource>();
+        var signer = new Mock<IOfflinePackSigner>();
+        var trust = new Mock<IOfflinePackTrustProvider>();
+        var store = new Mock<IOfflinePackObjectStore>();
+        var publications = new Mock<IOfflinePackPublicationStore>();
+        var events = new List<string>();
+        publications.Setup(x => x.IsCommittedAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(alreadyCommitted);
+        source.Setup(x => x.LoadAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(input);
+        source.Setup(x => x.IsCurrentAsync(request, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => { events.Add("current"); return current; });
+        signer.Setup(x => x.SignAsync(It.IsAny<ReadOnlyMemory<byte>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ReadOnlyMemory<byte> payload, CancellationToken _) => new PackEnvelopeV1
+            {
+                KeyId = entry.Id, Algorithm = "ES256-P1363", PayloadBase64Url = PackContractReader.EncodeBase64Url(payload.Span),
+                SignatureBase64Url = PackContractReader.EncodeBase64Url(key.SignData(payload.ToArray(),
+                    HashAlgorithmName.SHA256, DSASignatureFormat.IeeeP1363FixedFieldConcatenation))
+            });
+        trust.Setup(x => x.GetAsync(It.IsAny<CancellationToken>())).ReturnsAsync(snapshot);
+        store.Setup(x => x.PutVerifiedAsync(It.IsAny<ReadOnlyMemory<byte>>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ReadOnlyMemory<byte> bytes, string mime, CancellationToken _) =>
+            {
+                events.Add(mime);
+                if (failSecondObject && mime == "application/json") throw new IOException("synthetic outage");
+                var hash = Convert.ToHexString(SHA256.HashData(bytes.Span)).ToLowerInvariant();
+                return new OfflinePackObjectReference("v1/sha256/" + hash, hash, bytes.Length);
+            });
+        publications.Setup(x => x.TryCommitAsync(It.IsAny<OfflinePackPublication>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => { events.Add("commit"); return true; });
+        var handler = new OfflinePackGenerationJobHandler(new(true), source.Object, new(), signer.Object,
+            trust.Object, store.Object, publications.Object);
+        if (failSecondObject)
+        {
+            await Assert.ThrowsAsync<IOException>(() => handler.HandleAsync(Context(request), CancellationToken.None));
+            Assert.Equal(new[] { "application/gzip", "application/json" }, events);
+        }
+        else
+        {
+            var result = await handler.HandleAsync(Context(request), CancellationToken.None);
+            if (alreadyCommitted)
+            {
+                Assert.Equal(DurableBackgroundJobHandlerOutcome.Succeeded, result.Outcome);
+                Assert.Empty(events);
+                source.Verify(x => x.LoadAsync(It.IsAny<OfflinePackBuildRequest>(), It.IsAny<CancellationToken>()), Times.Never);
+            }
+            else if (!current)
+            {
+                Assert.Equal("pack_source_changed", result.ErrorCode);
+                Assert.Equal(new[] { "application/gzip", "application/json", "current" }, events);
+            }
+            else
+            {
+                Assert.Equal(DurableBackgroundJobHandlerOutcome.Succeeded, result.Outcome);
+                Assert.Equal(new[] { "application/gzip", "application/json", "current", "commit" }, events);
+            }
+        }
+        publications.Verify(x => x.TryCommitAsync(It.IsAny<OfflinePackPublication>(), It.IsAny<CancellationToken>()),
+            current && !failSecondObject && !alreadyCommitted ? Times.Once() : Times.Never());
+    }
+
+    private static OfflinePackBuildRequest Request() => new("fixture-park", "fixture-r1", 1, "fr", "essential");
+    private static DurableBackgroundJobExecutionContext Context(OfflinePackBuildRequest request) =>
+        new("fixture-job", 1, JsonSerializer.SerializeToElement(request), null, 1, null);
+}
