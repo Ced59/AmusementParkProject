@@ -32,7 +32,7 @@ public sealed class MinioOfflinePackObjectStore : IOfflinePackObjectStore
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (bytes.Length is <= 0 or > OfflinePackStorageLimits.MaximumObjectBytes ||
-            contentType is not ("application/gzip" or "application/json"))
+            contentType is not ("application/gzip" or "application/json" or "image/jpeg" or "image/png" or "application/pdf"))
             throw new FormatException("pack_object_limit");
         // Snapshot the bounded caller buffer so the bytes cannot change between hash and PUT.
         byte[] content = bytes.ToArray();

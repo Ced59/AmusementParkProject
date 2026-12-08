@@ -44,6 +44,7 @@ internal static class OfflinePackServiceCollectionExtensions
                     .GetDatabase(settings.ApprovalDatabaseName),
                 provider.GetRequiredService<IMongoDatabase>(), TimeProvider.System,
                 settings.AppVersion, settings.ClockTrusted));
+        services.AddScoped<IOfflinePackMediaReader, MinioOfflinePackMediaReader>();
         services.AddScoped<IOfflinePackSource, QualifiedOfflinePackSource>();
         services.AddScoped<IOfflinePackAdmissionLedger, OfflinePackAdmissionLedger>();
         services.AddScoped<IOfflinePackPublicationStore, OfflinePackPublicationRepository>();

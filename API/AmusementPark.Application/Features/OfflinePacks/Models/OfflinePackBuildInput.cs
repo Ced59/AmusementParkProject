@@ -14,5 +14,6 @@ public sealed record OfflinePackBuildInput(
     PackValidationContext ValidationContext)
 {
     public string? ApprovalStamp { get; init; }
+    public IReadOnlyList<OfflinePackMediaAsset> Media { get; init; } = Array.Empty<OfflinePackMediaAsset>();
     public OfflinePackCatalogProjection? Projection { get; init; }
 }

@@ -12,7 +12,7 @@ public sealed record OfflinePackBuildRequest(string ParkId, string RevisionId, l
     public bool IsValid() => ParkId is not null && RevisionId is not null && Id.IsMatch(ParkId)
         && Id.IsMatch(RevisionId) && RevisionSequence is > 0 and <= int.MaxValue
         && Locale is "fr" or "en" or "de" or "es" or "it" or "nl" or "pl" or "pt"
-        && Tier == "essential";
+        && Tier is "essential" or "complete";
     [JsonIgnore]
     public string IdempotencyKey => IsValid()
         ? "offline-pack:v1:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(

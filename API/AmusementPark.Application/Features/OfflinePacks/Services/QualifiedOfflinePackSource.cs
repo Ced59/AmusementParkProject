@@ -11,7 +11,8 @@ namespace AmusementPark.Application.Features.OfflinePacks.Services;
 /// transaction; the future serving gate must independently recheck the current authorization.</summary>
 public sealed class QualifiedOfflinePackSource(
     IOfflinePackCatalogReader reader,
-    IOfflinePackProjectionApprovalReader approvals) : IOfflinePackSource
+    IOfflinePackProjectionApprovalReader approvals,
+    IOfflinePackMediaReader? mediaReader = null) : IOfflinePackSource
 {
     public async Task<OfflinePackBuildInput?> LoadAsync(OfflinePackBuildRequest request, CancellationToken cancellationToken)
     {
@@ -24,11 +25,18 @@ public sealed class QualifiedOfflinePackSource(
             || !m.Rights.Any(r => r.Id == approval.RightId && r.Offline && r.Transformation))
             return null;
         var projection = await reader.ReadAsync(request.ParkId, request.Locale, cancellationToken);
-        if (projection is null || OfflinePackProjectionCodec.Fingerprint(projection) != approval.ProjectionSha256)
-            return null;
+        if (projection is null) return null;
+        IReadOnlyList<OfflinePackMediaAsset> media = Array.Empty<OfflinePackMediaAsset>();
+        if (request.Tier == "complete")
+        {
+            if (mediaReader is null) return null;
+            media = await mediaReader.ReadAsync(projection, request.Locale, cancellationToken);
+            if (media.Count == 0) return null;
+        }
+        if (OfflinePackProjectionCodec.Fingerprint(projection, media) != approval.ProjectionSha256) return null;
         return new OfflinePackBuildInput(projection.Park, request.Locale, true, approval.RightId,
             m, approval.ValidationContext)
-        { Projection = projection, ApprovalStamp = Stamp(approval) };
+        { Projection = projection, ApprovalStamp = Stamp(approval), Media = media };
     }
 
     public async Task<PackValidationContext?> RevalidateAsync(OfflinePackBuildRequest request, string? expectedApprovalStamp, PackManifestV1 expectedManifest, CancellationToken cancellationToken)

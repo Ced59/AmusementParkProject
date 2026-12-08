@@ -68,13 +68,23 @@ public static class OfflinePackProjectionCodec
 
     /// <summary>Domain separated role/length/hash framing; approval binds the raw canonical bytes,
     /// not compression output or mutable source timestamps.</summary>
-    public static string Fingerprint(OfflinePackCatalogProjection projection)
+    public static string Fingerprint(OfflinePackCatalogProjection projection, IReadOnlyList<OfflinePackMediaAsset>? media = null)
     {
         var roles = Encode(projection);
         var frame = roles.OrderBy(x => x.Key, StringComparer.Ordinal).Select(x =>
             FormattableString.Invariant($"{x.Key}:{x.Value.Length}:{Convert.ToHexString(SHA256.HashData(x.Value))}"));
+        var lines = frame.ToList();
+        if (media is { Count: > 0 })
+        {
+            OfflinePackMediaPolicy.Validate(media);
+            foreach (var asset in media.OrderBy(x => x.Path, StringComparer.Ordinal))
+            {
+                var metadata = JsonSerializer.SerializeToUtf8Bytes(new { asset.PublicId, asset.Path, asset.Role, asset.ContentType, asset.Attribution });
+                lines.Add(FormattableString.Invariant($"media:{Convert.ToHexString(SHA256.HashData(metadata))}:{asset.Bytes.Length}:{Convert.ToHexString(SHA256.HashData(asset.Bytes))}"));
+            }
+        }
         return Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(
-            "apf-offline-projection-v1\n" + string.Join("\n", frame)))).ToLowerInvariant();
+            "apf-offline-projection-v1\n" + string.Join("\n", lines)))).ToLowerInvariant();
     }
 
     private static bool ValidId(string? value) => value is not null && Id.IsMatch(value);

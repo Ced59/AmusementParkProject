@@ -13,10 +13,10 @@ public static class OfflinePackPublicationTransition
     public static bool IsValid(OfflinePackPublication value) =>
         value.Request.IsValid() && IsHash(value.PayloadSha256)
         && ValidObject(value.Catalog) && ValidObject(value.Envelope)
-        && value.AdditionalChunks.Count <= 3
+        && value.AdditionalChunks.Count <= (value.Request.Tier == "complete" ? 3 + OfflinePackMediaPolicy.MaximumAssets : 3)
         && value.AdditionalChunks.Select(x => x.Path).Distinct(StringComparer.Ordinal).Count() == value.AdditionalChunks.Count
-        && value.AdditionalChunks.All(x => x.Path is "items.json.gz" or "points.json.gz" or "zones.json.gz"
-            && ValidObject(x.Object));
+        && value.AdditionalChunks.All(x => (x.Path is "items.json.gz" or "points.json.gz" or "zones.json.gz"
+            || value.Request.Tier == "complete" && OfflinePackMediaPolicy.IsPath(x.Path)) && ValidObject(x.Object));
 
     private static bool IsHash(string value) => value is not null && Hash.IsMatch(value);
 

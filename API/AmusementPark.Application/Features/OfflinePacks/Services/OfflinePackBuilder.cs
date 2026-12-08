@@ -22,7 +22,7 @@ public sealed class OfflinePackBuilder
         if (!park.IsPubliclyDiscoverable() || !park.Status.IsOpenToVisitors()
             || !input.OfflineRightConfirmed || input.ResolvedLocale != template.Locale
             || park.Id != template.ParkId || park.Name is null || park.Name.Length > 1000
-            || template.Tier != "essential")
+            || template.Tier is not ("essential" or "complete"))
             throw new FormatException("source_eligibility");
 
         // Explicit allowlist, never serialize the domain object or its admin/private fields.
@@ -46,20 +46,44 @@ public sealed class OfflinePackBuilder
             foreach (var role in new[] { "items", "points", "zones" })
                 additional.Add(Compress(role, roles[role], input.CatalogRightId, cancellationToken));
         }
+        OfflinePackMediaPolicy.Validate(input.Media);
+        if (template.Tier == "essential" && input.Media.Count != 0 ||
+            template.Tier == "complete" && (input.Projection is null || input.Media.Count == 0))
+            throw new FormatException("pack_media_tier");
+        foreach (var media in input.Media.OrderBy(x => x.Path, StringComparer.Ordinal))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            byte[] bytes = media.Bytes.ToArray();
+            string hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+            var chunk = new PackManifestV1ChunksItem
+            {
+                Id = OfflinePackMediaPolicy.Identity(media), Role = media.Role,
+                Format = media.ContentType == "image/jpeg" ? "jpeg" : OfflinePackMediaPolicy.Extension(media.ContentType),
+                Path = media.Path, TransferBytes = bytes.Length, ExpandedBytes = bytes.Length,
+                Sha256 = hash, ContentType = media.ContentType, RightId = OfflinePackMediaPolicy.Identity(media),
+                Etag = "\"" + hash + "\""
+            };
+            using var verify = new MemoryStream(bytes, writable: false);
+            PackChunkIntegrity.VerifyTransfer(verify, chunk);
+            additional.Add(new(chunk, bytes));
+        }
+        bool hasPlan = input.Media.Any(x => x.Role == "plan");
         var chunks = new[] { catalogChunk }.Concat(additional).Select(x => x.Descriptor).ToArray();
         var transfer = chunks.Sum(x => x.TransferBytes);
         var expanded = chunks.Sum(x => x.ExpandedBytes);
         var manifest = template with
         {
             Chunks = chunks,
+            Sources = template.Sources.Concat(input.Media.Select(OfflinePackMediaPolicy.Source)).ToArray(),
+            Rights = template.Rights.Concat(input.Media.Select(x => OfflinePackMediaPolicy.Right(x, template))).ToArray(),
             Readiness = new PackManifestV1Readiness
             {
-                Catalog = true, Map = false, Plan = false, Hours = false,
+                Catalog = true, Map = false, Plan = hasPlan, Hours = false,
                 Pricing = false, Restrictions = false, Live = false, Routing = false
             },
             ValidityByDataType = new PackManifestV1ValidityByDataType
             {
-                Catalog = template.ExpiresAtUtc, Map = null, Plan = null, Hours = null,
+                Catalog = template.ExpiresAtUtc, Map = null, Plan = hasPlan ? template.ExpiresAtUtc : null, Hours = null,
                 Pricing = null, Restrictions = null
             },
             TotalTransferBytes = transfer, TotalExpandedBytes = expanded,
