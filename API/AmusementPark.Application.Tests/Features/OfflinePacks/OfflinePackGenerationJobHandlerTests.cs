@@ -39,7 +39,8 @@ public sealed class OfflinePackGenerationJobHandlerTests
     [InlineData(true, false, false, true, true)]
     public async Task CommitOnlyAfterSignedObjectsAndCurrentSource(bool current, bool failSecondObject, bool alreadyCommitted, bool extended, bool revokeDuringUpload)
     {
-        OfflinePackBuildInput input = OfflinePackBuilderTests.Fixture();
+        OfflinePackBuildInput input = OfflinePackBuilderTests.Fixture() with
+        { ProjectionSha256 = new string('a', 64), ApprovalStamp = new string('b', 64) };
         if (extended)
         {
             input = input with { Projection = OfflinePackProjectionCodecTests.Fixture() with { Park = input.Park } };
@@ -81,7 +82,13 @@ public sealed class OfflinePackGenerationJobHandlerTests
                 return new OfflinePackObjectReference("v1/sha256/" + hash[..2] + "/" + hash, hash, bytes.Length);
             });
         publications.Setup(x => x.TryCommitAsync(It.IsAny<OfflinePackPublication>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(() => { events.Add("commit"); return true; });
+            .ReturnsAsync((OfflinePackPublication publication, CancellationToken _) =>
+            {
+                Assert.Equal(input.ProjectionSha256, publication.ProjectionSha256);
+                Assert.Equal(input.ApprovalStamp, publication.ApprovalStamp);
+                events.Add("commit");
+                return true;
+            });
         Mock<IOfflinePackAdmissionLedger> admission = new Mock<IOfflinePackAdmissionLedger>();
         admission.Setup(x => x.IsReservedAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         Mock<IOfflinePackGenerationLock> mutex = new Mock<IOfflinePackGenerationLock>();
@@ -146,7 +153,8 @@ public sealed class OfflinePackGenerationJobHandlerTests
     public async Task CancellationDuringObjectWriteReleasesMutexAndNeverCommits()
     {
         OfflinePackBuildRequest request = Request();
-        OfflinePackBuildInput input = OfflinePackBuilderTests.Fixture();
+        OfflinePackBuildInput input = OfflinePackBuilderTests.Fixture() with
+        { ProjectionSha256 = new string('a', 64), ApprovalStamp = new string('b', 64) };
         using ECDsa key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         PackTrustedKey entry = new PackTrustedKey("fixture-key", key.ExportSubjectPublicKeyInfo(),
             input.ValidationContext.NowUtc.AddDays(-1), input.ValidationContext.NowUtc.AddDays(1));
