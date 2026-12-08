@@ -9,7 +9,7 @@ import java.util.UUID
 /** One request, ephemeral loopback port, unguessable path, no disk/network forwarding.
  * Only the Dev recipe instantiates it with immutable synthetic fixture bytes. */
 internal class AndroidFixtureHttpServer(private val bytes: ByteArray, private val etag: String) : AutoCloseable {
-    private val listener = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))
+    private val listener = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).apply { soTimeout = 5000 }
     private val path = "/" + UUID.randomUUID().toString()
     val url: String = "http://127.0.0.1:${listener.localPort}$path"
     private val worker = Thread {
@@ -22,8 +22,6 @@ internal class AndroidFixtureHttpServer(private val bytes: ByteArray, private va
             // Client cancellation/close or timeout. The client validates exact received bytes.
         }
     }.apply { isDaemon = true; start() }
-
-    init { listener.soTimeout = 5000 }
 
     private fun respond(socket: Socket) {
         val input = socket.getInputStream()
