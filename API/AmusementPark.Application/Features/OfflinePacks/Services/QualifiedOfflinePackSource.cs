@@ -31,15 +31,15 @@ public sealed class QualifiedOfflinePackSource(
         { Projection = projection, ApprovalStamp = Stamp(approval) };
     }
 
-    public async Task<bool> IsCurrentAsync(OfflinePackBuildRequest request, string? expectedApprovalStamp, PackManifestV1 expectedManifest, CancellationToken cancellationToken)
+    public async Task<PackValidationContext?> RevalidateAsync(OfflinePackBuildRequest request, string? expectedApprovalStamp, PackManifestV1 expectedManifest, CancellationToken cancellationToken)
     {
-        if (expectedApprovalStamp is null) return false;
+        if (expectedApprovalStamp is null) return null;
         var current = await LoadAsync(request, cancellationToken);
-        if (current is null || current.ApprovalStamp != expectedApprovalStamp) return false;
+        if (current is null || current.ApprovalStamp != expectedApprovalStamp) return null;
         // The signed manifest was already schema-validated. Recheck semantics and freshness
         // against the independently refreshed context without recompressing or uploading again.
         PackManifestValidator.ValidateNewRevision(expectedManifest, current.ValidationContext);
-        return true;
+        return current.ValidationContext;
     }
 
     private static string Stamp(OfflinePackProjectionApproval approval) =>

@@ -101,8 +101,13 @@ public sealed class OfflinePackGenerationJobHandler(
             var signed = await objects.PutVerifiedAsync(envelopeBytes, "application/json", cancellationToken);
             if (!Matches(catalog, artifact.CatalogChunk) || !Matches(signed, envelopeBytes))
                 return DurableBackgroundJobHandlerResult.DeadLetter("pack_storage_integrity");
-            if (!await source.IsCurrentAsync(request, input.ApprovalStamp, artifact.Manifest, cancellationToken))
+            var freshContext = await source.RevalidateAsync(request, input.ApprovalStamp, artifact.Manifest, cancellationToken);
+            if (freshContext is null)
                 return DurableBackgroundJobHandlerResult.DeadLetter("pack_source_changed");
+            // Re-read independent trust after uploads: revocation, key rotation and expiry
+            // during generation must not result in committing a now-invalid signature.
+            var freshTrust = await trustProvider.GetAsync(cancellationToken);
+            _ = PackContractReader.Read(envelopeBytes, freshTrust, schema.RootElement, freshContext);
             cancellationToken.ThrowIfCancellationRequested();
             var publication = new OfflinePackPublication(request, catalog, signed, Hash(artifact.ManifestPayload))
             { AdditionalChunks = additional };
@@ -123,7 +128,8 @@ public sealed class OfflinePackGenerationJobHandler(
     }
 
     private static bool Matches(OfflinePackObjectReference reference, byte[] bytes) =>
-        reference.Length == bytes.LongLength && reference.Sha256 == Hash(bytes);
+        reference.Length == bytes.LongLength && reference.Sha256 == Hash(bytes)
+        && reference.Key == $"v1/sha256/{reference.Sha256[..2]}/{reference.Sha256}";
 
     private static string Hash(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
 }

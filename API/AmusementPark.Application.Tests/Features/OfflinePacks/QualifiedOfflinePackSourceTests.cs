@@ -23,11 +23,11 @@ public sealed class QualifiedOfflinePackSourceTests
         var source = new QualifiedOfflinePackSource(reader.Object, approvals.Object);
         var loaded = Assert.IsType<OfflinePackBuildInput>(await source.LoadAsync(request, CancellationToken.None));
         var expected = new OfflinePackBuilder().Build(loaded, CancellationToken.None).Manifest;
-        Assert.True(await source.IsCurrentAsync(request, loaded.ApprovalStamp, expected, CancellationToken.None));
+        Assert.NotNull(await source.RevalidateAsync(request, loaded.ApprovalStamp, expected, CancellationToken.None));
         p.Park.Name = "Edited";
-        Assert.False(await source.IsCurrentAsync(request, loaded.ApprovalStamp, expected, CancellationToken.None));
+        Assert.Null(await source.RevalidateAsync(request, loaded.ApprovalStamp, expected, CancellationToken.None));
         p.Park.Name = "Parc synthétique";
         approvals.Setup(x => x.ReadAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync((OfflinePackProjectionApproval?)null);
-        Assert.False(await source.IsCurrentAsync(request, loaded.ApprovalStamp, expected, CancellationToken.None));
+        Assert.Null(await source.RevalidateAsync(request, loaded.ApprovalStamp, expected, CancellationToken.None));
     }
 }
