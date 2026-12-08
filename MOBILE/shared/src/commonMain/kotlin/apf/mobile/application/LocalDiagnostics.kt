@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlin.time.TimeSource
+import kotlinx.serialization.json.*
 
 internal enum class DiagnosticOperation { SEARCH, DETAIL }
 internal enum class DiagnosticOutcome { SUCCESS, CACHED, NETWORK, HTTP, RESTRICTED, INVALID, UNCONFIGURED }
@@ -33,24 +34,61 @@ internal class LocalDiagnostics {
         }
     }
 
+    private fun safeVersion(version: String): String =
+        version.takeIf { it.matches(Regex("[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}(-debug)?")) } ?: "unknown"
+
+    private data class Summary(
+        val count: Int, val p50: Long?, val p95: Long?, val outcomes: Map<DiagnosticOutcome, Int>,
+    )
+
+    private fun summarize(operation: DiagnosticOperation, snapshot: DiagnosticState): Summary {
+        val values = snapshot.samples.filter { it.operation == operation }
+        val sorted = values.map { it.millis }.sorted()
+        fun percentile(percent: Int): Long? =
+            if (sorted.isEmpty()) null else sorted[((sorted.size * percent + 99) / 100 - 1).coerceIn(0, sorted.lastIndex)]
+        return Summary(values.size, percentile(50), percentile(95),
+            DiagnosticOutcome.entries.associateWith { outcome -> values.count { it.outcome == outcome } })
+    }
+
     fun report(version: String, snapshot: DiagnosticState = state.value): String = buildString {
         appendLine("APF Dev - local diagnostics v1")
-        appendLine("app=" + version.takeIf { it.matches(Regex("[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}(-debug)?")) }.orEmpty().ifEmpty { "unknown" })
+        appendLine("app=" + safeVersion(version))
         appendLine("enabled=" + snapshot.enabled)
         appendLine("samples=" + snapshot.samples.size)
         for (operation in DiagnosticOperation.entries) {
-            val values = snapshot.samples.filter { it.operation == operation }
-            val sorted = values.map { it.millis }.sorted()
-            fun percentile(percent: Int): Long? = if (sorted.isEmpty()) null else sorted[((sorted.size * percent + 99) / 100 - 1).coerceIn(0, sorted.lastIndex)]
-            appendLine("${operation.name}: n=${values.size}; p50_ms=${percentile(50) ?: "n/a"}; p95_ms=${percentile(95) ?: "n/a"}")
-            for (outcome in DiagnosticOutcome.entries) {
-                val count = values.count { it.outcome == outcome }
-                if (count > 0) appendLine("  ${outcome.name}=$count")
+            val summary = summarize(operation, snapshot)
+            appendLine(operation.name + ": n=" + summary.count + "; p50_ms=" + (summary.p50 ?: "n/a") + "; p95_ms=" + (summary.p95 ?: "n/a"))
+            for ((outcome, count) in summary.outcomes) {
+                if (count > 0) appendLine("  " + outcome.name + "=" + count)
             }
         }
         appendLine("Timings include catalogue policy and cache; not raw HTTP, TTID, TTFD or frame metrics.")
         appendLine("No automatic upload. Session only.")
     }
+
+    /** Explicit export of aggregates only; raw samples and session generation never leave this report. */
+    fun reportJson(version: String, snapshot: DiagnosticState = state.value): String = buildJsonObject {
+        put("reportVersion", 1)
+        put("app", safeVersion(version))
+        put("enabled", snapshot.enabled)
+        put("samples", snapshot.samples.size)
+        put("scope", "session")
+        put("timing", "catalogue_operation_including_policy_and_cache")
+        put("automaticUpload", false)
+        putJsonObject("operations") {
+            for (operation in DiagnosticOperation.entries) {
+                val summary = summarize(operation, snapshot)
+                putJsonObject(operation.name) {
+                    put("n", summary.count)
+                    put("p50_ms", summary.p50?.let { JsonPrimitive(it) } ?: JsonNull)
+                    put("p95_ms", summary.p95?.let { JsonPrimitive(it) } ?: JsonNull)
+                    putJsonObject("outcomes") {
+                        for ((outcome, count) in summary.outcomes) put(outcome.name, count)
+                    }
+                }
+            }
+        }
+    }.toString()
 }
 
 internal class DiagnosticCatalogRepository(
