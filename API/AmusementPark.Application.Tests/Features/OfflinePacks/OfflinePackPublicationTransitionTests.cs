@@ -35,9 +35,28 @@ public sealed class OfflinePackPublicationTransitionTests
         Assert.Null(OfflinePackPublicationTransition.Next(null, first with { Catalog = Object('a') with { Key = "../private" } }));
     }
 
+    [Fact]
+    public void MissingMalformedOrChangedApprovalBindingCannotPublish()
+    {
+        OfflinePackPublication candidate = Candidate(1);
+        OfflinePackPublicationState state = OfflinePackPublicationTransition.Next(null, candidate)!;
+        OfflinePackPublication legacy = candidate with { ProjectionSha256 = null, ApprovalStamp = null };
+        Assert.True(OfflinePackPublicationTransition.IsValid(legacy));
+        Assert.False(OfflinePackPublicationTransition.HasApprovalBinding(legacy));
+        Assert.Null(OfflinePackPublicationTransition.Next(null, legacy));
+        Assert.Null(OfflinePackPublicationTransition.Next(null, candidate with { ApprovalStamp = null }));
+        Assert.Null(OfflinePackPublicationTransition.Next(null, candidate with { ProjectionSha256 = "bad" }));
+        Assert.Null(OfflinePackPublicationTransition.Next(state, candidate with { ProjectionSha256 = new string('3', 64) }));
+        Assert.Null(OfflinePackPublicationTransition.Next(state, candidate with { ApprovalStamp = new string('4', 64) }));
+        // Never retroactively qualify an unbound pointer at the same sequence.
+        Assert.Null(OfflinePackPublicationTransition.Next(new(legacy, null), candidate));
+        Assert.NotNull(OfflinePackPublicationTransition.Next(new(legacy, null), Candidate(2)));
+    }
+
     private static OfflinePackPublication Candidate(int revision) => new(
         new OfflinePackBuildRequest("fixture-park", $"r{revision}", revision, "fr", "essential"),
-        Object('a'), Object('b'), new string('c', 64));
+        Object('a'), Object('b'), new string('c', 64))
+        { ProjectionSha256 = new string('1', 64), ApprovalStamp = new string('2', 64) };
 
     private static OfflinePackObjectReference Object(char value)
     {
