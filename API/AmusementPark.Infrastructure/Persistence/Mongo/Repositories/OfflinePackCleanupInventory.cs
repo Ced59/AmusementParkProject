@@ -16,36 +16,48 @@ public sealed class OfflinePackCleanupInventory(IMongoDatabase database) : IOffl
 
     public async Task<IReadOnlyList<OfflinePackPublicationState>> ReadPublicationsAsync(CancellationToken cancellationToken)
     {
-        var documents = await publications.Find(Builders<BsonDocument>.Filter.Empty)
+        List<BsonDocument> documents = await publications.Find(Builders<BsonDocument>.Filter.Empty)
             .Limit(OfflinePackCleanupPlanner.MaximumScopes + 1).ToListAsync(cancellationToken);
         if (documents.Count > OfflinePackCleanupPlanner.MaximumScopes)
+        {
             throw new FormatException("pack_cleanup_scopes");
+        }
         return documents.Select(OfflinePackPublicationRepository.Decode).ToArray();
     }
 
     public async Task<IReadOnlyList<OfflinePackStorageReservation>> ReadReservationsAsync(CancellationToken cancellationToken)
     {
-        var document = await budget.Find(Identity).FirstOrDefaultAsync(cancellationToken);
-        if (document is null) return Array.Empty<OfflinePackStorageReservation>();
-        var objects = document["objects"].AsBsonDocument;
+        BsonDocument? document = await budget.Find(Identity).FirstOrDefaultAsync(cancellationToken);
+        if (document is null)
+        {
+            return Array.Empty<OfflinePackStorageReservation>();
+        }
+        BsonDocument objects = document["objects"].AsBsonDocument;
         if (objects.ElementCount > OfflinePackStorageLimits.MaximumObjects
             || document["count"].ToInt32() != objects.ElementCount)
+        {
             throw new FormatException("pack_cleanup_budget");
-        var entries = objects.Elements.Select(x => new OfflinePackStorageReservation(x.Name, x.Value.ToInt64())).ToArray();
+        }
+        OfflinePackStorageReservation[] entries = objects.Elements.Select(x => new OfflinePackStorageReservation(x.Name, x.Value.ToInt64())).ToArray();
         if (entries.Any(x => !OfflinePackStorageLimits.IsValid(x.Sha256, x.Length))
             || document["bytes"].ToInt64() != entries.Sum(x => x.Length))
+        {
             throw new FormatException("pack_cleanup_budget");
+        }
         return entries;
     }
 
     public async Task<bool> ReleaseAbsentAsync(OfflinePackStorageReservation reservation, CancellationToken cancellationToken)
     {
-        if (!OfflinePackStorageLimits.IsValid(reservation.Sha256, reservation.Length)) return false;
+        if (!OfflinePackStorageLimits.IsValid(reservation.Sha256, reservation.Length))
+        {
+            return false;
+        }
         string field = "objects." + reservation.Sha256;
-        var filter = Identity & Builders<BsonDocument>.Filter.Eq(field, reservation.Length)
+        FilterDefinition<BsonDocument> filter = Identity & Builders<BsonDocument>.Filter.Eq(field, reservation.Length)
             & Builders<BsonDocument>.Filter.Gte("count", 1) & Builders<BsonDocument>.Filter.Gte("bytes", reservation.Length);
-        var update = Builders<BsonDocument>.Update.Unset(field).Inc("count", -1).Inc("bytes", -reservation.Length);
-        var result = await budget.UpdateOneAsync(filter, update, cancellationToken: cancellationToken);
+        UpdateDefinition<BsonDocument> update = Builders<BsonDocument>.Update.Unset(field).Inc("count", -1).Inc("bytes", -reservation.Length);
+        UpdateResult result = await budget.UpdateOneAsync(filter, update, cancellationToken: cancellationToken);
         return result.ModifiedCount == 1;
     }
 }

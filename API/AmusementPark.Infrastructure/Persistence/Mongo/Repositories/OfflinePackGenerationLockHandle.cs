@@ -10,11 +10,14 @@ internal sealed class OfflinePackGenerationLockHandle(
 
     public async ValueTask DisposeAsync()
     {
-        if (Interlocked.Exchange(ref disposed, 1) != 0) return;
+        if (Interlocked.Exchange(ref disposed, 1) != 0)
+        {
+            return;
+        }
         // A cancelled job still releases its own lock; never delete another owner's lock.
         // On uncertain failure, stop safely and require operator recovery.
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-        var filter = Builders<BsonDocument>.Filter.Eq("_id", OfflinePackGenerationLock.LockId)
+        using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", OfflinePackGenerationLock.LockId)
             & Builders<BsonDocument>.Filter.Eq("owner", owner);
         await collection.DeleteOneAsync(filter, timeout.Token);
     }

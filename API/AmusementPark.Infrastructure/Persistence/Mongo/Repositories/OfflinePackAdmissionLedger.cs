@@ -22,8 +22,11 @@ public sealed class OfflinePackAdmissionLedger : IOfflinePackAdmissionLedger
 
     public async Task<bool> IsReservedAsync(OfflinePackBuildRequest request, CancellationToken cancellationToken)
     {
-        if (!request.IsValid()) return false;
-        var filter = Builders<BsonDocument>.Filter.Eq("_id", LedgerId)
+        if (!request.IsValid())
+        {
+            return false;
+        }
+        FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", LedgerId)
             & Builders<BsonDocument>.Filter.AnyEq("keys", request.IdempotencyKey);
         return await collection.Find(filter).Project(Builders<BsonDocument>.Projection.Include("_id"))
             .FirstOrDefaultAsync(cancellationToken) is not null;
@@ -31,10 +34,13 @@ public sealed class OfflinePackAdmissionLedger : IOfflinePackAdmissionLedger
 
     public async Task<bool> TryReserveAsync(OfflinePackBuildRequest request, CancellationToken cancellationToken)
     {
-        if (!request.IsValid()) return false;
+        if (!request.IsValid())
+        {
+            return false;
+        }
         string key = request.IdempotencyKey;
-        var identity = Builders<BsonDocument>.Filter.Eq("_id", LedgerId);
-        var existing = await collection.Find(identity).Project(Builders<BsonDocument>.Projection.Include("_id"))
+        FilterDefinition<BsonDocument> identity = Builders<BsonDocument>.Filter.Eq("_id", LedgerId);
+        BsonDocument? existing = await collection.Find(identity).Project(Builders<BsonDocument>.Projection.Include("_id"))
             .FirstOrDefaultAsync(cancellationToken);
         if (existing is null)
         {
@@ -51,11 +57,14 @@ public sealed class OfflinePackAdmissionLedger : IOfflinePackAdmissionLedger
                 // A concurrent caller created it. Proceed through the same bounded update.
             }
         }
-        var filter = identity & Builders<BsonDocument>.Filter.Lt("count", MaximumPilotReservations)
+        FilterDefinition<BsonDocument> filter = identity & Builders<BsonDocument>.Filter.Lt("count", MaximumPilotReservations)
             & Builders<BsonDocument>.Filter.Not(Builders<BsonDocument>.Filter.AnyEq("keys", key));
-        var update = Builders<BsonDocument>.Update.AddToSet("keys", key).Inc("count", 1);
-        var result = await collection.UpdateOneAsync(filter, update, cancellationToken: cancellationToken);
-        if (result.ModifiedCount == 1) return true;
+        UpdateDefinition<BsonDocument> update = Builders<BsonDocument>.Update.AddToSet("keys", key).Inc("count", 1);
+        UpdateResult result = await collection.UpdateOneAsync(filter, update, cancellationToken: cancellationToken);
+        if (result.ModifiedCount == 1)
+        {
+            return true;
+        }
         return await IsReservedAsync(request, cancellationToken);
     }
 }

@@ -16,11 +16,14 @@ public sealed class OfflinePackStorageBudget(IMongoDatabase database) : IOffline
 
     public async Task<bool> TryReserveAsync(string sha256, long bytes, CancellationToken cancellationToken)
     {
-        if (!OfflinePackStorageLimits.IsValid(sha256, bytes)) return false;
-        var filter = Builders<BsonDocument>.Filter;
-        var identity = filter.Eq("_id", BudgetId);
+        if (!OfflinePackStorageLimits.IsValid(sha256, bytes))
+        {
+            return false;
+        }
+        FilterDefinitionBuilder<BsonDocument> filter = Builders<BsonDocument>.Filter;
+        FilterDefinition<BsonDocument> identity = filter.Eq("_id", BudgetId);
         string field = "objects." + sha256;
-        var existing = await collection.Find(identity).Project(Builders<BsonDocument>.Projection.Include("_id"))
+        BsonDocument? existing = await collection.Find(identity).Project(Builders<BsonDocument>.Projection.Include("_id"))
             .FirstOrDefaultAsync(cancellationToken);
         if (existing is null)
         {
@@ -35,12 +38,15 @@ public sealed class OfflinePackStorageBudget(IMongoDatabase database) : IOffline
             }
             catch (MongoWriteException exception) when (exception.WriteError?.Category == ServerErrorCategory.DuplicateKey) { }
         }
-        var allowed = identity & filter.Exists(field, false)
+        FilterDefinition<BsonDocument> allowed = identity & filter.Exists(field, false)
             & filter.Lt("count", OfflinePackStorageLimits.MaximumObjects)
             & filter.Lte("bytes", OfflinePackStorageLimits.MaximumReservedBytes - bytes);
-        var update = Builders<BsonDocument>.Update.Set(field, bytes).Inc("count", 1).Inc("bytes", bytes);
-        var result = await collection.UpdateOneAsync(allowed, update, cancellationToken: cancellationToken);
-        if (result.ModifiedCount == 1) return true;
+        UpdateDefinition<BsonDocument> update = Builders<BsonDocument>.Update.Set(field, bytes).Inc("count", 1).Inc("bytes", bytes);
+        UpdateResult result = await collection.UpdateOneAsync(allowed, update, cancellationToken: cancellationToken);
+        if (result.ModifiedCount == 1)
+        {
+            return true;
+        }
         // A replay of the exact digest and length remains valid at the hard limit.
         return await collection.Find(identity & filter.Eq(field, bytes))
             .Project(Builders<BsonDocument>.Projection.Include("_id"))

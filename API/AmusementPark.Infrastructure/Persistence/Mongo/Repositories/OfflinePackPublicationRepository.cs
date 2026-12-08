@@ -22,24 +22,39 @@ public sealed class OfflinePackPublicationRepository : IOfflinePackPublicationSt
 
     public async Task<bool> IsCommittedAsync(OfflinePackBuildRequest request, CancellationToken cancellationToken)
     {
-        if (!request.IsValid()) return false;
-        var document = await ReadAsync(request, cancellationToken);
-        if (document is null) return false;
-        var state = Decode(document);
+        if (!request.IsValid())
+        {
+            return false;
+        }
+        BsonDocument? document = await ReadAsync(request, cancellationToken);
+        if (document is null)
+        {
+            return false;
+        }
+        OfflinePackPublicationState state = Decode(document);
         return state.Current.Request == request || state.Previous?.Request == request;
     }
 
     public async Task<bool> TryCommitAsync(OfflinePackPublication publication, CancellationToken cancellationToken)
     {
-        if (!OfflinePackPublicationTransition.IsValid(publication)) return false;
-        var request = publication.Request;
-        var current = await ReadAsync(request, cancellationToken);
-        var state = current is null ? null : Decode(current);
-        var next = OfflinePackPublicationTransition.Next(state, publication);
-        if (next is null) return false;
-        if (ReferenceEquals(state, next)) return true;
+        if (!OfflinePackPublicationTransition.IsValid(publication))
+        {
+            return false;
+        }
+        OfflinePackBuildRequest request = publication.Request;
+        BsonDocument? current = await ReadAsync(request, cancellationToken);
+        OfflinePackPublicationState? state = current is null ? null : Decode(current);
+        OfflinePackPublicationState? next = OfflinePackPublicationTransition.Next(state, publication);
+        if (next is null)
+        {
+            return false;
+        }
+        if (ReferenceEquals(state, next))
+        {
+            return true;
+        }
 
-        var replacement = Encode(Scope(request), next);
+        BsonDocument replacement = Encode(Scope(request), next);
         if (current is null)
         {
             try
@@ -55,9 +70,9 @@ public sealed class OfflinePackPublicationRepository : IOfflinePackPublicationSt
 
         // Match the exact previously read pointer. A losing writer never overwrites a
         // newer revision; cancellation after a successful write is safe to replay.
-        var filter = Builders<BsonDocument>.Filter.Eq("_id", Scope(request))
+        FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", Scope(request))
             & Builders<BsonDocument>.Filter.Eq("current", current["current"]);
-        var result = await collection.ReplaceOneAsync(filter, replacement,
+        ReplaceOneResult result = await collection.ReplaceOneAsync(filter, replacement,
             new ReplaceOptions { IsUpsert = false }, cancellationToken);
         return result.MatchedCount == 1;
     }

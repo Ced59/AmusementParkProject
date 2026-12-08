@@ -17,42 +17,56 @@ public sealed class OfflinePackCatalogReader(IMongoDatabase database, MongoDbSet
     public async Task<OfflinePackCatalogProjection?> ReadAsync(string parkId, string locale, CancellationToken cancellationToken)
     {
         if (locale is not ("fr" or "en" or "de" or "es" or "it" or "nl" or "pl" or "pt"))
+        {
             return null;
-        var parks = database.GetCollection<ParkDocument>(settings.ParksCollectionName);
-        var parkDoc = await parks.Find(x => x.Id == parkId && x.IsVisible
+        }
+        IMongoCollection<ParkDocument> parks = database.GetCollection<ParkDocument>(settings.ParksCollectionName);
+        ParkDocument? parkDoc = await parks.Find(x => x.Id == parkId && x.IsVisible
                 && x.AdminReviewStatus != AdminReviewStatus.NotRelevant && x.Status == ParkStatus.Operating)
             .Project<ParkDocument>(Builders<ParkDocument>.Projection
                 .Include(x => x.Id).Include(x => x.Name).Include(x => x.IsVisible)
                 .Include(x => x.AdminReviewStatus).Include(x => x.Status)
                 .Include(x => x.Latitude).Include(x => x.Longitude))
             .FirstOrDefaultAsync(cancellationToken);
-        if (parkDoc is null) return null;
-        var park = new Park { Id = parkDoc.Id, Name = parkDoc.Name, IsVisible = parkDoc.IsVisible,
+        if (parkDoc is null)
+        {
+            return null;
+        }
+        Park park = new Park { Id = parkDoc.Id, Name = parkDoc.Name, IsVisible = parkDoc.IsVisible,
             AdminReviewStatus = parkDoc.AdminReviewStatus, Status = parkDoc.Status };
-        if (!park.IsPubliclyDiscoverable()) return null;
+        if (!park.IsPubliclyDiscoverable())
+        {
+            return null;
+        }
 
-        var zoneCollection = database.GetCollection<ParkZoneDocument>(settings.ParkZonesCollectionName);
-        var zones = await zoneCollection.Find(x => x.ParkId == parkId && x.IsVisible)
+        IMongoCollection<ParkZoneDocument> zoneCollection = database.GetCollection<ParkZoneDocument>(settings.ParkZonesCollectionName);
+        List<ParkZoneDocument> zones = await zoneCollection.Find(x => x.ParkId == parkId && x.IsVisible)
             .Project<ParkZoneDocument>(Builders<ParkZoneDocument>.Projection
                 .Include(x => x.Id).Include(x => x.SortOrder).Include(x => x.Latitude).Include(x => x.Longitude)
                 .ElemMatch(x => x.Names, n => n.LanguageCode == locale))
             .SortBy(x => x.Id).Limit(OfflinePackProjectionCodec.MaximumZones + 1).ToListAsync(cancellationToken);
-        if (zones.Count > OfflinePackProjectionCodec.MaximumZones) throw new FormatException("projection_zones");
-        var zoneRecords = new List<OfflinePackZoneRecord>(zones.Count);
-        var points = new List<OfflinePackPointRecord>();
+        if (zones.Count > OfflinePackProjectionCodec.MaximumZones)
+        {
+            throw new FormatException("projection_zones");
+        }
+        List<OfflinePackZoneRecord> zoneRecords = new List<OfflinePackZoneRecord>(zones.Count);
+        List<OfflinePackPointRecord> points = new List<OfflinePackPointRecord>();
         AddPoint(points, "park", parkId, "position", parkDoc.Latitude, parkDoc.Longitude);
-        foreach (var zone in zones)
+        foreach (ParkZoneDocument zone in zones)
         {
             cancellationToken.ThrowIfCancellationRequested();
             string? name = zone.Names.SingleOrDefault()?.Value;
             // Do not infer the language of the legacy name or fall back silently.
-            if (string.IsNullOrWhiteSpace(name)) return null;
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return null;
+            }
             zoneRecords.Add(new(zone.Id, name, zone.SortOrder));
             AddPoint(points, "zone", zone.Id, "position", zone.Latitude, zone.Longitude);
         }
-        var zoneIds = zoneRecords.Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
-        var itemCollection = database.GetCollection<ParkItemDocument>(settings.ParkItemsCollectionName);
-        var items = await itemCollection.Find(x => x.ParkId == parkId && x.IsVisible
+        HashSet<string> zoneIds = zoneRecords.Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
+        IMongoCollection<ParkItemDocument> itemCollection = database.GetCollection<ParkItemDocument>(settings.ParkItemsCollectionName);
+        List<ParkItemDocument> items = await itemCollection.Find(x => x.ParkId == parkId && x.IsVisible
                 && x.AdminReviewStatus != AdminReviewStatus.NotRelevant)
             .Project<ParkItemDocument>(Builders<ParkItemDocument>.Projection
                 .Include(x => x.Id).Include(x => x.ZoneId).Include(x => x.Name)
@@ -60,21 +74,30 @@ public sealed class OfflinePackCatalogReader(IMongoDatabase database, MongoDbSet
                 .Include(x => x.Latitude).Include(x => x.Longitude)
                 .Include("attractionDetails.status").Include(x => x.AttractionLocations))
             .SortBy(x => x.Id).Limit(OfflinePackProjectionCodec.MaximumItems + 1).ToListAsync(cancellationToken);
-        if (items.Count > OfflinePackProjectionCodec.MaximumItems) throw new FormatException("projection_items");
-        var itemRecords = new List<OfflinePackItemRecord>(items.Count);
-        foreach (var item in items)
+        if (items.Count > OfflinePackProjectionCodec.MaximumItems)
+        {
+            throw new FormatException("projection_items");
+        }
+        List<OfflinePackItemRecord> itemRecords = new List<OfflinePackItemRecord>(items.Count);
+        foreach (ParkItemDocument item in items)
         {
             cancellationToken.ThrowIfCancellationRequested();
             string? status = item.AttractionDetails?.Status;
             if (item.Category == ParkItemCategory.Attraction
                 ? !ParkItemStatusNormalizer.IsOperating(status)
-                : ParkItemStatusNormalizer.IsClosedForPublicBrowsing(status)) continue;
+                : ParkItemStatusNormalizer.IsClosedForPublicBrowsing(status))
+            {
+                continue;
+            }
             // A hidden or absent zone must never be disclosed via a child reference.
             string? zoneId = item.ZoneId is not null && zoneIds.Contains(item.ZoneId) ? item.ZoneId : null;
             itemRecords.Add(new(item.Id, item.Name, zoneId, item.Category.ToString(), item.Type.ToString()));
             AddPoint(points, "item", item.Id, "position", item.Latitude, item.Longitude);
-            var locations = item.AttractionLocations;
-            if (locations is null) continue;
+            AttractionLocationsDocument? locations = item.AttractionLocations;
+            if (locations is null)
+            {
+                continue;
+            }
             AddPoint(points, "item", item.Id, "entrance", locations.Entrance);
             AddPoint(points, "item", item.Id, "exit", locations.Exit);
             AddPoint(points, "item", item.Id, "fastPassEntrance", locations.FastPassEntrance);
@@ -89,7 +112,10 @@ public sealed class OfflinePackCatalogReader(IMongoDatabase database, MongoDbSet
     private static void AddPoint(List<OfflinePackPointRecord> points, string entity, string id, string kind, double? latitude, double? longitude)
     {
         if (latitude is not double lat || longitude is not double lon || !double.IsFinite(lat) || !double.IsFinite(lon)
-            || lat is < -90 or > 90 || lon is < -180 or > 180) return;
+            || lat is < -90 or > 90 || lon is < -180 or > 180)
+        {
+            return;
+        }
         points.Add(new(entity, id, kind, (long)Math.Round(lat * 1_000_000, MidpointRounding.AwayFromZero),
             (long)Math.Round(lon * 1_000_000, MidpointRounding.AwayFromZero)));
     }
