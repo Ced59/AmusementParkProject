@@ -15,6 +15,8 @@ internal object PackSchemaValidator {
 
     private val manifest by lazy { Json.parseToJsonElement(PackSchemas.manifest).jsonObject }
     private val envelope by lazy { Json.parseToJsonElement(PackSchemas.envelope).jsonObject }
+    private val catalog by lazy { Json.parseToJsonElement(PackSchemas.catalog).jsonObject }
+    fun catalog(value: JsonElement) = validate(value, catalog)
     fun manifest(value: JsonElement) = validate(value, manifest)
     fun envelope(value: JsonElement) = validate(value, envelope)
 

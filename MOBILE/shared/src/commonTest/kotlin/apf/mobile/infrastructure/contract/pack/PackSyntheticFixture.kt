@@ -8,4 +8,5 @@ internal object PackSyntheticFixture {
     const val payloadSha256 = "9fcd10a0fced76343b661f6eb6bd41dc5c7244c9e1670af8709f9a0e7094e070"
     const val signatureBase64Url = "DBu7QGOJ36poWwHjIxBpuynQ1CsSg95N70raNT3dKFDkVcz-E5zIQhOp_1S3A1Lzgh7jg-Y1B1Nsq7ez4BUoiQ"
     const val publicKeySpkiBase64Url = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEaxfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpZP40Li_hp_m47n60p8D54WK84zV2sxXs7LtkBoN79R9Q"
+    const val catalogBase64 = "H4sIAAAAAAAC/6tWKkgsyvZMUbJSSsusKCktStUFCSjpKGUWh2UWZyblpCpZlRSVpuoo5SXmAtlKAYlFyQppmcklmWlKtQDNFxOmPwAAAA=="
 }

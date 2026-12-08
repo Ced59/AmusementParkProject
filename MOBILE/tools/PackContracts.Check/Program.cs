@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Apf.Mobile.PackContracts;
@@ -121,4 +122,16 @@ RejectChunk(() => PackChunkIntegrity.VerifyTransfer(new MemoryStream(corrupted),
 RejectChunk(() => PackChunkIntegrity.VerifyTransfer(new MemoryStream(chunkBytes[..^1]), chunk), "truncated chunk");
 RejectChunk(() => PackChunkIntegrity.VerifyTransfer(new MemoryStream(chunkBytes), chunk with { TransferBytes = 1 }), "oversized chunk");
 RejectChunk(() => PackChunkIntegrity.VerifyGzipExpansion(new MemoryStream(chunkBytes), chunk with { ExpandedBytes = 1 }), "expansion bomb bound");
-Console.WriteLine("APF_PACK_DOTNET synthetic signature, schema, semantic, trust and chunk checks passed");
+var sortedInput = manifest with
+{
+    Sources = new[] { manifest.Sources[0] with { Id = "extra-source" }, manifest.Sources[0] },
+    Rights = new[] { manifest.Rights[0] with { Id = "extra-right" }, manifest.Rights[0] }
+};
+var reordered = sortedInput with { Sources = sortedInput.Sources.Reverse().ToArray(), Rights = sortedInput.Rights.Reverse().ToArray() };
+var deterministic = PackManifestWriter.Write(sortedInput, schema.RootElement, context);
+if (!deterministic.SequenceEqual(PackManifestWriter.Write(reordered, schema.RootElement, context)))
+    throw new Exception("Nondeterministic manifest bytes");
+var generatedSignature = PackContractReader.EncodeBase64Url(replacement.SignData(deterministic, HashAlgorithmName.SHA256,
+    DSASignatureFormat.IeeeP1363FixedFieldConcatenation));
+_ = PackContractReader.Read(Envelope(deterministic, next.Id, "ES256-P1363", generatedSignature), overlap, schema.RootElement, context);
+Console.WriteLine("APF_PACK_DOTNET synthetic signature, schema, semantic, trust, chunk and deterministic payload checks passed");

@@ -1,6 +1,6 @@
 # IMP-014 — Offline pack contract v1 (initial draft)
 
-This is a **disabled, synthetic contract**, not an endpoint or a downloadable pack. The example is unsigned but its synthetic gzip chunk has real sizes and SHA-256; it must never be treated as an authentic signed artifact. No production key, real park, third-party map, user data or network traffic is introduced.
+This is a **disabled, synthetic contract**, not an endpoint or a downloadable pack. The synthetic manifest and its gzip chunk have real sizes, SHA-256 and a signature vector using a deliberately public test key; never accept them as production artifacts. No production key, real park, third-party map, user data or network traffic is introduced.
 
 ## Wire profile
 
@@ -17,7 +17,7 @@ Reject duplicate JSON members, duplicate IDs and paths, unsupported locale/versi
 
 ## Public record and byte integrity
 
-The minimal public park record has a closed v1 schema (park id, visible=true, name). .NET and Python gates additionally require independently supplied source visibility, offline right and exact resolved locale; Kotlin rejects unexpected fields, wrong park and hidden records. The gates are not connected to the database. Real catalogue projection and role-specific extended item/zone/point content belong to IMP-015/017; no pack may be published on this minimal proof alone. The isolated .NET checker hashes the actual compressed fixture in a bounded streaming pass, tests wrong bytes/length and limits decompression to the signed expansion size. No download/install pipeline exists yet.
+The minimal public park record has a closed v1 schema (park id, visible=true, name). .NET and Python gates additionally require independently supplied source visibility, offline right and exact resolved locale; Kotlin rejects unexpected fields, wrong park and hidden records. The gates are not connected to the database. Real catalogue projection and role-specific extended item/zone/point content belong to IMP-015/017; no pack may be published on this minimal proof alone. The isolated .NET checker hashes the actual compressed fixture in a bounded streaming pass, tests wrong bytes/length and limits decompression to the signed expansion size. Kotlin now verifies the same transferred bytes using a 32 KiB buffer and native SHA-256 (JCA / Apple CommonCrypto); rejects truncation, trailing bytes, corruption and invalid read sizes. Mobile decompression/stream lifecycle and immutable staging belong to IMP-018/019. Kotlin validates the public record against the same generated schema rather than maintaining a second field list. The .NET payload writer sorts sources, rights, chunks and required capabilities using ordinal order while preserving fallback locale priority; signature verification is over exact bytes, not reconstructed JSON. ECDSA signatures themselves are not required to be deterministic. No download/install pipeline exists yet.
 
 ## Remaining work before IMP-014 completion
 

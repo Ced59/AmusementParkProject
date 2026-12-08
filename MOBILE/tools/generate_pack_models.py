@@ -59,12 +59,15 @@ def generate(manifest, envelope):
         return json.dumps(value, ensure_ascii=False).replace("$", "\\$")
     schemas = header + "internal object PackSchemas {\n"
     schemas += "    const val manifest = " + quote(json.dumps(manifest, ensure_ascii=False, separators=(",", ":"))) + "\n"
-    schemas += "    const val envelope = " + quote(json.dumps(envelope, ensure_ascii=False, separators=(",", ":"))) + "\n}\n"
+    schemas += "    const val envelope = " + quote(json.dumps(envelope, ensure_ascii=False, separators=(",", ":"))) + "\n"
+    catalog = json.loads((ROOT / "catalog-record-v1.schema.json").read_bytes())
+    schemas += "    const val catalog = " + quote(json.dumps(catalog, ensure_ascii=False, separators=(",", ":"))) + "\n}\n"
     vector = json.loads((ROOT / "fixtures/signature-v1.synthetic.json").read_bytes())
     fixture = header + "internal object PackSyntheticFixture {\n"
     fixture += "    const val payload = " + quote((ROOT / "fixtures/manifest-v1.synthetic.json").read_bytes().decode("utf-8")) + "\n"
     for field in ("keyId", "algorithm", "payloadSha256", "signatureBase64Url", "publicKeySpkiBase64Url"):
         fixture += "    const val " + field + " = " + quote(vector[field]) + "\n"
+    fixture += "    const val catalogBase64 = " + quote((ROOT / "fixtures/catalog.json.gz.base64").read_text().strip()) + "\n"
     fixture += "}\n"
     return {KOTLIN: kotlin.encode("utf-8"), DOTNET: cs.encode("utf-8"),
             SCHEMAS: schemas.encode("utf-8"), FIXTURE: fixture.encode("utf-8")}
