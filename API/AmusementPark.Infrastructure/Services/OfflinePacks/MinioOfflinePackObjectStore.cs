@@ -12,16 +12,17 @@ namespace AmusementPark.Infrastructure.Services.OfflinePacks;
 /// </summary>
 public sealed class MinioOfflinePackObjectStore : IOfflinePackObjectStore
 {
-    private const int MaximumObjectBytes = 256 * 1024;
+    private readonly IOfflinePackStorageBudget budget;
     private readonly IMinioClient client;
     private readonly string bucket;
 
-    public MinioOfflinePackObjectStore(IMinioClient client, string privateBucket, string imageBucket)
+    public MinioOfflinePackObjectStore(IMinioClient client, string privateBucket, string imageBucket, IOfflinePackStorageBudget budget)
     {
         ArgumentNullException.ThrowIfNull(client);
         if (string.IsNullOrWhiteSpace(privateBucket) || string.IsNullOrWhiteSpace(imageBucket)
             || string.Equals(privateBucket, imageBucket, StringComparison.OrdinalIgnoreCase))
             throw new ArgumentException("A distinct private pack bucket is required.");
+        this.budget = budget ?? throw new ArgumentNullException(nameof(budget));
         this.client = client;
         this.bucket = privateBucket;
     }
@@ -30,13 +31,15 @@ public sealed class MinioOfflinePackObjectStore : IOfflinePackObjectStore
         ReadOnlyMemory<byte> bytes, string contentType, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (bytes.Length is <= 0 or > MaximumObjectBytes ||
+        if (bytes.Length is <= 0 or > OfflinePackStorageLimits.MaximumObjectBytes ||
             contentType is not ("application/gzip" or "application/json"))
             throw new FormatException("pack_object_limit");
         // Snapshot the bounded caller buffer so the bytes cannot change between hash and PUT.
         byte[] content = bytes.ToArray();
         string hash = Convert.ToHexString(SHA256.HashData(content)).ToLowerInvariant();
         string key = $"v1/sha256/{hash[..2]}/{hash}";
+        if (!await budget.TryReserveAsync(hash, content.LongLength, cancellationToken))
+            throw new FormatException("pack_storage_quota");
         try
         {
             var stat = await client.StatObjectAsync(new StatObjectArgs().WithBucket(bucket).WithObject(key), cancellationToken);

@@ -48,10 +48,12 @@ internal static class OfflinePackServiceCollectionExtensions
         services.AddScoped<IOfflinePackAdmissionLedger, OfflinePackAdmissionLedger>();
         services.AddScoped<IOfflinePackPublicationStore, OfflinePackPublicationRepository>();
         services.AddScoped<IOfflinePackGenerationLock, OfflinePackGenerationLock>();
+        services.AddScoped<IOfflinePackStorageBudget, OfflinePackStorageBudget>();
         services.AddSingleton<IOfflinePackSigner>(_ => new FileOfflinePackSigner(settings.SigningKeyId, settings.SigningKeyPath));
         services.AddSingleton<IOfflinePackTrustProvider>(_ => new PinnedOfflinePackTrustProvider(settings.TrustRegistryPath));
         services.AddScoped<IOfflinePackObjectStore>(provider => new MinioOfflinePackObjectStore(
-            provider.GetRequiredKeyedService<IMinioClient>("offline-pack-storage"), settings.StorageBucket, images.Bucket));
+            provider.GetRequiredKeyedService<IMinioClient>("offline-pack-storage"), settings.StorageBucket, images.Bucket,
+            provider.GetRequiredService<IOfflinePackStorageBudget>()));
         services.AddScoped<OfflinePackAdmissionService>();
         services.AddScoped<IDurableBackgroundJobHandler, OfflinePackGenerationJobHandler>();
         return services;
