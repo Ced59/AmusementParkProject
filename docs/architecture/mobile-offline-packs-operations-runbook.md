@@ -36,3 +36,7 @@ En cas d'incident : bloquer les nouveaux téléchargements par la policy (IMP-01
 ## Preuves à conserver
 
 SHA/PR, CI, revue authentifiée, résultats exacts, configuration non secrète, mesures et périmètre, anomalies et décision de repli. Statuts séparés : fixture CI / staging / production / recette physique. MOB-OPS-02, BUD et conditions de passage ne sont soldés qu'avec les preuves demandées par la roadmap. Aucun APK pour IMP-015 seul.
+
+## Qualification ACL Mongo isolée (tranche suivante)
+
+Le runner utilise maintenant Mongo avec authentification, un administrateur jetable uniquement pour le provisionnement des fixtures et deux identités distinctes : runtime `readWrite` sur sa base, approbation `read` sur sa propre base. Le test vérifie les accès positifs et les refus explicites code 13 de lecture/écriture croisée, écriture d'approbation par le lecteur et suppression par runtime. Les données de fixture restent intactes. Les mots de passe aléatoires ne sont pas des secrets de production. La preuve reste à constater en CI ; les autres scénarios utilisent encore l'administrateur fixture et ne prouvent pas le parcours E2E sous identité restreinte. MinIO ACL/quota, staging représentatif, approbation réelle et preuves opérationnelles restent ouverts. Aucun déploiement VPS.
