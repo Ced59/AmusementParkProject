@@ -14,6 +14,8 @@ public static class OfflinePackPublicationTransition
         value.Request.IsValid() && IsHash(value.PayloadSha256)
         && ValidObject(value.Catalog) && ValidObject(value.Envelope)
         && value.AdditionalChunks.Count <= (value.Request.Tier == "complete" ? 3 + OfflinePackMediaPolicy.MaximumAssets : 3)
+        && value.AdditionalChunks.Count(x => x.Path.StartsWith("images/", StringComparison.Ordinal)) <= OfflinePackMediaPolicy.MaximumImages
+        && value.AdditionalChunks.Count(x => x.Path.StartsWith("plans/", StringComparison.Ordinal)) <= OfflinePackMediaPolicy.MaximumPlans
         && value.AdditionalChunks.Select(x => x.Path).Distinct(StringComparer.Ordinal).Count() == value.AdditionalChunks.Count
         && value.AdditionalChunks.All(x => (x.Path is "items.json.gz" or "points.json.gz" or "zones.json.gz"
             || value.Request.Tier == "complete" && OfflinePackMediaPolicy.IsPath(x.Path)) && ValidObject(x.Object));

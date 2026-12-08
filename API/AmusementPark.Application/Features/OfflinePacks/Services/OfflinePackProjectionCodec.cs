@@ -76,7 +76,7 @@ public static class OfflinePackProjectionCodec
         var lines = frame.ToList();
         if (media is { Count: > 0 })
         {
-            OfflinePackMediaPolicy.Validate(media);
+            OfflinePackMediaPolicy.ValidateOwners(projection, media);
             foreach (var asset in media.OrderBy(x => x.Path, StringComparer.Ordinal))
             {
                 var metadata = JsonSerializer.SerializeToUtf8Bytes(new { asset.PublicId, asset.Path, asset.Role, asset.ContentType, asset.Attribution });

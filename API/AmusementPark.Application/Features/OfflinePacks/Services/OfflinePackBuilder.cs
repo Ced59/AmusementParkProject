@@ -7,7 +7,7 @@ using Apf.Mobile.PackContracts;
 
 namespace AmusementPark.Application.Features.OfflinePacks.Services;
 
-/// <summary>Bounded public catalogue metadata generator. No media, map tiles, private fields,
+/// <summary>Bounded public catalogue and already-published media generator. No map tiles, private fields,
 /// user data, signing keys, storage or network. A qualified projection is mandatory for real jobs.</summary>
 public sealed class OfflinePackBuilder
 {
@@ -47,8 +47,10 @@ public sealed class OfflinePackBuilder
                 additional.Add(Compress(role, roles[role], input.CatalogRightId, cancellationToken));
         }
         OfflinePackMediaPolicy.Validate(input.Media);
+        if (input.Projection is not null) OfflinePackMediaPolicy.ValidateOwners(input.Projection, input.Media);
         if (template.Tier == "essential" && input.Media.Count != 0 ||
-            template.Tier == "complete" && (input.Projection is null || input.Media.Count == 0))
+            template.Tier == "complete" && (input.Projection is null || input.Media.Count == 0
+                || string.CompareOrdinal(template.PublishedAtUtc, "2026-12-08T00:00:00Z") < 0))
             throw new FormatException("pack_media_tier");
         foreach (var media in input.Media.OrderBy(x => x.Path, StringComparer.Ordinal))
         {

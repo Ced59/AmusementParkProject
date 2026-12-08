@@ -37,12 +37,24 @@ public static class OfflinePackMediaPolicy
         foreach (var asset in assets)
         {
             _ = RequireSegment(asset.PublicId);
-            if (!IsPath(asset.Path) || !asset.Path.EndsWith("." + Extension(asset.ContentType), StringComparison.Ordinal)
+            if (!IsPath(asset.Path) || !asset.Path.EndsWith("/" + asset.PublicId + "." + Extension(asset.ContentType), StringComparison.Ordinal)
                 || asset.Role != (asset.Path.StartsWith("plans/", StringComparison.Ordinal) ? "plan" : "image")
                 || string.IsNullOrWhiteSpace(asset.Attribution) || asset.Attribution.Length > 500
                 || asset.Bytes.Length is <= 0 or > OfflinePackStorageLimits.MaximumObjectBytes
                 || !HasExpectedHeader(asset.Bytes, asset.ContentType))
                 throw new FormatException("pack_media_invalid");
+        }
+    }
+
+    public static void ValidateOwners(OfflinePackCatalogProjection projection, IReadOnlyList<OfflinePackMediaAsset> assets)
+    {
+        Validate(assets);
+        var itemIds = projection.Items.Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var asset in assets)
+        {
+            if (asset.Path.StartsWith("images/items/", StringComparison.Ordinal)
+                && !itemIds.Contains(asset.Path.Split('/')[2]))
+                throw new FormatException("pack_media_owner");
         }
     }
 

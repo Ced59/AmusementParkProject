@@ -5,6 +5,9 @@ using AmusementPark.Application.Features.BackgroundJobs.Models;
 using AmusementPark.Application.Features.OfflinePacks.Ports;
 using AmusementPark.Application.Features.OfflinePacks.Services;
 using AmusementPark.Core.Domain.Parks;
+using AmusementPark.Core.Domain.Images;
+using AmusementPark.Infrastructure.Configuration.Images;
+using AmusementPark.Infrastructure.Persistence.Mongo.Documents.Images;
 using AmusementPark.Infrastructure.Configuration.Mongo;
 using AmusementPark.Infrastructure.Persistence.Mongo.Documents.Parks;
 using AmusementPark.Infrastructure.Persistence.Mongo.Documents.Common;
@@ -268,6 +271,74 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
             await minio.GetObjectAsync(new GetObjectArgs().WithBucket(bucket).WithObject(objectKey)
                 .WithCallbackStream((stream, token) => stream.CopyToAsync(memory, token)), ct);
             return memory.ToArray();
+        }
+    }
+
+    [OfflinePackIntegrationFact]
+    public async Task PublicMediaReaderIncludesOnlyPublishedLocalParkMedia()
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        var ct = timeout.Token;
+        var db = CreateFixtureDatabase();
+        var settings = new MongoDbSettings();
+        var parks = db.GetCollection<ParkDocument>(settings.ParksCollectionName);
+        await parks.InsertOneAsync(new ParkDocument
+        {
+            Id = "fixture-park", Name = "Synthetic park", IsVisible = true, Status = ParkStatus.Operating,
+            OfficialMaps = new()
+            {
+                new() { Id = "plan-public", Year = 2026, IsVisible = true, LanguageCode = "fr", ContentType = "application/pdf", StorageKey = "fixture/plan.pdf" },
+                new() { Id = "plan-hidden", Year = 2027, IsVisible = false, LanguageCode = "fr", ContentType = "application/pdf", StorageKey = "fixture/hidden.pdf" }
+            }
+        }, cancellationToken: ct);
+        var images = db.GetCollection<ImageDocument>(settings.ImagesCollectionName);
+        ImageDocument Photo(string id, ImageOwnerType owner, string ownerId, bool published) => new()
+        {
+            Id = id, Path = "fixture/" + id, OwnerType = owner, OwnerId = ownerId, IsPublished = published,
+            Category = owner == ImageOwnerType.ParkItem ? ImageCategory.ParkItem : ImageCategory.Park,
+            Credits = new() { new() { LanguageCode = "fr", Value = "Synthetic credit " + id } }
+        };
+        await images.InsertManyAsync(new[]
+        {
+            Photo("public-park-photo", ImageOwnerType.Park, "fixture-park", true),
+            Photo("public-item-photo", ImageOwnerType.ParkItem, "ride-visible", true),
+            Photo("hidden-item-photo", ImageOwnerType.ParkItem, "ride-hidden", true),
+            Photo("draft-photo", ImageOwnerType.Park, "fixture-park", false),
+            Photo("user-photo", ImageOwnerType.User, "fixture-park", true)
+        }, cancellationToken: ct);
+        var minio = new MinioClient().WithEndpoint("127.0.0.1", FixturePort("APF_OFFLINE_FIXTURE_MINIO_PORT"))
+            .WithCredentials("apf-fixture", Environment.GetEnvironmentVariable("APF_OFFLINE_FIXTURE_MINIO_PASSWORD")!)
+            .WithSSL(false).Build();
+        const string bucket = "apf-offline-media-source";
+        await minio.MakeBucketAsync(new MakeBucketArgs().WithBucket(bucket), ct);
+        byte[] png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=");
+        foreach (var id in new[] { "public-park-photo", "public-item-photo", "hidden-item-photo", "draft-photo", "user-photo" })
+            await Put("fixture/" + id + ".png", "image/png", png);
+        await Put("fixture/plan.pdf", "application/pdf", "%PDF-1.4\n%%EOF"u8.ToArray());
+        await Put("fixture/hidden.pdf", "application/pdf", "%PDF-1.4\n%%EOF"u8.ToArray());
+        var projection = new OfflinePackCatalogProjection(
+            new Park { Id = "fixture-park", Name = "Synthetic park", IsVisible = true, Status = ParkStatus.Operating },
+            Array.Empty<OfflinePackZoneRecord>(),
+            new[] { new OfflinePackItemRecord("ride-visible", "Ride", null, "Attraction", "RollerCoaster") },
+            Array.Empty<OfflinePackPointRecord>());
+        var reader = new MinioOfflinePackMediaReader(db, settings, minio, new MinioImageStorageSettings { Bucket = bucket });
+        var media = await reader.ReadAsync(projection, "fr", ct);
+        Assert.Equal(new[] { "images/items/ride-visible/public-item-photo.png", "images/park/public-park-photo.png", "plans/plan-public.pdf" },
+            media.Select(x => x.Path).OrderBy(x => x, StringComparer.Ordinal));
+        var photo = Assert.Single(media, x => x.PublicId == "public-item-photo");
+        Assert.Equal("Synthetic credit public-item-photo", photo.Attribution);
+        Assert.Equal(png, photo.Bytes);
+        Assert.DoesNotContain(await reader.ReadAsync(projection, "en", ct), x => x.Role == "plan");
+        await images.UpdateOneAsync(x => x.Id == "public-item-photo", Builders<ImageDocument>.Update.Set(x => x.IsPublished, false), cancellationToken: ct);
+        Assert.NotEqual(OfflinePackProjectionCodec.Fingerprint(projection, media),
+            OfflinePackProjectionCodec.Fingerprint(projection, await reader.ReadAsync(projection, "fr", ct)));
+        output.WriteLine("APF_OFFLINE_MEDIA public catalogue media only, credits and withdrawal fingerprint passed");
+
+        async Task Put(string path, string mime, byte[] bytes)
+        {
+            using var stream = new MemoryStream(bytes, writable: false);
+            await minio.PutObjectAsync(new PutObjectArgs().WithBucket(bucket).WithObject(path)
+                .WithStreamData(stream).WithObjectSize(bytes.Length).WithContentType(mime), ct);
         }
     }
 
