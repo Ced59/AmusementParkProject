@@ -17,7 +17,16 @@ BUILT_PRODUCTS_DIR="$PWD/build/ios" UNLOCALIZED_RESOURCES_FOLDER_PATH=APF.app \
     ./gradlew --no-daemon :shared:syncComposeResourcesForIos \
     -Pcompose.ios.resources.platform=iphonesimulator -Pcompose.ios.resources.archs="$arch"
 test -n "$(find build/ios/APF.app/compose-resources -type f -print -quit)"
-xcrun --sdk iphonesimulator swiftc -parse-as-library -sdk "$sdk" -target "${arch}-apple-ios16.0-simulator" -F "$framework" -framework ApfShared -lsqlite3 iosApp/APFApp.swift -o build/ios/APF.app/APF
+# AndroidX cinterop retains wrappers for optional SQLite extension-loading symbols
+# absent on iOS. Remove unreachable code just as Xcode release links do.
+# Reachable undefined symbols remain fatal; do not allow dynamic lookup or stubs.
+xcrun --sdk iphonesimulator swiftc -Xlinker -dead_strip -parse-as-library -sdk "$sdk" -target "${arch}-apple-ios16.0-simulator" -F "$framework" -framework ApfShared -lsqlite3 iosApp/APFApp.swift -o build/ios/APF.app/APF
+# Ensure the linked host does not import either unsupported optional symbol.
+undefined_symbols="$(xcrun nm -u build/ios/APF.app/APF)"
+if grep -Eq '(^|[[:space:]])_sqlite3_(enable_load_extension|load_extension)([[:space:]]|$)' <<< "$undefined_symbols"; then
+  echo "Unsupported SQLite extension import" >&2
+  exit 1
+fi
 python3 - "$version" "$build" <<'PY'
 import plistlib, sys
 with open("build/ios/APF.app/Info.plist", "wb") as stream:
