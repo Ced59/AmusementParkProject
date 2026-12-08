@@ -37,17 +37,14 @@ public sealed class PublicMobileCapabilitiesController : ControllerBase
         MobileCapabilitiesSettings settings;
         try
         {
-            settings = this.configuration.GetSection(MobileCapabilitiesSettings.SectionName)
-                .Get<MobileCapabilitiesSettings>() ?? new MobileCapabilitiesSettings();
+            IConfigurationSection section = this.configuration.GetSection(MobileCapabilitiesSettings.SectionName);
+            settings = section.GetValue<bool>(nameof(MobileCapabilitiesSettings.Enabled))
+                ? section.Get<MobileCapabilitiesSettings>() ?? new MobileCapabilitiesSettings()
+                : new MobileCapabilitiesSettings();
         }
         catch (InvalidOperationException)
         {
             return this.StatusCode(StatusCodes.Status503ServiceUnavailable);
-        }
-
-        if (!settings.Enabled)
-        {
-            settings = new MobileCapabilitiesSettings();
         }
 
         if (!settings.IsValid())

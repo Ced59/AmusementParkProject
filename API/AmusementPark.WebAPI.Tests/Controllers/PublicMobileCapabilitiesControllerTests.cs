@@ -23,6 +23,8 @@ public sealed class PublicMobileCapabilitiesControllerTests
         {
             ["MobileCapabilities:Maintenance"] = "true",
             ["MobileCapabilities:CatalogEnabled"] = "false",
+            ["MobileCapabilities:MaximumPackSchema"] = "invalid",
+            ["MobileCapabilities:TtlSeconds"] = "invalid",
         });
 
         PublicMobileCapabilitiesDto result = Read(await controller.GetAsync());
