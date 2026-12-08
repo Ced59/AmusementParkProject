@@ -1,6 +1,7 @@
 package apf.mobile.android
 
 import android.os.Bundle
+import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -8,6 +9,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.view.WindowCompat
 import apf.mobile.presentation.ApfApp
 import apf.mobile.application.LocalPreferences
+import apf.mobile.application.DiagnosticContext
+import apf.mobile.application.DiagnosticPlatform
 import java.util.UUID
 
 class MainActivity : ComponentActivity() {
@@ -26,13 +29,19 @@ class MainActivity : ComponentActivity() {
             override fun onboardingDismissed(): Boolean = store.getBoolean("onboarding_dismissed", false)
             override fun dismissOnboarding() { store.edit().putBoolean("onboarding_dismissed", true).apply() }
         }
+        val diagnosticContext = if (BuildConfig.APF_ENVIRONMENT == "dev") DiagnosticContext(
+            platform = DiagnosticPlatform.ANDROID,
+            build = BuildConfig.VERSION_CODE,
+            osMajor = Build.VERSION.RELEASE.substringBefore('.').toIntOrNull(),
+            androidSdk = Build.VERSION.SDK_INT,
+        ) else DiagnosticContext()
         setContent {
             ApfApp(BuildConfig.APF_ENVIRONMENT, BuildConfig.VERSION_NAME, preferences, onAppearanceChanged = { dark ->
                 WindowCompat.getInsetsController(window, window.decorView).apply {
                     isAppearanceLightStatusBars = !dark
                     isAppearanceLightNavigationBars = !dark
                 }
-            }) { enabled, onBack ->
+            }, diagnosticContext = diagnosticContext) { enabled, onBack ->
                 BackHandler(enabled, onBack)
             }
         }
