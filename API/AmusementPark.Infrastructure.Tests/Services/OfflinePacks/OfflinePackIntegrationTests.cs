@@ -218,7 +218,8 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
             using var schema = JsonDocument.Parse(schemaStream);
             var validation = new PackValidationContext(parkId, "fr", "essential", "android", "0.2.0", now, true,
                 new HashSet<string> { "catalog" }, 0, new HashSet<string>());
-            var manifest = PackContractReader.Read(envelope, await trust.GetAsync(ct), schema.RootElement, validation);
+            var snapshot = await trust.GetAsync(ct);
+            var manifest = PackContractReader.Read(envelope, snapshot, schema.RootElement, validation);
             Assert.Equal(4, manifest.Chunks.Count);
             foreach (var chunk in manifest.Chunks)
             {
@@ -253,7 +254,8 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
             Assert.Equal(1, await cleanup.RunBatchAsync(ct));
             await Assert.ThrowsAsync<Minio.Exceptions.ObjectNotFoundException>(() =>
                 minio.StatObjectAsync(new StatObjectArgs().WithBucket(bucket).WithObject(orphan.Key), ct));
-            Assert.Equal(envelope, await ReadObject(pointer.Current.Envelope.Key));
+            var retainedEnvelope = await ReadObject(pointer.Current.Envelope.Key);
+            Assert.Equal(envelope, retainedEnvelope);
             Assert.Equal(5, (await new OfflinePackCleanupInventory(db).ReadReservationsAsync(ct)).Count);
             Assert.Equal(0, await cleanup.RunBatchAsync(ct));
             output.WriteLine("APF_OFFLINE_E2E verified signed four-chunk pack, hidden records excluded, exact retry, orphan cleanup and retained manifest");
