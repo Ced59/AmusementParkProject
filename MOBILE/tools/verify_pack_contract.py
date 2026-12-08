@@ -5,7 +5,6 @@ import gzip
 import hashlib
 import json
 import re
-from pathlib import Path
 
 from generate_pack_models import ROOT, verify_generated
 
@@ -36,6 +35,7 @@ def require(condition, code):
 
 def parse_strict(raw, limit=MAX_PAYLOAD):
     require(len(raw) <= limit, "size")
+    # Python JSON is only the bounded build-time reference, not the device reader.
     def pairs(items):
         result = {}
         for k, v in items:
@@ -87,7 +87,7 @@ def shape(value, schema):
     elif kind == "boolean":
         require(type(value) is bool, "boolean")
     elif kind == "string":
-        require(type(value) is str and schema["minLength"] <= len(value) <= schema["maxLength"], "string")
+        require(type(value) is str and schema.get("minLength", 0) <= len(value) <= schema.get("maxLength", MAX_PAYLOAD), "string")
         if "pattern" in schema:
             require(re.fullmatch(schema["pattern"], value) is not None, "pattern")
     elif kind == "null":
@@ -170,6 +170,8 @@ def verify_fixture():
     catalog = parse_strict(expanded)
     require(set(catalog) == {"parkId", "isVisible", "name"} and catalog["isVisible"] is True
             and catalog["parkId"] == m["parkId"], "fixture_visibility")
+    vector = parse_strict((ROOT / "fixtures/signature-v1.synthetic.json").read_bytes())
+    require(hashlib.sha256((ROOT / "fixtures/manifest-v1.synthetic.json").read_bytes()).hexdigest() == vector["payloadSha256"], "signed_fixture_hash")
     verify_generated()
 
 
