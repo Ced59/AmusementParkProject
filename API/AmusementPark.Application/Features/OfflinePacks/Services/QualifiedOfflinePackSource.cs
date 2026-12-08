@@ -56,7 +56,7 @@ public sealed class QualifiedOfflinePackSource(
         }
         return new OfflinePackBuildInput(projection.Park, request.Locale, true, approval.RightId,
             m, approval.ValidationContext)
-        { Projection = projection, ApprovalStamp = Stamp(approval), Media = media };
+        { Projection = projection, ApprovalStamp = Stamp(approval), ProjectionSha256 = approval.ProjectionSha256, Media = media };
     }
 
     public async Task<PackValidationContext?> RevalidateAsync(OfflinePackBuildRequest request, string? expectedApprovalStamp, PackManifestV1 expectedManifest, CancellationToken cancellationToken)
