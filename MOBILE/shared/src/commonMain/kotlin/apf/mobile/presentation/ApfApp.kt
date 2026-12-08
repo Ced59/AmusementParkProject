@@ -33,7 +33,7 @@ fun ApfApp(
     systemBack: @Composable (Boolean, () -> Unit) -> Unit = { _, _ -> },
 ) {
     val environment = remember(environmentName) { Environment.fromName(environmentName) }
-    val graph = remember(environment) { AppGraph(environment) }
+    val graph = remember(environment, version) { AppGraph(environment, version) }
     DisposableEffect(graph) { onDispose { graph.close() } }
     ApfShell(environment, version, preferences, graph.browse, onAppearanceChanged, systemBack)
 }
@@ -265,6 +265,9 @@ private fun message(result: CatalogResult<*>): String = when (result) {
         502, 504 -> stringResource(Res.string.server_unavailable)
         else -> stringResource(Res.string.http_error, result.status)
     }
+    CatalogResult.Restricted.MAINTENANCE -> stringResource(Res.string.catalog_maintenance)
+    CatalogResult.Restricted.UPDATE_REQUIRED -> stringResource(Res.string.catalog_update_required)
+    CatalogResult.Restricted.CATALOG_DISABLED -> stringResource(Res.string.catalog_disabled)
     CatalogResult.NetworkError -> stringResource(Res.string.network_error)
     CatalogResult.InvalidResponse -> stringResource(Res.string.invalid_response)
     CatalogResult.Unconfigured -> stringResource(Res.string.unconfigured)

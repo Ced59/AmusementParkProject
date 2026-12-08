@@ -57,9 +57,10 @@ internal class ResilientCatalogRepository(
 
     private fun valid(savedAt: Long): Boolean = nowMillis() - savedAt in 0..600_000L
     private fun transient(result: CatalogResult<*>): Boolean =
-        result == CatalogResult.NetworkError ||
+        result is CatalogResult.Restricted || result == CatalogResult.NetworkError ||
             (result is CatalogResult.HttpError && result.status in setOf(429, 500, 502, 503, 504))
     private fun failure(result: CatalogResult<*>): CatalogResult<Nothing> = when (result) {
+        is CatalogResult.Restricted -> result
         is CatalogResult.HttpError -> result
         else -> CatalogResult.NetworkError
     }

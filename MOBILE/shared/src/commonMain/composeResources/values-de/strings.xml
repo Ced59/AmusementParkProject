@@ -48,4 +48,7 @@
     <string name="server_unavailable">Der Server ist vorübergehend nicht erreichbar.</string>
     <string name="cached_catalog">Zuvor geladene Daten · temporäre lokale Kopie</string>
     <string name="refresh_catalog">Aktualisieren</string>
+    <string name="catalog_maintenance">Der Katalog wird gewartet. Verfügbare lokale Daten kannst du weiterhin nutzen.</string>
+    <string name="catalog_update_required">Aktualisiere die App für den Online-Katalog. Kompatible lokale Daten bleiben verfügbar.</string>
+    <string name="catalog_disabled">Der Zugriff auf den Online-Katalog ist vorübergehend deaktiviert.</string>
 </resources>

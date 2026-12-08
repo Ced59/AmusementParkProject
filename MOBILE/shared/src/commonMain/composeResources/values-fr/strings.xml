@@ -48,4 +48,7 @@
     <string name="server_unavailable">Le serveur est temporairement inaccessible.</string>
     <string name="cached_catalog">Données déjà chargées · copie locale temporaire</string>
     <string name="refresh_catalog">Actualiser</string>
+    <string name="catalog_maintenance">Le catalogue est en maintenance. Tu peux toujours utiliser les données locales disponibles.</string>
+    <string name="catalog_update_required">Mets à jour l’application pour accéder au catalogue en ligne. Les données locales compatibles restent accessibles.</string>
+    <string name="catalog_disabled">L’accès au catalogue en ligne est temporairement désactivé.</string>
 </resources>
