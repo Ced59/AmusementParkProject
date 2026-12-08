@@ -413,7 +413,7 @@ jobs:
           done
 
       - name: Test offline pack Mongo and MinIO integration
-        timeout-minutes: 8
+        timeout-minutes: 20
         run: bash tools/ci/test-offline-pack-integration.sh
 
       - name: Upload backend test results

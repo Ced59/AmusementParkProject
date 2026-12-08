@@ -65,3 +65,7 @@ Avant toute opération MinIO, réservation atomique du digest SHA-256 et de sa t
 ## Qualification isolée Mongo/MinIO
 
 La CI backend lance deux conteneurs jetables bornés (Mongo 8.0 et même version MinIO que compose), ports loopback aléatoires, identifiants fictifs générés sur runner, suppression des conteneurs au terme du test. Aucun accès au VPS ou au catalogue réel. Tests opt-in sur instance locale : mutex entre deux repositories, réservations concurrentes, quota de bytes près du plafond, CAS/pointeur précédent, écriture/lecture/déduplication et corruption MinIO. Les tests ordinaires les ignorent explicitement ; le step dédié les exécute. Le temps synthétique MinIO n'est pas une mesure de charge staging ou prod. Aucune nouvelle infrastructure facturée dédiée ; coût/temps du runner existant à observer. Les résultats restent à constater sur la CI exacte.
+
+## Correction du fixture CI
+
+48103593138 : build et tests ordinaires OK, iOS 48103592881 success ; le fixture est bloqué au pull Quay (401 Unauthorized), sans avoir exécuté les tests d'intégration. Le fixture compile désormais le module officiel MinIO v0.0.0-20250723155402-7ced9663e6a7 (release 2025-07-23) via proxy Go et sumdb, Go 1.24.2, compilation bornée 2 CPU/4 Gio dans conteneur, exécution locale bornée. Aucun miroir tiers, aucune modification de compose prod ni de credentials réels. Cette variante est à qualifier ; le temps de compilation augmente la CI. Le test doit rester bloquant, sans skip silencieux.

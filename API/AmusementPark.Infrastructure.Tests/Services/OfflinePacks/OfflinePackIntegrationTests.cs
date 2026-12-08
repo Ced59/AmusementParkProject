@@ -51,7 +51,7 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
         }, cancellationToken: ct);
         var candidates = new[] { new string('a',64), new string('b',64) };
         var accepted = await Task.WhenAll(candidates.Select(h => budget.TryReserveAsync(h, size, ct)));
-        Assert.Single(accepted.Where(x => x));
+        Assert.Single(accepted, x => x);
         Assert.True(await budget.TryReserveAsync(candidates[Array.IndexOf(accepted,true)], size, ct));
         Assert.False(await budget.TryReserveAsync(new string('c',64), 1, ct));
 

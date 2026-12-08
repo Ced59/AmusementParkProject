@@ -7,15 +7,27 @@ if [[ "${GITHUB_ACTIONS:-}" != true ]]; then
 fi
 mongo_id=""
 minio_id=""
+fixture_dir="$(mktemp -d)"
 cleanup() {
   if [[ -n "$minio_id" ]]; then docker rm -f "$minio_id" >/dev/null 2>&1 || true; fi
   if [[ -n "$mongo_id" ]]; then docker rm -f "$mongo_id" >/dev/null 2>&1 || true; fi
+  rm -rf -- "$fixture_dir"
 }
 trap cleanup EXIT
 export MINIO_ROOT_USER=apf-fixture
 export MINIO_ROOT_PASSWORD="$(openssl rand -hex 24)"
+# Official historical images are no longer reliably available (Quay 401).
+# Compile the corresponding upstream release via the Go module checksum database.
+# No production registry, credential or third-party mirror is involved.
+docker run --rm --cpus 2 --memory 4g \
+  -e CGO_ENABLED=0 -e GOMAXPROCS=2 -e GOGC=50 -e GOBIN=/out \
+  -e GOPROXY=https://proxy.golang.org -e GOSUMDB=sum.golang.org -e GOTOOLCHAIN=local \
+  -v "$fixture_dir:/out" golang:1.24.2 \
+  go install -p 2 github.com/minio/minio@v0.0.0-20250723155402-7ced9663e6a7
+test -x "$fixture_dir/minio"
+docker run --rm -v "$fixture_dir:/fixture:ro" golang:1.24.2 go version -m /fixture/minio | grep -F 'v0.0.0-20250723155402-7ced9663e6a7'
 mongo_id="$(docker run --rm -d --memory 768m --cpus 1 -p 127.0.0.1::27017 mongo:8.0)"
-minio_id="$(docker run --rm -d --memory 768m --cpus 1 -e MINIO_ROOT_USER -e MINIO_ROOT_PASSWORD -p 127.0.0.1::9000 quay.io/minio/minio:RELEASE.2025-07-23T15-54-02Z server /data)"
+minio_id="$(docker run --rm -d --memory 768m --cpus 1 -e MINIO_ROOT_USER -e MINIO_ROOT_PASSWORD -p 127.0.0.1::9000 -v "$fixture_dir:/fixture:ro" --entrypoint /fixture/minio golang:1.24.2 server /data --address :9000 --console-address :9001)"
 export APF_OFFLINE_FIXTURE_MONGO_PORT="$(docker port "$mongo_id" 27017/tcp | sed 's/.*://')"
 export APF_OFFLINE_FIXTURE_MINIO_PORT="$(docker port "$minio_id" 9000/tcp | sed 's/.*://')"
 export APF_OFFLINE_FIXTURE_MINIO_PASSWORD="$MINIO_ROOT_PASSWORD"
