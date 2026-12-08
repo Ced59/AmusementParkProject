@@ -1,6 +1,7 @@
 package apf.mobile.application
 
 import kotlin.test.*
+import kotlinx.serialization.json.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import apf.mobile.domain.ParkPage
@@ -82,5 +83,29 @@ class LocalDiagnosticsTest {
         assertEquals(CatalogResult.Restricted.MAINTENANCE, repository.detail("private-id"))
         assertEquals(DiagnosticOutcome.RESTRICTED, diagnostics.state.value.samples.single().outcome)
         assertFalse(diagnostics.report("0.1.5").contains("private"))
+    }
+
+    @Test fun structuredReportContainsOnlyBoundedAggregates() {
+        val diagnostics = LocalDiagnostics()
+        diagnostics.setEnabled(true)
+        diagnostics.record(diagnostics.begin(), DiagnosticOperation.SEARCH, DiagnosticOutcome.SUCCESS, 10)
+        diagnostics.record(diagnostics.begin(), DiagnosticOperation.SEARCH, DiagnosticOutcome.CACHED, 20)
+        val raw = diagnostics.reportJson("secret/token")
+        val report = Json.parseToJsonElement(raw).jsonObject
+        assertEquals("unknown", report.getValue("app").jsonPrimitive.content)
+        assertEquals(2, report.getValue("samples").jsonPrimitive.int)
+        assertFalse(report.getValue("automaticUpload").jsonPrimitive.boolean)
+        assertFalse(raw.contains("secret"))
+        assertFalse(raw.contains("generation"))
+        val ops = report.getValue("operations").jsonObject
+        val search = ops.getValue("SEARCH").jsonObject
+        assertEquals(10L, search.getValue("p50_ms").jsonPrimitive.long)
+        assertEquals(20L, search.getValue("p95_ms").jsonPrimitive.long)
+        assertEquals(1, search.getValue("outcomes").jsonObject.getValue("CACHED").jsonPrimitive.int)
+        assertEquals(JsonNull, ops.getValue("DETAIL").jsonObject.getValue("p95_ms"))
+        diagnostics.setEnabled(false)
+        val disabled = Json.parseToJsonElement(diagnostics.reportJson("0.1.5")).jsonObject
+        assertEquals(0, disabled.getValue("samples").jsonPrimitive.int)
+        assertFalse(disabled.getValue("enabled").jsonPrimitive.boolean)
     }
 }
