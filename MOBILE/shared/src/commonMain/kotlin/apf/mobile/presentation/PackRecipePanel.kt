@@ -33,6 +33,16 @@ internal fun PackRecipePanel(probe: PackRecipeProbe) {
             modifier = Modifier.fillMaxWidth().testTag("dev:pack-recipe:corrupt"))
         ApfAction(stringResource(Res.string.pack_recipe_clear), !busy, { run(PackRecipeAction.CLEAR) }, primary = false,
             modifier = Modifier.fillMaxWidth().testTag("dev:pack-recipe:clear"))
+        ApfHeading(stringResource(Res.string.download_recipe_title))
+        Text(stringResource(Res.string.download_recipe_hint))
+        ApfAction(stringResource(Res.string.download_recipe_pause), !busy, { run(PackRecipeAction.DOWNLOAD_PAUSE) },
+            modifier = Modifier.fillMaxWidth().testTag("dev:download-recipe:pause"))
+        ApfAction(stringResource(Res.string.download_recipe_resume), !busy, { run(PackRecipeAction.DOWNLOAD_RESUME) },
+            primary = false, modifier = Modifier.fillMaxWidth().testTag("dev:download-recipe:resume"))
+        ApfAction(stringResource(Res.string.download_recipe_corrupt), !busy, { run(PackRecipeAction.DOWNLOAD_CORRUPT) },
+            primary = false, modifier = Modifier.fillMaxWidth().testTag("dev:download-recipe:corrupt"))
+        ApfAction(stringResource(Res.string.download_recipe_clear), !busy, { run(PackRecipeAction.DOWNLOAD_CLEAR) },
+            primary = false, modifier = Modifier.fillMaxWidth().testTag("dev:download-recipe:clear"))
         if (busy) ApfLoading(stringResource(Res.string.loading))
         result?.let { value ->
             val label = when (value.outcome) {
@@ -42,6 +52,10 @@ internal fun PackRecipePanel(probe: PackRecipeProbe) {
                 PackRecipeOutcome.CLEARED -> Res.string.pack_recipe_cleared
                 PackRecipeOutcome.MISSING -> Res.string.pack_recipe_missing
                 PackRecipeOutcome.ALREADY_EXISTS -> Res.string.pack_recipe_exists
+                PackRecipeOutcome.DOWNLOAD_PAUSED -> Res.string.download_recipe_paused
+                PackRecipeOutcome.DOWNLOAD_VERIFIED -> Res.string.download_recipe_verified
+                PackRecipeOutcome.DOWNLOAD_REJECTED -> Res.string.download_recipe_rejected
+                PackRecipeOutcome.DOWNLOAD_CLEARED -> Res.string.download_recipe_cleared
                 PackRecipeOutcome.FAILED -> Res.string.pack_recipe_failed
             }
             ApfStatus(stringResource(label), error = value.outcome == PackRecipeOutcome.FAILED)
@@ -49,6 +63,9 @@ internal fun PackRecipePanel(probe: PackRecipeProbe) {
             value.items.forEach { Text(it) }
             value.elapsedMillis?.let { Text("Elapsed: $it ms") }
             value.databaseBytes?.let { Text("SQLite: $it B") }
+            value.receivedBytes?.let { Text(stringResource(Res.string.download_recipe_received, it.toString())) }
+            value.resumedBytes?.let { Text(stringResource(Res.string.download_recipe_reused, it.toString())) }
+            value.partialBytes?.let { Text(stringResource(Res.string.download_recipe_partial, it.toString())) }
         }
     }
 }
