@@ -16,21 +16,21 @@ var keyId = Field("keyId");
 var signature = Field("signatureBase64Url");
 if (Convert.ToHexString(SHA256.HashData(payload)).ToLowerInvariant() != Field("payloadSha256"))
     throw new Exception("Fixture digest mismatch");
-var keys = new Dictionary<string, byte[]>(StringComparer.Ordinal)
-{
-    [keyId] = PackContractReader.DecodeBase64Url(Field("publicKeySpkiBase64Url"), 200)
-};
+var spki = PackContractReader.DecodeBase64Url(Field("publicKeySpkiBase64Url"), 200);
+var entry = new PackTrustedKey(keyId, spki, new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero),
+    new DateTimeOffset(2027, 1, 1, 0, 0, 0, TimeSpan.Zero));
+var trust = new PackTrustSnapshot(new[] { entry }, Array.Empty<string>(), entry.NotAfterUtc);
 var context = new PackValidationContext("fixture-park", "fr", "essential", "android", "0.2.0",
     new DateTimeOffset(2026, 12, 8, 0, 0, 0, TimeSpan.Zero), true,
     new HashSet<string>(StringComparer.Ordinal) { "catalog" }, 0, new HashSet<string>(StringComparer.Ordinal));
 byte[] Envelope(byte[] data, string key, string algorithm, string sig) => JsonSerializer.SerializeToUtf8Bytes(
     new PackEnvelopeV1 { KeyId = key, Algorithm = algorithm,
         PayloadBase64Url = PackContractReader.EncodeBase64Url(data), SignatureBase64Url = sig });
-var manifest = PackContractReader.Read(Envelope(payload, keyId, "ES256-P1363", signature), keys, schema.RootElement, context);
+var manifest = PackContractReader.Read(Envelope(payload, keyId, "ES256-P1363", signature), trust, schema.RootElement, context);
 if (manifest.ParkId != "fixture-park" || manifest.TotalTransferBytes != 79) throw new Exception("Unexpected fixture");
 void Reject(byte[] bytes, string name)
 {
-    try { PackContractReader.Read(bytes, keys, schema.RootElement, context); }
+    try { PackContractReader.Read(bytes, trust, schema.RootElement, context); }
     catch (FormatException) { Console.WriteLine("Rejected " + name); return; }
     throw new Exception("Accepted invalid case: " + name);
 }
@@ -65,4 +65,22 @@ RejectSemantic(manifest with { Chunks = new[] { manifest.Chunks[0], manifest.Chu
 RejectSemantic(manifest with { Rights = new[] { manifest.Rights[0] with { ExpiresAtUtc = "2026-12-03T00:00:00Z" } } }, context, "expired rights");
 RejectSemantic(manifest with { Readiness = manifest.Readiness with { Map = true } }, context, "unbacked readiness");
 RejectSemantic(manifest with { ValidityByDataType = manifest.ValidityByDataType with { Catalog = "2026-12-02T00:00:00Z" } }, context, "stale catalog");
-Console.WriteLine("APF_PACK_DOTNET synthetic signature, strict schema and semantic checks passed");
+void RejectTrust(PackTrustSnapshot snapshot, string name)
+{
+    try { PackContractReader.Read(Envelope(payload, keyId, "ES256-P1363", signature), snapshot, schema.RootElement, context); }
+    catch (FormatException) { Console.WriteLine("Rejected " + name); return; }
+    throw new Exception("Accepted invalid trust: " + name);
+}
+RejectTrust(new PackTrustSnapshot(new[] { entry }, new[] { keyId }, entry.NotAfterUtc), "revoked key");
+RejectTrust(new PackTrustSnapshot(new[] { entry }, Array.Empty<string>(), context.NowUtc), "expired trust");
+RejectTrust(new PackTrustSnapshot(new[] { entry with { NotAfterUtc = context.NowUtc } }, Array.Empty<string>(), entry.NotAfterUtc), "expired key");
+RejectTrust(new PackTrustSnapshot(new[] { entry with { NotBeforeUtc = context.NowUtc.AddDays(1) } }, Array.Empty<string>(), entry.NotAfterUtc), "future key");
+using var replacement = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+var next = new PackTrustedKey("fixture-next", replacement.ExportSubjectPublicKeyInfo(), entry.NotBeforeUtc, entry.NotAfterUtc);
+var overlap = new PackTrustSnapshot(new[] { entry, next }, Array.Empty<string>(), entry.NotAfterUtc);
+var nextSignature = PackContractReader.EncodeBase64Url(replacement.SignData(payload, HashAlgorithmName.SHA256,
+    DSASignatureFormat.IeeeP1363FixedFieldConcatenation));
+_ = PackContractReader.Read(Envelope(payload, keyId, "ES256-P1363", signature), overlap, schema.RootElement, context);
+_ = PackContractReader.Read(Envelope(payload, next.Id, "ES256-P1363", nextSignature), overlap, schema.RootElement, context);
+RejectTrust(new PackTrustSnapshot(new[] { next }, Array.Empty<string>(), next.NotAfterUtc), "retired key");
+Console.WriteLine("APF_PACK_DOTNET synthetic signature, strict schema, semantic and key rotation checks passed");

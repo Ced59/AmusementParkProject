@@ -28,7 +28,7 @@ public static class PackContractReader
 
     public static PackManifestV1 Read(
         ReadOnlySpan<byte> envelopeBytes,
-        IReadOnlyDictionary<string, byte[]> trustedKeys,
+        PackTrustSnapshot trust,
         JsonElement manifestSchema,
         PackValidationContext context)
     {
@@ -39,7 +39,7 @@ public static class PackContractReader
                 obj.TryGetProperty("payloadBase64Url", out _) && obj.TryGetProperty("signatureBase64Url", out _), "envelope");
         var envelope = obj.Deserialize<PackEnvelopeV1>(Wire) ?? throw Invalid("envelope");
         Require(Id.IsMatch(envelope.KeyId) && envelope.Algorithm == "ES256-P1363", "profile");
-        Require(trustedKeys.TryGetValue(envelope.KeyId, out var spki), "key");
+        var spki = trust.Resolve(envelope.KeyId, context);
         Require(spki is not null && spki.Length == 91 && spki.AsSpan().StartsWith(P256Prefix), "key_profile");
         var payload = DecodeBase64Url(envelope.PayloadBase64Url, 240000);
         var signature = DecodeBase64Url(envelope.SignatureBase64Url, 86);

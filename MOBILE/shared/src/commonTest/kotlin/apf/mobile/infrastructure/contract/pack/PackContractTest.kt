@@ -62,6 +62,29 @@ class PackContractTest {
         }
     }
 
+    @Test fun trustSnapshotOverlapAndRetirement() {
+        val c = syntheticContext()
+        val key = PackTrustedKey(PackSyntheticFixture.keyId,
+            PackContractReader.decodeBase64Url(PackSyntheticFixture.publicKeySpkiBase64Url, 200),
+            Instant.parse("2026-12-01T00:00:00Z"), Instant.parse("2027-01-01T00:00:00Z"))
+        val next = key.copy(id = "next")
+        val trust = PackTrustSnapshot(listOf(key, next), emptySet(), key.notAfter)
+        assertEquals(setOf(key.id, next.id), trust.activeKeys(c).keys)
+        val revoked = PackTrustSnapshot(listOf(key, next), setOf(key.id), key.notAfter)
+        assertEquals(setOf(next.id), revoked.activeKeys(c).keys)
+        val expiredKey = PackTrustSnapshot(listOf(key.copy(notAfter = c.now), next), emptySet(), key.notAfter)
+        assertEquals(setOf(next.id), expiredKey.activeKeys(c).keys)
+        val futureKey = PackTrustSnapshot(listOf(key.copy(notBefore = Instant.parse("2026-12-09T00:00:00Z"))),
+            emptySet(), key.notAfter)
+        assertTrue(futureKey.activeKeys(c).isEmpty())
+        assertFailsWith<IllegalArgumentException> { PackTrustSnapshot(listOf(key), emptySet(), c.now).activeKeys(c) }
+        assertFailsWith<IllegalArgumentException> { trust.activeKeys(c.copy(clockTrusted = false)) }
+        assertFailsWith<IllegalArgumentException> { PackTrustSnapshot(listOf(key, key), emptySet(), key.notAfter) }
+        val returned = trust.activeKeys(c).getValue(key.id)
+        returned.fill(0)
+        assertTrue(PackP256Encoding.isP256Spki(trust.activeKeys(c).getValue(key.id)))
+    }
+
     @Test fun strictJsonRejectsAmbiguousAndOversizedInputs() {
         listOf("{\"x\":1,\"x\":2}", "{\"x\":1,\"\\u0078\":2}", "{\"x\":NaN}", "[1,]", "[] trailing",
             "[".repeat(34) + "0" + "]".repeat(34)).forEach {
