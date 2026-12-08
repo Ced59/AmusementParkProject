@@ -35,6 +35,10 @@ class LocalPackSqliteTest(unittest.TestCase):
         db.commit()
         return db
 
+    def test_generated_kotlin_ddl_matches_canonical_sql(self):
+        from generate_local_catalog_sql import DEST, generated
+        self.assertEqual(DEST.read_bytes(), generated().encode("utf-8"))
+
     def test_catalog_bounds_relations_and_indexed_read_only_queries(self):
         db = self.catalog()
         self.assertEqual(db.execute("PRAGMA integrity_check").fetchone(), ("ok",))
