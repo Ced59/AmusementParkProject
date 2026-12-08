@@ -18,9 +18,18 @@ public sealed class OfflinePackAdmissionService(
     public async Task<DurableBackgroundJob?> TryEnqueueAsync(OfflinePackBuildRequest request, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (!policy.Enabled || !request.IsValid()) return null;
-        if (await approvals.ReadAsync(request, cancellationToken) is null) return null;
-        if (!await ledger.TryReserveAsync(request, cancellationToken)) return null;
+        if (!policy.Enabled || !request.IsValid())
+        {
+            return null;
+        }
+        if (await approvals.ReadAsync(request, cancellationToken) is null)
+        {
+            return null;
+        }
+        if (!await ledger.TryReserveAsync(request, cancellationToken))
+        {
+            return null;
+        }
         cancellationToken.ThrowIfCancellationRequested();
         return await jobs.EnqueueExactAsync(new EnqueueExactBackgroundJobRequest(
             OfflinePackGenerationJobHandler.Kind, request.IdempotencyKey,

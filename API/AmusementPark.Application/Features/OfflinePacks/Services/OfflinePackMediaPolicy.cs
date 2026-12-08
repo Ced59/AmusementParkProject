@@ -33,8 +33,10 @@ public static class OfflinePackMediaPolicy
         if (assets.Count > MaximumAssets || assets.Count(x => x.Role == "image") > MaximumImages
             || assets.Count(x => x.Role == "plan") > MaximumPlans
             || assets.Select(x => x.Path).Distinct(StringComparer.Ordinal).Count() != assets.Count)
+        {
             throw new FormatException("pack_media_limit");
-        foreach (var asset in assets)
+        }
+        foreach (OfflinePackMediaAsset asset in assets)
         {
             _ = RequireSegment(asset.PublicId);
             if (!IsPath(asset.Path) || !asset.Path.EndsWith("/" + asset.PublicId + "." + Extension(asset.ContentType), StringComparison.Ordinal)
@@ -42,19 +44,23 @@ public static class OfflinePackMediaPolicy
                 || string.IsNullOrWhiteSpace(asset.Attribution) || asset.Attribution.Length > 500
                 || asset.Bytes.Length is <= 0 or > OfflinePackStorageLimits.MaximumObjectBytes
                 || !HasExpectedHeader(asset.Bytes, asset.ContentType))
+            {
                 throw new FormatException("pack_media_invalid");
+            }
         }
     }
 
     public static void ValidateOwners(OfflinePackCatalogProjection projection, IReadOnlyList<OfflinePackMediaAsset> assets)
     {
         Validate(assets);
-        var itemIds = projection.Items.Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
-        foreach (var asset in assets)
+        HashSet<string> itemIds = projection.Items.Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (OfflinePackMediaAsset asset in assets)
         {
             if (asset.Path.StartsWith("images/items/", StringComparison.Ordinal)
                 && !itemIds.Contains(asset.Path.Split('/')[2]))
+            {
                 throw new FormatException("pack_media_owner");
+            }
         }
     }
 

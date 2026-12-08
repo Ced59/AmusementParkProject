@@ -25,29 +25,35 @@ public static class OfflinePackProjectionCodec
             || !ValidId(projection.Park.Id) || !ValidName(projection.Park.Name)
             || projection.Zones.Count > MaximumZones || projection.Items.Count > MaximumItems
             || projection.Points.Count > MaximumPoints)
+        {
             throw new FormatException("projection_limit");
+        }
 
-        var zones = projection.Zones.OrderBy(x => x.Id, StringComparer.Ordinal).ToArray();
-        var items = projection.Items.OrderBy(x => x.Id, StringComparer.Ordinal).ToArray();
-        var points = projection.Points.OrderBy(x => x.EntityKind, StringComparer.Ordinal)
+        OfflinePackZoneRecord[] zones = projection.Zones.OrderBy(x => x.Id, StringComparer.Ordinal).ToArray();
+        OfflinePackItemRecord[] items = projection.Items.OrderBy(x => x.Id, StringComparer.Ordinal).ToArray();
+        OfflinePackPointRecord[] points = projection.Points.OrderBy(x => x.EntityKind, StringComparer.Ordinal)
             .ThenBy(x => x.EntityId, StringComparer.Ordinal).ThenBy(x => x.Kind, StringComparer.Ordinal).ToArray();
-        var zoneIds = zones.Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
-        var itemIds = items.Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
+        HashSet<string> zoneIds = zones.Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
+        HashSet<string> itemIds = items.Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
         if (zoneIds.Count != zones.Length || itemIds.Count != items.Length
             || zones.Any(x => !ValidId(x.Id) || !ValidName(x.Name))
             || items.Any(x => !ValidId(x.Id) || !ValidName(x.Name)
                 || (x.ZoneId is not null && !zoneIds.Contains(x.ZoneId))
-                || !Enum.TryParse<ParkItemCategory>(x.Category, out var category) || category.ToString() != x.Category
+                || !Enum.TryParse<ParkItemCategory>(x.Category, out ParkItemCategory category) || category.ToString() != x.Category
                 || !Enum.IsDefined(category)
-                || !Enum.TryParse<ParkItemType>(x.Type, out var type) || type.ToString() != x.Type || !Enum.IsDefined(type)))
+                || !Enum.TryParse<ParkItemType>(x.Type, out ParkItemType type) || type.ToString() != x.Type || !Enum.IsDefined(type)))
+        {
             throw new FormatException("projection_record");
+        }
         if (points.Select(x => (x.EntityKind, x.EntityId, x.Kind)).Distinct().Count() != points.Length
             || points.Any(x => x.LatitudeE6 is < -90_000_000 or > 90_000_000
                 || x.LongitudeE6 is < -180_000_000 or > 180_000_000
                 || !ValidPoint(x, projection.Park.Id, zoneIds, itemIds)))
+        {
             throw new FormatException("projection_point");
+        }
 
-        var result = new Dictionary<string, byte[]>(StringComparer.Ordinal)
+        Dictionary<string, byte[]> result = new Dictionary<string, byte[]>(StringComparer.Ordinal)
         {
             ["catalog"] = JsonSerializer.SerializeToUtf8Bytes(new { parkId = projection.Park.Id, isVisible = true, name = projection.Park.Name }, Wire),
             ["zones"] = JsonSerializer.SerializeToUtf8Bytes(zones, Wire),
@@ -56,11 +62,13 @@ public static class OfflinePackProjectionCodec
         };
         if (result["catalog"].Length > OfflinePackBuilder.MaximumCatalogBytes
             || result.Values.Any(bytes => bytes.Length > MaximumRoleBytes))
-            throw new FormatException("projection_bytes");
-        foreach (var role in new[] { "zones", "items", "points" })
         {
-            using var document = JsonDocument.Parse(result[role]);
-            using var schema = OfflinePackContractSchemas.Open(role + "-records-v1.schema.json");
+            throw new FormatException("projection_bytes");
+        }
+        foreach (string role in new[] { "zones", "items", "points" })
+        {
+            using JsonDocument document = JsonDocument.Parse(result[role]);
+            using JsonDocument schema = OfflinePackContractSchemas.Open(role + "-records-v1.schema.json");
             PackSchemaValidator.Validate(document.RootElement, schema.RootElement);
         }
         return result;
@@ -70,16 +78,16 @@ public static class OfflinePackProjectionCodec
     /// not compression output or mutable source timestamps.</summary>
     public static string Fingerprint(OfflinePackCatalogProjection projection, IReadOnlyList<OfflinePackMediaAsset>? media = null)
     {
-        var roles = Encode(projection);
-        var frame = roles.OrderBy(x => x.Key, StringComparer.Ordinal).Select(x =>
+        IReadOnlyDictionary<string, byte[]> roles = Encode(projection);
+        IEnumerable<string> frame = roles.OrderBy(x => x.Key, StringComparer.Ordinal).Select(x =>
             FormattableString.Invariant($"{x.Key}:{x.Value.Length}:{Convert.ToHexString(SHA256.HashData(x.Value))}"));
-        var lines = frame.ToList();
+        List<string> lines = frame.ToList();
         if (media is { Count: > 0 })
         {
             OfflinePackMediaPolicy.ValidateOwners(projection, media);
-            foreach (var asset in media.OrderBy(x => x.Path, StringComparer.Ordinal))
+            foreach (OfflinePackMediaAsset asset in media.OrderBy(x => x.Path, StringComparer.Ordinal))
             {
-                var metadata = JsonSerializer.SerializeToUtf8Bytes(new { asset.PublicId, asset.Path, asset.Role, asset.ContentType, asset.Attribution });
+                byte[] metadata = JsonSerializer.SerializeToUtf8Bytes(new { asset.PublicId, asset.Path, asset.Role, asset.ContentType, asset.Attribution });
                 lines.Add(FormattableString.Invariant($"media:{Convert.ToHexString(SHA256.HashData(metadata))}:{asset.Bytes.Length}:{Convert.ToHexString(SHA256.HashData(asset.Bytes))}"));
             }
         }

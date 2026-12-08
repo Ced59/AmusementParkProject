@@ -23,41 +23,60 @@ public sealed class OfflinePackBuilder
             || !input.OfflineRightConfirmed || input.ResolvedLocale != template.Locale
             || park.Id != template.ParkId || park.Name is null || park.Name.Length > 1000
             || template.Tier is not ("essential" or "complete"))
+        {
             throw new FormatException("source_eligibility");
+        }
 
         // Explicit allowlist, never serialize the domain object or its admin/private fields.
         byte[] raw = JsonSerializer.SerializeToUtf8Bytes(new { parkId = park.Id, isVisible = true, name = park.Name });
-        if (raw.Length > MaximumCatalogBytes) throw new FormatException("catalog_size");
-        using var catalog = JsonDocument.Parse(raw);
-        using var catalogSchema = OfflinePackContractSchemas.Open("catalog-record-v1.schema.json");
+        if (raw.Length > MaximumCatalogBytes)
+        {
+            throw new FormatException("catalog_size");
+        }
+        using JsonDocument catalog = JsonDocument.Parse(raw);
+        using JsonDocument catalogSchema = OfflinePackContractSchemas.Open("catalog-record-v1.schema.json");
         PackPublicCatalogGate.Validate(catalog.RootElement, catalogSchema.RootElement, template.ParkId,
             template.Locale, input.ResolvedLocale, park.IsPubliclyDiscoverable(), input.OfflineRightConfirmed);
         if (!template.Rights.Any(r => r.Id == input.CatalogRightId && r.Offline))
+        {
             throw new FormatException("source_right");
-        var catalogChunk = Compress("catalog", raw, input.CatalogRightId, cancellationToken);
-        var additional = new List<OfflinePackChunkArtifact>();
+        }
+        OfflinePackChunkArtifact catalogChunk = Compress("catalog", raw, input.CatalogRightId, cancellationToken);
+        List<OfflinePackChunkArtifact> additional = new List<OfflinePackChunkArtifact>();
         if (input.Projection is not null)
         {
             if (!ReferenceEquals(input.Projection.Park, park) ||
                 !template.Rights.Any(r => r.Id == input.CatalogRightId && r.Offline && r.Transformation))
+            {
                 throw new FormatException("projection_right");
-            var roles = OfflinePackProjectionCodec.Encode(input.Projection);
-            if (!roles["catalog"].AsSpan().SequenceEqual(raw)) throw new FormatException("projection_catalog");
-            foreach (var role in new[] { "items", "points", "zones" })
+            }
+            IReadOnlyDictionary<string, byte[]> roles = OfflinePackProjectionCodec.Encode(input.Projection);
+            if (!roles["catalog"].AsSpan().SequenceEqual(raw))
+            {
+                throw new FormatException("projection_catalog");
+            }
+            foreach (string role in new[] { "items", "points", "zones" })
+            {
                 additional.Add(Compress(role, roles[role], input.CatalogRightId, cancellationToken));
+            }
         }
         OfflinePackMediaPolicy.Validate(input.Media);
-        if (input.Projection is not null) OfflinePackMediaPolicy.ValidateOwners(input.Projection, input.Media);
+        if (input.Projection is not null)
+        {
+            OfflinePackMediaPolicy.ValidateOwners(input.Projection, input.Media);
+        }
         if (template.Tier == "essential" && input.Media.Count != 0 ||
             template.Tier == "complete" && (input.Projection is null || input.Media.Count == 0
                 || string.CompareOrdinal(template.PublishedAtUtc, "2026-12-08T00:00:00Z") < 0))
+        {
             throw new FormatException("pack_media_tier");
-        foreach (var media in input.Media.OrderBy(x => x.Path, StringComparer.Ordinal))
+        }
+        foreach (OfflinePackMediaAsset media in input.Media.OrderBy(x => x.Path, StringComparer.Ordinal))
         {
             cancellationToken.ThrowIfCancellationRequested();
             byte[] bytes = media.Bytes.ToArray();
             string hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
-            var chunk = new PackManifestV1ChunksItem
+            PackManifestV1ChunksItem chunk = new PackManifestV1ChunksItem
             {
                 Id = OfflinePackMediaPolicy.Identity(media), Role = media.Role,
                 Format = media.ContentType == "image/jpeg" ? "jpeg" : OfflinePackMediaPolicy.Extension(media.ContentType),
@@ -65,15 +84,15 @@ public sealed class OfflinePackBuilder
                 Sha256 = hash, ContentType = media.ContentType, RightId = OfflinePackMediaPolicy.Identity(media),
                 Etag = "\"" + hash + "\""
             };
-            using var verify = new MemoryStream(bytes, writable: false);
+            using MemoryStream verify = new MemoryStream(bytes, writable: false);
             PackChunkIntegrity.VerifyTransfer(verify, chunk);
             additional.Add(new(chunk, bytes));
         }
         bool hasPlan = input.Media.Any(x => x.Role == "plan");
-        var chunks = new[] { catalogChunk }.Concat(additional).Select(x => x.Descriptor).ToArray();
-        var transfer = chunks.Sum(x => x.TransferBytes);
-        var expanded = chunks.Sum(x => x.ExpandedBytes);
-        var manifest = template with
+        PackManifestV1ChunksItem[] chunks = new[] { catalogChunk }.Concat(additional).Select(x => x.Descriptor).ToArray();
+        long transfer = chunks.Sum(x => x.TransferBytes);
+        long expanded = chunks.Sum(x => x.ExpandedBytes);
+        PackManifestV1 manifest = template with
         {
             Chunks = chunks,
             Sources = template.Sources.Concat(input.Media.Select(OfflinePackMediaPolicy.Source)).ToArray(),
@@ -91,7 +110,7 @@ public sealed class OfflinePackBuilder
             TotalTransferBytes = transfer, TotalExpandedBytes = expanded,
             RequiredFreeBytes = transfer + expanded
         };
-        using var schema = OfflinePackContractSchemas.Open("manifest-v1.schema.json");
+        using JsonDocument schema = OfflinePackContractSchemas.Open("manifest-v1.schema.json");
         byte[] payload = PackManifestWriter.Write(manifest, schema.RootElement, input.ValidationContext);
         return new OfflinePackArtifact(manifest, payload, catalogChunk.Bytes) { AdditionalChunks = additional };
     }
@@ -99,21 +118,29 @@ public sealed class OfflinePackBuilder
     private static OfflinePackChunkArtifact Compress(string role, byte[] raw, string rightId, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (raw.Length is <= 0 or > OfflinePackProjectionCodec.MaximumRoleBytes) throw new FormatException("chunk_size");
-        using var destination = new MemoryStream();
-        using (var gzip = new GZipStream(destination, CompressionLevel.Fastest, leaveOpen: true))
+        if (raw.Length is <= 0 or > OfflinePackProjectionCodec.MaximumRoleBytes)
+        {
+            throw new FormatException("chunk_size");
+        }
+        using MemoryStream destination = new MemoryStream();
+        using (GZipStream gzip = new GZipStream(destination, CompressionLevel.Fastest, leaveOpen: true))
+        {
             gzip.Write(raw);
+        }
         cancellationToken.ThrowIfCancellationRequested();
         byte[] compressed = destination.ToArray();
-        if (compressed.Length > 256 * 1024) throw new FormatException("chunk_transfer_limit");
+        if (compressed.Length > 256 * 1024)
+        {
+            throw new FormatException("chunk_transfer_limit");
+        }
         string hash = Convert.ToHexString(SHA256.HashData(compressed)).ToLowerInvariant();
-        var chunk = new PackManifestV1ChunksItem
+        PackManifestV1ChunksItem chunk = new PackManifestV1ChunksItem
         {
             Id = role, Role = role, Format = "json-gzip", Path = role + ".json.gz",
             TransferBytes = compressed.Length, ExpandedBytes = raw.Length, Sha256 = hash,
             ContentType = "application/gzip", RightId = rightId, Etag = "\"" + hash + "\""
         };
-        using var verify = new MemoryStream(compressed, writable: false);
+        using MemoryStream verify = new MemoryStream(compressed, writable: false);
         PackChunkIntegrity.VerifyTransfer(verify, chunk);
         verify.Position = 0;
         PackChunkIntegrity.VerifyGzipExpansion(verify, chunk);

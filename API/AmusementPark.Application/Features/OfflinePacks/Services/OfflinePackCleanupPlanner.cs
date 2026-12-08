@@ -14,31 +14,42 @@ public static class OfflinePackCleanupPlanner
         IReadOnlyList<OfflinePackStorageReservation> reservations)
     {
         if (states.Count > MaximumScopes || reservations.Count > OfflinePackStorageLimits.MaximumObjects)
+        {
             throw new FormatException("pack_cleanup_inventory");
-        var byHash = new Dictionary<string, OfflinePackStorageReservation>(StringComparer.Ordinal);
+        }
+        Dictionary<string, OfflinePackStorageReservation> byHash = new Dictionary<string, OfflinePackStorageReservation>(StringComparer.Ordinal);
         long total = 0;
-        foreach (var reservation in reservations)
+        foreach (OfflinePackStorageReservation reservation in reservations)
         {
             if (!OfflinePackStorageLimits.IsValid(reservation.Sha256, reservation.Length)
                 || !byHash.TryAdd(reservation.Sha256, reservation))
+            {
                 throw new FormatException("pack_cleanup_reservation");
+            }
             total = checked(total + reservation.Length);
         }
-        if (total > OfflinePackStorageLimits.MaximumReservedBytes) throw new FormatException("pack_cleanup_budget");
-
-        var retained = new HashSet<string>(StringComparer.Ordinal);
-        var scopes = new HashSet<(string, string, string)>();
-        foreach (var state in states)
+        if (total > OfflinePackStorageLimits.MaximumReservedBytes)
         {
-            var current = state.Current;
+            throw new FormatException("pack_cleanup_budget");
+        }
+
+        HashSet<string> retained = new HashSet<string>(StringComparer.Ordinal);
+        HashSet<(string, string, string)> scopes = new HashSet<(string, string, string)>();
+        foreach (OfflinePackPublicationState state in states)
+        {
+            OfflinePackPublication current = state.Current;
             if (!scopes.Add((current.Request.ParkId, current.Request.Locale, current.Request.Tier)))
+            {
                 throw new FormatException("pack_cleanup_scope");
+            }
             Protect(current);
             if (state.Previous is { } previous)
             {
                 if (!OfflinePackPublicationTransition.SameScope(current.Request, previous.Request)
                     || previous.Request.RevisionSequence >= current.Request.RevisionSequence)
+                {
                     throw new FormatException("pack_cleanup_revision");
+                }
                 Protect(previous);
             }
         }
@@ -48,13 +59,17 @@ public static class OfflinePackCleanupPlanner
         void Protect(OfflinePackPublication publication)
         {
             if (!OfflinePackPublicationTransition.IsValid(publication))
+            {
                 throw new FormatException("pack_cleanup_publication");
-            foreach (var reference in new[] { publication.Catalog, publication.Envelope }
+            }
+            foreach (OfflinePackObjectReference reference in new[] { publication.Catalog, publication.Envelope }
                 .Concat(publication.AdditionalChunks.Select(c => c.Object)))
             {
-                if (!byHash.TryGetValue(reference.Sha256, out var reservation)
+                if (!byHash.TryGetValue(reference.Sha256, out OfflinePackStorageReservation reservation)
                     || reservation.Length != reference.Length || reservation.Key != reference.Key)
+                {
                     throw new FormatException("pack_cleanup_missing_reference");
+                }
                 retained.Add(reference.Sha256);
             }
         }

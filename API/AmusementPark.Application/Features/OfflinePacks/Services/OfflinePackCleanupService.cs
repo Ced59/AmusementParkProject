@@ -1,3 +1,4 @@
+using AmusementPark.Application.Features.OfflinePacks.Models;
 using AmusementPark.Application.Features.OfflinePacks.Ports;
 
 namespace AmusementPark.Application.Features.OfflinePacks.Services;
@@ -13,20 +14,28 @@ public sealed class OfflinePackCleanupService(
     public async Task<int> RunBatchAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        await using var fence = await maintenance.TryEnterAsync(cancellationToken);
-        if (fence is null) return 0;
-        await using var mutex = await generationLock.TryAcquireAsync(cancellationToken);
-        if (mutex is null) return 0;
-        var states = await inventory.ReadPublicationsAsync(cancellationToken);
-        var reservations = await inventory.ReadReservationsAsync(cancellationToken);
-        var candidates = OfflinePackCleanupPlanner.Plan(states, reservations);
+        await using IAsyncDisposable? fence = await maintenance.TryEnterAsync(cancellationToken);
+        if (fence is null)
+        {
+            return 0;
+        }
+        await using IAsyncDisposable? mutex = await generationLock.TryAcquireAsync(cancellationToken);
+        if (mutex is null)
+        {
+            return 0;
+        }
+        IReadOnlyList<OfflinePackPublicationState> states = await inventory.ReadPublicationsAsync(cancellationToken);
+        IReadOnlyList<OfflinePackStorageReservation> reservations = await inventory.ReadReservationsAsync(cancellationToken);
+        IReadOnlyList<OfflinePackStorageReservation> candidates = OfflinePackCleanupPlanner.Plan(states, reservations);
         int removed = 0;
-        foreach (var candidate in candidates)
+        foreach (OfflinePackStorageReservation candidate in candidates)
         {
             cancellationToken.ThrowIfCancellationRequested();
             await objects.ConfirmAbsentAfterDeleteAsync(candidate, cancellationToken);
             if (!await inventory.ReleaseAbsentAsync(candidate, cancellationToken))
+            {
                 throw new InvalidOperationException("pack_cleanup_ledger_conflict");
+            }
             removed++;
         }
         return removed;

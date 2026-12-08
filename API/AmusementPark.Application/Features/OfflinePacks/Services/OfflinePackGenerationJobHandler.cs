@@ -40,7 +40,10 @@ public sealed class OfflinePackGenerationJobHandler(
         DurableBackgroundJobExecutionContext context, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (!policy.Enabled) return DurableBackgroundJobHandlerResult.DeadLetter("pack_disabled");
+        if (!policy.Enabled)
+        {
+            return DurableBackgroundJobHandlerResult.DeadLetter("pack_disabled");
+        }
         OfflinePackBuildRequest? request;
         try
         {
@@ -48,7 +51,9 @@ public sealed class OfflinePackGenerationJobHandler(
                 || context.Payload.GetRawText().Length > 2048
                 || context.Payload.EnumerateObject().Select(x => x.Name).Distinct(StringComparer.Ordinal).Count() != 5
                 || context.Payload.EnumerateObject().Count() != 5)
+            {
                 return DurableBackgroundJobHandlerResult.DeadLetter("pack_payload");
+            }
             request = context.Payload.Deserialize<OfflinePackBuildRequest>(Wire);
         }
         catch (JsonException)
@@ -56,60 +61,82 @@ public sealed class OfflinePackGenerationJobHandler(
             return DurableBackgroundJobHandlerResult.DeadLetter("pack_payload");
         }
         if (request is null || !request.IsValid())
+        {
             return DurableBackgroundJobHandlerResult.DeadLetter("pack_payload");
+        }
 
         if (!await admission.IsReservedAsync(request, cancellationToken))
+        {
             return DurableBackgroundJobHandlerResult.DeadLetter("pack_not_admitted");
+        }
 
-        await using var mutex = await generationLock.TryAcquireAsync(cancellationToken);
-        if (mutex is null) return DurableBackgroundJobHandlerResult.Retry("pack_generation_busy");
+        await using IAsyncDisposable? mutex = await generationLock.TryAcquireAsync(cancellationToken);
+        if (mutex is null)
+        {
+            return DurableBackgroundJobHandlerResult.Retry("pack_generation_busy");
+        }
 
         // A retry after successful publication need not regenerate or sign again.
         if (await publications.IsCommittedAsync(request, cancellationToken))
+        {
             return DurableBackgroundJobHandlerResult.Success();
+        }
 
         try
         {
-            var input = await source.LoadAsync(request, cancellationToken);
-            if (input is null) return DurableBackgroundJobHandlerResult.DeadLetter("pack_source");
-            var m = input.ManifestTemplate;
+            OfflinePackBuildInput? input = await source.LoadAsync(request, cancellationToken);
+            if (input is null)
+            {
+                return DurableBackgroundJobHandlerResult.DeadLetter("pack_source");
+            }
+            PackManifestV1 m = input.ManifestTemplate;
             if (m.ParkId != request.ParkId || m.RevisionId != request.RevisionId
                 || m.RevisionSequence != request.RevisionSequence || m.Locale != request.Locale || m.Tier != request.Tier)
+            {
                 return DurableBackgroundJobHandlerResult.DeadLetter("pack_scope");
+            }
 
-            var artifact = builder.Build(input, cancellationToken);
-            var envelope = await signer.SignAsync(artifact.ManifestPayload, cancellationToken);
+            OfflinePackArtifact artifact = builder.Build(input, cancellationToken);
+            PackEnvelopeV1 envelope = await signer.SignAsync(artifact.ManifestPayload, cancellationToken);
             // Reject a signer response with a different payload even if it is validly signed.
             if (envelope.PayloadBase64Url != PackContractReader.EncodeBase64Url(artifact.ManifestPayload))
+            {
                 return DurableBackgroundJobHandlerResult.DeadLetter("pack_signature_payload");
+            }
             byte[] envelopeBytes = JsonSerializer.SerializeToUtf8Bytes(envelope);
-            var trust = await trustProvider.GetAsync(cancellationToken);
-            using var schema = OfflinePackContractSchemas.Open("manifest-v1.schema.json");
+            PackTrustSnapshot trust = await trustProvider.GetAsync(cancellationToken);
+            using JsonDocument schema = OfflinePackContractSchemas.Open("manifest-v1.schema.json");
             _ = PackContractReader.Read(envelopeBytes, trust, schema.RootElement, input.ValidationContext);
             cancellationToken.ThrowIfCancellationRequested();
 
             // No commit until both immutable objects have been uploaded and verified.
-            var catalog = await objects.PutVerifiedAsync(artifact.CatalogChunk, "application/gzip", cancellationToken);
-            var additional = new List<OfflinePackPublishedChunk>();
-            foreach (var chunk in artifact.AdditionalChunks)
+            OfflinePackObjectReference catalog = await objects.PutVerifiedAsync(artifact.CatalogChunk, "application/gzip", cancellationToken);
+            List<OfflinePackPublishedChunk> additional = new List<OfflinePackPublishedChunk>();
+            foreach (OfflinePackChunkArtifact chunk in artifact.AdditionalChunks)
             {
-                var stored = await objects.PutVerifiedAsync(chunk.Bytes, chunk.Descriptor.ContentType, cancellationToken);
+                OfflinePackObjectReference stored = await objects.PutVerifiedAsync(chunk.Bytes, chunk.Descriptor.ContentType, cancellationToken);
                 if (!Matches(stored, chunk.Bytes))
+                {
                     return DurableBackgroundJobHandlerResult.DeadLetter("pack_storage_integrity");
+                }
                 additional.Add(new(chunk.Descriptor.Path, stored));
             }
-            var signed = await objects.PutVerifiedAsync(envelopeBytes, "application/json", cancellationToken);
+            OfflinePackObjectReference signed = await objects.PutVerifiedAsync(envelopeBytes, "application/json", cancellationToken);
             if (!Matches(catalog, artifact.CatalogChunk) || !Matches(signed, envelopeBytes))
+            {
                 return DurableBackgroundJobHandlerResult.DeadLetter("pack_storage_integrity");
-            var freshContext = await source.RevalidateAsync(request, input.ApprovalStamp, artifact.Manifest, cancellationToken);
+            }
+            PackValidationContext? freshContext = await source.RevalidateAsync(request, input.ApprovalStamp, artifact.Manifest, cancellationToken);
             if (freshContext is null)
+            {
                 return DurableBackgroundJobHandlerResult.DeadLetter("pack_source_changed");
+            }
             // Re-read independent trust after uploads: revocation, key rotation and expiry
             // during generation must not result in committing a now-invalid signature.
-            var freshTrust = await trustProvider.GetAsync(cancellationToken);
+            PackTrustSnapshot freshTrust = await trustProvider.GetAsync(cancellationToken);
             _ = PackContractReader.Read(envelopeBytes, freshTrust, schema.RootElement, freshContext);
             cancellationToken.ThrowIfCancellationRequested();
-            var publication = new OfflinePackPublication(request, catalog, signed, Hash(artifact.ManifestPayload))
+            OfflinePackPublication publication = new OfflinePackPublication(request, catalog, signed, Hash(artifact.ManifestPayload))
             { AdditionalChunks = additional };
             return await publications.TryCommitAsync(publication, cancellationToken)
                 ? DurableBackgroundJobHandlerResult.Success()

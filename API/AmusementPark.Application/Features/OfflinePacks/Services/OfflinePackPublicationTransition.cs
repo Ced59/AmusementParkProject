@@ -31,19 +31,32 @@ public static class OfflinePackPublicationTransition
     /// retain the original committed envelope when payload and catalogue are identical.</summary>
     public static OfflinePackPublicationState? Next(OfflinePackPublicationState? state, OfflinePackPublication candidate)
     {
-        if (!IsValid(candidate)) return null;
-        if (state is null) return new(candidate, null);
-        var current = state.Current;
-        if (!SameScope(current.Request, candidate.Request)) return null;
+        if (!IsValid(candidate))
+        {
+            return null;
+        }
+        if (state is null)
+        {
+            return new(candidate, null);
+        }
+        OfflinePackPublication current = state.Current;
+        if (!SameScope(current.Request, candidate.Request))
+        {
+            return null;
+        }
         if (current.Request == candidate.Request)
+        {
             return current.PayloadSha256 == candidate.PayloadSha256 && current.Catalog == candidate.Catalog
                 && current.AdditionalChunks.OrderBy(x => x.Path, StringComparer.Ordinal)
                     .SequenceEqual(candidate.AdditionalChunks.OrderBy(x => x.Path, StringComparer.Ordinal))
                 ? state : null;
+        }
         if (candidate.Request.RevisionSequence <= current.Request.RevisionSequence
             || candidate.Request.RevisionId == current.Request.RevisionId
             || candidate.Request.RevisionId == state.Previous?.Request.RevisionId)
+        {
             return null;
+        }
         return new(candidate, current);
     }
 }
