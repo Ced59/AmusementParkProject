@@ -21,6 +21,8 @@ def run(*args, cwd=ROOT, **kwargs):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    run(sys.executable, "-m", "unittest", "discover", "-s", str(MOBILE / "tools"), "-p", "test_pack_contract.py")
+    run("dotnet", "run", "--project", str(MOBILE / "tools" / "PackContracts.Check" / "PackContracts.Check.csproj"), "--configuration", "Debug", "--", str(MOBILE / "contracts" / "packs"))
     raw = OUT / "raw.json"
     commit = run("git", "rev-parse", "HEAD", capture_output=True, text=True).stdout.strip()
     run(sys.executable, "-m", "unittest", "discover", "-s", str(MOBILE / "tools"), "-p", "test_*openapi.py")

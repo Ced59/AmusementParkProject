@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "APF minimal public park catalogue record v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "parkId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$"
+    },
+    "isVisible": {
+      "const": true
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    }
+  },
+  "required": [
+    "parkId",
+    "isVisible",
+    "name"
+  ]
+}

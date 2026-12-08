@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "APF offline pack envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "keyId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$"
+    },
+    "algorithm": {
+      "const": "ES256-P1363"
+    },
+    "payloadBase64Url": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240000,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "signatureBase64Url": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 86,
+      "pattern": "^[A-Za-z0-9_-]{86}$"
+    }
+  },
+  "required": [
+    "keyId",
+    "algorithm",
+    "payloadBase64Url",
+    "signatureBase64Url"
+  ]
+}
