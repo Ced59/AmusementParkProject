@@ -71,4 +71,17 @@
     <string name="pack_recipe_missing">Aún no hay catálogo de prueba.</string>
     <string name="pack_recipe_exists">Ya existe un catálogo; léelo o bórralo.</string>
     <string name="pack_recipe_failed">Prueba fallida. Borra solo el catálogo de prueba y vuelve a intentarlo.</string>
+    <string name="download_recipe_title">Descarga reanudable — IMP-018</string>
+    <string name="download_recipe_hint">Paquete ficticio Dev por HTTP local del teléfono. Sin parque real ni instalación. Pausa, cierra la aplicación y reanuda.</string>
+    <string name="download_recipe_pause">Descargar y pausar</string>
+    <string name="download_recipe_resume">Reanudar y verificar</string>
+    <string name="download_recipe_corrupt">Probar descarga dañada</string>
+    <string name="download_recipe_clear">Borrar descargas temporales</string>
+    <string name="download_recipe_paused">En pausa; bytes temporales guardados.</string>
+    <string name="download_recipe_verified">Paquete firmado verificado; catálogo instalado sin cambios.</string>
+    <string name="download_recipe_rejected">Descarga dañada rechazada; catálogo sin cambios.</string>
+    <string name="download_recipe_cleared">Descargas temporales borradas.</string>
+    <string name="download_recipe_received">Recibidos: %1$s B</string>
+    <string name="download_recipe_reused">Reanudación desde: %1$s B</string>
+    <string name="download_recipe_partial">Bloque parcial: %1$s B</string>
 </resources>

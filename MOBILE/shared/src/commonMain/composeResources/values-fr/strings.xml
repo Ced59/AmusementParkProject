@@ -71,4 +71,17 @@
     <string name="pack_recipe_missing">Aucun catalogue test pour le moment.</string>
     <string name="pack_recipe_exists">Catalogue déjà présent ; relis-le ou efface-le.</string>
     <string name="pack_recipe_failed">Échec du test. Efface uniquement le catalogue test et réessaie.</string>
+    <string name="download_recipe_title">Téléchargement reprenable — IMP-018</string>
+    <string name="download_recipe_hint">Pack fictif via HTTP local au téléphone. Aucun parc réel ni installation. Mets en pause, ferme l’application puis reprends.</string>
+    <string name="download_recipe_pause">Télécharger et mettre en pause</string>
+    <string name="download_recipe_resume">Reprendre et vérifier</string>
+    <string name="download_recipe_corrupt">Tester un téléchargement corrompu</string>
+    <string name="download_recipe_clear">Effacer les téléchargements temporaires</string>
+    <string name="download_recipe_paused">Pause : octets temporaires sauvegardés.</string>
+    <string name="download_recipe_verified">Pack signé vérifié ; catalogue installé inchangé.</string>
+    <string name="download_recipe_rejected">Téléchargement corrompu refusé ; catalogue installé inchangé.</string>
+    <string name="download_recipe_cleared">Téléchargements temporaires effacés.</string>
+    <string name="download_recipe_received">Reçus : %1$s B</string>
+    <string name="download_recipe_reused">Reprise depuis : %1$s B</string>
+    <string name="download_recipe_partial">Bloc partiel : %1$s B</string>
 </resources>

@@ -71,4 +71,17 @@
     <string name="pack_recipe_missing">Nog geen testcatalogus.</string>
     <string name="pack_recipe_exists">Catalogus bestaat al; lees of wis deze.</string>
     <string name="pack_recipe_failed">Test mislukt. Wis alleen de testcatalogus en probeer opnieuw.</string>
+    <string name="download_recipe_title">Hervatbare download — IMP-018</string>
+    <string name="download_recipe_hint">Dev-testpakket via HTTP op de telefoon zelf. Geen echt park of installatie. Pauzeer, sluit de app en hervat.</string>
+    <string name="download_recipe_pause">Downloaden en pauzeren</string>
+    <string name="download_recipe_resume">Hervatten en controleren</string>
+    <string name="download_recipe_corrupt">Beschadigde download testen</string>
+    <string name="download_recipe_clear">Tijdelijke downloads wissen</string>
+    <string name="download_recipe_paused">Gepauzeerd; tijdelijke bytes opgeslagen.</string>
+    <string name="download_recipe_verified">Ondertekend testpakket gecontroleerd; catalogus ongewijzigd.</string>
+    <string name="download_recipe_rejected">Beschadigde download geweigerd; catalogus ongewijzigd.</string>
+    <string name="download_recipe_cleared">Tijdelijke downloads gewist.</string>
+    <string name="download_recipe_received">Ontvangen: %1$s B</string>
+    <string name="download_recipe_reused">Hervat vanaf: %1$s B</string>
+    <string name="download_recipe_partial">Gedeeltelijk blok: %1$s B</string>
 </resources>

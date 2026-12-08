@@ -71,4 +71,17 @@
     <string name="pack_recipe_missing">Noch kein Testkatalog.</string>
     <string name="pack_recipe_exists">Katalog vorhanden; lesen oder löschen.</string>
     <string name="pack_recipe_failed">Test fehlgeschlagen. Nur den Testkatalog löschen und erneut versuchen.</string>
+    <string name="download_recipe_title">Fortsetzbarer Download — IMP-018</string>
+    <string name="download_recipe_hint">Dev-Testpaket über lokales HTTP auf dem Gerät. Kein echter Park, keine Installation. Pausieren, App schließen und fortsetzen.</string>
+    <string name="download_recipe_pause">Download pausieren</string>
+    <string name="download_recipe_resume">Fortsetzen und prüfen</string>
+    <string name="download_recipe_corrupt">Beschädigten Download testen</string>
+    <string name="download_recipe_clear">Temporäre Downloads löschen</string>
+    <string name="download_recipe_paused">Pausiert; temporäre Bytes gespeichert.</string>
+    <string name="download_recipe_verified">Signiertes Testpaket geprüft; installierter Katalog unverändert.</string>
+    <string name="download_recipe_rejected">Beschädigter Download abgelehnt; Katalog unverändert.</string>
+    <string name="download_recipe_cleared">Temporäre Downloads gelöscht.</string>
+    <string name="download_recipe_received">Empfangen: %1$s B</string>
+    <string name="download_recipe_reused">Fortgesetzt ab: %1$s B</string>
+    <string name="download_recipe_partial">Teilblock: %1$s B</string>
 </resources>

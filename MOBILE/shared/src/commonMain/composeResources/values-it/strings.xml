@@ -71,4 +71,17 @@
     <string name="pack_recipe_missing">Nessun catalogo di prova.</string>
     <string name="pack_recipe_exists">Catalogo già presente; leggilo o eliminalo.</string>
     <string name="pack_recipe_failed">Test non riuscito. Elimina solo il catalogo di prova e riprova.</string>
+    <string name="download_recipe_title">Download riprendibile — IMP-018</string>
+    <string name="download_recipe_hint">Pacchetto fittizio Dev via HTTP locale del telefono. Nessun parco reale o installazione. Metti in pausa, chiudi e riprendi.</string>
+    <string name="download_recipe_pause">Scarica e metti in pausa</string>
+    <string name="download_recipe_resume">Riprendi e verifica</string>
+    <string name="download_recipe_corrupt">Prova download corrotto</string>
+    <string name="download_recipe_clear">Elimina download temporanei</string>
+    <string name="download_recipe_paused">In pausa; byte temporanei salvati.</string>
+    <string name="download_recipe_verified">Pacchetto firmato verificato; catalogo installato invariato.</string>
+    <string name="download_recipe_rejected">Download corrotto rifiutato; catalogo invariato.</string>
+    <string name="download_recipe_cleared">Download temporanei eliminati.</string>
+    <string name="download_recipe_received">Ricevuti: %1$s B</string>
+    <string name="download_recipe_reused">Ripresa da: %1$s B</string>
+    <string name="download_recipe_partial">Blocco parziale: %1$s B</string>
 </resources>

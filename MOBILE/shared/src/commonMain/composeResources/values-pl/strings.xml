@@ -71,4 +71,17 @@
     <string name="pack_recipe_missing">Brak katalogu testowego.</string>
     <string name="pack_recipe_exists">Katalog już istnieje; odczytaj go lub usuń.</string>
     <string name="pack_recipe_failed">Test nieudany. Usuń tylko katalog testowy i spróbuj ponownie.</string>
+    <string name="download_recipe_title">Wznawialne pobieranie — IMP-018</string>
+    <string name="download_recipe_hint">Pakiet testowy Dev przez lokalny HTTP w telefonie. Bez prawdziwego parku i instalacji. Wstrzymaj, zamknij aplikację i wznów.</string>
+    <string name="download_recipe_pause">Pobierz i wstrzymaj</string>
+    <string name="download_recipe_resume">Wznów i sprawdź</string>
+    <string name="download_recipe_corrupt">Test uszkodzonego pobierania</string>
+    <string name="download_recipe_clear">Usuń pliki tymczasowe</string>
+    <string name="download_recipe_paused">Wstrzymano; zapisano tymczasowe bajty.</string>
+    <string name="download_recipe_verified">Zweryfikowano podpisany pakiet; katalog bez zmian.</string>
+    <string name="download_recipe_rejected">Odrzucono uszkodzony pakiet; katalog bez zmian.</string>
+    <string name="download_recipe_cleared">Usunięto pliki tymczasowe.</string>
+    <string name="download_recipe_received">Odebrano: %1$s B</string>
+    <string name="download_recipe_reused">Wznowiono od: %1$s B</string>
+    <string name="download_recipe_partial">Częściowy blok: %1$s B</string>
 </resources>

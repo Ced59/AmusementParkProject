@@ -1,0 +1,16 @@
+# IMP-018 — première tranche de recette Dev, téléchargement reprenable
+
+Décision propriétaire du 08/12/2026 : poursuivre sans attendre le PC Windows et la qualification d'un vrai parc. Cette qualification est différée, non exécutée, pas de preuve fictive ni activation publique. IMP-015 #1438 et IMP-016 #1441 restent des dépendances de l'intégration réelle. Tranche Android Dev indépendante de leurs endpoints, base master IMP-017 accepté.
+
+## Implémentation
+
+- Politique commune KMP : taille signée bornée, ETag fort égal au SHA-256 attendu, identité de transport, Content-Length et Content-Range exacts pour 206 ; un 200 de même ETag recommence depuis zéro. Rejet de changement ETag, réponses inattendues, encodage supplémentaire et offsets invalides. Pas de confiance dans un ETag serveur sans preuve signée.
+- Recette Android : réutilise le manifeste signé de fixture IMP-017, sa clé publique et horloge exclusivement fictives. Les quatre chunks essential sont reçus par HTTP réel sur 127.0.0.1, serveur éphémère une requête/port, chemin aléatoire, aucune redirection, proxy, écoute externe, donnée utilisateur ou service VPS. Le cleartext reste refusé par défaut et n'est permis que pour 127.0.0.1 dans le manifeste/config Dev. Aucun changement de production/staging.
+- Fichiers temporaires dans noBackupFilesDir/imp018-recipe-only, noms liés au rôle et SHA authentifiés, limites 256 Kio/chunk et quatre rôles. fsync à la pause et en fin de transfert ; reprise depuis taille persistée, Range + If-Range ; les chunks déjà complets sont revérifiés. Aucun fichier non vérifié n'est retourné à l'importateur. L'importateur existant vérifie encore signature, hash, décompression et données ; aucune écriture SQLite/activation. La recette vérifie que le digest de la DB IMP-017 reste identique (ou qu'elle reste absente).
+- Actions Moi > Catalogue hors ligne > Téléchargement reprenable : télécharger et mettre en pause volontairement à mi-bloc items, fermer complètement, reprendre et vérifier, tester corruption volontaire sur le serveur, effacer uniquement les temporaires. Compteurs d'octets effectivement lus côté client et offset de reprise, pas de télémétrie.
+- Tests communs de métadonnées et tests JVM Android avec HTTP loopback réel, pause/recréation de l'objet/reprise, lecture des fichiers complets, corruption et suppression. Huit langues, nouveau candidat 0.2.1 / baselines 13/11 (Dev code alloué séparément).
+- Recette physique obligatoire avant fusion, après CI exacte et revue. La CI iOS est indépendante ; #1440 corrige l'ancien échec gzip/SQLite, ne pas compter iOS comme qualifiée tant que le simulateur n'a pas réussi.
+
+## Limites / suite
+
+La fixture est embarquée, les transferts HTTP sont locaux, la pause est volontaire (pas une coupure Internet réelle), l'offset est persistant mais le scénario kill pendant écriture, timeout, espace insuffisant, politique Wi-Fi/cellulaire, retry borné, progrès temps réel, stockage multi-pack et transport HTTPS distant ne sont pas encore qualifiés. Aucun endpoint réel ni pack réel proposé. Pas de code d'installation IMP-019. Aucun MOB-OFF-03/BUD soldé. Les tests synthétiques ne sont pas une preuve de staging. Cette tranche ne doit pas déclencher de déploiement Web ni modifier le catalogue. Le prochain APK doit être signé par le circuit protégé depuis master, puis attendre la recette physique.

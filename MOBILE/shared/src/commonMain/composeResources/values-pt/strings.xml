@@ -71,4 +71,17 @@
     <string name="pack_recipe_missing">Ainda não há catálogo de teste.</string>
     <string name="pack_recipe_exists">Já existe um catálogo; lê-o ou apaga-o.</string>
     <string name="pack_recipe_failed">Teste falhou. Apaga apenas o catálogo de teste e tenta novamente.</string>
+    <string name="download_recipe_title">Transferência retomável — IMP-018</string>
+    <string name="download_recipe_hint">Pacote fictício Dev via HTTP local do telemóvel. Sem parque real nem instalação. Pausa, fecha a aplicação e retoma.</string>
+    <string name="download_recipe_pause">Transferir e pausar</string>
+    <string name="download_recipe_resume">Retomar e verificar</string>
+    <string name="download_recipe_corrupt">Testar transferência corrompida</string>
+    <string name="download_recipe_clear">Limpar transferências temporárias</string>
+    <string name="download_recipe_paused">Em pausa; bytes temporários guardados.</string>
+    <string name="download_recipe_verified">Pacote assinado verificado; catálogo instalado inalterado.</string>
+    <string name="download_recipe_rejected">Transferência corrompida rejeitada; catálogo inalterado.</string>
+    <string name="download_recipe_cleared">Transferências temporárias limpas.</string>
+    <string name="download_recipe_received">Recebidos: %1$s B</string>
+    <string name="download_recipe_reused">Retoma desde: %1$s B</string>
+    <string name="download_recipe_partial">Bloco parcial: %1$s B</string>
 </resources>
