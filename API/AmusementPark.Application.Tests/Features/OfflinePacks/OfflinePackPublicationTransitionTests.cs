@@ -9,10 +9,10 @@ public sealed class OfflinePackPublicationTransitionTests
     [Fact]
     public void AdvancePreservesPreviousAndRejectsRollback()
     {
-        var first = Candidate(1);
-        var state = Assert.IsType<OfflinePackPublicationState>(OfflinePackPublicationTransition.Next(null, first));
-        var second = Candidate(2);
-        var advanced = Assert.IsType<OfflinePackPublicationState>(OfflinePackPublicationTransition.Next(state, second));
+        OfflinePackPublication first = Candidate(1);
+        OfflinePackPublicationState state = Assert.IsType<OfflinePackPublicationState>(OfflinePackPublicationTransition.Next(null, first));
+        OfflinePackPublication second = Candidate(2);
+        OfflinePackPublicationState advanced = Assert.IsType<OfflinePackPublicationState>(OfflinePackPublicationTransition.Next(state, second));
         Assert.Equal(first, advanced.Previous);
         Assert.Equal(second, advanced.Current);
         Assert.Null(OfflinePackPublicationTransition.Next(advanced, first));
@@ -27,8 +27,8 @@ public sealed class OfflinePackPublicationTransitionTests
     [Fact]
     public void IdenticalPayloadRetryKeepsOriginalEnvelopeAndRejectsConflictingContent()
     {
-        var first = Candidate(1);
-        var state = OfflinePackPublicationTransition.Next(null, first)!;
+        OfflinePackPublication first = Candidate(1);
+        OfflinePackPublicationState state = OfflinePackPublicationTransition.Next(null, first)!;
         Assert.Same(state, OfflinePackPublicationTransition.Next(state, first with { Envelope = Object('d') }));
         Assert.Null(OfflinePackPublicationTransition.Next(state, first with { PayloadSha256 = new string('e', 64) }));
         Assert.Null(OfflinePackPublicationTransition.Next(state, first with { Catalog = Object('f') }));

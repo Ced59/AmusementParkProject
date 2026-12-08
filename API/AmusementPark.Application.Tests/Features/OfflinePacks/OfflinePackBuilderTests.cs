@@ -13,21 +13,21 @@ public sealed class OfflinePackBuilderTests
     [Fact]
     public void Build_ProducesDeterministicVerifiedPublicBytes()
     {
-        var builder = new OfflinePackBuilder();
-        var input = Fixture();
-        var first = builder.Build(input, CancellationToken.None);
-        var second = builder.Build(input, CancellationToken.None);
+        OfflinePackBuilder builder = new OfflinePackBuilder();
+        OfflinePackBuildInput input = Fixture();
+        OfflinePackArtifact first = builder.Build(input, CancellationToken.None);
+        OfflinePackArtifact second = builder.Build(input, CancellationToken.None);
         Assert.Equal(first.ManifestPayload, second.ManifestPayload);
         Assert.Equal(first.CatalogChunk, second.CatalogChunk);
-        var chunk = Assert.Single(first.Manifest.Chunks);
+        PackManifestV1ChunksItem chunk = Assert.Single(first.Manifest.Chunks);
         Assert.Equal(first.CatalogChunk.Length, chunk.TransferBytes);
         Assert.False(first.Manifest.Readiness.Map);
         Assert.False(first.Manifest.Readiness.Plan);
-        using var compressed = new MemoryStream(first.CatalogChunk);
+        using MemoryStream compressed = new MemoryStream(first.CatalogChunk);
         PackChunkIntegrity.VerifyTransfer(compressed, chunk);
         compressed.Position = 0;
-        using var gzip = new GZipStream(compressed, CompressionMode.Decompress);
-        using var document = JsonDocument.Parse(gzip);
+        using GZipStream gzip = new GZipStream(compressed, CompressionMode.Decompress);
+        using JsonDocument document = JsonDocument.Parse(gzip);
         Assert.Equal(3, document.RootElement.EnumerateObject().Count());
         Assert.Equal("Parc synthétique", document.RootElement.GetProperty("name").GetString());
         Assert.True(document.RootElement.GetProperty("isVisible").GetBoolean());
@@ -36,19 +36,19 @@ public sealed class OfflinePackBuilderTests
     [Fact]
     public void Build_ExtendedProjectionProducesFourVerifiedChunksAndStableManifest()
     {
-        var input = Fixture();
+        OfflinePackBuildInput input = Fixture();
         input = input with { Projection = OfflinePackProjectionCodecTests.Fixture() with { Park = input.Park } };
-        var builder = new OfflinePackBuilder();
-        var first = builder.Build(input, CancellationToken.None);
-        var second = builder.Build(input, CancellationToken.None);
+        OfflinePackBuilder builder = new OfflinePackBuilder();
+        OfflinePackArtifact first = builder.Build(input, CancellationToken.None);
+        OfflinePackArtifact second = builder.Build(input, CancellationToken.None);
         Assert.Equal(first.ManifestPayload, second.ManifestPayload);
         Assert.Equal(4, first.Manifest.Chunks.Count);
         Assert.Equal(first.Manifest.Chunks.Sum(x => x.TransferBytes), first.Manifest.TotalTransferBytes);
         Assert.Equal(first.Manifest.Chunks.Sum(x => x.ExpandedBytes), first.Manifest.TotalExpandedBytes);
         Assert.False(first.Manifest.Readiness.Map); // coordinates are not a map tile pack.
-        foreach (var chunk in first.AdditionalChunks)
+        foreach (OfflinePackChunkArtifact chunk in first.AdditionalChunks)
         {
-            using var stream = new MemoryStream(chunk.Bytes);
+            using MemoryStream stream = new MemoryStream(chunk.Bytes);
             PackChunkIntegrity.VerifyTransfer(stream, chunk.Descriptor);
             stream.Position = 0;
             PackChunkIntegrity.VerifyGzipExpansion(stream, chunk.Descriptor);
@@ -58,8 +58,8 @@ public sealed class OfflinePackBuilderTests
     [Fact]
     public void Build_RejectsHiddenClosedUnlicensedMissingLocaleAndCancelled()
     {
-        var builder = new OfflinePackBuilder();
-        var input = Fixture();
+        OfflinePackBuilder builder = new OfflinePackBuilder();
+        OfflinePackBuildInput input = Fixture();
         Assert.Throws<FormatException>(() => builder.Build(input with { ResolvedLocale = null }, CancellationToken.None));
         Assert.Throws<FormatException>(() => builder.Build(input with { ResolvedLocale = "en" }, CancellationToken.None));
         Assert.Throws<FormatException>(() => builder.Build(input with { OfflineRightConfirmed = false }, CancellationToken.None));
@@ -75,9 +75,9 @@ public sealed class OfflinePackBuilderTests
     internal static OfflinePackBuildInput Fixture()
     {
         using Stream stream = typeof(OfflinePackBuilderTests).Assembly.GetManifestResourceStream("Apf.OfflinePacks.SyntheticManifest")!;
-        var manifest = JsonSerializer.Deserialize<PackManifestV1>(stream)!;
-        var park = new Park { Id = manifest.ParkId, Name = "Parc synthétique", IsVisible = true, Status = ParkStatus.Operating };
-        var context = new PackValidationContext(manifest.ParkId, "fr", "essential", "android", "0.2.0",
+        PackManifestV1 manifest = JsonSerializer.Deserialize<PackManifestV1>(stream)!;
+        Park park = new Park { Id = manifest.ParkId, Name = "Parc synthétique", IsVisible = true, Status = ParkStatus.Operating };
+        PackValidationContext context = new PackValidationContext(manifest.ParkId, "fr", "essential", "android", "0.2.0",
             new DateTimeOffset(2026, 12, 8, 0, 0, 0, TimeSpan.Zero), true,
             new HashSet<string> { "catalog" }, 0, new HashSet<string>());
         return new OfflinePackBuildInput(park, "fr", true, manifest.Rights[0].Id, manifest, context);

@@ -16,18 +16,22 @@ public sealed class OfflinePackAdmissionServiceTests
     [InlineData(true, true)]
     public async Task DeniedAdmissionNeverEnqueues(bool enabled, bool approved)
     {
-        var request = new OfflinePackBuildRequest("fixture-park", "fixture-r1", 1, "fr", "essential");
-        var approvals = new Mock<IOfflinePackProjectionApprovalReader>(MockBehavior.Strict);
-        var ledger = new Mock<IOfflinePackAdmissionLedger>(MockBehavior.Strict);
-        var jobs = new Mock<IDurableBackgroundJobRepository>(MockBehavior.Strict);
-        var fixture = OfflinePackBuilderTests.Fixture();
+        OfflinePackBuildRequest request = new OfflinePackBuildRequest("fixture-park", "fixture-r1", 1, "fr", "essential");
+        Mock<IOfflinePackProjectionApprovalReader> approvals = new Mock<IOfflinePackProjectionApprovalReader>(MockBehavior.Strict);
+        Mock<IOfflinePackAdmissionLedger> ledger = new Mock<IOfflinePackAdmissionLedger>(MockBehavior.Strict);
+        Mock<IDurableBackgroundJobRepository> jobs = new Mock<IDurableBackgroundJobRepository>(MockBehavior.Strict);
+        OfflinePackBuildInput fixture = OfflinePackBuilderTests.Fixture();
         if (enabled)
+        {
             approvals.Setup(x => x.ReadAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(approved
                 ? new OfflinePackProjectionApproval(new string('a',64), fixture.CatalogRightId, fixture.ManifestTemplate, fixture.ValidationContext)
                 : null);
+        }
         if (enabled && approved)
+        {
             ledger.Setup(x => x.TryReserveAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(false);
-        var service = new OfflinePackAdmissionService(new(enabled), approvals.Object, ledger.Object, jobs.Object);
+        }
+        OfflinePackAdmissionService service = new OfflinePackAdmissionService(new(enabled), approvals.Object, ledger.Object, jobs.Object);
         Assert.Null(await service.TryEnqueueAsync(request, CancellationToken.None));
         jobs.VerifyNoOtherCalls();
     }
@@ -35,22 +39,22 @@ public sealed class OfflinePackAdmissionServiceTests
     [Fact]
     public async Task InterruptedEnqueueReusesSameReservationAndDurableIdentity()
     {
-        var request = new OfflinePackBuildRequest("fixture-park", "fixture-r1", 1, "fr", "essential");
-        var fixture = OfflinePackBuilderTests.Fixture();
-        var approvals = new Mock<IOfflinePackProjectionApprovalReader>();
+        OfflinePackBuildRequest request = new OfflinePackBuildRequest("fixture-park", "fixture-r1", 1, "fr", "essential");
+        OfflinePackBuildInput fixture = OfflinePackBuilderTests.Fixture();
+        Mock<IOfflinePackProjectionApprovalReader> approvals = new Mock<IOfflinePackProjectionApprovalReader>();
         approvals.Setup(x => x.ReadAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(
             new OfflinePackProjectionApproval(new string('a',64), fixture.CatalogRightId, fixture.ManifestTemplate, fixture.ValidationContext));
-        var ledger = new Mock<IOfflinePackAdmissionLedger>();
+        Mock<IOfflinePackAdmissionLedger> ledger = new Mock<IOfflinePackAdmissionLedger>();
         ledger.Setup(x => x.TryReserveAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        var jobs = new Mock<IDurableBackgroundJobRepository>();
-        var requests = new List<EnqueueExactBackgroundJobRequest>();
+        Mock<IDurableBackgroundJobRepository> jobs = new Mock<IDurableBackgroundJobRepository>();
+        List<EnqueueExactBackgroundJobRequest> requests = new List<EnqueueExactBackgroundJobRequest>();
         jobs.Setup(x => x.EnqueueExactAsync(It.IsAny<EnqueueExactBackgroundJobRequest>(), It.IsAny<CancellationToken>()))
             .Returns((EnqueueExactBackgroundJobRequest queued, CancellationToken _) =>
             {
                 requests.Add(queued);
                 return Task.FromException<DurableBackgroundJob>(new IOException("synthetic outage"));
             });
-        var service = new OfflinePackAdmissionService(new(true), approvals.Object, ledger.Object, jobs.Object);
+        OfflinePackAdmissionService service = new OfflinePackAdmissionService(new(true), approvals.Object, ledger.Object, jobs.Object);
         await Assert.ThrowsAsync<IOException>(() => service.TryEnqueueAsync(request, CancellationToken.None));
         await Assert.ThrowsAsync<IOException>(() => service.TryEnqueueAsync(request, CancellationToken.None));
         Assert.Equal(2, requests.Count);

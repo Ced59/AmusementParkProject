@@ -11,13 +11,13 @@ public sealed class OfflinePackProjectionCodecTests
     [Fact]
     public void FingerprintIsOrderIndependentAndChangesWithContent()
     {
-        var p = Fixture();
-        var reversed = p with { Zones = p.Zones.Reverse().ToArray() };
+        OfflinePackCatalogProjection p = Fixture();
+        OfflinePackCatalogProjection reversed = p with { Zones = p.Zones.Reverse().ToArray() };
         Assert.Equal(OfflinePackProjectionCodec.Fingerprint(p), OfflinePackProjectionCodec.Fingerprint(reversed));
         Assert.NotEqual(OfflinePackProjectionCodec.Fingerprint(p),
             OfflinePackProjectionCodec.Fingerprint(p with { Items = new[] { p.Items[0] with { Name = "Changed" } } }));
-        var bytes = OfflinePackProjectionCodec.Encode(p);
-        using var items = JsonDocument.Parse(bytes["items"]);
+        IReadOnlyDictionary<string, byte[]> bytes = OfflinePackProjectionCodec.Encode(p);
+        using JsonDocument items = JsonDocument.Parse(bytes["items"]);
         Assert.Equal(5, items.RootElement[0].EnumerateObject().Count());
         Assert.False(items.RootElement[0].TryGetProperty("adminReviewStatus", out _));
     }
@@ -25,7 +25,7 @@ public sealed class OfflinePackProjectionCodecTests
     [Fact]
     public void RejectsUnknownReferencesDuplicateIdsInvalidPointsAndLimits()
     {
-        var p = Fixture();
+        OfflinePackCatalogProjection p = Fixture();
         Assert.Throws<FormatException>(() => OfflinePackProjectionCodec.Encode(p with
         { Items = new[] { p.Items[0] with { ZoneId = "hidden" } } }));
         Assert.Throws<FormatException>(() => OfflinePackProjectionCodec.Encode(p with
@@ -40,7 +40,7 @@ public sealed class OfflinePackProjectionCodecTests
 
     internal static OfflinePackCatalogProjection Fixture()
     {
-        var park = OfflinePackBuilderTests.Fixture().Park;
+        Park park = OfflinePackBuilderTests.Fixture().Park;
         return new(park, new[] { new OfflinePackZoneRecord("z2", "Zone 2", 2), new OfflinePackZoneRecord("z1", "Zone 1", 1) },
             new[] { new OfflinePackItemRecord("item1", "Ride", "z1", ParkItemCategory.Attraction.ToString(), ParkItemType.Other.ToString()) },
             new[] { new OfflinePackPointRecord("item", "item1", "entrance", 50_123_456, 3_123_456) });

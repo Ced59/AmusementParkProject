@@ -15,15 +15,15 @@ public sealed class OfflinePackGenerationJobHandlerTests
     [Fact]
     public async Task Disabled_DoesNotTouchDependencies()
     {
-        var source = new Mock<IOfflinePackSource>(MockBehavior.Strict);
-        var signer = new Mock<IOfflinePackSigner>(MockBehavior.Strict);
-        var trust = new Mock<IOfflinePackTrustProvider>(MockBehavior.Strict);
-        var store = new Mock<IOfflinePackObjectStore>(MockBehavior.Strict);
-        var publications = new Mock<IOfflinePackPublicationStore>(MockBehavior.Strict);
-        var handler = new OfflinePackGenerationJobHandler(new(), source.Object, new(), signer.Object,
+        Mock<IOfflinePackSource> source = new Mock<IOfflinePackSource>(MockBehavior.Strict);
+        Mock<IOfflinePackSigner> signer = new Mock<IOfflinePackSigner>(MockBehavior.Strict);
+        Mock<IOfflinePackTrustProvider> trust = new Mock<IOfflinePackTrustProvider>(MockBehavior.Strict);
+        Mock<IOfflinePackObjectStore> store = new Mock<IOfflinePackObjectStore>(MockBehavior.Strict);
+        Mock<IOfflinePackPublicationStore> publications = new Mock<IOfflinePackPublicationStore>(MockBehavior.Strict);
+        OfflinePackGenerationJobHandler handler = new OfflinePackGenerationJobHandler(new(), source.Object, new(), signer.Object,
             trust.Object, store.Object, publications.Object, new Mock<IOfflinePackAdmissionLedger>(MockBehavior.Strict).Object,
             new Mock<IOfflinePackGenerationLock>(MockBehavior.Strict).Object);
-        var result = await handler.HandleAsync(Context(Request()), CancellationToken.None);
+        DurableBackgroundJobHandlerResult result = await handler.HandleAsync(Context(Request()), CancellationToken.None);
         Assert.Equal("pack_disabled", result.ErrorCode);
         Assert.Equal(1, handler.Definition.MaximumConcurrency);
         Assert.Equal(DurableBackgroundJobWorkload.Heavy, handler.Definition.Workload);
@@ -39,19 +39,22 @@ public sealed class OfflinePackGenerationJobHandlerTests
     [InlineData(true, false, false, true, true)]
     public async Task CommitOnlyAfterSignedObjectsAndCurrentSource(bool current, bool failSecondObject, bool alreadyCommitted, bool extended, bool revokeDuringUpload)
     {
-        var input = OfflinePackBuilderTests.Fixture();
-        if (extended) input = input with { Projection = OfflinePackProjectionCodecTests.Fixture() with { Park = input.Park } };
-        var request = Request();
-        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-        var entry = new PackTrustedKey("test-key", key.ExportSubjectPublicKeyInfo(),
+        OfflinePackBuildInput input = OfflinePackBuilderTests.Fixture();
+        if (extended)
+        {
+            input = input with { Projection = OfflinePackProjectionCodecTests.Fixture() with { Park = input.Park } };
+        }
+        OfflinePackBuildRequest request = Request();
+        using ECDsa key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        PackTrustedKey entry = new PackTrustedKey("test-key", key.ExportSubjectPublicKeyInfo(),
             input.ValidationContext.NowUtc.AddDays(-1), input.ValidationContext.NowUtc.AddDays(1));
-        var snapshot = new PackTrustSnapshot(new[] { entry }, Array.Empty<string>(), entry.NotAfterUtc);
-        var source = new Mock<IOfflinePackSource>();
-        var signer = new Mock<IOfflinePackSigner>();
-        var trust = new Mock<IOfflinePackTrustProvider>();
-        var store = new Mock<IOfflinePackObjectStore>();
-        var publications = new Mock<IOfflinePackPublicationStore>();
-        var events = new List<string>();
+        PackTrustSnapshot snapshot = new PackTrustSnapshot(new[] { entry }, Array.Empty<string>(), entry.NotAfterUtc);
+        Mock<IOfflinePackSource> source = new Mock<IOfflinePackSource>();
+        Mock<IOfflinePackSigner> signer = new Mock<IOfflinePackSigner>();
+        Mock<IOfflinePackTrustProvider> trust = new Mock<IOfflinePackTrustProvider>();
+        Mock<IOfflinePackObjectStore> store = new Mock<IOfflinePackObjectStore>();
+        Mock<IOfflinePackPublicationStore> publications = new Mock<IOfflinePackPublicationStore>();
+        List<string> events = new List<string>();
         publications.Setup(x => x.IsCommittedAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(alreadyCommitted);
         source.Setup(x => x.LoadAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(input);
         source.Setup(x => x.RevalidateAsync(request, It.IsAny<string?>(), It.IsAny<PackManifestV1>(), It.IsAny<CancellationToken>()))
@@ -70,18 +73,21 @@ public sealed class OfflinePackGenerationJobHandlerTests
             .ReturnsAsync((ReadOnlyMemory<byte> bytes, string mime, CancellationToken _) =>
             {
                 events.Add(mime);
-                if (failSecondObject && mime == "application/json") throw new IOException("synthetic outage");
-                var hash = Convert.ToHexString(SHA256.HashData(bytes.Span)).ToLowerInvariant();
+                if (failSecondObject && mime == "application/json")
+                {
+                    throw new IOException("synthetic outage");
+                }
+                string hash = Convert.ToHexString(SHA256.HashData(bytes.Span)).ToLowerInvariant();
                 return new OfflinePackObjectReference("v1/sha256/" + hash[..2] + "/" + hash, hash, bytes.Length);
             });
         publications.Setup(x => x.TryCommitAsync(It.IsAny<OfflinePackPublication>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => { events.Add("commit"); return true; });
-        var admission = new Mock<IOfflinePackAdmissionLedger>();
+        Mock<IOfflinePackAdmissionLedger> admission = new Mock<IOfflinePackAdmissionLedger>();
         admission.Setup(x => x.IsReservedAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        var mutex = new Mock<IOfflinePackGenerationLock>();
-        var handle = new OfflinePackTestLockHandle();
+        Mock<IOfflinePackGenerationLock> mutex = new Mock<IOfflinePackGenerationLock>();
+        OfflinePackTestLockHandle handle = new OfflinePackTestLockHandle();
         mutex.Setup(x => x.TryAcquireAsync(It.IsAny<CancellationToken>())).ReturnsAsync(handle);
-        var handler = new OfflinePackGenerationJobHandler(new(true), source.Object, new(), signer.Object,
+        OfflinePackGenerationJobHandler handler = new OfflinePackGenerationJobHandler(new(true), source.Object, new(), signer.Object,
             trust.Object, store.Object, publications.Object, admission.Object, mutex.Object);
         if (failSecondObject)
         {
@@ -90,7 +96,7 @@ public sealed class OfflinePackGenerationJobHandlerTests
         }
         else
         {
-            var result = await handler.HandleAsync(Context(request), CancellationToken.None);
+            DurableBackgroundJobHandlerResult result = await handler.HandleAsync(Context(request), CancellationToken.None);
             if (alreadyCommitted)
             {
                 Assert.Equal(DurableBackgroundJobHandlerOutcome.Succeeded, result.Outcome);
@@ -121,35 +127,35 @@ public sealed class OfflinePackGenerationJobHandlerTests
     [Fact]
     public async Task BusyGlobalLockNeverLoadsOrWritesPack()
     {
-        var request = Request();
-        var admission = new Mock<IOfflinePackAdmissionLedger>();
+        OfflinePackBuildRequest request = Request();
+        Mock<IOfflinePackAdmissionLedger> admission = new Mock<IOfflinePackAdmissionLedger>();
         admission.Setup(x => x.IsReservedAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        var mutex = new Mock<IOfflinePackGenerationLock>();
+        Mock<IOfflinePackGenerationLock> mutex = new Mock<IOfflinePackGenerationLock>();
         mutex.Setup(x => x.TryAcquireAsync(It.IsAny<CancellationToken>())).ReturnsAsync((IAsyncDisposable?)null);
-        var handler = new OfflinePackGenerationJobHandler(new(true),
+        OfflinePackGenerationJobHandler handler = new OfflinePackGenerationJobHandler(new(true),
             new Mock<IOfflinePackSource>(MockBehavior.Strict).Object, new(),
             new Mock<IOfflinePackSigner>(MockBehavior.Strict).Object,
             new Mock<IOfflinePackTrustProvider>(MockBehavior.Strict).Object,
             new Mock<IOfflinePackObjectStore>(MockBehavior.Strict).Object,
             new Mock<IOfflinePackPublicationStore>(MockBehavior.Strict).Object, admission.Object, mutex.Object);
-        var result = await handler.HandleAsync(Context(request), CancellationToken.None);
+        DurableBackgroundJobHandlerResult result = await handler.HandleAsync(Context(request), CancellationToken.None);
         Assert.Equal("pack_generation_busy", result.ErrorCode);
     }
 
     [Fact]
     public async Task CancellationDuringObjectWriteReleasesMutexAndNeverCommits()
     {
-        var request = Request();
-        var input = OfflinePackBuilderTests.Fixture();
-        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-        var entry = new PackTrustedKey("fixture-key", key.ExportSubjectPublicKeyInfo(),
+        OfflinePackBuildRequest request = Request();
+        OfflinePackBuildInput input = OfflinePackBuilderTests.Fixture();
+        using ECDsa key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        PackTrustedKey entry = new PackTrustedKey("fixture-key", key.ExportSubjectPublicKeyInfo(),
             input.ValidationContext.NowUtc.AddDays(-1), input.ValidationContext.NowUtc.AddDays(1));
-        var snapshot = new PackTrustSnapshot(new[] { entry }, Array.Empty<string>(), entry.NotAfterUtc);
-        using var cancellation = new CancellationTokenSource();
-        var token = cancellation.Token;
-        var source = new Mock<IOfflinePackSource>(MockBehavior.Strict);
+        PackTrustSnapshot snapshot = new PackTrustSnapshot(new[] { entry }, Array.Empty<string>(), entry.NotAfterUtc);
+        using CancellationTokenSource cancellation = new CancellationTokenSource();
+        CancellationToken token = cancellation.Token;
+        Mock<IOfflinePackSource> source = new Mock<IOfflinePackSource>(MockBehavior.Strict);
         source.Setup(x => x.LoadAsync(request, token)).ReturnsAsync(input);
-        var signer = new Mock<IOfflinePackSigner>();
+        Mock<IOfflinePackSigner> signer = new Mock<IOfflinePackSigner>();
         signer.Setup(x => x.SignAsync(It.IsAny<ReadOnlyMemory<byte>>(), token))
             .ReturnsAsync((ReadOnlyMemory<byte> payload, CancellationToken _) => new PackEnvelopeV1
             {
@@ -158,23 +164,23 @@ public sealed class OfflinePackGenerationJobHandlerTests
                 SignatureBase64Url = PackContractReader.EncodeBase64Url(key.SignData(payload.ToArray(),
                     HashAlgorithmName.SHA256, DSASignatureFormat.IeeeP1363FixedFieldConcatenation))
             });
-        var trust = new Mock<IOfflinePackTrustProvider>();
+        Mock<IOfflinePackTrustProvider> trust = new Mock<IOfflinePackTrustProvider>();
         trust.Setup(x => x.GetAsync(token)).ReturnsAsync(snapshot);
-        var store = new Mock<IOfflinePackObjectStore>(MockBehavior.Strict);
+        Mock<IOfflinePackObjectStore> store = new Mock<IOfflinePackObjectStore>(MockBehavior.Strict);
         store.Setup(x => x.PutVerifiedAsync(It.IsAny<ReadOnlyMemory<byte>>(), "application/gzip", token))
             .Returns((ReadOnlyMemory<byte> _, string _, CancellationToken ct) =>
             {
                 cancellation.Cancel();
                 return Task.FromCanceled<OfflinePackObjectReference>(ct);
             });
-        var publications = new Mock<IOfflinePackPublicationStore>(MockBehavior.Strict);
+        Mock<IOfflinePackPublicationStore> publications = new Mock<IOfflinePackPublicationStore>(MockBehavior.Strict);
         publications.Setup(x => x.IsCommittedAsync(request, token)).ReturnsAsync(false);
-        var admission = new Mock<IOfflinePackAdmissionLedger>();
+        Mock<IOfflinePackAdmissionLedger> admission = new Mock<IOfflinePackAdmissionLedger>();
         admission.Setup(x => x.IsReservedAsync(request, token)).ReturnsAsync(true);
-        var mutex = new Mock<IOfflinePackGenerationLock>();
-        var handle = new OfflinePackTestLockHandle();
+        Mock<IOfflinePackGenerationLock> mutex = new Mock<IOfflinePackGenerationLock>();
+        OfflinePackTestLockHandle handle = new OfflinePackTestLockHandle();
         mutex.Setup(x => x.TryAcquireAsync(token)).ReturnsAsync(handle);
-        var handler = new OfflinePackGenerationJobHandler(new(true), source.Object, new(), signer.Object,
+        OfflinePackGenerationJobHandler handler = new OfflinePackGenerationJobHandler(new(true), source.Object, new(), signer.Object,
             trust.Object, store.Object, publications.Object, admission.Object, mutex.Object);
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => handler.HandleAsync(Context(request), token));

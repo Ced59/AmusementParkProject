@@ -8,7 +8,7 @@ public sealed class OfflinePackStorageLimitsTests
     [Fact]
     public void BoundsAndCanonicalDigestAreRequired()
     {
-        var hash = new string('a',64);
+        string hash = new string('a',64);
         Assert.True(OfflinePackStorageLimits.IsValid(hash, 1));
         Assert.True(OfflinePackStorageLimits.IsValid(hash, 256 * 1024));
         Assert.False(OfflinePackStorageLimits.IsValid(hash, 0));

@@ -1,3 +1,4 @@
+using Apf.Mobile.PackContracts;
 using AmusementPark.Application.Features.OfflinePacks.Models;
 using AmusementPark.Application.Features.OfflinePacks.Services;
 using Xunit;
@@ -12,26 +13,26 @@ public sealed class OfflinePackMediaPolicyTests
     [Fact]
     public void CompletePackBindsExactPublicMediaAndCredits()
     {
-        var input = OfflinePackBuilderTests.Fixture();
-        var projection = OfflinePackProjectionCodecTests.Fixture() with { Park = input.Park };
-        var media = Image();
-        var plan = new OfflinePackMediaAsset("plan-1", "plans/plan-1.pdf", "plan", "application/pdf", "Synthetic plan",
+        OfflinePackBuildInput input = OfflinePackBuilderTests.Fixture();
+        OfflinePackCatalogProjection projection = OfflinePackProjectionCodecTests.Fixture() with { Park = input.Park };
+        OfflinePackMediaAsset media = Image();
+        OfflinePackMediaAsset plan = new OfflinePackMediaAsset("plan-1", "plans/plan-1.pdf", "plan", "application/pdf", "Synthetic plan",
             "%PDF-1.4\n%%EOF"u8.ToArray());
-        var complete = input with
+        OfflinePackBuildInput complete = input with
         {
             Projection = projection, Media = new[] { media, plan },
             ManifestTemplate = input.ManifestTemplate with { Tier = "complete", PublishedAtUtc = "2026-12-08T00:00:00Z" },
             ValidationContext = input.ValidationContext with { Tier = "complete" }
         };
-        var builder = new OfflinePackBuilder();
-        var artifact = builder.Build(complete, CancellationToken.None);
+        OfflinePackBuilder builder = new OfflinePackBuilder();
+        OfflinePackArtifact artifact = builder.Build(complete, CancellationToken.None);
         Assert.Equal(6, artifact.Manifest.Chunks.Count);
         Assert.True(artifact.Manifest.Readiness.Plan);
         Assert.False(artifact.Manifest.Readiness.Map);
         Assert.Equal(artifact.Manifest.ExpiresAtUtc, artifact.Manifest.ValidityByDataType.Plan);
-        var imageChunk = Assert.Single(artifact.AdditionalChunks, x => x.Descriptor.Role == "image");
+        OfflinePackChunkArtifact imageChunk = Assert.Single(artifact.AdditionalChunks, x => x.Descriptor.Role == "image");
         Assert.Equal(media.Bytes, imageChunk.Bytes);
-        var right = Assert.Single(artifact.Manifest.Rights, x => x.Id == imageChunk.Descriptor.RightId);
+        PackManifestV1RightsItem right = Assert.Single(artifact.Manifest.Rights, x => x.Id == imageChunk.Descriptor.RightId);
         Assert.Equal(media.Attribution, right.Attribution);
         Assert.False(right.Transformation);
         Assert.Equal(OfflinePackMediaPolicy.ProofRef, right.ProofRef);
@@ -47,8 +48,8 @@ public sealed class OfflinePackMediaPolicyTests
     [Fact]
     public void RejectsUnknownOwnerPathMismatchWrongFormatAndExcess()
     {
-        var projection = OfflinePackProjectionCodecTests.Fixture();
-        var media = Image();
+        OfflinePackCatalogProjection projection = OfflinePackProjectionCodecTests.Fixture();
+        OfflinePackMediaAsset media = Image();
         Assert.Throws<FormatException>(() => OfflinePackMediaPolicy.ValidateOwners(projection, new[] { media with { Path = "images/items/hidden/photo-1.png" } }));
         Assert.Throws<FormatException>(() => OfflinePackMediaPolicy.Validate(new[] { media with { Path = "images/park/other.png" } }));
         Assert.Throws<FormatException>(() => OfflinePackMediaPolicy.Validate(new[] { media with { Bytes = "wrong"u8.ToArray() } }));
