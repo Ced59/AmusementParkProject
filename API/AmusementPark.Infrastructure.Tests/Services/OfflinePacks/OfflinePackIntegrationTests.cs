@@ -4,6 +4,7 @@ using System.Text.Json;
 using AmusementPark.Application.Features.BackgroundJobs.Models;
 using AmusementPark.Application.Features.OfflinePacks.Ports;
 using AmusementPark.Application.Features.OfflinePacks.Services;
+using AmusementPark.Application.Features.Parks.Services;
 using AmusementPark.Core.Domain.Parks;
 using AmusementPark.Core.Domain.Images;
 using AmusementPark.Infrastructure.Configuration.Images;
@@ -289,13 +290,19 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
         var db = CreateFixtureDatabase();
         var settings = new MongoDbSettings();
         var parks = db.GetCollection<ParkDocument>(settings.ParksCollectionName);
+        string publicPlanKey = ParkOfficialMapStorageKeys.Build("fixture-park", "plan-public", "v1", "pdf");
+        string hiddenPlanKey = ParkOfficialMapStorageKeys.Build("fixture-park", "plan-hidden", "v1", "pdf");
+        string foreignPlanKey = ParkOfficialMapStorageKeys.Build("another-park", "plan-foreign", "v1", "pdf");
+        string noAltPlanKey = ParkOfficialMapStorageKeys.Build("fixture-park", "plan-no-alt", "v1", "png");
         await parks.InsertOneAsync(new ParkDocument
         {
             Id = "fixture-park", Name = "Synthetic park", IsVisible = true, Status = ParkStatus.Operating,
             OfficialMaps = new()
             {
-                new() { Id = "plan-public", Year = 2026, IsVisible = true, LanguageCode = "fr", ContentType = "application/pdf", StorageKey = "fixture/plan.pdf" },
-                new() { Id = "plan-hidden", Year = 2027, IsVisible = false, LanguageCode = "fr", ContentType = "application/pdf", StorageKey = "fixture/hidden.pdf" }
+                new() { Id = "plan-public", Year = 2026, Format = ParkOfficialMapFormat.Pdf, IsVisible = true, LanguageCode = "fr", ContentType = "application/pdf", StorageKey = publicPlanKey },
+                new() { Id = "plan-hidden", Year = 2027, Format = ParkOfficialMapFormat.Pdf, IsVisible = false, LanguageCode = "fr", ContentType = "application/pdf", StorageKey = hiddenPlanKey },
+                new() { Id = "plan-foreign", Year = 2028, Format = ParkOfficialMapFormat.Pdf, IsVisible = true, LanguageCode = "fr", ContentType = "application/pdf", StorageKey = foreignPlanKey },
+                new() { Id = "plan-no-alt", Year = 2029, Format = ParkOfficialMapFormat.Image, IsVisible = true, LanguageCode = "fr", ContentType = "image/png", StorageKey = noAltPlanKey }
             }
         }, cancellationToken: ct);
         var images = db.GetCollection<ImageDocument>(settings.ImagesCollectionName);
@@ -321,8 +328,10 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
         byte[] png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=");
         foreach (var id in new[] { "public-park-photo", "public-item-photo", "hidden-item-photo", "draft-photo", "user-photo" })
             await Put("fixture/" + id + ".png", "image/png", png);
-        await Put("fixture/plan.pdf", "application/pdf", "%PDF-1.4\n%%EOF"u8.ToArray());
-        await Put("fixture/hidden.pdf", "application/pdf", "%PDF-1.4\n%%EOF"u8.ToArray());
+        await Put(publicPlanKey, "application/pdf", "%PDF-1.4\n%%EOF"u8.ToArray());
+        await Put(hiddenPlanKey, "application/pdf", "%PDF-1.4\n%%EOF"u8.ToArray());
+        await Put(foreignPlanKey, "application/pdf", "%PDF-1.4\n%%EOF"u8.ToArray());
+        await Put(noAltPlanKey, "image/png", png);
         var projection = new OfflinePackCatalogProjection(
             new Park { Id = "fixture-park", Name = "Synthetic park", IsVisible = true, Status = ParkStatus.Operating },
             Array.Empty<OfflinePackZoneRecord>(),
