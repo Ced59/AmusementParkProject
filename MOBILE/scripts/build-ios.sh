@@ -17,7 +17,7 @@ BUILT_PRODUCTS_DIR="$PWD/build/ios" UNLOCALIZED_RESOURCES_FOLDER_PATH=APF.app \
     ./gradlew --no-daemon :shared:syncComposeResourcesForIos \
     -Pcompose.ios.resources.platform=iphonesimulator -Pcompose.ios.resources.archs="$arch"
 test -n "$(find build/ios/APF.app/compose-resources -type f -print -quit)"
-xcrun --sdk iphonesimulator swiftc -parse-as-library -sdk "$sdk" -target "${arch}-apple-ios16.0-simulator" -F "$framework" -framework ApfShared iosApp/APFApp.swift -o build/ios/APF.app/APF
+xcrun --sdk iphonesimulator swiftc -parse-as-library -sdk "$sdk" -target "${arch}-apple-ios16.0-simulator" -F "$framework" -framework ApfShared -lsqlite3 iosApp/APFApp.swift -o build/ios/APF.app/APF
 python3 - "$version" "$build" <<'PY'
 import plistlib, sys
 with open("build/ios/APF.app/Info.plist", "wb") as stream:
