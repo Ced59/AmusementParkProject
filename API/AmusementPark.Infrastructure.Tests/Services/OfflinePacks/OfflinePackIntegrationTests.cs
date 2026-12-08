@@ -241,6 +241,14 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
                 .Find(Builders<BsonDocument>.Filter.Empty).SingleAsync(ct));
             Assert.Equal(OfflinePackProjectionCodec.Fingerprint(projection), pointer.Current.ProjectionSha256);
             Assert.True(OfflinePackPublicationTransition.HasApprovalBinding(pointer.Current));
+            Assert.Null(await approvalReader.ReadAsync(request, ct)); // generation gate remains monotone
+            Assert.NotNull(await approvalReader.ReadForCurrentAsync(pointer.Current, ct));
+            Assert.Null(await approvalReader.ReadForCurrentAsync(pointer.Current with { ApprovalStamp = new string('f', 64) }, ct));
+            await approvalCollection.UpdateOneAsync(Builders<BsonDocument>.Filter.Empty,
+                Builders<BsonDocument>.Update.Set("approved", false), cancellationToken: ct);
+            Assert.Null(await approvalReader.ReadForCurrentAsync(pointer.Current, ct));
+            await approvalCollection.UpdateOneAsync(Builders<BsonDocument>.Filter.Empty,
+                Builders<BsonDocument>.Update.Set("approved", true), cancellationToken: ct);
             Assert.Equal(3, pointer.Current.AdditionalChunks.Count);
             byte[] envelope = await ReadObject(pointer.Current.Envelope.Key);
             using Stream schemaStream = typeof(OfflinePackBuilder).Assembly.GetManifestResourceStream("Apf.OfflinePacks.manifest-v1.schema.json")!;
