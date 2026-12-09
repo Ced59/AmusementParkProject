@@ -40,8 +40,9 @@ public sealed class OfflinePackPublishedArtifactReader(
             }
             PackTrustSnapshot snapshot = await trust.GetAsync(cancellationToken);
             using JsonDocument schema = OfflinePackContractSchemas.Open("manifest-v1.schema.json");
-            PackManifestV1 manifest = PackContractReader.Read(envelope, snapshot, schema.RootElement,
-                context with { Platform = platform, AppVersion = appVersion, Capabilities = capabilities, NowUtc = clock.GetUtcNow() });
+            PackValidationContext fresh = context with
+            { Platform = platform, AppVersion = appVersion, Capabilities = capabilities, NowUtc = clock.GetUtcNow() };
+            PackManifestV1 manifest = PackContractReader.Read(envelope, snapshot, schema.RootElement, fresh);
             using JsonDocument parsedEnvelope = JsonDocument.Parse(envelope);
             byte[] payload = PackContractReader.DecodeBase64Url(
                 parsedEnvelope.RootElement.GetProperty("payloadBase64Url").GetString()!, 240000);
@@ -52,7 +53,23 @@ public sealed class OfflinePackPublishedArtifactReader(
             {
                 return null;
             }
-            return new OfflinePackVerifiedArtifact(publication, manifest, envelope);
+            DateTimeOffset trustExpiry = snapshot.ValidUntilFor(parsedEnvelope.RootElement.GetProperty("keyId").GetString()!, fresh);
+            DateTimeOffset manifestExpiry = DateTimeOffset.Parse(manifest.ExpiresAtUtc, System.Globalization.CultureInfo.InvariantCulture);
+            DateTimeOffset deadline = new[] { trustExpiry, manifestExpiry }.Min();
+            foreach (string? value in new[] { manifest.ValidityByDataType.Catalog, manifest.ValidityByDataType.Map,
+                manifest.ValidityByDataType.Plan, manifest.ValidityByDataType.Hours, manifest.ValidityByDataType.Pricing,
+                manifest.ValidityByDataType.Restrictions })
+            {
+                if (value is not null)
+                {
+                    DateTimeOffset expiry = DateTimeOffset.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
+                    if (expiry < deadline)
+                    {
+                        deadline = expiry;
+                    }
+                }
+            }
+            return new OfflinePackVerifiedArtifact(publication, manifest, envelope, deadline);
         }
         catch (Exception exception) when (exception is FormatException or JsonException or CryptographicException
             or InvalidOperationException or OverflowException or System.Text.DecoderFallbackException)

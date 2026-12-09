@@ -29,6 +29,13 @@ public sealed class PackTrustSnapshot
         _validUntil = validUntil;
     }
 
+    internal DateTimeOffset ValidUntilFor(string id, PackValidationContext context)
+    {
+        _ = Resolve(id, context);
+        DateTimeOffset keyExpiry = _keys[id].NotAfterUtc;
+        return keyExpiry < _validUntil ? keyExpiry : _validUntil;
+    }
+
     internal byte[] Resolve(string id, PackValidationContext context)
     {
         PackContractReader.Require(context.ClockTrusted && context.NowUtc < _validUntil && !_revoked.Contains(id), "trust");
