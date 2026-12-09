@@ -94,4 +94,5 @@ internal fun PackRecipePanel(probe: PackRecipeProbe) {
             }
         }
     }
+    PackManagementRecipePanel(probe)
 }
