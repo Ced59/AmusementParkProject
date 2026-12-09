@@ -109,6 +109,38 @@ class LocalPackSqliteTest(unittest.TestCase):
         self.assertEqual(journal.execute("SELECT COUNT(*) FROM fixture_private").fetchone(), (1,))
         self.assertNotEqual(db.execute("PRAGMA application_id").fetchone()[0], 1095779907)
 
+    def test_removal_keeps_revocation_history_and_is_scope_bounded(self):
+        db = self.database("local-registry-v1.sql", "registry.db")
+        private = sqlite3.connect(self.directory / "private.db")
+        self.addCleanup(private.close)
+        private.execute("CREATE TABLE journal_ref (id TEXT PRIMARY KEY, park_id TEXT, item_id TEXT)")
+        private.execute("CREATE TABLE outbox (id TEXT PRIMARY KEY, payload TEXT)")
+        private.execute("INSERT INTO journal_ref VALUES ('j1','fixture','ride-1')")
+        private.execute("INSERT INTO outbox VALUES ('event-1','pending')")
+        private.commit()
+        for locale in ("fr", "en"):
+            for n in (1, 2):
+                db.execute("INSERT INTO pack_revision VALUES (?,?,?,?,?,?,?,?)",
+                           ("fixture", locale, "essential", n, f"r{n}", DIGEST, EXPIRY, int(n == 2)))
+            db.execute("INSERT INTO pack_scope VALUES (?,?,?,2,1,NULL)",
+                       ("fixture", locale, "essential"))
+        db.commit()
+        sql = "UPDATE pack_scope SET active_sequence=NULL,previous_sequence=NULL WHERE park_id=? AND locale=? AND tier=?"
+        key = ("fixture", "fr", "essential")
+        with self.assertRaises(RuntimeError):
+            with db:
+                db.execute(sql, key)
+                raise RuntimeError("interruption before detach commit")
+        self.assertEqual(db.execute("SELECT active_sequence FROM pack_scope WHERE locale='fr'").fetchone(), (1,))
+        with db:
+            db.execute(sql, key)
+        self.assertEqual(db.execute("SELECT high_water,active_sequence,previous_sequence FROM pack_scope WHERE locale='fr'").fetchone(), (2,None,None))
+        self.assertEqual(db.execute("SELECT high_water,active_sequence FROM pack_scope WHERE locale='en'").fetchone(), (2,1))
+        self.assertEqual(db.execute("SELECT revision_sequence,revoked FROM pack_revision WHERE locale='fr' ORDER BY revision_sequence").fetchall(), [(1,0),(2,1)])
+        self.assertEqual(private.execute("SELECT * FROM journal_ref").fetchall(), [("j1","fixture","ride-1")])
+        self.assertEqual(private.execute("SELECT * FROM outbox").fetchall(), [("event-1","pending")])
+        self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
+
 
 if __name__ == "__main__":
     unittest.main()
