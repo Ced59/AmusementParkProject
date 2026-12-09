@@ -62,6 +62,15 @@ class AndroidLocalPackRecipeProbe(context: Context) : PackRecipeProbe {
         }
     }
 
+    override suspend fun manage(request: ManagementRecipeRequest): ManagementRecipeResult =
+        withContext(Dispatchers.IO) {
+            mutex.withLock {
+                try { atomicInstall.manage(request) }
+                catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: Exception) { ManagementRecipeResult(failed = true) }
+            }
+        }
+
     private fun create(): PackRecipeResult {
         if (active.exists()) return PackRecipeResult(PackRecipeOutcome.ALREADY_EXISTS)
         val pack = prepare(false)
