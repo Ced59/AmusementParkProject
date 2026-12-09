@@ -15,6 +15,14 @@ import apf.mobile.application.CatalogRepository
 import apf.mobile.application.CatalogResult
 import apf.mobile.application.Environment
 import apf.mobile.application.LocalDiagnostics
+import apf.mobile.application.PackRecipeProbe
+import apf.mobile.application.PackRecipeAction
+import apf.mobile.application.PackRecipeResult
+import apf.mobile.application.PackRecipeOutcome
+import apf.mobile.application.ManagementRecipeRequest
+import apf.mobile.application.ManagementRecipeResult
+import apf.mobile.application.ManagementRecipeAction
+import apf.mobile.application.ManagementRecipeNetwork
 import apf.mobile.domain.Park
 import apf.mobile.domain.ParkPage
 import apf.mobile.domain.ParkDetail
@@ -106,6 +114,90 @@ class NavigationUiTest {
         onNodeWithTag("dev:diagnostics").assertDoesNotExist()
     }
 
+    @Test fun offlineRecipeIsExplicitAndDevOnlyAtLargeFont() = runComposeUiTest {
+        val preferences = TestPreferences()
+        val browse = BrowseParks(TestCatalog())
+        var environment by mutableStateOf(Environment.DEV)
+        var calls = 0
+        val probe = PackRecipeProbe { action ->
+            calls++
+            assertEquals(PackRecipeAction.CREATE, action)
+            PackRecipeResult(PackRecipeOutcome.CREATED, "Fixture park", listOf("Fixture ride"))
+        }
+        setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
+                Box(Modifier.width(320.dp).height(568.dp)) {
+                    ApfShell(environment, "0.2.0", preferences, browse, packRecipeProbe = probe)
+                }
+            }
+        }
+        onNodeWithTag("destination:ME").performClick()
+        onNodeWithTag("dev:pack-recipe").assertExists()
+        runOnIdle { assertEquals(0, calls) }
+        onNodeWithTag("dev:pack-recipe:create").performScrollTo().assertHeightIsAtLeast(48.dp).performClick()
+        waitUntil(timeoutMillis = 5000) { calls == 1 }
+        onNodeWithText("Fixture ride").performScrollTo().assertIsDisplayed()
+        runOnIdle { environment = Environment.PRODUCTION }
+        onNodeWithTag("dev:pack-recipe").assertDoesNotExist()
+        runOnIdle { environment = Environment.STAGING }
+        onNodeWithTag("dev:pack-recipe").assertDoesNotExist()
+    }
+    @Test fun managementRequiresExplicitConfirmationAndReportsOfflineWithoutWaiting() = runComposeUiTest {
+        val preferences = TestPreferences()
+        val browse = BrowseParks(TestCatalog())
+        val calls = mutableListOf<ManagementRecipeRequest>()
+        var environment by mutableStateOf(Environment.DEV)
+        val probe = object : PackRecipeProbe {
+            override suspend fun run(action: PackRecipeAction) = PackRecipeResult(PackRecipeOutcome.FAILED)
+            override suspend fun manage(request: ManagementRecipeRequest): ManagementRecipeResult {
+                calls += request
+                return ManagementRecipeResult(
+                    choiceCode = if (request.network == ManagementRecipeNetwork.OFFLINE) "OFFLINE" else "READY",
+                    freshnessCode = "OFFLINE_COPY",
+                    confirmation = if (request.action == ManagementRecipeAction.PREVIEW_REMOVAL) "fixture-confirm" else null,
+                    removalCode = when (request.action) {
+                        ManagementRecipeAction.CANCEL_REMOVAL -> "CANCELLED"
+                        ManagementRecipeAction.CONFIRM_REMOVAL -> "REMOVED"
+                        ManagementRecipeAction.PREVIEW_REMOVAL -> "CONFIRMATION_REQUIRED"
+                        else -> null
+                    },
+                    activeRevision = if (request.action == ManagementRecipeAction.CONFIRM_REMOVAL) null else 1,
+                    highWater = 1,
+                )
+            }
+        }
+        setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
+                Box(Modifier.width(320.dp).height(568.dp)) {
+                    ApfShell(environment, "0.2.3", preferences, browse, packRecipeProbe = probe)
+                }
+            }
+        }
+        onNodeWithTag("destination:ME").performClick()
+        onNodeWithTag("dev:management-recipe").assertExists()
+        onNodeWithTag("dev:management:confirm").assertDoesNotExist()
+        onNodeWithTag("dev:management:network").performScrollTo().assertHeightIsAtLeast(48.dp).performClick()
+        onNodeWithTag("dev:management:network").performScrollTo().performClick()
+        runOnIdle { assertEquals(0, calls.size) }
+        onNodeWithTag("dev:management:inspect").performScrollTo().performClick()
+        waitUntil(timeoutMillis = 5000) { calls.size == 1 }
+        runOnIdle { assertEquals(ManagementRecipeNetwork.OFFLINE, calls.last().network) }
+        onNodeWithTag("dev:management:preview").performScrollTo().performClick()
+        onNodeWithTag("dev:management:cancel").performScrollTo().performClick()
+        waitUntil(timeoutMillis = 5000) { calls.size == 3 }
+        onNodeWithTag("dev:management:confirm").assertDoesNotExist()
+        onNodeWithTag("dev:management:preview").performScrollTo().performClick()
+        onNodeWithTag("dev:management:confirm").performScrollTo().assertHeightIsAtLeast(48.dp).performClick()
+        waitUntil(timeoutMillis = 5000) { calls.size == 5 }
+        runOnIdle {
+            assertEquals(ManagementRecipeAction.CONFIRM_REMOVAL, calls.last().action)
+            assertEquals("fixture-confirm", calls.last().confirmation)
+            environment = Environment.PRODUCTION
+        }
+        onNodeWithTag("dev:management-recipe").assertDoesNotExist()
+    }
 }
 
 private class TestPreferences : LocalPreferences {

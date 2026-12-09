@@ -11,6 +11,7 @@ import apf.mobile.application.LocalPreferences
 import apf.mobile.application.LocalDiagnostics
 import apf.mobile.application.DiagnosticContext
 import apf.mobile.application.DiagnosticDeviceProbe
+import apf.mobile.application.PackRecipeProbe
 import apf.mobile.application.Appearance
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -35,6 +36,7 @@ fun ApfApp(
     onAppearanceChanged: (Boolean) -> Unit = {},
     diagnosticContext: DiagnosticContext = DiagnosticContext(),
     diagnosticProbe: DiagnosticDeviceProbe? = null,
+    packRecipeProbe: PackRecipeProbe? = null,
     systemBack: @Composable (Boolean, () -> Unit) -> Unit = { _, _ -> },
 ) {
     val environment = remember(environmentName) { Environment.fromName(environmentName) }
@@ -43,7 +45,8 @@ fun ApfApp(
     }
     graph.diagnostics?.let { DiagnosticProfileEffect(it) }
     DisposableEffect(graph) { onDispose { graph.close() } }
-    ApfShell(environment, version, preferences, graph.browse, onAppearanceChanged, systemBack, graph.diagnostics)
+    ApfShell(environment, version, preferences, graph.browse, onAppearanceChanged, systemBack, graph.diagnostics,
+        if (environment == Environment.DEV) packRecipeProbe else null)
 }
 
 @Composable
@@ -52,6 +55,7 @@ internal fun ApfShell(
     browse: BrowseParks, onAppearanceChanged: (Boolean) -> Unit = {},
     systemBack: @Composable (Boolean, () -> Unit) -> Unit = { _, _ -> },
     diagnostics: LocalDiagnostics? = null,
+    packRecipeProbe: PackRecipeProbe? = null,
 ) {
     var appearance by remember(preferences) { mutableStateOf(Appearance.fromStored(preferences.readAppearance())) }
     var onboarding by remember(preferences) { mutableStateOf(!preferences.onboardingDismissed()) }
@@ -157,7 +161,7 @@ internal fun ApfShell(
                                 if (navigation.parkId.isNotBlank()) session.detailKey = null else session.listKey = null
                                 retry++
                             })
-                        Destination.ME -> AppearanceScreen(appearance, if (environment == Environment.DEV) diagnostics else null, version) { next ->
+                        Destination.ME -> AppearanceScreen(appearance, if (environment == Environment.DEV) diagnostics else null, version, if (environment == Environment.DEV) packRecipeProbe else null) { next ->
                             preferences.writeAppearance(next.name)
                             appearance = next
                         }

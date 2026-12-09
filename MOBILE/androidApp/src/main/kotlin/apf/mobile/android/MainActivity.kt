@@ -37,13 +37,14 @@ class MainActivity : ComponentActivity() {
             androidSdk = Build.VERSION.SDK_INT,
         ) else DiagnosticContext()
         val diagnosticProbe = if (BuildConfig.APF_ENVIRONMENT == "dev") AndroidDiagnosticProbe(this) else null
+        val packRecipeProbe = createPackRecipeProbe(this)
         setContent {
             ApfApp(BuildConfig.APF_ENVIRONMENT, BuildConfig.VERSION_NAME, preferences, onAppearanceChanged = { dark ->
                 WindowCompat.getInsetsController(window, window.decorView).apply {
                     isAppearanceLightStatusBars = !dark
                     isAppearanceLightNavigationBars = !dark
                 }
-            }, diagnosticContext = diagnosticContext, diagnosticProbe = diagnosticProbe) { enabled, onBack ->
+            }, diagnosticContext = diagnosticContext, diagnosticProbe = diagnosticProbe, packRecipeProbe = packRecipeProbe) { enabled, onBack ->
                 BackHandler(enabled, onBack)
             }
         }
