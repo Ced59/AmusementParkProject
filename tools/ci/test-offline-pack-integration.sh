@@ -77,8 +77,9 @@ fi
 export APF_OFFLINE_FIXTURE_WRITER_PASSWORD="$(openssl rand -hex 24)"
 export APF_OFFLINE_FIXTURE_READER_PASSWORD="$(openssl rand -hex 24)"
 export APF_OFFLINE_FIXTURE_MAINTENANCE_PASSWORD="$(openssl rand -hex 24)"
+export APF_OFFLINE_FIXTURE_MEDIA_PASSWORD="$(openssl rand -hex 24)"
 for secret in "$MINIO_ROOT_PASSWORD" "$MONGO_INITDB_ROOT_PASSWORD" \
-  "$APF_OFFLINE_FIXTURE_WRITER_PASSWORD" "$APF_OFFLINE_FIXTURE_READER_PASSWORD" \
+  "$APF_OFFLINE_FIXTURE_WRITER_PASSWORD" "$APF_OFFLINE_FIXTURE_READER_PASSWORD" "$APF_OFFLINE_FIXTURE_MEDIA_PASSWORD" \
   "$APF_OFFLINE_FIXTURE_MAINTENANCE_PASSWORD"; do
   echo "::add-mask::$secret"
 done
@@ -87,15 +88,15 @@ fixture_mc() {
 }
 fixture_mc alias set fixture "http://127.0.0.1:$APF_OFFLINE_FIXTURE_MINIO_PORT" \
   "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" --api S3v4 --path on >/dev/null
-for bucket in apf-offline-e2e-100 apf-offline-e2e-900; do
+for bucket in apf-offline-e2e-100 apf-offline-e2e-900 apf-offline-e2e-complete apf-offline-e2e-source; do
   fixture_mc mb "fixture/$bucket" >/dev/null
 done
 fixture_e2e_policy() {
   local user="$1" password="$2" actions="$3"
   jq -n --argjson actions "$actions" \
     '{Version:"2012-10-17",Statement:[
-      {Effect:"Allow",Action:["s3:ListBucket","s3:GetBucketLocation"],Resource:["arn:aws:s3:::apf-offline-e2e-100","arn:aws:s3:::apf-offline-e2e-900"]},
-      {Effect:"Allow",Action:$actions,Resource:["arn:aws:s3:::apf-offline-e2e-100/v1/sha256/*","arn:aws:s3:::apf-offline-e2e-900/v1/sha256/*"]}
+      {Effect:"Allow",Action:["s3:ListBucket","s3:GetBucketLocation"],Resource:["arn:aws:s3:::apf-offline-e2e-100","arn:aws:s3:::apf-offline-e2e-900","arn:aws:s3:::apf-offline-e2e-complete"]},
+      {Effect:"Allow",Action:$actions,Resource:["arn:aws:s3:::apf-offline-e2e-100/v1/sha256/*","arn:aws:s3:::apf-offline-e2e-900/v1/sha256/*","arn:aws:s3:::apf-offline-e2e-complete/v1/sha256/*"]}
     ]}' > "$fixture_dir/$user.json"
   fixture_mc admin user add fixture "$user" "$password" >/dev/null
   fixture_mc admin policy create fixture "$user" "$fixture_dir/$user.json" >/dev/null
@@ -104,6 +105,16 @@ fixture_e2e_policy() {
 fixture_e2e_policy e2ewriter "$APF_OFFLINE_FIXTURE_WRITER_PASSWORD" '["s3:PutObject","s3:GetObject"]'
 fixture_e2e_policy e2ereader "$APF_OFFLINE_FIXTURE_READER_PASSWORD" '["s3:GetObject"]'
 fixture_e2e_policy e2emaintenance "$APF_OFFLINE_FIXTURE_MAINTENANCE_PASSWORD" '["s3:GetObject","s3:DeleteObject"]'
+# Complete fixture: a separate source bucket, dedicated read-only identity; pack writers
+# are deliberately not authorized on this source.
+jq -n '{Version:"2012-10-17",Statement:[
+  {Effect:"Allow",Action:["s3:ListBucket","s3:GetBucketLocation"],Resource:["arn:aws:s3:::apf-offline-e2e-source"]},
+  {Effect:"Allow",Action:["s3:GetObject"],Resource:["arn:aws:s3:::apf-offline-e2e-source/*"]}
+]}' > "$fixture_dir/e2emedia.json"
+fixture_mc admin user add fixture e2emedia "$APF_OFFLINE_FIXTURE_MEDIA_PASSWORD" >/dev/null
+fixture_mc admin policy create fixture e2emedia "$fixture_dir/e2emedia.json" >/dev/null
+fixture_mc admin policy attach fixture e2emedia --user e2emedia >/dev/null
+
 
 # Record cumulative fixture-only resource observations. Missing cgroup fields are explicitly
 # unavailable; never substitute zero. These are not measurements of the production VPS.
