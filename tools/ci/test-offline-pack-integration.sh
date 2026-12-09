@@ -145,3 +145,71 @@ taskset -c "$cpu_set" dotnet test API/AmusementPark.Infrastructure.Tests/Amuseme
 fixture_snapshot after
 # Separate ACL/quota probes from the pack-generation resource observations.
 bash tools/ci/test-offline-pack-minio-acl.sh "$fixture_dir/mc"
+
+# Physical low-space refusal: exclusively the disposable dedicated loop filesystem.
+# Never fill the Docker root filesystem, a shared mount, a user's PC or the VPS.
+(
+  set -euo pipefail
+  umask 077
+  [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]
+  [[ "$minio_data" == "$fixture_dir/minio-data" ]]
+  mountpoint -q "$minio_data"
+  device="$(findmnt -rn -o SOURCE --mountpoint "$minio_data")"
+  [[ "$device" =~ ^/dev/loop[0-9]+$ ]]
+  backing="$(sudo -n losetup -n -O BACK-FILE "$device")"
+  [[ "$(realpath "$backing")" == "$(realpath "$fixture_dir/minio-disk.img")" ]]
+  capacity="$(df -B1 --output=size "$minio_data" | tail -1 | tr -d ' ')"
+  [[ "$capacity" =~ ^[0-9]+$ && "$capacity" -ge 1073741824 && "$capacity" -le 2147483648 ]]
+  host_free="$(df -B1 --output=avail "$fixture_dir" | tail -1 | tr -d ' ')"
+  [[ "$host_free" =~ ^[0-9]+$ && "$host_free" -ge 3221225472 ]]
+  filler="$minio_data/fixture-low-space-reservation"
+  [[ ! -e "$filler" ]]
+  trap 'sudo -n rm -f -- "$filler"' EXIT
+
+  probe="$fixture_dir/physical-probe"
+  mkdir "$probe"
+  printf 'apf fixture retained %s' "$(openssl rand -hex 12)" > "$probe/retained"
+  printf 'apf fixture new %s' "$(openssl rand -hex 12)" > "$probe/new"
+  retained_hash="$(sha256sum "$probe/retained" | cut -d' ' -f1)"
+  new_hash="$(sha256sum "$probe/new" | cut -d' ' -f1)"
+  bucket=apf-offline-e2e-complete
+  retained_key="v1/sha256/${retained_hash:0:2}/$retained_hash"
+  new_key="v1/sha256/${new_hash:0:2}/$new_hash"
+
+  physical_request() {
+    local method="$1" key="$2" user="$3" password="$4" file="${5:-}" status
+    local args=()
+    if [[ -n "$file" ]]; then
+      args+=(--data-binary "@$file" -H "Content-Type: application/json" \
+        -H "x-amz-content-sha256: $(sha256sum "$file" | cut -d' ' -f1)")
+    fi
+    status="$(curl --noproxy '*' --proto '=http' --silent --show-error --max-time 15 \
+      --aws-sigv4 'aws:amz:us-east-1:s3' --user "$user:$password" \
+      --output "$probe/response" --write-out '%{http_code}' --request "$method" \
+      "${args[@]}" "http://127.0.0.1:$APF_OFFLINE_FIXTURE_MINIO_PORT/$bucket/$key")"
+    printf '%s' "$status"
+  }
+  [[ "$(physical_request PUT "$retained_key" e2ewriter "$APF_OFFLINE_FIXTURE_WRITER_PASSWORD" "$probe/retained")" == 200 ]]
+  [[ "$(physical_request GET "$retained_key" e2ereader "$APF_OFFLINE_FIXTURE_READER_PASSWORD")" == 200 ]]
+  cmp "$probe/retained" "$probe/response"
+
+  available="$(df -B1 --output=avail "$minio_data" | tail -1 | tr -d ' ')"
+  [[ "$available" =~ ^[0-9]+$ && "$available" -gt 67108864 && "$available" -le "$capacity" ]]
+  sudo -n fallocate -l "$((available - 4194304))" "$filler"
+  remaining="$(df -B1 --output=avail "$minio_data" | tail -1 | tr -d ' ')"
+  [[ "$remaining" =~ ^[0-9]+$ && "$remaining" -le 8388608 ]]
+  echo "APF_OFFLINE_PHYSICAL fixture_capacity_bytes=$capacity remaining_bytes=$remaining"
+  status="$(physical_request PUT "$new_key" e2ewriter "$APF_OFFLINE_FIXTURE_WRITER_PASSWORD" "$probe/new")"
+  if [[ "$status" != 507 ]] || ! grep -Fq '<Code>XMinioStorageFull</Code>' "$probe/response"; then
+    echo "APF_OFFLINE_PHYSICAL expected explicit storage-full refusal, actual_status=$status" >&2
+    exit 1
+  fi
+  [[ "$(physical_request GET "$retained_key" e2ereader "$APF_OFFLINE_FIXTURE_READER_PASSWORD")" == 200 ]]
+  cmp "$probe/retained" "$probe/response"
+  sudo -n rm -f -- "$filler"
+  [[ "$(physical_request GET "$new_key" e2ereader "$APF_OFFLINE_FIXTURE_READER_PASSWORD")" == 404 ]]
+  [[ "$(physical_request PUT "$new_key" e2ewriter "$APF_OFFLINE_FIXTURE_WRITER_PASSWORD" "$probe/new")" == 200 ]]
+  [[ "$(physical_request GET "$new_key" e2ereader "$APF_OFFLINE_FIXTURE_READER_PASSWORD")" == 200 ]]
+  cmp "$probe/new" "$probe/response"
+  echo "APF_OFFLINE_PHYSICAL low-space PUT denied, retained bytes preserved, no partial new object, recovery verified (fixture only)"
+)
