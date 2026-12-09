@@ -195,8 +195,10 @@ internal class AndroidAtomicInstallRecipe(context: Context) {
             val now = if (request.freshness == ManagementRecipeFreshness.EXPIRED)
                 expiry ?: kotlin.time.Instant.parse("2027-01-01T00:00:00Z")
             else kotlin.time.Instant.parse("2026-12-08T00:00:00Z")
+            val locallyRevoked = identity?.let(registry::isRevoked) == true
             val freshness = LocalPackManagementPolicy.freshness(expiry, now, true,
-                identity?.let(eligible) == true, request.freshness == ManagementRecipeFreshness.WITHDRAWN && identity != null,
+                !locallyRevoked && identity?.let(eligible) == true,
+                locallyRevoked || (request.freshness == ManagementRecipeFreshness.WITHDRAWN && identity != null),
                 false, network)
             val activeBytes = identity?.let { revisionBytes(it.revisionSequence) } ?: 0L
             val previousBytes = state.previous?.let { revisionBytes(it.revisionSequence) } ?: 0L
