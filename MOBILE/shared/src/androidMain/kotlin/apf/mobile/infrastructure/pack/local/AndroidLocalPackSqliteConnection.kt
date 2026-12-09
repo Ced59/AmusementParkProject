@@ -51,6 +51,13 @@ internal class AndroidLocalPackSqliteConnection private constructor(
 
     companion object {
         /** App-private allocated path, not a path or URI originating in the pack. */
+        /** Existing registry only, never creates a missing DB and never accepts a pack path. */
+        fun openRegistry(file: File): AndroidLocalPackSqliteConnection {
+            require(file.isFile && file.name == "registry.db") { "registry_file" }
+            val flags = SQLiteDatabase.NO_LOCALIZED_COLLATORS or SQLiteDatabase.OPEN_READWRITE
+            return AndroidLocalPackSqliteConnection(SQLiteDatabase.openDatabase(file.absolutePath, null, flags))
+        }
+
         fun open(file: File, readOnly: Boolean): AndroidLocalPackSqliteConnection {
             require(file.isFile && (readOnly || file.length() == 0L)) { "sqlite_file" }
             val flags = SQLiteDatabase.NO_LOCALIZED_COLLATORS or

@@ -39,6 +39,10 @@ class LocalPackSqliteTest(unittest.TestCase):
         from generate_local_catalog_sql import DEST, generated
         self.assertEqual(DEST.read_bytes(), generated().encode("utf-8"))
 
+    def test_generated_registry_ddl_matches_canonical_sql(self):
+        from generate_local_registry_sql import DEST, generated
+        self.assertEqual(DEST.read_bytes(), generated().encode("utf-8"))
+
     def test_catalog_bounds_relations_and_indexed_read_only_queries(self):
         db = self.catalog()
         self.assertEqual(db.execute("PRAGMA integrity_check").fetchone(), ("ok",))
@@ -90,6 +94,9 @@ class LocalPackSqliteTest(unittest.TestCase):
             revision(2)
             db.execute("UPDATE pack_scope SET high_water=2,active_sequence=2,previous_sequence=1")
         self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
+        reopened = sqlite3.connect(self.directory / "registry.db")
+        self.addCleanup(reopened.close)
+        self.assertEqual(reopened.execute("SELECT high_water,active_sequence,previous_sequence FROM pack_scope").fetchone(), (2,2,1))
         with self.assertRaises(sqlite3.IntegrityError):
             db.execute("UPDATE pack_scope SET high_water=1,active_sequence=1,previous_sequence=NULL")
         with db:

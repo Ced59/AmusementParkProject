@@ -81,4 +81,5 @@ compose.resources {
 // Verify the exact Dev asset, without copying a fixture into production resources.
 tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
     systemProperty("apf.local.recipe.fixture", rootProject.file("androidApp/src/dev/assets/imp017-catalog-fixture.json").absolutePath)
+    systemProperty("apf.install.recipe.fixture", rootProject.file("androidApp/src/dev/assets/imp019-install-fixtures.json").absolutePath)
 }
