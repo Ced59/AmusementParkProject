@@ -382,7 +382,121 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
             output.WriteLine($"APF_OFFLINE_E2E tier={tier} synthetic_items={itemCount} transfer_bytes={manifest.TotalTransferBytes} expanded_bytes={manifest.TotalExpandedBytes} envelope_bytes={envelope.Length}");
             Assert.Equal(DurableBackgroundJobHandlerOutcome.Succeeded, (await handler.HandleAsync(context, ct)).Outcome);
 
-            // The test owns this private unversioned bucket and has no serving route or readers.
+            // Exercise the real read gate and GET-only storage against the just-published
+            // fixture, including the Complete media inventory. Setup credentials are not used
+            // by the serving path. This is a frozen isolated source, never a production permit.
+            await db.GetCollection<BsonDocument>("offlinePackServingState").InsertOneAsync(new BsonDocument
+            {
+                { "_id", "pilot-v1" }, { "sourceEpoch", 1L }, { "admissionOpen", true },
+                { "sourceSnapshotFrozen", true }, { "expiresAtUtc", now.AddMinutes(10).UtcDateTime }
+            }, cancellationToken: ct);
+            IMongoCollection<BsonDocument> servingPermits = approvalsDb.GetCollection<BsonDocument>("offlinePackServingPermits");
+            await servingPermits.InsertOneAsync(new BsonDocument
+            {
+                { "_id", $"v1:{parkId}:fr:{tier}" }, { "approved", true }, { "sourceEpoch", 1L },
+                { "revisionId", request.RevisionId }, { "revisionSequence", request.RevisionSequence },
+                { "envelopeSha256", pointer.Current.Envelope.Sha256 }, { "payloadSha256", pointer.Current.PayloadSha256 },
+                { "projectionSha256", pointer.Current.ProjectionSha256! }, { "approvalStamp", pointer.Current.ApprovalStamp! },
+                { "expiresAtUtc", now.AddMinutes(5).UtcDateTime }
+            }, cancellationToken: ct);
+            TimeProvider servingClock = new OfflinePackFixtureClock(now);
+            MongoOfflinePackServingGate servingGate = new(runtimeDb, approvalReaderDb, settings, new[] { parkId }, servingClock);
+            IOfflinePackReadObjectStore readObjects = new MinioOfflinePackReadObjectStore(readMinio, bucket, imageBucket);
+            OfflinePackPublishedArtifactReader artifactReader = new(readObjects, trust, servingClock);
+            OfflinePackReadService readService = new(servingGate, publications, approvalReader, artifactReader, servingClock,
+                Microsoft.Extensions.Logging.Abstractions.NullLogger<OfflinePackReadService>.Instance);
+            OfflinePackReadRequest clientRequest = new(parkId, "fr", tier, "android", "0.2.0", new HashSet<string> { "catalog" });
+            await using (OfflinePackReadSession ready = await readService.OpenAsync(clientRequest, null, null, ct))
+            {
+                Assert.Equal(AmusementPark.Core.OfflinePacks.Readiness.OfflinePackReadDecision.Available, ready.Decision);
+                Assert.Equal(manifest.TotalTransferBytes, ready.Artifact!.Manifest.TotalTransferBytes);
+                Assert.Null(await mutex.TryAcquireAsync(ct));
+            }
+            await using (OfflinePackReadSession download = await readService.OpenAsync(clientRequest, request.RevisionId, null, ct))
+            {
+                Assert.Equal(AmusementPark.Core.OfflinePacks.Readiness.OfflinePackReadDecision.Available, download.Decision);
+                Assert.Equal(envelope, download.Bytes);
+            }
+            await using (OfflinePackReadSession chunk = await readService.OpenAsync(clientRequest, request.RevisionId, "catalog", ct))
+            {
+                Assert.Equal(AmusementPark.Core.OfflinePacks.Readiness.OfflinePackReadDecision.Available, chunk.Decision);
+                Assert.Equal(await ReadObject(pointer.Current.Catalog.Key), chunk.Bytes);
+            }
+            await using (OfflinePackReadSession old = await readService.OpenAsync(clientRequest, "previous-revision", null, ct))
+            {
+                Assert.Equal(AmusementPark.Core.OfflinePacks.Readiness.OfflinePackReadDecision.OnlineOnly, old.Decision);
+                Assert.Null(old.Bytes);
+            }
+            await using (OfflinePackReadSession unknown = await readService.OpenAsync(clientRequest, request.RevisionId, "unknown", ct))
+            {
+                Assert.Equal(AmusementPark.Core.OfflinePacks.Readiness.OfflinePackReadDecision.OnlineOnly, unknown.Decision);
+                Assert.Null(unknown.Bytes);
+            }
+            await using (OfflinePackReadSession oldClient = await readService.OpenAsync(clientRequest with { AppVersion = "0.0.1" }, null, null, ct))
+            {
+                Assert.Equal(AmusementPark.Core.OfflinePacks.Readiness.OfflinePackReadDecision.OnlineOnly, oldClient.Decision);
+                Assert.Null(oldClient.Artifact);
+            }
+            // Withdraw approval after the first actual object read, while opening a response.
+            // A previously successful manifest cannot turn that into a positive authorization.
+            int firstRead = 0;
+            Mock<IOfflinePackReadObjectStore> withdrawingStore = new(MockBehavior.Strict);
+            withdrawingStore.Setup(x => x.ReadVerifiedAsync(It.IsAny<OfflinePackObjectReference>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .Returns(async (OfflinePackObjectReference reference, string mime, CancellationToken token) =>
+                {
+                    byte[]? content = await readObjects.ReadVerifiedAsync(reference, mime, token);
+                    if (Interlocked.Increment(ref firstRead) == 1)
+                    {
+                        await approvalCollection.UpdateOneAsync(Builders<BsonDocument>.Filter.Empty,
+                            Builders<BsonDocument>.Update.Set("approved", false), cancellationToken: token);
+                    }
+                    return content;
+                });
+            OfflinePackReadService withdrawal = new(servingGate, publications, approvalReader,
+                new OfflinePackPublishedArtifactReader(withdrawingStore.Object, trust, servingClock), servingClock,
+                Microsoft.Extensions.Logging.Abstractions.NullLogger<OfflinePackReadService>.Instance);
+            await using (OfflinePackReadSession denied = await withdrawal.OpenAsync(clientRequest, request.RevisionId, "catalog", ct))
+            {
+                Assert.Equal(AmusementPark.Core.OfflinePacks.Readiness.OfflinePackReadDecision.OnlineOnly, denied.Decision);
+                Assert.Null(denied.Bytes);
+            }
+            await approvalCollection.UpdateOneAsync(Builders<BsonDocument>.Filter.Empty,
+                Builders<BsonDocument>.Update.Set("approved", true), cancellationToken: ct);
+            // Close admission before an editorial/maintenance writer can take the same lock.
+            // No lease expiration or timeout is treated as proof that the live reader ended.
+            MongoOfflinePackSourceWriteFence sourceWriter = new(runtimeDb);
+            await using (OfflinePackReadSession held = await readService.OpenAsync(clientRequest, request.RevisionId, "catalog", ct))
+            {
+                Assert.Equal(AmusementPark.Core.OfflinePacks.Readiness.OfflinePackReadDecision.Available, held.Decision);
+                Assert.Null(await sourceWriter.CloseAndTryEnterAsync(ct));
+                await using OfflinePackReadSession blocked = await readService.OpenAsync(clientRequest, request.RevisionId, "catalog", ct);
+                Assert.Equal(AmusementPark.Core.OfflinePacks.Readiness.OfflinePackReadDecision.Hidden, blocked.Decision);
+                Assert.Null(blocked.Bytes);
+            }
+            await using (IAsyncDisposable? writerFence = await sourceWriter.CloseAndTryEnterAsync(ct))
+            {
+                Assert.NotNull(writerFence);
+                Assert.Null(await mutex.TryAcquireAsync(ct));
+            }
+            await using (OfflinePackReadSession stale = await readService.OpenAsync(clientRequest, request.RevisionId, "catalog", ct))
+            {
+                Assert.NotEqual(AmusementPark.Core.OfflinePacks.Readiness.OfflinePackReadDecision.Available, stale.Decision);
+                Assert.Null(stale.Bytes);
+            }
+            BsonDocument closedState = await db.GetCollection<BsonDocument>("offlinePackServingState")
+                .Find(Builders<BsonDocument>.Filter.Eq("_id", "pilot-v1")).SingleAsync(ct);
+            Assert.Equal(2L, closedState["sourceEpoch"].ToInt64());
+            Assert.False(closedState["admissionOpen"].AsBoolean);
+            await parks.UpdateOneAsync(x => x.Id == parkId, Builders<ParkDocument>.Update.Set(x => x.IsVisible, false), cancellationToken: ct);
+            await using (OfflinePackReadSession hidden = await readService.OpenAsync(clientRequest, null, null, ct))
+            {
+                Assert.Equal(AmusementPark.Core.OfflinePacks.Readiness.OfflinePackReadDecision.Hidden, hidden.Decision);
+                Assert.Null(hidden.Artifact);
+            }
+            await parks.UpdateOneAsync(x => x.Id == parkId, Builders<ParkDocument>.Update.Set(x => x.IsVisible, true), cancellationToken: ct);
+            output.WriteLine($"APF_OFFLINE_SERVING tier={tier} scoped MinIO read, exact current, withdrawal during verification, live reader fence, closed epoch and visibility passed (isolated fixture only)");
+
+            // The test owns this private unversioned bucket and has no active serving route or readers.
             // A real maintenance-fence provider is deliberately not registered in production.
             OfflinePackObjectReference orphan = await store.PutVerifiedAsync("synthetic orphan"u8.ToArray(), "application/json", ct);
             Mock<IOfflinePackMaintenanceFence> fence = new Mock<IOfflinePackMaintenanceFence>(MockBehavior.Strict);

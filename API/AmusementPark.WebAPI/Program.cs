@@ -7,6 +7,7 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplicationModules(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddOfflinePackPilotServing(builder.Configuration, builder.Environment.IsStaging());
 builder.Services.AddMongoInitialization();
 builder.Services.AddApiAuthentication(builder.Configuration);
 builder.Services.AddApiCors(builder.Configuration, builder.Environment);
