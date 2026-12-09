@@ -18,7 +18,7 @@ internal class AndroidAtomicInstallRecipe(context: Context) {
 
     private class InjectedFailure : IllegalStateException("fixture_injected_failure")
 
-    private var pendingRemoval: Pair<String, LocalPackActivationState>? = null
+    private val pendingRemoval = LocalPackRemovalConfirmation { java.util.UUID.randomUUID().toString() }
 
     private fun <T> withFence(block: () -> T): T {
         check(directory.isDirectory || directory.mkdir())
@@ -69,7 +69,7 @@ internal class AndroidAtomicInstallRecipe(context: Context) {
     }
 
     fun run(action: PackRecipeAction): PackRecipeResult = withFence {
-        pendingRemoval = null
+        pendingRemoval.cancel()
         if (action == PackRecipeAction.INSTALL_RESET) {
             for (name in listOf("registry.db", "r1.db", "r2.db")) {
                 deleteExact(File(directory, name))
@@ -126,7 +126,11 @@ internal class AndroidAtomicInstallRecipe(context: Context) {
             val scope = PackChoiceScope("fixture-park", request.locale, request.tier)
             scope.validate()
             val exactScope = scope.locale == "fr" && scope.tier == "essential"
-            val manifest = if (exactScope) fixture.prepare(2, 1).manifest else null
+            val before = registry.state()
+            // Never advertise a candidate at or below high-water as a fresh download.
+            // Reinstalling a detached exact revision needs a separate audited policy.
+            val manifest = if (exactScope && before.highWater < 2)
+                fixture.prepare(before.highWater + 1, before.highWater).manifest else null
             val offer = manifest?.let {
                 PackChoiceOffer(scope, it.totalTransferBytes, it.totalExpandedBytes, it.requiredFreeBytes, true)
             }
@@ -137,37 +141,38 @@ internal class AndroidAtomicInstallRecipe(context: Context) {
             val choice = LocalPackManagementPolicy.choice(scope, offer, network,
                 request.allowMetered, evaluatedFree, reserve)
 
-            val before = registry.state()
             var removal: String? = null
             var confirmation: String? = null
             var journalIntact: Boolean? = null
             when (request.action) {
-                ManagementRecipeAction.INSPECT -> pendingRemoval = null
+                ManagementRecipeAction.INSPECT -> {
+                    pendingRemoval.cancel()
+                    // Finish a previously committed detach whose bounded file cleanup was interrupted.
+                    if (before.highWater > 0 && before.active == null && before.previous == null) cleanup(before)
+                }
                 ManagementRecipeAction.CANCEL_REMOVAL -> {
-                    pendingRemoval = null
+                    pendingRemoval.cancel()
                     removal = "CANCELLED"
                 }
                 ManagementRecipeAction.PREVIEW_REMOVAL -> {
-                    pendingRemoval = null
+                    pendingRemoval.cancel()
                     if (!exactScope) removal = "WRONG_SCOPE"
                     else {
                         val decision = LocalPackManagementPolicy.removal(before, null, false)
                         removal = decision.name
                         if (decision == PackRemovalDecision.CONFIRMATION_REQUIRED) {
-                            confirmation = java.util.UUID.randomUUID().toString()
-                            pendingRemoval = checkNotNull(confirmation) to before
+                            confirmation = pendingRemoval.issue(before)
                         }
                     }
                 }
                 ManagementRecipeAction.CONFIRM_REMOVAL -> {
-                    val pending = pendingRemoval
-                    pendingRemoval = null // One-shot token even when refused.
+                    val pending = pendingRemoval.consume(request.confirmation) // One-shot even when refused.
                     if (!exactScope) removal = "WRONG_SCOPE"
-                    else if (pending == null || request.confirmation != pending.first) removal = "CONFIRMATION_EXPIRED"
+                    else if (pending == null) removal = "CONFIRMATION_EXPIRED"
                     else {
                         val privateFixture = AndroidManagementJournalFixture(app)
                         val journalDigest = privateFixture.digest()
-                        val decision = registry.detachForRemoval(pending.second, request.simulateReaderSession)
+                        val decision = registry.detachForRemoval(pending, request.simulateReaderSession)
                         removal = decision.name
                         if (decision == PackRemovalDecision.READY) {
                             val detached = registry.state()
