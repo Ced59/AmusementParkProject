@@ -9,7 +9,7 @@ namespace AmusementPark.Infrastructure.Persistence.Mongo.Repositories;
 /// <summary>One atomic Mongo document per park/locale/tier. Uses compare-and-swap
 /// rather than a multi-document transaction (standalone Mongo supported).
 /// No DI registration, indexes other than _id, public readers or deletion in this tranche.</summary>
-public sealed class OfflinePackPublicationRepository : IOfflinePackPublicationStore
+public sealed class OfflinePackPublicationRepository : IOfflinePackPublicationStore, IOfflinePackCurrentPublicationReader
 {
     private readonly IMongoCollection<BsonDocument> collection;
 
@@ -18,6 +18,38 @@ public sealed class OfflinePackPublicationRepository : IOfflinePackPublicationSt
         ArgumentNullException.ThrowIfNull(database);
         collection = database.GetCollection<BsonDocument>("offlinePackPublications")
             .WithWriteConcern(WriteConcern.WMajority);
+    }
+
+    /// <summary>Single indexed read of the current pointer only. A pointer is not
+    /// serving authorization; callers must requalify visibility, approval, trust,
+    /// exact object bytes and a reader fence before exposing any pack.</summary>
+    public async Task<OfflinePackPublication?> ReadCurrentAsync(string parkId, string locale, string tier,
+        CancellationToken cancellationToken)
+    {
+        if (!OfflinePackBuildRequest.IsValidScope(parkId, locale, tier))
+        {
+            return null;
+        }
+        BsonDocument? document = await collection.Find(Builders<BsonDocument>.Filter.Eq("_id", Scope(parkId, locale, tier)))
+            .Project<BsonDocument>(Builders<BsonDocument>.Projection.Include("current"))
+            .FirstOrDefaultAsync(cancellationToken);
+        if (document is null)
+        {
+            return null;
+        }
+        try
+        {
+            OfflinePackPublication current = DecodePublication(document["current"].AsBsonDocument);
+            return current.Request.ParkId == parkId && current.Request.Locale == locale && current.Request.Tier == tier
+                && OfflinePackPublicationTransition.IsValid(current)
+                && OfflinePackPublicationTransition.HasApprovalBinding(current)
+                ? current : null;
+        }
+        catch (Exception exception) when (exception is FormatException or InvalidCastException
+            or KeyNotFoundException or OverflowException)
+        {
+            return null;
+        }
     }
 
     public async Task<bool> IsCommittedAsync(OfflinePackBuildRequest request, CancellationToken cancellationToken)
@@ -84,7 +116,10 @@ public sealed class OfflinePackPublicationRepository : IOfflinePackPublicationSt
             .FirstOrDefaultAsync(cancellationToken)!;
 
     private static string Scope(OfflinePackBuildRequest request) =>
-        $"v1:{request.ParkId}:{request.Locale}:{request.Tier}";
+        Scope(request.ParkId, request.Locale, request.Tier);
+
+    private static string Scope(string parkId, string locale, string tier) =>
+        $"v1:{parkId}:{locale}:{tier}";
 
     private static BsonDocument Encode(string id, OfflinePackPublicationState state) => new()
     {

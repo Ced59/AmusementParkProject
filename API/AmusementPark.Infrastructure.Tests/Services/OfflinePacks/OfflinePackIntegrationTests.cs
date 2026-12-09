@@ -90,6 +90,41 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
     }
 
     [OfflinePackIntegrationFact]
+    public async Task CurrentPublicationReadIsExactAndNeverFallsBackToPreviousOrUnboundPointer()
+    {
+        using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        OfflinePackPublicationRepository writer = new OfflinePackPublicationRepository(db);
+        IOfflinePackCurrentPublicationReader reader = writer;
+        Assert.Null(await reader.ReadCurrentAsync("fixture-park", "fr", "essential", ct));
+        Assert.Null(await reader.ReadCurrentAsync("fixture:park", "fr", "essential", ct));
+        Assert.True(await writer.TryCommitAsync(Publication(1), ct));
+        Assert.True(await writer.TryCommitAsync(Publication(2), ct));
+        OfflinePackPublication current = Assert.IsType<OfflinePackPublication>(
+            await reader.ReadCurrentAsync("fixture-park", "fr", "essential", ct));
+        Assert.Equal(Request(2), current.Request);
+        Assert.Equal(Publication(2).ApprovalStamp, current.ApprovalStamp);
+        Assert.Null(await reader.ReadCurrentAsync("fixture-park", "en", "essential", ct));
+        Assert.Null(await reader.ReadCurrentAsync("fixture-park", "fr", "complete", ct));
+        Assert.Null(await reader.ReadCurrentAsync("other-park", "fr", "essential", ct));
+        IMongoCollection<BsonDocument> collection = db.GetCollection<BsonDocument>("offlinePackPublications");
+        FilterDefinition<BsonDocument> scope = Builders<BsonDocument>.Filter.Eq("_id", "v1:fixture-park:fr:essential");
+
+        await collection.UpdateOneAsync(scope, Builders<BsonDocument>.Update.Unset("current.approvalStamp"), cancellationToken: ct);
+        Assert.Null(await reader.ReadCurrentAsync("fixture-park", "fr", "essential", ct));
+        await collection.UpdateOneAsync(scope, Builders<BsonDocument>.Update.Set("current.approvalStamp", Publication(2).ApprovalStamp)
+            .Set("current.parkId", "other-park"), cancellationToken: ct);
+        Assert.Null(await reader.ReadCurrentAsync("fixture-park", "fr", "essential", ct));
+        await collection.UpdateOneAsync(scope, Builders<BsonDocument>.Update.Set("current.parkId", "fixture-park")
+            .Set("current.envelope.length", "invalid"), cancellationToken: ct);
+        Assert.Null(await reader.ReadCurrentAsync("fixture-park", "fr", "essential", ct));
+        // Previous stays stored but never becomes an implicit serving fallback.
+        BsonDocument document = await collection.Find(scope).SingleAsync(ct);
+        Assert.Equal(1L, document["previous"]["sequence"].ToInt64());
+    }
+
+    [OfflinePackIntegrationFact]
     public async Task MinioStoresAndVerifiesExactBytesWithDeduplication()
     {
         using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
