@@ -17,7 +17,8 @@ internal class LocalPackRemovalConfirmation(private val newToken: () -> String) 
     fun consume(token: String?): LocalPackActivationState? {
         val value = pending
         pending = null
-        return value?.second?.takeIf { token == value.first }
+        if (value == null || token != value.first) return null
+        return value.second
     }
 
     fun cancel() { pending = null }
