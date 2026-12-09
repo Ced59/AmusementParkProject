@@ -109,6 +109,19 @@ public sealed class OfflinePackReadService(IOfflinePackServingGate gate, IOfflin
             {
                 return OfflinePackReadSession.Denied(denied);
             }
+            // The final trust verification performs I/O. Confirm again after it so an
+            // epoch close or approval withdrawal during that I/O cannot be returned.
+            denied = OfflinePackReadDecision.Hidden;
+            if (!await gate.IsVisibleAsync(request.ParkId, cancellationToken))
+            {
+                return OfflinePackReadSession.Denied(denied);
+            }
+            denied = OfflinePackReadDecision.OnlineOnly;
+            if (await gate.ReadPermitAsync(publication, cancellationToken) != permit
+                || await approvals.ReadForCurrentAsync(publication, cancellationToken) is null)
+            {
+                return OfflinePackReadSession.Denied(denied);
+            }
             DateTimeOffset now = clock.GetUtcNow();
             DateTimeOffset deadline = new[] { permit.ExpiresAtUtc, fresh.EvidenceExpiresAtUtc, now.AddSeconds(10) }.Min();
             OfflinePackReadIdentity identity = new(publication.Request.ParkId, publication.Request.Locale,

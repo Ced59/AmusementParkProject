@@ -219,7 +219,8 @@ public sealed class OfflinePacksController(IOfflinePackReadService reads) : Cont
             parkId = request.ParkId, locale = request.Locale, tier = request.Tier, status = "available",
             revisionId = current.RevisionId, revisionSequence = current.RevisionSequence,
             manifestUrl = prefix + "/manifest", chunksUrlPrefix = prefix + "/chunks/",
-            expiresAtUtc = manifest.ExpiresAtUtc, totalTransferBytes = manifest.TotalTransferBytes,
+            expiresAtUtc = manifest.ExpiresAtUtc, availabilityExpiresAtUtc = session.ExpiresAtUtc,
+            totalTransferBytes = manifest.TotalTransferBytes,
             envelopeBytes = artifact.Publication.Envelope.Length, readiness = manifest.Readiness
         };
     }
