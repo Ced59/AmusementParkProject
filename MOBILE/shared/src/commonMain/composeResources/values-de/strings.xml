@@ -84,4 +84,21 @@
     <string name="download_recipe_received">Empfangen: %1$s B</string>
     <string name="download_recipe_reused">Fortgesetzt ab: %1$s B</string>
     <string name="download_recipe_partial">Teilblock: %1$s B</string>
+    <string name="install_recipe_title">Atomare Installation — IMP-019</string>
+    <string name="install_recipe_hint">Nur signierte Testrevisionen. R1 installieren, Fehler simulieren, R2 installieren, neu öffnen und R2 widerrufen.</string>
+    <string name="install_recipe_first">R1 installieren</string>
+    <string name="install_recipe_before">Fehler vor Wechsel</string>
+    <string name="install_recipe_during">Fehler in Transaktion</string>
+    <string name="install_recipe_update">R2 installieren</string>
+    <string name="install_recipe_recover">Lesen und wiederherstellen</string>
+    <string name="install_recipe_revoke">R2 widerrufen, R1 wiederherstellen</string>
+    <string name="install_recipe_reset">Nur diesen Test zurücksetzen</string>
+    <string name="install_recipe_committed">Revision aktiviert.</string>
+    <string name="install_recipe_preserved">Simulierter Fehler; alter Katalog erhalten.</string>
+    <string name="install_recipe_recovered">Register wiederhergestellt und geprüft.</string>
+    <string name="install_recipe_reset_ok">Installationstest zurückgesetzt.</string>
+    <string name="install_recipe_none">Keine</string>
+    <string name="install_recipe_active">Aktiv: %1$s</string>
+    <string name="install_recipe_previous">Vorherige: %1$s</string>
+    <string name="install_recipe_highwater">Höchststand: %1$s</string>
 </resources>

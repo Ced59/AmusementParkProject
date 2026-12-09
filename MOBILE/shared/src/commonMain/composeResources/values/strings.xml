@@ -84,4 +84,21 @@
     <string name="download_recipe_received">Received: %1$s B</string>
     <string name="download_recipe_reused">Resumed from: %1$s B</string>
     <string name="download_recipe_partial">Partial chunk: %1$s B</string>
+    <string name="install_recipe_title">Atomic installation — IMP-019</string>
+    <string name="install_recipe_hint">Synthetic signed revisions only. Install R1, inject failures, install R2, reopen, then revoke R2 and recover R1.</string>
+    <string name="install_recipe_first">Install R1</string>
+    <string name="install_recipe_before">Fail before switch</string>
+    <string name="install_recipe_during">Fail during transaction</string>
+    <string name="install_recipe_update">Install R2</string>
+    <string name="install_recipe_recover">Read and recover</string>
+    <string name="install_recipe_revoke">Revoke R2 and recover R1</string>
+    <string name="install_recipe_reset">Reset only this test</string>
+    <string name="install_recipe_committed">Revision committed.</string>
+    <string name="install_recipe_preserved">Injected failure; previous catalogue preserved.</string>
+    <string name="install_recipe_recovered">Registry recovered and checked.</string>
+    <string name="install_recipe_reset_ok">Installation test reset.</string>
+    <string name="install_recipe_none">None</string>
+    <string name="install_recipe_active">Active: %1$s</string>
+    <string name="install_recipe_previous">Previous: %1$s</string>
+    <string name="install_recipe_highwater">High-water: %1$s</string>
 </resources>

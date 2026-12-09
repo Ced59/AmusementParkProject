@@ -84,4 +84,21 @@
     <string name="download_recipe_received">Reçus : %1$s B</string>
     <string name="download_recipe_reused">Reprise depuis : %1$s B</string>
     <string name="download_recipe_partial">Bloc partiel : %1$s B</string>
+    <string name="install_recipe_title">Installation atomique — IMP-019</string>
+    <string name="install_recipe_hint">Révisions fictives signées uniquement. Installe R1, simule les pannes, installe R2, relance puis révoque R2 pour retrouver R1.</string>
+    <string name="install_recipe_first">Installer R1</string>
+    <string name="install_recipe_before">Panne avant bascule</string>
+    <string name="install_recipe_during">Panne pendant transaction</string>
+    <string name="install_recipe_update">Installer R2</string>
+    <string name="install_recipe_recover">Relire et récupérer</string>
+    <string name="install_recipe_revoke">Révoquer R2 et retrouver R1</string>
+    <string name="install_recipe_reset">Réinitialiser uniquement ce test</string>
+    <string name="install_recipe_committed">Révision activée.</string>
+    <string name="install_recipe_preserved">Panne simulée ; catalogue précédent préservé.</string>
+    <string name="install_recipe_recovered">Registre récupéré et vérifié.</string>
+    <string name="install_recipe_reset_ok">Test d’installation réinitialisé.</string>
+    <string name="install_recipe_none">Aucune</string>
+    <string name="install_recipe_active">Active : %1$s</string>
+    <string name="install_recipe_previous">Précédente : %1$s</string>
+    <string name="install_recipe_highwater">Séquence maximale : %1$s</string>
 </resources>

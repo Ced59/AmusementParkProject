@@ -43,6 +43,22 @@ internal fun PackRecipePanel(probe: PackRecipeProbe) {
             primary = false, modifier = Modifier.fillMaxWidth().testTag("dev:download-recipe:corrupt"))
         ApfAction(stringResource(Res.string.download_recipe_clear), !busy, { run(PackRecipeAction.DOWNLOAD_CLEAR) },
             primary = false, modifier = Modifier.fillMaxWidth().testTag("dev:download-recipe:clear"))
+        ApfHeading(stringResource(Res.string.install_recipe_title))
+        Text(stringResource(Res.string.install_recipe_hint))
+        ApfAction(stringResource(Res.string.install_recipe_first), !busy, { run(PackRecipeAction.INSTALL_FIRST) },
+            primary = true, modifier = Modifier.fillMaxWidth().testTag("dev:install-recipe:first"))
+        ApfAction(stringResource(Res.string.install_recipe_before), !busy, { run(PackRecipeAction.INSTALL_FAIL_BEFORE) },
+            primary = false, modifier = Modifier.fillMaxWidth().testTag("dev:install-recipe:before"))
+        ApfAction(stringResource(Res.string.install_recipe_during), !busy, { run(PackRecipeAction.INSTALL_FAIL_DURING) },
+            primary = false, modifier = Modifier.fillMaxWidth().testTag("dev:install-recipe:during"))
+        ApfAction(stringResource(Res.string.install_recipe_update), !busy, { run(PackRecipeAction.INSTALL_UPDATE) },
+            primary = false, modifier = Modifier.fillMaxWidth().testTag("dev:install-recipe:update"))
+        ApfAction(stringResource(Res.string.install_recipe_recover), !busy, { run(PackRecipeAction.INSTALL_RECOVER) },
+            primary = false, modifier = Modifier.fillMaxWidth().testTag("dev:install-recipe:recover"))
+        ApfAction(stringResource(Res.string.install_recipe_revoke), !busy, { run(PackRecipeAction.INSTALL_REVOKE) },
+            primary = false, modifier = Modifier.fillMaxWidth().testTag("dev:install-recipe:revoke"))
+        ApfAction(stringResource(Res.string.install_recipe_reset), !busy, { run(PackRecipeAction.INSTALL_RESET) },
+            primary = false, modifier = Modifier.fillMaxWidth().testTag("dev:install-recipe:reset"))
         if (busy) ApfLoading(stringResource(Res.string.loading))
         result?.let { value ->
             val label = when (value.outcome) {
@@ -56,6 +72,10 @@ internal fun PackRecipePanel(probe: PackRecipeProbe) {
                 PackRecipeOutcome.DOWNLOAD_VERIFIED -> Res.string.download_recipe_verified
                 PackRecipeOutcome.DOWNLOAD_REJECTED -> Res.string.download_recipe_rejected
                 PackRecipeOutcome.DOWNLOAD_CLEARED -> Res.string.download_recipe_cleared
+                PackRecipeOutcome.INSTALL_COMMITTED -> Res.string.install_recipe_committed
+                PackRecipeOutcome.INSTALL_FAILURE_PRESERVED -> Res.string.install_recipe_preserved
+                PackRecipeOutcome.INSTALL_RECOVERED -> Res.string.install_recipe_recovered
+                PackRecipeOutcome.INSTALL_RESET -> Res.string.install_recipe_reset_ok
                 PackRecipeOutcome.FAILED -> Res.string.pack_recipe_failed
             }
             ApfStatus(stringResource(label), error = value.outcome == PackRecipeOutcome.FAILED)
@@ -66,6 +86,12 @@ internal fun PackRecipePanel(probe: PackRecipeProbe) {
             value.receivedBytes?.let { Text(stringResource(Res.string.download_recipe_received, it.toString())) }
             value.resumedBytes?.let { Text(stringResource(Res.string.download_recipe_reused, it.toString())) }
             value.partialBytes?.let { Text(stringResource(Res.string.download_recipe_partial, it.toString())) }
+            value.highWater?.let {
+                val none = stringResource(Res.string.install_recipe_none)
+                Text(stringResource(Res.string.install_recipe_active, value.activeRevision?.toString() ?: none))
+                Text(stringResource(Res.string.install_recipe_previous, value.previousRevision?.toString() ?: none))
+                Text(stringResource(Res.string.install_recipe_highwater, it.toString()))
+            }
         }
     }
 }
