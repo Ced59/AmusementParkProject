@@ -90,6 +90,26 @@ internal class LocalPackRegistry(
         return checkNotNull(recovered)
     }
 
+    /**
+     * Detach only, no file deletion. Caller must hold the exclusive reader/writer
+     * fence and establish readerSessionActive inside that fence. The confirmed
+     * state is the exact snapshot shown before confirmation, not a path or revision
+     * supplied by UI. Cleanup may follow only after a successful durable commit.
+     */
+    fun detachForRemoval(confirmed: LocalPackActivationState?,
+                         readerSessionActive: Boolean): PackRemovalDecision {
+        var decision: PackRemovalDecision? = null
+        db.transaction {
+            val current = state()
+            val result = LocalPackManagementPolicy.removal(current, confirmed, readerSessionActive)
+            if (result == PackRemovalDecision.READY) {
+                writeState(current.copy(active = null, previous = null))
+            }
+            decision = result
+        }
+        return checkNotNull(decision)
+    }
+
     fun revoke(sequence: Long) {
         require(sequence in 1L..2147483647L)
         db.transaction {
