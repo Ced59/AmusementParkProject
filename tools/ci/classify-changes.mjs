@@ -23,10 +23,14 @@ export function classify(paths, event, pinnedTransition = false) {
   const isMobileDoc = p => p.startsWith("docs/roadmaps/mobile-implementation/") && p.endsWith(".md") || /^docs\/(?:architecture|product)\/mobile-[^/]+\.md$/.test(p) || p === "docs/roadmaps/mobile-implementation-roadmap.md";
   const isDoc = p => p.startsWith("docs/") && p.endsWith(".md") || p === "README.md" || p === "AGENTS.md" || p.startsWith("docs/roadmaps/world-integration/") && p.endsWith(".json");
   const mobile = paths.some(isMobile);
-  const web = paths.some(p => !isMobile(p) && !isDoc(p) && !isScopePolicy(p));
+  // IMP-015: Application compiles the shared C# contract and embeds pack schemas.
+  // Keep the mobile checks as well: shared contract changes are mixed releases.
+  const isSharedPackContract = p => p.startsWith("MOBILE/tools/PackContracts/") || p.startsWith("MOBILE/contracts/packs/");
+  const isWebRuntime = p => isSharedPackContract(p) || !isMobile(p) && !isDoc(p) && !isScopePolicy(p);
+  const web = paths.some(isWebRuntime);
   // A mobile release must not accidentally pull a Web version bump into production.
   const webVersion = 'FRONT/AmusementPark/release-version.json';
-  if (mobile && paths.includes(webVersion) && !paths.some(p => p !== webVersion && !isMobile(p) && !isDoc(p) && !isScopePolicy(p))) {
+  if (mobile && paths.includes(webVersion) && !paths.some(p => p !== webVersion && isWebRuntime(p))) {
     throw new Error('Mobile-only change must not bump the Web version');
   }
   const webCI = web || !mobile || paths.some(p=>isScopePolicy(p) || isDoc(p) && !isMobileDoc(p));
