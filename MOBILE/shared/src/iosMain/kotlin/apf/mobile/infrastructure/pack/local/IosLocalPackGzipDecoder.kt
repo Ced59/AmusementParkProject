@@ -17,7 +17,7 @@ internal object IosLocalPackGzipDecoder : LocalPackGzipDecoder {
         memScoped {
             val stream = alloc<z_stream>()
             memset(stream.ptr, 0, sizeOf<z_stream>().convert())
-            require(inflateInit2_(stream.ptr, 31, zlibVersion(), sizeOf<z_stream>().toInt()) == Z_OK) { "gzip_init" }
+            require(inflateInit2_(stream.ptr, 31, zlibVersion()?.toKString(), sizeOf<z_stream>().toInt()) == Z_OK) { "gzip_init" }
             try {
                 compressed.usePinned { input ->
                     output.usePinned { destination ->
