@@ -18,4 +18,5 @@ data class PackRecipeResult(
 )
 fun interface PackRecipeProbe {
     suspend fun run(action: PackRecipeAction): PackRecipeResult
+    suspend fun manage(request: ManagementRecipeRequest): ManagementRecipeResult = ManagementRecipeResult(failed = true)
 }
