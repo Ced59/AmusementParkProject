@@ -73,4 +73,41 @@ public sealed class OfflinePackTransferPlannerTests
         Assert.Throws<ArgumentOutOfRangeException>(() => OfflinePackTransferPlanner.Plan(0, Digest, false, null, null));
         Assert.Throws<ArgumentException>(() => OfflinePackTransferPlanner.Plan(10, "invalid", false, null, null));
     }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void MatchingConditionalHeaderTakesPrecedenceOverRange(bool head, bool weak)
+    {
+        string validator = weak ? "W/" + ETag : ETag;
+        Assert.Equal(new OfflinePackTransferPlan(304, 0, 10, ETag, null, false),
+            OfflinePackTransferPlanner.Plan(10, Digest, head, "bytes=999-", null, validator));
+    }
+
+    [Fact]
+    public void ConditionalListAndWildcardSupportWeakComparisonWithoutOpeningBody()
+    {
+        Assert.Equal(304, OfflinePackTransferPlanner.Plan(10, Digest, false, "bytes=2-4", ETag, "*").StatusCode);
+        Assert.Equal(304, OfflinePackTransferPlanner.Plan(10, Digest, false, null, null,
+            " \"old,tag\", W/" + ETag + "\t ").StatusCode);
+        Assert.Equal(206, OfflinePackTransferPlanner.Plan(10, Digest, false, "bytes=2-4", null, "\"old\"").StatusCode);
+    }
+
+    [Fact]
+    public void MalformedOrOversizedConditionalListNeverProduces304()
+    {
+        string[] invalid = new[]
+        {
+            ETag + ",", ETag + ", *", ETag + ", bad", ETag + " junk",
+            "w/" + ETag, ETag + ", \"unclosed", ETag + ", \"space tag\"",
+            ETag + new string(' ', 1024),
+            string.Join(",", Enumerable.Repeat(ETag, 17))
+        };
+        foreach (string value in invalid)
+        {
+            Assert.Equal(200, OfflinePackTransferPlanner.Plan(10, Digest, false, null, null, value).StatusCode);
+        }
+    }
 }
