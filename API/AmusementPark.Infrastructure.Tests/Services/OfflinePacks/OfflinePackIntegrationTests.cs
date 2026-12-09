@@ -162,7 +162,11 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
     public Task LargeSyntheticPackFromMongoThroughMinioAndGuardedCleanup() =>
         VerifySignedPackAsync(900);
 
-    private async Task VerifySignedPackAsync(int itemCount)
+    [OfflinePackIntegrationFact]
+    public Task CompletePackFromScopedSourceMediaThroughSignedPublication() =>
+        VerifySignedPackAsync(100, complete: true);
+
+    private async Task VerifySignedPackAsync(int itemCount, bool complete = false)
     {
         using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
         CancellationToken ct = timeout.Token;
@@ -216,23 +220,77 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
         Assert.Contains(projection.Points, x => x.EntityId == "ride-001" && x.Kind == "entrance" && x.LatitudeE6 == 50_120_000);
         Assert.Null(await catalog.ReadAsync(parkId, "en", ct));
 
+        string tier = complete ? "complete" : "essential";
+        const string imageBucket = "apf-offline-e2e-source";
+        IOfflinePackMediaReader? mediaReader = null;
+        IReadOnlyList<OfflinePackMediaAsset> media = Array.Empty<OfflinePackMediaAsset>();
+        if (complete)
+        {
+            // Root is used only to provision this isolated CI fixture. Generation and
+            // source reads below use the scoped identities, never the setup credential.
+            IMinioClient setup = CreateScopedMinioClient("apf-fixture", "APF_OFFLINE_FIXTURE_MINIO_PASSWORD");
+            string planKey = ParkOfficialMapStorageKeys.Build(parkId, "plan-complete", "v1", "pdf");
+            await parks.UpdateOneAsync(x => x.Id == parkId, Builders<ParkDocument>.Update.Set(x => x.OfficialMaps,
+                new List<ParkOfficialMapDocument>
+                {
+                    new() { Id = "plan-complete", Year = 2026, Format = ParkOfficialMapFormat.Pdf,
+                        IsVisible = true, LanguageCode = "fr", ContentType = "application/pdf", StorageKey = planKey }
+                }), cancellationToken: ct);
+            IMongoCollection<ImageDocument> images = db.GetCollection<ImageDocument>(settings.ImagesCollectionName);
+            await images.InsertManyAsync(new[]
+            {
+                new ImageDocument { Id = "complete-photo", Path = "fixture/complete-photo", OwnerType = ImageOwnerType.Park,
+                    OwnerId = parkId, Category = ImageCategory.Park, IsPublished = true, IsCurrent = true,
+                    Credits = new() { new() { LanguageCode = "fr", Value = "Synthetic complete credit" } } },
+                new ImageDocument { Id = "complete-hidden", Path = "fixture/complete-hidden", OwnerType = ImageOwnerType.ParkItem,
+                    OwnerId = "hidden-ride", Category = ImageCategory.ParkItem, IsPublished = true }
+            }, cancellationToken: ct);
+            byte[] png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=");
+            byte[] jpeg = Convert.FromBase64String("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAABAAEDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDi6KKK+ZP3E//Z");
+            await PutSourceAsync("fixture/complete-photo.png", "image/png", png);
+            await PutSourceAsync("fixture/complete-photo.w640.v2.jpg", "image/jpeg", jpeg);
+            await PutSourceAsync("fixture/complete-hidden.png", "image/png", png);
+            await PutSourceAsync(planKey, "application/pdf", "%PDF-1.4\n%%EOF"u8.ToArray());
+            mediaReader = new MinioOfflinePackMediaReader(runtimeDb, settings,
+                CreateScopedMinioClient("e2emedia", "APF_OFFLINE_FIXTURE_MEDIA_PASSWORD"),
+                new MinioImageStorageSettings { Bucket = imageBucket });
+            media = await mediaReader.ReadAsync(projection, "fr", ct);
+            Assert.Equal(2, media.Count);
+            OfflinePackMediaAsset photo = Assert.Single(media, x => x.Role == "image");
+            Assert.Equal("images/park/complete-photo.jpg", photo.Path);
+            Assert.Equal(jpeg, photo.Bytes);
+            Assert.Equal("Synthetic complete credit", photo.Attribution);
+            Assert.Equal("plans/plan-complete.pdf", Assert.Single(media, x => x.Role == "plan").Path);
+
+            async Task PutSourceAsync(string path, string mime, byte[] bytes)
+            {
+                using MemoryStream stream = new MemoryStream(bytes, writable: false);
+                await setup.PutObjectAsync(new PutObjectArgs().WithBucket(imageBucket).WithObject(path)
+                    .WithStreamData(stream).WithObjectSize(bytes.Length).WithContentType(mime), ct);
+            }
+        }
+        string projectionFingerprint = OfflinePackProjectionCodec.Fingerprint(projection, media);
         using Stream templateStream = typeof(OfflinePackIntegrationTests).Assembly
             .GetManifestResourceStream("Apf.OfflinePacks.SyntheticManifest")!;
         PackManifestV1 template = JsonSerializer.Deserialize<PackManifestV1>(templateStream)!;
-        OfflinePackBuildRequest request = new OfflinePackBuildRequest(parkId, template.RevisionId, template.RevisionSequence, "fr", "essential");
+        if (complete)
+        {
+            template = template with { Tier = tier, PublishedAtUtc = "2026-12-08T00:00:00Z" };
+        }
+        OfflinePackBuildRequest request = new OfflinePackBuildRequest(parkId, template.RevisionId, template.RevisionSequence, "fr", tier);
         DateTimeOffset now = new DateTimeOffset(2026, 12, 8, 0, 0, 0, TimeSpan.Zero);
         IMongoCollection<BsonDocument> approvalCollection = approvalsDb.GetCollection<BsonDocument>("offlinePackApprovals");
         await approvalCollection.InsertOneAsync(new BsonDocument
         {
-            { "_id", "v1:fixture-park:fr:essential" }, { "approved", true },
+            { "_id", $"v1:fixture-park:fr:{tier}" }, { "approved", true },
             { "revisionId", request.RevisionId }, { "revisionSequence", request.RevisionSequence },
-            { "projectionSha256", OfflinePackProjectionCodec.Fingerprint(projection) },
+            { "projectionSha256", projectionFingerprint },
             { "rightId", template.Rights[0].Id }, { "manifestTemplateJson", JsonSerializer.Serialize(template) },
             { "revokedRevisionIds", new BsonArray() }
         }, cancellationToken: ct);
         OfflinePackProjectionApprovalReader approvalReader = new OfflinePackProjectionApprovalReader(approvalReaderDb, runtimeDb,
             new OfflinePackFixtureClock(now), "0.2.0", clockTrusted: true);
-        QualifiedOfflinePackSource source = new QualifiedOfflinePackSource(catalog, approvalReader);
+        QualifiedOfflinePackSource source = new QualifiedOfflinePackSource(catalog, approvalReader, mediaReader);
         OfflinePackAdmissionLedger admission = new OfflinePackAdmissionLedger(runtimeDb);
         Assert.True(await admission.TryReserveAsync(request, ct));
         OfflinePackStorageBudget budget = new OfflinePackStorageBudget(runtimeDb);
@@ -241,8 +299,8 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
         IMinioClient minio = CreateScopedMinioClient("e2ewriter", "APF_OFFLINE_FIXTURE_WRITER_PASSWORD");
         IMinioClient readMinio = CreateScopedMinioClient("e2ereader", "APF_OFFLINE_FIXTURE_READER_PASSWORD");
         IMinioClient maintenanceMinio = CreateScopedMinioClient("e2emaintenance", "APF_OFFLINE_FIXTURE_MAINTENANCE_PASSWORD");
-        string bucket = $"apf-offline-e2e-{itemCount}";
-        MinioOfflinePackObjectStore store = new MinioOfflinePackObjectStore(minio, bucket, "fixture-images", budget);
+        string bucket = complete ? "apf-offline-e2e-complete" : $"apf-offline-e2e-{itemCount}";
+        MinioOfflinePackObjectStore store = new MinioOfflinePackObjectStore(minio, bucket, imageBucket, budget);
         string directory = Directory.CreateTempSubdirectory("apf-offline-e2e-").FullName;
         try
         {
@@ -269,12 +327,12 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
             DurableBackgroundJobHandlerResult result = await handler.HandleAsync(context, ct);
             elapsed.Stop();
             process.Refresh();
-            output.WriteLine($"APF_OFFLINE_E2E synthetic_items={itemCount} elapsed_ms={elapsed.ElapsedMilliseconds} test_process_cpu_ms={(process.TotalProcessorTime - cpuBefore).TotalMilliseconds:F0} test_process_peak_working_set_bytes={process.PeakWorkingSet64} (not isolated pack RAM or VPS measurements)");
+            output.WriteLine($"APF_OFFLINE_E2E tier={tier} synthetic_items={itemCount} elapsed_ms={elapsed.ElapsedMilliseconds} test_process_cpu_ms={(process.TotalProcessorTime - cpuBefore).TotalMilliseconds:F0} test_process_peak_working_set_bytes={process.PeakWorkingSet64} (not isolated pack RAM or VPS measurements)");
             Assert.Equal(DurableBackgroundJobHandlerOutcome.Succeeded, result.Outcome);
             Assert.True(await publications.IsCommittedAsync(request, ct));
             OfflinePackPublicationState pointer = OfflinePackPublicationRepository.Decode(await runtimeDb.GetCollection<BsonDocument>("offlinePackPublications")
                 .Find(Builders<BsonDocument>.Filter.Empty).SingleAsync(ct));
-            Assert.Equal(OfflinePackProjectionCodec.Fingerprint(projection), pointer.Current.ProjectionSha256);
+            Assert.Equal(projectionFingerprint, pointer.Current.ProjectionSha256);
             Assert.True(OfflinePackPublicationTransition.HasApprovalBinding(pointer.Current));
             Assert.Null(await approvalReader.ReadAsync(request, ct)); // generation gate remains monotone
             Assert.NotNull(await approvalReader.ReadForCurrentAsync(pointer.Current, ct));
@@ -284,15 +342,15 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
             Assert.Null(await approvalReader.ReadForCurrentAsync(pointer.Current, ct));
             await approvalCollection.UpdateOneAsync(Builders<BsonDocument>.Filter.Empty,
                 Builders<BsonDocument>.Update.Set("approved", true), cancellationToken: ct);
-            Assert.Equal(3, pointer.Current.AdditionalChunks.Count);
+            Assert.Equal(3 + media.Count, pointer.Current.AdditionalChunks.Count);
             byte[] envelope = await ReadObject(pointer.Current.Envelope.Key);
             using Stream schemaStream = typeof(OfflinePackBuilder).Assembly.GetManifestResourceStream("Apf.OfflinePacks.manifest-v1.schema.json")!;
             using JsonDocument schema = JsonDocument.Parse(schemaStream);
-            PackValidationContext validation = new PackValidationContext(parkId, "fr", "essential", "android", "0.2.0", now, true,
+            PackValidationContext validation = new PackValidationContext(parkId, "fr", tier, "android", "0.2.0", now, true,
                 new HashSet<string> { "catalog" }, 0, new HashSet<string>());
             PackTrustSnapshot snapshot = await trust.GetAsync(ct);
             PackManifestV1 manifest = PackContractReader.Read(envelope, snapshot, schema.RootElement, validation);
-            Assert.Equal(4, manifest.Chunks.Count);
+            Assert.Equal(4 + media.Count, manifest.Chunks.Count);
             foreach (PackManifestV1ChunksItem chunk in manifest.Chunks)
             {
                 OfflinePackObjectReference reference = chunk.Role == "catalog" ? pointer.Current.Catalog :
@@ -300,6 +358,16 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
                 byte[] compressed = await ReadObject(reference.Key);
                 using MemoryStream buffer = new MemoryStream(compressed);
                 PackChunkIntegrity.VerifyTransfer(buffer, chunk);
+                if (chunk.Role is "image" or "plan")
+                {
+                    OfflinePackMediaAsset expected = media.Single(x => x.Path == chunk.Path);
+                    Assert.Equal(expected.Bytes, compressed);
+                    PackManifestV1RightsItem right = manifest.Rights.Single(x => x.Id == chunk.RightId);
+                    Assert.Equal(expected.Attribution, right.Attribution);
+                    Assert.False(right.Transformation);
+                    Assert.True(right.Offline);
+                    continue;
+                }
                 buffer.Position = 0;
                 PackChunkIntegrity.VerifyGzipExpansion(buffer, chunk);
                 buffer.Position = 0;
@@ -311,7 +379,7 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
                 Assert.DoesNotContain("hidden-ride", json);
                 Assert.DoesNotContain("closed-ride", json);
             }
-            output.WriteLine($"APF_OFFLINE_E2E synthetic_items={itemCount} transfer_bytes={manifest.TotalTransferBytes} expanded_bytes={manifest.TotalExpandedBytes} envelope_bytes={envelope.Length}");
+            output.WriteLine($"APF_OFFLINE_E2E tier={tier} synthetic_items={itemCount} transfer_bytes={manifest.TotalTransferBytes} expanded_bytes={manifest.TotalExpandedBytes} envelope_bytes={envelope.Length}");
             Assert.Equal(DurableBackgroundJobHandlerOutcome.Succeeded, (await handler.HandleAsync(context, ct)).Outcome);
 
             // The test owns this private unversioned bucket and has no serving route or readers.
@@ -322,15 +390,15 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
             fenceHandle.Setup(x => x.DisposeAsync()).Returns(ValueTask.CompletedTask);
             fence.Setup(x => x.TryEnterAsync(It.IsAny<CancellationToken>())).ReturnsAsync(fenceHandle.Object);
             OfflinePackCleanupService cleanup = new OfflinePackCleanupService(fence.Object, mutex, new OfflinePackCleanupInventory(runtimeDb),
-                new MinioOfflinePackCleanupObjectStore(maintenanceMinio, bucket, "fixture-images"));
+                new MinioOfflinePackCleanupObjectStore(maintenanceMinio, bucket, imageBucket));
             Assert.Equal(1, await cleanup.RunBatchAsync(ct));
             await Assert.ThrowsAsync<Minio.Exceptions.ObjectNotFoundException>(() =>
                 readMinio.StatObjectAsync(new StatObjectArgs().WithBucket(bucket).WithObject(orphan.Key), ct));
             byte[] retainedEnvelope = await ReadObject(pointer.Current.Envelope.Key);
             Assert.Equal(envelope, retainedEnvelope);
-            Assert.Equal(5, (await new OfflinePackCleanupInventory(runtimeDb).ReadReservationsAsync(ct)).Count);
+            Assert.Equal(5 + media.Count, (await new OfflinePackCleanupInventory(runtimeDb).ReadReservationsAsync(ct)).Count);
             Assert.Equal(0, await cleanup.RunBatchAsync(ct));
-            output.WriteLine($"APF_OFFLINE_E2E synthetic_items={itemCount} verified signed four-chunk pack under scoped runtime/approval and separate MinIO writer/reader/maintenance identities; hidden records excluded, exact retry, orphan cleanup and retained manifest");
+            output.WriteLine($"APF_OFFLINE_E2E tier={tier} synthetic_items={itemCount} verified signed pack under scoped runtime/approval and separate MinIO writer/reader/maintenance identities; hidden records excluded, exact retry, orphan cleanup and retained manifest");
         }
         finally { Directory.Delete(directory, recursive: true); }
 
