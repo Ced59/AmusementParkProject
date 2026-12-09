@@ -194,6 +194,17 @@ bash tools/ci/test-offline-pack-minio-acl.sh "$fixture_dir/mc"
   [[ "$(physical_request GET "$retained_key" e2ereader "$APF_OFFLINE_FIXTURE_READER_PASSWORD")" == 200 ]]
   cmp "$probe/retained" "$probe/response"
 
+  # Positive control at the exact same payload size and with the same signing path.
+  # Use a distinct digest so the low-space probe cannot hit a preexisting object.
+  dd if=/dev/urandom of="$probe/control" bs=262144 count=1 status=none
+  control_hash="$(sha256sum "$probe/control" | cut -d' ' -f1)"
+  control_key="v1/sha256/${control_hash:0:2}/$control_hash"
+  [[ "$control_key" != "$new_key" ]]
+  [[ "$(physical_request PUT "$control_key" e2ewriter "$APF_OFFLINE_FIXTURE_WRITER_PASSWORD" "$probe/control")" == 200 ]]
+  [[ "$(physical_request GET "$control_key" e2ereader "$APF_OFFLINE_FIXTURE_READER_PASSWORD")" == 200 ]]
+  cmp "$probe/control" "$probe/response"
+  echo "APF_OFFLINE_PHYSICAL same-size signed PUT/GET control passed before saturation"
+
   available="$(df -B1 --output=avail "$minio_data" | tail -1 | tr -d ' ')"
   [[ "$available" =~ ^[0-9]+$ && "$available" -gt 67108864 && "$available" -le "$capacity" ]]
   sudo -n fallocate -l "$((available - 65536))" "$filler"
@@ -204,7 +215,9 @@ bash tools/ci/test-offline-pack-minio-acl.sh "$fixture_dir/mc"
   echo "APF_OFFLINE_PHYSICAL fixture_capacity_bytes=$capacity remaining_bytes=$remaining payload_bytes=$payload_bytes"
   status="$(physical_request PUT "$new_key" e2ewriter "$APF_OFFLINE_FIXTURE_WRITER_PASSWORD" "$probe/new")"
   if [[ "$status" != 507 ]] || ! grep -Fq '<Code>XMinioStorageFull</Code>' "$probe/response"; then
-    echo "APF_OFFLINE_PHYSICAL expected explicit storage-full refusal, actual_status=$status" >&2
+    # Log only the bounded S3 error identifier, never raw XML or credentials.
+    s3_code="$(LC_ALL=C grep -oE '<Code>[A-Za-z0-9_]{1,80}</Code>' "$probe/response" | head -1 | sed -e 's/<Code>//' -e 's#</Code>##' || true)"
+    echo "APF_OFFLINE_PHYSICAL expected explicit storage-full refusal, actual_status=$status s3_code=${s3_code:-unavailable}" >&2
     exit 1
   fi
   [[ "$(physical_request GET "$retained_key" e2ereader "$APF_OFFLINE_FIXTURE_READER_PASSWORD")" == 200 ]]
