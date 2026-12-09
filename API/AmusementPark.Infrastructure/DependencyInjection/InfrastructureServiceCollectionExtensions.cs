@@ -213,6 +213,7 @@ public static class InfrastructureServiceCollectionExtensions
         });
 
         services.AddScoped<IDurableBackgroundJobRepository, DurableBackgroundJobRepository>();
+        services.AddOfflinePackGeneration(configuration, mongoDbSettings, minioSettings, durableBackgroundJobWorkerSettings);
         services.AddScoped<IFactualChangeOutboxRepository, FactualChangeOutboxRepository>();
         services.AddScoped<IFactualChangeEventRepository, FactualChangeEventRepository>();
         services.AddScoped<IWatchSubscriptionRepository, WatchSubscriptionRepository>();

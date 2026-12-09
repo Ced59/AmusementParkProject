@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "APF offline items records v1",
+  "type": "array",
+  "minItems": 0,
+  "maxItems": 1000,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 96,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      },
+      "zoneId": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "category": {
+        "enum": [
+          "Attraction",
+          "Restaurant",
+          "Hotel",
+          "Animal",
+          "Show",
+          "Shop",
+          "Service",
+          "Transport",
+          "Other"
+        ]
+      },
+      "type": {
+        "enum": [
+          "Attraction",
+          "RollerCoaster",
+          "WaterRide",
+          "FlatRide",
+          "DarkRide",
+          "FamilyRide",
+          "ThrillRide",
+          "TransportRide",
+          "WalkThrough",
+          "Playground",
+          "InteractiveExperience",
+          "ObservationRide",
+          "AnimalExhibit",
+          "Restaurant",
+          "Snack",
+          "Hotel",
+          "Show",
+          "Shop",
+          "Game",
+          "MeetAndGreet",
+          "Service",
+          "Toilets",
+          "FirstAid",
+          "Information",
+          "Locker",
+          "Parking",
+          "Transport",
+          "Station",
+          "Other",
+          "Cinema",
+          "DropTower"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "zoneId",
+      "category",
+      "type"
+    ]
+  }
+}
