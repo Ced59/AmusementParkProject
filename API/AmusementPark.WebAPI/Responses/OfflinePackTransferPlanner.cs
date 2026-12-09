@@ -65,7 +65,7 @@ public static class OfflinePackTransferPlanner
             return false;
         }
 
-        ReadOnlySpan<char> value = header.AsSpan().Trim(' ', '\t');
+        ReadOnlySpan<char> value = TrimOptionalWhitespace(header.AsSpan());
         if (value.SequenceEqual("*"))
         {
             return true;
