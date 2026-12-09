@@ -13,6 +13,8 @@ COPY API/AmusementPark.WebAPI/AmusementPark.WebAPI.csproj ./API/AmusementPark.We
 RUN dotnet restore ./API/AmusementPark.WebAPI/AmusementPark.WebAPI.csproj
 
 COPY API ./API
+COPY MOBILE/tools/PackContracts/*.cs ./MOBILE/tools/PackContracts/
+COPY MOBILE/contracts/packs/manifest-v1.schema.json MOBILE/contracts/packs/catalog-record-v1.schema.json MOBILE/contracts/packs/zones-records-v1.schema.json MOBILE/contracts/packs/items-records-v1.schema.json MOBILE/contracts/packs/points-records-v1.schema.json ./MOBILE/contracts/packs/
 ARG BUILD_CONFIGURATION=Release
 RUN --mount=type=secret,id=sixlabors_license_key,required=false \
     if [ -f /run/secrets/sixlabors_license_key ]; then \

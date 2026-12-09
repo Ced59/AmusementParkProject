@@ -1,0 +1,621 @@
+using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text.Json;
+using AmusementPark.Application.Features.BackgroundJobs.Models;
+using AmusementPark.Application.Features.OfflinePacks.Ports;
+using AmusementPark.Application.Features.OfflinePacks.Services;
+using AmusementPark.Application.Features.Parks.Services;
+using AmusementPark.Core.Domain.Parks;
+using AmusementPark.Core.Domain.Images;
+using AmusementPark.Infrastructure.Configuration.Images;
+using AmusementPark.Infrastructure.Persistence.Mongo.Documents.Images;
+using AmusementPark.Infrastructure.Configuration.Mongo;
+using AmusementPark.Infrastructure.Persistence.Mongo.Documents.Parks;
+using AmusementPark.Infrastructure.Persistence.Mongo.Documents.Common;
+using Apf.Mobile.PackContracts;
+using Moq;
+using AmusementPark.Application.Features.OfflinePacks.Models;
+using AmusementPark.Infrastructure.Persistence.Mongo.Repositories;
+using AmusementPark.Infrastructure.Services.OfflinePacks;
+using Minio;
+using Minio.DataModel.Args;
+using MongoDB.Bson;
+using MongoDB.Driver;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace AmusementPark.Infrastructure.Tests.Services.OfflinePacks;
+
+public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
+{
+    [OfflinePackIntegrationFact]
+    public async Task MongoSerializesWritersAndReservationsAndRetainsPreviousRevision()
+    {
+        using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        OfflinePackGenerationLock mutex = new OfflinePackGenerationLock(db);
+        OfflinePackGenerationLock other = new OfflinePackGenerationLock(db);
+        await using (IAsyncDisposable? first = await mutex.TryAcquireAsync(ct))
+        {
+            Assert.NotNull(first);
+            Assert.Null(await other.TryAcquireAsync(ct));
+        }
+        await using (IAsyncDisposable? next = await other.TryAcquireAsync(ct))
+        {
+            Assert.NotNull(next);
+        }
+
+        OfflinePackAdmissionLedger ledger = new OfflinePackAdmissionLedger(db);
+        OfflinePackBuildRequest[] requests = Enumerable.Range(1, 36).Select(i => Request(i)).ToArray();
+        List<bool> outcomes = new List<bool>();
+        foreach (OfflinePackBuildRequest[] batch in requests.Chunk(6))
+        {
+            outcomes.AddRange(await Task.WhenAll(batch.Select(r => ledger.TryReserveAsync(r, ct))));
+        }
+        Assert.Equal(OfflinePackAdmissionLedger.MaximumPilotReservations, outcomes.Count(x => x));
+        Assert.True(await ledger.TryReserveAsync(requests[0], ct));
+        Assert.False(await ledger.TryReserveAsync(Request(100), ct));
+
+        OfflinePackStorageBudget budget = new OfflinePackStorageBudget(db);
+        // Seed an internally consistent near-cap ledger in this isolated test only.
+        const int max = OfflinePackStorageLimits.MaximumObjects;
+        const int size = OfflinePackStorageLimits.MaximumObjectBytes;
+        BsonDocument objects = new BsonDocument(Enumerable.Range(1, max - 1).Select(i =>
+            new BsonElement(i.ToString("x64"), new BsonInt64(size))));
+        await db.GetCollection<BsonDocument>("offlinePackStorageBudget").InsertOneAsync(new BsonDocument
+        {
+            { "_id", "storage-v1" }, { "objects", objects }, { "count", max - 1 },
+            { "bytes", (long)(max - 1) * size }
+        }, cancellationToken: ct);
+        string[] candidates = new[] { new string('a',64), new string('b',64) };
+        bool[] accepted = await Task.WhenAll(candidates.Select(h => budget.TryReserveAsync(h, size, ct)));
+        Assert.Single(accepted, x => x);
+        Assert.True(await budget.TryReserveAsync(candidates[Array.IndexOf(accepted,true)], size, ct));
+        Assert.False(await budget.TryReserveAsync(new string('c',64), 1, ct));
+
+        OfflinePackPublicationRepository publications = new OfflinePackPublicationRepository(db);
+        OfflinePackPublication revision1 = Publication(1);
+        Assert.True(await publications.TryCommitAsync(revision1, ct));
+        Assert.True(await publications.TryCommitAsync(Publication(2), ct));
+        Assert.False(await publications.TryCommitAsync(revision1, ct));
+        bool[] competing = await Task.WhenAll(publications.TryCommitAsync(Publication(3), ct),
+            publications.TryCommitAsync(Publication(4), ct));
+        Assert.Contains(true, competing);
+        BsonDocument pointer = await db.GetCollection<BsonDocument>("offlinePackPublications")
+            .Find(Builders<BsonDocument>.Filter.Empty).SingleAsync(ct);
+        Assert.InRange(pointer["current"]["sequence"].ToInt64(), 3L, 4L);
+        Assert.True(pointer["previous"]["sequence"].ToInt64() < pointer["current"]["sequence"].ToInt64());
+        output.WriteLine("APF_OFFLINE_MONGO lock, quota, replay, CAS and previous pointer passed");
+    }
+
+    [OfflinePackIntegrationFact]
+    public async Task CurrentPublicationReadIsExactAndNeverFallsBackToPreviousOrUnboundPointer()
+    {
+        using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        OfflinePackPublicationRepository writer = new OfflinePackPublicationRepository(db);
+        IOfflinePackCurrentPublicationReader reader = writer;
+        Assert.Null(await reader.ReadCurrentAsync("fixture-park", "fr", "essential", ct));
+        Assert.Null(await reader.ReadCurrentAsync("fixture:park", "fr", "essential", ct));
+        Assert.True(await writer.TryCommitAsync(Publication(1), ct));
+        Assert.True(await writer.TryCommitAsync(Publication(2), ct));
+        OfflinePackPublication current = Assert.IsType<OfflinePackPublication>(
+            await reader.ReadCurrentAsync("fixture-park", "fr", "essential", ct));
+        Assert.Equal(Request(2), current.Request);
+        Assert.Equal(Publication(2).ApprovalStamp, current.ApprovalStamp);
+        Assert.Null(await reader.ReadCurrentAsync("fixture-park", "en", "essential", ct));
+        Assert.Null(await reader.ReadCurrentAsync("fixture-park", "fr", "complete", ct));
+        Assert.Null(await reader.ReadCurrentAsync("other-park", "fr", "essential", ct));
+        IMongoCollection<BsonDocument> collection = db.GetCollection<BsonDocument>("offlinePackPublications");
+        FilterDefinition<BsonDocument> scope = Builders<BsonDocument>.Filter.Eq("_id", "v1:fixture-park:fr:essential");
+
+        await collection.UpdateOneAsync(scope, Builders<BsonDocument>.Update.Unset("current.approvalStamp"), cancellationToken: ct);
+        Assert.Null(await reader.ReadCurrentAsync("fixture-park", "fr", "essential", ct));
+        await collection.UpdateOneAsync(scope, Builders<BsonDocument>.Update.Set("current.approvalStamp", Publication(2).ApprovalStamp)
+            .Set("current.parkId", "other-park"), cancellationToken: ct);
+        Assert.Null(await reader.ReadCurrentAsync("fixture-park", "fr", "essential", ct));
+        await collection.UpdateOneAsync(scope, Builders<BsonDocument>.Update.Set("current.parkId", "fixture-park")
+            .Set("current.envelope.length", "invalid"), cancellationToken: ct);
+        Assert.Null(await reader.ReadCurrentAsync("fixture-park", "fr", "essential", ct));
+        // Previous stays stored but never becomes an implicit serving fallback.
+        BsonDocument document = await collection.Find(scope).SingleAsync(ct);
+        Assert.Equal(1L, document["previous"]["sequence"].ToInt64());
+    }
+
+    [OfflinePackIntegrationFact]
+    public async Task MinioStoresAndVerifiesExactBytesWithDeduplication()
+    {
+        using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        int port = FixturePort("APF_OFFLINE_FIXTURE_MINIO_PORT");
+        IMinioClient client = new MinioClient().WithEndpoint("127.0.0.1", port)
+            .WithCredentials("apf-fixture", Environment.GetEnvironmentVariable("APF_OFFLINE_FIXTURE_MINIO_PASSWORD")
+                ?? throw new InvalidOperationException("Missing fixture credential")).WithSSL(false).Build();
+        const string bucket = "apf-offline-fixture";
+        await client.MakeBucketAsync(new MakeBucketArgs().WithBucket(bucket), ct);
+        MinioOfflinePackObjectStore store = new MinioOfflinePackObjectStore(client, bucket, "fixture-images", new OfflinePackStorageBudget(db));
+        byte[] bytes = "synthetic offline object"u8.ToArray();
+        Stopwatch stopwatch = Stopwatch.StartNew();
+        OfflinePackObjectReference first = await store.PutVerifiedAsync(bytes, "application/json", ct);
+        OfflinePackObjectReference second = await store.PutVerifiedAsync(bytes, "application/json", ct);
+        Assert.Equal(first, second);
+        Assert.Equal(Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant(), first.Sha256);
+        Assert.Equal(bytes.LongLength, first.Length);
+        // Inject corruption into the disposable fixture, never into production objects.
+        byte[] invalid = bytes.ToArray();
+        invalid[0] ^= 1;
+        using MemoryStream corrupted = new MemoryStream(invalid);
+        await client.PutObjectAsync(new PutObjectArgs().WithBucket(bucket).WithObject(first.Key)
+            .WithStreamData(corrupted).WithObjectSize(invalid.LongLength).WithContentType("application/json"), ct);
+        await Assert.ThrowsAsync<FormatException>(() => store.PutVerifiedAsync(bytes, "application/json", ct));
+        output.WriteLine($"APF_OFFLINE_MINIO exact bytes/dedup/corruption passed; synthetic elapsed_ms={stopwatch.ElapsedMilliseconds}");
+    }
+
+    [OfflinePackIntegrationFact]
+    public Task FullSignedPackFromMongoThroughMinioAndGuardedCleanup() =>
+        VerifySignedPackAsync(100);
+
+    [OfflinePackIntegrationFact]
+    public Task LargeSyntheticPackFromMongoThroughMinioAndGuardedCleanup() =>
+        VerifySignedPackAsync(900);
+
+    [OfflinePackIntegrationFact]
+    public Task CompletePackFromScopedSourceMediaThroughSignedPublication() =>
+        VerifySignedPackAsync(100, complete: true);
+
+    private async Task VerifySignedPackAsync(int itemCount, bool complete = false)
+    {
+        using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        IMongoDatabase approvalsDb = db.Client.GetDatabase(db.DatabaseNamespace.DatabaseName + "_approvals");
+        MongoDbSettings settings = new MongoDbSettings();
+        IMongoCollection<ParkDocument> parks = db.GetCollection<ParkDocument>(settings.ParksCollectionName);
+        IMongoCollection<ParkZoneDocument> zones = db.GetCollection<ParkZoneDocument>(settings.ParkZonesCollectionName);
+        IMongoCollection<ParkItemDocument> items = db.GetCollection<ParkItemDocument>(settings.ParkItemsCollectionName);
+        const string parkId = "fixture-park";
+        await parks.InsertOneAsync(new ParkDocument
+        {
+            Id = parkId, Name = "Synthetic park", IsVisible = true, Status = ParkStatus.Operating,
+            Latitude = 50.1, Longitude = 3.1, Descriptions = new() { new() { LanguageCode = "fr", Value = "NOT_IN_PACK" } }
+        }, cancellationToken: ct);
+        await zones.InsertManyAsync(new[]
+        {
+            new ParkZoneDocument { Id = "public-zone", ParkId = parkId, IsVisible = true,
+                Names = new() { new() { LanguageCode = "fr", Value = "Zone visible" } } },
+            new ParkZoneDocument { Id = "hidden-zone", ParkId = parkId, IsVisible = false,
+                Names = new() { new() { LanguageCode = "fr", Value = "NOT_IN_PACK" } } }
+        }, cancellationToken: ct);
+        ParkItemDocument Ride(string id, bool visible, string status) => new()
+        {
+            Id = id, ParkId = parkId, ZoneId = "hidden-zone", Name = id, IsVisible = visible,
+            Category = ParkItemCategory.Attraction, Type = ParkItemType.RollerCoaster,
+            AttractionDetails = new() { Status = status, ExternalId = "NOT_IN_PACK" },
+            AttractionLocations = new() { Entrance = new GeoPointDocument { Latitude = 50.12, Longitude = 3.12 } }
+        };
+        IEnumerable<ParkItemDocument> rides = Enumerable.Range(1, itemCount).Select(n => Ride($"ride-{n:D3}", true, "Operating"))
+            .Concat(new[] { Ride("hidden-ride", false, "Operating"), Ride("closed-ride", true, "ClosedDefinitively") });
+        await items.InsertManyAsync(rides, cancellationToken: ct);
+        string runtimeName = db.DatabaseNamespace.DatabaseName;
+        string approvalName = approvalsDb.DatabaseNamespace.DatabaseName;
+        string suffix = Guid.NewGuid().ToString("N");
+        string runtimeUser = "e2e_runtime_" + suffix;
+        string approvalUser = "e2e_approval_" + suffix;
+        string runtimePassword = Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
+        string approvalPassword = Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
+        IMongoDatabase admin = db.Client.GetDatabase("admin");
+        await CreateScopedUserAsync(runtimeUser, runtimePassword, runtimeName, "readWrite");
+        await CreateScopedUserAsync(approvalUser, approvalPassword, approvalName, "read");
+        IMongoDatabase runtimeDb = CreateFixtureMongoClient(runtimeUser, runtimePassword).GetDatabase(runtimeName);
+        IMongoDatabase approvalReaderDb = CreateFixtureMongoClient(approvalUser, approvalPassword).GetDatabase(approvalName);
+        OfflinePackCatalogReader catalog = new OfflinePackCatalogReader(runtimeDb, settings);
+        OfflinePackCatalogProjection projection = Assert.IsType<OfflinePackCatalogProjection>(await catalog.ReadAsync(parkId, "fr", ct));
+        Assert.Single(projection.Zones);
+        Assert.Equal(itemCount, projection.Items.Count);
+        Assert.All(projection.Items, x => Assert.Null(x.ZoneId));
+        Assert.DoesNotContain(projection.Points, x => x.EntityId == "hidden-ride" || x.EntityId == "closed-ride");
+        Assert.Contains(projection.Points, x => x.EntityId == "ride-001" && x.Kind == "entrance" && x.LatitudeE6 == 50_120_000);
+        Assert.Null(await catalog.ReadAsync(parkId, "en", ct));
+
+        string tier = complete ? "complete" : "essential";
+        const string imageBucket = "apf-offline-e2e-source";
+        IOfflinePackMediaReader? mediaReader = null;
+        IReadOnlyList<OfflinePackMediaAsset> media = Array.Empty<OfflinePackMediaAsset>();
+        if (complete)
+        {
+            // Root is used only to provision this isolated CI fixture. Generation and
+            // source reads below use the scoped identities, never the setup credential.
+            IMinioClient setup = CreateScopedMinioClient("apf-fixture", "APF_OFFLINE_FIXTURE_MINIO_PASSWORD");
+            string planKey = ParkOfficialMapStorageKeys.Build(parkId, "plan-complete", "v1", "pdf");
+            await parks.UpdateOneAsync(x => x.Id == parkId, Builders<ParkDocument>.Update.Set(x => x.OfficialMaps,
+                new List<ParkOfficialMapDocument>
+                {
+                    new() { Id = "plan-complete", Year = 2026, Format = ParkOfficialMapFormat.Pdf,
+                        IsVisible = true, LanguageCode = "fr", ContentType = "application/pdf", StorageKey = planKey }
+                }), cancellationToken: ct);
+            IMongoCollection<ImageDocument> images = db.GetCollection<ImageDocument>(settings.ImagesCollectionName);
+            await images.InsertManyAsync(new[]
+            {
+                new ImageDocument { Id = "complete-photo", Path = "fixture/complete-photo", OwnerType = ImageOwnerType.Park,
+                    OwnerId = parkId, Category = ImageCategory.Park, IsPublished = true, IsCurrent = true,
+                    Credits = new() { new() { LanguageCode = "fr", Value = "Synthetic complete credit" } } },
+                new ImageDocument { Id = "complete-hidden", Path = "fixture/complete-hidden", OwnerType = ImageOwnerType.ParkItem,
+                    OwnerId = "hidden-ride", Category = ImageCategory.ParkItem, IsPublished = true }
+            }, cancellationToken: ct);
+            byte[] png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=");
+            byte[] jpeg = Convert.FromBase64String("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAABAAEDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDi6KKK+ZP3E//Z");
+            await PutSourceAsync("fixture/complete-photo.png", "image/png", png);
+            await PutSourceAsync("fixture/complete-photo.w640.v2.jpg", "image/jpeg", jpeg);
+            await PutSourceAsync("fixture/complete-hidden.png", "image/png", png);
+            await PutSourceAsync(planKey, "application/pdf", "%PDF-1.4\n%%EOF"u8.ToArray());
+            mediaReader = new MinioOfflinePackMediaReader(runtimeDb, settings,
+                CreateScopedMinioClient("e2emedia", "APF_OFFLINE_FIXTURE_MEDIA_PASSWORD"),
+                new MinioImageStorageSettings { Bucket = imageBucket });
+            media = await mediaReader.ReadAsync(projection, "fr", ct);
+            Assert.Equal(2, media.Count);
+            OfflinePackMediaAsset photo = Assert.Single(media, x => x.Role == "image");
+            Assert.Equal("images/park/complete-photo.jpg", photo.Path);
+            Assert.Equal(jpeg, photo.Bytes);
+            Assert.Equal("Synthetic complete credit", photo.Attribution);
+            Assert.Equal("plans/plan-complete.pdf", Assert.Single(media, x => x.Role == "plan").Path);
+
+            async Task PutSourceAsync(string path, string mime, byte[] bytes)
+            {
+                using MemoryStream stream = new MemoryStream(bytes, writable: false);
+                await setup.PutObjectAsync(new PutObjectArgs().WithBucket(imageBucket).WithObject(path)
+                    .WithStreamData(stream).WithObjectSize(bytes.Length).WithContentType(mime), ct);
+            }
+        }
+        string projectionFingerprint = OfflinePackProjectionCodec.Fingerprint(projection, media);
+        using Stream templateStream = typeof(OfflinePackIntegrationTests).Assembly
+            .GetManifestResourceStream("Apf.OfflinePacks.SyntheticManifest")!;
+        PackManifestV1 template = JsonSerializer.Deserialize<PackManifestV1>(templateStream)!;
+        if (complete)
+        {
+            template = template with { Tier = tier, PublishedAtUtc = "2026-12-08T00:00:00Z" };
+        }
+        OfflinePackBuildRequest request = new OfflinePackBuildRequest(parkId, template.RevisionId, template.RevisionSequence, "fr", tier);
+        DateTimeOffset now = new DateTimeOffset(2026, 12, 8, 0, 0, 0, TimeSpan.Zero);
+        IMongoCollection<BsonDocument> approvalCollection = approvalsDb.GetCollection<BsonDocument>("offlinePackApprovals");
+        await approvalCollection.InsertOneAsync(new BsonDocument
+        {
+            { "_id", $"v1:fixture-park:fr:{tier}" }, { "approved", true },
+            { "revisionId", request.RevisionId }, { "revisionSequence", request.RevisionSequence },
+            { "projectionSha256", projectionFingerprint },
+            { "rightId", template.Rights[0].Id }, { "manifestTemplateJson", JsonSerializer.Serialize(template) },
+            { "revokedRevisionIds", new BsonArray() }
+        }, cancellationToken: ct);
+        OfflinePackProjectionApprovalReader approvalReader = new OfflinePackProjectionApprovalReader(approvalReaderDb, runtimeDb,
+            new OfflinePackFixtureClock(now), "0.2.0", clockTrusted: true);
+        QualifiedOfflinePackSource source = new QualifiedOfflinePackSource(catalog, approvalReader, mediaReader);
+        OfflinePackAdmissionLedger admission = new OfflinePackAdmissionLedger(runtimeDb);
+        Assert.True(await admission.TryReserveAsync(request, ct));
+        OfflinePackStorageBudget budget = new OfflinePackStorageBudget(runtimeDb);
+        OfflinePackPublicationRepository publications = new OfflinePackPublicationRepository(runtimeDb);
+        OfflinePackGenerationLock mutex = new OfflinePackGenerationLock(runtimeDb);
+        IMinioClient minio = CreateScopedMinioClient("e2ewriter", "APF_OFFLINE_FIXTURE_WRITER_PASSWORD");
+        IMinioClient readMinio = CreateScopedMinioClient("e2ereader", "APF_OFFLINE_FIXTURE_READER_PASSWORD");
+        IMinioClient maintenanceMinio = CreateScopedMinioClient("e2emaintenance", "APF_OFFLINE_FIXTURE_MAINTENANCE_PASSWORD");
+        string bucket = complete ? "apf-offline-e2e-complete" : $"apf-offline-e2e-{itemCount}";
+        MinioOfflinePackObjectStore store = new MinioOfflinePackObjectStore(minio, bucket, imageBucket, budget);
+        string directory = Directory.CreateTempSubdirectory("apf-offline-e2e-").FullName;
+        try
+        {
+            using ECDsa key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+            string keyPath = Path.Combine(directory, "fixture.der");
+            string trustPath = Path.Combine(directory, "trust.json");
+            byte[] secret = key.ExportPkcs8PrivateKey();
+            try { await File.WriteAllBytesAsync(keyPath, secret, ct); }
+            finally { CryptographicOperations.ZeroMemory(secret); }
+            await File.WriteAllTextAsync(trustPath, JsonSerializer.Serialize(new
+            {
+                ValidUntilUtc = now.AddDays(1),
+                Keys = new[] { new { Id = "fixture-key", SpkiBase64Url = PackContractReader.EncodeBase64Url(key.ExportSubjectPublicKeyInfo()),
+                    NotBeforeUtc = now.AddDays(-1), NotAfterUtc = now.AddDays(1) } },
+                Revoked = Array.Empty<string>()
+            }), ct);
+            PinnedOfflinePackTrustProvider trust = new PinnedOfflinePackTrustProvider(trustPath);
+            OfflinePackGenerationJobHandler handler = new OfflinePackGenerationJobHandler(new(true), source, new OfflinePackBuilder(),
+                new FileOfflinePackSigner("fixture-key", keyPath), trust, store, publications, admission, mutex);
+            using Process process = Process.GetCurrentProcess();
+            TimeSpan cpuBefore = process.TotalProcessorTime;
+            Stopwatch elapsed = Stopwatch.StartNew();
+            DurableBackgroundJobExecutionContext context = new DurableBackgroundJobExecutionContext("fixture-job", 1, JsonSerializer.SerializeToElement(request), null, 1, null);
+            DurableBackgroundJobHandlerResult result = await handler.HandleAsync(context, ct);
+            elapsed.Stop();
+            process.Refresh();
+            output.WriteLine($"APF_OFFLINE_E2E tier={tier} synthetic_items={itemCount} elapsed_ms={elapsed.ElapsedMilliseconds} test_process_cpu_ms={(process.TotalProcessorTime - cpuBefore).TotalMilliseconds:F0} test_process_peak_working_set_bytes={process.PeakWorkingSet64} (not isolated pack RAM or VPS measurements)");
+            Assert.Equal(DurableBackgroundJobHandlerOutcome.Succeeded, result.Outcome);
+            Assert.True(await publications.IsCommittedAsync(request, ct));
+            OfflinePackPublicationState pointer = OfflinePackPublicationRepository.Decode(await runtimeDb.GetCollection<BsonDocument>("offlinePackPublications")
+                .Find(Builders<BsonDocument>.Filter.Empty).SingleAsync(ct));
+            Assert.Equal(projectionFingerprint, pointer.Current.ProjectionSha256);
+            Assert.True(OfflinePackPublicationTransition.HasApprovalBinding(pointer.Current));
+            Assert.Null(await approvalReader.ReadAsync(request, ct)); // generation gate remains monotone
+            Assert.NotNull(await approvalReader.ReadForCurrentAsync(pointer.Current, ct));
+            Assert.Null(await approvalReader.ReadForCurrentAsync(pointer.Current with { ApprovalStamp = new string('f', 64) }, ct));
+            await approvalCollection.UpdateOneAsync(Builders<BsonDocument>.Filter.Empty,
+                Builders<BsonDocument>.Update.Set("approved", false), cancellationToken: ct);
+            Assert.Null(await approvalReader.ReadForCurrentAsync(pointer.Current, ct));
+            await approvalCollection.UpdateOneAsync(Builders<BsonDocument>.Filter.Empty,
+                Builders<BsonDocument>.Update.Set("approved", true), cancellationToken: ct);
+            Assert.Equal(3 + media.Count, pointer.Current.AdditionalChunks.Count);
+            byte[] envelope = await ReadObject(pointer.Current.Envelope.Key);
+            using Stream schemaStream = typeof(OfflinePackBuilder).Assembly.GetManifestResourceStream("Apf.OfflinePacks.manifest-v1.schema.json")!;
+            using JsonDocument schema = JsonDocument.Parse(schemaStream);
+            PackValidationContext validation = new PackValidationContext(parkId, "fr", tier, "android", "0.2.0", now, true,
+                new HashSet<string> { "catalog" }, 0, new HashSet<string>());
+            PackTrustSnapshot snapshot = await trust.GetAsync(ct);
+            PackManifestV1 manifest = PackContractReader.Read(envelope, snapshot, schema.RootElement, validation);
+            Assert.Equal(4 + media.Count, manifest.Chunks.Count);
+            foreach (PackManifestV1ChunksItem chunk in manifest.Chunks)
+            {
+                OfflinePackObjectReference reference = chunk.Role == "catalog" ? pointer.Current.Catalog :
+                    pointer.Current.AdditionalChunks.Single(x => x.Path == chunk.Path).Object;
+                byte[] compressed = await ReadObject(reference.Key);
+                using MemoryStream buffer = new MemoryStream(compressed);
+                PackChunkIntegrity.VerifyTransfer(buffer, chunk);
+                if (chunk.Role is "image" or "plan")
+                {
+                    OfflinePackMediaAsset expected = media.Single(x => x.Path == chunk.Path);
+                    Assert.Equal(expected.Bytes, compressed);
+                    PackManifestV1RightsItem right = manifest.Rights.Single(x => x.Id == chunk.RightId);
+                    Assert.Equal(expected.Attribution, right.Attribution);
+                    Assert.False(right.Transformation);
+                    Assert.True(right.Offline);
+                    continue;
+                }
+                buffer.Position = 0;
+                PackChunkIntegrity.VerifyGzipExpansion(buffer, chunk);
+                buffer.Position = 0;
+                using System.IO.Compression.GZipStream gzip = new System.IO.Compression.GZipStream(buffer, System.IO.Compression.CompressionMode.Decompress);
+                using StreamReader reader = new StreamReader(gzip);
+                string json = await reader.ReadToEndAsync(ct);
+                Assert.DoesNotContain("NOT_IN_PACK", json);
+                Assert.DoesNotContain("hidden-zone", json);
+                Assert.DoesNotContain("hidden-ride", json);
+                Assert.DoesNotContain("closed-ride", json);
+            }
+            output.WriteLine($"APF_OFFLINE_E2E tier={tier} synthetic_items={itemCount} transfer_bytes={manifest.TotalTransferBytes} expanded_bytes={manifest.TotalExpandedBytes} envelope_bytes={envelope.Length}");
+            Assert.Equal(DurableBackgroundJobHandlerOutcome.Succeeded, (await handler.HandleAsync(context, ct)).Outcome);
+
+            // The test owns this private unversioned bucket and has no serving route or readers.
+            // A real maintenance-fence provider is deliberately not registered in production.
+            OfflinePackObjectReference orphan = await store.PutVerifiedAsync("synthetic orphan"u8.ToArray(), "application/json", ct);
+            Mock<IOfflinePackMaintenanceFence> fence = new Mock<IOfflinePackMaintenanceFence>(MockBehavior.Strict);
+            Mock<IAsyncDisposable> fenceHandle = new Mock<IAsyncDisposable>();
+            fenceHandle.Setup(x => x.DisposeAsync()).Returns(ValueTask.CompletedTask);
+            fence.Setup(x => x.TryEnterAsync(It.IsAny<CancellationToken>())).ReturnsAsync(fenceHandle.Object);
+            OfflinePackCleanupService cleanup = new OfflinePackCleanupService(fence.Object, mutex, new OfflinePackCleanupInventory(runtimeDb),
+                new MinioOfflinePackCleanupObjectStore(maintenanceMinio, bucket, imageBucket));
+            Assert.Equal(1, await cleanup.RunBatchAsync(ct));
+            await Assert.ThrowsAsync<Minio.Exceptions.ObjectNotFoundException>(() =>
+                readMinio.StatObjectAsync(new StatObjectArgs().WithBucket(bucket).WithObject(orphan.Key), ct));
+            byte[] retainedEnvelope = await ReadObject(pointer.Current.Envelope.Key);
+            Assert.Equal(envelope, retainedEnvelope);
+            Assert.Equal(5 + media.Count, (await new OfflinePackCleanupInventory(runtimeDb).ReadReservationsAsync(ct)).Count);
+            Assert.Equal(0, await cleanup.RunBatchAsync(ct));
+            output.WriteLine($"APF_OFFLINE_E2E tier={tier} synthetic_items={itemCount} verified signed pack under scoped runtime/approval and separate MinIO writer/reader/maintenance identities; hidden records excluded, exact retry, orphan cleanup and retained manifest");
+        }
+        finally { Directory.Delete(directory, recursive: true); }
+
+        async Task CreateScopedUserAsync(string user, string password, string database, string role)
+        {
+            await admin.RunCommandAsync<BsonDocument>(new BsonDocument
+            {
+                { "createUser", user }, { "pwd", password },
+                { "roles", new BsonArray { new BsonDocument { { "role", role }, { "db", database } } } }
+            }, cancellationToken: ct);
+        }
+
+        static IMinioClient CreateScopedMinioClient(string user, string passwordVariable)
+        {
+            string password = Environment.GetEnvironmentVariable(passwordVariable)
+                ?? throw new InvalidOperationException("Missing scoped MinIO fixture credential.");
+            return new MinioClient().WithEndpoint("127.0.0.1", FixturePort("APF_OFFLINE_FIXTURE_MINIO_PORT"))
+                .WithCredentials(user, password).WithSSL(false).Build();
+        }
+
+        async Task<byte[]> ReadObject(string objectKey)
+        {
+            using MemoryStream memory = new MemoryStream();
+            await readMinio.GetObjectAsync(new GetObjectArgs().WithBucket(bucket).WithObject(objectKey)
+                .WithCallbackStream((stream, token) => stream.CopyToAsync(memory, token)), ct);
+            return memory.ToArray();
+        }
+    }
+
+    [OfflinePackIntegrationFact]
+    public async Task PublicMediaReaderIncludesOnlyPublishedLocalParkMedia()
+    {
+        using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        MongoDbSettings settings = new MongoDbSettings();
+        IMongoCollection<ParkDocument> parks = db.GetCollection<ParkDocument>(settings.ParksCollectionName);
+        string publicPlanKey = ParkOfficialMapStorageKeys.Build("fixture-park", "plan-public", "v1", "pdf");
+        string hiddenPlanKey = ParkOfficialMapStorageKeys.Build("fixture-park", "plan-hidden", "v1", "pdf");
+        string foreignPlanKey = ParkOfficialMapStorageKeys.Build("another-park", "plan-foreign", "v1", "pdf");
+        string noAltPlanKey = ParkOfficialMapStorageKeys.Build("fixture-park", "plan-no-alt", "v1", "png");
+        await parks.InsertOneAsync(new ParkDocument
+        {
+            Id = "fixture-park", Name = "Synthetic park", IsVisible = true, Status = ParkStatus.Operating,
+            OfficialMaps = new()
+            {
+                new() { Id = "plan-public", Year = 2026, Format = ParkOfficialMapFormat.Pdf, IsVisible = true, LanguageCode = "fr", ContentType = "application/pdf", StorageKey = publicPlanKey },
+                new() { Id = "plan-hidden", Year = 2027, Format = ParkOfficialMapFormat.Pdf, IsVisible = false, LanguageCode = "fr", ContentType = "application/pdf", StorageKey = hiddenPlanKey },
+                new() { Id = "plan-foreign", Year = 2028, Format = ParkOfficialMapFormat.Pdf, IsVisible = true, LanguageCode = "fr", ContentType = "application/pdf", StorageKey = foreignPlanKey },
+                new() { Id = "plan-no-alt", Year = 2029, Format = ParkOfficialMapFormat.Image, IsVisible = true, LanguageCode = "fr", ContentType = "image/png", StorageKey = noAltPlanKey }
+            }
+        }, cancellationToken: ct);
+        IMongoCollection<ImageDocument> images = db.GetCollection<ImageDocument>(settings.ImagesCollectionName);
+        ImageDocument Photo(string id, ImageOwnerType owner, string ownerId, bool published) => new()
+        {
+            Id = id, Path = "fixture/" + id, OwnerType = owner, OwnerId = ownerId, IsPublished = published,
+            Category = owner == ImageOwnerType.ParkItem ? ImageCategory.ParkItem : ImageCategory.Park,
+            Credits = new() { new() { LanguageCode = "fr", Value = "Synthetic credit " + id } }
+        };
+        await images.InsertManyAsync(new[]
+        {
+            Photo("public-park-photo", ImageOwnerType.Park, "fixture-park", true),
+            Photo("public-item-photo", ImageOwnerType.ParkItem, "ride-visible", true),
+            Photo("hidden-item-photo", ImageOwnerType.ParkItem, "ride-hidden", true),
+            Photo("draft-photo", ImageOwnerType.Park, "fixture-park", false),
+            Photo("user-photo", ImageOwnerType.User, "fixture-park", true)
+        }, cancellationToken: ct);
+        IMinioClient minio = new MinioClient().WithEndpoint("127.0.0.1", FixturePort("APF_OFFLINE_FIXTURE_MINIO_PORT"))
+            .WithCredentials("apf-fixture", Environment.GetEnvironmentVariable("APF_OFFLINE_FIXTURE_MINIO_PASSWORD")!)
+            .WithSSL(false).Build();
+        const string bucket = "apf-offline-media-source";
+        await minio.MakeBucketAsync(new MakeBucketArgs().WithBucket(bucket), ct);
+        byte[] png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=");
+        foreach (string id in new[] { "public-park-photo", "public-item-photo", "hidden-item-photo", "draft-photo", "user-photo" })
+        {
+            await Put("fixture/" + id + ".png", "image/png", png);
+        }
+        await Put(publicPlanKey, "application/pdf", "%PDF-1.4\n%%EOF"u8.ToArray());
+        await Put(hiddenPlanKey, "application/pdf", "%PDF-1.4\n%%EOF"u8.ToArray());
+        await Put(foreignPlanKey, "application/pdf", "%PDF-1.4\n%%EOF"u8.ToArray());
+        await Put(noAltPlanKey, "image/png", png);
+        OfflinePackCatalogProjection projection = new OfflinePackCatalogProjection(
+            new Park { Id = "fixture-park", Name = "Synthetic park", IsVisible = true, Status = ParkStatus.Operating },
+            Array.Empty<OfflinePackZoneRecord>(),
+            new[] { new OfflinePackItemRecord("ride-visible", "Ride", null, "Attraction", "RollerCoaster") },
+            Array.Empty<OfflinePackPointRecord>());
+        MinioOfflinePackMediaReader reader = new MinioOfflinePackMediaReader(db, settings, minio, new MinioImageStorageSettings { Bucket = bucket });
+        IReadOnlyList<OfflinePackMediaAsset> media = await reader.ReadAsync(projection, "fr", ct);
+        Assert.Equal(new[] { "images/items/ride-visible/public-item-photo.png", "images/park/public-park-photo.png", "plans/plan-public.pdf" },
+            media.Select(x => x.Path).OrderBy(x => x, StringComparer.Ordinal));
+        OfflinePackMediaAsset photo = Assert.Single(media, x => x.PublicId == "public-item-photo");
+        Assert.Equal("Synthetic credit public-item-photo", photo.Attribution);
+        Assert.Equal(png, photo.Bytes);
+        Assert.DoesNotContain(await reader.ReadAsync(projection, "en", ct), x => x.Role == "plan");
+        await images.UpdateOneAsync(x => x.Id == "public-item-photo", Builders<ImageDocument>.Update.Set(x => x.IsPublished, false), cancellationToken: ct);
+        Assert.NotEqual(OfflinePackProjectionCodec.Fingerprint(projection, media),
+            OfflinePackProjectionCodec.Fingerprint(projection, await reader.ReadAsync(projection, "fr", ct)));
+        output.WriteLine("APF_OFFLINE_MEDIA public catalogue media only, credits and withdrawal fingerprint passed");
+
+        async Task Put(string path, string mime, byte[] bytes)
+        {
+            using MemoryStream stream = new MemoryStream(bytes, writable: false);
+            await minio.PutObjectAsync(new PutObjectArgs().WithBucket(bucket).WithObject(path)
+                .WithStreamData(stream).WithObjectSize(bytes.Length).WithContentType(mime), ct);
+        }
+    }
+
+    [OfflinePackIntegrationFact]
+    public async Task MongoApprovalAndRuntimeIdentitiesCannotCrossWrite()
+    {
+        using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase rootRuntime = CreateFixtureDatabase();
+        IMongoDatabase rootApprovals = CreateFixtureDatabase();
+        string runtimeName = rootRuntime.DatabaseNamespace.DatabaseName;
+        string approvalName = rootApprovals.DatabaseNamespace.DatabaseName;
+        string suffix = Guid.NewGuid().ToString("N");
+        string runtimeUser = "runtime_" + suffix;
+        string approverUser = "approval_" + suffix;
+        string runtimePassword = Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
+        string approvalPassword = Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
+        IMongoDatabase admin = rootRuntime.Client.GetDatabase("admin");
+        const string approvals = "offlinePackApprovals";
+        const string publications = "offlinePackPublications";
+        await rootApprovals.GetCollection<BsonDocument>(approvals).InsertOneAsync(
+            new BsonDocument { { "_id", "fixture" }, { "approved", true } }, cancellationToken: ct);
+        await rootRuntime.GetCollection<BsonDocument>(publications).InsertOneAsync(
+            new BsonDocument { { "_id", "fixture" }, { "revision", 1 } }, cancellationToken: ct);
+        await CreateUser(runtimeUser, runtimePassword, runtimeName, "readWrite");
+        await CreateUser(approverUser, approvalPassword, approvalName, "read");
+
+        MongoClient runtime = CreateFixtureMongoClient(runtimeUser, runtimePassword);
+        MongoClient approver = CreateFixtureMongoClient(approverUser, approvalPassword);
+        IMongoDatabase runtimeDb = runtime.GetDatabase(runtimeName);
+        IMongoDatabase runtimeApprovals = runtime.GetDatabase(approvalName);
+        IMongoDatabase approverDb = approver.GetDatabase(approvalName);
+        IMongoDatabase approverRuntime = approver.GetDatabase(runtimeName);
+        Assert.True((await approverDb.GetCollection<BsonDocument>(approvals)
+            .Find(Builders<BsonDocument>.Filter.Eq("_id", "fixture")).SingleAsync(ct))["approved"].AsBoolean);
+        await runtimeDb.GetCollection<BsonDocument>(publications).UpdateOneAsync(
+            Builders<BsonDocument>.Filter.Eq("_id", "fixture"),
+            Builders<BsonDocument>.Update.Set("revision", 2), cancellationToken: ct);
+
+        await Denied(runtimeApprovals, new BsonDocument { { "find", approvals }, { "filter", new BsonDocument() } });
+        await Denied(runtimeApprovals, Insert(approvals));
+        await Denied(approverDb, Insert(approvals));
+        await Denied(approverRuntime, Insert(publications));
+        await Denied(approverRuntime, new BsonDocument { { "find", publications }, { "filter", new BsonDocument() } });
+        await Denied(runtimeApprovals, new BsonDocument
+        {
+            { "delete", approvals },
+            { "deletes", new BsonArray { new BsonDocument { { "q", new BsonDocument("_id", "fixture") }, { "limit", 1 } } } }
+        });
+        Assert.Equal(1L, await rootApprovals.GetCollection<BsonDocument>(approvals).CountDocumentsAsync(
+            Builders<BsonDocument>.Filter.Empty, cancellationToken: ct));
+        Assert.True((await rootApprovals.GetCollection<BsonDocument>(approvals)
+            .Find(Builders<BsonDocument>.Filter.Eq("_id", "fixture")).SingleAsync(ct))["approved"].AsBoolean);
+        Assert.Equal(2, (await rootRuntime.GetCollection<BsonDocument>(publications)
+            .Find(Builders<BsonDocument>.Filter.Eq("_id", "fixture")).SingleAsync(ct))["revision"].AsInt32);
+        output.WriteLine("APF_OFFLINE_ACL Mongo authenticated separate runtime/approval identities: positive read/write and six forbidden operations passed (fixture only)");
+
+        async Task CreateUser(string user, string password, string database, string role)
+        {
+            await admin.RunCommandAsync<BsonDocument>(new BsonDocument
+            {
+                { "createUser", user }, { "pwd", password },
+                { "roles", new BsonArray { new BsonDocument { { "role", role }, { "db", database } } } }
+            }, cancellationToken: ct);
+        }
+
+        static BsonDocument Insert(string collection) => new BsonDocument
+        {
+            { "insert", collection },
+            { "documents", new BsonArray { new BsonDocument("_id", "forbidden") } }
+        };
+
+        async Task Denied(IMongoDatabase database, BsonDocument command)
+        {
+            MongoCommandException exception = await Assert.ThrowsAsync<MongoCommandException>(() =>
+                database.RunCommandAsync<BsonDocument>(command, cancellationToken: ct));
+            Assert.Equal(13, exception.Code);
+        }
+    }
+
+    private static IMongoDatabase CreateFixtureDatabase()
+    {
+        string password = Environment.GetEnvironmentVariable("APF_OFFLINE_FIXTURE_MONGO_PASSWORD")
+            ?? throw new InvalidOperationException("Missing isolated Mongo fixture credential.");
+        return CreateFixtureMongoClient("apf-fixture-admin", password)
+            .GetDatabase("apf_offline_fixture_" + Guid.NewGuid().ToString("N"));
+    }
+
+    private static MongoClient CreateFixtureMongoClient(string user, string password)
+    {
+        int port = FixturePort("APF_OFFLINE_FIXTURE_MONGO_PORT");
+        MongoClientSettings settings = MongoClientSettings.FromConnectionString($"mongodb://127.0.0.1:{port}/?directConnection=true");
+        settings.ServerSelectionTimeout = TimeSpan.FromSeconds(10);
+        settings.Credential = MongoCredential.CreateCredential("admin", user, password);
+        return new MongoClient(settings);
+    }
+
+    private static int FixturePort(string variable)
+    {
+        if (Environment.GetEnvironmentVariable("APF_OFFLINE_FIXTURE_ENABLED") != "1"
+            || !int.TryParse(Environment.GetEnvironmentVariable(variable), out int port) || port is < 1024 or > 65535)
+        {
+            throw new InvalidOperationException("Missing isolated fixture port.");
+        }
+        return port;
+    }
+
+    private static OfflinePackBuildRequest Request(int n) => new("fixture-park", $"r{n}", n, "fr", "essential");
+    private static OfflinePackPublication Publication(int n) => new(Request(n), Object('a'), Object('b'), new string('c',64))
+        { ProjectionSha256 = new string('1', 64), ApprovalStamp = new string('2', 64) };
+    private static OfflinePackObjectReference Object(char value)
+    {
+        string hash = new(value,64);
+        return new($"v1/sha256/{hash[..2]}/{hash}", hash, 100);
+    }
+}

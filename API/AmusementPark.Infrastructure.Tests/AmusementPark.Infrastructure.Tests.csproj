@@ -31,5 +31,6 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Services\LiveData\Fixtures\*.json" />
+    <EmbeddedResource Include="../../MOBILE/contracts/packs/fixtures/manifest-v1.synthetic.json" LogicalName="Apf.OfflinePacks.SyntheticManifest" />
   </ItemGroup>
 </Project>

@@ -50,5 +50,28 @@ internal class LocalPackCatalogReader(
         }
     }
 
+    /** Compare every persisted public record against the already authenticated projection.
+     * Bounded by v1 contract limits. No reliance on SQLite structural integrity alone. */
+    fun matchesSignedCatalog(expected: LocalPackCatalog): Boolean {
+        if (parkName() != expected.name ||
+            zones().sortedBy { it.id } != expected.zones.sortedBy { it.id }) return false
+        val rows = db.query("SELECT id,name,zone_id,category,type FROM item LIMIT 1001", maximumRows = 1000)
+            .map { LocalPackItem(requireNotNull(it[0]), requireNotNull(it[1]), it[2], requireNotNull(it[3]), requireNotNull(it[4])) }
+        if (rows.sortedBy { it.id } != expected.items.sortedBy { it.id }) return false
+        val points = buildList {
+            db.query("SELECT latitude_e6,longitude_e6 FROM park_point LIMIT 2", maximumRows = 1).forEach {
+                add(LocalPackPoint("park", expected.parkId, "position", requireNotNull(it[0]).toLong(), requireNotNull(it[1]).toLong()))
+            }
+            db.query("SELECT zone_id,latitude_e6,longitude_e6 FROM zone_point LIMIT 257", maximumRows = 256).forEach {
+                add(LocalPackPoint("zone", requireNotNull(it[0]), "position", requireNotNull(it[1]).toLong(), requireNotNull(it[2]).toLong()))
+            }
+            db.query("SELECT item_id,kind,latitude_e6,longitude_e6 FROM item_point LIMIT 5001", maximumRows = 5000).forEach {
+                add(LocalPackPoint("item", requireNotNull(it[0]), requireNotNull(it[1]), requireNotNull(it[2]).toLong(), requireNotNull(it[3]).toLong()))
+            }
+        }
+        val order = compareBy<LocalPackPoint> { it.entityKind }.thenBy { it.entityId }.thenBy { it.kind }
+        return points.sortedWith(order) == expected.points.sortedWith(order)
+    }
+
     fun close() = db.close()
 }
