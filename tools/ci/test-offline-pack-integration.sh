@@ -169,7 +169,8 @@ bash tools/ci/test-offline-pack-minio-acl.sh "$fixture_dir/mc"
   probe="$fixture_dir/physical-probe"
   mkdir "$probe"
   printf 'apf fixture retained %s' "$(openssl rand -hex 12)" > "$probe/retained"
-  printf 'apf fixture new %s' "$(openssl rand -hex 12)" > "$probe/new"
+  # A non-compressible pack-sized object must actually exceed the available blocks.
+  dd if=/dev/urandom of="$probe/new" bs=262144 count=1 status=none
   retained_hash="$(sha256sum "$probe/retained" | cut -d' ' -f1)"
   new_hash="$(sha256sum "$probe/new" | cut -d' ' -f1)"
   bucket=apf-offline-e2e-complete
@@ -195,10 +196,12 @@ bash tools/ci/test-offline-pack-minio-acl.sh "$fixture_dir/mc"
 
   available="$(df -B1 --output=avail "$minio_data" | tail -1 | tr -d ' ')"
   [[ "$available" =~ ^[0-9]+$ && "$available" -gt 67108864 && "$available" -le "$capacity" ]]
-  sudo -n fallocate -l "$((available - 4194304))" "$filler"
+  sudo -n fallocate -l "$((available - 65536))" "$filler"
   remaining="$(df -B1 --output=avail "$minio_data" | tail -1 | tr -d ' ')"
-  [[ "$remaining" =~ ^[0-9]+$ && "$remaining" -le 8388608 ]]
-  echo "APF_OFFLINE_PHYSICAL fixture_capacity_bytes=$capacity remaining_bytes=$remaining"
+  [[ "$remaining" =~ ^[0-9]+$ && "$remaining" -le 131072 ]]
+  payload_bytes="$(stat -c %s "$probe/new")"
+  [[ "$payload_bytes" == 262144 && "$payload_bytes" -gt "$remaining" ]]
+  echo "APF_OFFLINE_PHYSICAL fixture_capacity_bytes=$capacity remaining_bytes=$remaining payload_bytes=$payload_bytes"
   status="$(physical_request PUT "$new_key" e2ewriter "$APF_OFFLINE_FIXTURE_WRITER_PASSWORD" "$probe/new")"
   if [[ "$status" != 507 ]] || ! grep -Fq '<Code>XMinioStorageFull</Code>' "$probe/response"; then
     echo "APF_OFFLINE_PHYSICAL expected explicit storage-full refusal, actual_status=$status" >&2
