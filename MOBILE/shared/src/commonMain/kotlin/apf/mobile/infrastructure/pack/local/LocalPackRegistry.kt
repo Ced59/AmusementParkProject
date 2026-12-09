@@ -110,6 +110,14 @@ internal class LocalPackRegistry(
         return checkNotNull(decision)
     }
 
+    /** Read the irreversible local withdrawal flag for the exact registered identity. */
+    fun isRevoked(identity: LocalPackIdentity): Boolean {
+        require(identity.parkId == parkId && identity.locale == locale && identity.tier == tier)
+        val stored = revision(identity.revisionSequence)
+        require(stored.first == identity) { "registry_identity" }
+        return !stored.second
+    }
+
     fun revoke(sequence: Long) {
         require(sequence in 1L..2147483647L)
         db.transaction {
