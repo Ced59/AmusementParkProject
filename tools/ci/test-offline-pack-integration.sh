@@ -212,12 +212,43 @@ bash tools/ci/test-offline-pack-minio-acl.sh "$fixture_dir/mc"
   [[ "$remaining" =~ ^[0-9]+$ && "$remaining" -le 131072 ]]
   payload_bytes="$(stat -c %s "$probe/new")"
   [[ "$payload_bytes" == 262144 && "$payload_bytes" -gt "$remaining" ]]
+  # Prove ENOSPC independently on this same guarded filesystem, not merely df.
+  # posix_fallocate does not write into the host root or a MinIO object directory.
+  sudo -n python3 - "$minio_data/fixture-enospc-probe" "$payload_bytes" <<'PY'
+import errno
+import os
+import sys
+path, size = sys.argv[1], int(sys.argv[2])
+fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+try:
+    try:
+        os.posix_fallocate(fd, 0, size)
+    except OSError as exc:
+        if exc.errno != errno.ENOSPC:
+            raise
+        print("APF_OFFLINE_PHYSICAL independent filesystem allocation returned ENOSPC")
+    else:
+        raise RuntimeError("expected ENOSPC on dedicated fixture filesystem")
+finally:
+    os.close(fd)
+    os.unlink(path)
+PY
+  remaining="$(df -B1 --output=avail "$minio_data" | tail -1 | tr -d ' ')"
+  [[ "$remaining" =~ ^[0-9]+$ && "$remaining" -le 131072 && "$remaining" -lt "$payload_bytes" ]]
   echo "APF_OFFLINE_PHYSICAL fixture_capacity_bytes=$capacity remaining_bytes=$remaining payload_bytes=$payload_bytes"
   status="$(physical_request PUT "$new_key" e2ewriter "$APF_OFFLINE_FIXTURE_WRITER_PASSWORD" "$probe/new")"
-  if [[ "$status" != 507 ]] || ! grep -Fq '<Code>XMinioStorageFull</Code>' "$probe/response"; then
-    # Log only the bounded S3 error identifier, never raw XML or credentials.
-    s3_code="$(LC_ALL=C grep -oE '<Code>[A-Za-z0-9_]{1,80}</Code>' "$probe/response" | head -1 | sed -e 's/<Code>//' -e 's#</Code>##' || true)"
-    echo "APF_OFFLINE_PHYSICAL expected explicit storage-full refusal, actual_status=$status s3_code=${s3_code:-unavailable}" >&2
+  # Pinned MinIO 7ced9663e6a7 may report IncompleteBody when its temporary
+  # object is absent at rename (cmd/erasure-object.go), rather than StorageFull.
+  # This is NOT a generic 400 allowance: exact S3 code, same-size positive control,
+  # independent ENOSPC, retained bytes, absent partial object and exact retry
+  # are all required. Do not treat IncompleteBody as ENOSPC in application code.
+  s3_code="$(LC_ALL=C grep -oE '<Code>[A-Za-z0-9_]{1,80}</Code>' "$probe/response" | head -1 | sed -e 's/<Code>//' -e 's#</Code>##' || true)"
+  if [[ "$status" == 507 && "$s3_code" == XMinioStorageFull ]]; then
+    echo "APF_OFFLINE_PHYSICAL explicit storage-full refusal"
+  elif [[ "$status" == 400 && "$s3_code" == IncompleteBody ]]; then
+    echo "APF_OFFLINE_PHYSICAL pinned MinIO incomplete-body refusal under independently proven ENOSPC (not HTTP 507)"
+  else
+    echo "APF_OFFLINE_PHYSICAL unexpected refusal, actual_status=$status s3_code=${s3_code:-unavailable}" >&2
     exit 1
   fi
   [[ "$(physical_request GET "$retained_key" e2ereader "$APF_OFFLINE_FIXTURE_READER_PASSWORD")" == 200 ]]
