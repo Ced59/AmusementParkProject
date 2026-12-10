@@ -30,9 +30,9 @@ internal class PackTrustSnapshot(
     }
 
     fun activeKeys(context: PackValidationContext): Map<String, ByteArray> {
-        require(context.clockTrusted && context.now < validUntil) { "trust" }
+        require(context.clockTrusted && context.notBeforeTime <= context.now && context.now < validUntil) { "trust" }
         return entries.values.filter { it.id !in revokedIds &&
-            it.notBefore <= context.now && context.now < it.notAfter }
+            it.notBefore <= context.notBeforeTime && context.now < it.notAfter }
             .associate { it.id to it.spki.copyOf() }
     }
 

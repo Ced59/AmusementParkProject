@@ -14,7 +14,8 @@ class PinnedPilotTrustTest {
 
     private fun create(bytes: ByteArray, pin: String = hash(bytes), now: () -> Instant? = { current },
                        withdrawn: Set<String> = emptySet()) =
-        PinnedPilotTrust(pin, bytes, "fixture-park", "fr", "android", "0.2.0", withdrawn, now)
+        PinnedPilotTrust(pin, bytes, "fixture-park", "fr", "android", "0.2.0", withdrawn,
+            { now()?.let { PilotTrustedTime(it, it) } })
 
     @Test fun exactPinScopeAndIndependentClockAreMandatory() {
         val bytes = registry()
@@ -38,6 +39,19 @@ class PinnedPilotTrustTest {
         now = Instant.parse("2026-11-30T00:00:00Z")
         assertFails { trust.policy(17) }
         assertFails { create(registry(), "0".repeat(64)) }
+    }
+
+    @Test fun uncertaintyCannotExtendTrustOrPrematurelyActivateKeys() {
+        val bytes = registry()
+        val keyStart = Instant.parse("2026-12-01T00:00:00Z")
+        var time = PilotTrustedTime(keyStart - kotlin.time.Duration.parse("1s"), keyStart)
+        val trust = PinnedPilotTrust(hash(bytes), bytes, "fixture-park", "fr", "android", "0.2.0",
+            emptySet()) { time }
+        assertFails { trust.policy(0) }
+        time = PilotTrustedTime(current, current)
+        assertEquals(current, trust.policy(0).notBeforeTime)
+        time = PilotTrustedTime(expiry - kotlin.time.Duration.parse("1s"), expiry)
+        assertFails { trust.policy(0) }
     }
 
     @Test fun independentlyPinnedMalformedAndRevokedRegistriesFailClosed() {

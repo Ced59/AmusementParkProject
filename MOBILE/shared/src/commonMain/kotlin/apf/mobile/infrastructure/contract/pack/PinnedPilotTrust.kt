@@ -25,7 +25,7 @@ internal class PinnedPilotTrust(
     private val platform: String,
     private val appVersion: String,
     revokedRevisionIds: Set<String>,
-    private val trustedNow: () -> Instant?,
+    private val trustedNow: () -> PilotTrustedTime?,
 ) {
     private val withdrawals = revokedRevisionIds.toSet()
     private val snapshot: PackTrustSnapshot
@@ -71,10 +71,10 @@ internal class PinnedPilotTrust(
 
     fun policy(highWater: Long): PackValidationContext {
         require(highWater >= 0)
-        val now = checkNotNull(trustedNow()) { "pilot_clock_untrusted" }
-        require(now < validUntil) { "pilot_trust_expired" }
+        val time = checkNotNull(trustedNow()) { "pilot_clock_untrusted" }
+        require(time.latest < validUntil) { "pilot_trust_expired" }
         val context = PackValidationContext(parkId, locale, "essential", platform, appVersion,
-            now, true, setOf("catalog"), highWater, withdrawals.toSet())
+            time.latest, true, setOf("catalog"), highWater, withdrawals.toSet(), time.earliest)
         require(snapshot.activeKeys(context).isNotEmpty()) { "pilot_no_active_key" }
         return context
     }
