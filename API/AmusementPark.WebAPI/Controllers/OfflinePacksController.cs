@@ -216,11 +216,20 @@ public sealed class OfflinePacksController(IOfflinePackReadService reads) : Cont
         PackManifestV1 manifest = artifact.Manifest;
         OfflinePackBuildRequest current = artifact.Publication.Request;
         string prefix = $"mobile/offline-packs/{current.ParkId}/{current.Locale}/{current.Tier}/{current.RevisionId}";
+        // Preserve the exact validated compatibility context for each subsequent request.
+        // The suffix is appended AFTER the signed chunk id, never to the prefix itself.
+        string query = QueryString.Create(new KeyValuePair<string, string?>[]
+        {
+            new("platform", request.Platform),
+            new("appVersion", request.AppVersion),
+            new("capabilities", string.Join(",", request.Capabilities.OrderBy(x => x, StringComparer.Ordinal)))
+        }).ToString();
         return new
         {
             parkId = request.ParkId, locale = request.Locale, tier = request.Tier, status = "available",
             revisionId = current.RevisionId, revisionSequence = current.RevisionSequence,
-            manifestUrl = prefix + "/manifest", chunksUrlPrefix = prefix + "/chunks/",
+            manifestUrl = prefix + "/manifest" + query, chunksUrlPrefix = prefix + "/chunks/",
+            chunksUrlQuery = query,
             expiresAtUtc = manifest.ExpiresAtUtc, availabilityExpiresAtUtc = session.ExpiresAtUtc,
             totalTransferBytes = manifest.TotalTransferBytes,
             envelopeBytes = artifact.Publication.Envelope.Length, readiness = manifest.Readiness
