@@ -1,0 +1,142 @@
+package apf.mobile.infrastructure.pack.local
+
+import apf.mobile.infrastructure.contract.pack.*
+import apf.mobile.infrastructure.pack.download.DurablePilotChunkStaging
+import apf.mobile.infrastructure.pack.download.PilotPackReadiness
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import platform.Foundation.*
+import platform.posix.symlink
+import kotlin.test.*
+import kotlin.time.Instant
+
+/** Native filesystem and SQLite, with explicit synthetic signature/gzip test doubles.
+ * Production Apple signature and gzip adapters have separate native tests.
+ */
+@OptIn(ExperimentalForeignApi::class)
+class IosDurablePilotStoreTest {
+    private val context = syntheticContext().copy(platform = "ios")
+    private val scope = PackChoiceScope("fixture-park", "fr", "essential")
+    private val raw = linkedMapOf(
+        "catalog" to """{"parkId":"fixture-park","isVisible":true,"name":"Parc fictif"}""".encodeToByteArray(),
+        "zones" to "[]".encodeToByteArray(), "items" to "[]".encodeToByteArray(), "points" to "[]".encodeToByteArray()
+    )
+    private val template = Json.decodeFromString<PackManifestV1>(PackSyntheticFixture.payload)
+    private val manifest = template.copy(chunks = raw.map { (role, bytes) ->
+        val hash = packSha256 { update -> update(bytes, bytes.size) }.joinToString("") {
+            (it.toInt() and 255).toString(16).padStart(2, '0')
+        }
+        template.chunks.single().copy(id = role, role = role, path = "$role.json.gz",
+            transferBytes = bytes.size.toLong(), expandedBytes = bytes.size.toLong(),
+            sha256 = hash, etag = "\"" + hash + "\"")
+    }, totalTransferBytes = raw.values.sumOf { it.size.toLong() },
+        totalExpandedBytes = raw.values.sumOf { it.size.toLong() }, requiredFreeBytes = raw.values.sumOf { it.size.toLong() } * 2)
+    private val payload = Json.encodeToString(manifest).encodeToByteArray()
+    private val evidence = LocalPackEvidence(syntheticEnvelope(payload), raw)
+    private val end = Instant.parse(manifest.expiresAtUtc)
+    private val key = PackTrustedKey(PackSyntheticFixture.keyId,
+        PackContractReader.decodeBase64Url(PackSyntheticFixture.publicKeySpkiBase64Url, 200),
+        Instant.parse("2026-12-01T00:00:00Z"), end)
+    private val trust = PackTrustSnapshot(listOf(key), emptySet(), end)
+    private val offer = PilotPackReadiness.Available(scope.parkId, scope.locale, manifest.revisionId,
+        manifest.revisionSequence, end, Instant.parse("2026-12-08T00:00:10Z"),
+        evidence.envelopeBytes, evidence.transferBytes)
+
+    private fun store(base: PilotPrivateFile, policy: (Long) -> PackValidationContext =
+        { context.copy(lastAcceptedSequence = it) }) =
+        DurablePilotPackStore(base, scope, "ios", { trust }, policy,
+            { keys -> PackSignatureVerifier { id, bytes, _ -> id in keys && bytes.contentEquals(payload) } },
+            LocalPackGzipDecoder { bytes, _ -> bytes },
+            { file, readOnly, _ -> IosLocalPackSqliteConnection.open(file.path, readOnly) })
+
+    private suspend fun withDirectory(block: suspend (PilotPrivateFile) -> Unit) {
+        val base = IosPilotPrivateFile(checkNotNull(IosPilotPrivateFile.canonical(NSTemporaryDirectory())))
+            .child("apf-pilot-test-" + NSUUID().UUIDString)
+        ensurePilotDirectory(base)
+        try { block(base) }
+        finally { check(NSFileManager.defaultManager.removeItemAtPath(base.path, error = null)) }
+    }
+
+    private fun scopeDirectory(base: PilotPrivateFile): PilotPrivateFile {
+        val root = base.child("apf-pilot-packs-v1")
+        ensurePilotDirectory(root)
+        return root.child("fixture-park-fr-essential").also(::ensurePilotDirectory)
+    }
+
+    @Test fun interruptedInitialRegistryRecoversButFinalRegistryNeverResets() = runTest {
+        withDirectory { base ->
+            val scopeDir = scopeDirectory(base)
+            scopeDir.child("registry.init.db").writeNew("interrupted".encodeToByteArray())
+            scopeDir.child("registry.init.db-journal").writeNew(byteArrayOf(1))
+            val first = store(base)
+            assertEquals(0L, first.highWater())
+            assertFalse(scopeDir.child("registry.init.db").exists())
+            assertFalse(scopeDir.child("registry.init.db-journal").exists())
+            assertTrue(scopeDir.child("registry.db").isFile)
+            val identity = first.install(evidence, offer)
+            assertEquals(1L, first.highWater())
+            val reopened = store(base)
+            assertEquals(identity, reopened.activeIdentity())
+            assertEquals("Parc fictif", reopened.readActive()?.name)
+            assertFailsWith<IllegalArgumentException> { reopened.install(evidence, offer) }
+
+            val chunk = scopeDir.child("r1").child("catalog.gz")
+            check(chunk.delete())
+            chunk.writeNew(byteArrayOf(1, 2, 3))
+            assertNull(reopened.readActive())
+            assertNull(reopened.activeIdentity())
+            assertEquals(1L, reopened.highWater())
+            check(scopeDir.child("registry.db").delete())
+            assertFails { store(base).highWater() }
+            assertFalse(scopeDir.child("registry.db").exists())
+        }
+    }
+
+    @Test fun cancellationBeforeCommitRetainsHighWaterAndPermitsRetry() = runTest {
+        withDirectory { base ->
+            val job = Job()
+            var policyReads = 0
+            val cancelled = store(base) { highWater ->
+                // First context, candidate verification, eligibility, then precommit.
+                if (++policyReads == 4) job.cancel()
+                context.copy(lastAcceptedSequence = highWater)
+            }
+            try {
+                assertFailsWith<CancellationException> { withContext(job) { cancelled.install(evidence, offer) } }
+                assertEquals(4, policyReads)
+            } finally { job.cancel() }
+            val reopened = store(base)
+            assertEquals(0L, reopened.highWater())
+            assertNull(reopened.readActive())
+            assertEquals(1L, reopened.install(evidence, offer).revisionSequence)
+        }
+    }
+
+    @Test fun durableCheckpointReopensAndNativeLockAndSymlinkAreRejected() = runTest {
+        withDirectory { base ->
+            val descriptor = manifest.chunks.first()
+            val prefix = raw.getValue(descriptor.role).copyOf(3)
+            val staging = DurablePilotChunkStaging(base, scope)
+            staging.withManifest(manifest) { session ->
+                assertTrue(session.readPrefix(descriptor).isEmpty())
+                session.checkpoint(descriptor, prefix)
+                assertFails { DurablePilotChunkStaging(base, scope).withManifest(manifest) {} }
+            }
+            DurablePilotChunkStaging(base, scope).withManifest(manifest) { session ->
+                assertContentEquals(prefix, session.readPrefix(descriptor))
+                session.discard(descriptor)
+                assertTrue(session.readPrefix(descriptor).isEmpty())
+            }
+            val target = base.child("safe-target").also { it.writeNew(byteArrayOf(1)) }
+            val link = base.child("unsafe-link")
+            check(symlink(target.path, link.path) == 0)
+            assertFalse(link.isSafe)
+            assertFails { link.readExact(1) }
+        }
+    }
+}
