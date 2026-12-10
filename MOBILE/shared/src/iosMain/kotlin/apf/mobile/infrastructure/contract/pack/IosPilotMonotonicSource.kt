@@ -16,7 +16,7 @@ internal class IosPilotMonotonicSource {
 
     fun sample(): PilotMonotonicSample? = memScoped {
         val reading = alloc<timespec>()
-        if (clock_gettime(CLOCK_MONOTONIC_RAW, reading.ptr) != 0) return@memScoped null
+        if (clock_gettime(CLOCK_MONOTONIC_RAW.toUInt(), reading.ptr) != 0) return@memScoped null
         val millis = pilotTimespecToMillis(reading.tv_sec.toLong(), reading.tv_nsec.toLong())
             ?: return@memScoped null
         PilotMonotonicSample(session, millis)
