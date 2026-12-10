@@ -499,6 +499,22 @@ class OfflinePackPilotRepositoryTest {
         } finally { http.close() }
     }
 
+    @Test fun unavailableIndependentClockBlocksDiscoveryBeforeNetwork() = runTest {
+        var requests = 0
+        val http = HttpClient(MockEngine {
+            requests++
+            error("no request with untrusted clock")
+        }) { configurePublicClient() }
+        try {
+            val repo = OfflinePackPilotRepository(http, base, PilotPackClient("android", "0.2.0")) {
+                error("pilot_clock_untrusted")
+            }
+            assertEquals(CatalogResult.InvalidResponse, repo.readiness("fixture-park", "fr"))
+            assertEquals(CatalogResult.InvalidResponse, repo.catalogue("fr", 1))
+            assertEquals(0, requests)
+        } finally { http.close() }
+    }
+
     private fun repository(http: HttpClient) =
         OfflinePackPilotRepository(http, base, PilotPackClient("android", "0.2.0")) { context.now }
 }

@@ -109,7 +109,8 @@ internal class OfflinePackPilotRepository(
     private val http = PublicHttpClient(httpClient, baseUrl)
 
     suspend fun readiness(parkId: String, locale: String): CatalogResult<PilotPackReadiness> {
-        if (!client.isValid() || !safeId.matches(parkId) || locale !in locales) return CatalogResult.InvalidResponse
+        if (!client.isValid() || !safeId.matches(parkId) || locale !in locales || !clockAvailable())
+            return CatalogResult.InvalidResponse
         return http.get("/mobile/offline-packs/$parkId/$locale/essential/readiness",
             PilotPackReadinessDto.serializer(), client.parameters) { dto ->
             require(dto.parkId == parkId)
@@ -118,7 +119,8 @@ internal class OfflinePackPilotRepository(
     }
 
     suspend fun catalogue(locale: String, page: Int): CatalogResult<PilotPackPage> {
-        if (!client.isValid() || locale !in locales || page !in 1..4) return CatalogResult.InvalidResponse
+        if (!client.isValid() || locale !in locales || page !in 1..4 || !clockAvailable())
+            return CatalogResult.InvalidResponse
         return http.get("/mobile/offline-packs/catalogue", PilotPackPageDto.serializer(),
             client.parameters + mapOf("locale" to locale, "tier" to "essential", "page" to page.toString())) { dto ->
             require(dto.items.size <= 1 && (dto.nextPage == null || page < 4 && dto.nextPage == page + 1))
@@ -188,8 +190,8 @@ internal class OfflinePackPilotRepository(
         admit: ((PackChoiceOffer) -> Boolean)? = null,
         progress: (PilotPackProgress) -> Unit = {},
     ): CatalogResult<PilotPackDownload> {
-        if (!validOffer(offer) || (confirmedPreview == null) != (admit == null)) return CatalogResult.InvalidResponse
         return try {
+            if (!validOffer(offer) || (confirmedPreview == null) != (admit == null)) return CatalogResult.InvalidResponse
             val verified = when (val r = readVerifiedManifest(offer, trust, verifierFactory, policy)) {
                 is CatalogResult.Data -> r.value
                 is CatalogResult.HttpError -> return r
@@ -250,8 +252,8 @@ internal class OfflinePackPilotRepository(
         verifierFactory: (Map<String, ByteArray>) -> PackSignatureVerifier,
         policy: () -> PackValidationContext,
     ): CatalogResult<PilotPackPreview> {
-        if (!validOffer(offer)) return CatalogResult.InvalidResponse
         return try {
+            if (!validOffer(offer)) return CatalogResult.InvalidResponse
             when (val result = readVerifiedManifest(offer, trust, verifierFactory, policy)) {
                 is CatalogResult.Data -> CatalogResult.Data(result.value.preview)
                 is CatalogResult.HttpError -> result
@@ -265,6 +267,15 @@ internal class OfflinePackPilotRepository(
         } catch (_: Exception) {
             CatalogResult.InvalidResponse
         }
+    }
+
+    private fun clockAvailable(): Boolean = try {
+        now()
+        true
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        false
     }
 
     private fun validOffer(offer: PilotPackReadiness.Available): Boolean =
