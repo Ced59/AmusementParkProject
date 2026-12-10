@@ -45,7 +45,44 @@ class PilotDownloadStateHolderTest {
         holder.inspect()
         assertSame(offer, holder.state.value.offer)
         holder.close()
+        assertEquals(PilotDownloadUiState(), holder.state.value)
         holder.confirm()
         assertEquals(1, calls)
+    }
+
+    @Test fun closingDuringTransferClearsStateAndIgnoresLateResults() = runTest {
+        val offer = OfflineDownloadOffer("fr", 20, 40, "2027-01-01T00:00:00Z", emptyList())
+        val release = CompletableDeferred<Unit>()
+        val finished = CompletableDeferred<Unit>()
+        var report: ((OfflineDownloadProgress) -> Unit)? = null
+        val port = object : OfflineDownloads {
+            override val parkId = "fixture"
+            override val parkName = "Fixture"
+            override suspend fun inspect(): CatalogResult<OfflineDownloadOffer?> = CatalogResult.Data(offer)
+            override suspend fun download(offer: OfflineDownloadOffer, allowMetered: Boolean,
+                                          progress: (OfflineDownloadProgress) -> Unit): CatalogResult<Unit> {
+                report = progress
+                withContext(NonCancellable) {
+                    release.await()
+                    progress(OfflineDownloadProgress.Installing)
+                    finished.complete(Unit)
+                }
+                return CatalogResult.Data(Unit)
+            }
+            override suspend fun installed(): CatalogResult<OfflineInstalledCopy?> = CatalogResult.Data(null)
+            override suspend fun openInstalled(confirmed: OfflineInstalledCopy): CatalogResult<OfflineParkSummary> = CatalogResult.InvalidResponse
+            override suspend fun remove(confirmed: OfflineInstalledCopy): CatalogResult<Boolean> = CatalogResult.InvalidResponse
+        }
+        val holder = PilotDownloadStateHolder(port, this)
+        holder.inspect()
+        holder.confirm()
+        assertTrue(holder.state.value.busy)
+        holder.close()
+        assertEquals(PilotDownloadUiState(), holder.state.value)
+        assertNotNull(report).invoke(OfflineDownloadProgress.Verifying)
+        release.complete(Unit)
+        finished.await()
+        yield()
+        assertEquals(PilotDownloadUiState(), holder.state.value)
     }
 }

@@ -23,18 +23,20 @@ internal class PilotDownloadStateHolder(
         mutable.value = PilotDownloadUiState(busy = true)
         job = scope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
-                when (val result = downloads.inspect()) {
+                val result = downloads.inspect()
+                currentCoroutineContext().ensureActive()
+                when (result) {
                     is CatalogResult.Data -> mutable.update {
                         it.copy(offer = result.value, status = if (result.value == null) PilotUiStatus.UNAVAILABLE else null)
                     }
                     else -> mutable.update { it.copy(status = PilotUiStatus.FAILED) }
                 }
             } catch (cancelled: CancellationException) {
-                mutable.update { it.copy(offer = null, status = PilotUiStatus.PAUSED) }
+                if (!closed) mutable.update { it.copy(offer = null, status = PilotUiStatus.PAUSED) }
                 throw cancelled
             } catch (_: Exception) {
-                mutable.update { it.copy(offer = null, status = PilotUiStatus.FAILED) }
-            } finally { mutable.update { it.copy(busy = false) } }
+                if (!closed) mutable.update { it.copy(offer = null, status = PilotUiStatus.FAILED) }
+            } finally { if (!closed) mutable.update { it.copy(busy = false) } }
         }
     }
 
@@ -55,24 +57,31 @@ internal class PilotDownloadStateHolder(
         mutable.value = current.copy(busy = true, status = null, phase = OfflineDownloadProgress.Checking)
         job = scope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
-                val status = when (downloads.download(offer, current.allowMetered) { progress ->
-                    mutable.update { if (it.busy) it.copy(phase = progress) else it }
-                }) {
+                val operation = currentCoroutineContext()
+                val result = downloads.download(offer, current.allowMetered) { progress ->
+                    mutable.update { if (operation.isActive && it.busy) it.copy(phase = progress) else it }
+                }
+                operation.ensureActive()
+                val status = when (result) {
                     is CatalogResult.Data -> PilotUiStatus.INSTALLED
                     else -> PilotUiStatus.FAILED
                 }
                 mutable.update { it.copy(status = status) }
             } catch (cancelled: CancellationException) {
-                mutable.update { it.copy(status = PilotUiStatus.PAUSED) }
+                if (!closed) mutable.update { it.copy(status = PilotUiStatus.PAUSED) }
                 throw cancelled
             } catch (_: Exception) {
-                mutable.update { it.copy(status = PilotUiStatus.FAILED) }
+                if (!closed) mutable.update { it.copy(status = PilotUiStatus.FAILED) }
             } finally {
-                mutable.update { it.copy(offer = null, allowMetered = false, busy = false, phase = null) }
+                if (!closed) mutable.update { it.copy(offer = null, allowMetered = false, busy = false, phase = null) }
             }
         }
     }
 
     fun pause() { job?.cancel() }
-    fun close() { closed = true; job?.cancel() }
+    fun close() {
+        closed = true
+        job?.cancel()
+        mutable.value = PilotDownloadUiState()
+    }
 }
