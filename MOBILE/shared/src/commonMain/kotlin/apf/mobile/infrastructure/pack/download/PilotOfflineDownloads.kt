@@ -105,9 +105,9 @@ internal class PilotOfflineDownloads(
     private fun failure(result: CatalogResult<*>): CatalogResult<Nothing> = when (result) {
         is CatalogResult.HttpError -> result
         is CatalogResult.Restricted -> result
-        CatalogResult.NetworkError -> result
-        CatalogResult.Unconfigured -> result
-        CatalogResult.InvalidResponse -> result
+        CatalogResult.NetworkError -> CatalogResult.NetworkError
+        CatalogResult.Unconfigured -> CatalogResult.Unconfigured
+        CatalogResult.InvalidResponse -> CatalogResult.InvalidResponse
         is CatalogResult.Data -> error("pilot_unexpected_data")
     }
 }
