@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import apf.mobile.application.OfflineDownloads
 import apf.mobile.application.OfflineDownloadOffer
 import apf.mobile.application.OfflineInstalledCopy
+import apf.mobile.application.OfflineParkSummary
 import apf.mobile.application.OfflineDownloadProgress
 import apf.mobile.application.LocalPreferences
 import apf.mobile.application.BrowseParks
