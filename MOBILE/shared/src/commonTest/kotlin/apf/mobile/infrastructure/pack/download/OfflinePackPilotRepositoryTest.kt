@@ -235,7 +235,7 @@ class OfflinePackPilotRepositoryTest {
         val confirmed = PilotPackReadiness.Available("fixture-park", "fr",
             manifest.revisionId, manifest.revisionSequence, Instant.parse(manifest.expiresAtUtc),
             Instant.parse("2026-12-08T00:00:10Z"), envelope.size.toLong(), manifest.totalTransferBytes)
-        for (scenario in listOf("valid", "renewed", "changed-before", "changed-after", "expired", "revoked", "metered", "low-space", "admission-changed", "mid-transfer")) {
+        for (scenario in listOf("valid", "renewed", "changed-before", "changed-after", "lease-expired", "expired", "revoked", "metered", "low-space", "admission-changed", "mid-transfer")) {
             var readinessCalls = 0
             var objectCalls = 0
             var installs = 0
@@ -281,7 +281,11 @@ class OfflinePackPilotRepositoryTest {
                     { highWater -> context.copy(lastAcceptedSequence = highWater,
                         revokedRevisionIds = if (scenario == "revoked") setOf(manifest.revisionId) else emptySet()) },
                     preparer)
-                val offer = if (scenario == "expired") confirmed.copy(availableUntil = context.now) else confirmed
+                val offer = when (scenario) {
+                    "lease-expired" -> confirmed.copy(availableUntil = context.now)
+                    "expired" -> confirmed.copy(availableUntil = context.now, expiresAt = context.now)
+                    else -> confirmed
+                }
                 val preview = PilotPackPreview(offer, hash(payload),
                     PackChoiceOffer(PackChoiceScope(offer.parkId, offer.locale, "essential"),
                         manifest.totalTransferBytes, manifest.totalExpandedBytes, manifest.requiredFreeBytes, true),
@@ -296,7 +300,7 @@ class OfflinePackPilotRepositoryTest {
                             PackNetwork.METERED else PackNetwork.UNMETERED,
                         false, if (scenario == "low-space") 1L else 64L * 1024 * 1024)
                 }
-                if (scenario in setOf("valid", "renewed")) {
+                if (scenario in setOf("valid", "renewed", "lease-expired")) {
                     assertEquals(manifest.revisionId, assertIs<CatalogResult.Data<LocalPackIdentity>>(result).value.revisionId)
                     assertEquals(1, installs)
                     assertEquals(PilotPackProgress.Checking, progress.first())
@@ -322,7 +326,7 @@ class OfflinePackPilotRepositoryTest {
                     else -> 2
                 }, readinessCalls)
                 assertEquals(when (scenario) {
-                    "valid", "renewed", "changed-after" -> 5
+                    "valid", "renewed", "lease-expired", "changed-after" -> 5
                     "admission-changed" -> 1
                     "mid-transfer" -> 2
                     else -> 0

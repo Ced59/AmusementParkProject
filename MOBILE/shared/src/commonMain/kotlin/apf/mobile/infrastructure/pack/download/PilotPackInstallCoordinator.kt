@@ -54,7 +54,7 @@ internal class PilotPackInstallCoordinator(
             val initial = policy(highWater)
             if (!initial.clockTrusted || initial.parkId != parkId || initial.locale != locale ||
                 initial.tier != "essential" || initial.lastAcceptedSequence != highWater ||
-                confirmed.revisionId in initial.revokedRevisionIds || initial.now >= confirmed.availableUntil ||
+                confirmed.revisionId in initial.revokedRevisionIds || initial.now >= confirmed.expiresAt ||
                 confirmed.availableUntil > confirmed.expiresAt) return CatalogResult.InvalidResponse
             val offer = when (val r = repository.readiness(parkId, locale)) {
                 is CatalogResult.Data -> r.value as? PilotPackReadiness.Available ?: return CatalogResult.InvalidResponse
@@ -64,6 +64,9 @@ internal class PilotPackInstallCoordinator(
                 CatalogResult.Unconfigured -> return CatalogResult.Unconfigured
                 is CatalogResult.Restricted -> return r
             }
+            // Consent describes immutable signed content, not a short-lived serving lease.
+            // Even if the displayed lease expired while the visitor was reading, the
+            // freshly fetched offer and manifest must authorize the actual transfer.
             // A fresh offer may renew its short availability deadline, but must not
             // change what the visitor confirmed (scope, revision, size or expiry).
             if (!sameConfirmedPack(confirmed, offer)) return CatalogResult.InvalidResponse
