@@ -8,6 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.foundation.isSystemInDarkTheme
 import apf.mobile.application.LocalPreferences
+import apf.mobile.application.OfflineDownloads
 import apf.mobile.application.LocalDiagnostics
 import apf.mobile.application.DiagnosticContext
 import apf.mobile.application.DiagnosticDeviceProbe
@@ -37,6 +38,7 @@ fun ApfApp(
     diagnosticContext: DiagnosticContext = DiagnosticContext(),
     diagnosticProbe: DiagnosticDeviceProbe? = null,
     packRecipeProbe: PackRecipeProbe? = null,
+    offlineDownloads: OfflineDownloads? = null,
     systemBack: @Composable (Boolean, () -> Unit) -> Unit = { _, _ -> },
 ) {
     val environment = remember(environmentName) { Environment.fromName(environmentName) }
@@ -46,7 +48,8 @@ fun ApfApp(
     graph.diagnostics?.let { DiagnosticProfileEffect(it) }
     DisposableEffect(graph) { onDispose { graph.close() } }
     ApfShell(environment, version, preferences, graph.browse, onAppearanceChanged, systemBack, graph.diagnostics,
-        if (environment == Environment.DEV) packRecipeProbe else null)
+        if (environment == Environment.DEV) packRecipeProbe else null,
+        if (environment == Environment.DEV) offlineDownloads else null)
 }
 
 @Composable
@@ -56,6 +59,7 @@ internal fun ApfShell(
     systemBack: @Composable (Boolean, () -> Unit) -> Unit = { _, _ -> },
     diagnostics: LocalDiagnostics? = null,
     packRecipeProbe: PackRecipeProbe? = null,
+    offlineDownloads: OfflineDownloads? = null,
 ) {
     var appearance by remember(preferences) { mutableStateOf(Appearance.fromStored(preferences.readAppearance())) }
     var onboarding by remember(preferences) { mutableStateOf(!preferences.onboardingDismissed()) }
@@ -65,6 +69,7 @@ internal fun ApfShell(
     val listState = rememberLazyListState(navigation.listIndex, navigation.listOffset)
     val detailState = rememberLazyListState(navigation.detailIndex, navigation.detailOffset)
     val session = remember(browse) { CatalogSession() }
+    val pilot = if (environment == Environment.DEV) offlineDownloads else null
     var retry by remember { mutableStateOf(0) }
 
     fun save(next: NavigationSnapshot) {
@@ -160,8 +165,8 @@ internal fun ApfShell(
                             ::load, ::open, ::goBack, {
                                 if (navigation.parkId.isNotBlank()) session.detailKey = null else session.listKey = null
                                 retry++
-                            })
-                        Destination.ME -> AppearanceScreen(appearance, if (environment == Environment.DEV) diagnostics else null, version, if (environment == Environment.DEV) packRecipeProbe else null) { next ->
+                            }, pilot)
+                        Destination.ME -> AppearanceScreen(appearance, if (environment == Environment.DEV) diagnostics else null, version, if (environment == Environment.DEV) packRecipeProbe else null, pilot) { next ->
                             preferences.writeAppearance(next.name)
                             appearance = next
                         }
@@ -188,6 +193,7 @@ private fun CatalogScreen(
     navigation: NavigationSnapshot, listState: LazyListState, detailState: LazyListState,
     onQueryChange: (String) -> Unit, load: (String, Int) -> Unit, open: (String) -> Unit,
     onBack: () -> Unit, onRetry: () -> Unit,
+    pilot: OfflineDownloads? = null,
 ) {
     val query = navigation.query
     val submitted = navigation.submitted
@@ -226,6 +232,9 @@ private fun CatalogScreen(
                                 if (listOf(park.attractions, park.shows, park.restaurants, park.shops).all { it == null })
                                     ApfStatus(stringResource(Res.string.no_stats))
                             }
+                        }
+                        if (pilot != null && pilot.parkId == park.park.id) item {
+                            PilotDownloadPanel(pilot)
                         }
                         item { Text(stringResource(Res.string.source), style = MaterialTheme.typography.labelMedium, color = apfColors.muted) }
                     }

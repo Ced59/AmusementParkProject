@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pilot_download_title">Visita offline</string>
+    <string name="pilot_download_hint">Scarica il catalogo disponibile per consultarlo senza connessione. Nessun download senza conferma.</string>
+    <string name="pilot_check">Verifica disponibilità</string>
+    <string name="pilot_language">Lingua: francese · Essenziale</string>
+    <string name="pilot_sizes">Download: %1$s KiB · Spazio libero necessario: %2$s KiB</string>
+    <string name="pilot_expiry">Valido fino al: %1$s (UTC)</string>
+    <string name="pilot_credits">Crediti</string>
+    <string name="pilot_allow_metered">Consenti dati mobili o Wi-Fi a consumo</string>
+    <string name="pilot_confirm">Conferma download</string>
+    <string name="pilot_progress">Verificati: %1$s / %2$s KiB</string>
+    <string name="pilot_verifying">Verifica del catalogo…</string>
+    <string name="pilot_installing">Installazione sul dispositivo…</string>
+    <string name="pilot_pause">Pausa</string>
+    <string name="pilot_unavailable">Nessun nuovo download idoneo.</string>
+    <string name="pilot_failed">Impossibile completare. Controlla connessione, spazio e disponibilità.</string>
+    <string name="pilot_paused">Interrotto. Verifica la copia installata e la disponibilità per riprendere.</string>
+    <string name="pilot_installed">Catalogo installato.</string>
+    <string name="pilot_my_downloads">I miei download</string>
+    <string name="pilot_copy_checked">Copia verificata all’ultimo controllo.</string>
+    <string name="pilot_copy_unavailable">Copia attualmente inutilizzabile.</string>
+    <string name="pilot_remove">Rimuovi download</string>
+    <string name="pilot_remove_hint">Rimuovere questa copia installata? La cronologia delle visite è conservata.</string>
+    <string name="pilot_no_copy">Nessuna copia installata.</string>
+    <string name="pilot_removed">Download rimosso.</string>
+    <string name="pilot_cleanup_pending">Copia rimossa. Pulizia dei file in sospeso.</string>
+</resources>

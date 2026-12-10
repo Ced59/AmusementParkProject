@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pilot_download_title">Visita sin conexión</string>
+    <string name="pilot_download_hint">Descarga el catálogo disponible para consultarlo sin conexión. No se inicia sin confirmación.</string>
+    <string name="pilot_check">Comprobar disponibilidad</string>
+    <string name="pilot_language">Idioma: francés · Esencial</string>
+    <string name="pilot_sizes">Descarga: %1$s KiB · Espacio libre necesario: %2$s KiB</string>
+    <string name="pilot_expiry">Válido hasta: %1$s (UTC)</string>
+    <string name="pilot_credits">Créditos</string>
+    <string name="pilot_allow_metered">Permitir datos móviles o Wi-Fi limitado</string>
+    <string name="pilot_confirm">Confirmar descarga</string>
+    <string name="pilot_progress">Verificado: %1$s / %2$s KiB</string>
+    <string name="pilot_verifying">Verificando el catálogo…</string>
+    <string name="pilot_installing">Instalando en este dispositivo…</string>
+    <string name="pilot_pause">Pausar</string>
+    <string name="pilot_unavailable">No hay una nueva descarga apta.</string>
+    <string name="pilot_failed">No se pudo completar. Comprueba conexión, espacio y disponibilidad.</string>
+    <string name="pilot_paused">Detenido. Comprueba la copia instalada y la disponibilidad para reanudar.</string>
+    <string name="pilot_installed">Catálogo instalado.</string>
+    <string name="pilot_my_downloads">Mis descargas</string>
+    <string name="pilot_copy_checked">Copia verificada en la última comprobación.</string>
+    <string name="pilot_copy_unavailable">Copia no utilizable actualmente.</string>
+    <string name="pilot_remove">Eliminar descarga</string>
+    <string name="pilot_remove_hint">¿Eliminar esta copia instalada? Se conserva el historial de visitas.</string>
+    <string name="pilot_no_copy">No hay copia instalada.</string>
+    <string name="pilot_removed">Descarga eliminada.</string>
+    <string name="pilot_cleanup_pending">Copia retirada. Limpieza de archivos pendiente.</string>
+</resources>

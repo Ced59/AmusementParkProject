@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pilot_download_title">Visite hors connexion</string>
+    <string name="pilot_download_hint">Télécharge le catalogue disponible pour consulter le parc sans connexion. Aucun téléchargement sans confirmation.</string>
+    <string name="pilot_check">Vérifier la disponibilité</string>
+    <string name="pilot_language">Langue : français · Essentiel</string>
+    <string name="pilot_sizes">Téléchargement : %1$s Kio · Espace libre requis : %2$s Kio</string>
+    <string name="pilot_expiry">Valide jusqu’au : %1$s (UTC)</string>
+    <string name="pilot_credits">Crédits</string>
+    <string name="pilot_allow_metered">Autoriser les données mobiles ou le Wi-Fi limité</string>
+    <string name="pilot_confirm">Confirmer le téléchargement</string>
+    <string name="pilot_progress">Vérifié : %1$s / %2$s Kio</string>
+    <string name="pilot_verifying">Vérification du catalogue…</string>
+    <string name="pilot_installing">Installation sur cet appareil…</string>
+    <string name="pilot_pause">Mettre en pause</string>
+    <string name="pilot_unavailable">Aucun nouveau téléchargement éligible.</string>
+    <string name="pilot_failed">Impossible de terminer. Vérifie la connexion, l’espace et la disponibilité, puis réessaie.</string>
+    <string name="pilot_paused">Arrêt demandé. Vérifie la copie installée, puis la disponibilité pour reprendre.</string>
+    <string name="pilot_installed">Catalogue installé.</string>
+    <string name="pilot_my_downloads">Mes téléchargements</string>
+    <string name="pilot_copy_checked">Copie vérifiée lors du dernier contrôle.</string>
+    <string name="pilot_copy_unavailable">Copie actuellement inutilisable.</string>
+    <string name="pilot_remove">Retirer le téléchargement</string>
+    <string name="pilot_remove_hint">Retirer cette copie installée ? Ton historique de visites est conservé.</string>
+    <string name="pilot_no_copy">Aucune copie installée.</string>
+    <string name="pilot_removed">Téléchargement retiré.</string>
+    <string name="pilot_cleanup_pending">Copie retirée. Nettoyage des fichiers encore nécessaire.</string>
+</resources>

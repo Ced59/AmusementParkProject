@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pilot_download_title">Offline-Besuch</string>
+    <string name="pilot_download_hint">Lade den verfügbaren Katalog zur Nutzung ohne Verbindung herunter. Kein Download ohne Bestätigung.</string>
+    <string name="pilot_check">Verfügbarkeit prüfen</string>
+    <string name="pilot_language">Sprache: Französisch · Basis</string>
+    <string name="pilot_sizes">Download: %1$s KiB · Freier Speicher nötig: %2$s KiB</string>
+    <string name="pilot_expiry">Gültig bis: %1$s (UTC)</string>
+    <string name="pilot_credits">Quellenangaben</string>
+    <string name="pilot_allow_metered">Mobile Daten oder getaktetes WLAN erlauben</string>
+    <string name="pilot_confirm">Download bestätigen</string>
+    <string name="pilot_progress">Geprüft: %1$s / %2$s KiB</string>
+    <string name="pilot_verifying">Katalog wird geprüft…</string>
+    <string name="pilot_installing">Installation auf diesem Gerät…</string>
+    <string name="pilot_pause">Pausieren</string>
+    <string name="pilot_unavailable">Kein neuer geeigneter Download verfügbar.</string>
+    <string name="pilot_failed">Nicht abgeschlossen. Prüfe Verbindung, Speicher und Verfügbarkeit.</string>
+    <string name="pilot_paused">Angehalten. Prüfe die installierte Kopie und die Verfügbarkeit, um fortzufahren.</string>
+    <string name="pilot_installed">Katalog installiert.</string>
+    <string name="pilot_my_downloads">Meine Downloads</string>
+    <string name="pilot_copy_checked">Kopie bei der letzten Prüfung verifiziert.</string>
+    <string name="pilot_copy_unavailable">Kopie derzeit nicht nutzbar.</string>
+    <string name="pilot_remove">Download entfernen</string>
+    <string name="pilot_remove_hint">Diese installierte Kopie entfernen? Der Besuchsverlauf bleibt erhalten.</string>
+    <string name="pilot_no_copy">Keine installierte Kopie.</string>
+    <string name="pilot_removed">Download entfernt.</string>
+    <string name="pilot_cleanup_pending">Kopie entfernt. Dateibereinigung steht noch aus.</string>
+</resources>
