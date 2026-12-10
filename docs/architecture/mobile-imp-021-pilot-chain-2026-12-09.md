@@ -125,3 +125,7 @@ Extraction PilotInstalledStateHolder et état immuable, possédés par Appearanc
 ### Robustesse du nettoyage résiduel — 10/12
 
 Une actualisation manuelle en échec ne masque plus un nettoyage résiduel déjà constaté : le message reste visible, mais aucune ancienne confirmation n'est réutilisée. Une inspection réussie seule peut remplacer cet état. Les résultats d'ouverture, retrait et inspection sont contrôlés après suspension pour éviter de publier un résultat dans un écran annulé ; la fermeture invalide l'état. Tests communs étendus aux exceptions et erreurs du port, qualification CI à constater. Aucun fichier supprimé, aucun changement de configuration, activation ou distribution.
+
+### Compteur continu iOS — 10/12
+
+Adaptateur natif IosPilotMonotonicSource : mach_continuous_time (inclut la veille), conversion entière de la base temporelle Darwin avec contrôle de dépassement. Identité aléatoire par instance de source, délibérément plus restrictive qu'une identité de boot : aucune réutilisation d'ancre après recréation de la source, du graphe ou du processus. Tests natifs de monotonie, conversion et rejet d'ancre d'une autre instance. Référence Apple : https://developer.apple.com/documentation/kernel/1646199-mach_continuous_time. Compilation Kotlin/Native, veille réelle, dérive et source UTC indépendante restent à qualifier. Aucun ancrage UTC ni stockage d'ancre n'est provisionné ; pas de raccordement actif, de changement Web, d'activation ou d'APK pour cette tranche.
