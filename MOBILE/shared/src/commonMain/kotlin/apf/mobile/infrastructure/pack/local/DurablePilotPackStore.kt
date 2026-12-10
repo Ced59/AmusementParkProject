@@ -49,7 +49,9 @@ internal class DurablePilotPackStore(
     override suspend fun activeIdentity(): LocalPackIdentity? = withContext(Dispatchers.IO) {
         fenced {
             withRegistry { registry ->
-                val identity = registry.state().active ?: return@withRegistry null
+                val state = registry.state()
+                val identity = state.active ?: return@withRegistry null
+                if (!refreshKnownWithdrawals(registry, state)) return@withRegistry null
                 identity.takeIf { !registry.isRevoked(it) && verifyStored(it, it.revisionSequence - 1) != null }
             }
         }
@@ -63,6 +65,7 @@ internal class DurablePilotPackStore(
             withRegistry { registry ->
                 val state = registry.state()
                 val context = currentContext(state.highWater)
+                persistKnownWithdrawals(registry, state, context)
                 val pack = evidence.prepare(trust(), verifierFactory, context, preparer)
                 val identity = LocalPackIdentity.from(pack)
                 require(LocalPackInstallPolicy.isCurrent(currentOffer, pack, evidence, context, state.highWater))
@@ -121,7 +124,7 @@ internal class DurablePilotPackStore(
             withRegistry { registry ->
                 val state = registry.state()
                 val active = state.active ?: return@withRegistry null
-                if (registry.isRevoked(active)) return@withRegistry null
+                if (!refreshKnownWithdrawals(registry, state) || registry.isRevoked(active)) return@withRegistry null
                 // Only the retained exact active identity can use seq-1 when checking
                 // its existing signature; this NEVER authorizes a new older import.
                 // An unavailable/corrupt active copy does not authorize an old fallback.
@@ -157,6 +160,30 @@ internal class DurablePilotPackStore(
                     false
                 } catch (_: Exception) { true }
                 PilotPackRemovalResult(decision, pending)
+            }
+        }
+    }
+
+    // Only independent authenticated policy can persist a withdrawal. HTTP
+    // unavailability or an absent catalogue is never interpreted as an irreversible
+    // revocation. The registry flag survives policy replacement and process restart.
+    private fun refreshKnownWithdrawals(registry: LocalPackRegistry, state: LocalPackActivationState): Boolean {
+        val context = try {
+            currentContext(state.highWater)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            return false
+        }
+        persistKnownWithdrawals(registry, state, context)
+        return true
+    }
+
+    private fun persistKnownWithdrawals(registry: LocalPackRegistry, state: LocalPackActivationState,
+                                       context: PackValidationContext) {
+        for (identity in listOfNotNull(state.active, state.previous)) {
+            if (identity.revisionId in context.revokedRevisionIds && !registry.isRevoked(identity)) {
+                registry.revoke(identity.revisionSequence)
             }
         }
     }

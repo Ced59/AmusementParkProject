@@ -117,6 +117,31 @@ class IosDurablePilotStoreTest {
         }
     }
 
+    @Test fun independentlyKnownWithdrawalRemainsDeniedAfterReopenAndPolicyReplacement() = runTest {
+        withDirectory { base ->
+            val initial = store(base)
+            initial.install(evidence, offer)
+            assertNotNull(initial.readActive())
+            val before = initial.removalSnapshot()
+            val withdrawn = store(base) { highWater ->
+                context.copy(lastAcceptedSequence = highWater, revokedRevisionIds = setOf(manifest.revisionId))
+            }
+            assertNull(withdrawn.activeIdentity())
+            assertNull(withdrawn.readActive())
+            assertEquals(1L, withdrawn.highWater())
+            // Even a later policy that accidentally omits the known withdrawal
+            // cannot resurrect this exact registered revision.
+            val reopened = store(base)
+            assertNull(reopened.activeIdentity())
+            assertNull(reopened.readActive())
+            assertEquals(before, reopened.removalSnapshot())
+            assertTrue(scopeDirectory(base).child("r1").exists())
+            assertEquals(PackRemovalDecision.READY, reopened.remove(before).decision)
+            assertEquals(1L, reopened.highWater())
+            assertFailsWith<IllegalArgumentException> { reopened.install(evidence, offer) }
+        }
+    }
+
     @Test fun removalPreservesLedgerAndRetriesOnlyExactDetachedScope() = runTest {
         withDirectory { base ->
             val first = store(base)

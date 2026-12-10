@@ -74,7 +74,7 @@ internal class PinnedPilotTrust(
         val now = checkNotNull(trustedNow()) { "pilot_clock_untrusted" }
         require(now < validUntil) { "pilot_trust_expired" }
         val context = PackValidationContext(parkId, locale, "essential", platform, appVersion,
-            now, true, setOf("catalog"), highWater, withdrawals)
+            now, true, setOf("catalog"), highWater, withdrawals.toSet())
         require(snapshot.activeKeys(context).isNotEmpty()) { "pilot_no_active_key" }
         return context
     }
