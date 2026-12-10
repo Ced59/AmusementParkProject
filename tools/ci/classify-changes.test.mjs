@@ -310,3 +310,15 @@ test('independent iOS workflow stays mobile-only and bootstrap is exact', () => 
   assert.equal(classify(['.github/workflows/mobile-ios-qualification.yml'],'pull_request').scope,'mobile');
   assert.equal(classify(['.github/workflows/mobile-ios-qualification-other.yml'],'push').web,'true');
 });
+
+ test('shared offline pack contracts require both Web and mobile qualification', () => {
+  const paths = ['MOBILE/tools/PackContracts/PackManifestValidator.cs', 'MOBILE/contracts/packs/manifest-v1.schema.json', 'MOBILE/contracts/packs/items-records-v1.schema.json'];
+  for (const path of paths) {
+    for (const event of ['pull_request', 'push']) {
+      assert.deepEqual(classify([path], event), {web:'true',web_ci:'true',mobile:'true',mobile_ios:'true',scope:'mixed'});
+      assert.equal(classify([path,'FRONT/AmusementPark/release-version.json'],event).scope,'mixed');
+    }
+  }
+  assert.equal(classify(['MOBILE/tools/export_catalog_contract.py'],'push').web,'false');
+  assert.equal(classify(['MOBILE/shared/src/commonMain/Pack.kt'],'push').web,'false');
+});

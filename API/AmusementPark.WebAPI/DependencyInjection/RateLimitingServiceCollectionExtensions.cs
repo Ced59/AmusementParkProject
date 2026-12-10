@@ -111,6 +111,7 @@ public static class RateLimitingServiceCollectionExtensions
                         : RateLimitPartition.GetNoLimiter<string>("non-passport-export-download"));
             options.GlobalLimiter = passportDownloadConcurrencyLimiter;
 
+            AddFixedWindowIpPolicy(options, RateLimitPolicyNames.OfflinePackReads, FixedWindowRateLimitSettings.Create(30, 60));
             AddFixedWindowIpPolicy(options, RateLimitPolicyNames.AuthLogin, authenticationSettings.Login);
             AddFixedWindowIpPolicy(options, RateLimitPolicyNames.AuthExternalLogin, authenticationSettings.ExternalLogin);
             AddFixedWindowIpPolicy(options, RateLimitPolicyNames.AuthRefresh, authenticationSettings.RefreshToken);
