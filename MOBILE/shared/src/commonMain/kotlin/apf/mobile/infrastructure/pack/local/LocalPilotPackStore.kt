@@ -7,6 +7,7 @@ import apf.mobile.infrastructure.pack.download.PilotPackReadiness
  */
 internal interface LocalPilotPackStore {
     suspend fun highWater(): Long
+    suspend fun activeIdentity(): LocalPackIdentity?
     suspend fun install(evidence: LocalPackEvidence, currentOffer: PilotPackReadiness.Available): LocalPackIdentity
     suspend fun readActive(): LocalPackCatalog?
 }

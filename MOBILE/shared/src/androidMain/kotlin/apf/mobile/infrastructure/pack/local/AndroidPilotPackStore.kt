@@ -7,6 +7,8 @@ import apf.mobile.infrastructure.contract.pack.*
 import apf.mobile.infrastructure.pack.download.PilotPackReadiness
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.RandomAccessFile
@@ -45,8 +47,19 @@ internal class AndroidPilotPackStore(
         fenced { withRegistry { it.state().highWater } }
     }
 
+    override suspend fun activeIdentity(): LocalPackIdentity? = withContext(Dispatchers.IO) {
+        fenced {
+            withRegistry { registry ->
+                val identity = registry.state().active ?: return@withRegistry null
+                identity.takeIf { !registry.isRevoked(it) && verifyStored(it, it.revisionSequence - 1) != null }
+            }
+        }
+    }
+
     override suspend fun install(evidence: LocalPackEvidence,
                                  currentOffer: PilotPackReadiness.Available): LocalPackIdentity = withContext(Dispatchers.IO) {
+        val jobContext = currentCoroutineContext()
+        jobContext.ensureActive()
         fenced {
             withRegistry { registry ->
                 val state = registry.state()
@@ -78,6 +91,7 @@ internal class AndroidPilotPackStore(
                 syncDirectory(candidate)
                 syncDirectory(directory)
 
+                jobContext.ensureActive()
                 check(registry.activate(identity, { requested ->
                     if (requested == identity) {
                         val verified = verifyStored(requested, state.highWater)
@@ -87,11 +101,13 @@ internal class AndroidPilotPackStore(
                 }) {
                     // Recheck the independent trust, known revocations and offer deadline
                     // inside the same transaction, before advancing the active pointer.
+                    jobContext.ensureActive()
                     val fresh = currentContext(state.highWater)
                     val verified = readEvidence(identity.revisionSequence)
                         .prepare(trust(), ::AndroidPackSignatureVerifier, fresh, preparer)
                     require(LocalPackIdentity.from(verified) == identity &&
                         LocalPackInstallPolicy.isCurrent(currentOffer, verified, evidence, fresh, state.highWater))
+                    jobContext.ensureActive()
                 }) { "pilot_activation" }
                 syncDirectory(directory)
                 // Defer cleanup to the next fenced install, so a cleanup failure cannot
@@ -135,21 +151,40 @@ internal class AndroidPilotPackStore(
 
     private fun <T> withRegistry(block: (LocalPackRegistry) -> T): T {
         require(registryFile.canonicalFile == registryFile.absoluteFile)
-        val new = !registryFile.exists()
-        if (new) {
-            // Missing registry alongside revision files is not a fresh installation.
-            require(revisions().isEmpty()) { "pilot_registry_missing" }
-            check(registryFile.createNewFile())
-            syncDirectory(directory)
-        }
-        require(registryFile.isFile && registryFile.length() <= maxDatabaseBytes)
+        initializeRegistryIfAbsent()
+        require(registryFile.isFile && registryFile.length() in 1L..maxDatabaseBytes)
         val db = AndroidLocalPackSqliteConnection.openRegistry(registryFile)
         try {
             durableSqlite(db)
-            val registry = LocalPackRegistry(db, scope.parkId, scope.locale, scope.tier, new)
-            if (new) syncDirectory(directory)
-            return block(registry)
+            return block(LocalPackRegistry(db, scope.parkId, scope.locale, scope.tier, false))
         } finally { db.close() }
+    }
+
+    private fun initializeRegistryIfAbsent() {
+        val temp = File(directory, "registry.init.db")
+        val scratch = listOf(temp, File(temp.path + "-journal"), File(temp.path + "-wal"), File(temp.path + "-shm"))
+        // Only this never-published filename can be removed after interruption.
+        // Never reset an existing final registry, including an empty/corrupt one.
+        require(scratch.all { it.canonicalFile == it.absoluteFile && (!it.exists() || it.isFile) })
+        if (registryFile.exists()) {
+            require(scratch.none { it.exists() }) { "pilot_registry_ambiguous" }
+            return
+        }
+        require(revisions().isEmpty()) { "pilot_registry_missing" }
+        require(listOf("-journal", "-wal", "-shm").none { File(registryFile.path + it).exists() })
+        for (file in scratch) if (file.exists()) check(file.delete())
+        check(temp.createNewFile())
+        val db = AndroidLocalPackSqliteConnection.open(temp, false)
+        try {
+            durableSqlite(db)
+            require(LocalPackRegistry(db, scope.parkId, scope.locale, scope.tier, true).state().highWater == 0L)
+        } finally { db.close() }
+        require(scratch.drop(1).none { it.exists() })
+        syncFile(temp)
+        // Exclusive scope fence held; final path must not already exist.
+        check(!registryFile.exists())
+        Os.rename(temp.absolutePath, registryFile.absolutePath)
+        syncDirectory(directory)
     }
 
     private fun durableSqlite(db: LocalPackSqliteConnection) {
@@ -215,7 +250,8 @@ internal class AndroidPilotPackStore(
         return entries.mapNotNull { file ->
             val match = revisionName.matchEntire(file.name)
             if (match == null) {
-                require(file.name in setOf("scope.lock", "registry.db", "registry.db-journal", "registry.db-wal", "registry.db-shm")
+                require(file.name in setOf("scope.lock", "registry.db", "registry.db-journal", "registry.db-wal", "registry.db-shm",
+                    "registry.init.db", "registry.init.db-journal", "registry.init.db-wal", "registry.init.db-shm")
                     && file.isFile && file.canonicalFile == file.absoluteFile) { "pilot_inventory" }
                 null
             } else {

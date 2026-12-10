@@ -31,7 +31,15 @@ internal class PilotPackInstallCoordinator(
                 CatalogResult.Unconfigured -> return CatalogResult.Unconfigured
                 is CatalogResult.Restricted -> return r
             }
-            if (offer.revisionSequence <= highWater) return CatalogResult.InvalidResponse
+            if (offer.revisionSequence <= highWater) {
+                // Commit and coroutine cancellation can race after the durable boundary.
+                // Reconcile an exact, freshly verified active identity, not a replayed import.
+                val active = store.activeIdentity()
+                return if (active != null && active.parkId == parkId && active.locale == locale &&
+                    active.revisionSequence == offer.revisionSequence && active.revisionId == offer.revisionId &&
+                    active.revisionSequence == highWater) CatalogResult.Data(active)
+                else CatalogResult.InvalidResponse
+            }
             val download = when (val r = repository.downloadVerified(offer, trust, verifierFactory,
                 { policy(highWater) }, preparer, staging)) {
                 is CatalogResult.Data -> r.value
