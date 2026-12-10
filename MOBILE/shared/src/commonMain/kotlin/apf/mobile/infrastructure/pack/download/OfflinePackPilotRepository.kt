@@ -189,7 +189,8 @@ internal class OfflinePackPilotRepository(
             // Renewing the short availability deadline is permitted, changing any
             // confirmed signed field or its payload digest is not.
             if (confirmedPreview != null) {
-                require(verified.preview.copy(offer = confirmedPreview.offer) == confirmedPreview)
+                val renewed = verified.preview.offer.copy(availableUntil = confirmedPreview.offer.availableUntil)
+                require(verified.preview.copy(offer = renewed) == confirmedPreview)
                 require(checkNotNull(admit)(verified.preview.choice)) { "pilot_admission" }
             }
             val envelope = verified.envelope

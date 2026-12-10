@@ -235,7 +235,7 @@ class OfflinePackPilotRepositoryTest {
         val confirmed = PilotPackReadiness.Available("fixture-park", "fr",
             manifest.revisionId, manifest.revisionSequence, Instant.parse(manifest.expiresAtUtc),
             Instant.parse("2026-12-08T00:00:10Z"), envelope.size.toLong(), manifest.totalTransferBytes)
-        for (scenario in listOf("valid", "renewed", "changed-before", "changed-after", "expired", "revoked")) {
+        for (scenario in listOf("valid", "renewed", "changed-before", "changed-after", "expired", "revoked", "metered", "low-space", "admission-changed")) {
             var readinessCalls = 0
             var objectCalls = 0
             var installs = 0
@@ -286,7 +286,14 @@ class OfflinePackPilotRepositoryTest {
                     PackChoiceOffer(PackChoiceScope(offer.parkId, offer.locale, "essential"),
                         manifest.totalTransferBytes, manifest.totalExpandedBytes, manifest.requiredFreeBytes, true),
                     manifest.rights.map { it.attribution }.distinct().sorted())
-                val result = coordinator.install(preview) { PilotPackAdmission(PackNetwork.UNMETERED, false, 64L * 1024 * 1024) }
+                var admissionReads = 0
+                val result = coordinator.install(preview) {
+                    admissionReads++
+                    PilotPackAdmission(
+                        if (scenario == "metered" || scenario == "admission-changed" && admissionReads > 1)
+                            PackNetwork.METERED else PackNetwork.UNMETERED,
+                        false, if (scenario == "low-space") 1L else 64L * 1024 * 1024)
+                }
                 if (scenario in setOf("valid", "renewed")) {
                     assertEquals(manifest.revisionId, assertIs<CatalogResult.Data<LocalPackIdentity>>(result).value.revisionId)
                     assertEquals(1, installs)
@@ -294,8 +301,16 @@ class OfflinePackPilotRepositoryTest {
                     assertEquals(CatalogResult.InvalidResponse, result, scenario)
                     assertEquals(0, installs)
                 }
-                assertEquals(when (scenario) { "expired", "revoked" -> 0; "changed-before" -> 1; else -> 2 }, readinessCalls)
-                assertEquals(if (scenario in setOf("valid", "renewed", "changed-after")) 5 else 0, objectCalls)
+                assertEquals(when (scenario) {
+                    "expired", "revoked" -> 0
+                    "changed-before", "metered", "low-space", "admission-changed" -> 1
+                    else -> 2
+                }, readinessCalls)
+                assertEquals(when (scenario) {
+                    "valid", "renewed", "changed-after" -> 5
+                    "admission-changed" -> 1
+                    else -> 0
+                }, objectCalls)
             } finally { http.close() }
         }
     }
@@ -329,10 +344,12 @@ class OfflinePackPilotRepositoryTest {
                 { context }, preparer, confirmedPreview = preview.copy(choice = preview.choice.copy(requiredFreeBytes = 0)), admit = { true }))
             assertEquals(CatalogResult.InvalidResponse, repo.downloadVerified(confirmed, { trust }, allow,
                 { context }, preparer, confirmedPreview = preview, admit = { false }))
-            assertEquals(4, requests)
+            assertEquals(CatalogResult.InvalidResponse, repo.downloadVerified(confirmed, { trust }, allow,
+                { context }, preparer, confirmedPreview = preview.copy(offer = confirmed.copy(envelopeBytes = confirmed.envelopeBytes + 1)), admit = { true }))
+            assertEquals(5, requests)
             assertEquals(CatalogResult.InvalidResponse, repo.inspectVerifiedOffer(confirmed, { trust },
                 { PackSignatureVerifier { _, _, _ -> false } }) { context })
-            assertEquals(5, requests)
+            assertEquals(6, requests)
         } finally { http.close() }
     }
 
