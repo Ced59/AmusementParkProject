@@ -9,6 +9,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.*
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import apf.mobile.application.OfflineDownloads
+import apf.mobile.application.OfflineDownloadOffer
+import apf.mobile.application.OfflineInstalledCopy
+import apf.mobile.application.OfflineDownloadProgress
 import apf.mobile.application.LocalPreferences
 import apf.mobile.application.BrowseParks
 import apf.mobile.application.CatalogRepository
@@ -198,6 +202,73 @@ class NavigationUiTest {
         }
         onNodeWithTag("dev:management-recipe").assertDoesNotExist()
     }
+    @Test fun productPilotIsDevOnlyAndNeedsExplicitConsentForTransferAndRemoval() = runComposeUiTest {
+        val preferences = TestPreferences()
+        var environment by mutableStateOf(Environment.DEV)
+        var inspections = 0
+        var downloads = 0
+        var reads = 0
+        var removals = 0
+        var installed: OfflineInstalledCopy? = null
+        val preview = OfflineDownloadOffer("fr", 2048L, 9L * 1024 * 1024, "2026-12-31T00:00:00Z", listOf("APF"))
+        val park = Park("pilot-park", "Pilot park", "France", "FR")
+        val browse = BrowseParks(object : CatalogRepository {
+            override suspend fun parks(query: String, page: Int) = CatalogResult.Data(ParkPage(listOf(park), page, 1))
+            override suspend fun detail(id: String) = CatalogResult.Data(ParkDetail(park, 1, null, null, null))
+        })
+        val port = object : OfflineDownloads {
+            override val parkId = park.id
+            override val parkName = park.name
+            override suspend fun inspect(): CatalogResult<OfflineDownloadOffer?> {
+                inspections++
+                return CatalogResult.Data(preview)
+            }
+            override suspend fun download(offer: OfflineDownloadOffer, allowMetered: Boolean,
+                                          progress: (OfflineDownloadProgress) -> Unit): CatalogResult<Unit> {
+                check(offer === preview && !allowMetered)
+                downloads++
+                progress(OfflineDownloadProgress.Transferring(1024, 1024))
+                installed = OfflineInstalledCopy("fr", preview.expiresAtUtc, true)
+                return CatalogResult.Data(Unit)
+            }
+            override suspend fun installed(): CatalogResult<OfflineInstalledCopy?> {
+                reads++
+                return CatalogResult.Data(installed)
+            }
+            override suspend fun remove(confirmed: OfflineInstalledCopy): CatalogResult<Boolean> {
+                check(confirmed === installed)
+                removals++
+                installed = null
+                return CatalogResult.Data(false)
+            }
+        }
+        setContent { ApfShell(environment, "0.2.3", preferences, browse, offlineDownloads = port) }
+        onNodeWithTag("destination:EXPLORE").performClick()
+        onNodeWithTag("catalog:search").performClick()
+        onNodeWithTag("catalog").performScrollToNode(hasTestTag("catalog:park:pilot-park"))
+        onNodeWithTag("catalog:park:pilot-park").performClick()
+        onNodeWithTag("catalog").performScrollToNode(hasTestTag("pilot:check"))
+        runOnIdle { assertEquals(0, inspections); assertEquals(0, downloads) }
+        onNodeWithTag("pilot:check").performClick()
+        waitUntil(timeoutMillis = 5000) { inspections == 1 }
+        onNodeWithTag("catalog").performScrollToNode(hasTestTag("pilot:confirm"))
+        runOnIdle { assertEquals(0, downloads) }
+        onNodeWithTag("pilot:confirm").performClick()
+        waitUntil(timeoutMillis = 5000) { downloads == 1 }
+        onNodeWithTag("destination:ME").performClick()
+        runOnIdle { assertEquals(0, reads); assertEquals(0, removals) }
+        onNodeWithTag("pilot:refresh").performScrollTo().performClick()
+        waitUntil(timeoutMillis = 5000) { reads == 1 }
+        onNodeWithTag("pilot:remove").performScrollTo().performClick()
+        runOnIdle { assertEquals(0, removals) }
+        onNodeWithTag("pilot:confirm-remove").performScrollTo().performClick()
+        waitUntil(timeoutMillis = 5000) { removals == 1 }
+        runOnIdle { environment = Environment.PRODUCTION }
+        onNodeWithTag("pilot:installed").assertDoesNotExist()
+        runOnIdle { environment = Environment.STAGING }
+        onNodeWithTag("pilot:installed").assertDoesNotExist()
+    }
+
 }
 
 private class TestPreferences : LocalPreferences {

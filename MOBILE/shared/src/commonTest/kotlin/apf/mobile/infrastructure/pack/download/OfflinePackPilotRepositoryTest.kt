@@ -1,6 +1,6 @@
 package apf.mobile.infrastructure.pack.download
 
-import apf.mobile.application.CatalogResult
+import apf.mobile.application.*
 import apf.mobile.infrastructure.configurePublicClient
 import apf.mobile.infrastructure.contract.pack.*
 import apf.mobile.infrastructure.pack.local.*
@@ -382,6 +382,84 @@ class OfflinePackPilotRepositoryTest {
             parts[chunk.role] = prefix.copyOf()
         }
         override fun discard(chunk: PackManifestV1ChunksItem) { parts.remove(chunk.role) }
+    }
+
+    @Test fun productPortRequiresExactOneShotConsentAndExplicitRemoval() = runTest {
+        var requests = 0
+        var chunks = 0
+        var installations = 0
+        var removals = 0
+        var state = LocalPackActivationState("fixture-park", "fr", "essential")
+        val http = HttpClient(MockEngine { req ->
+            requests++
+            val path = req.url.encodedPath
+            if (path.endsWith("/readiness")) respond(offerJson, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+            else {
+                val isManifest = path.endsWith("/manifest")
+                if (!isManifest) chunks++
+                val bytes = if (isManifest) envelope else raw.getValue(path.substringAfterLast('/'))
+                respond(bytes, headers = headersOf(
+                    HttpHeaders.ContentType to listOf(if (isManifest) "application/json" else "application/gzip"),
+                    HttpHeaders.ContentLength to listOf(bytes.size.toString()),
+                    HttpHeaders.ETag to listOf(tag(bytes)),
+                    HttpHeaders.ContentEncoding to listOf("identity")
+                ))
+            }
+        }) { configurePublicClient() }
+        val preparer = LocalPackImportPreparer { bytes, _ -> bytes }
+        val store = object : ManagedLocalPilotPackStore {
+            override suspend fun highWater() = state.highWater
+            override suspend fun activeIdentity() = state.active
+            override suspend fun readActive(): LocalPackCatalog? = null
+            override suspend fun removalSnapshot() = state
+            override suspend fun install(evidence: LocalPackEvidence, currentOffer: PilotPackReadiness.Available): LocalPackIdentity {
+                installations++
+                val identity = LocalPackIdentity.from(evidence.prepare(trust, allow, context, preparer))
+                state = state.copy(highWater = identity.revisionSequence, active = identity)
+                return identity
+            }
+            override suspend fun remove(confirmed: LocalPackActivationState): PilotPackRemovalResult {
+                assertEquals(state, confirmed)
+                removals++
+                state = state.copy(active = null, previous = null)
+                return PilotPackRemovalResult(PackRemovalDecision.READY)
+            }
+        }
+        try {
+            val repository = repository(http)
+            val coordinator = PilotPackInstallCoordinator(repository, store, { trust }, allow,
+                { context.copy(lastAcceptedSequence = it) }, preparer)
+            val port = PilotOfflineDownloads("fixture-park", "Parc fictif", repository, coordinator, store) {
+                PilotPackAdmission(PackNetwork.UNMETERED, it, 64L * 1024 * 1024)
+            }
+            assertEquals(0, requests)
+            assertNull(assertIs<CatalogResult.Data<OfflineInstalledCopy?>>(port.installed()).value)
+            val offer = assertNotNull(assertIs<CatalogResult.Data<OfflineDownloadOffer?>>(port.inspect()).value)
+            assertEquals(2, requests)
+            assertEquals(0, chunks)
+            assertEquals(0, installations)
+            assertEquals(manifest.totalTransferBytes + envelope.size, offer.transferBytes)
+            assertEquals(manifest.requiredFreeBytes + PILOT_LOCAL_RESERVE_BYTES, offer.requiredFreeBytes)
+            assertEquals(CatalogResult.InvalidResponse, port.download(offer.copy(), false) {})
+            assertEquals(CatalogResult.InvalidResponse, port.download(offer, false) {})
+            assertEquals(2, requests)
+            val renewed = assertNotNull(assertIs<CatalogResult.Data<OfflineDownloadOffer?>>(port.inspect()).value)
+            val progress = mutableListOf<OfflineDownloadProgress>()
+            assertIs<CatalogResult.Data<Unit>>(port.download(renewed, false) { progress += it })
+            assertEquals(4, chunks)
+            assertEquals(1, installations)
+            assertEquals(OfflineDownloadProgress.Installing, progress.last())
+            assertEquals(CatalogResult.InvalidResponse, port.download(renewed, false) {})
+            val installed = assertNotNull(assertIs<CatalogResult.Data<OfflineInstalledCopy?>>(port.installed()).value)
+            assertTrue(installed.usable)
+            assertEquals(CatalogResult.InvalidResponse, port.remove(installed.copy()))
+            assertEquals(0, removals)
+            val current = assertNotNull(assertIs<CatalogResult.Data<OfflineInstalledCopy?>>(port.installed()).value)
+            assertEquals(CatalogResult.Data(false), port.remove(current))
+            assertEquals(1, removals)
+            assertEquals(1L, state.highWater)
+            assertNull(assertIs<CatalogResult.Data<OfflineInstalledCopy?>>(port.installed()).value)
+        } finally { http.close() }
     }
 
     private fun repository(http: HttpClient) =
