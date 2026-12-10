@@ -238,8 +238,9 @@ class NavigationUiTest {
             override suspend fun remove(confirmed: OfflineInstalledCopy): CatalogResult<Boolean> {
                 check(confirmed === installed)
                 removals++
-                installed = null
-                return CatalogResult.Data(false)
+                val retry = confirmed.cleanupPending
+                installed = if (retry) null else OfflineInstalledCopy("fr", "", false, cleanupPending = true)
+                return CatalogResult.Data(!retry)
             }
         }
         setContent { ApfShell(environment, "0.2.3", preferences, browse, offlineDownloads = port) }
@@ -262,7 +263,11 @@ class NavigationUiTest {
         onNodeWithTag("pilot:remove").performScrollTo().performClick()
         runOnIdle { assertEquals(0, removals) }
         onNodeWithTag("pilot:confirm-remove").performScrollTo().performClick()
-        waitUntil(timeoutMillis = 5000) { removals == 1 }
+        waitUntil(timeoutMillis = 5000) { removals == 1 && reads == 2 }
+        onNodeWithTag("pilot:remove").performScrollTo().performClick()
+        runOnIdle { assertEquals(1, removals) }
+        onNodeWithTag("pilot:confirm-remove").performScrollTo().performClick()
+        waitUntil(timeoutMillis = 5000) { removals == 2 }
         runOnIdle { environment = Environment.PRODUCTION }
         onNodeWithTag("pilot:installed").assertDoesNotExist()
         runOnIdle { environment = Environment.STAGING }

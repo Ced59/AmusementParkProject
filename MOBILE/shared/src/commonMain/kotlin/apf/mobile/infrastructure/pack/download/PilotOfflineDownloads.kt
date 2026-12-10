@@ -74,12 +74,18 @@ internal class PilotOfflineDownloads(
 
     override suspend fun installed(): CatalogResult<OfflineInstalledCopy?> = exclusive {
         removal = null
-        val snapshot = store.removalSnapshot()
-        val identity = snapshot.active ?: snapshot.previous ?: return@exclusive CatalogResult.Data(null)
-        val active = store.activeIdentity()
-        // Check the registry again so removal never binds a display from a changed state.
-        if (store.removalSnapshot() != snapshot) return@exclusive CatalogResult.InvalidResponse
-        val display = OfflineInstalledCopy(identity.locale, identity.expiresUtc, active == identity)
+        val management = store.managementSnapshot()
+        val snapshot = management.state
+        val identity = snapshot.active ?: snapshot.previous
+        val display = if (identity == null) {
+            if (!management.cleanupPending) return@exclusive CatalogResult.Data(null)
+            OfflineInstalledCopy("fr", "", false, cleanupPending = true)
+        } else {
+            val active = store.activeIdentity()
+            OfflineInstalledCopy(identity.locale, identity.expiresUtc, active == identity)
+        }
+        // Check the registry and pending state again; never bind changed state.
+        if (store.managementSnapshot() != management) return@exclusive CatalogResult.InvalidResponse
         removal = display to snapshot
         CatalogResult.Data(display)
     }
@@ -90,7 +96,8 @@ internal class PilotOfflineDownloads(
         consent = null
         if (accepted == null || accepted.first !== confirmed) return@exclusive CatalogResult.InvalidResponse
         val result = store.remove(accepted.second)
-        if (result.decision != PackRemovalDecision.READY) return@exclusive CatalogResult.InvalidResponse
+        val expected = if (confirmed.cleanupPending) PackRemovalDecision.NOTHING_INSTALLED else PackRemovalDecision.READY
+        if (result.decision != expected) return@exclusive CatalogResult.InvalidResponse
         CatalogResult.Data(result.cleanupPending)
     }
 

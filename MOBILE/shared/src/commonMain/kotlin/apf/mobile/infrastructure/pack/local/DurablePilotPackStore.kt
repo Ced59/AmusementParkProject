@@ -137,6 +137,16 @@ internal class DurablePilotPackStore(
         fenced { withRegistry { it.state() } }
     }
 
+    override suspend fun managementSnapshot(): PilotPackManagementSnapshot = withContext(Dispatchers.IO) {
+        fenced {
+            withRegistry { registry ->
+                val state = registry.state()
+                PilotPackManagementSnapshot(state,
+                    state.active == null && state.previous == null && revisions().isNotEmpty())
+            }
+        }
+    }
+
     override suspend fun remove(confirmed: LocalPackActivationState): PilotPackRemovalResult = withContext(Dispatchers.IO) {
         currentCoroutineContext().ensureActive()
         fenced {

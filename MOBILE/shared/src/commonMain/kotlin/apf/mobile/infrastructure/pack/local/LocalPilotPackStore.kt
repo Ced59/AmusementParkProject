@@ -18,8 +18,15 @@ internal interface LocalPilotPackStore {
 // A snapshot is registry metadata, not permission to read an expired pack.
 internal interface ManagedLocalPilotPackStore : LocalPilotPackStore {
     suspend fun removalSnapshot(): LocalPackActivationState
+    suspend fun managementSnapshot(): PilotPackManagementSnapshot
     suspend fun remove(confirmed: LocalPackActivationState): PilotPackRemovalResult
 }
+
+/** Read atomically under the same scope fence; detached bytes do not imply an installed copy. */
+internal data class PilotPackManagementSnapshot(
+    val state: LocalPackActivationState,
+    val cleanupPending: Boolean,
+)
 
 internal data class PilotPackRemovalResult(
     val decision: PackRemovalDecision,

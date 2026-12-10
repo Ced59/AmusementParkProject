@@ -26,6 +26,8 @@ data class OfflineInstalledCopy(
     val language: String,
     val expiresAtUtc: String,
     val usable: Boolean,
+    /** Detached residual files only; never a usable catalogue or valid expiry. */
+    val cleanupPending: Boolean = false,
 )
 
 sealed interface OfflineDownloadProgress {

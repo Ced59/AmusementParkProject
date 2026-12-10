@@ -122,13 +122,17 @@ internal fun PilotInstalledPanel(downloads: OfflineDownloads) {
         ApfHeading(stringResource(Res.string.pilot_my_downloads))
         Text(downloads.parkName, style = MaterialTheme.typography.titleMedium)
         installed?.let { copy ->
-            Text(stringResource(Res.string.pilot_language))
-            Text(stringResource(Res.string.pilot_expiry, copy.expiresAtUtc))
-            ApfStatus(stringResource(if (copy.usable) Res.string.pilot_copy_checked else Res.string.pilot_copy_unavailable))
-            ApfAction(stringResource(Res.string.pilot_remove), !busy, { confirm = true },
+            if (copy.cleanupPending) {
+                PilotStatus(PilotUiStatus.CLEANUP_PENDING)
+            } else {
+                Text(stringResource(Res.string.pilot_language))
+                Text(stringResource(Res.string.pilot_expiry, copy.expiresAtUtc))
+                ApfStatus(stringResource(if (copy.usable) Res.string.pilot_copy_checked else Res.string.pilot_copy_unavailable))
+            }
+            ApfAction(stringResource(if (copy.cleanupPending) Res.string.retry else Res.string.pilot_remove), !busy, { confirm = true },
                 primary = false, modifier = Modifier.testTag("pilot:remove"))
             if (confirm) {
-                Text(stringResource(Res.string.pilot_remove_hint))
+                Text(stringResource(if (copy.cleanupPending) Res.string.pilot_cleanup_pending else Res.string.pilot_remove_hint))
                 ApfAction(stringResource(Res.string.management_confirm), !busy, {
                     busy = true
                     confirm = false
@@ -138,6 +142,11 @@ internal fun PilotInstalledPanel(downloads: OfflineDownloads) {
                                 is CatalogResult.Data -> {
                                     installed = null
                                     status = if (result.value) PilotUiStatus.CLEANUP_PENDING else PilotUiStatus.REMOVED
+                                    if (result.value) {
+                                        // Obtain a new exact confirmation, never reuse the detached copy.
+                                        val refreshed = downloads.installed()
+                                        if (refreshed is CatalogResult.Data) installed = refreshed.value
+                                    }
                                 }
                                 else -> { installed = null; status = PilotUiStatus.FAILED }
                             }
@@ -165,7 +174,7 @@ internal fun PilotInstalledPanel(downloads: OfflineDownloads) {
             }
         }, primary = false, modifier = Modifier.testTag("pilot:refresh"))
         if (busy) ApfLoading(stringResource(Res.string.loading))
-        status?.let { PilotStatus(it) }
+        status?.let { if (it != PilotUiStatus.CLEANUP_PENDING || installed?.cleanupPending != true) PilotStatus(it) }
     }
 }
 
