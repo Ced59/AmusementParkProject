@@ -25,4 +25,7 @@
     <string name="pilot_no_copy">Aucune copie installée.</string>
     <string name="pilot_removed">Téléchargement retiré.</string>
     <string name="pilot_cleanup_pending">Copie retirée. Nettoyage des fichiers encore nécessaire.</string>
+    <string name="pilot_open_local">Ouvrir hors ligne</string>
+    <string name="pilot_summary_checked">Résumé local vérifié au dernier contrôle.</string>
+    <string name="pilot_summary_counts">Zones : %1$d · Éléments : %2$d</string>
 </resources>

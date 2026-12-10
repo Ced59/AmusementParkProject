@@ -25,4 +25,7 @@
     <string name="pilot_no_copy">No hay copia instalada.</string>
     <string name="pilot_removed">Descarga eliminada.</string>
     <string name="pilot_cleanup_pending">Copia retirada. Limpieza de archivos pendiente.</string>
+    <string name="pilot_open_local">Abrir sin conexión</string>
+    <string name="pilot_summary_checked">Resumen local verificado en la última comprobación.</string>
+    <string name="pilot_summary_counts">Zonas: %1$d · Elementos: %2$d</string>
 </resources>

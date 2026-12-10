@@ -113,6 +113,7 @@ internal fun PilotDownloadPanel(downloads: OfflineDownloads) {
 @Composable
 internal fun PilotInstalledPanel(downloads: OfflineDownloads) {
     var installed by remember(downloads) { mutableStateOf<OfflineInstalledCopy?>(null) }
+    var summary by remember(downloads) { mutableStateOf<OfflineParkSummary?>(null) }
     var confirm by remember(downloads) { mutableStateOf(false) }
     var busy by remember(downloads) { mutableStateOf(false) }
     var status by remember(downloads) { mutableStateOf<PilotUiStatus?>(null) }
@@ -121,6 +122,17 @@ internal fun PilotInstalledPanel(downloads: OfflineDownloads) {
     ApfPanel(Modifier.testTag("pilot:installed")) {
         ApfHeading(stringResource(Res.string.pilot_my_downloads))
         Text(downloads.parkName, style = MaterialTheme.typography.titleMedium)
+        summary?.let { verified ->
+            // Point-in-time summary only; no retained authorization or visit session.
+            // Refresh clears it and a subsequent open revalidates the installed copy.
+            Column(Modifier.testTag("pilot:local-summary"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(verified.name, style = MaterialTheme.typography.titleMedium)
+                ApfStatus(stringResource(Res.string.pilot_summary_checked))
+                Text(stringResource(Res.string.pilot_language))
+                Text(stringResource(Res.string.pilot_expiry, verified.expiresAtUtc))
+                Text(stringResource(Res.string.pilot_summary_counts, verified.zoneCount, verified.itemCount))
+            }
+        }
         installed?.let { copy ->
             if (copy.cleanupPending) {
                 PilotStatus(PilotUiStatus.CLEANUP_PENDING)
@@ -128,6 +140,23 @@ internal fun PilotInstalledPanel(downloads: OfflineDownloads) {
                 Text(stringResource(Res.string.pilot_language))
                 Text(stringResource(Res.string.pilot_expiry, copy.expiresAtUtc))
                 ApfStatus(stringResource(if (copy.usable) Res.string.pilot_copy_checked else Res.string.pilot_copy_unavailable))
+            }
+            if (copy.usable && !copy.cleanupPending && !confirm) {
+                ApfAction(stringResource(Res.string.pilot_open_local), !busy, {
+                    busy = true
+                    confirm = false
+                    summary = null
+                    installed = null // the exact selection is consumed even on error
+                    status = null
+                    scope.launch {
+                        try {
+                            when (val result = downloads.openInstalled(copy)) {
+                                is CatalogResult.Data -> summary = result.value
+                                else -> status = PilotUiStatus.FAILED
+                            }
+                        } finally { busy = false }
+                    }
+                }, modifier = Modifier.fillMaxWidth().testTag("pilot:open"))
             }
             ApfAction(stringResource(if (copy.cleanupPending) Res.string.retry else Res.string.pilot_remove), !busy, { confirm = true },
                 primary = false, modifier = Modifier.testTag("pilot:remove"))
@@ -160,6 +189,7 @@ internal fun PilotInstalledPanel(downloads: OfflineDownloads) {
             busy = true
             confirm = false
             installed = null
+            summary = null
             status = null
             scope.launch {
                 try {

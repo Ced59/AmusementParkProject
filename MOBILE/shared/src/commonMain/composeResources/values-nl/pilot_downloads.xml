@@ -25,4 +25,7 @@
     <string name="pilot_no_copy">Geen geïnstalleerde kopie.</string>
     <string name="pilot_removed">Download verwijderd.</string>
     <string name="pilot_cleanup_pending">Kopie verwijderd. Bestanden moeten nog worden opgeruimd.</string>
+    <string name="pilot_open_local">Offline openen</string>
+    <string name="pilot_summary_checked">Lokale samenvatting bij de laatste controle geverifieerd.</string>
+    <string name="pilot_summary_counts">Zones: %1$d · Elementen: %2$d</string>
 </resources>

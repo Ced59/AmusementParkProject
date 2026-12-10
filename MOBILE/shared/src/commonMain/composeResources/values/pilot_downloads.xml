@@ -25,4 +25,7 @@
     <string name="pilot_no_copy">No installed copy.</string>
     <string name="pilot_removed">Download removed.</string>
     <string name="pilot_cleanup_pending">Copy detached. File cleanup still pending.</string>
+    <string name="pilot_open_local">Open offline</string>
+    <string name="pilot_summary_checked">Local summary verified at the last check.</string>
+    <string name="pilot_summary_counts">Zones: %1$d · Items: %2$d</string>
 </resources>

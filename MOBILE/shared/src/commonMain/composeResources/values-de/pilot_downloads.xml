@@ -25,4 +25,7 @@
     <string name="pilot_no_copy">Keine installierte Kopie.</string>
     <string name="pilot_removed">Download entfernt.</string>
     <string name="pilot_cleanup_pending">Kopie entfernt. Dateibereinigung steht noch aus.</string>
+    <string name="pilot_open_local">Offline öffnen</string>
+    <string name="pilot_summary_checked">Lokale Übersicht bei der letzten Prüfung verifiziert.</string>
+    <string name="pilot_summary_counts">Bereiche: %1$d · Elemente: %2$d</string>
 </resources>

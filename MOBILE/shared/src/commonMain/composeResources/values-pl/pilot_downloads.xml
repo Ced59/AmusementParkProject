@@ -25,4 +25,7 @@
     <string name="pilot_no_copy">Brak zainstalowanej kopii.</string>
     <string name="pilot_removed">Pobranie usunięte.</string>
     <string name="pilot_cleanup_pending">Kopia odłączona. Czyszczenie plików oczekuje.</string>
+    <string name="pilot_open_local">Otwórz offline</string>
+    <string name="pilot_summary_checked">Lokalne podsumowanie zweryfikowane podczas ostatniej kontroli.</string>
+    <string name="pilot_summary_counts">Strefy: %1$d · Elementy: %2$d</string>
 </resources>

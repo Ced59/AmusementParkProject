@@ -209,7 +209,9 @@ class NavigationUiTest {
         var inspections = 0
         var downloads = 0
         var reads = 0
+        var opens = 0
         var removals = 0
+        var rejectOpen = false
         var installed: OfflineInstalledCopy? = null
         val preview = OfflineDownloadOffer("fr", 2048L, 9L * 1024 * 1024, "2026-12-31T00:00:00Z", listOf("APF"))
         val park = Park("pilot-park", "Pilot park", "France", "FR")
@@ -236,8 +238,12 @@ class NavigationUiTest {
                 reads++
                 return CatalogResult.Data(installed)
             }
-            override suspend fun openInstalled(confirmed: OfflineInstalledCopy): CatalogResult<OfflineParkSummary> =
-                CatalogResult.InvalidResponse // not exercised by this UI test
+            override suspend fun openInstalled(confirmed: OfflineInstalledCopy): CatalogResult<OfflineParkSummary> {
+                check(confirmed === installed && confirmed.usable && !confirmed.cleanupPending)
+                opens++
+                return if (rejectOpen) CatalogResult.InvalidResponse else
+                    CatalogResult.Data(OfflineParkSummary(parkId, "Verified local park", "fr", preview.expiresAtUtc, 3, 12))
+            }
             override suspend fun remove(confirmed: OfflineInstalledCopy): CatalogResult<Boolean> {
                 check(confirmed === installed)
                 removals++
@@ -263,10 +269,26 @@ class NavigationUiTest {
         runOnIdle { assertEquals(0, reads); assertEquals(0, removals) }
         onNodeWithTag("pilot:refresh").performScrollTo().performClick()
         waitUntil(timeoutMillis = 5000) { reads == 1 }
+        runOnIdle { assertEquals(0, opens) }
+        onNodeWithTag("pilot:open").performScrollTo().performClick()
+        waitUntil(timeoutMillis = 5000) { opens == 1 }
+        onNodeWithTag("pilot:local-summary").performScrollTo().assertIsDisplayed()
+        onNodeWithText("Verified local park").assertExists()
+        onNodeWithTag("pilot:open").assertDoesNotExist()
+        onNodeWithTag("pilot:refresh").performScrollTo().performClick()
+        waitUntil(timeoutMillis = 5000) { reads == 2 }
+        onNodeWithTag("pilot:local-summary").assertDoesNotExist()
+        runOnIdle { rejectOpen = true }
+        onNodeWithTag("pilot:open").performScrollTo().performClick()
+        waitUntil(timeoutMillis = 5000) { opens == 2 }
+        onNodeWithTag("pilot:local-summary").assertDoesNotExist()
+        onNodeWithTag("pilot:refresh").performScrollTo().performClick()
+        waitUntil(timeoutMillis = 5000) { reads == 3 }
         onNodeWithTag("pilot:remove").performScrollTo().performClick()
         runOnIdle { assertEquals(0, removals) }
         onNodeWithTag("pilot:confirm-remove").performScrollTo().performClick()
-        waitUntil(timeoutMillis = 5000) { removals == 1 && reads == 2 }
+        waitUntil(timeoutMillis = 5000) { removals == 1 && reads == 4 }
+        onNodeWithTag("pilot:open").assertDoesNotExist()
         onNodeWithTag("pilot:remove").performScrollTo().performClick()
         runOnIdle { assertEquals(1, removals) }
         onNodeWithTag("pilot:confirm-remove").performScrollTo().performClick()
