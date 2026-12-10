@@ -1,4 +1,4 @@
-package apf.mobile.presentation
+package apf.mobile.presentation.app
 import apf.mobile.application.BrowseParks
 import apf.mobile.application.DiagnosticCatalogRepository
 import apf.mobile.application.LocalDiagnostics
