@@ -4,6 +4,7 @@ import apf.mobile.infrastructure.contract.pack.PackManifestV1
 import apf.mobile.infrastructure.contract.pack.PackManifestV1ChunksItem
 import apf.mobile.infrastructure.pack.local.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 
 /**
