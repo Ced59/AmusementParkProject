@@ -19,6 +19,7 @@ class CatalogStateHolderTest {
         val repo = TestRepository()
         val holder = CatalogStateHolder(BrowseParks(repo))
         var loaded = 0
+        assertFalse(holder.exploreState("", "", 0).busy)
         assertTrue(holder.exploreState("", "", 1).busy)
         holder.loadList("Europa", 1) { loaded++ }
         holder.loadList("Europa", 1) { loaded++ }
@@ -38,6 +39,10 @@ class CatalogStateHolderTest {
         assertNull(holder.detail)
         holder.loadList("Europa", 1) { loaded++ }
         assertEquals(2, repo.searches)
+        holder.refresh(false)
+        holder.loadList("Europa", 1) { loaded++ }
+        assertEquals(3, repo.searches)
+        assertEquals(2, holder.retry)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
