@@ -1,38 +1,26 @@
 package apf.mobile.presentation.app
 
-import apf.mobile.presentation.designsystem.theme.*
-import apf.mobile.presentation.designsystem.components.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import apf.mobile.application.Appearance
+import apf.mobile.application.BrowseParks
+import apf.mobile.application.CatalogResult
+import apf.mobile.application.Environment
+import apf.mobile.application.LocalDiagnostics
+import apf.mobile.application.LocalPreferences
+import apf.mobile.application.PackRecipeProbe
+import apf.mobile.application.ensureAnonymousIdentity
+import apf.mobile.presentation.designsystem.components.ApfScaffold
+import apf.mobile.presentation.designsystem.theme.ApfTheme
 import apf.mobile.presentation.navigation.*
-import apf.mobile.presentation.features.catalog.*
+import apf.mobile.presentation.features.catalog.CatalogRoute
+import apf.mobile.presentation.features.catalog.CatalogStateHolder
 import apf.mobile.presentation.features.home.HomeScreen
 import apf.mobile.presentation.features.settings.AppearanceScreen
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.foundation.isSystemInDarkTheme
-import apf.mobile.application.LocalPreferences
-import apf.mobile.application.LocalDiagnostics
-import apf.mobile.application.DiagnosticContext
-import apf.mobile.application.DiagnosticDeviceProbe
-import apf.mobile.application.PackRecipeProbe
-import apf.mobile.application.Appearance
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import apf.mobile.application.CatalogResult
-import apf.mobile.application.BrowseParks
-import androidx.compose.ui.platform.testTag
-import apf.mobile.application.Environment
-import apf.mobile.domain.ParkPage
-import apf.mobile.domain.ParkDetail
-import apf.mobile.application.ensureAnonymousIdentity
 import kotlinx.coroutines.flow.collect
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.ui.platform.LocalFocusManager
-import apf.mobile.resources.*
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun ApfShell(

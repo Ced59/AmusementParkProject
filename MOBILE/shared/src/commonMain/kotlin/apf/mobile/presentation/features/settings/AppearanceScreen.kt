@@ -1,26 +1,20 @@
 package apf.mobile.presentation.features.settings
 
-import apf.mobile.presentation.designsystem.components.*
-import apf.mobile.presentation.diagnostics.*
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import apf.mobile.application.Appearance
 import apf.mobile.application.LocalDiagnostics
 import apf.mobile.application.PackRecipeProbe
-import apf.mobile.application.Environment
+import apf.mobile.presentation.designsystem.components.*
+import apf.mobile.presentation.diagnostics.DiagnosticsPanel
+import apf.mobile.presentation.diagnostics.PackRecipePanel
 import apf.mobile.resources.*
 import org.jetbrains.compose.resources.stringResource
 
