@@ -22,19 +22,17 @@ internal class IosPilotComposition private constructor(
 
     companion object {
         fun create(
-            approvedEndpoint: PilotApprovedEndpoint,
-            parkId: String,
-            parkName: String,
-            appVersion: String,
-            approvedRegistrySha256: String,
+            configuration: PilotApprovedConfiguration,
             registryBytes: ByteArray,
-            revokedRevisionIds: Set<String>,
             trustedNow: () -> PilotTrustedTime?,
         ): IosPilotComposition {
             require(NSBundle.mainBundle.bundleIdentifier == "fun.amusementparks.dev")
+            val parkId = configuration.parkId
+            val parkName = configuration.parkName
+            val appVersion = configuration.appVersion
             val scope = PackChoiceScope(parkId, "fr", "essential").also { it.validate() }
-            val trust = PinnedPilotTrust(approvedRegistrySha256, registryBytes, parkId, "fr",
-                "ios", appVersion, revokedRevisionIds, trustedNow)
+            val trust = PinnedPilotTrust(configuration.registrySha256, registryBytes, parkId, "fr",
+                "ios", appVersion, configuration.revokedRevisionIds, trustedNow)
             val client = PilotPackClient("ios", appVersion).also { require(it.isValid()) }
             val store = IosPilotPackStore(scope, trust::trust, trust::policy)
             val staging = IosPilotChunkStaging(scope)
@@ -42,7 +40,7 @@ internal class IosPilotComposition private constructor(
             try {
                 val admission = IosPilotAdmission(IosPilotPrivateFile.devBase())
                 try {
-                    val repository = OfflinePackPilotRepository(http, approvedEndpoint.baseUrl, client) {
+                    val repository = OfflinePackPilotRepository(http, configuration.endpoint.baseUrl, client) {
                         trust.policy(0L).now
                     }
                     val coordinator = PilotPackInstallCoordinator(repository, store, trust::trust,

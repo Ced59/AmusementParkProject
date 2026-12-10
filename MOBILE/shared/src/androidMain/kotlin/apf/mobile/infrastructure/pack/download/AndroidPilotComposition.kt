@@ -26,27 +26,25 @@ internal class AndroidPilotComposition private constructor(
     companion object {
         fun create(
             context: Context,
-            approvedEndpoint: PilotApprovedEndpoint,
-            parkId: String,
-            parkName: String,
-            appVersion: String,
-            approvedRegistrySha256: String,
+            configuration: PilotApprovedConfiguration,
             registryBytes: ByteArray,
-            revokedRevisionIds: Set<String>,
             trustedNow: () -> PilotTrustedTime?,
         ): AndroidPilotComposition {
             val app = context.applicationContext
             require(app.packageName in setOf("fun.amusementparks.dev", "fun.amusementparks.dev.debug"))
+            val parkId = configuration.parkId
+            val parkName = configuration.parkName
+            val appVersion = configuration.appVersion
             val scope = PackChoiceScope(parkId, "fr", "essential").also { it.validate() }
-            val trust = PinnedPilotTrust(approvedRegistrySha256, registryBytes, parkId, "fr",
-                "android", appVersion, revokedRevisionIds, trustedNow)
+            val trust = PinnedPilotTrust(configuration.registrySha256, registryBytes, parkId, "fr",
+                "android", appVersion, configuration.revokedRevisionIds, trustedNow)
             val client = PilotPackClient("android", appVersion).also { require(it.isValid()) }
             val store = AndroidPilotPackStore(app, scope, trust::trust, trust::policy)
             val staging = AndroidPilotChunkStaging(app, scope)
             val admission = AndroidPilotAdmission(app)
             val http = createPlatformClient()
             return try {
-                val repository = OfflinePackPilotRepository(http, approvedEndpoint.baseUrl, client) {
+                val repository = OfflinePackPilotRepository(http, configuration.endpoint.baseUrl, client) {
                     trust.policy(0L).now
                 }
                 val coordinator = PilotPackInstallCoordinator(repository, store, trust::trust,
