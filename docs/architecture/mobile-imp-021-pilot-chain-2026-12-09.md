@@ -143,3 +143,7 @@ Exigence impérative avant production : une seule révision publiée retenue par
 ### Fermeture du parcours de téléchargement — 10/12
 
 Contrôles d'annulation après inspection et transfert, progression ignorée si job annulé, fermeture qui efface l'offre, le consentement et l'état sans republier un résultat tardif. Test commun avec opération native non annulable simulée. La course après commit durable reste à réconcilier par nouvelle inspection. CI à constater ; aucun fichier supprimé, activation ou distribution.
+
+### Correction compilation iOS — 11/12
+
+CI 48657705420, job 149550050848 : Kotlin/Native n'expose pas les symboles mach_continuous_time/mach_timebase_info importés. Remplacement par clock_gettime(CLOCK_MONOTONIC_RAW) sur Darwin (équivalent continu documenté par Apple : https://developer.apple.com/documentation/kernel/1646199-mach_continuous_time). Conversion timespec bornée, mêmes invariants de session et tests adaptés. Pas de fallback sur CLOCK_UPTIME_RAW ni wall clock. Nouvelle CI requise, aucune preuve physique ou APK.

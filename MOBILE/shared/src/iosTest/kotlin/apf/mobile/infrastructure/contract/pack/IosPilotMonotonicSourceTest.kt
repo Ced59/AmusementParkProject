@@ -24,12 +24,13 @@ class IosPilotMonotonicSourceTest {
         assertNull(PilotAnchoredClock(anchor, initial, 60_000L, recreated::sample).now())
     }
 
-    @Test fun conversionIsBoundedAndUsesTimebaseFraction() {
-        assertEquals(2L, pilotMachTicksToMillis(1_000_000uL, 2u, 1u))
-        assertEquals(1L, pilotMachTicksToMillis(3_000_001uL, 1u, 3u))
-        assertEquals(0L, pilotMachTicksToMillis(999_999uL, 1u, 1u))
-        assertNull(pilotMachTicksToMillis(1uL, 0u, 1u))
-        assertNull(pilotMachTicksToMillis(1uL, 1u, 0u))
-        assertNull(pilotMachTicksToMillis(ULong.MAX_VALUE, 2u, 1u))
+    @Test fun conversionIsBoundedAndUsesTimespecFraction() {
+        assertEquals(2001L, pilotTimespecToMillis(2L, 1_999_999L))
+        assertEquals(0L, pilotTimespecToMillis(0L, 999_999L))
+        assertNull(pilotTimespecToMillis(-1L, 0L))
+        assertNull(pilotTimespecToMillis(1L, -1L))
+        assertNull(pilotTimespecToMillis(1L, 1_000_000_000L))
+        assertNull(pilotTimespecToMillis(Long.MAX_VALUE, 0L))
+        assertNull(pilotTimespecToMillis(Long.MAX_VALUE / 1000L, 999_000_000L))
     }
 }
