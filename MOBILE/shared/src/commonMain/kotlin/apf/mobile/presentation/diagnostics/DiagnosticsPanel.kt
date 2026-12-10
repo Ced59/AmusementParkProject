@@ -1,5 +1,7 @@
-package apf.mobile.presentation
+package apf.mobile.presentation.diagnostics
 
+import apf.mobile.presentation.designsystem.theme.*
+import apf.mobile.presentation.designsystem.components.*
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*

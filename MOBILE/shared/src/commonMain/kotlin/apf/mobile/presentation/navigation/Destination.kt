@@ -1,4 +1,4 @@
-package apf.mobile.presentation
+package apf.mobile.presentation.navigation
 
 internal enum class Destination(val available: Boolean) {
     HOME(true), EXPLORE(true), VISIT(false), PASSPORT(false), ME(true);

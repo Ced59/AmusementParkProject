@@ -1,4 +1,4 @@
-package apf.mobile.presentation
+package apf.mobile.presentation.navigation
 
 import apf.mobile.application.LocalPreferences
 import apf.mobile.application.ensureAnonymousIdentity

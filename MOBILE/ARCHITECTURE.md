@@ -1,6 +1,6 @@
 # APF Mobile — architecture et conventions de présentation
 
-> Décision du 10 décembre 2026, à la demande du propriétaire : formaliser une organisation de la présentation par fonctionnalité. État de référence : `179cc4293cd4ce333792257fd8b64ff58cbaf95c` (master). **Cible obligatoire pour les nouveaux développements de présentation ; migration progressive de l'existant.** Ce document ne réalise aucune migration, ne valide aucun IMP et ne déclenche aucune publication.
+> Décision du 10 décembre 2026, à la demande du propriétaire : formaliser une organisation de la présentation par fonctionnalité. État de référence : `179cc4293cd4ce333792257fd8b64ff58cbaf95c` (master). **Organisation obligatoire pour la présentation.** L'index de la section 3 décrit la migration de la présentation ; cette migration ne valide aucun IMP et ne déclenche aucune publication.
 
 ## 1. Vue d'ensemble
 
@@ -55,37 +55,28 @@ presentation/
 ├── designsystem/
 │   ├── theme/
 │   │   ├── ApfTheme.kt
-│   │   ├── ApfColors.kt
-│   │   └── ApfTypography.kt
-│   └── components/
-│       ├── ApfAction.kt
-│       ├── ApfPanel.kt
-│       ├── ApfField.kt
-│       └── ApfListEntry.kt
+│   │   └── ApfColors.kt
+│   └── components/ (ApfAction.kt, ApfPanel.kt, ApfField.kt, etc.)
 ├── features/
-│   ├── home/
-│   │   └── HomeScreen.kt
+│   ├── home/HomeScreen.kt
 │   ├── explore/
 │   │   ├── ExploreScreen.kt
-│   │   ├── ExploreViewModel.kt
 │   │   └── ExploreUiState.kt
 │   ├── parkdetail/
 │   │   ├── ParkDetailScreen.kt
-│   │   ├── ParkDetailViewModel.kt
-│   │   ├── ParkDetailUiState.kt
+│   │   └── ParkDetailUiState.kt
+│   ├── catalog/
+│   │   ├── CatalogRoute.kt
+│   │   ├── CatalogStateHolder.kt
 │   │   └── components/
-│   ├── settings/
-│   │   └── AppearanceScreen.kt
-│   ├── visit/
-│   ├── passport/
-│   └── downloads/
+│   └── settings/AppearanceScreen.kt
 └── diagnostics/
     ├── DiagnosticsPanel.kt
     ├── PackRecipePanel.kt
     └── PackManagementRecipePanel.kt
 ```
 
-Cet arbre est **une cible**, pas l'arborescence déjà réalisée. Les dossiers visit, passport et downloads ne sont créés qu'à l'arrivée de leurs fonctionnalités. Les noms de fichiers des futurs state holders sont indicatifs : un ViewModel Kotlin/CMP ou un state holder explicite convient si son cycle de vie est maîtrisé. Le nom `ApfAction` existant est conservé plutôt qu'un renommage gratuit en ApfButton.
+Cet arbre décrit la migration actuelle. Les dossiers visit, passport et downloads seront créés à l'arrivée de leurs fonctionnalités. Le catalogue et la fiche partagent volontairement un state holder de session pour préserver la restauration et l'annulation existantes ; les deux écrans consomment des états UI dédiés. La typographie Material 3 existante reste dans le thème, sans fichier vide ni changement visuel.
 
 ### Règles obligatoires
 
@@ -119,32 +110,33 @@ flowchart TD
 - Conserver les ressources localisées (huit langues), les composants APF, l'accessibilité, les test tags et les thèmes ; aucun texte d'interface nouveau codé en dur.
 - Pas de nouvelles dépendances lourdes, de modification de contrat, de persistance ou de flux réseau par simple déplacement de fichiers.
 
-## 3. Index des écrans : état réel au commit de référence
+## 3. Index des écrans après migration
 
-Les chemins ci-dessous sont relatifs à [presentation/](shared/src/commonMain/kotlin/apf/mobile/presentation/). Actualiser cet index lors d'un ajout ou déplacement ; les destinations non actives ne sont pas des écrans livrés.
+Chemins relatifs à [presentation/](shared/src/commonMain/kotlin/apf/mobile/presentation/). Actualiser cet index lors d'un ajout ou déplacement ; les destinations non actives ne sont pas des écrans livrés.
 
-| Écran / rôle | Emplacement actuel | Fonction | Destination cible |
-| --- | --- | --- | --- |
-| Accueil | ApfNavigation.kt | HomeScreen | features/home/HomeScreen.kt |
-| Explorer / recherche / liste | ApfApp.kt | CatalogScreen (branche liste) | features/explore/ExploreScreen.kt |
-| Fiche parc résumée | ApfApp.kt | CatalogScreen (branche détail) | features/parkdetail/ParkDetailScreen.kt |
-| Moi / apparence | ApfNavigation.kt | AppearanceScreen | features/settings/AppearanceScreen.kt |
-| Menu inférieur | ApfNavigation.kt | ApfNavigation | navigation/ApfNavigation.kt |
-| Racine / shell / session | ApfApp.kt | ApfApp, ApfShell, CatalogSession | app/ ; état du catalogue dans sa feature |
-| Composition des dépendances | AppGraph.kt | AppGraph | app/AppGraph.kt |
-| Destinations / restauration | Destination.kt, NavigationSnapshot.kt | Destination, NavigationSnapshot | navigation/ |
-| Composants / thème | ApfComponents.kt, ApfTheme.kt | Composants et palette APF | designsystem/ |
-| Diagnostic Dev | DiagnosticsPanel.kt | DiagnosticsPanel | diagnostics/DiagnosticsPanel.kt |
-| Recette des packs Dev | PackRecipePanel.kt | PackRecipePanel | diagnostics/PackRecipePanel.kt |
-| Recette de gestion Dev | PackManagementRecipePanel.kt | PackManagementRecipePanel | diagnostics/PackManagementRecipePanel.kt |
+| Écran / rôle | Fichier | Fonction |
+| --- | --- | --- |
+| Accueil | features/home/HomeScreen.kt | HomeScreen |
+| Explorer / recherche / liste | features/explore/ExploreScreen.kt | ExploreScreen |
+| Fiche parc résumée | features/parkdetail/ParkDetailScreen.kt | ParkDetailScreen |
+| Moi / apparence | features/settings/AppearanceScreen.kt | AppearanceScreen |
+| Menu inférieur | navigation/ApfNavigation.kt | ApfNavigation |
+| Racine / shell | app/ApfApp.kt, app/ApfShell.kt | ApfApp, ApfShell |
+| Session et coordination catalogue | features/catalog/CatalogStateHolder.kt, CatalogRoute.kt | CatalogStateHolder, CatalogRoute |
+| Composition des dépendances | app/AppGraph.kt | AppGraph |
+| Destinations / restauration | navigation/Destination.kt, NavigationSnapshot.kt | Destination, NavigationSnapshot |
+| Composants / thème | designsystem/components/, designsystem/theme/ | Composants et palette APF |
+| Diagnostic Dev | diagnostics/DiagnosticsPanel.kt | DiagnosticsPanel |
+| Recette des packs Dev | diagnostics/PackRecipePanel.kt | PackRecipePanel |
+| Recette de gestion Dev | diagnostics/PackManagementRecipePanel.kt | PackManagementRecipePanel |
 
 HOME, EXPLORE et ME sont disponibles dans Destination ; VISIT et PASSPORT ne le sont pas. Les packs de recette utilisent des scénarios synthétiques ; leur présence ne prouve ni disponibilité de packs publics ni qualification de l'intégration utilisateur réelle.
 
 ## 4. Exemple de parcours : ouvrir un parc
 
-Aujourd'hui : CatalogScreen appelle open(id), ApfShell met à jour NavigationSnapshot et son LaunchedEffect lance BrowseParks.detail. AppGraph assemble BrowseParks, le décorateur de diagnostic Dev, ResilientCatalogRepository, CapabilityCatalogRepository et PublicCatalogRepository. Ce dernier utilise PublicHttpClient/Ktor pour GET /api/parks/{id}/detail-summary, valide/mappe les DTO en ParkDetail ; le résultat remonte et Compose recompose l'UI. Le cache catalogue actuel est borné en mémoire, distinct des packs SQLite.
+ExploreScreen émet open(id), ApfShell met à jour NavigationSnapshot et son LaunchedEffect appelle CatalogStateHolder.loadDetail, qui délègue à BrowseParks.detail. AppGraph assemble BrowseParks, le décorateur de diagnostic Dev, ResilientCatalogRepository, CapabilityCatalogRepository et PublicCatalogRepository. Ce dernier utilise PublicHttpClient/Ktor pour GET /api/parks/{id}/detail-summary, valide/mappe les DTO en ParkDetail ; le résultat remonte dans ParkDetailUiState et ParkDetailScreen rend l'état. Le cache catalogue actuel est borné en mémoire, distinct des packs SQLite.
 
-Après migration : ExploreScreen émet la sélection, la navigation transmet l'identifiant, ParkDetailViewModel (ou state holder) exécute le même cas d'usage, ParkDetailScreen rend son UiState. Cette description n'autorise aucun changement du comportement réseau, du cache ou de la restauration.
+Le shell conserve la responsabilité des effets liés à la navigation et au scroll (y compris les clés d'annulation et la restauration), le state holder celle des requêtes, des clés de session et des états de résultat. Aucun changement de contrat, de persistance ni de logique métier n'est introduit par cette migration.
 
 ## 5. Migration progressive et critères de revue
 
