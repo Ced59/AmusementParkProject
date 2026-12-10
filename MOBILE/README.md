@@ -1,5 +1,7 @@
 # APF Mobile — application native durable 0.1.0
 
+> **Architecture et conventions obligatoires de présentation :** [ARCHITECTURE.md](ARCHITECTURE.md). L’index des écrans et la migration progressive vers une organisation par fonctionnalité y sont décrits. Le paragraphe historique ci-dessous décrit le premier lot 0.1.0, et non toutes les capacités actuelles.
+
 Android et iOS partagent domaine, cas d'usage, adaptateur HTTP et UI Compose. Le spike historique reste dans experiments/imp-005, sans SDK MapLibre dans ce nouveau binaire. Le premier écran est un catalogue réel en lecture seule : liste paginée, recherche par nom, fiche résumée et compteurs publics. Pas de compte, GPS, télémétrie, pack ni mutation. Démarrage sans réseau, consultation sur action explicite. Aucun jeu de données fictif dans le binaire ; fixtures uniquement en tests. Pas de cache persistant de catalogue dans ce premier lot.
 
 ## Build
