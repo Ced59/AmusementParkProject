@@ -4,6 +4,7 @@ import apf.mobile.infrastructure.contract.pack.*
 import apf.mobile.infrastructure.pack.download.PilotPackReadiness
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
