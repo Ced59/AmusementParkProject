@@ -34,7 +34,7 @@ internal class DurablePilotPackStore(
     private val preparer = LocalPackImportPreparer(gzip)
     private val revisionName = Regex("r([1-9][0-9]{0,9})")
     private val maxDatabaseBytes = 4L * 1024 * 1024
-    private val reserveBytes = 8L * 1024 * 1024
+    private val reserveBytes = PILOT_LOCAL_RESERVE_BYTES
 
     init {
         scope.validate()

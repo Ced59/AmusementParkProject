@@ -282,7 +282,11 @@ class OfflinePackPilotRepositoryTest {
                         revokedRevisionIds = if (scenario == "revoked") setOf(manifest.revisionId) else emptySet()) },
                     preparer)
                 val offer = if (scenario == "expired") confirmed.copy(availableUntil = context.now) else confirmed
-                val result = coordinator.install(offer)
+                val preview = PilotPackPreview(offer, hash(payload),
+                    PackChoiceOffer(PackChoiceScope(offer.parkId, offer.locale, "essential"),
+                        manifest.totalTransferBytes, manifest.totalExpandedBytes, manifest.requiredFreeBytes, true),
+                    manifest.rights.map { it.attribution }.distinct().sorted())
+                val result = coordinator.install(preview) { PilotPackAdmission(PackNetwork.UNMETERED, false, 64L * 1024 * 1024) }
                 if (scenario in setOf("valid", "renewed")) {
                     assertEquals(manifest.revisionId, assertIs<CatalogResult.Data<LocalPackIdentity>>(result).value.revisionId)
                     assertEquals(1, installs)
@@ -294,6 +298,42 @@ class OfflinePackPilotRepositoryTest {
                 assertEquals(if (scenario in setOf("valid", "renewed", "changed-after")) 5 else 0, objectCalls)
             } finally { http.close() }
         }
+    }
+
+    @Test fun signedPreviewFetchesOnlyManifestAndBindsAdmissionBeforeChunks() = runTest {
+        val confirmed = PilotPackReadiness.Available("fixture-park", "fr",
+            manifest.revisionId, manifest.revisionSequence, Instant.parse(manifest.expiresAtUtc),
+            Instant.parse("2026-12-08T00:00:10Z"), envelope.size.toLong(), manifest.totalTransferBytes)
+        var requests = 0
+        val http = HttpClient(MockEngine { req ->
+            requests++
+            assertTrue(req.url.encodedPath.endsWith("/manifest"), "no chunk may be requested")
+            respond(envelope, headers = headersOf(
+                HttpHeaders.ContentType to listOf("application/json"),
+                HttpHeaders.ContentLength to listOf(envelope.size.toString()),
+                HttpHeaders.ETag to listOf(tag(envelope))))
+        }) { configurePublicClient() }
+        try {
+            val repo = repository(http)
+            val preview = assertIs<CatalogResult.Data<PilotPackPreview>>(
+                repo.inspectVerifiedOffer(confirmed, { trust }, allow) { context }).value
+            assertEquals(1, requests)
+            assertEquals(hash(payload), preview.payloadSha256)
+            assertEquals(manifest.requiredFreeBytes, preview.choice.requiredFreeBytes)
+            assertEquals(manifest.totalExpandedBytes, preview.choice.expandedBytes)
+            assertEquals(manifest.rights.map { it.attribution }.distinct().sorted(), preview.attributions)
+            val preparer = LocalPackImportPreparer { _, _ -> error("no expansion") }
+            assertEquals(CatalogResult.InvalidResponse, repo.downloadVerified(confirmed, { trust }, allow,
+                { context }, preparer, confirmedPreview = preview.copy(payloadSha256 = "0".repeat(64)), admit = { true }))
+            assertEquals(CatalogResult.InvalidResponse, repo.downloadVerified(confirmed, { trust }, allow,
+                { context }, preparer, confirmedPreview = preview.copy(choice = preview.choice.copy(requiredFreeBytes = 0)), admit = { true }))
+            assertEquals(CatalogResult.InvalidResponse, repo.downloadVerified(confirmed, { trust }, allow,
+                { context }, preparer, confirmedPreview = preview, admit = { false }))
+            assertEquals(4, requests)
+            assertEquals(CatalogResult.InvalidResponse, repo.inspectVerifiedOffer(confirmed, { trust },
+                { PackSignatureVerifier { _, _, _ -> false } }) { context })
+            assertEquals(5, requests)
+        } finally { http.close() }
     }
 
     private class MemoryChunkStaging : PilotChunkStaging, PilotChunkSession {

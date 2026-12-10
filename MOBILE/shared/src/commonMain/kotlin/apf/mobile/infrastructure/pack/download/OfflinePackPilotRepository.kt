@@ -6,6 +6,10 @@ import apf.mobile.infrastructure.contract.pack.*
 import apf.mobile.infrastructure.pack.local.LocalPackEvidence
 import apf.mobile.infrastructure.pack.local.LocalPackImportPreparer
 import apf.mobile.infrastructure.pack.local.PreparedLocalPack
+import apf.mobile.infrastructure.pack.local.PackChoiceOffer
+import apf.mobile.infrastructure.pack.local.PackChoiceScope
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import io.ktor.client.HttpClient
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
@@ -49,6 +53,19 @@ internal sealed interface PilotPackReadiness {
 }
 
 internal data class PilotPackPage(val items: List<PilotPackReadiness>, val nextPage: Int?)
+
+/** Only populated by manifest verification, never from readiness metadata alone.
+ * The signed payload digest binds what the visitor confirmed to the later transfer.
+ * transferBytes covers chunks; the envelope size is exposed separately in offer.
+ */
+internal data class PilotPackPreview(
+    val offer: PilotPackReadiness.Available,
+    val payloadSha256: String,
+    val choice: PackChoiceOffer,
+    val attributions: List<String>,
+)
+
+private data class VerifiedPilotManifest(val envelope: ByteArray, val manifest: PackManifestV1, val preview: PilotPackPreview)
 
 @Serializable
 private data class PilotPackReadinessDto(
@@ -156,35 +173,28 @@ internal class OfflinePackPilotRepository(
         policy: () -> PackValidationContext,
         preparer: LocalPackImportPreparer,
         staging: PilotChunkStaging? = null,
+        confirmedPreview: PilotPackPreview? = null,
+        admit: ((PackChoiceOffer) -> Boolean)? = null,
     ): CatalogResult<PilotPackDownload> {
-        if (!client.isValid() || !safeId.matches(offer.parkId) || offer.locale !in locales ||
-            !safeId.matches(offer.revisionId) || offer.revisionSequence !in 1L..2147483647L ||
-            offer.envelopeBytes !in 1L..OBJECT_LIMIT.toLong() || offer.transferBytes !in 1L..TOTAL_LIMIT ||
-            now() >= offer.availableUntil || offer.availableUntil > offer.expiresAt) return CatalogResult.InvalidResponse
+        if (!validOffer(offer) || (confirmedPreview == null) != (admit == null)) return CatalogResult.InvalidResponse
         return try {
-            val context = policy()
-            require(matchesPolicy(context, offer))
-            val path = "/mobile/offline-packs/${offer.parkId}/${offer.locale}/essential/${offer.revisionId}"
-            val envelope = when (val result = readBytes("$path/manifest", offer.envelopeBytes, "application/json", null)) {
-                is CatalogResult.Data -> result.value
-                is CatalogResult.HttpError -> return result
+            val verified = when (val r = readVerifiedManifest(offer, trust, verifierFactory, policy)) {
+                is CatalogResult.Data -> r.value
+                is CatalogResult.HttpError -> return r
                 CatalogResult.NetworkError -> return CatalogResult.NetworkError
                 CatalogResult.InvalidResponse -> return CatalogResult.InvalidResponse
                 CatalogResult.Unconfigured -> return CatalogResult.Unconfigured
-                is CatalogResult.Restricted -> return result
+                is CatalogResult.Restricted -> return r
             }
-            val manifest = PackContractReader.read(envelope, trust(), verifierFactory, policy().also {
-                require(matchesPolicy(it, offer))
-            })
-            require(manifest.revisionId == offer.revisionId && manifest.revisionSequence == offer.revisionSequence &&
-                Instant.parse(manifest.expiresAtUtc) == offer.expiresAt && manifest.totalTransferBytes == offer.transferBytes &&
-                catalogueOnly(manifest.readiness) && manifest.chunks.size == 4 &&
-                manifest.chunks.map { it.role }.toSet() == roles &&
-                manifest.chunks.all {
-                    it.id == it.role && it.path == it.role + ".json.gz" && it.format == "json-gzip" &&
-                        it.contentType == "application/gzip" && it.transferBytes in 1L..OBJECT_LIMIT.toLong() &&
-                        it.expandedBytes in 1L..(if (it.role == "catalog") 4096L else OBJECT_LIMIT.toLong())
-                })
+            // Renewing the short availability deadline is permitted, changing any
+            // confirmed signed field or its payload digest is not.
+            if (confirmedPreview != null) {
+                require(verified.preview.copy(offer = confirmedPreview.offer) == confirmedPreview)
+                require(checkNotNull(admit)(verified.preview.choice)) { "pilot_admission" }
+            }
+            val envelope = verified.envelope
+            val manifest = verified.manifest
+            val path = manifestPath(offer)
             val result = if (staging == null) fetchChunks(path, manifest, null)
                 else staging.withManifest(manifest) { session -> fetchChunks(path, manifest, session) }
             val chunks = when (result) {
@@ -205,6 +215,77 @@ internal class OfflinePackPilotRepository(
         } catch (_: Exception) {
             CatalogResult.InvalidResponse
         }
+    }
+
+    /** Manifest-only configuration screen: no chunks, staging files or database writes. */
+    suspend fun inspectVerifiedOffer(
+        offer: PilotPackReadiness.Available,
+        trust: () -> PackTrustSnapshot,
+        verifierFactory: (Map<String, ByteArray>) -> PackSignatureVerifier,
+        policy: () -> PackValidationContext,
+    ): CatalogResult<PilotPackPreview> {
+        if (!validOffer(offer)) return CatalogResult.InvalidResponse
+        return try {
+            when (val result = readVerifiedManifest(offer, trust, verifierFactory, policy)) {
+                is CatalogResult.Data -> CatalogResult.Data(result.value.preview)
+                is CatalogResult.HttpError -> result
+                CatalogResult.NetworkError -> CatalogResult.NetworkError
+                CatalogResult.InvalidResponse -> CatalogResult.InvalidResponse
+                CatalogResult.Unconfigured -> CatalogResult.Unconfigured
+                is CatalogResult.Restricted -> result
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            CatalogResult.InvalidResponse
+        }
+    }
+
+    private fun validOffer(offer: PilotPackReadiness.Available): Boolean =
+        client.isValid() && safeId.matches(offer.parkId) && offer.locale in locales &&
+            safeId.matches(offer.revisionId) && offer.revisionSequence in 1L..2147483647L &&
+            offer.envelopeBytes in 1L..OBJECT_LIMIT.toLong() && offer.transferBytes in 1L..TOTAL_LIMIT &&
+            now() < offer.availableUntil && offer.availableUntil <= offer.expiresAt
+
+    private fun manifestPath(offer: PilotPackReadiness.Available) =
+        "/mobile/offline-packs/${offer.parkId}/${offer.locale}/essential/${offer.revisionId}"
+
+    private suspend fun readVerifiedManifest(
+        offer: PilotPackReadiness.Available,
+        trust: () -> PackTrustSnapshot,
+        verifierFactory: (Map<String, ByteArray>) -> PackSignatureVerifier,
+        policy: () -> PackValidationContext,
+    ): CatalogResult<VerifiedPilotManifest> {
+        val initial = policy()
+        require(matchesPolicy(initial, offer) && initial.now < offer.availableUntil)
+        val envelope = when (val result = readBytes("${manifestPath(offer)}/manifest", offer.envelopeBytes, "application/json", null)) {
+            is CatalogResult.Data -> result.value
+            is CatalogResult.HttpError -> return result
+            CatalogResult.NetworkError -> return CatalogResult.NetworkError
+            CatalogResult.InvalidResponse -> return CatalogResult.InvalidResponse
+            CatalogResult.Unconfigured -> return CatalogResult.Unconfigured
+            is CatalogResult.Restricted -> return result
+        }
+        val manifest = PackContractReader.read(envelope, trust(), verifierFactory, policy().also {
+            require(matchesPolicy(it, offer) && it.now < offer.availableUntil && now() < offer.availableUntil)
+        })
+        require(manifest.revisionId == offer.revisionId && manifest.revisionSequence == offer.revisionSequence &&
+            Instant.parse(manifest.expiresAtUtc) == offer.expiresAt && manifest.totalTransferBytes == offer.transferBytes &&
+            catalogueOnly(manifest.readiness) && manifest.chunks.size == 4 &&
+            manifest.chunks.map { it.role }.toSet() == roles &&
+            manifest.chunks.all {
+                it.id == it.role && it.path == it.role + ".json.gz" && it.format == "json-gzip" &&
+                    it.contentType == "application/gzip" && it.transferBytes in 1L..OBJECT_LIMIT.toLong() &&
+                    it.expandedBytes in 1L..(if (it.role == "catalog") 4096L else OBJECT_LIMIT.toLong())
+            })
+        val payload = PackContractReader.decodeBase64Url(
+            PackStrictJson.parse(envelope, PackContractReader.maxEnvelopeBytes).jsonObject
+                .getValue("payloadBase64Url").jsonPrimitive.content, 240000)
+        val preview = PilotPackPreview(offer, digest(payload),
+            PackChoiceOffer(PackChoiceScope(manifest.parkId, manifest.locale, manifest.tier),
+                manifest.totalTransferBytes, manifest.totalExpandedBytes, manifest.requiredFreeBytes, true),
+            manifest.rights.map { it.attribution }.distinct().sorted())
+        return CatalogResult.Data(VerifiedPilotManifest(envelope, manifest, preview))
     }
 
     private suspend fun fetchChunks(path: String, manifest: PackManifestV1,

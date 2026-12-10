@@ -11,6 +11,12 @@ import kotlinx.coroutines.CancellationException
  * The storage adapter independently revalidates evidence and high-water under its fence.
  * No background retry, implicit permission, fixture fallback or UI-side file access.
  */
+internal data class PilotPackAdmission(
+    val network: PackNetwork,
+    val allowMetered: Boolean,
+    val freeBytes: Long?,
+)
+
 internal class PilotPackInstallCoordinator(
     private val repository: OfflinePackPilotRepository,
     private val store: LocalPilotPackStore,
@@ -20,7 +26,25 @@ internal class PilotPackInstallCoordinator(
     private val preparer: LocalPackImportPreparer,
     private val staging: PilotChunkStaging? = null,
 ) {
-    suspend fun install(confirmed: PilotPackReadiness.Available): CatalogResult<LocalPackIdentity> {
+    suspend fun preview(offer: PilotPackReadiness.Available): CatalogResult<PilotPackPreview> =
+        try {
+            val highWater = store.highWater()
+            repository.inspectVerifiedOffer(offer, trust, verifierFactory) { policy(highWater) }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            CatalogResult.InvalidResponse
+        }
+
+    suspend fun install(preview: PilotPackPreview, admission: () -> PilotPackAdmission): CatalogResult<LocalPackIdentity> {
+        val confirmed = preview.offer
+        fun canTransfer(choice: PackChoiceOffer): Boolean {
+            val current = admission()
+            return LocalPackManagementPolicy.choice(
+                PackChoiceScope(confirmed.parkId, confirmed.locale, "essential"), choice,
+                current.network, current.allowMetered, current.freeBytes, PILOT_LOCAL_RESERVE_BYTES,
+            ) == PackChoiceDecision.READY
+        }
         return try {
             val parkId = confirmed.parkId
             val locale = confirmed.locale
@@ -47,11 +71,12 @@ internal class PilotPackInstallCoordinator(
                 val active = store.activeIdentity()
                 return if (active != null && active.parkId == parkId && active.locale == locale &&
                     active.revisionSequence == offer.revisionSequence && active.revisionId == offer.revisionId &&
-                    active.revisionSequence == highWater) CatalogResult.Data(active)
+                    active.revisionSequence == highWater && active.payloadSha256 == preview.payloadSha256) CatalogResult.Data(active)
                 else CatalogResult.InvalidResponse
             }
+            if (!canTransfer(preview.choice)) return CatalogResult.InvalidResponse
             val download = when (val r = repository.downloadVerified(offer, trust, verifierFactory,
-                { policy(highWater) }, preparer, staging)) {
+                { policy(highWater) }, preparer, staging, preview, ::canTransfer)) {
                 is CatalogResult.Data -> r.value
                 is CatalogResult.HttpError -> return r
                 CatalogResult.NetworkError -> return CatalogResult.NetworkError
