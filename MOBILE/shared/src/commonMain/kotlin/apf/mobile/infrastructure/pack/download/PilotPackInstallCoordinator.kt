@@ -20,9 +20,16 @@ internal class PilotPackInstallCoordinator(
     private val preparer: LocalPackImportPreparer,
     private val staging: PilotChunkStaging? = null,
 ) {
-    suspend fun install(parkId: String, locale: String): CatalogResult<LocalPackIdentity> {
+    suspend fun install(confirmed: PilotPackReadiness.Available): CatalogResult<LocalPackIdentity> {
         return try {
+            val parkId = confirmed.parkId
+            val locale = confirmed.locale
             val highWater = store.highWater()
+            val initial = policy(highWater)
+            if (!initial.clockTrusted || initial.parkId != parkId || initial.locale != locale ||
+                initial.tier != "essential" || initial.lastAcceptedSequence != highWater ||
+                confirmed.revisionId in initial.revokedRevisionIds || initial.now >= confirmed.availableUntil ||
+                confirmed.availableUntil > confirmed.expiresAt) return CatalogResult.InvalidResponse
             val offer = when (val r = repository.readiness(parkId, locale)) {
                 is CatalogResult.Data -> r.value as? PilotPackReadiness.Available ?: return CatalogResult.InvalidResponse
                 is CatalogResult.HttpError -> return r
@@ -31,6 +38,9 @@ internal class PilotPackInstallCoordinator(
                 CatalogResult.Unconfigured -> return CatalogResult.Unconfigured
                 is CatalogResult.Restricted -> return r
             }
+            // A fresh offer may renew its short availability deadline, but must not
+            // change what the visitor confirmed (scope, revision, size or expiry).
+            if (!sameConfirmedPack(confirmed, offer)) return CatalogResult.InvalidResponse
             if (offer.revisionSequence <= highWater) {
                 // Commit and coroutine cancellation can race after the durable boundary.
                 // Reconcile an exact, freshly verified active identity, not a replayed import.
@@ -58,6 +68,7 @@ internal class PilotPackInstallCoordinator(
                 CatalogResult.Unconfigured -> return CatalogResult.Unconfigured
                 is CatalogResult.Restricted -> return r
             }
+            if (!sameConfirmedPack(confirmed, current)) return CatalogResult.InvalidResponse
             if (!LocalPackInstallPolicy.isCurrent(current, download.prepared, download.evidence,
                 policy(highWater), highWater)) return CatalogResult.InvalidResponse
             CatalogResult.Data(store.install(download.evidence, current))
@@ -67,4 +78,8 @@ internal class PilotPackInstallCoordinator(
             CatalogResult.InvalidResponse
         }
     }
+
+    private fun sameConfirmedPack(confirmed: PilotPackReadiness.Available,
+                                  current: PilotPackReadiness.Available): Boolean =
+        current.copy(availableUntil = confirmed.availableUntil) == confirmed
 }
