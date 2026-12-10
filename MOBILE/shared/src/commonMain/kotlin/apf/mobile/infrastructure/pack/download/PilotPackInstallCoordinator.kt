@@ -1,0 +1,61 @@
+package apf.mobile.infrastructure.pack.download
+
+import apf.mobile.application.CatalogResult
+import apf.mobile.infrastructure.contract.pack.*
+import apf.mobile.infrastructure.pack.local.*
+import kotlinx.coroutines.CancellationException
+
+/**
+ * Explicit caller-initiated installation of one Essential scope. Discovery, signature
+ * verification and a second exact online readiness request precede the durable commit.
+ * The storage adapter independently revalidates evidence and high-water under its fence.
+ * No background retry, implicit permission, fixture fallback or UI-side file access.
+ */
+internal class PilotPackInstallCoordinator(
+    private val repository: OfflinePackPilotRepository,
+    private val store: LocalPilotPackStore,
+    private val trust: () -> PackTrustSnapshot,
+    private val verifierFactory: (Map<String, ByteArray>) -> PackSignatureVerifier,
+    private val policy: (Long) -> PackValidationContext,
+    private val preparer: LocalPackImportPreparer,
+) {
+    suspend fun install(parkId: String, locale: String): CatalogResult<LocalPackIdentity> {
+        return try {
+            val highWater = store.highWater()
+            val offer = when (val r = repository.readiness(parkId, locale)) {
+                is CatalogResult.Data -> r.value as? PilotPackReadiness.Available ?: return CatalogResult.InvalidResponse
+                is CatalogResult.HttpError -> return r
+                CatalogResult.NetworkError -> return CatalogResult.NetworkError
+                CatalogResult.InvalidResponse -> return CatalogResult.InvalidResponse
+                CatalogResult.Unconfigured -> return CatalogResult.Unconfigured
+                is CatalogResult.Restricted -> return r
+            }
+            if (offer.revisionSequence <= highWater) return CatalogResult.InvalidResponse
+            val download = when (val r = repository.downloadVerified(offer, trust, verifierFactory,
+                { policy(highWater) }, preparer)) {
+                is CatalogResult.Data -> r.value
+                is CatalogResult.HttpError -> return r
+                CatalogResult.NetworkError -> return CatalogResult.NetworkError
+                CatalogResult.InvalidResponse -> return CatalogResult.InvalidResponse
+                CatalogResult.Unconfigured -> return CatalogResult.Unconfigured
+                is CatalogResult.Restricted -> return r
+            }
+            // Freshness of a discovery response is short, not a long-lived grant.
+            val current = when (val r = repository.readiness(parkId, locale)) {
+                is CatalogResult.Data -> r.value as? PilotPackReadiness.Available ?: return CatalogResult.InvalidResponse
+                is CatalogResult.HttpError -> return r
+                CatalogResult.NetworkError -> return CatalogResult.NetworkError
+                CatalogResult.InvalidResponse -> return CatalogResult.InvalidResponse
+                CatalogResult.Unconfigured -> return CatalogResult.Unconfigured
+                is CatalogResult.Restricted -> return r
+            }
+            if (!LocalPackInstallPolicy.isCurrent(current, download.prepared, download.evidence,
+                policy(highWater), highWater)) return CatalogResult.InvalidResponse
+            CatalogResult.Data(store.install(download.evidence, current))
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            CatalogResult.InvalidResponse
+        }
+    }
+}

@@ -3,6 +3,7 @@ package apf.mobile.infrastructure.pack.download
 import apf.mobile.application.CatalogResult
 import apf.mobile.infrastructure.PublicHttpClient
 import apf.mobile.infrastructure.contract.pack.*
+import apf.mobile.infrastructure.pack.local.LocalPackEvidence
 import apf.mobile.infrastructure.pack.local.LocalPackImportPreparer
 import apf.mobile.infrastructure.pack.local.PreparedLocalPack
 import io.ktor.client.HttpClient
@@ -134,7 +135,26 @@ internal class OfflinePackPilotRepository(
         verifierFactory: (Map<String, ByteArray>) -> PackSignatureVerifier,
         policy: () -> PackValidationContext,
         preparer: LocalPackImportPreparer,
-    ): CatalogResult<PreparedLocalPack> {
+    ): CatalogResult<PreparedLocalPack> = when (val result =
+        downloadVerified(offer, { trust }, verifierFactory, policy, preparer)) {
+        is CatalogResult.Data -> CatalogResult.Data(result.value.prepared)
+        is CatalogResult.HttpError -> result
+        CatalogResult.NetworkError -> CatalogResult.NetworkError
+        CatalogResult.InvalidResponse -> CatalogResult.InvalidResponse
+        CatalogResult.Unconfigured -> CatalogResult.Unconfigured
+        is CatalogResult.Restricted -> result
+    }
+
+    /** Preserve authenticated original bytes for durable storage and restart verification.
+     * The trust provider is read again after network IO; no fixed fixture clock or trust.
+     */
+    suspend fun downloadVerified(
+        offer: PilotPackReadiness.Available,
+        trust: () -> PackTrustSnapshot,
+        verifierFactory: (Map<String, ByteArray>) -> PackSignatureVerifier,
+        policy: () -> PackValidationContext,
+        preparer: LocalPackImportPreparer,
+    ): CatalogResult<PilotPackDownload> {
         if (!client.isValid() || !safeId.matches(offer.parkId) || offer.locale !in locales ||
             !safeId.matches(offer.revisionId) || offer.revisionSequence !in 1L..2147483647L ||
             offer.envelopeBytes !in 1L..OBJECT_LIMIT.toLong() || offer.transferBytes !in 1L..TOTAL_LIMIT ||
@@ -151,7 +171,7 @@ internal class OfflinePackPilotRepository(
                 CatalogResult.Unconfigured -> return CatalogResult.Unconfigured
                 is CatalogResult.Restricted -> return result
             }
-            val manifest = PackContractReader.read(envelope, trust, verifierFactory, policy().also {
+            val manifest = PackContractReader.read(envelope, trust(), verifierFactory, policy().also {
                 require(matchesPolicy(it, offer))
             })
             require(manifest.revisionId == offer.revisionId && manifest.revisionSequence == offer.revisionSequence &&
@@ -177,9 +197,9 @@ internal class OfflinePackPilotRepository(
             }
             val current = policy()
             require(matchesPolicy(current, offer))
-            CatalogResult.Data(preparer.prepare(envelope, trust, verifierFactory, current) {
-                chunks.getValue(it.id)
-            })
+            val evidence = LocalPackEvidence(envelope, manifest.chunks.associate { it.role to chunks.getValue(it.id) })
+            val prepared = evidence.prepare(trust(), verifierFactory, current, preparer)
+            CatalogResult.Data(PilotPackDownload(evidence, prepared))
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {

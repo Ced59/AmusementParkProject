@@ -3,6 +3,7 @@ using System.Text.Json;
 using AmusementPark.Application.Features.OfflinePacks.Models;
 using AmusementPark.Application.Features.OfflinePacks.Ports;
 using Apf.Mobile.PackContracts;
+using AmusementPark.Core.OfflinePacks.Readiness;
 
 namespace AmusementPark.Application.Features.OfflinePacks.Services;
 
@@ -151,18 +152,17 @@ public sealed class OfflinePackPublishedArtifactReader(
 
     private static bool MatchesInventory(OfflinePackPublication publication, PackManifestV1 manifest, string catalogRight)
     {
+        PackManifestV1Readiness readiness = manifest.Readiness;
         if (manifest.Chunks.Count != 1 + publication.AdditionalChunks.Count
-            || manifest.Chunks.Count < 4 || manifest.Chunks.Count > 4 + OfflinePackMediaPolicy.MaximumAssets
-            || manifest.Readiness.Map || manifest.Readiness.Hours || manifest.Readiness.Pricing
-            || manifest.Readiness.Restrictions || manifest.Readiness.Live || manifest.Readiness.Routing)
+            || !OfflinePackInventoryPolicy.IsEligible(publication.Request.Tier,
+                manifest.Chunks.Select(x => x.Role).ToArray(), readiness.Catalog, readiness.Map,
+                readiness.Plan, readiness.Hours, readiness.Pricing, readiness.Restrictions,
+                readiness.Live, readiness.Routing))
         {
             return false;
         }
-        string[] required = ["catalog", "items", "points", "zones"];
-        if (required.Any(role => manifest.Chunks.Count(x => x.Role == role) != 1))
-        {
-            return false;
-        }
+
+        // Wire/object integrity only; inventory eligibility belongs to Core.
         foreach (PackManifestV1ChunksItem descriptor in manifest.Chunks)
         {
             OfflinePackObjectReference? reference = Reference(publication, descriptor);
@@ -170,7 +170,7 @@ public sealed class OfflinePackPublishedArtifactReader(
             {
                 return false;
             }
-            if (required.Contains(descriptor.Role, StringComparer.Ordinal))
+            if (OfflinePackInventoryPolicy.IsCatalogueRole(descriptor.Role))
             {
                 if (descriptor.Id != descriptor.Role || descriptor.Path != descriptor.Role + ".json.gz"
                     || descriptor.Format != "json-gzip" || descriptor.RightId != catalogRight
@@ -179,7 +179,7 @@ public sealed class OfflinePackPublishedArtifactReader(
                     return false;
                 }
             }
-            else if (descriptor.Role is "image" or "plan")
+            else if (OfflinePackInventoryPolicy.IsMediaRole(descriptor.Role))
             {
                 if (!OfflinePackMediaPolicy.IsPath(descriptor.Path)
                     || descriptor.Role != (descriptor.Path.StartsWith("plans/", StringComparison.Ordinal) ? "plan" : "image")
@@ -204,10 +204,7 @@ public sealed class OfflinePackPublishedArtifactReader(
                 return false;
             }
         }
-        int images = manifest.Chunks.Count(x => x.Role == "image");
-        int plans = manifest.Chunks.Count(x => x.Role == "plan");
-        return images <= OfflinePackMediaPolicy.MaximumImages && plans <= OfflinePackMediaPolicy.MaximumPlans
-            && (publication.Request.Tier == "complete" ? images + plans > 0 : images + plans == 0);
+        return true;
     }
 
     private static OfflinePackObjectReference? Reference(OfflinePackPublication publication, PackManifestV1ChunksItem descriptor) =>
