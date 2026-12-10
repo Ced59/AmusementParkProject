@@ -117,3 +117,7 @@ Refonte #1448 fusionnée squash ef1ea601acdba77b44f3f3a3db2596ac7f87d926 (CI And
 ### Correctif cycle de vie du téléchargement — 10/12
 
 Finding Codex PRRT_kwDOKkmsMc7Ck7FY (P1) : PilotDownloadStateHolder possédé par ParkDetailScreen hors LazyColumn, état StateFlow immuable, consentement unique, pause explicite, annulation à sortie de fiche/changement de scope. Le panneau ne fait que rendre et envoyer les actions. Test Compose avec transfert suspendu et scroll aller-retour avant libération ; test commun du consentement et de la pause. Le panneau installé est déplacé dans son fichier dédié, son extraction de logique reste à faire. Aucun changement de flag, provisioning ni APK.
+
+### État et actions des copies installées — 10/12
+
+Extraction PilotInstalledStateHolder et état immuable, possédés par AppearanceScreen et annulés à sa sortie ou changement de port. Le panneau ne réalise plus de cas d'usage. Toute ouverture/retrait consomme la sélection, la confirmation du nettoyage résiduel requiert une nouvelle inspection ; un échec d'inspection après détachement conserve l'avertissement de nettoyage. Tests communs de sélection, confirmation, reprise et fermeture ; tests Compose existants conservés. Aucun provisionnement, activation ou APK ; CI et revue à constater.
