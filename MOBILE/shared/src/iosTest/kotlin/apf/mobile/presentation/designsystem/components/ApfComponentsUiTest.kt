@@ -1,5 +1,6 @@
-package apf.mobile.presentation
+package apf.mobile.presentation.designsystem.components
 
+import apf.mobile.presentation.designsystem.theme.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll

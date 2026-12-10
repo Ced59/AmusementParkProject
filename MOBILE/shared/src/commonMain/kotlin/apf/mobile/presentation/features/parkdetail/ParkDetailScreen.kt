@@ -1,0 +1,55 @@
+package apf.mobile.presentation.features.parkdetail
+
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import apf.mobile.application.CatalogResult
+import apf.mobile.application.Environment
+import apf.mobile.application.OfflineDownloads
+import apf.mobile.presentation.features.downloads.PilotDownloadPanel
+import apf.mobile.presentation.designsystem.components.*
+import apf.mobile.presentation.designsystem.theme.apfColors
+import apf.mobile.presentation.features.catalog.components.*
+import apf.mobile.resources.*
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+internal fun ParkDetailScreen(
+    environment: Environment, version: String, uiState: ParkDetailUiState,
+    listState: LazyListState, onBack: () -> Unit, onRetry: () -> Unit,
+    pilot: OfflineDownloads? = null,
+) {
+    val detail = uiState.detail
+    val busy = uiState.busy
+    CatalogFrame(environment, version, listState) {
+        item { ApfAction(stringResource(Res.string.back), true, onBack, primary = false, modifier = Modifier.testTag("catalog:back")) }
+        if (busy) item { ApfLoading(stringResource(Res.string.loading)) }
+        when (val item = detail) {
+            is CatalogResult.Data -> {
+                val park = item.value
+                item { CatalogFreshness(item.fallback, busy, onRetry) }
+                item { ApfHeading(park.park.name, major = true) }
+                if (park.park.location.isNotBlank()) item { Text(park.park.location, color = apfColors.muted) }
+                item {
+                    ApfPanel {
+                        ApfHeading(stringResource(Res.string.discover))
+                        park.attractions?.let { Text(stringResource(Res.string.attractions, it)) }
+                        park.shows?.let { Text(stringResource(Res.string.shows, it)) }
+                        park.restaurants?.let { Text(stringResource(Res.string.restaurants, it)) }
+                        park.shops?.let { Text(stringResource(Res.string.shops, it)) }
+                        if (listOf(park.attractions, park.shows, park.restaurants, park.shops).all { it == null })
+                            ApfStatus(stringResource(Res.string.no_stats))
+                    }
+                }
+                if (environment == Environment.DEV && pilot != null && pilot.parkId == park.park.id)
+                    item { PilotDownloadPanel(pilot) }
+                item { Text(stringResource(Res.string.source), style = MaterialTheme.typography.labelMedium, color = apfColors.muted) }
+            }
+            null -> Unit
+            else -> item { ApfStatus(catalogMessage(item), error = true); ApfAction(stringResource(Res.string.retry), !busy, onRetry) }
+        }
+    }
+}

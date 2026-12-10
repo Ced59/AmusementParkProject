@@ -1,4 +1,6 @@
-package apf.mobile.presentation
+package apf.mobile.presentation.features.downloads
+
+import apf.mobile.presentation.designsystem.components.*
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*

@@ -1,7 +1,7 @@
 package apf.mobile
 
 import androidx.compose.ui.window.ComposeUIViewController
-import apf.mobile.presentation.ApfApp
+import apf.mobile.presentation.app.ApfApp
 import apf.mobile.application.LocalPreferences
 import apf.mobile.application.DiagnosticContext
 import apf.mobile.application.DiagnosticPlatform

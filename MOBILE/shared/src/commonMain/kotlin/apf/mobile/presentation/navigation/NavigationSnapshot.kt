@@ -1,4 +1,4 @@
-package apf.mobile.presentation
+package apf.mobile.presentation.navigation
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json

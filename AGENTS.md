@@ -47,6 +47,14 @@ The project must preserve its current architecture, SOLID principles, separation
 - If `.codex-remote-attachments/` exists in the local repository, remove it before committing or pushing.
 - When unsure, inspect the existing pattern and follow it.
 
+## Mobile presentation architecture
+
+- Before any mobile implementation or review, read [MOBILE/ARCHITECTURE.md](MOBILE/ARCHITECTURE.md), especially its mandatory presentation conventions, current-to-target migration rules and screen index. Keep KMP/CMP, Clean Architecture and the Android/iOS acceptance workflow intact.
+- All new shared screens belong in `MOBILE/shared/src/commonMain/kotlin/apf/mobile/presentation/features/<feature>/`, with a dedicated `<Feature>Screen.kt` for each top-level screen. Keep feature-specific components beside their feature; reusable cross-feature UI and theme belong in `presentation/designsystem/`. App composition and dependency wiring belong in `presentation/app/`, navigation and restoration in `presentation/navigation/`, and technical Dev-only panels in `presentation/diagnostics/`.
+- Use unidirectional data flow: immutable UI state down, user actions up, and explicit lifecycle/cancellation for asynchronous work. Extract a dedicated state holder/ViewModel and UI state for nontrivial screens; simple stateless screens do not need empty scaffolding. Composables must not directly call HTTP, SQL, file/crypto SDKs or own business rules; use injected application use cases and ports. Keep platform-specific implementations in their source sets and keep generated contracts separate from domain/UI models.
+- Do not add new screen responsibilities to the legacy flat `ApfApp.kt` or `ApfNavigation.kt`. Existing screens may remain there until a focused migration; extract incrementally, preserve behavior, routes, restoration, test tags, localization, accessibility, environment restrictions and tests. Do not mix a wholesale migration with an unrelated IMP or create duplicate PRs. Plan focused refactoring with the owner and coordinate with in-flight mobile work.
+- Mirror migrated/new presentation packages in the relevant test source sets, add tests for state transitions and user-visible behavior, reuse design tokens and components, and update the screen index in `MOBILE/ARCHITECTURE.md` when screens move or are added. Document justified exceptions in the PR. Do not claim a target folder, feature or platform qualification is implemented before it actually exists.
+
 ## Mobile Android acceptance and APK delivery
 
 - Follow the owner-approved [mobile acceptance workflow](docs/architecture/mobile-android-recipe-workflow-2026-12-05.md). Android and iOS remain first-class targets; physical Android acceptance is available, iOS CI/simulator evidence is not physical iPhone acceptance.
