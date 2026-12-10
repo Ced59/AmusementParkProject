@@ -10,10 +10,10 @@ internal class AndroidPilotPackStore(
     scope: PackChoiceScope,
     trust: () -> PackTrustSnapshot,
     policy: (Long) -> PackValidationContext,
-) : LocalPilotPackStore by androidPilotStore(context, scope, trust, policy)
+) : ManagedLocalPilotPackStore by androidPilotStore(context, scope, trust, policy)
 
 private fun androidPilotStore(context: Context, scope: PackChoiceScope, trust: () -> PackTrustSnapshot,
-                              policy: (Long) -> PackValidationContext): LocalPilotPackStore {
+                              policy: (Long) -> PackValidationContext): ManagedLocalPilotPackStore {
     val app = context.applicationContext
     require(app.packageName in setOf("fun.amusementparks.dev", "fun.amusementparks.dev.debug"))
     return DurablePilotPackStore(AndroidPilotPrivateFile(app.noBackupFilesDir.canonicalFile),

@@ -27,7 +27,7 @@ internal class DurablePilotPackStore(
     private val verifierFactory: (Map<String, ByteArray>) -> PackSignatureVerifier,
     gzip: LocalPackGzipDecoder,
     private val openSqlite: (PilotPrivateFile, Boolean, Boolean) -> LocalPackSqliteConnection,
-) : LocalPilotPackStore {
+) : ManagedLocalPilotPackStore {
     private val root = baseDirectory.child("apf-pilot-packs-v1")
     private val directory = root.child(scope.parkId + "-" + scope.locale + "-essential")
     private val registryFile = directory.child("registry.db")
@@ -126,6 +126,37 @@ internal class DurablePilotPackStore(
                 // its existing signature; this NEVER authorizes a new older import.
                 // An unavailable/corrupt active copy does not authorize an old fallback.
                 verifyStored(active, active.revisionSequence - 1)?.catalog
+            }
+        }
+    }
+
+    override suspend fun removalSnapshot(): LocalPackActivationState = withContext(Dispatchers.IO) {
+        fenced { withRegistry { it.state() } }
+    }
+
+    override suspend fun remove(confirmed: LocalPackActivationState): PilotPackRemovalResult = withContext(Dispatchers.IO) {
+        currentCoroutineContext().ensureActive()
+        fenced {
+            withRegistry { registry ->
+                val current = registry.state()
+                // Even a retry of cleanup must be explicitly bound to the current
+                // registry. Never delete a revision installed since confirmation.
+                if (current != confirmed) return@withRegistry PilotPackRemovalResult(PackRemovalDecision.STATE_CHANGED)
+                // This store exposes only bounded copied catalogue values, no
+                // live SQLite handles. All native readers are inside this fence.
+                // Future visit sessions must coordinate before calling this port.
+                val decision = registry.detachForRemoval(confirmed, readerSessionActive = false)
+                if (decision != PackRemovalDecision.READY && decision != PackRemovalDecision.NOTHING_INSTALLED)
+                    return@withRegistry PilotPackRemovalResult(decision)
+                val detached = registry.state()
+                check(detached.active == null && detached.previous == null && detached.highWater == current.highWater)
+                // The transaction has committed. An interrupted or refused cleanup
+                // leaves inert bytes, never a readable active pack or a reset ledger.
+                val pending = try {
+                    cleanup(detached)
+                    false
+                } catch (_: Exception) { true }
+                PilotPackRemovalResult(decision, pending)
             }
         }
     }

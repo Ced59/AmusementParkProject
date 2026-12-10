@@ -11,3 +11,16 @@ internal interface LocalPilotPackStore {
     suspend fun install(evidence: LocalPackEvidence, currentOffer: PilotPackReadiness.Available): LocalPackIdentity
     suspend fun readActive(): LocalPackCatalog?
 }
+
+// Separate management contract so download-only callers cannot detach a pack.
+// A snapshot is registry metadata, not permission to read an expired pack.
+internal interface ManagedLocalPilotPackStore : LocalPilotPackStore {
+    suspend fun removalSnapshot(): LocalPackActivationState
+    suspend fun remove(confirmed: LocalPackActivationState): PilotPackRemovalResult
+}
+
+internal data class PilotPackRemovalResult(
+    val decision: PackRemovalDecision,
+    // A committed detach is never reported as a failed detach because cleanup failed.
+    val cleanupPending: Boolean = false,
+)

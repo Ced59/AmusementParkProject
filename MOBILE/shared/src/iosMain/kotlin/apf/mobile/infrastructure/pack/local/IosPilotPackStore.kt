@@ -9,6 +9,6 @@ internal class IosPilotPackStore(
     scope: PackChoiceScope,
     trust: () -> PackTrustSnapshot,
     policy: (Long) -> PackValidationContext,
-) : LocalPilotPackStore by DurablePilotPackStore(IosPilotPrivateFile.devBase(), scope, "ios",
+) : ManagedLocalPilotPackStore by DurablePilotPackStore(IosPilotPrivateFile.devBase(), scope, "ios",
     trust, policy, ::IosPackSignatureVerifier, IosLocalPackGzipDecoder,
     { file, readOnly, _ -> IosLocalPackSqliteConnection.open(file.path, readOnly) })

@@ -117,6 +117,40 @@ class IosDurablePilotStoreTest {
         }
     }
 
+    @Test fun removalPreservesLedgerAndRetriesOnlyExactDetachedScope() = runTest {
+        withDirectory { base ->
+            val first = store(base)
+            val before = first.removalSnapshot()
+            first.install(evidence, offer)
+            val installed = first.removalSnapshot()
+            assertEquals(PackRemovalDecision.STATE_CHANGED, first.remove(before).decision)
+            assertEquals("Parc fictif", first.readActive()?.name)
+
+            val dir = scopeDirectory(base)
+            val unrelated = base.child("journal-separate.db")
+            unrelated.writeNew(byteArrayOf(7, 8, 9))
+            // Unknown entry must not be deleted; detachment is still durable.
+            val unexpected = dir.child("r1").child("unexpected")
+            unexpected.writeNew(byteArrayOf(3))
+            val result = first.remove(installed)
+            assertEquals(PackRemovalDecision.READY, result.decision)
+            assertTrue(result.cleanupPending)
+            assertTrue(unexpected.exists())
+            val reopened = store(base)
+            assertNull(reopened.readActive())
+            assertEquals(1L, reopened.highWater())
+            assertEquals(PackRemovalDecision.STATE_CHANGED, reopened.remove(installed).decision)
+            check(unexpected.delete())
+            val retry = reopened.remove(reopened.removalSnapshot())
+            assertEquals(PackRemovalDecision.NOTHING_INSTALLED, retry.decision)
+            assertFalse(retry.cleanupPending)
+            assertFalse(dir.child("r1").exists())
+            assertContentEquals(byteArrayOf(7, 8, 9), unrelated.readExact(3))
+            assertEquals(1L, reopened.highWater())
+            assertFailsWith<IllegalArgumentException> { reopened.install(evidence, offer) }
+        }
+    }
+
     @Test fun durableCheckpointReopensAndNativeLockAndSymlinkAreRejected() = runTest {
         withDirectory { base ->
             val descriptor = manifest.chunks.first()
