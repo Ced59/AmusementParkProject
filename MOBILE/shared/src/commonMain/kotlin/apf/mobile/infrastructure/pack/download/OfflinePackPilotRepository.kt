@@ -65,6 +65,17 @@ internal data class PilotPackPreview(
     val attributions: List<String>,
 )
 
+/** Report only verified compressed chunk bytes, not a fictional network percentage.
+ * A resumed complete chunk counts after revalidation. Installation is a separate
+ * phase and completion is communicated by the coordinator's durable result.
+ */
+internal sealed interface PilotPackProgress {
+    data object Checking : PilotPackProgress
+    data class Transferring(val verifiedBytes: Long, val totalBytes: Long) : PilotPackProgress
+    data object Verifying : PilotPackProgress
+    data object Installing : PilotPackProgress
+}
+
 private data class VerifiedPilotManifest(val envelope: ByteArray, val manifest: PackManifestV1, val preview: PilotPackPreview)
 
 @Serializable
@@ -175,6 +186,7 @@ internal class OfflinePackPilotRepository(
         staging: PilotChunkStaging? = null,
         confirmedPreview: PilotPackPreview? = null,
         admit: ((PackChoiceOffer) -> Boolean)? = null,
+        progress: (PilotPackProgress) -> Unit = {},
     ): CatalogResult<PilotPackDownload> {
         if (!validOffer(offer) || (confirmedPreview == null) != (admit == null)) return CatalogResult.InvalidResponse
         return try {
@@ -196,8 +208,19 @@ internal class OfflinePackPilotRepository(
             val envelope = verified.envelope
             val manifest = verified.manifest
             val path = manifestPath(offer)
-            val result = if (staging == null) fetchChunks(path, manifest, null)
-                else staging.withManifest(manifest) { session -> fetchChunks(path, manifest, session) }
+            fun canContinue(): Boolean {
+                // Check the fresh independent policy and admission at each chunk
+                // boundary, including reuse of cached bytes. A new consent must be
+                // obtained after a disallowed network change.
+                val fresh = policy()
+                return matchesPolicy(fresh, offer) && trust().activeKeys(fresh).isNotEmpty() &&
+                    (admit == null || admit(verified.preview.choice))
+            }
+            progress(PilotPackProgress.Transferring(0L, manifest.totalTransferBytes))
+            val result = if (staging == null) fetchChunks(path, manifest, null, ::canContinue, progress)
+                else staging.withManifest(manifest) { session ->
+                    fetchChunks(path, manifest, session, ::canContinue, progress)
+                }
             val chunks = when (result) {
                 is CatalogResult.Data -> result.value
                 is CatalogResult.HttpError -> return result
@@ -206,6 +229,8 @@ internal class OfflinePackPilotRepository(
                 CatalogResult.Unconfigured -> return CatalogResult.Unconfigured
                 is CatalogResult.Restricted -> return result
             }
+            require(canContinue()) { "pilot_admission" }
+            progress(PilotPackProgress.Verifying)
             val current = policy()
             require(matchesPolicy(current, offer))
             val evidence = LocalPackEvidence(envelope, manifest.chunks.associate { it.role to chunks.getValue(it.id) })
@@ -290,14 +315,21 @@ internal class OfflinePackPilotRepository(
     }
 
     private suspend fun fetchChunks(path: String, manifest: PackManifestV1,
-                                    session: PilotChunkSession?): CatalogResult<Map<String, ByteArray>> {
+                                    session: PilotChunkSession?, canContinue: () -> Boolean,
+                                    progress: (PilotPackProgress) -> Unit): CatalogResult<Map<String, ByteArray>> {
         val chunks = mutableMapOf<String, ByteArray>()
+        var verifiedBytes = 0L
         for (chunk in manifest.chunks) {
+            if (!canContinue()) return CatalogResult.InvalidResponse
             val url = "$path/chunks/${chunk.id}"
             val result = if (session == null) readBytes(url, chunk.transferBytes, chunk.contentType, chunk.etag)
                 else readResumableChunk(url, chunk, session)
             when (result) {
-                is CatalogResult.Data -> chunks[chunk.id] = result.value
+                is CatalogResult.Data -> {
+                    chunks[chunk.id] = result.value
+                    verifiedBytes += result.value.size.toLong()
+                    progress(PilotPackProgress.Transferring(verifiedBytes, manifest.totalTransferBytes))
+                }
                 is CatalogResult.HttpError -> return result
                 CatalogResult.NetworkError -> return CatalogResult.NetworkError
                 CatalogResult.InvalidResponse -> return CatalogResult.InvalidResponse

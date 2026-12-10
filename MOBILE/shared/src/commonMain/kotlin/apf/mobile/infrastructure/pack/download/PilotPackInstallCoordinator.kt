@@ -36,7 +36,8 @@ internal class PilotPackInstallCoordinator(
             CatalogResult.InvalidResponse
         }
 
-    suspend fun install(preview: PilotPackPreview, admission: () -> PilotPackAdmission): CatalogResult<LocalPackIdentity> {
+    suspend fun install(preview: PilotPackPreview, progress: (PilotPackProgress) -> Unit = {},
+                        admission: () -> PilotPackAdmission): CatalogResult<LocalPackIdentity> {
         val confirmed = preview.offer
         fun canTransfer(choice: PackChoiceOffer): Boolean {
             val current = admission()
@@ -46,6 +47,7 @@ internal class PilotPackInstallCoordinator(
             ) == PackChoiceDecision.READY
         }
         return try {
+            progress(PilotPackProgress.Checking)
             val parkId = confirmed.parkId
             val locale = confirmed.locale
             val highWater = store.highWater()
@@ -76,7 +78,7 @@ internal class PilotPackInstallCoordinator(
             }
             if (!canTransfer(preview.choice)) return CatalogResult.InvalidResponse
             val download = when (val r = repository.downloadVerified(offer, trust, verifierFactory,
-                { policy(highWater) }, preparer, staging, preview, ::canTransfer)) {
+                { policy(highWater) }, preparer, staging, preview, ::canTransfer, progress)) {
                 is CatalogResult.Data -> r.value
                 is CatalogResult.HttpError -> return r
                 CatalogResult.NetworkError -> return CatalogResult.NetworkError
@@ -96,6 +98,8 @@ internal class PilotPackInstallCoordinator(
             if (!sameConfirmedPack(confirmed, current)) return CatalogResult.InvalidResponse
             if (!LocalPackInstallPolicy.isCurrent(current, download.prepared, download.evidence,
                 policy(highWater), highWater)) return CatalogResult.InvalidResponse
+            if (!canTransfer(preview.choice)) return CatalogResult.InvalidResponse
+            progress(PilotPackProgress.Installing)
             CatalogResult.Data(store.install(download.evidence, current))
         } catch (cancelled: CancellationException) {
             throw cancelled

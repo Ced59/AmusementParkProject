@@ -235,7 +235,7 @@ class OfflinePackPilotRepositoryTest {
         val confirmed = PilotPackReadiness.Available("fixture-park", "fr",
             manifest.revisionId, manifest.revisionSequence, Instant.parse(manifest.expiresAtUtc),
             Instant.parse("2026-12-08T00:00:10Z"), envelope.size.toLong(), manifest.totalTransferBytes)
-        for (scenario in listOf("valid", "renewed", "changed-before", "changed-after", "expired", "revoked", "metered", "low-space", "admission-changed")) {
+        for (scenario in listOf("valid", "renewed", "changed-before", "changed-after", "expired", "revoked", "metered", "low-space", "admission-changed", "mid-transfer")) {
             var readinessCalls = 0
             var objectCalls = 0
             var installs = 0
@@ -287,28 +287,44 @@ class OfflinePackPilotRepositoryTest {
                         manifest.totalTransferBytes, manifest.totalExpandedBytes, manifest.requiredFreeBytes, true),
                     manifest.rights.map { it.attribution }.distinct().sorted())
                 var admissionReads = 0
-                val result = coordinator.install(preview) {
+                val progress = mutableListOf<PilotPackProgress>()
+                val result = coordinator.install(preview, { progress += it }) {
                     admissionReads++
                     PilotPackAdmission(
-                        if (scenario == "metered" || scenario == "admission-changed" && admissionReads > 1)
+                        if (scenario == "metered" || scenario == "admission-changed" && admissionReads > 1 ||
+                            scenario == "mid-transfer" && objectCalls >= 2)
                             PackNetwork.METERED else PackNetwork.UNMETERED,
                         false, if (scenario == "low-space") 1L else 64L * 1024 * 1024)
                 }
                 if (scenario in setOf("valid", "renewed")) {
                     assertEquals(manifest.revisionId, assertIs<CatalogResult.Data<LocalPackIdentity>>(result).value.revisionId)
                     assertEquals(1, installs)
+                    assertEquals(PilotPackProgress.Checking, progress.first())
+                    assertEquals(PilotPackProgress.Installing, progress.last())
+                    val verified = progress.filterIsInstance<PilotPackProgress.Transferring>()
+                    assertEquals(listOf(0L) + raw.values.map { it.size.toLong() }.runningFold(0L, Long::plus).drop(1),
+                        verified.map { it.verifiedBytes })
+                    assertTrue(verified.all { it.totalBytes == manifest.totalTransferBytes })
+                    assertEquals(PilotPackProgress.Verifying, progress[progress.lastIndex - 1])
                 } else {
                     assertEquals(CatalogResult.InvalidResponse, result, scenario)
                     assertEquals(0, installs)
+                    assertFalse(PilotPackProgress.Installing in progress)
+                    if (scenario == "mid-transfer") {
+                        assertEquals(listOf(0L, raw.getValue("catalog").size.toLong()),
+                            progress.filterIsInstance<PilotPackProgress.Transferring>().map { it.verifiedBytes })
+                        assertFalse(PilotPackProgress.Verifying in progress)
+                    }
                 }
                 assertEquals(when (scenario) {
                     "expired", "revoked" -> 0
-                    "changed-before", "metered", "low-space", "admission-changed" -> 1
+                    "changed-before", "metered", "low-space", "admission-changed", "mid-transfer" -> 1
                     else -> 2
                 }, readinessCalls)
                 assertEquals(when (scenario) {
                     "valid", "renewed", "changed-after" -> 5
                     "admission-changed" -> 1
+                    "mid-transfer" -> 2
                     else -> 0
                 }, objectCalls)
             } finally { http.close() }
