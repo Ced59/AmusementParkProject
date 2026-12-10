@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using AmusementPark.Application.Features.OfflinePacks.Models;
 using Apf.Mobile.PackContracts;
+using AmusementPark.Core.OfflinePacks.Readiness;
 
 namespace AmusementPark.Application.Features.OfflinePacks.Services;
 
@@ -11,9 +12,9 @@ namespace AmusementPark.Application.Features.OfflinePacks.Services;
 /// The exact media bytes/credits remain bound to the independent revision approval.</summary>
 public static class OfflinePackMediaPolicy
 {
-    public const int MaximumImages = 8;
-    public const int MaximumPlans = 1;
-    public const int MaximumAssets = MaximumImages + MaximumPlans;
+    public const int MaximumImages = OfflinePackInventoryPolicy.MaximumImages;
+    public const int MaximumPlans = OfflinePackInventoryPolicy.MaximumPlans;
+    public const int MaximumAssets = OfflinePackInventoryPolicy.MaximumAssets;
     public const string ProofRef = "apf-public-media-policy-20261208";
     private static readonly Regex Segment = new(@"\A[a-z0-9][a-z0-9_-]{0,63}\z", RegexOptions.CultureInvariant);
     private static readonly Regex MediaPath = new(@"\A(?:images/park/[a-z0-9][a-z0-9_-]{0,63}\.(?:jpg|png)|images/items/[a-z0-9][a-z0-9_-]{0,63}/[a-z0-9][a-z0-9_-]{0,63}\.(?:jpg|png)|plans/[a-z0-9][a-z0-9_-]{0,63}\.(?:jpg|png|pdf))\z", RegexOptions.CultureInvariant);
