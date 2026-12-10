@@ -18,6 +18,7 @@ internal class PilotPackInstallCoordinator(
     private val verifierFactory: (Map<String, ByteArray>) -> PackSignatureVerifier,
     private val policy: (Long) -> PackValidationContext,
     private val preparer: LocalPackImportPreparer,
+    private val staging: PilotChunkStaging? = null,
 ) {
     suspend fun install(parkId: String, locale: String): CatalogResult<LocalPackIdentity> {
         return try {
@@ -32,7 +33,7 @@ internal class PilotPackInstallCoordinator(
             }
             if (offer.revisionSequence <= highWater) return CatalogResult.InvalidResponse
             val download = when (val r = repository.downloadVerified(offer, trust, verifierFactory,
-                { policy(highWater) }, preparer)) {
+                { policy(highWater) }, preparer, staging)) {
                 is CatalogResult.Data -> r.value
                 is CatalogResult.HttpError -> return r
                 CatalogResult.NetworkError -> return CatalogResult.NetworkError

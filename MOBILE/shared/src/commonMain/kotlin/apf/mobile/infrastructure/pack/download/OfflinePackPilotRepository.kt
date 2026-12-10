@@ -12,6 +12,7 @@ import io.ktor.client.request.parameter
 import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.HttpHeaders
+import io.ktor.utils.io.readAvailable
 import io.ktor.utils.io.readRemaining
 import kotlinx.coroutines.CancellationException
 import kotlinx.io.readByteArray
@@ -154,6 +155,7 @@ internal class OfflinePackPilotRepository(
         verifierFactory: (Map<String, ByteArray>) -> PackSignatureVerifier,
         policy: () -> PackValidationContext,
         preparer: LocalPackImportPreparer,
+        staging: PilotChunkStaging? = null,
     ): CatalogResult<PilotPackDownload> {
         if (!client.isValid() || !safeId.matches(offer.parkId) || offer.locale !in locales ||
             !safeId.matches(offer.revisionId) || offer.revisionSequence !in 1L..2147483647L ||
@@ -183,17 +185,15 @@ internal class OfflinePackPilotRepository(
                         it.contentType == "application/gzip" && it.transferBytes in 1L..OBJECT_LIMIT.toLong() &&
                         it.expandedBytes in 1L..(if (it.role == "catalog") 4096L else OBJECT_LIMIT.toLong())
                 })
-            val chunks = mutableMapOf<String, ByteArray>()
-            for (chunk in manifest.chunks) {
-                val result = readBytes("$path/chunks/${chunk.id}", chunk.transferBytes, chunk.contentType, chunk.etag)
-                when (result) {
-                    is CatalogResult.Data -> chunks[chunk.id] = result.value
-                    is CatalogResult.HttpError -> return result
-                    CatalogResult.NetworkError -> return CatalogResult.NetworkError
-                    CatalogResult.InvalidResponse -> return CatalogResult.InvalidResponse
-                    CatalogResult.Unconfigured -> return CatalogResult.Unconfigured
-                    is CatalogResult.Restricted -> return result
-                }
+            val result = if (staging == null) fetchChunks(path, manifest, null)
+                else staging.withManifest(manifest) { session -> fetchChunks(path, manifest, session) }
+            val chunks = when (result) {
+                is CatalogResult.Data -> result.value
+                is CatalogResult.HttpError -> return result
+                CatalogResult.NetworkError -> return CatalogResult.NetworkError
+                CatalogResult.InvalidResponse -> return CatalogResult.InvalidResponse
+                CatalogResult.Unconfigured -> return CatalogResult.Unconfigured
+                is CatalogResult.Restricted -> return result
             }
             val current = policy()
             require(matchesPolicy(current, offer))
@@ -204,6 +204,115 @@ internal class OfflinePackPilotRepository(
             throw cancelled
         } catch (_: Exception) {
             CatalogResult.InvalidResponse
+        }
+    }
+
+    private suspend fun fetchChunks(path: String, manifest: PackManifestV1,
+                                    session: PilotChunkSession?): CatalogResult<Map<String, ByteArray>> {
+        val chunks = mutableMapOf<String, ByteArray>()
+        for (chunk in manifest.chunks) {
+            val url = "$path/chunks/${chunk.id}"
+            val result = if (session == null) readBytes(url, chunk.transferBytes, chunk.contentType, chunk.etag)
+                else readResumableChunk(url, chunk, session)
+            when (result) {
+                is CatalogResult.Data -> chunks[chunk.id] = result.value
+                is CatalogResult.HttpError -> return result
+                CatalogResult.NetworkError -> return CatalogResult.NetworkError
+                CatalogResult.InvalidResponse -> return CatalogResult.InvalidResponse
+                CatalogResult.Unconfigured -> return CatalogResult.Unconfigured
+                is CatalogResult.Restricted -> return result
+            }
+        }
+        return CatalogResult.Data(chunks)
+    }
+
+    /** Resume only a chunk whose descriptor has already been authenticated.
+     * Checkpoint at 32 KiB boundaries and on interruption; always verify the whole
+     * assembled object before giving any bytes to the importer.
+     */
+    private suspend fun readResumableChunk(path: String, chunk: PackManifestV1ChunksItem,
+                                           session: PilotChunkSession): CatalogResult<ByteArray> {
+        val base = baseUrl ?: return CatalogResult.Unconfigured
+        val total = chunk.transferBytes.toInt()
+        require(total in 1..OBJECT_LIMIT)
+        var prefix = session.readPrefix(chunk)
+        if (prefix.size > total || prefix.size == total && digest(prefix) != chunk.sha256) {
+            session.discard(chunk)
+            prefix = ByteArray(0)
+        }
+        // A fresh signed manifest and the final current-readiness check still
+        // gate reuse. Local bytes by themselves do not establish authorization.
+        if (prefix.size == total) return CatalogResult.Data(prefix)
+        val buffer = ByteArray(total)
+        prefix.copyInto(buffer)
+        var count = prefix.size
+        var persisted = count
+        var acceptedHeaders = false
+        fun savePartial() {
+            if (acceptedHeaders && count in 1 until total && count != persisted) {
+                session.checkpoint(chunk, buffer.copyOf(count))
+                persisted = count
+            }
+        }
+        return try {
+            httpClient.prepareGet(base + path) {
+                header(HttpHeaders.Accept, chunk.contentType)
+                header(HttpHeaders.AcceptEncoding, "identity")
+                if (count > 0) {
+                    header(HttpHeaders.Range, "bytes=$count-")
+                    header(HttpHeaders.IfRange, chunk.etag)
+                }
+                client.parameters.forEach { (key, value) -> parameter(key, value) }
+            }.execute { response ->
+                val status = response.status.value
+                if (status != 200 && status != 206) {
+                    if (status in setOf(401, 403, 404, 416)) session.discard(chunk)
+                    return@execute CatalogResult.HttpError(status)
+                }
+                val mime = response.headers[HttpHeaders.ContentType]?.substringBefore(';')?.trim()
+                val length = response.headers[HttpHeaders.ContentLength]?.toLongOrNull() ?: -1
+                val plan = try {
+                    require(mime == chunk.contentType)
+                    PackResumePolicy.plan(chunk.transferBytes, chunk.etag, count.toLong(), status,
+                        response.headers[HttpHeaders.ETag], length,
+                        response.headers[HttpHeaders.ContentRange], response.headers[HttpHeaders.ContentEncoding])
+                } catch (_: IllegalArgumentException) {
+                    session.discard(chunk)
+                    return@execute CatalogResult.InvalidResponse
+                }
+                if (!plan.append) {
+                    // A 200 after If-Range restarts from zero, never appends.
+                    if (count > 0) session.discard(chunk)
+                    count = 0
+                    persisted = 0
+                }
+                acceptedHeaders = true
+                val channel = response.bodyAsChannel()
+                while (count < total) {
+                    val read = channel.readAvailable(buffer, count, minOf(8192, total - count))
+                    if (read <= 0) {
+                        savePartial()
+                        return@execute CatalogResult.NetworkError
+                    }
+                    count += read
+                    if (count < total && count - persisted >= 32768) savePartial()
+                }
+                if (channel.readAvailable(ByteArray(1)) != -1 || digest(buffer) != chunk.sha256) {
+                    acceptedHeaders = false
+                    session.discard(chunk)
+                    return@execute CatalogResult.InvalidResponse
+                }
+                session.checkpoint(chunk, buffer)
+                CatalogResult.Data(buffer)
+            }
+        } catch (cancelled: CancellationException) {
+            // Synchronous checkpoint inside the platform session is bounded. Never
+            // turn cancellation into a successful download or swallow it.
+            runCatching { savePartial() }
+            throw cancelled
+        } catch (_: Exception) {
+            runCatching { savePartial() }
+            CatalogResult.NetworkError
         }
     }
 

@@ -145,6 +145,104 @@ class OfflinePackPilotRepositoryTest {
         }
     }
 
+    @Test fun interruptedChunkResumesWithSignedRangeAndWholeObjectHash() = runTest {
+        val staging = MemoryChunkStaging()
+        var interrupted = false
+        val ranges = mutableListOf<String?>()
+        val first = raw.getValue("catalog")
+        val split = first.size / 2
+        val http = HttpClient(MockEngine { req ->
+            val path = req.url.encodedPath
+            if (path.endsWith("/readiness")) respond(offerJson, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+            else {
+                val bytes = if (path.endsWith("/manifest")) envelope else raw.getValue(path.substringAfterLast('/'))
+                val range = req.headers[HttpHeaders.Range]
+                val isCatalog = path.endsWith("/chunks/catalog")
+                if (isCatalog) ranges += range
+                val short = isCatalog && !interrupted
+                if (short) interrupted = true
+                val body = when {
+                    short -> bytes.copyOfRange(0, split)
+                    isCatalog && range != null -> {
+                        assertEquals("bytes=$split-", range)
+                        assertEquals(tag(bytes), req.headers[HttpHeaders.IfRange])
+                        bytes.copyOfRange(split, bytes.size)
+                    }
+                    else -> bytes
+                }
+                val partial = isCatalog && range != null
+                val headers = mutableListOf(
+                    HttpHeaders.ContentType to listOf(if (path.endsWith("/manifest")) "application/json" else "application/gzip"),
+                    HttpHeaders.ContentLength to listOf(if (partial) body.size.toString() else bytes.size.toString()),
+                    HttpHeaders.ETag to listOf(tag(bytes)),
+                    HttpHeaders.ContentEncoding to listOf("identity")
+                )
+                if (partial) headers += HttpHeaders.ContentRange to listOf("bytes $split-${bytes.size - 1}/${bytes.size}")
+                respond(body, if (partial) HttpStatusCode.PartialContent else HttpStatusCode.OK, headersOf(*headers.toTypedArray()))
+            }
+        }) { configurePublicClient() }
+        try {
+            val repo = repository(http)
+            suspend fun download(): CatalogResult<PilotPackDownload> {
+                val offer = assertIs<PilotPackReadiness.Available>(assertIs<CatalogResult.Data<PilotPackReadiness>>(
+                    repo.readiness("fixture-park", "fr")).value)
+                return repo.downloadVerified(offer, { trust }, allow, { context },
+                    LocalPackImportPreparer { bytes, _ -> bytes }, staging)
+            }
+            assertEquals(CatalogResult.NetworkError, download())
+            assertContentEquals(first.copyOfRange(0, split), staging.parts["catalog"])
+            val installed = assertIs<CatalogResult.Data<PilotPackDownload>>(download()).value
+            assertEquals("Parc fictif", installed.prepared.catalog.name)
+            assertContentEquals(first, installed.evidence.copyChunk("catalog"))
+            assertEquals(listOf(null, "bytes=$split-"), ranges)
+        } finally { http.close() }
+    }
+
+    @Test fun wrongRangeAndCorruptPrefixNeverReachImporter() = runTest {
+        for (wrongRange in listOf(true, false)) {
+            val staging = MemoryChunkStaging()
+            val first = raw.getValue("catalog")
+            val split = first.size / 2
+            staging.parts["catalog"] = first.copyOfRange(0, split).also { if (!wrongRange) it[0] = 0 }
+            val http = HttpClient(MockEngine { req ->
+                val path = req.url.encodedPath
+                if (path.endsWith("/readiness")) respond(offerJson, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+                else if (path.endsWith("/manifest")) respond(envelope, headers = headersOf(
+                    HttpHeaders.ContentType to listOf("application/json"),
+                    HttpHeaders.ContentLength to listOf(envelope.size.toString()), HttpHeaders.ETag to listOf(tag(envelope))))
+                else {
+                    assertEquals("bytes=$split-", req.headers[HttpHeaders.Range])
+                    val body = first.copyOfRange(split, first.size)
+                    respond(body, HttpStatusCode.PartialContent, headersOf(
+                        HttpHeaders.ContentType to listOf("application/gzip"),
+                        HttpHeaders.ContentLength to listOf(body.size.toString()), HttpHeaders.ETag to listOf(tag(first)),
+                        HttpHeaders.ContentRange to listOf("bytes ${if (wrongRange) split - 1 else split}-${first.size - 1}/${first.size}")
+                    ))
+                }
+            }) { configurePublicClient() }
+            try {
+                val repo = repository(http)
+                val offer = assertIs<PilotPackReadiness.Available>(assertIs<CatalogResult.Data<PilotPackReadiness>>(
+                    repo.readiness("fixture-park", "fr")).value)
+                val result = repo.downloadVerified(offer, { trust }, allow, { context },
+                    LocalPackImportPreparer { _, _ -> error("must not expand") }, staging)
+                assertEquals(CatalogResult.InvalidResponse, result)
+                assertNull(staging.parts["catalog"])
+            } finally { http.close() }
+        }
+    }
+
+    private class MemoryChunkStaging : PilotChunkStaging, PilotChunkSession {
+        val parts = mutableMapOf<String, ByteArray>()
+        override suspend fun <T> withManifest(manifest: PackManifestV1, block: suspend (PilotChunkSession) -> T): T =
+            block(this)
+        override fun readPrefix(chunk: PackManifestV1ChunksItem): ByteArray = parts[chunk.role]?.copyOf() ?: ByteArray(0)
+        override fun checkpoint(chunk: PackManifestV1ChunksItem, prefix: ByteArray) {
+            parts[chunk.role] = prefix.copyOf()
+        }
+        override fun discard(chunk: PackManifestV1ChunksItem) { parts.remove(chunk.role) }
+    }
+
     private fun repository(http: HttpClient) =
         OfflinePackPilotRepository(http, base, PilotPackClient("android", "0.2.0")) { context.now }
 }
