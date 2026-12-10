@@ -3,8 +3,7 @@ package apf.mobile.infrastructure.pack.download
 import apf.mobile.application.CatalogResult
 import apf.mobile.infrastructure.configurePublicClient
 import apf.mobile.infrastructure.contract.pack.*
-import apf.mobile.infrastructure.pack.local.LocalPackImportPreparer
-import apf.mobile.infrastructure.pack.local.PreparedLocalPack
+import apf.mobile.infrastructure.pack.local.*
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -228,6 +227,71 @@ class OfflinePackPilotRepositoryTest {
                     LocalPackImportPreparer { _, _ -> error("must not expand") }, staging)
                 assertEquals(CatalogResult.InvalidResponse, result)
                 assertNull(staging.parts["catalog"])
+            } finally { http.close() }
+        }
+    }
+
+    @Test fun installationRequiresExplicitUnchangedOfferBeforeAndAfterTransfer() = runTest {
+        val confirmed = PilotPackReadiness.Available("fixture-park", "fr",
+            manifest.revisionId, manifest.revisionSequence, Instant.parse(manifest.expiresAtUtc),
+            Instant.parse("2026-12-08T00:00:10Z"), envelope.size.toLong(), manifest.totalTransferBytes)
+        for (scenario in listOf("valid", "renewed", "changed-before", "changed-after", "expired", "revoked")) {
+            var readinessCalls = 0
+            var objectCalls = 0
+            var installs = 0
+            val http = HttpClient(MockEngine { req ->
+                val path = req.url.encodedPath
+                if (path.endsWith("/readiness")) {
+                    readinessCalls++
+                    val changed = scenario == "changed-before" ||
+                        scenario == "changed-after" && readinessCalls == 2
+                    val body = when {
+                        changed -> offerJson.replace(
+                            "\"totalTransferBytes\":${manifest.totalTransferBytes}",
+                            "\"totalTransferBytes\":${manifest.totalTransferBytes + 1}")
+                        scenario == "renewed" -> offerJson.replace("2026-12-08T00:00:10Z", "2026-12-08T00:00:20Z")
+                        else -> offerJson
+                    }
+                    respond(body, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+                } else {
+                    objectCalls++
+                    val isManifest = path.endsWith("/manifest")
+                    val bytes = if (isManifest) envelope else raw.getValue(path.substringAfterLast('/'))
+                    respond(bytes, headers = headersOf(
+                        HttpHeaders.ContentType to listOf(if (isManifest) "application/json" else "application/gzip"),
+                        HttpHeaders.ContentLength to listOf(bytes.size.toString()),
+                        HttpHeaders.ETag to listOf(tag(bytes)),
+                        HttpHeaders.ContentEncoding to listOf("identity")
+                    ))
+                }
+            }) { configurePublicClient() }
+            val preparer = LocalPackImportPreparer { bytes, _ -> bytes }
+            val store = object : LocalPilotPackStore {
+                override suspend fun highWater() = 0L
+                override suspend fun activeIdentity(): LocalPackIdentity? = null
+                override suspend fun readActive(): LocalPackCatalog? = null
+                override suspend fun install(evidence: LocalPackEvidence,
+                                             currentOffer: PilotPackReadiness.Available): LocalPackIdentity {
+                    installs++
+                    return LocalPackIdentity.from(evidence.prepare(trust, allow, context, preparer))
+                }
+            }
+            try {
+                val coordinator = PilotPackInstallCoordinator(repository(http), store, { trust }, allow,
+                    { highWater -> context.copy(lastAcceptedSequence = highWater,
+                        revokedRevisionIds = if (scenario == "revoked") setOf(manifest.revisionId) else emptySet()) },
+                    preparer)
+                val offer = if (scenario == "expired") confirmed.copy(availableUntil = context.now) else confirmed
+                val result = coordinator.install(offer)
+                if (scenario in setOf("valid", "renewed")) {
+                    assertEquals(manifest.revisionId, assertIs<CatalogResult.Data<LocalPackIdentity>>(result).value.revisionId)
+                    assertEquals(1, installs)
+                } else {
+                    assertEquals(CatalogResult.InvalidResponse, result, scenario)
+                    assertEquals(0, installs)
+                }
+                assertEquals(when (scenario) { "expired", "revoked" -> 0; "changed-before" -> 1; else -> 2 }, readinessCalls)
+                assertEquals(if (scenario in setOf("valid", "renewed", "changed-after")) 5 else 0, objectCalls)
             } finally { http.close() }
         }
     }
