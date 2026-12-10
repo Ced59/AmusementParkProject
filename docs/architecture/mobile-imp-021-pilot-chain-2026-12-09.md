@@ -113,3 +113,7 @@ Le lecteur commun PilotApprovedConfiguration authentifie les octets d'une config
 ### Réalignement sur master après #1448 — 10/12
 
 Refonte #1448 fusionnée squash ef1ea601acdba77b44f3f3a3db2596ac7f87d926 (CI Android 48633594348 et iOS 48633594358 success, Codex 7599776970 exact ; dispense physique owner 7601201905, APK 0.2.4/11547 non attesté testé). Réconciliation de #1445 depuis ce master, sans force ni fusion de PR : composition/shell, catalogue/fiche et Moi réintègrent le port optionnel Dev, panneau déplacé dans features/downloads, test produit transféré dans NavigationUiTest du nouveau package sans écraser les tests refactor. Aucun changement de comportement des autres écrans voulu. Extraction state holder des téléchargements encore à faire selon ARCHITECTURE.md. Le pilote reste non provisionné, pas de recette Gate B ni APK IMP-021. Nouvelle qualification requise.
+
+### Correctif cycle de vie du téléchargement — 10/12
+
+Finding Codex PRRT_kwDOKkmsMc7Ck7FY (P1) : PilotDownloadStateHolder possédé par ParkDetailScreen hors LazyColumn, état StateFlow immuable, consentement unique, pause explicite, annulation à sortie de fiche/changement de scope. Le panneau ne fait que rendre et envoyer les actions. Test Compose avec transfert suspendu et scroll aller-retour avant libération ; test commun du consentement et de la pause. Le panneau installé est déplacé dans son fichier dédié, son extraction de logique reste à faire. Aucun changement de flag, provisioning ni APK.

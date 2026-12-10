@@ -120,7 +120,8 @@ Chemins relatifs à [presentation/](shared/src/commonMain/kotlin/apf/mobile/pres
 | Explorer / recherche / liste | features/explore/ExploreScreen.kt | ExploreScreen |
 | Fiche parc résumée | features/parkdetail/ParkDetailScreen.kt | ParkDetailScreen |
 | Moi / apparence | features/settings/AppearanceScreen.kt | AppearanceScreen |
-| Pilote hors ligne (Dev provisionné) | features/downloads/PilotDownloadPanel.kt | PilotDownloadPanel, PilotInstalledPanel |
+| Pilote hors ligne (Dev provisionné) | features/downloads/PilotDownloadPanel.kt, PilotInstalledPanel.kt | PilotDownloadPanel, PilotInstalledPanel |
+| État du transfert | features/downloads/PilotDownloadUiState.kt, PilotDownloadStateHolder.kt | StateFlow, consentement et cycle de vie de la fiche |
 | Menu inférieur | navigation/ApfNavigation.kt | ApfNavigation |
 | Racine / shell | app/ApfApp.kt, app/ApfShell.kt | ApfApp, ApfShell |
 | Session et coordination catalogue | features/catalog/CatalogStateHolder.kt, CatalogRoute.kt | CatalogStateHolder, CatalogRoute |

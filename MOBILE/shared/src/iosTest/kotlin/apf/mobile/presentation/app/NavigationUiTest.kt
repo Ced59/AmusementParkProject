@@ -33,6 +33,7 @@ import apf.mobile.domain.Park
 import apf.mobile.domain.ParkPage
 import apf.mobile.domain.ParkDetail
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.CompletableDeferred
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -209,6 +210,8 @@ class NavigationUiTest {
         var environment by mutableStateOf(Environment.DEV)
         var inspections = 0
         var downloads = 0
+        var cancelledDownloads = 0
+        val finishTransfer = CompletableDeferred<Unit>()
         var reads = 0
         var opens = 0
         var removals = 0
@@ -231,7 +234,8 @@ class NavigationUiTest {
                                           progress: (OfflineDownloadProgress) -> Unit): CatalogResult<Unit> {
                 check(offer === preview && !allowMetered)
                 downloads++
-                progress(OfflineDownloadProgress.Transferring(1024, 1024))
+                progress(OfflineDownloadProgress.Transferring(512, 1024))
+                try { finishTransfer.await() } finally { if (!finishTransfer.isCompleted) cancelledDownloads++ }
                 installed = OfflineInstalledCopy("fr", preview.expiresAtUtc, true)
                 return CatalogResult.Data(Unit)
             }
@@ -253,7 +257,11 @@ class NavigationUiTest {
                 return CatalogResult.Data(!retry)
             }
         }
-        setContent { ApfShell(environment, "0.2.3", preferences, browse, offlineDownloads = port) }
+        setContent {
+            Box(Modifier.width(320.dp).height(568.dp)) {
+                ApfShell(environment, "0.2.3", preferences, browse, offlineDownloads = port)
+            }
+        }
         onNodeWithTag("destination:EXPLORE").performClick()
         onNodeWithTag("catalog:search").performClick()
         onNodeWithTag("catalog").performScrollToNode(hasTestTag("catalog:park:pilot-park"))
@@ -266,6 +274,13 @@ class NavigationUiTest {
         runOnIdle { assertEquals(0, downloads) }
         onNodeWithTag("pilot:confirm").performClick()
         waitUntil(timeoutMillis = 5000) { downloads == 1 }
+        onNodeWithTag("catalog").performScrollToNode(hasTestTag("catalog:back"))
+        waitForIdle()
+        runOnIdle { assertEquals(0, cancelledDownloads); assertEquals(1, downloads) }
+        onNodeWithTag("catalog").performScrollToNode(hasTestTag("pilot:pause"))
+        onNodeWithTag("pilot:pause").assertExists()
+        runOnIdle { assertEquals(0, cancelledDownloads); finishTransfer.complete(Unit) }
+        waitUntil(timeoutMillis = 5000) { installed != null }
         onNodeWithTag("destination:ME").performClick()
         runOnIdle { assertEquals(0, reads); assertEquals(0, removals) }
         onNodeWithTag("pilot:refresh").performScrollTo().performClick()
