@@ -11,6 +11,8 @@ interface OfflineDownloads {
     suspend fun download(offer: OfflineDownloadOffer, allowMetered: Boolean,
                          progress: (OfflineDownloadProgress) -> Unit): CatalogResult<Unit>
     suspend fun installed(): CatalogResult<OfflineInstalledCopy?>
+    /** Fresh local-only verification of the exact selected installed copy. */
+    suspend fun openInstalled(confirmed: OfflineInstalledCopy): CatalogResult<OfflineParkSummary>
     suspend fun remove(confirmed: OfflineInstalledCopy): CatalogResult<Boolean>
 }
 
@@ -28,6 +30,16 @@ data class OfflineInstalledCopy(
     val usable: Boolean,
     /** Detached residual files only; never a usable catalogue or valid expiry. */
     val cleanupPending: Boolean = false,
+)
+
+/** Point-in-time verified summary; not a persistent visit session or a grant for later reads. */
+data class OfflineParkSummary(
+    val parkId: String,
+    val name: String,
+    val language: String,
+    val expiresAtUtc: String,
+    val zoneCount: Int,
+    val itemCount: Int,
 )
 
 sealed interface OfflineDownloadProgress {

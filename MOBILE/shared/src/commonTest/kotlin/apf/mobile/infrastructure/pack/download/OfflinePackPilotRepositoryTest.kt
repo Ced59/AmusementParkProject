@@ -390,6 +390,7 @@ class OfflinePackPilotRepositoryTest {
         var installations = 0
         var removals = 0
         var pending = false
+        var localCatalogue: LocalPackCatalog? = null
         var state = LocalPackActivationState("fixture-park", "fr", "essential")
         val http = HttpClient(MockEngine { req ->
             requests++
@@ -411,12 +412,16 @@ class OfflinePackPilotRepositoryTest {
         val store = object : ManagedLocalPilotPackStore {
             override suspend fun highWater() = state.highWater
             override suspend fun activeIdentity() = state.active
-            override suspend fun readActive(): LocalPackCatalog? = null
+            override suspend fun readActive(): LocalPackCatalog? = localCatalogue
+            override suspend fun readActiveFor(expected: LocalPackActivationState): LocalPackCatalog? =
+                if (state == expected && state.active != null) localCatalogue else null
             override suspend fun removalSnapshot() = state
             override suspend fun managementSnapshot() = PilotPackManagementSnapshot(state, pending)
             override suspend fun install(evidence: LocalPackEvidence, currentOffer: PilotPackReadiness.Available): LocalPackIdentity {
                 installations++
-                val identity = LocalPackIdentity.from(evidence.prepare(trust, allow, context, preparer))
+                val prepared = evidence.prepare(trust, allow, context, preparer)
+                localCatalogue = prepared.catalog
+                val identity = LocalPackIdentity.from(prepared)
                 state = state.copy(highWater = identity.revisionSequence, active = identity)
                 return identity
             }
@@ -425,6 +430,7 @@ class OfflinePackPilotRepositoryTest {
                 removals++
                 val detached = state.active == null && state.previous == null
                 state = state.copy(active = null, previous = null)
+                localCatalogue = null
                 pending = !detached
                 return PilotPackRemovalResult(if (detached) PackRemovalDecision.NOTHING_INSTALLED else PackRemovalDecision.READY, pending)
             }
@@ -456,6 +462,21 @@ class OfflinePackPilotRepositoryTest {
             assertEquals(CatalogResult.InvalidResponse, port.download(renewed, false) {})
             val installed = assertNotNull(assertIs<CatalogResult.Data<OfflineInstalledCopy?>>(port.installed()).value)
             assertTrue(installed.usable)
+            val beforeOpenRequests = requests
+            assertEquals(CatalogResult.InvalidResponse, port.openInstalled(installed.copy()))
+            val selected = assertNotNull(assertIs<CatalogResult.Data<OfflineInstalledCopy?>>(port.installed()).value)
+            val opened = assertIs<CatalogResult.Data<OfflineParkSummary>>(port.openInstalled(selected)).value
+            assertEquals("Parc fictif", opened.name)
+            assertEquals("fixture-park", opened.parkId)
+            assertEquals("fr", opened.language)
+            assertEquals(0, opened.itemCount)
+            assertEquals(beforeOpenRequests, requests)
+            assertEquals(CatalogResult.InvalidResponse, port.openInstalled(selected))
+            val stale = assertNotNull(assertIs<CatalogResult.Data<OfflineInstalledCopy?>>(port.installed()).value)
+            val originalState = state
+            state = state.copy(active = null)
+            assertEquals(CatalogResult.InvalidResponse, port.openInstalled(stale))
+            state = originalState // test double only; production never resets a ledger
             assertEquals(CatalogResult.InvalidResponse, port.remove(installed.copy()))
             assertEquals(0, removals)
             val current = assertNotNull(assertIs<CatalogResult.Data<OfflineInstalledCopy?>>(port.installed()).value)
@@ -466,6 +487,7 @@ class OfflinePackPilotRepositoryTest {
             assertTrue(residual.cleanupPending)
             assertFalse(residual.usable)
             assertEquals("", residual.expiresAtUtc)
+            assertEquals(CatalogResult.InvalidResponse, port.openInstalled(residual))
             assertEquals(CatalogResult.InvalidResponse, port.remove(current))
             val retry = assertNotNull(assertIs<CatalogResult.Data<OfflineInstalledCopy?>>(port.installed()).value)
             assertEquals(CatalogResult.InvalidResponse, port.remove(retry.copy()))

@@ -19,6 +19,7 @@ internal interface LocalPilotPackStore {
 internal interface ManagedLocalPilotPackStore : LocalPilotPackStore {
     suspend fun removalSnapshot(): LocalPackActivationState
     suspend fun managementSnapshot(): PilotPackManagementSnapshot
+    suspend fun readActiveFor(expected: LocalPackActivationState): LocalPackCatalog?
     suspend fun remove(confirmed: LocalPackActivationState): PilotPackRemovalResult
 }
 

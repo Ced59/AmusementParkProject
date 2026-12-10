@@ -235,6 +235,8 @@ class NavigationUiTest {
                 reads++
                 return CatalogResult.Data(installed)
             }
+            override suspend fun openInstalled(confirmed: OfflineInstalledCopy): CatalogResult<OfflineParkSummary> =
+                CatalogResult.InvalidResponse // not exercised by this UI test
             override suspend fun remove(confirmed: OfflineInstalledCopy): CatalogResult<Boolean> {
                 check(confirmed === installed)
                 removals++

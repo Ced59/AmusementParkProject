@@ -119,19 +119,26 @@ internal class DurablePilotPackStore(
         }
     }
 
-    override suspend fun readActive(): LocalPackCatalog? = withContext(Dispatchers.IO) {
-        fenced {
-            withRegistry { registry ->
-                val state = registry.state()
-                val active = state.active ?: return@withRegistry null
-                if (!refreshKnownWithdrawals(registry, state) || registry.isRevoked(active)) return@withRegistry null
-                // Only the retained exact active identity can use seq-1 when checking
-                // its existing signature; this NEVER authorizes a new older import.
-                // An unavailable/corrupt active copy does not authorize an old fallback.
-                verifyStored(active, active.revisionSequence - 1)?.catalog
+    override suspend fun readActive(): LocalPackCatalog? = readVerifiedActive(null)
+
+    override suspend fun readActiveFor(expected: LocalPackActivationState): LocalPackCatalog? =
+        readVerifiedActive(expected)
+
+    private suspend fun readVerifiedActive(expected: LocalPackActivationState?): LocalPackCatalog? =
+        withContext(Dispatchers.IO) {
+            fenced {
+                withRegistry { registry ->
+                    val state = registry.state()
+                    if (expected != null && state != expected) return@withRegistry null
+                    val active = state.active ?: return@withRegistry null
+                    if (!refreshKnownWithdrawals(registry, state) || registry.isRevoked(active)) return@withRegistry null
+                    // Only the retained exact active identity can use seq-1 when checking
+                    // its existing signature; this NEVER authorizes a new older import.
+                    // An unavailable/corrupt active copy does not authorize an old fallback.
+                    verifyStored(active, active.revisionSequence - 1)?.catalog
+                }
             }
         }
-    }
 
     override suspend fun removalSnapshot(): LocalPackActivationState = withContext(Dispatchers.IO) {
         fenced { withRegistry { it.state() } }

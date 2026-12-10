@@ -83,12 +83,16 @@ class IosDurablePilotStoreTest {
             val reopened = store(base)
             assertEquals(identity, reopened.activeIdentity())
             assertEquals("Parc fictif", reopened.readActive()?.name)
+            val selected = reopened.removalSnapshot()
+            assertEquals("Parc fictif", reopened.readActiveFor(selected)?.name)
+            assertNull(reopened.readActiveFor(selected.copy(active = null)))
             assertFailsWith<IllegalArgumentException> { reopened.install(evidence, offer) }
 
             val chunk = scopeDir.child("r1").child("catalog.gz")
             check(chunk.delete())
             chunk.writeNew(byteArrayOf(1, 2, 3))
             assertNull(reopened.readActive())
+            assertNull(reopened.readActiveFor(selected))
             assertNull(reopened.activeIdentity())
             assertEquals(1L, reopened.highWater())
             check(scopeDir.child("registry.db").delete())

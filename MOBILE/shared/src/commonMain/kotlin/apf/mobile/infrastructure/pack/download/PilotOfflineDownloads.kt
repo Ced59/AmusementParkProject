@@ -90,6 +90,19 @@ internal class PilotOfflineDownloads(
         CatalogResult.Data(display)
     }
 
+    override suspend fun openInstalled(confirmed: OfflineInstalledCopy): CatalogResult<OfflineParkSummary> = exclusive {
+        val accepted = removal
+        // A new local inspection is required for subsequent open/removal actions.
+        removal = null
+        if (accepted == null || accepted.first !== confirmed || !confirmed.usable ||
+            confirmed.cleanupPending) return@exclusive CatalogResult.InvalidResponse
+        val identity = accepted.second.active ?: return@exclusive CatalogResult.InvalidResponse
+        val catalogue = store.readActiveFor(accepted.second) ?: return@exclusive CatalogResult.InvalidResponse
+        if (catalogue.parkId != parkId || identity.parkId != parkId) return@exclusive CatalogResult.InvalidResponse
+        CatalogResult.Data(OfflineParkSummary(catalogue.parkId, catalogue.name,
+            identity.locale, identity.expiresUtc, catalogue.zones.size, catalogue.items.size))
+    }
+
     override suspend fun remove(confirmed: OfflineInstalledCopy): CatalogResult<Boolean> = exclusive {
         val accepted = removal
         removal = null
