@@ -22,24 +22,33 @@ internal class PilotInstalledStateHolder(
 
     private fun available() = !closed && scope.isActive && !state.value.busy
 
-    private fun execute(block: suspend () -> Unit) {
+    private fun execute(failureStatus: PilotUiStatus = PilotUiStatus.FAILED, block: suspend () -> Unit) {
         job = scope.launch(start = CoroutineStart.UNDISPATCHED) {
             try { block() }
             catch (cancelled: CancellationException) { throw cancelled }
-            catch (_: Exception) { mutable.value = PilotInstalledUiState(busy = true, status = PilotUiStatus.FAILED) }
-            finally { mutable.update { it.copy(busy = false) } }
+            catch (_: Exception) { if (!closed) mutable.value = PilotInstalledUiState(busy = true, status = failureStatus) }
+            finally { if (!closed) mutable.update { it.copy(busy = false) } }
         }
     }
 
     fun refresh() {
         if (!available()) return
-        mutable.value = PilotInstalledUiState(busy = true)
-        execute {
-            when (val result = downloads.installed()) {
+        val pending = state.value.status == PilotUiStatus.CLEANUP_PENDING ||
+            state.value.installed?.cleanupPending == true
+        val failure = if (pending) PilotUiStatus.CLEANUP_PENDING else PilotUiStatus.FAILED
+        mutable.value = PilotInstalledUiState(busy = true, status = if (pending) failure else null)
+        execute(failure) {
+            val result = downloads.installed()
+            currentCoroutineContext().ensureActive()
+            when (result) {
                 is CatalogResult.Data -> mutable.update {
-                    it.copy(installed = result.value, status = if (result.value == null) PilotUiStatus.NO_COPY else null)
+                    it.copy(installed = result.value, status = when {
+                        result.value == null -> PilotUiStatus.NO_COPY
+                        result.value.cleanupPending -> PilotUiStatus.CLEANUP_PENDING
+                        else -> null
+                    })
                 }
-                else -> mutable.update { it.copy(status = PilotUiStatus.FAILED) }
+                else -> mutable.update { it.copy(status = failure) }
             }
         }
     }
@@ -50,7 +59,9 @@ internal class PilotInstalledStateHolder(
         if (!available() || current.confirm || !copy.usable || copy.cleanupPending) return
         mutable.value = PilotInstalledUiState(busy = true)
         execute {
-            when (val result = downloads.openInstalled(copy)) {
+            val result = downloads.openInstalled(copy)
+            currentCoroutineContext().ensureActive()
+            when (result) {
                 is CatalogResult.Data -> mutable.update { it.copy(summary = result.value) }
                 else -> mutable.update { it.copy(status = PilotUiStatus.FAILED) }
             }
@@ -71,7 +82,9 @@ internal class PilotInstalledStateHolder(
         if (!available() || !current.confirm) return
         mutable.value = PilotInstalledUiState(busy = true)
         execute {
-            when (val result = downloads.remove(copy)) {
+            val result = downloads.remove(copy)
+            currentCoroutineContext().ensureActive()
+            when (result) {
                 is CatalogResult.Data -> {
                     mutable.update { it.copy(status = if (result.value) PilotUiStatus.CLEANUP_PENDING else PilotUiStatus.REMOVED) }
                     if (result.value) {
@@ -79,6 +92,7 @@ internal class PilotInstalledStateHolder(
                         // Preserve the cleanup warning if this inspection fails.
                         try {
                             val refreshed = downloads.installed()
+                            currentCoroutineContext().ensureActive()
                             if (refreshed is CatalogResult.Data) mutable.update { it.copy(installed = refreshed.value) }
                         } catch (cancelled: CancellationException) { throw cancelled }
                         catch (_: Exception) { /* refresh is available to the user */ }

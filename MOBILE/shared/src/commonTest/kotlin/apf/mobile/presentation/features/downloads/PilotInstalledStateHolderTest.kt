@@ -51,7 +51,20 @@ class PilotInstalledStateHolderTest {
         assertEquals(PilotUiStatus.CLEANUP_PENDING, holder.state.value.status)
         assertNull(holder.state.value.installed)
         assertFalse(holder.state.value.busy)
+        holder.refresh()
+        assertEquals(PilotUiStatus.CLEANUP_PENDING, holder.state.value.status)
+        assertNull(holder.state.value.installed)
+        holder.requestRemoval()
+        holder.confirmRemoval()
+        assertEquals(1, port.removals)
         port.failRead = false
+        holder.refresh()
+        assertTrue(assertNotNull(holder.state.value.installed).cleanupPending)
+        port.returnReadError = true
+        holder.refresh()
+        assertEquals(PilotUiStatus.CLEANUP_PENDING, holder.state.value.status)
+        assertNull(holder.state.value.installed)
+        port.returnReadError = false
         holder.refresh()
         assertTrue(assertNotNull(holder.state.value.installed).cleanupPending)
         holder.close()
@@ -70,12 +83,14 @@ class PilotInstalledStateHolderTest {
         var opens = 0
         var removals = 0
         var failRead = false
+        var returnReadError = false
         private var installed: OfflineInstalledCopy? = initial
         override suspend fun inspect(): CatalogResult<OfflineDownloadOffer?> = CatalogResult.InvalidResponse
         override suspend fun download(offer: OfflineDownloadOffer, allowMetered: Boolean,
                                       progress: (OfflineDownloadProgress) -> Unit): CatalogResult<Unit> = CatalogResult.InvalidResponse
         override suspend fun installed(): CatalogResult<OfflineInstalledCopy?> {
             check(!failRead)
+            if (returnReadError) return CatalogResult.InvalidResponse
             return CatalogResult.Data(installed)
         }
         override suspend fun openInstalled(confirmed: OfflineInstalledCopy): CatalogResult<OfflineParkSummary> {

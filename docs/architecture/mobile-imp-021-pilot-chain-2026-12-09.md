@@ -121,3 +121,7 @@ Finding Codex PRRT_kwDOKkmsMc7Ck7FY (P1) : PilotDownloadStateHolder possédé pa
 ### État et actions des copies installées — 10/12
 
 Extraction PilotInstalledStateHolder et état immuable, possédés par AppearanceScreen et annulés à sa sortie ou changement de port. Le panneau ne réalise plus de cas d'usage. Toute ouverture/retrait consomme la sélection, la confirmation du nettoyage résiduel requiert une nouvelle inspection ; un échec d'inspection après détachement conserve l'avertissement de nettoyage. Tests communs de sélection, confirmation, reprise et fermeture ; tests Compose existants conservés. Aucun provisionnement, activation ou APK ; CI et revue à constater.
+
+### Robustesse du nettoyage résiduel — 10/12
+
+Une actualisation manuelle en échec ne masque plus un nettoyage résiduel déjà constaté : le message reste visible, mais aucune ancienne confirmation n'est réutilisée. Une inspection réussie seule peut remplacer cet état. Les résultats d'ouverture, retrait et inspection sont contrôlés après suspension pour éviter de publier un résultat dans un écran annulé ; la fermeture invalide l'état. Tests communs étendus aux exceptions et erreurs du port, qualification CI à constater. Aucun fichier supprimé, aucun changement de configuration, activation ou distribution.
