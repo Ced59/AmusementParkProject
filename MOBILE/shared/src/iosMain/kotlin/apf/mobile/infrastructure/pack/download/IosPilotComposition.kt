@@ -39,7 +39,7 @@ internal class IosPilotComposition private constructor(
                 val timeTransport = PilotUtcHttpTransport(clockHttp, authority)
                 val source = IosPilotMonotonicSource()
                 val clock = PilotUtcSession(authority.keyId, IosPackSignatureVerifier(authority.verifierKeys()),
-                    86_400_000L, ::nonce, source::sample, timeTransport::exchange)
+                    86_400_000L, ::nonce, source::sample, exchange = timeTransport::exchange)
                 val trust = PinnedPilotTrust(configuration.registrySha256, approved.registry, parkId, "fr",
                     "ios", appVersion, configuration.revokedRevisionIds, clock::now)
                 authority.requireIndependentOf(trust.trust())

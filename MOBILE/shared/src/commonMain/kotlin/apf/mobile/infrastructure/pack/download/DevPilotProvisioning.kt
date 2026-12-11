@@ -20,12 +20,14 @@ internal object DevPilotProvisioning {
         val configuration: PilotApprovedConfiguration,
         val registry: ByteArray,
         val utcAuthority: PilotUtcAuthority,
+        val receiptBinding: String,
     )
 
     fun load(version: String): Approved? {
         val material = approvedMaterial() ?: return null
         val config = PilotApprovedConfiguration.read(material.configuration, material.configurationPin, version)
         val authority = PilotUtcAuthority.read(material.utcAuthority, material.utcAuthorityPin, config)
-        return Approved(config, material.registry.copyOf(), authority)
+        return Approved(config, material.registry.copyOf(), authority,
+            material.configurationPin + ":" + material.utcAuthorityPin)
     }
 }

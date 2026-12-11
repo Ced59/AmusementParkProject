@@ -17,6 +17,7 @@ internal class PilotOfflineDownloads(
     private val store: ManagedLocalPilotPackStore,
     private val admission: (Boolean) -> PilotPackAdmission,
     private val refreshTrustedTime: suspend () -> Boolean,
+    private val restoreTrustedTime: suspend () -> Boolean = { false },
 ) : OfflineDownloads {
     private val operations = Mutex()
     private var consent: Pair<OfflineDownloadOffer, PilotPackPreview>? = null
@@ -77,6 +78,8 @@ internal class PilotOfflineDownloads(
 
     override suspend fun installed(): CatalogResult<OfflineInstalledCopy?> = exclusive {
         removal = null
+        // Local-only restore; failure must not block removal of unusable bytes.
+        restoreTrustedTime()
         val management = store.managementSnapshot()
         val snapshot = management.state
         val identity = snapshot.active ?: snapshot.previous

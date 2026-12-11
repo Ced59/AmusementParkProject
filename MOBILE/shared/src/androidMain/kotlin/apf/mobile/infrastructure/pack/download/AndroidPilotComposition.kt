@@ -36,7 +36,8 @@ internal class AndroidPilotComposition private constructor(
                 val source = AndroidPilotMonotonicSource(app)
                 val random = SecureRandom()
                 val clock = PilotUtcSession(authority.keyId, AndroidPackSignatureVerifier(authority.verifierKeys()),
-                    86_400_000L, { ByteArray(32).also(random::nextBytes) }, source::sample, timeTransport::exchange)
+                    86_400_000L, { ByteArray(32).also(random::nextBytes) }, source::sample,
+                    store = AndroidPilotUtcReceiptStore(app, approved.receiptBinding), exchange = timeTransport::exchange)
                 val trust = PinnedPilotTrust(configuration.registrySha256, approved.registry, parkId, "fr",
                     "android", appVersion, configuration.revokedRevisionIds, clock::now)
                 authority.requireIndependentOf(trust.trust())
@@ -53,7 +54,7 @@ internal class AndroidPilotComposition private constructor(
                         ::AndroidPackSignatureVerifier, trust::policy,
                         LocalPackImportPreparer(AndroidLocalPackGzipDecoder), staging)
                     return AndroidPilotComposition(http, clockHttp, clock, PilotOfflineDownloads(parkId, parkName,
-                        repository, coordinator, store, admission::sample, clock::refresh))
+                        repository, coordinator, store, admission::sample, clock::refresh, clock::restore))
                 } catch (failure: Throwable) {
                     http.close()
                     throw failure
