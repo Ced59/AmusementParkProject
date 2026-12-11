@@ -249,6 +249,72 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
     }
 
     [OfflinePackIntegrationFact]
+    public async Task LiveSourceInvalidationIsScopedDurableAndExcludesOtherPackWork()
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        MongoOfflinePackLiveSourceFence fence = new(db);
+        OfflinePackGenerationLock mutex = new(db);
+        OfflinePackLiveSourceStamp initialA;
+        OfflinePackLiveSourceStamp initialB;
+        await using (IAsyncDisposable? handle = await mutex.TryAcquireAsync(ct))
+        {
+            Assert.NotNull(handle);
+            Assert.Null(await fence.ReadUnderLockAsync("fixture-a", ct));
+            initialA = Assert.IsType<OfflinePackLiveSourceStamp>(await fence.InitializeUnderLockAsync("fixture-a", ct));
+            initialB = Assert.IsType<OfflinePackLiveSourceStamp>(await fence.InitializeUnderLockAsync("fixture-b", ct));
+            Assert.Equal(initialA.Global, initialB.Global);
+            Assert.Equal(initialA, await fence.InitializeUnderLockAsync("fixture-a", ct));
+            Assert.Null(await fence.TryEnterAsync(new[] { "fixture-a" }, ct));
+            Assert.Equal(initialA, await fence.ReadUnderLockAsync("fixture-a", ct));
+        }
+
+        OfflinePackLiveSourceStamp afterA;
+        await using (IAsyncDisposable? writer = await fence.TryEnterAsync(new[] { "fixture-a" }, ct))
+        {
+            Assert.NotNull(writer);
+            Assert.Null(await mutex.TryAcquireAsync(ct));
+            afterA = Assert.IsType<OfflinePackLiveSourceStamp>(await fence.ReadUnderLockAsync("fixture-a", ct));
+            Assert.Equal(initialA.Global, afterA.Global);
+            Assert.NotEqual(initialA.Park, afterA.Park);
+            Assert.Equal(initialB, await fence.ReadUnderLockAsync("fixture-b", ct));
+        }
+        // A new adapter/process observes the invalidation even if the source
+        // mutation failed before its first write. Nothing reopens automatically.
+        MongoOfflinePackLiveSourceFence reopened = new(db);
+        await using (IAsyncDisposable? reader = await mutex.TryAcquireAsync(ct))
+        {
+            Assert.NotNull(reader);
+            Assert.Equal(afterA, await reopened.ReadUnderLockAsync("fixture-a", ct));
+            Assert.Equal(initialB, await reopened.ReadUnderLockAsync("fixture-b", ct));
+        }
+        await using (IAsyncDisposable? writer = await reopened.TryEnterAsync(null, ct))
+        {
+            Assert.NotNull(writer);
+            OfflinePackLiveSourceStamp globalA = Assert.IsType<OfflinePackLiveSourceStamp>(await reopened.ReadUnderLockAsync("fixture-a", ct));
+            OfflinePackLiveSourceStamp globalB = Assert.IsType<OfflinePackLiveSourceStamp>(await reopened.ReadUnderLockAsync("fixture-b", ct));
+            Assert.NotEqual(afterA.Global, globalA.Global);
+            Assert.Equal(globalA.Global, globalB.Global);
+            Assert.Equal(afterA.Park, globalA.Park);
+            Assert.Equal(initialB.Park, globalB.Park);
+        }
+        await Assert.ThrowsAsync<ArgumentException>(() => fence.TryEnterAsync(Array.Empty<string>(), ct));
+        await Assert.ThrowsAsync<ArgumentException>(() => fence.TryEnterAsync(new[] { "fixture-a", "fixture-a" }, ct));
+        await Assert.ThrowsAsync<ArgumentException>(() => fence.TryEnterAsync(new[] { "bad:park" }, ct));
+        await using (IAsyncDisposable? reader = await mutex.TryAcquireAsync(ct))
+        {
+            Assert.NotNull(reader);
+            await db.GetCollection<BsonDocument>(MongoOfflinePackLiveSourceFence.CollectionName)
+                .UpdateOneAsync(Builders<BsonDocument>.Filter.Eq("_id", "park-v1:fixture-a"),
+                    Builders<BsonDocument>.Update.Set("epoch", "invalid"), cancellationToken: ct);
+            Assert.Null(await reopened.ReadUnderLockAsync("fixture-a", ct));
+            Assert.Null(await reopened.InitializeUnderLockAsync("fixture-a", ct));
+            Assert.NotNull(await reopened.ReadUnderLockAsync("fixture-b", ct));
+        }
+    }
+
+    [OfflinePackIntegrationFact]
     public async Task CurrentPublicationReadIsExactAndNeverFallsBackToPreviousOrUnboundPointer()
     {
         using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
