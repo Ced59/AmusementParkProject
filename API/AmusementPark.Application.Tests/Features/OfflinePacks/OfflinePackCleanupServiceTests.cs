@@ -20,6 +20,49 @@ public sealed class OfflinePackCleanupServiceTests
         Assert.Equal(0, await service.RunBatchAsync(CancellationToken.None));
     }
 
+    [Fact]
+    public async Task IncompletePublicationInventoryNeverTouchesStorageAndReleasesBothFences()
+    {
+        Mock<IOfflinePackMaintenanceFence> fence = new(MockBehavior.Strict);
+        Mock<IOfflinePackGenerationLock> mutex = new(MockBehavior.Strict);
+        OfflinePackTestLockHandle readerHandle = new();
+        OfflinePackTestLockHandle writerHandle = new();
+        fence.Setup(x => x.TryEnterAsync(It.IsAny<CancellationToken>())).ReturnsAsync(readerHandle);
+        mutex.Setup(x => x.TryAcquireAsync(It.IsAny<CancellationToken>())).ReturnsAsync(writerHandle);
+        Mock<IOfflinePackCleanupInventory> inventory = new(MockBehavior.Strict);
+        inventory.Setup(x => x.ReadPublicationsAsync(It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new FormatException("fixture late cursor failure"));
+        Mock<IOfflinePackCleanupObjectStore> objects = new(MockBehavior.Strict);
+        OfflinePackCleanupService service = new(fence.Object, mutex.Object, inventory.Object, objects.Object);
+
+        await Assert.ThrowsAsync<FormatException>(() => service.RunBatchAsync(CancellationToken.None));
+
+        inventory.Verify(x => x.ReadReservationsAsync(It.IsAny<CancellationToken>()), Times.Never);
+        inventory.Verify(x => x.ReleaseAbsentAsync(It.IsAny<OfflinePackStorageReservation>(), It.IsAny<CancellationToken>()), Times.Never);
+        objects.VerifyNoOtherCalls();
+        Assert.Equal(1, readerHandle.DisposeCount);
+        Assert.Equal(1, writerHandle.DisposeCount);
+    }
+
+    [Fact]
+    public async Task BusyWriterMutexNeverReadsInventoryOrTouchesStorage()
+    {
+        Mock<IOfflinePackMaintenanceFence> fence = new(MockBehavior.Strict);
+        Mock<IOfflinePackGenerationLock> mutex = new(MockBehavior.Strict);
+        OfflinePackTestLockHandle readerHandle = new();
+        fence.Setup(x => x.TryEnterAsync(It.IsAny<CancellationToken>())).ReturnsAsync(readerHandle);
+        mutex.Setup(x => x.TryAcquireAsync(It.IsAny<CancellationToken>())).ReturnsAsync((IAsyncDisposable?)null);
+        Mock<IOfflinePackCleanupInventory> inventory = new(MockBehavior.Strict);
+        Mock<IOfflinePackCleanupObjectStore> objects = new(MockBehavior.Strict);
+        OfflinePackCleanupService service = new(fence.Object, mutex.Object, inventory.Object, objects.Object);
+
+        Assert.Equal(0, await service.RunBatchAsync(CancellationToken.None));
+
+        inventory.VerifyNoOtherCalls();
+        objects.VerifyNoOtherCalls();
+        Assert.Equal(1, readerHandle.DisposeCount);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
