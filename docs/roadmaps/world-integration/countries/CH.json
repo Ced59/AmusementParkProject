@@ -6,9 +6,10 @@
   "geographicScope": "Europe — périmètre national/territorial des sources",
   "geographicGroup": "Europe",
   "coverageStatus": "Pistes sourcées ; compléments locaux requis",
-  "sourceObservationCount": 108,
+  "sourceObservationCount": 109,
   "sourceFamilies": [
     "AmusementForce",
+    "Découverte complémentaire — site officiel",
     "EAZA",
     "RCDB",
     "RCDB — Mountain Coaster",
@@ -3896,8 +3897,8 @@
       "name": "Swiss Vapeur Parc",
       "entityKind": "Park",
       "proposedEntityKind": "Park",
-      "category": "Attractions",
-      "locality": "Le Bouveret",
+      "category": "Parc à thème ferroviaire et de miniatures",
+      "locality": "Le Bouveret, Port-Valais, Valais",
       "siteId": null,
       "legacySiteIds": [],
       "presence": "NotFound",
@@ -3905,19 +3906,34 @@
       "editorialStatus": "ToQualify",
       "siteReviewStatusAtInventory": null,
       "lifecycleAtInventory": null,
-      "sourceLifecycleSignal": "Non vérifié",
-      "identityConfidence": "Piste secondaire seule",
+      "sourceLifecycleSignal": "Parc de loisirs saisonnier ; l’entrée donne accès au parc et aux tours en train illimités selon la FAQ officielle",
+      "identityConfidence": "Identité et offre de loisirs confirmées par le site officiel (FAQ et accueil indexés) et Bouveret Tourisme ; présence dans PDE à vérifier",
       "possibleMatches": [],
       "aliases": [],
       "assignedTo": null,
       "lastDataIntegrationAt": null,
       "integrationHistory": [],
-      "nextAction": "Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création.",
+      "nextAction": "Rechercher nom, alias et coordonnées via PARK_DATA_EDITOR, y compris les fiches masquées. Confirmer périmètre Park (trains miniatures, circuits, bâtiments et services), adresse précise et cycle de vie avant toute création ; intégrer selon le workflow complet sans publication anticipée.",
       "sources": [
         {
           "label": "Wikipédia (découverte)",
           "url": "https://en.wikipedia.org/wiki/List_of_amusement_parks_in_Europe#Switzerland",
           "accessedAt": "2026-10-22"
+        },
+        {
+          "label": "Swiss Vapeur Parc — site officiel",
+          "url": "https://swissvapeur.ch/",
+          "accessedAt": "2026-12-11"
+        },
+        {
+          "label": "Swiss Vapeur Parc — FAQ officielle (admission et trajets illimités)",
+          "url": "https://swissvapeur.ch/faq.html",
+          "accessedAt": "2026-12-11"
+        },
+        {
+          "label": "Bouveret Tourisme — parc et décors",
+          "url": "https://www.bouveret.ch/fr/activity/swiss-vapeur-parc-478/",
+          "accessedAt": "2026-12-11"
         }
       ]
     },

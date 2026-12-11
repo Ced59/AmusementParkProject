@@ -12,11 +12,12 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 - Recherche externe dédiée aux absences : 4 observations d’opérateurs et d’Aerophile, y compris références historiques. Comparer avec les fiches masquées ; qualifier le cycle de vie avant création.
 - Découverte du 25 novembre : Tokyo Skytree vérifiée et publiée comme tour d’observation autonome ; calendrier officiel daté, trois photos exactes et annonce Facebook publiés.
 - Découverte du 25 novembre : SHIBUYA SKY publié avec tarifs selon le créneau, horaires, trois photos exactes créditées et annonce Facebook.
+- Veille ferroviaire et miniatures du 2026-12-11 : 3 nouveaux candidats, 0 dossiers existants enrichis. Voir RAILWAY-MINIATURE-PARKS-20261211.md ; vérifier la présence PDE et le périmètre avant création.
 
 | État éditorial | Nombre |
 | --- | ---: |
 | À intégrer | 66 |
-| À qualifier | 398 |
+| À qualifier | 401 |
 | En cours | 0 |
 | Bloqué | 0 |
 | Intégration achevée | 43 |
@@ -24,11 +25,11 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 | Hors périmètre enregistré | 3 |
 | Doublon conservé | 1 |
 
-Couverture : **Pistes sourcées ; compléments locaux requis**. Observations externes : **518**. Sources : Aerophile — références constructeur, JAZA, RCDB, WAZA, Wiegand — références constructeur, Wikipédia (découverte), ZipRider — référence constructeur.
+Couverture : **Pistes sourcées ; compléments locaux requis**. Observations externes : **521**. Sources : Aerophile — références constructeur, JAZA, RCDB, WAZA, Wiegand — références constructeur, Wikipédia (découverte), ZipRider — référence constructeur, Découverte complémentaire — site officiel / tourisme.
 
 Pays proposé par rapprochement pour **0** fiches du site sans code pays au relevé ; **0** code(s) déjà renseigné(s) corrigé(s) sur source. Confirmation à effectuer avant modification de production.
 
-Parcs : **7 publiés**, **66 masqués à intégrer**, **1 masqués NotRelevant à réexaminer**, **200 candidats sans fiche**.
+Parcs : **7 publiés**, **66 masqués à intégrer**, **1 masqués NotRelevant à réexaminer**, **203 candidats sans fiche**.
 
 Standalone : **43 publiées**, **0 masquées**, **1 candidates sans fiche**. Autres dossiers : **0 types à décider**, **197 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
 
@@ -42,4 +43,4 @@ La liste est paginée pour rester lisible dans GitHub. Toutes les lignes restent
 
 - [Page 1 — lignes 1 à 250](JP/001.md)
 - [Page 2 — lignes 251 à 500](JP/002.md)
-- [Page 3 — lignes 501 à 518](JP/003.md)
+- [Page 3 — lignes 501 à 521](JP/003.md)

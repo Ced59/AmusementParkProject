@@ -6,7 +6,7 @@
   "geographicScope": "Amérique du Nord, centrale et Caraïbes — périmètre national/territorial des sources",
   "geographicGroup": "Amérique du Nord, centrale et Caraïbes",
   "coverageStatus": "Pistes sourcées ; compléments locaux requis",
-  "sourceObservationCount": 180,
+  "sourceObservationCount": 182,
   "sourceFamilies": [
     "ADG — ouverture annoncée le 20 mai 2026",
     "AZA",
@@ -22,7 +22,8 @@
     "WAZA",
     "Wiegand — références constructeur",
     "Wikipédia (découverte)",
-    "ZipRider — référence constructeur"
+    "ZipRider — référence constructeur",
+    "Découverte complémentaire — site officiel / tourisme"
   ],
   "rcdbCountryDirectory": "https://rcdb.com/r.htm?ot=3&ol=18",
   "notes": [
@@ -34,7 +35,8 @@
     "Recherche externe dédiée aux absences : 1 observations d’opérateurs et d’Aerophile, y compris références historiques. Comparer avec les fiches masquées ; qualifier le cycle de vie avant création.",
     "Contrôle supplémentaire alpine coasters : 3 références ADG, archives Sunkid ou exploitant rapprochées de dossiers déjà présents. Ne pas les compter comme de nouvelles créations.",
     "Découverte du 25 novembre : Vancouver Lookout publié avec horaires, billet à tarif dynamique et trois photographies exactes créditées.",
-    "Découverte du 25 novembre : Calgary Tower publié avec quatre tarifs officiels, horaires saisonniers et trois photographies exactes créditées."
+    "Découverte du 25 novembre : Calgary Tower publié avec quatre tarifs officiels, horaires saisonniers et trois photographies exactes créditées.",
+    "Veille ferroviaire et miniatures du 2026-12-11 : 2 nouveaux candidats, 0 dossiers existants enrichis. Voir RAILWAY-MINIATURE-PARKS-20261211.md ; vérifier la présence PDE et le périmètre avant création."
   ],
   "entries": [
     {
@@ -8101,6 +8103,69 @@
         "attractions": [],
         "rationale": "Téléphérique touristique autonome à billet propre, distinct d’un parc."
       }
+    },
+    {
+      "entryId": "CA-candidate-railway-iron-horse-park-20261211",
+      "name": "Iron Horse Park",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Airdrie, Alberta",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Train miniature à passagers recréant le chemin de fer canadien ; vérifier Park ou standalone",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Iron Horse Park",
+          "url": "https://www.travelalberta.com/listings/iron-horse-park-11386",
+          "accessedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entryId": "CA-candidate-railway-bear-creek-park-train-mini-golf-20261211",
+      "name": "Bear Creek Park Train & Mini Golf",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Surrey, British Columbia",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Train et mini-golf par même opérateur ; confirmer périmètre",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "Bear Creek Park Train",
+        "Bear Creek Park Train and Mini-Golf"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Bear Creek Park Train & Mini Golf",
+          "url": "https://www.bctrains.com/about",
+          "accessedAt": "2026-12-11"
+        }
+      ]
     }
   ]
 }
