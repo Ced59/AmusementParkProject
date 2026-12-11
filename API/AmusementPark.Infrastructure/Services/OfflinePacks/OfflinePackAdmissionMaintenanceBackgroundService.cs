@@ -8,10 +8,27 @@ namespace AmusementPark.Infrastructure.Services.OfflinePacks;
 /// <summary>Optional low-frequency reservation maintenance in the existing API process.
 /// No external scheduler, new infrastructure, object deletion or catalogue scan.
 /// The next interval starts after the previous pass completes; no overlapping ticks.</summary>
-public sealed class OfflinePackAdmissionMaintenanceBackgroundService(
-    IServiceScopeFactory scopes, ILogger<OfflinePackAdmissionMaintenanceBackgroundService> logger) : BackgroundService
+public sealed class OfflinePackAdmissionMaintenanceBackgroundService : BackgroundService
 {
     internal static readonly TimeSpan Interval = TimeSpan.FromMinutes(5);
+    private readonly IServiceScopeFactory scopes;
+    private readonly ILogger<OfflinePackAdmissionMaintenanceBackgroundService> logger;
+    private readonly Func<TimeSpan, CancellationToken, Task> delay;
+
+    public OfflinePackAdmissionMaintenanceBackgroundService(IServiceScopeFactory scopes,
+        ILogger<OfflinePackAdmissionMaintenanceBackgroundService> logger)
+        : this(scopes, logger, Task.Delay)
+    {
+    }
+
+    internal OfflinePackAdmissionMaintenanceBackgroundService(IServiceScopeFactory scopes,
+        ILogger<OfflinePackAdmissionMaintenanceBackgroundService> logger,
+        Func<TimeSpan, CancellationToken, Task> delay)
+    {
+        this.scopes = scopes;
+        this.logger = logger;
+        this.delay = delay;
+    }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -19,7 +36,7 @@ public sealed class OfflinePackAdmissionMaintenanceBackgroundService(
         {
             while (!stoppingToken.IsCancellationRequested)
             {
-                await Task.Delay(Interval, stoppingToken);
+                await delay(Interval, stoppingToken);
                 await RunOnceAsync(stoppingToken);
             }
         }
