@@ -249,6 +249,63 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
     }
 
     [OfflinePackIntegrationFact]
+    public async Task CleanupInventoryReadsAllPagesAndRejectsLateMalformedOrOversizedState()
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        OfflinePackGenerationLock mutex = new(db);
+        await using IAsyncDisposable? handle = await mutex.TryAcquireAsync(ct);
+        Assert.NotNull(handle);
+        OfflinePackPublicationRepository publications = new(db);
+        for (int i = 1; i <= 40; i++)
+        {
+            OfflinePackPublication first = Publication(1);
+            first = first with { Request = first.Request with { ParkId = $"fixture-park-{i:D3}" } };
+            Assert.True(await publications.TryCommitAsync(first, ct));
+            OfflinePackPublication next = Publication(2);
+            next = next with { Request = next.Request with { ParkId = first.Request.ParkId },
+                Envelope = Object(i == 40 ? 'c' : 'b') };
+            Assert.True(await publications.TryCommitAsync(next, ct));
+        }
+        OfflinePackCleanupInventory inventory = new(db);
+        IReadOnlyList<OfflinePackPublicationState> states = await inventory.ReadPublicationsAsync(ct);
+        Assert.Equal(40, states.Count);
+        Assert.All(states, x => Assert.Empty(x.Retired));
+        Assert.Equal("fixture-park-040", states[^1].Current.Request.ParkId);
+        OfflinePackStorageReservation[] reservations = new[] { 'a', 'b', 'c', 'd' }
+            .Select(c => new OfflinePackStorageReservation(new string(c, 64), 100)).ToArray();
+        Assert.Equal(new string('d', 64), Assert.Single(OfflinePackCleanupPlanner.Plan(states, reservations)).Sha256);
+
+        IMongoCollection<BsonDocument> pointers = db.GetCollection<BsonDocument>("offlinePackPublications");
+        FilterDefinition<BsonDocument> late = Builders<BsonDocument>.Filter.Eq("_id", "v1:fixture-park-040:fr:essential");
+        BsonDocument valid = await pointers.Find(late).SingleAsync(ct);
+        Assert.Single(valid["retired"].AsBsonArray); // metadata remains on disk
+        await pointers.UpdateOneAsync(late, Builders<BsonDocument>.Update.Set("retired",
+            new BsonArray { new BsonDocument { { "revisionId", "r2" }, { "sequence", 1L }, { "wasApproved", true } } }),
+            cancellationToken: ct);
+        await Assert.ThrowsAsync<FormatException>(() => inventory.ReadPublicationsAsync(ct));
+        await pointers.ReplaceOneAsync(late, valid, cancellationToken: ct);
+
+        BsonDocument mismatched = valid.DeepClone().AsBsonDocument;
+        mismatched["_id"] = "v1:wrong-scope:fr:essential";
+        await pointers.InsertOneAsync(mismatched, cancellationToken: ct);
+        await Assert.ThrowsAsync<FormatException>(() => inventory.ReadPublicationsAsync(ct));
+        await pointers.DeleteOneAsync(Builders<BsonDocument>.Filter.Eq("_id", mismatched["_id"]), ct);
+
+        BsonDocument[] extra = Enumerable.Range(41, OfflinePackCleanupPlanner.MaximumScopes + 1 - 40).Select(i =>
+        {
+            BsonDocument value = valid.DeepClone().AsBsonDocument;
+            string park = $"fixture-park-{i:D3}";
+            value["_id"] = $"v1:{park}:fr:essential";
+            value["current"]["parkId"] = park;
+            return value;
+        }).ToArray();
+        await pointers.InsertManyAsync(extra, cancellationToken: ct);
+        await Assert.ThrowsAsync<FormatException>(() => inventory.ReadPublicationsAsync(ct));
+    }
+
+    [OfflinePackIntegrationFact]
     public async Task CurrentPublicationReadIsExactAndNeverFallsBackToPreviousOrUnboundPointer()
     {
         using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
