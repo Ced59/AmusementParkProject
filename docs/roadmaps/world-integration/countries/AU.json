@@ -6,7 +6,7 @@
   "geographicScope": "Océanie — périmètre national/territorial des sources",
   "geographicGroup": "Océanie",
   "coverageStatus": "Pistes sourcées ; compléments locaux requis",
-  "sourceObservationCount": 132,
+  "sourceObservationCount": 136,
   "sourceFamilies": [
     "Aerophile — références constructeur",
     "AmusementForce",
@@ -17,7 +17,8 @@
     "Site officiel (attraction autonome)",
     "WAZA",
     "Wiegand — références constructeur",
-    "Wikipédia (découverte)"
+    "Wikipédia (découverte)",
+    "Découverte complémentaire — site officiel / tourisme"
   ],
   "rcdbCountryDirectory": "https://rcdb.com/r.htm?ot=3&ol=26796",
   "notes": [
@@ -27,7 +28,8 @@
     "Couverture : Pistes sourcées ; compléments locaux requis. Un pays sans ligne n’est jamais déclaré terminé.",
     "Revue standalone du 22 octobre : 17 observations supplémentaires d’installations, avant dédoublonnage. Le constructeur ou RCDB ne prouve pas l’autonomie par rapport à un parc.",
     "Recherche externe dédiée aux absences : 2 observations d’opérateurs et d’Aerophile, y compris références historiques. Comparer avec les fiches masquées ; qualifier le cycle de vie avant création.",
-    "Découverte du 25 novembre : Melbourne Skydeck vérifié et publié comme plateforme autonome avec tarifs de départ dynamiques, exception du Nouvel An et trois photos exactes."
+    "Découverte du 25 novembre : Melbourne Skydeck vérifié et publié comme plateforme autonome avec tarifs de départ dynamiques, exception du Nouvel An et trois photos exactes.",
+    "Veille ferroviaire et miniatures du 2026-12-11 : 4 nouveaux candidats, 0 dossiers existants enrichis. Voir RAILWAY-MINIATURE-PARKS-20261211.md ; vérifier la présence PDE et le périmètre avant création."
   ],
   "entries": [
     {
@@ -4308,6 +4310,136 @@
         "attractions": [],
         "rationale": "Belvédère au sommet de Q1 avec entrée et horaires propres ; SkyPoint Climb est une activité distincte. Aucun Park parent trouvé."
       }
+    },
+    {
+      "entryId": "AU-candidate-railway-cockington-green-gardens-20261211",
+      "name": "Cockington Green Gardens",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Nicholls, Canberra, ACT",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Miniatures, train à vapeur à passagers et jeux",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "Cockington Green"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Cockington Green Gardens",
+          "url": "https://cockingtongreen.com.au/plan-your-visit/",
+          "accessedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entryId": "AU-candidate-railway-cobden-miniature-railway-and-mini-golf-park-20261211",
+      "name": "Cobden Miniature Railway and Mini Golf Park",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Cobden, Victoria",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Train miniature, mini-golf, jeux; confirmer unité d'exploitation",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "Cobden Miniature Railway Park",
+        "Cobden Miniature Railway and Mini Golf"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Cobden Miniature Railway and Mini Golf Park",
+          "url": "https://cobden.org.au/cobden-miniature-railway/",
+          "accessedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entryId": "AU-candidate-railway-amaze-miniature-park-20261211",
+      "name": "Amaze Miniature Park",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Barragup, Western Australia",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Maquettes ferroviaires interactives, labyrinthe, mini-golf, jeux",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "Abingdon Miniature Village",
+        "Amaze Miniature Village"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Amaze Miniature Park",
+          "url": "https://www.amazeminiaturepark.com.au/",
+          "accessedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entryId": "AU-candidate-railway-yarralumla-play-station-20261211",
+      "name": "Yarralumla Play Station",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Yarralumla, Canberra, ACT",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Labyrinthe, mini-golf, ferme et train historique temporairement indisponible",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "Weston Park Miniature Railway"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Yarralumla Play Station",
+          "url": "https://www.yarraps.com.au/",
+          "accessedAt": "2026-12-11"
+        }
+      ]
     }
   ]
 }

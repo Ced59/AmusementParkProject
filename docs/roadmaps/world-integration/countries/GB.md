@@ -13,11 +13,12 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 - Contrôle supplémentaire alpine coasters : 1 références ADG, archives Sunkid ou exploitant rapprochées de dossiers déjà présents. Ne pas les compter comme de nouvelles créations.
 - Découverte du 25 novembre : The View from The Shard publié avec tarifs officiels, calendrier à exceptions et trois photos exactes créditées.
 - Découverte du 25 novembre : Sky Garden publié avec réservation gratuite, fermetures officielles et trois photos exactes créditées.
+- Veille ferroviaire et miniatures du 2026-12-11 : 8 nouveaux candidats, 0 dossiers existants enrichis. Voir RAILWAY-MINIATURE-PARKS-20261211.md ; vérifier la présence PDE et le périmètre avant création.
 
 | État éditorial | Nombre |
 | --- | ---: |
 | À intégrer | 90 |
-| À qualifier | 288 |
+| À qualifier | 296 |
 | En cours | 0 |
 | Bloqué | 0 |
 | Intégration achevée | 15 |
@@ -25,11 +26,11 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 | Hors périmètre enregistré | 27 |
 | Doublon conservé | 1 |
 
-Couverture : **Pistes sourcées ; compléments locaux requis**. Observations externes : **460**. Sources : Aerophile — références constructeur, AmusementForce, BIAZA, Découverte complémentaire — site officiel, EAZA, RCDB, RCDB — Mountain Coaster, Site officiel (attraction autonome), Source officielle complémentaire, Sunkid — archive de projets, WAZA, Wiegand — références constructeur, Wikipédia (découverte).
+Couverture : **Pistes sourcées ; compléments locaux requis**. Observations externes : **468**. Sources : Aerophile — références constructeur, AmusementForce, BIAZA, Découverte complémentaire — site officiel, EAZA, RCDB, RCDB — Mountain Coaster, Site officiel (attraction autonome), Source officielle complémentaire, Sunkid — archive de projets, WAZA, Wiegand — références constructeur, Wikipédia (découverte), Découverte complémentaire — site officiel / tourisme.
 
 Pays proposé par rapprochement pour **0** fiches du site sans code pays au relevé ; **0** code(s) déjà renseigné(s) corrigé(s) sur source. Confirmation à effectuer avant modification de production.
 
-Parcs : **9 publiés**, **90 masqués à intégrer**, **26 masqués NotRelevant à réexaminer**, **254 candidats sans fiche**.
+Parcs : **9 publiés**, **90 masqués à intégrer**, **26 masqués NotRelevant à réexaminer**, **262 candidats sans fiche**.
 
 Standalone : **15 publiées**, **0 masquées**, **0 candidates sans fiche**. Autres dossiers : **6 types à décider**, **27 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
 
@@ -42,4 +43,4 @@ Chaque candidat passe par une qualification avant création. Le type proposé ne
 La liste est paginée pour rester lisible dans GitHub. Toutes les lignes restent dans le JSON national.
 
 - [Page 1 — lignes 1 à 250](GB/001.md)
-- [Page 2 — lignes 251 à 430](GB/002.md)
+- [Page 2 — lignes 251 à 438](GB/002.md)

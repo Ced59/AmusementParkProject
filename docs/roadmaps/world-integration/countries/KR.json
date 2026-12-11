@@ -6,7 +6,7 @@
   "geographicScope": "Asie — périmètre national/territorial des sources",
   "geographicGroup": "Asie",
   "coverageStatus": "Pistes sourcées ; compléments locaux requis",
-  "sourceObservationCount": 112,
+  "sourceObservationCount": 114,
   "sourceFamilies": [
     "AZA",
     "Aerophile — références constructeur",
@@ -16,7 +16,8 @@
     "WAZA",
     "Wiegand — références constructeur",
     "Wikipédia (découverte)",
-    "ZipRider — référence constructeur"
+    "ZipRider — référence constructeur",
+    "Découverte complémentaire — site officiel / tourisme"
   ],
   "rcdbCountryDirectory": "https://rcdb.com/r.htm?ot=3&ol=26572",
   "notes": [
@@ -28,7 +29,8 @@
     "Recherche externe dédiée aux absences : 5 observations d’opérateurs et d’Aerophile, y compris références historiques. Comparer avec les fiches masquées ; qualifier le cycle de vie avant création.",
     "SEOUL SKY : belvédère à billet propre créé et publié le 25 novembre 2026 avec trois photos libres, huit descriptions et publication Facebook. Date de dernière intégration de données conservée dans l’historique.",
     "N SEOUL TOWER : observatoire à billet propre créé et publié le 25 novembre 2026 avec trois photos, huit descriptions et publication Facebook. Fermeture de l’observatoire annoncée pour janvier à mars 2027 ; suivi requis de la réouverture.",
-    "Namsan Cable Car : téléphérique autonome créé et publié le 25 novembre 2026 avec six tarifs sur place, horaires, deux conditions, ouverture 1962, trois photos libres exactes, huit descriptions et publication Facebook. Météo et prolongation des horaires suivies dans le backlog permanent."
+    "Namsan Cable Car : téléphérique autonome créé et publié le 25 novembre 2026 avec six tarifs sur place, horaires, deux conditions, ouverture 1962, trois photos libres exactes, huit descriptions et publication Facebook. Météo et prolongation des horaires suivies dans le backlog permanent.",
+    "Veille ferroviaire et miniatures du 2026-12-11 : 2 nouveaux candidats, 0 dossiers existants enrichis. Voir RAILWAY-MINIATURE-PARKS-20261211.md ; vérifier la présence PDE et le périmètre avant création."
   ],
   "entries": [
     {
@@ -5260,6 +5262,72 @@
         "currentImageId": "7f2633890159446994bc862c04009fc9",
         "auditPath": "docs/roadmaps/world-integration/evidence/standalone-kr-busan-tower-20261128/audit.json"
       }
+    },
+    {
+      "entryId": "KR-candidate-railway-high-1-choo-choo-park-20261211",
+      "name": "High 1 Choo Choo Park",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Dogye-eup, Samcheok, Gangwon",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Resort ferroviaire : mini-train, train à rebroussements, vélorail, loisirs familiaux",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "하이원 추추파크"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — High 1 Choo Choo Park",
+          "url": "https://www.choochoopark.com/view/viewLink.do?page=homepage%2FENG%2Fcompany%2Fintro",
+          "accessedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entryId": "KR-candidate-railway-seomjingang-train-village-20261211",
+      "name": "Seomjingang Train Village",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Gokseong, Jeollanam-do",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Village ferroviaire train vapeur, vélorail et attractions du parc",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "Gokseong Seomjin River Train Village",
+        "섬진강기차마을",
+        "Gokseong Train Village"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Seomjingang Train Village",
+          "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=94313",
+          "accessedAt": "2026-12-11"
+        }
+      ]
     }
   ]
 }
