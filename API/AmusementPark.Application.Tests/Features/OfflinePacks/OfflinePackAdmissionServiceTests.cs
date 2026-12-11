@@ -1,3 +1,4 @@
+using System.Text.Json;
 using AmusementPark.Application.Features.BackgroundJobs.Models;
 using AmusementPark.Application.Features.BackgroundJobs.Ports;
 using AmusementPark.Application.Features.OfflinePacks.Models;
@@ -30,6 +31,7 @@ public sealed class OfflinePackAdmissionServiceTests
         if (enabled && approved)
         {
             ledger.Setup(x => x.TryReserveAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+            ledger.Setup(x => x.ReconcileTerminalAsync(It.IsAny<CancellationToken>())).ReturnsAsync(0);
         }
         Mock<IOfflinePackGenerationLock> mutex = new(MockBehavior.Strict);
         if (enabled)
@@ -52,6 +54,38 @@ public sealed class OfflinePackAdmissionServiceTests
             new Mock<IOfflinePackAdmissionLedger>(MockBehavior.Strict).Object,
             new Mock<IDurableBackgroundJobRepository>(MockBehavior.Strict).Object, mutex.Object);
         Assert.Null(await service.TryEnqueueAsync(request, CancellationToken.None));
+    }
+
+    [Theory]
+    [InlineData(DurableBackgroundJobStatus.Pending, false)]
+    [InlineData(DurableBackgroundJobStatus.DeadLetter, true)]
+    [InlineData(DurableBackgroundJobStatus.Cancelled, true)]
+    [InlineData(DurableBackgroundJobStatus.Succeeded, true)]
+    public async Task FullQuotaRecoversThenEnqueuesAndTerminalReplayReconciles(DurableBackgroundJobStatus status, bool terminal)
+    {
+        OfflinePackBuildRequest request = new("fixture-park", "fixture-r1", 1, "fr", "essential");
+        OfflinePackBuildInput fixture = OfflinePackBuilderTests.Fixture();
+        Mock<IOfflinePackProjectionApprovalReader> approvals = new(MockBehavior.Strict);
+        approvals.Setup(x => x.ReadAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(
+            new OfflinePackProjectionApproval(new string('a',64), fixture.CatalogRightId, fixture.ManifestTemplate, fixture.ValidationContext));
+        Mock<IOfflinePackAdmissionLedger> ledger = new(MockBehavior.Strict);
+        ledger.SetupSequence(x => x.TryReserveAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(false).ReturnsAsync(true);
+        ledger.Setup(x => x.ReconcileTerminalAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
+        Mock<IOfflinePackGenerationLock> mutex = new(MockBehavior.Strict);
+        OfflinePackTestLockHandle handle = new();
+        mutex.Setup(x => x.TryAcquireAsync(It.IsAny<CancellationToken>())).ReturnsAsync(handle);
+        DateTime now = DateTime.UtcNow;
+        DurableBackgroundJob job = new("fixture-job", OfflinePackGenerationJobHandler.Kind, null, request.IdempotencyKey, 1,
+            JsonSerializer.SerializeToElement(request), null, null, status, 0, 0, now, null, null, null, now, now,
+            terminal ? now : null, null, null);
+        Mock<IDurableBackgroundJobRepository> jobs = new(MockBehavior.Strict);
+        jobs.Setup(x => x.EnqueueExactAsync(It.Is<EnqueueExactBackgroundJobRequest>(q => q.IdempotencyKey == request.IdempotencyKey),
+            It.IsAny<CancellationToken>())).ReturnsAsync(job);
+        OfflinePackAdmissionService service = new(new(true), approvals.Object, ledger.Object, jobs.Object, mutex.Object);
+        Assert.Same(job, await service.TryEnqueueAsync(request, CancellationToken.None));
+        ledger.Verify(x => x.TryReserveAsync(request, It.IsAny<CancellationToken>()), Times.Exactly(2));
+        ledger.Verify(x => x.ReconcileTerminalAsync(It.IsAny<CancellationToken>()), Times.Exactly(terminal ? 2 : 1));
+        Assert.Equal(1, handle.DisposeCount);
     }
 
     [Fact]

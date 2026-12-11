@@ -12,6 +12,7 @@ using AmusementPark.Infrastructure.Persistence.Mongo.Documents.Images;
 using AmusementPark.Infrastructure.Configuration.Mongo;
 using AmusementPark.Infrastructure.Persistence.Mongo.Documents.Parks;
 using AmusementPark.Infrastructure.Persistence.Mongo.Documents.Common;
+using AmusementPark.Infrastructure.Persistence.Mongo.Documents.BackgroundJobs;
 using Apf.Mobile.PackContracts;
 using Moq;
 using AmusementPark.Application.Features.OfflinePacks.Models;
@@ -138,6 +139,65 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
         Assert.True(await ledger.ReleaseCommittedAsync(Request(2), ct)); // current exact identity
         Assert.True(await ledger.TryReserveAsync(Request(101), ct));
         Assert.False(await ledger.TryReserveAsync(Request(102), ct));
+    }
+
+    [OfflinePackIntegrationFact]
+    public async Task TerminalRecoveryReleasesOnlyExactFinishedJobsAndKeepsMissingOrAmbiguousSlots()
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        MongoDbSettings settings = new() { DurableBackgroundJobsCollectionName = "fixturePackJobs" };
+        OfflinePackAdmissionLedger ledger = new(db, settings);
+        OfflinePackPublicationRepository publications = new(db);
+        OfflinePackGenerationLock mutex = new(db);
+        await using IAsyncDisposable? handle = await mutex.TryAcquireAsync(ct);
+        Assert.NotNull(handle);
+        for (int i = 1; i <= OfflinePackAdmissionLedger.MaximumPilotReservations; i++)
+        {
+            Assert.True(await ledger.TryReserveAsync(Request(i), ct));
+        }
+        IMongoCollection<DurableBackgroundJobDocument> jobs = db.GetCollection<DurableBackgroundJobDocument>(settings.DurableBackgroundJobsCollectionName);
+        DurableBackgroundJobDocument Job(int i, DurableBackgroundJobStatus status) => new()
+        {
+            Kind = OfflinePackGenerationJobHandler.Kind, IdempotencyKey = Request(i).IdempotencyKey,
+            PayloadVersion = 1, PayloadJson = JsonSerializer.Serialize(Request(i)), Status = status,
+            CompletedAtUtc = DateTime.UtcNow
+        };
+        DurableBackgroundJobDocument leased = Job(3, DurableBackgroundJobStatus.DeadLetter);
+        leased.LeaseToken = "fixture-token";
+        DurableBackgroundJobDocument wrongPayload = Job(4, DurableBackgroundJobStatus.Cancelled);
+        wrongPayload.PayloadJson = JsonSerializer.Serialize(Request(5));
+        DurableBackgroundJobDocument incomplete = Job(8, DurableBackgroundJobStatus.Cancelled);
+        incomplete.CompletedAtUtc = null;
+        await jobs.InsertManyAsync(new[]
+        {
+            Job(1, DurableBackgroundJobStatus.DeadLetter), Job(2, DurableBackgroundJobStatus.Cancelled),
+            leased, wrongPayload, Job(5, DurableBackgroundJobStatus.Pending),
+            Job(6, DurableBackgroundJobStatus.Succeeded), Job(7, DurableBackgroundJobStatus.Succeeded), incomplete
+        }, cancellationToken: ct);
+        // Only job 7 has independent proof of a committed publication.
+        Assert.True(await publications.TryCommitAsync(Publication(7), ct));
+        Assert.False(await ledger.TryReserveAsync(Request(100), ct));
+        Assert.Equal(3, await ledger.ReconcileTerminalAsync(ct));
+        Assert.Equal(0, await ledger.ReconcileTerminalAsync(ct));
+        foreach (int i in new[] { 1, 2, 7 })
+        {
+            Assert.False(await ledger.IsReservedAsync(Request(i), ct));
+        }
+        foreach (int i in new[] { 3, 4, 5, 6, 8, 9 })
+        {
+            Assert.True(await ledger.IsReservedAsync(Request(i), ct));
+        }
+        foreach (int i in new[] { 100, 101, 102 })
+        {
+            Assert.True(await ledger.TryReserveAsync(Request(i), ct));
+        }
+        Assert.False(await ledger.TryReserveAsync(Request(103), ct));
+        // A deleted job is not proof of terminal completion.
+        await jobs.DeleteManyAsync(Builders<DurableBackgroundJobDocument>.Filter.Empty, ct);
+        Assert.Equal(0, await ledger.ReconcileTerminalAsync(ct));
+        Assert.False(await ledger.TryReserveAsync(Request(104), ct));
     }
 
     [OfflinePackIntegrationFact]

@@ -1,6 +1,20 @@
 {
-  "version": "6.0.58",
+  "version": "6.0.59",
   "history": [
+    {
+      "version": "6.0.59",
+      "releasedAt": "2026-12-11",
+      "labels": {
+        "fr": "Préparation de l’application mobile",
+        "en": "Mobile app preparation",
+        "de": "Vorbereitung der mobilen App",
+        "nl": "Voorbereiding van de mobiele app",
+        "it": "Preparazione dell’app mobile",
+        "es": "Preparación de la aplicación móvil",
+        "pl": "Przygotowanie aplikacji mobilnej",
+        "pt": "Preparação da aplicação móvel"
+      }
+    },
     {
       "version": "6.0.58",
       "releasedAt": "2026-12-11",
