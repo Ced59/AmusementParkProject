@@ -65,7 +65,9 @@ public sealed class OfflinePackPublicationRepository : IOfflinePackPublicationSt
         }
         OfflinePackPublicationState state = Decode(document);
         if (!OfflinePackPublicationTransition.SameScope(state.Current.Request, request))
+        {
             return false;
+        }
         return state.Current.Request == request && OfflinePackPublicationTransition.HasApprovalBinding(state.Current)
             || state.Previous is OfflinePackPublication previous && previous.Request == request
                 && OfflinePackPublicationTransition.HasApprovalBinding(previous)
@@ -157,7 +159,9 @@ public sealed class OfflinePackPublicationRepository : IOfflinePackPublicationSt
     {
         BsonArray retired = document.GetValue("retired", new BsonArray()).AsBsonArray;
         if (retired.Count > OfflinePackPublicationTransition.MaximumRetiredRevisions)
+        {
             throw new FormatException("pack_retired_history");
+        }
         OfflinePackPublicationState state = new(DecodePublication(document["current"].AsBsonDocument),
             document["previous"].IsBsonNull ? null : DecodePublication(document["previous"].AsBsonDocument))
         {
@@ -169,7 +173,9 @@ public sealed class OfflinePackPublicationRepository : IOfflinePackPublicationSt
             }).ToArray()
         };
         if (!OfflinePackPublicationTransition.IsValidState(state))
+        {
             throw new FormatException("pack_publication_state");
+        }
         return state;
     }
 

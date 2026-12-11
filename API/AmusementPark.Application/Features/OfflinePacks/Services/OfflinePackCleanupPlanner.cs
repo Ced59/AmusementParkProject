@@ -38,7 +38,9 @@ public static class OfflinePackCleanupPlanner
         foreach (OfflinePackPublicationState state in states)
         {
             if (!OfflinePackPublicationTransition.IsValidState(state))
+            {
                 throw new FormatException("pack_cleanup_publication_state");
+            }
             OfflinePackPublication current = state.Current;
             if (!scopes.Add((current.Request.ParkId, current.Request.Locale, current.Request.Tier)))
             {

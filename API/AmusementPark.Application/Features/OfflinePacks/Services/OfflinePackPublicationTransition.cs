@@ -42,7 +42,9 @@ public static class OfflinePackPublicationTransition
     public static bool IsValidState(OfflinePackPublicationState state)
     {
         if (!IsValid(state.Current) || state.Retired.Count > MaximumRetiredRevisions)
+        {
             return false;
+        }
         OfflinePackPublication current = state.Current;
         long upper = current.Request.RevisionSequence;
         HashSet<string> ids = new(StringComparer.Ordinal) { current.Request.RevisionId };
@@ -50,7 +52,9 @@ public static class OfflinePackPublicationTransition
         {
             if (!IsValid(previous) || !SameScope(current.Request, previous.Request)
                 || previous.Request.RevisionSequence >= upper || !ids.Add(previous.Request.RevisionId))
+            {
                 return false;
+            }
             upper = previous.Request.RevisionSequence;
         }
         long last = 0;
@@ -59,7 +63,9 @@ public static class OfflinePackPublicationTransition
             if (retired.RevisionId is null || !RevisionId.IsMatch(retired.RevisionId)
                 || retired.RevisionSequence <= last || retired.RevisionSequence >= upper
                 || !ids.Add(retired.RevisionId))
+            {
                 return false;
+            }
             last = retired.RevisionSequence;
         }
         return true;
@@ -103,10 +109,14 @@ public static class OfflinePackPublicationTransition
         // hashes. Known old job identities remain replayable, never republishable.
         List<OfflinePackRetiredRevision> history = new(state.Retired);
         if (state.Previous is { } previous)
+        {
             history.Add(Retire(previous));
+        }
         history.Add(Retire(current));
         if (history.Count > MaximumRetiredRevisions)
+        {
             return null;
+        }
         return new(candidate, null) { Retired = history.ToArray() };
     }
 
