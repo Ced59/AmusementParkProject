@@ -29,6 +29,9 @@ internal class PackTrustSnapshot(
         entries = keys.associate { it.id to it.copy(spki = it.spki.copyOf()) }
     }
 
+    /** Refuse reuse of a pack key as the independent UTC authority. Includes revoked keys. */
+    fun containsKeyMaterial(spki: ByteArray): Boolean = entries.values.any { it.spki.contentEquals(spki) }
+
     fun activeKeys(context: PackValidationContext): Map<String, ByteArray> {
         require(context.clockTrusted && context.notBeforeTime <= context.now && context.now < validUntil) { "trust" }
         return entries.values.filter { it.id !in revokedIds &&

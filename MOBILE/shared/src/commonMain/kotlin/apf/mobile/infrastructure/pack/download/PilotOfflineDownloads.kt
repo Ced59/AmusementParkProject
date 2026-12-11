@@ -16,6 +16,7 @@ internal class PilotOfflineDownloads(
     private val coordinator: PilotPackInstallCoordinator,
     private val store: ManagedLocalPilotPackStore,
     private val admission: (Boolean) -> PilotPackAdmission,
+    private val refreshTrustedTime: suspend () -> Boolean,
 ) : OfflineDownloads {
     private val operations = Mutex()
     private var consent: Pair<OfflineDownloadOffer, PilotPackPreview>? = null
@@ -28,6 +29,7 @@ internal class PilotOfflineDownloads(
 
     override suspend fun inspect(): CatalogResult<OfflineDownloadOffer?> = exclusive {
         consent = null
+        if (!refreshTrustedTime()) return@exclusive CatalogResult.InvalidResponse
         when (val ready = repository.readiness(parkId, "fr")) {
             is CatalogResult.Data -> {
                 val offer = ready.value as? PilotPackReadiness.Available
@@ -59,6 +61,7 @@ internal class PilotOfflineDownloads(
         consent = null
         removal = null
         if (accepted == null || accepted.first !== offer) return@exclusive CatalogResult.InvalidResponse
+        if (!refreshTrustedTime()) return@exclusive CatalogResult.InvalidResponse
         when (val result = coordinator.install(accepted.second, { state ->
             progress(when (state) {
                 PilotPackProgress.Checking -> OfflineDownloadProgress.Checking

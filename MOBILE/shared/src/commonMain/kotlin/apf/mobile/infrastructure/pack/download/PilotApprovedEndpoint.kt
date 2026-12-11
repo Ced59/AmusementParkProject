@@ -6,9 +6,11 @@ package apf.mobile.infrastructure.pack.download
  * No URL discovery, fallback to the public API, credentials, query or fragments.
  */
 internal class PilotApprovedEndpoint(val baseUrl: String) {
+    val host: String
+
     init {
         val match = requireNotNull(pattern.matchEntire(baseUrl)) { "pilot_endpoint" }
-        val host = match.groupValues[1]
+        host = match.groupValues[1]
         require(host.length <= 253 && host.split('.').all {
             it.length in 1..63 && it.first().isLetterOrDigit() && it.last().isLetterOrDigit()
         })
