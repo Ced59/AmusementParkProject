@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pilot_download_title">Wizyta offline</string>
+    <string name="pilot_download_hint">Pobierz dostępny katalog do użycia bez połączenia. Pobieranie wymaga potwierdzenia.</string>
+    <string name="pilot_check">Sprawdź dostępność</string>
+    <string name="pilot_language">Język: francuski · Podstawowy</string>
+    <string name="pilot_sizes">Pobieranie: %1$s KiB · Wymagane wolne miejsce: %2$s KiB</string>
+    <string name="pilot_expiry">Ważny do: %1$s (UTC)</string>
+    <string name="pilot_credits">Źródła</string>
+    <string name="pilot_allow_metered">Zezwól na dane mobilne lub sieć z limitem</string>
+    <string name="pilot_confirm">Potwierdź pobieranie</string>
+    <string name="pilot_progress">Zweryfikowano: %1$s / %2$s KiB</string>
+    <string name="pilot_verifying">Weryfikacja katalogu…</string>
+    <string name="pilot_installing">Instalowanie na urządzeniu…</string>
+    <string name="pilot_pause">Wstrzymaj</string>
+    <string name="pilot_unavailable">Brak nowego dostępnego pakietu.</string>
+    <string name="pilot_failed">Nie ukończono. Sprawdź połączenie, miejsce i dostępność.</string>
+    <string name="pilot_paused">Zatrzymano. Sprawdź zainstalowaną kopię i dostępność, aby wznowić.</string>
+    <string name="pilot_installed">Katalog zainstalowany.</string>
+    <string name="pilot_my_downloads">Moje pobrania</string>
+    <string name="pilot_copy_checked">Kopia zweryfikowana przy ostatnim sprawdzeniu.</string>
+    <string name="pilot_copy_unavailable">Kopia obecnie niedostępna.</string>
+    <string name="pilot_remove">Usuń pobranie</string>
+    <string name="pilot_remove_hint">Usunąć tę kopię? Historia wizyt zostanie zachowana.</string>
+    <string name="pilot_no_copy">Brak zainstalowanej kopii.</string>
+    <string name="pilot_removed">Pobranie usunięte.</string>
+    <string name="pilot_cleanup_pending">Kopia odłączona. Czyszczenie plików oczekuje.</string>
+    <string name="pilot_open_local">Otwórz offline</string>
+    <string name="pilot_summary_checked">Lokalne podsumowanie zweryfikowane podczas ostatniej kontroli.</string>
+    <string name="pilot_summary_counts">Strefy: %1$d · Elementy: %2$d</string>
+</resources>

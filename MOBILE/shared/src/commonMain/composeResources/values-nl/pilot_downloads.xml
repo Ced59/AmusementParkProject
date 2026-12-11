@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pilot_download_title">Offlinebezoek</string>
+    <string name="pilot_download_hint">Download de beschikbare catalogus voor gebruik zonder verbinding. Geen download zonder bevestiging.</string>
+    <string name="pilot_check">Beschikbaarheid controleren</string>
+    <string name="pilot_language">Taal: Frans · Essentieel</string>
+    <string name="pilot_sizes">Download: %1$s KiB · Vrije ruimte nodig: %2$s KiB</string>
+    <string name="pilot_expiry">Geldig tot: %1$s (UTC)</string>
+    <string name="pilot_credits">Credits</string>
+    <string name="pilot_allow_metered">Mobiele data of wifi met datalimiet toestaan</string>
+    <string name="pilot_confirm">Download bevestigen</string>
+    <string name="pilot_progress">Gecontroleerd: %1$s / %2$s KiB</string>
+    <string name="pilot_verifying">Catalogus controleren…</string>
+    <string name="pilot_installing">Installeren op dit apparaat…</string>
+    <string name="pilot_pause">Pauzeren</string>
+    <string name="pilot_unavailable">Geen nieuwe geschikte download beschikbaar.</string>
+    <string name="pilot_failed">Niet voltooid. Controleer verbinding, ruimte en beschikbaarheid.</string>
+    <string name="pilot_paused">Gestopt. Controleer de geïnstalleerde kopie en beschikbaarheid om te hervatten.</string>
+    <string name="pilot_installed">Catalogus geïnstalleerd.</string>
+    <string name="pilot_my_downloads">Mijn downloads</string>
+    <string name="pilot_copy_checked">Kopie bij laatste controle geverifieerd.</string>
+    <string name="pilot_copy_unavailable">Kopie momenteel niet bruikbaar.</string>
+    <string name="pilot_remove">Download verwijderen</string>
+    <string name="pilot_remove_hint">Deze geïnstalleerde kopie verwijderen? Je bezoekgeschiedenis blijft behouden.</string>
+    <string name="pilot_no_copy">Geen geïnstalleerde kopie.</string>
+    <string name="pilot_removed">Download verwijderd.</string>
+    <string name="pilot_cleanup_pending">Kopie verwijderd. Bestanden moeten nog worden opgeruimd.</string>
+    <string name="pilot_open_local">Offline openen</string>
+    <string name="pilot_summary_checked">Lokale samenvatting bij de laatste controle geverifieerd.</string>
+    <string name="pilot_summary_counts">Zones: %1$d · Elementen: %2$d</string>
+</resources>

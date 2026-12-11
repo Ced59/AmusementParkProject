@@ -17,11 +17,16 @@ internal class PackTrustSnapshot(
     keys: List<PackTrustedKey>,
     revoked: Set<String>,
     private val validUntil: Instant,
+    permanentRevisionWithdrawals: Set<String> = emptySet(),
 ) {
     private val entries: Map<String, PackTrustedKey>
     private val revokedIds = revoked.toSet()
+    private val withdrawnRevisions = permanentRevisionWithdrawals.toSet()
 
     init {
+        require(withdrawnRevisions.size <= 128 && withdrawnRevisions.all {
+            Regex("[A-Za-z0-9][A-Za-z0-9_-]{0,95}").matches(it)
+        }) { "trust_withdrawals" }
         require(keys.size <= 32 && revoked.size <= 128 &&
             keys.map { it.id }.toSet().size == keys.size) { "trust_snapshot" }
         require(keys.all { it.id.isNotBlank() && it.notBefore < it.notAfter &&
@@ -29,10 +34,16 @@ internal class PackTrustSnapshot(
         entries = keys.associate { it.id to it.copy(spki = it.spki.copyOf()) }
     }
 
+    /** Refuse reuse of a pack key as the independent UTC authority. Includes revoked keys. */
+    fun containsKeyMaterial(spki: ByteArray): Boolean = entries.values.any { it.spki.contentEquals(spki) }
+
+    /** Permanent independently authenticated revision withdrawals are not leases. */
+    fun knownRevisionWithdrawals(): Set<String> = withdrawnRevisions.toSet()
+
     fun activeKeys(context: PackValidationContext): Map<String, ByteArray> {
-        require(context.clockTrusted && context.now < validUntil) { "trust" }
+        require(context.clockTrusted && context.notBeforeTime <= context.now && context.now < validUntil) { "trust" }
         return entries.values.filter { it.id !in revokedIds &&
-            it.notBefore <= context.now && context.now < it.notAfter }
+            it.notBefore <= context.notBeforeTime && context.now < it.notAfter }
             .associate { it.id to it.spki.copyOf() }
     }
 

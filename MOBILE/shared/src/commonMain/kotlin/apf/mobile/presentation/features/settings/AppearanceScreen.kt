@@ -5,13 +5,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import apf.mobile.application.Appearance
 import apf.mobile.application.LocalDiagnostics
 import apf.mobile.application.PackRecipeProbe
+import apf.mobile.application.OfflineDownloads
+import apf.mobile.presentation.features.downloads.PilotInstalledPanel
+import apf.mobile.presentation.features.downloads.PilotInstalledStateHolder
 import apf.mobile.presentation.designsystem.components.*
 import apf.mobile.presentation.diagnostics.DiagnosticsPanel
 import apf.mobile.presentation.diagnostics.PackRecipePanel
@@ -19,7 +22,12 @@ import apf.mobile.resources.*
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun AppearanceScreen(current: Appearance, diagnostics: LocalDiagnostics? = null, version: String = "", packRecipeProbe: PackRecipeProbe? = null, onChange: (Appearance) -> Unit) {
+internal fun AppearanceScreen(current: Appearance, diagnostics: LocalDiagnostics? = null, version: String = "", packRecipeProbe: PackRecipeProbe? = null, offlineDownloads: OfflineDownloads? = null, onChange: (Appearance) -> Unit) {
+    val scope = rememberCoroutineScope()
+    val installedHolder = remember(offlineDownloads, scope) {
+        offlineDownloads?.let { PilotInstalledStateHolder(it, scope) }
+    }
+    DisposableEffect(installedHolder) { onDispose { installedHolder?.close() } }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         ApfHeading(stringResource(Res.string.nav_me), major = true)
@@ -41,6 +49,7 @@ internal fun AppearanceScreen(current: Appearance, diagnostics: LocalDiagnostics
             Text(stringResource(Res.string.local_intro))
             Text(stringResource(Res.string.system_language))
         }
+        if (installedHolder != null) PilotInstalledPanel(installedHolder)
         if (diagnostics != null) DiagnosticsPanel(diagnostics, version)
         if (packRecipeProbe != null) PackRecipePanel(packRecipeProbe)
     }

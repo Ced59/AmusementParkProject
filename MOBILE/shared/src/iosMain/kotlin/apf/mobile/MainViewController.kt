@@ -2,6 +2,7 @@ package apf.mobile
 
 import androidx.compose.ui.window.ComposeUIViewController
 import apf.mobile.presentation.app.ApfApp
+import apf.mobile.presentation.app.rememberIosPilotDownloads
 import apf.mobile.application.LocalPreferences
 import apf.mobile.application.DiagnosticContext
 import apf.mobile.application.DiagnosticPlatform
@@ -29,5 +30,8 @@ fun MainViewController(environment: String, version: String): platform.UIKit.UIV
         build = (NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleVersion") as? String)?.toIntOrNull(),
         osMajor = UIDevice.currentDevice.systemVersion.substringBefore('.').toIntOrNull(),
     ) else DiagnosticContext()
-    return ComposeUIViewController { ApfApp(environment, version, preferences, diagnosticContext = diagnosticContext) }
+    return ComposeUIViewController {
+        val pilot = rememberIosPilotDownloads(environment, version)
+        ApfApp(environment, version, preferences, diagnosticContext = diagnosticContext, offlineDownloads = pilot)
+    }
 }

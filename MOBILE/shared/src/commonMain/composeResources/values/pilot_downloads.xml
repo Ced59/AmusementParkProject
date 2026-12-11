@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pilot_download_title">Offline visit</string>
+    <string name="pilot_download_hint">Download the available catalogue for use without a connection. No download starts without confirmation.</string>
+    <string name="pilot_check">Check availability</string>
+    <string name="pilot_language">Language: French · Essential</string>
+    <string name="pilot_sizes">Download: %1$s KiB · Free space needed: %2$s KiB</string>
+    <string name="pilot_expiry">Valid until: %1$s (UTC)</string>
+    <string name="pilot_credits">Credits</string>
+    <string name="pilot_allow_metered">Allow mobile data or metered Wi-Fi</string>
+    <string name="pilot_confirm">Confirm download</string>
+    <string name="pilot_progress">Verified: %1$s / %2$s KiB</string>
+    <string name="pilot_verifying">Verifying the catalogue…</string>
+    <string name="pilot_installing">Installing on this device…</string>
+    <string name="pilot_pause">Pause</string>
+    <string name="pilot_unavailable">No eligible new download available.</string>
+    <string name="pilot_failed">Unable to complete. Check the connection, space and availability, then try again.</string>
+    <string name="pilot_paused">Stopped. Check the installed copy; check availability again to resume.</string>
+    <string name="pilot_installed">Catalogue installed.</string>
+    <string name="pilot_my_downloads">My downloads</string>
+    <string name="pilot_copy_checked">Copy verified at the last check.</string>
+    <string name="pilot_copy_unavailable">Copy not currently usable.</string>
+    <string name="pilot_remove">Remove download</string>
+    <string name="pilot_remove_hint">Remove the exact installed copy? Your visit history is not deleted.</string>
+    <string name="pilot_no_copy">No installed copy.</string>
+    <string name="pilot_removed">Download removed.</string>
+    <string name="pilot_cleanup_pending">Copy detached. File cleanup still pending.</string>
+    <string name="pilot_open_local">Open offline</string>
+    <string name="pilot_summary_checked">Local summary verified at the last check.</string>
+    <string name="pilot_summary_counts">Zones: %1$d · Items: %2$d</string>
+</resources>

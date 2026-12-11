@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pilot_download_title">Visita offline</string>
+    <string name="pilot_download_hint">Descarrega o catálogo disponível para consulta sem ligação. Não há descarregamento sem confirmação.</string>
+    <string name="pilot_check">Verificar disponibilidade</string>
+    <string name="pilot_language">Idioma: francês · Essencial</string>
+    <string name="pilot_sizes">Descarregamento: %1$s KiB · Espaço livre necessário: %2$s KiB</string>
+    <string name="pilot_expiry">Válido até: %1$s (UTC)</string>
+    <string name="pilot_credits">Créditos</string>
+    <string name="pilot_allow_metered">Permitir dados móveis ou Wi-Fi limitado</string>
+    <string name="pilot_confirm">Confirmar descarregamento</string>
+    <string name="pilot_progress">Verificado: %1$s / %2$s KiB</string>
+    <string name="pilot_verifying">A verificar o catálogo…</string>
+    <string name="pilot_installing">A instalar neste dispositivo…</string>
+    <string name="pilot_pause">Pausar</string>
+    <string name="pilot_unavailable">Nenhum novo descarregamento elegível.</string>
+    <string name="pilot_failed">Não foi possível concluir. Verifica a ligação, o espaço e a disponibilidade.</string>
+    <string name="pilot_paused">Interrompido. Verifica a cópia instalada e a disponibilidade para retomar.</string>
+    <string name="pilot_installed">Catálogo instalado.</string>
+    <string name="pilot_my_downloads">Os meus descarregamentos</string>
+    <string name="pilot_copy_checked">Cópia verificada na última consulta.</string>
+    <string name="pilot_copy_unavailable">Cópia atualmente inutilizável.</string>
+    <string name="pilot_remove">Remover descarregamento</string>
+    <string name="pilot_remove_hint">Remover esta cópia instalada? O histórico de visitas é mantido.</string>
+    <string name="pilot_no_copy">Nenhuma cópia instalada.</string>
+    <string name="pilot_removed">Descarregamento removido.</string>
+    <string name="pilot_cleanup_pending">Cópia removida. Limpeza dos ficheiros pendente.</string>
+    <string name="pilot_open_local">Abrir offline</string>
+    <string name="pilot_summary_checked">Resumo local verificado na última verificação.</string>
+    <string name="pilot_summary_counts">Zonas: %1$d · Elementos: %2$d</string>
+</resources>

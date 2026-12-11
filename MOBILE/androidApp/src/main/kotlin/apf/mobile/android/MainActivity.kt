@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.WindowCompat
 import apf.mobile.presentation.app.ApfApp
+import apf.mobile.presentation.app.rememberAndroidPilotDownloads
 import apf.mobile.application.LocalPreferences
 import apf.mobile.application.DiagnosticContext
 import apf.mobile.application.DiagnosticPlatform
@@ -39,12 +40,13 @@ class MainActivity : ComponentActivity() {
         val diagnosticProbe = if (BuildConfig.APF_ENVIRONMENT == "dev") AndroidDiagnosticProbe(this) else null
         val packRecipeProbe = createPackRecipeProbe(this)
         setContent {
+            val pilot = rememberAndroidPilotDownloads(this, BuildConfig.APF_ENVIRONMENT, BuildConfig.VERSION_NAME)
             ApfApp(BuildConfig.APF_ENVIRONMENT, BuildConfig.VERSION_NAME, preferences, onAppearanceChanged = { dark ->
                 WindowCompat.getInsetsController(window, window.decorView).apply {
                     isAppearanceLightStatusBars = !dark
                     isAppearanceLightNavigationBars = !dark
                 }
-            }, diagnosticContext = diagnosticContext, diagnosticProbe = diagnosticProbe, packRecipeProbe = packRecipeProbe) { enabled, onBack ->
+            }, diagnosticContext = diagnosticContext, diagnosticProbe = diagnosticProbe, packRecipeProbe = packRecipeProbe, offlineDownloads = pilot) { enabled, onBack ->
                 BackHandler(enabled, onBack)
             }
         }

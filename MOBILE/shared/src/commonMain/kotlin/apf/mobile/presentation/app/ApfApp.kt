@@ -6,6 +6,7 @@ import apf.mobile.application.LocalPreferences
 import apf.mobile.application.DiagnosticContext
 import apf.mobile.application.DiagnosticDeviceProbe
 import apf.mobile.application.PackRecipeProbe
+import apf.mobile.application.OfflineDownloads
 import apf.mobile.presentation.diagnostics.DiagnosticProfileEffect
 
 @Composable
@@ -17,6 +18,7 @@ fun ApfApp(
     diagnosticContext: DiagnosticContext = DiagnosticContext(),
     diagnosticProbe: DiagnosticDeviceProbe? = null,
     packRecipeProbe: PackRecipeProbe? = null,
+    offlineDownloads: OfflineDownloads? = null,
     systemBack: @Composable (Boolean, () -> Unit) -> Unit = { _, _ -> },
 ) {
     val environment = remember(environmentName) { Environment.fromName(environmentName) }
@@ -26,5 +28,6 @@ fun ApfApp(
     graph.diagnostics?.let { DiagnosticProfileEffect(it) }
     DisposableEffect(graph) { onDispose { graph.close() } }
     ApfShell(environment, version, preferences, graph.browse, onAppearanceChanged, systemBack, graph.diagnostics,
-        if (environment == Environment.DEV) packRecipeProbe else null)
+        if (environment == Environment.DEV) packRecipeProbe else null,
+        if (environment == Environment.DEV) offlineDownloads else null)
 }
