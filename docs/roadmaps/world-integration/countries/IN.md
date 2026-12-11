@@ -8,11 +8,12 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 - Les lignes sans fiche sont des dossiers candidats, à confirmer avant création ; un zéro ne prouve pas l’absence de lieux dans le pays.
 - NotRelevant est conservé avec son motif hérité ; ce classement ne suffit pas à exclure définitivement un vrai lieu. Les doublons legacy ne sont pas comptés deux fois.
 - Couverture : Pistes sourcées ; compléments locaux requis. Un pays sans ligne n’est jamais déclaré terminé.
+- Veille ferroviaire et miniatures du 2026-12-11 : 1 nouveaux candidats, 0 dossiers existants enrichis. Voir RAILWAY-MINIATURE-PARKS-20261211.md ; vérifier la présence PDE et le périmètre avant création.
 
 | État éditorial | Nombre |
 | --- | ---: |
 | À intégrer | 9 |
-| À qualifier | 185 |
+| À qualifier | 186 |
 | En cours | 0 |
 | Bloqué | 0 |
 | Intégration achevée | 2 |
@@ -20,11 +21,11 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 | Hors périmètre enregistré | 0 |
 | Doublon conservé | 0 |
 
-Couverture : **Pistes sourcées ; compléments locaux requis**. Observations externes : **234**. Sources : AmusementForce, RCDB, Wikipédia (découverte).
+Couverture : **Pistes sourcées ; compléments locaux requis**. Observations externes : **235**. Sources : AmusementForce, RCDB, Wikipédia (découverte), Découverte complémentaire — site officiel / tourisme.
 
 Pays proposé par rapprochement pour **0** fiches du site sans code pays au relevé ; **0** code(s) déjà renseigné(s) corrigé(s) sur source. Confirmation à effectuer avant modification de production.
 
-Parcs : **3 publiés**, **9 masqués à intégrer**, **0 masqués NotRelevant à réexaminer**, **181 candidats sans fiche**.
+Parcs : **3 publiés**, **9 masqués à intégrer**, **0 masqués NotRelevant à réexaminer**, **182 candidats sans fiche**.
 
 Standalone : **2 publiées**, **0 masquées**, **1 candidates sans fiche**. Autres dossiers : **0 types à décider**, **3 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
 
@@ -155,6 +156,7 @@ Chaque candidat passe par une qualification avant création. Le type proposé ne
 | IN-candidate-2c0163d3b8ded9 | MGM Selvee World | Visakhapatnam , Andhra Pradesh | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [RCDB](https://rcdb.com/6275.htm) |
 | IN-candidate-019c012ed19da7 | MJ Fun City Waterpark and Resort | Lucknow , Uttar Pradesh | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. Signal source : Operating. [RCDB](https://rcdb.com/23355.htm) |
 | IN-candidate-3a07801da90bda | Mojoland | Murthal , Haryana | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. Signal source : Operating. [RCDB](https://rcdb.com/24102.htm) |
+| IN-candidate-railway-national-rail-museum-20261211 | National Rail Museum | New Delhi, Delhi | Park | NotFound | À qualifier | Inconnue — non inventée | — | Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication. Signal source : Musée-parc, trains à passagers et simulateurs, vérifier disponibilité. [Découverte ferroviaire / miniatures — National Rail Museum](https://www.nrmindia.org/) |
 | IN-candidate-aa067734721e96 | Nature Park | Kolkata | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_water_parks_in_Asia#India) |
 | IN-candidate-63316997a32234 | Nawaz Exhibition | Khajiguda , Telangana | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. Signal source : Operating. [RCDB](https://rcdb.com/23889.htm) |
 | IN-candidate-6df0f041f0dc8a | Nayak Exhibition | Khajiguda , Telangana | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. Signal source : Operating. [RCDB](https://rcdb.com/23893.htm) |

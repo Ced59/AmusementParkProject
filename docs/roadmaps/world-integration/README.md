@@ -1,6 +1,6 @@
 # Inventaire mondial et backlog permanent — résumé par pays
 
-Photographie initiale du 22 octobre 2026. **250 pays et territoires**, plus la file des pays non résolus ; **12604 lignes conservées**. France et Portugal inclus. Les JSON nationaux sont le registre permanent ; les vues et compteurs sont régénérés par `node tools/codex/integration-backlog.mjs render`.
+Photographie initiale du 22 octobre 2026. **250 pays et territoires**, plus la file des pays non résolus ; **12613 lignes conservées**. France et Portugal inclus. Les JSON nationaux sont le registre permanent ; les vues et compteurs sont régénérés par `node tools/codex/integration-backlog.mjs render`.
 
 **Lecture des chiffres :** « publiés » répond au repère des intégrations déjà visibles sur le site. Ce recensement n’a pas réaudité leur complétude et ne prétend pas connaître leur dernière date d’intégration. Les fiches masquées ordinaires nécessitent une intégration éditoriale complète. Les fiches masquées `NotRelevant` sont comptées séparément : beaucoup sont des exploitants forains ou des anciennes identités ; une source de vrai lieu peut rouvrir leur examen.
 
@@ -16,7 +16,7 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 
 | Type | Publiés¹ | Fiches masquées à intégrer | Candidats sans fiche |
 | --- | ---: | ---: | ---: |
-| Parcs | 324 | 1866 | 7583 |
+| Parcs | 324 | 1866 | 7592 |
 | Standalone | 490 | 1 | 103 |
 
 **Reprise standalone :** en plus des 103 candidates sans correspondance, **192 fiches Park masquées** et **20 fiches Park publiées** contiennent une piste standalone à requalifier ; **533 dossiers sans identifiant du site** demandent encore un rapprochement ou une décision sur leur rattachement à un parc. Les fiches Park sont des sous-ensembles des compteurs Park, les dossiers incertains un sous-ensemble des rapprochements : ne pas les additionner deux fois. **87 dossiers rattachés à un parc structuré** restent hors des créations standalone. [Vérification dédiée, sources et limites](STANDALONE-AUDIT.md).
@@ -298,7 +298,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Émirats arabes unis](countries/AE.md) | 4 | 25 | 3 | 53 | 119 |
 | [Île Christmas](countries/CX.md) | 0 | 0 | 0 | 0 | 0 |
 | [Îles Cocos](countries/CC.md) | 0 | 0 | 0 | 0 | 0 |
-| [Inde](countries/IN.md) | 3 | 9 | 0 | 181 | 234 |
+| [Inde](countries/IN.md) | 3 | 9 | 0 | 182 | 235 |
 | [Indonésie](countries/ID.md) | 2 | 9 | 0 | 131 | 191 |
 | [Irak](countries/IQ.md) | 1 | 3 | 0 | 57 | 72 |
 | [Iran](countries/IR.md) | 0 | 3 | 0 | 88 | 121 |
@@ -332,7 +332,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Turkménistan](countries/TM.md) | 0 | 0 | 0 | 11 | 12 |
 | [Viêt Nam](countries/VN.md) | 3 | 16 | 2 | 73 | 143 |
 | [Yémen](countries/YE.md) | 0 | 0 | 0 | 9 | 13 |
-| **Total** | **34** | **425** | **12** | **2904** | **4516** |
+| **Total** | **34** | **425** | **12** | **2905** | **4517** |
 
 ### Attractions standalone et dossiers à trancher
 
@@ -686,7 +686,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Cuba](countries/CU.md) | 0 | 0 | 0 | 10 | 12 |
 | [Curaçao](countries/CW.md) | 0 | 0 | 0 | 0 | 0 |
 | [Dominique](countries/DM.md) | 0 | 0 | 0 | 0 | 0 |
-| [États-Unis](countries/US.md) | 38 | 229 | 21 | 1527 | 2626 |
+| [États-Unis](countries/US.md) | 38 | 229 | 21 | 1532 | 2633 |
 | [Grenade](countries/GD.md) | 0 | 0 | 0 | 0 | 0 |
 | [Groenland](countries/GL.md) | 0 | 0 | 0 | 0 | 0 |
 | [Guadeloupe](countries/GP.md) | 0 | 0 | 0 | 0 | 0 |
@@ -699,7 +699,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Îles Vierges des États-Unis](countries/VI.md) | 0 | 0 | 0 | 0 | 0 |
 | [Jamaïque](countries/JM.md) | 0 | 1 | 0 | 3 | 8 |
 | [Martinique](countries/MQ.md) | 0 | 0 | 0 | 0 | 0 |
-| [Mexique](countries/MX.md) | 2 | 6 | 1 | 87 | 139 |
+| [Mexique](countries/MX.md) | 2 | 6 | 1 | 88 | 140 |
 | [Montserrat](countries/MS.md) | 0 | 0 | 0 | 0 | 0 |
 | [Nicaragua](countries/NI.md) | 0 | 0 | 0 | 1 | 1 |
 | [Panama](countries/PA.md) | 0 | 0 | 0 | 5 | 5 |
@@ -715,7 +715,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Sainte-Lucie](countries/LC.md) | 0 | 0 | 0 | 1 | 1 |
 | [Salvador](countries/SV.md) | 0 | 0 | 0 | 3 | 4 |
 | [Trinité-et-Tobago](countries/TT.md) | 0 | 0 | 0 | 3 | 3 |
-| **Total** | **41** | **262** | **24** | **1773** | **3046** |
+| **Total** | **41** | **262** | **24** | **1779** | **3054** |
 
 ### Attractions standalone et dossiers à trancher
 
@@ -828,7 +828,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [Argentine](countries/AR.md) | 0 | 2 | 0 | 47 | 55 |
 | [Bolivie](countries/BO.md) | 0 | 0 | 0 | 3 | 4 |
-| [Brésil](countries/BR.md) | 0 | 19 | 0 | 245 | 311 |
+| [Brésil](countries/BR.md) | 0 | 19 | 0 | 247 | 313 |
 | [Chili](countries/CL.md) | 0 | 3 | 0 | 21 | 30 |
 | [Colombie](countries/CO.md) | 0 | 3 | 0 | 52 | 60 |
 | [Équateur](countries/EC.md) | 0 | 1 | 0 | 10 | 13 |
@@ -840,7 +840,7 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Suriname](countries/SR.md) | 0 | 0 | 0 | 1 | 1 |
 | [Uruguay](countries/UY.md) | 0 | 0 | 0 | 5 | 5 |
 | [Venezuela](countries/VE.md) | 0 | 6 | 0 | 24 | 37 |
-| **Total** | **0** | **36** | **0** | **442** | **564** |
+| **Total** | **0** | **36** | **0** | **444** | **566** |
 
 ### Attractions standalone et dossiers à trancher
 
