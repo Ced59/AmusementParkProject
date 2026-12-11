@@ -60,6 +60,10 @@ internal static class OfflinePackServiceCollectionExtensions
             provider.GetRequiredKeyedService<IMinioClient>("offline-pack-storage"), settings.StorageBucket, images.Bucket,
             provider.GetRequiredService<IOfflinePackStorageBudget>()));
         services.AddScoped<OfflinePackAdmissionService>();
+        if (settings.AdmissionMaintenanceEnabled)
+        {
+            services.AddHostedService<OfflinePackAdmissionMaintenanceBackgroundService>();
+        }
         services.AddScoped<IDurableBackgroundJobHandler, OfflinePackGenerationJobHandler>();
         return services;
     }
