@@ -147,3 +147,7 @@ Contrôles d'annulation après inspection et transfert, progression ignorée si 
 ### Correction compilation iOS — 11/12
 
 CI 48657705420, job 149550050848 : Kotlin/Native n'expose pas les symboles mach_continuous_time/mach_timebase_info importés. Remplacement par clock_gettime(CLOCK_MONOTONIC_RAW) sur Darwin (équivalent continu documenté par Apple : https://developer.apple.com/documentation/kernel/1646199-mach_continuous_time). Conversion timespec bornée, mêmes invariants de session et tests adaptés. Pas de fallback sur CLOCK_UPTIME_RAW ni wall clock. Nouvelle CI requise, aucune preuve physique ou APK.
+
+### Preuve UTC indépendante — 11/12
+
+Ajout du validateur commun PilotUtcChallenge, protocole candidat séparé des manifests : nonce cryptographique 32 octets fourni par le futur transport, signature P-256 brute et clé d'autorité indépendante, réponse ASCII canonique APF-PILOT-UTC-V1 liée au défi, fenêtre UTC signée <=1s, RTT monotone <=3s sur même session, incertitude majorée, défi consommé une seule fois même en échec. Tests de bornes, rejeu, mauvais nonce/signature, reboot, délai et format. Aucun serveur/clé/nonce générateur ou transport réel provisionné ; le protocole et la source indépendante restent à qualifier et approuver, aucune confiance donnée à un HTTP Date ou à une réponse de pack. CI/revue du nouveau HEAD requises. HEAD précédent c6e80595 Android 48675690684, iOS 48675690578 et fixture 48675690566 success ; pas d'APK signé.
