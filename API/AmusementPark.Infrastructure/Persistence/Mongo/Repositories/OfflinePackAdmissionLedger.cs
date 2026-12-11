@@ -68,7 +68,8 @@ public sealed class OfflinePackAdmissionLedger : IOfflinePackAdmissionLedger
             {
                 await collection.InsertOneAsync(new BsonDocument
                 {
-                    { "_id", LedgerId }, { "keys", new BsonArray { key } }, { "count", 1 }
+                    { "_id", LedgerId }, { "keys", new BsonArray { key } }, { "count", 1 },
+                    { "unconfirmed", new BsonDocument(JournalField(key), JsonSerializer.Serialize(request)) }
                 }, cancellationToken: cancellationToken);
                 return true;
             }
@@ -79,7 +80,8 @@ public sealed class OfflinePackAdmissionLedger : IOfflinePackAdmissionLedger
         }
         FilterDefinition<BsonDocument> filter = identity & Builders<BsonDocument>.Filter.Lt("count", MaximumPilotReservations)
             & Builders<BsonDocument>.Filter.Not(Builders<BsonDocument>.Filter.AnyEq("keys", key));
-        UpdateDefinition<BsonDocument> update = Builders<BsonDocument>.Update.AddToSet("keys", key).Inc("count", 1);
+        UpdateDefinition<BsonDocument> update = Builders<BsonDocument>.Update.AddToSet("keys", key).Inc("count", 1)
+            .Set("unconfirmed." + JournalField(key), JsonSerializer.Serialize(request));
         UpdateResult result = await collection.UpdateOneAsync(filter, update, cancellationToken: cancellationToken);
         if (result.ModifiedCount == 1)
         {
@@ -164,20 +166,120 @@ public sealed class OfflinePackAdmissionLedger : IOfflinePackAdmissionLedger
         return released.Count;
     }
 
+    public async Task<IReadOnlyList<OfflinePackBuildRequest>> ReadUnconfirmedAsync(CancellationToken cancellationToken)
+    {
+        BsonDocument? document = await collection.Find(Builders<BsonDocument>.Filter.Eq("_id", LedgerId))
+            .FirstOrDefaultAsync(cancellationToken);
+        if (document is null)
+        {
+            return Array.Empty<OfflinePackBuildRequest>();
+        }
+        return ReadJournal(document, ReadValidatedKeys(document)).Values.ToArray();
+    }
+
+    public async Task<bool> ConfirmEnqueuedAsync(OfflinePackBuildRequest request, CancellationToken cancellationToken)
+    {
+        if (!request.IsValid())
+        {
+            return false;
+        }
+        FilterDefinition<BsonDocument> identity = Builders<BsonDocument>.Filter.Eq("_id", LedgerId);
+        BsonDocument? document = await collection.Find(identity).FirstOrDefaultAsync(cancellationToken);
+        if (document is null)
+        {
+            return false;
+        }
+        BsonArray keys = ReadValidatedKeys(document);
+        string key = request.IdempotencyKey;
+        if (!keys.Contains(new BsonString(key)))
+        {
+            return false;
+        }
+        Dictionary<string, OfflinePackBuildRequest> journal = ReadJournal(document, keys);
+        string field = JournalField(key);
+        if (!journal.TryGetValue(field, out OfflinePackBuildRequest? pending))
+        {
+            return true; // legacy or already confirmed; no journal is invented
+        }
+        if (pending != request)
+        {
+            return false;
+        }
+        List<DurableBackgroundJobDocument> found = await jobs.Find(
+            Builders<DurableBackgroundJobDocument>.Filter.Eq(x => x.Kind, OfflinePackGenerationJobHandler.Kind)
+            & Builders<DurableBackgroundJobDocument>.Filter.Eq(x => x.IdempotencyKey, key))
+            .Limit(2).ToListAsync(cancellationToken);
+        if (found.Count != 1 || ReadExactRequest(found[0]) != request)
+        {
+            return false;
+        }
+        string path = "unconfirmed." + field;
+        FilterDefinition<BsonDocument> filter = identity
+            & Builders<BsonDocument>.Filter.Eq("keys", keys)
+            & Builders<BsonDocument>.Filter.Eq("count", keys.Count)
+            & Builders<BsonDocument>.Filter.Eq(path, document["unconfirmed"][field]);
+        UpdateResult result = await collection.UpdateOneAsync(filter,
+            Builders<BsonDocument>.Update.Unset(path), cancellationToken: cancellationToken);
+        return result.ModifiedCount == 1;
+    }
+
+    private static string JournalField(string key) => key["offline-pack:v1:".Length..];
+
+    private static Dictionary<string, OfflinePackBuildRequest> ReadJournal(BsonDocument document, BsonArray keys)
+    {
+        Dictionary<string, OfflinePackBuildRequest> result = new(StringComparer.Ordinal);
+        if (!document.TryGetValue("unconfirmed", out BsonValue raw))
+        {
+            return result;
+        }
+        if (!raw.IsBsonDocument || raw.AsBsonDocument.ElementCount > keys.Count)
+        {
+            throw new InvalidOperationException("pack_admission_journal");
+        }
+        foreach (BsonElement entry in raw.AsBsonDocument.Elements)
+        {
+            OfflinePackBuildRequest? request = entry.Value.IsString ? DecodeRequest(entry.Value.AsString) : null;
+            if (request is null || JournalField(request.IdempotencyKey) != entry.Name
+                || !keys.Contains(new BsonString(request.IdempotencyKey)) || !result.TryAdd(entry.Name, request))
+            {
+                throw new InvalidOperationException("pack_admission_journal");
+            }
+        }
+        return result;
+    }
+
     internal static OfflinePackBuildRequest? ReadTerminalRequest(DurableBackgroundJobDocument job)
     {
-        if (job.Kind != OfflinePackGenerationJobHandler.Kind || job.PayloadVersion != OfflinePackGenerationJobHandler.PayloadVersion
-            || job.Status is not (DurableBackgroundJobStatus.DeadLetter or DurableBackgroundJobStatus.Cancelled
+        if (job.Status is not (DurableBackgroundJobStatus.DeadLetter or DurableBackgroundJobStatus.Cancelled
                 or DurableBackgroundJobStatus.Succeeded)
             || job.CompletedAtUtc is null || job.LeaseOwner is not null || job.LeaseToken is not null
-            || job.LeaseExpiresAtUtc is not null || job.NaturalKey is not null || job.RequestedRevision is not null
-            || job.ProcessedRevision is not null || job.PayloadJson.Length > 2048)
+            || job.LeaseExpiresAtUtc is not null)
+        {
+            return null;
+        }
+        return ReadExactRequest(job);
+    }
+
+    private static OfflinePackBuildRequest? ReadExactRequest(DurableBackgroundJobDocument job)
+    {
+        if (job.Kind != OfflinePackGenerationJobHandler.Kind || job.PayloadVersion != OfflinePackGenerationJobHandler.PayloadVersion
+            || job.NaturalKey is not null || job.RequestedRevision is not null || job.ProcessedRevision is not null)
+        {
+            return null;
+        }
+        OfflinePackBuildRequest? request = DecodeRequest(job.PayloadJson);
+        return request is not null && request.IdempotencyKey == job.IdempotencyKey ? request : null;
+    }
+
+    private static OfflinePackBuildRequest? DecodeRequest(string json)
+    {
+        if (json.Length > 2048)
         {
             return null;
         }
         try
         {
-            using JsonDocument document = JsonDocument.Parse(job.PayloadJson, new JsonDocumentOptions { MaxDepth = 8 });
+            using JsonDocument document = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 8 });
             JsonElement value = document.RootElement;
             if (value.ValueKind != JsonValueKind.Object || value.EnumerateObject().Count() != 5
                 || value.EnumerateObject().Select(x => x.Name).Distinct(StringComparer.Ordinal).Count() != 5)
@@ -185,8 +287,7 @@ public sealed class OfflinePackAdmissionLedger : IOfflinePackAdmissionLedger
                 return null;
             }
             OfflinePackBuildRequest? request = value.Deserialize<OfflinePackBuildRequest>(Wire);
-            return request is not null && request.IsValid() && request.IdempotencyKey == job.IdempotencyKey
-                ? request : null;
+            return request is not null && request.IsValid() ? request : null;
         }
         catch (JsonException)
         {
@@ -219,6 +320,10 @@ public sealed class OfflinePackAdmissionLedger : IOfflinePackAdmissionLedger
             & Builders<BsonDocument>.Filter.Eq("count", keys.Count)
             & Builders<BsonDocument>.Filter.Eq("keys", keys);
         UpdateDefinition<BsonDocument> update = Builders<BsonDocument>.Update.Set("keys", remaining).Set("count", remaining.Count);
+        foreach (string key in released)
+        {
+            update = update.Unset("unconfirmed." + JournalField(key));
+        }
         UpdateResult result = await collection.UpdateOneAsync(filter, update, cancellationToken: cancellationToken);
         return result.ModifiedCount == 1;
     }

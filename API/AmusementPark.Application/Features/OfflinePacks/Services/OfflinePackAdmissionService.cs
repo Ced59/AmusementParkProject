@@ -42,11 +42,55 @@ public sealed class OfflinePackAdmissionService(
                 return null;
             }
         }
+        return await EnqueueReservedAsync(request, cancellationToken);
+    }
+
+    /// <summary>Bounded internal recovery, independent of a repeat visitor request.
+    /// No scheduler/route registered here. Missing approvals retain the slot, and
+    /// the exact same durable job identity is used on replay.</summary>
+    public async Task<int> RecoverUnconfirmedAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!policy.Enabled)
+        {
+            return 0;
+        }
+        await using IAsyncDisposable? mutex = await generationLock.TryAcquireAsync(cancellationToken);
+        if (mutex is null)
+        {
+            return 0;
+        }
+        IReadOnlyList<OfflinePackBuildRequest> requests = await ledger.ReadUnconfirmedAsync(cancellationToken);
+        int recovered = 0;
+        foreach (OfflinePackBuildRequest request in requests)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!request.IsValid() || !await ledger.IsReservedAsync(request, cancellationToken)
+                || await approvals.ReadAsync(request, cancellationToken) is null)
+            {
+                continue;
+            }
+            await EnqueueReservedAsync(request, cancellationToken);
+            recovered++;
+            if (recovered == 4)
+            {
+                break;
+            }
+        }
+        return recovered;
+    }
+
+    private async Task<DurableBackgroundJob> EnqueueReservedAsync(OfflinePackBuildRequest request, CancellationToken cancellationToken)
+    {
         cancellationToken.ThrowIfCancellationRequested();
         DurableBackgroundJob job = await jobs.EnqueueExactAsync(new EnqueueExactBackgroundJobRequest(
             OfflinePackGenerationJobHandler.Kind, request.IdempotencyKey,
             OfflinePackGenerationJobHandler.PayloadVersion, JsonSerializer.SerializeToElement(request)),
             cancellationToken);
+        if (!await ledger.ConfirmEnqueuedAsync(request, cancellationToken))
+        {
+            throw new InvalidOperationException("pack_enqueue_confirmation");
+        }
         if (job.Status is DurableBackgroundJobStatus.DeadLetter or DurableBackgroundJobStatus.Cancelled
             or DurableBackgroundJobStatus.Succeeded)
         {

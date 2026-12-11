@@ -71,6 +71,7 @@ public sealed class OfflinePackAdmissionServiceTests
         Mock<IOfflinePackAdmissionLedger> ledger = new(MockBehavior.Strict);
         ledger.SetupSequence(x => x.TryReserveAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(false).ReturnsAsync(true);
         ledger.Setup(x => x.ReconcileTerminalAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
+        ledger.Setup(x => x.ConfirmEnqueuedAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         Mock<IOfflinePackGenerationLock> mutex = new(MockBehavior.Strict);
         OfflinePackTestLockHandle handle = new();
         mutex.Setup(x => x.TryAcquireAsync(It.IsAny<CancellationToken>())).ReturnsAsync(handle);
@@ -85,6 +86,37 @@ public sealed class OfflinePackAdmissionServiceTests
         Assert.Same(job, await service.TryEnqueueAsync(request, CancellationToken.None));
         ledger.Verify(x => x.TryReserveAsync(request, It.IsAny<CancellationToken>()), Times.Exactly(2));
         ledger.Verify(x => x.ReconcileTerminalAsync(It.IsAny<CancellationToken>()), Times.Exactly(terminal ? 2 : 1));
+        Assert.Equal(1, handle.DisposeCount);
+    }
+
+    [Fact]
+    public async Task RecoveryReplaysOnlyApprovedJournalIdentityAndConfirmsDurableEnqueue()
+    {
+        OfflinePackBuildRequest request = new("fixture-park", "fixture-r1", 1, "fr", "essential");
+        OfflinePackBuildRequest withdrawn = request with { RevisionId = "fixture-r2", RevisionSequence = 2 };
+        OfflinePackBuildInput fixture = OfflinePackBuilderTests.Fixture();
+        Mock<IOfflinePackProjectionApprovalReader> approvals = new(MockBehavior.Strict);
+        approvals.Setup(x => x.ReadAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(
+            new OfflinePackProjectionApproval(new string('a',64), fixture.CatalogRightId, fixture.ManifestTemplate, fixture.ValidationContext));
+        approvals.Setup(x => x.ReadAsync(withdrawn, It.IsAny<CancellationToken>())).ReturnsAsync((OfflinePackProjectionApproval?)null);
+        Mock<IOfflinePackAdmissionLedger> ledger = new(MockBehavior.Strict);
+        ledger.Setup(x => x.ReadUnconfirmedAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new[] { withdrawn, request });
+        ledger.Setup(x => x.IsReservedAsync(It.IsAny<OfflinePackBuildRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        ledger.Setup(x => x.ConfirmEnqueuedAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        Mock<IOfflinePackGenerationLock> mutex = new(MockBehavior.Strict);
+        OfflinePackTestLockHandle handle = new();
+        mutex.Setup(x => x.TryAcquireAsync(It.IsAny<CancellationToken>())).ReturnsAsync(handle);
+        DateTime now = DateTime.UtcNow;
+        DurableBackgroundJob job = new("fixture-job", OfflinePackGenerationJobHandler.Kind, null, request.IdempotencyKey, 1,
+            JsonSerializer.SerializeToElement(request), null, null, DurableBackgroundJobStatus.Pending, 0, 0, now, null, null, null,
+            now, now, null, null, null);
+        Mock<IDurableBackgroundJobRepository> jobs = new(MockBehavior.Strict);
+        jobs.Setup(x => x.EnqueueExactAsync(It.Is<EnqueueExactBackgroundJobRequest>(q => q.IdempotencyKey == request.IdempotencyKey),
+            It.IsAny<CancellationToken>())).ReturnsAsync(job);
+        OfflinePackAdmissionService service = new(new(true), approvals.Object, ledger.Object, jobs.Object, mutex.Object);
+        Assert.Equal(1, await service.RecoverUnconfirmedAsync(CancellationToken.None));
+        ledger.Verify(x => x.ConfirmEnqueuedAsync(request, It.IsAny<CancellationToken>()), Times.Once);
+        jobs.Verify(x => x.EnqueueExactAsync(It.IsAny<EnqueueExactBackgroundJobRequest>(), It.IsAny<CancellationToken>()), Times.Once);
         Assert.Equal(1, handle.DisposeCount);
     }
 
