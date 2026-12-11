@@ -20,6 +20,28 @@ public sealed class OfflinePackCleanupPlannerTests
     }
 
     [Fact]
+    public void AdvancingCurrentOnlyProtectsSharedHashesAndMakesOldExclusiveObjectEligible()
+    {
+        OfflinePackPublication old = Publication(1, 'a', 'b') with
+        { ProjectionSha256 = new string('1', 64), ApprovalStamp = new string('2', 64) };
+        OfflinePackPublication current = Publication(2, 'a', 'c') with
+        { ProjectionSha256 = new string('1', 64), ApprovalStamp = new string('2', 64) };
+        OfflinePackPublicationState next = Assert.IsType<OfflinePackPublicationState>(
+            OfflinePackPublicationTransition.Next(new(old, null), current));
+        Assert.Null(next.Previous);
+        Assert.Equal(Reservation('b'), Assert.Single(OfflinePackCleanupPlanner.Plan(new[] { next },
+            new[] { Reservation('a'), Reservation('b'), Reservation('c') })));
+        // A second scope referencing the old envelope protects that shared hash.
+        OfflinePackPublication shared = Publication(1, 'b', 'c') with
+        { Request = new OfflinePackBuildRequest("other-park", "r1", 1, "fr", "essential") };
+        Assert.Empty(OfflinePackCleanupPlanner.Plan(new[] { next, new OfflinePackPublicationState(shared, null) },
+            new[] { Reservation('a'), Reservation('b'), Reservation('c') }));
+        Assert.Throws<FormatException>(() => OfflinePackCleanupPlanner.Plan(new[] { next with
+        { Retired = new[] { new OfflinePackRetiredRevision("r2", 1, true) } } },
+            new[] { Reservation('a'), Reservation('b'), Reservation('c') }));
+    }
+
+    [Fact]
     public void MissingReferenceOrMalformedInventoryStopsAllCleanup()
     {
         OfflinePackPublication current = Publication(2, 'a', 'b');
