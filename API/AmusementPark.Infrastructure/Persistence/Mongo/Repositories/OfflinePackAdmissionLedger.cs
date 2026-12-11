@@ -71,6 +71,7 @@ public sealed class OfflinePackAdmissionLedger : IOfflinePackAdmissionLedger
         }
         return await IsReservedAsync(request, cancellationToken);
     }
+
     public async Task<bool> ReleaseCommittedAsync(OfflinePackBuildRequest request, CancellationToken cancellationToken)
     {
         if (!request.IsValid() || !await publications.IsCommittedAsync(request, cancellationToken))
