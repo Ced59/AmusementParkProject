@@ -6,7 +6,9 @@ namespace AmusementPark.Application.Features.OfflinePacks.Services;
 /// pointers and all shared references. Retired metadata has no object references. No deletion by prefix or age alone.</summary>
 public static class OfflinePackCleanupPlanner
 {
-    public const int MaximumScopes = 32;
+    // Every actual published scope needs its own signed envelope in the object budget.
+    // This is a conservative scan ceiling, not a new storage or admission entitlement.
+    public const int MaximumScopes = OfflinePackStorageLimits.MaximumObjects;
     public const int MaximumBatch = 16;
 
     public static IReadOnlyList<OfflinePackStorageReservation> Plan(

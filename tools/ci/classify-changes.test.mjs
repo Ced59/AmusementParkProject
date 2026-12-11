@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { classify, changedPaths, isPinnedMobileCiTransition } from './classify-changes.mjs';
 const cases = [
   [
@@ -321,4 +322,34 @@ test('independent iOS workflow stays mobile-only and bootstrap is exact', () => 
   }
   assert.equal(classify(['MOBILE/tools/export_catalog_contract.py'],'push').web,'false');
   assert.equal(classify(['MOBILE/shared/src/commonMain/Pack.kt'],'push').web,'false');
+});
+
+test('production deploy gate ignores only non-applicable ancestral skips, never a failed or cancelled required check', () => {
+  const workflow = readFileSync(new URL('../../.github/workflows/production.yml', import.meta.url), 'utf8');
+  const job = workflow.split('\n  deploy-production:\n')[1];
+  assert.ok(job, 'production job must exist');
+  const match = job.match(/\n    if: >-\n      \$\{\{\n([\s\S]*?)\n      \}\}\n    environment: production\n/);
+  assert.ok(match, 'production environment and explicit job condition must remain');
+  const condition = match[1].trim().replace(/\s+/g, ' ');
+  assert.equal(condition, [
+    "!cancelled() && !failure() &&",
+    "needs.classify.result == 'success' &&",
+    "needs.required-ci.result == 'success' &&",
+    "needs.docker-images.result == 'success' &&",
+    "needs.dependency-security.result == 'success' &&",
+    "needs.deployment-configuration-tests.result == 'success' &&",
+    "needs.classify.outputs.web == 'true' &&",
+    "github.event_name != 'pull_request' &&",
+    "(github.ref_name == 'main' || github.ref_name == 'master') &&",
+    "( (github.event_name == 'push' && vars.PRODUCTION_DEPLOY_ENABLED == 'true') ||",
+    "(github.event_name == 'workflow_dispatch' && inputs.deploy == true) )"
+  ].join(' '));
+  const dependencies = job.match(/\n    needs:\n((?:      - [^\n]+\n)+)/);
+  assert.ok(dependencies);
+  assert.deepEqual(dependencies[1].trim().split('\n').map(line => line.trim().slice(2)).sort(),
+    ['classify', 'required-ci', 'docker-images', 'dependency-security', 'deployment-configuration-tests'].sort());
+  assert.ok(workflow.includes("PRODUCTION_DEPLOY_CONFIGURED: ${{ vars.PRODUCTION_DEPLOY_ENABLED == 'true' }}"));
+  assert.equal(classify(['API/Foo.cs'], 'push').web, 'true');
+  assert.equal(classify(['API/Foo.cs'], 'push').mobile, 'false');
+  assert.equal(classify(['MOBILE/app.kt'], 'push').web, 'false');
 });

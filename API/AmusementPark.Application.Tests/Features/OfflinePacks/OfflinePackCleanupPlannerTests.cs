@@ -42,6 +42,27 @@ public sealed class OfflinePackCleanupPlannerTests
     }
 
     [Fact]
+    public void MoreThanPilotScopeLimitProtectsLateSharedReferences()
+    {
+        OfflinePackPublicationState[] states = Enumerable.Range(1, 40).Select(i =>
+        {
+            OfflinePackPublication value = Publication(1, 'a', i == 40 ? 'c' : 'b');
+            return new OfflinePackPublicationState(value with
+            { Request = value.Request with { ParkId = $"fixture-park-{i:D3}" } }, null);
+        }).ToArray();
+        OfflinePackStorageReservation[] reservations = new[] { Reservation('a'), Reservation('b'), Reservation('c'), Reservation('d') };
+        Assert.Equal(Reservation('d'), Assert.Single(OfflinePackCleanupPlanner.Plan(states, reservations)));
+        OfflinePackPublicationState[] oversized = Enumerable.Range(1, OfflinePackCleanupPlanner.MaximumScopes + 1)
+            .Select(i =>
+            {
+                OfflinePackPublication value = Publication(1, 'a', 'b');
+                return new OfflinePackPublicationState(value with
+                { Request = value.Request with { ParkId = $"fixture-park-{i:D3}" } }, null);
+            }).ToArray();
+        Assert.Throws<FormatException>(() => OfflinePackCleanupPlanner.Plan(oversized, reservations));
+    }
+
+    [Fact]
     public void MissingReferenceOrMalformedInventoryStopsAllCleanup()
     {
         OfflinePackPublication current = Publication(2, 'a', 'b');
