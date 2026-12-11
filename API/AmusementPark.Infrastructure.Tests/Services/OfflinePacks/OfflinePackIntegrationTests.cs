@@ -29,7 +29,7 @@ namespace AmusementPark.Infrastructure.Tests.Services.OfflinePacks;
 public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
 {
     [OfflinePackIntegrationFact]
-    public async Task MongoSerializesWritersAndReservationsAndRetainsPreviousRevision()
+    public async Task MongoSerializesWritersAndReservationsAndRetiresPreviousIdentity()
     {
         using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
         CancellationToken ct = timeout.Token;
@@ -85,8 +85,16 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
         BsonDocument pointer = await db.GetCollection<BsonDocument>("offlinePackPublications")
             .Find(Builders<BsonDocument>.Filter.Empty).SingleAsync(ct);
         Assert.InRange(pointer["current"]["sequence"].ToInt64(), 3L, 4L);
-        Assert.True(pointer["previous"]["sequence"].ToInt64() < pointer["current"]["sequence"].ToInt64());
-        output.WriteLine("APF_OFFLINE_MONGO lock, quota, replay, CAS and previous pointer passed");
+        Assert.True(pointer["previous"].IsBsonNull);
+        Assert.True(await publications.IsCommittedAsync(revision1.Request, ct));
+        Assert.True(await publications.IsCommittedAsync(Request(2), ct));
+        Assert.False(await publications.IsCommittedAsync(revision1.Request with { RevisionSequence = 99 }, ct));
+        Assert.False(await publications.TryCommitAsync(Publication(5) with
+        { Request = Request(5) with { RevisionId = revision1.Request.RevisionId } }, ct));
+        OfflinePackPublicationState decoded = OfflinePackPublicationRepository.Decode(pointer);
+        Assert.Contains(decoded.Retired, x => x.RevisionSequence == 1 && x.WasApproved);
+        Assert.All(pointer["retired"].AsBsonArray, x => Assert.Equal(3, x.AsBsonDocument.ElementCount));
+        output.WriteLine("APF_OFFLINE_MONGO lock, quota, replay, CAS and metadata-only retired identities passed");
     }
 
     [OfflinePackIntegrationFact]
@@ -119,9 +127,10 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
         await collection.UpdateOneAsync(scope, Builders<BsonDocument>.Update.Set("current.parkId", "fixture-park")
             .Set("current.envelope.length", "invalid"), cancellationToken: ct);
         Assert.Null(await reader.ReadCurrentAsync("fixture-park", "fr", "essential", ct));
-        // Previous stays stored but never becomes an implicit serving fallback.
+        // No previous payload remains referenced or becomes an implicit fallback.
         BsonDocument document = await collection.Find(scope).SingleAsync(ct);
-        Assert.Equal(1L, document["previous"]["sequence"].ToInt64());
+        Assert.True(document["previous"].IsBsonNull);
+        Assert.Equal(1L, document["retired"].AsBsonArray.Single()["sequence"].ToInt64());
     }
 
     [OfflinePackIntegrationFact]

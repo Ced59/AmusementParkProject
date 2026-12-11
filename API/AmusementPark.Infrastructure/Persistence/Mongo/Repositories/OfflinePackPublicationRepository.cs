@@ -64,9 +64,13 @@ public sealed class OfflinePackPublicationRepository : IOfflinePackPublicationSt
             return false;
         }
         OfflinePackPublicationState state = Decode(document);
+        if (!OfflinePackPublicationTransition.SameScope(state.Current.Request, request))
+            return false;
         return state.Current.Request == request && OfflinePackPublicationTransition.HasApprovalBinding(state.Current)
             || state.Previous is OfflinePackPublication previous && previous.Request == request
-                && OfflinePackPublicationTransition.HasApprovalBinding(previous);
+                && OfflinePackPublicationTransition.HasApprovalBinding(previous)
+            || state.Retired.Any(x => x.WasApproved && x.RevisionId == request.RevisionId
+                && x.RevisionSequence == request.RevisionSequence);
     }
 
     public async Task<bool> TryCommitAsync(OfflinePackPublication publication, CancellationToken cancellationToken)
@@ -105,7 +109,10 @@ public sealed class OfflinePackPublicationRepository : IOfflinePackPublicationSt
         // Match the exact previously read pointer. A losing writer never overwrites a
         // newer revision; cancellation after a successful write is safe to replay.
         FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", Scope(request))
-            & Builders<BsonDocument>.Filter.Eq("current", current["current"]);
+            & Builders<BsonDocument>.Filter.Eq("current", current["current"])
+            & Builders<BsonDocument>.Filter.Eq("previous", current["previous"])
+            & (current.Contains("retired") ? Builders<BsonDocument>.Filter.Eq("retired", current["retired"])
+                : Builders<BsonDocument>.Filter.Exists("retired", false));
         ReplaceOneResult result = await collection.ReplaceOneAsync(filter, replacement,
             new ReplaceOptions { IsUpsert = false }, cancellationToken);
         return result.MatchedCount == 1;
@@ -124,7 +131,9 @@ public sealed class OfflinePackPublicationRepository : IOfflinePackPublicationSt
     private static BsonDocument Encode(string id, OfflinePackPublicationState state) => new()
     {
         { "_id", id }, { "current", EncodePublication(state.Current) },
-        { "previous", state.Previous is null ? (BsonValue)BsonNull.Value : EncodePublication(state.Previous) }
+        { "previous", state.Previous is null ? (BsonValue)BsonNull.Value : EncodePublication(state.Previous) },
+        { "retired", new BsonArray(state.Retired.Select(x => new BsonDocument
+            { { "revisionId", x.RevisionId }, { "sequence", x.RevisionSequence }, { "wasApproved", x.WasApproved } })) }
     };
 
     private static BsonDocument EncodePublication(OfflinePackPublication value) => new()
@@ -144,9 +153,25 @@ public sealed class OfflinePackPublicationRepository : IOfflinePackPublicationSt
         { "key", value.Key }, { "sha256", value.Sha256 }, { "length", value.Length }
     };
 
-    internal static OfflinePackPublicationState Decode(BsonDocument document) => new(
-        DecodePublication(document["current"].AsBsonDocument),
-        document["previous"].IsBsonNull ? null : DecodePublication(document["previous"].AsBsonDocument));
+    internal static OfflinePackPublicationState Decode(BsonDocument document)
+    {
+        BsonArray retired = document.GetValue("retired", new BsonArray()).AsBsonArray;
+        if (retired.Count > OfflinePackPublicationTransition.MaximumRetiredRevisions)
+            throw new FormatException("pack_retired_history");
+        OfflinePackPublicationState state = new(DecodePublication(document["current"].AsBsonDocument),
+            document["previous"].IsBsonNull ? null : DecodePublication(document["previous"].AsBsonDocument))
+        {
+            Retired = retired.Select(x =>
+            {
+                BsonDocument entry = x.AsBsonDocument;
+                return new OfflinePackRetiredRevision(entry["revisionId"].AsString,
+                    entry["sequence"].AsInt64, entry["wasApproved"].AsBoolean);
+            }).ToArray()
+        };
+        if (!OfflinePackPublicationTransition.IsValidState(state))
+            throw new FormatException("pack_publication_state");
+        return state;
+    }
 
     private static OfflinePackPublication DecodePublication(BsonDocument document) => new(
         new OfflinePackBuildRequest(document["parkId"].AsString, document["revisionId"].AsString,

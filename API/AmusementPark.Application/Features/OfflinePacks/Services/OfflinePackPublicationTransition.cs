@@ -5,6 +5,10 @@ namespace AmusementPark.Application.Features.OfflinePacks.Services;
 
 public static class OfflinePackPublicationTransition
 {
+    // Bounded metadata per scope; refuse at the limit rather than silently forget
+    // anti-replay history. A scalable admission/history policy remains a separate gate.
+    public const int MaximumRetiredRevisions = 4096;
+    private static readonly Regex RevisionId = new(@"\A[A-Za-z0-9][A-Za-z0-9_-]{0,95}\z", RegexOptions.CultureInvariant);
     private static readonly Regex Hash = new(@"\A[a-f0-9]{64}\z", RegexOptions.CultureInvariant);
 
     public static bool SameScope(OfflinePackBuildRequest left, OfflinePackBuildRequest right) =>
@@ -33,6 +37,34 @@ public static class OfflinePackPublicationTransition
         value is not null && IsHash(value.Sha256) && value.Length is > 0 and <= 256 * 1024
         && value.Key == $"v1/sha256/{value.Sha256[..2]}/{value.Sha256}";
 
+    /// <summary>Validate both legacy pointers and metadata-only retired identities.
+    /// A malformed ledger cannot authorize publication or storage reclamation.</summary>
+    public static bool IsValidState(OfflinePackPublicationState state)
+    {
+        if (!IsValid(state.Current) || state.Retired.Count > MaximumRetiredRevisions)
+            return false;
+        OfflinePackPublication current = state.Current;
+        long upper = current.Request.RevisionSequence;
+        HashSet<string> ids = new(StringComparer.Ordinal) { current.Request.RevisionId };
+        if (state.Previous is { } previous)
+        {
+            if (!IsValid(previous) || !SameScope(current.Request, previous.Request)
+                || previous.Request.RevisionSequence >= upper || !ids.Add(previous.Request.RevisionId))
+                return false;
+            upper = previous.Request.RevisionSequence;
+        }
+        long last = 0;
+        foreach (OfflinePackRetiredRevision retired in state.Retired)
+        {
+            if (retired.RevisionId is null || !RevisionId.IsMatch(retired.RevisionId)
+                || retired.RevisionSequence <= last || retired.RevisionSequence >= upper
+                || !ids.Add(retired.RevisionId))
+                return false;
+            last = retired.RevisionSequence;
+        }
+        return true;
+    }
+
     /// <summary>Returns null for conflict/rollback, same state for identical logical retry,
     /// or next state for an advancing revision. ECDSA envelope bytes may differ on retries;
     /// retain the original committed envelope when payload and catalogue are identical.</summary>
@@ -47,7 +79,7 @@ public static class OfflinePackPublicationTransition
             return new(candidate, null);
         }
         OfflinePackPublication current = state.Current;
-        if (!SameScope(current.Request, candidate.Request))
+        if (!IsValidState(state) || !SameScope(current.Request, candidate.Request))
         {
             return null;
         }
@@ -61,10 +93,23 @@ public static class OfflinePackPublicationTransition
         }
         if (candidate.Request.RevisionSequence <= current.Request.RevisionSequence
             || candidate.Request.RevisionId == current.Request.RevisionId
-            || candidate.Request.RevisionId == state.Previous?.Request.RevisionId)
+            || candidate.Request.RevisionId == state.Previous?.Request.RevisionId
+            || state.Retired.Any(x => x.RevisionId == candidate.Request.RevisionId))
         {
             return null;
         }
-        return new(candidate, current);
+        // The atomic pointer replacement drops old object references, but never
+        // deletes objects. Only separately fenced cleanup may reclaim unreferenced
+        // hashes. Known old job identities remain replayable, never republishable.
+        List<OfflinePackRetiredRevision> history = new(state.Retired);
+        if (state.Previous is { } previous)
+            history.Add(Retire(previous));
+        history.Add(Retire(current));
+        if (history.Count > MaximumRetiredRevisions)
+            return null;
+        return new(candidate, null) { Retired = history.ToArray() };
     }
+
+    private static OfflinePackRetiredRevision Retire(OfflinePackPublication value) =>
+        new(value.Request.RevisionId, value.Request.RevisionSequence, HasApprovalBinding(value));
 }
