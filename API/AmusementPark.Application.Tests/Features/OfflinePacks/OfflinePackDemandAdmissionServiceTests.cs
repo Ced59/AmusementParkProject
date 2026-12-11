@@ -29,7 +29,8 @@ public sealed class OfflinePackDemandAdmissionServiceTests
             gate.Setup(x => x.IsAllowedAsync(scope, It.IsAny<CancellationToken>())).ReturnsAsync(allowed);
         }
         OfflinePackGenerationPolicy policy = new(enabled);
-        OfflinePackAdmissionService admission = new(policy, exact.Object, ledger.Object, jobs.Object);
+        OfflinePackAdmissionService admission = new(policy, exact.Object, ledger.Object, jobs.Object,
+            new Mock<IOfflinePackGenerationLock>(MockBehavior.Strict).Object);
         OfflinePackDemandAdmissionService service = new(policy, gate.Object, approvals.Object, admission);
         Assert.Null(await service.TryEnqueueAsync(scope, CancellationToken.None));
         approvals.VerifyNoOtherCalls();
@@ -60,7 +61,8 @@ public sealed class OfflinePackDemandAdmissionServiceTests
         };
         approvals.Setup(x => x.ReadNextApprovedRequestAsync(Scope, It.IsAny<CancellationToken>())).ReturnsAsync(request);
         OfflinePackGenerationPolicy policy = new(true);
-        OfflinePackAdmissionService admission = new(policy, exact.Object, ledger.Object, jobs.Object);
+        OfflinePackAdmissionService admission = new(policy, exact.Object, ledger.Object, jobs.Object,
+            new Mock<IOfflinePackGenerationLock>(MockBehavior.Strict).Object);
         OfflinePackDemandAdmissionService service = new(policy, gate.Object, approvals.Object, admission);
         Assert.Null(await service.TryEnqueueAsync(Scope, CancellationToken.None));
         exact.VerifyNoOtherCalls();
@@ -92,10 +94,13 @@ public sealed class OfflinePackDemandAdmissionServiceTests
             It.IsAny<CancellationToken>()))
             .ThrowsAsync(new IOException("synthetic enqueue interruption"));
         OfflinePackGenerationPolicy policy = new(true);
-        OfflinePackAdmissionService admission = new(policy, exact.Object, ledger.Object, jobs.Object);
+        Mock<IOfflinePackGenerationLock> mutex = new(MockBehavior.Strict);
+        mutex.Setup(x => x.TryAcquireAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => { steps.Add("lock"); return new OfflinePackTestLockHandle(); });
+        OfflinePackAdmissionService admission = new(policy, exact.Object, ledger.Object, jobs.Object, mutex.Object);
         OfflinePackDemandAdmissionService service = new(policy, gate.Object, approvals.Object, admission);
         await Assert.ThrowsAsync<IOException>(() => service.TryEnqueueAsync(Scope, CancellationToken.None));
-        Assert.Equal(new[] { "gate", "resolve", "gate", "approve", "reserve" }, steps);
+        Assert.Equal(new[] { "gate", "resolve", "gate", "lock", "approve", "reserve" }, steps);
         jobs.Verify(x => x.EnqueueExactAsync(It.IsAny<AmusementPark.Application.Features.BackgroundJobs.Models.EnqueueExactBackgroundJobRequest>(),
             It.IsAny<CancellationToken>()), Times.Once);
     }

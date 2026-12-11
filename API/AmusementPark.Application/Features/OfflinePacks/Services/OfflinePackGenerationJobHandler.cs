@@ -65,21 +65,22 @@ public sealed class OfflinePackGenerationJobHandler(
             return DurableBackgroundJobHandlerResult.DeadLetter("pack_payload");
         }
 
-        if (!await admission.IsReservedAsync(request, cancellationToken))
-        {
-            return DurableBackgroundJobHandlerResult.DeadLetter("pack_not_admitted");
-        }
-
         await using IAsyncDisposable? mutex = await generationLock.TryAcquireAsync(cancellationToken);
         if (mutex is null)
         {
             return DurableBackgroundJobHandlerResult.Retry("pack_generation_busy");
         }
 
-        // A retry after successful publication need not regenerate or sign again.
+        // A retry after publication or after slot release must not regenerate.
+        // Publication proof is checked under the same mutex as admission and release.
         if (await publications.IsCommittedAsync(request, cancellationToken))
         {
+            await ReleaseCommittedAsync(request, cancellationToken);
             return DurableBackgroundJobHandlerResult.Success();
+        }
+        if (!await admission.IsReservedAsync(request, cancellationToken))
+        {
+            return DurableBackgroundJobHandlerResult.DeadLetter("pack_not_admitted");
         }
 
         try
@@ -142,9 +143,12 @@ public sealed class OfflinePackGenerationJobHandler(
             cancellationToken.ThrowIfCancellationRequested();
             OfflinePackPublication publication = new OfflinePackPublication(request, catalog, signed, Hash(artifact.ManifestPayload))
             { AdditionalChunks = additional, ProjectionSha256 = input.ProjectionSha256, ApprovalStamp = input.ApprovalStamp };
-            return await publications.TryCommitAsync(publication, cancellationToken)
-                ? DurableBackgroundJobHandlerResult.Success()
-                : DurableBackgroundJobHandlerResult.Retry("pack_publication_conflict");
+            if (!await publications.TryCommitAsync(publication, cancellationToken))
+            {
+                return DurableBackgroundJobHandlerResult.Retry("pack_publication_conflict");
+            }
+            await ReleaseCommittedAsync(request, cancellationToken);
+            return DurableBackgroundJobHandlerResult.Success();
         }
         catch (FormatException)
         {
@@ -156,6 +160,16 @@ public sealed class OfflinePackGenerationJobHandler(
         }
         // Transport/persistence failures and cancellation propagate to the durable worker;
         // it owns lease, bounded retries and cancellation handling.
+    }
+
+    private async Task ReleaseCommittedAsync(OfflinePackBuildRequest request, CancellationToken cancellationToken)
+    {
+        // A failure here leaves the durable publication authoritative. The worker
+        // retries and takes the committed replay path, without signing/uploading again.
+        if (!await admission.ReleaseCommittedAsync(request, cancellationToken))
+        {
+            throw new InvalidOperationException("pack_admission_release_conflict");
+        }
     }
 
     private static bool Matches(OfflinePackObjectReference reference, byte[] bytes) =>

@@ -31,9 +31,27 @@ public sealed class OfflinePackAdmissionServiceTests
         {
             ledger.Setup(x => x.TryReserveAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(false);
         }
-        OfflinePackAdmissionService service = new OfflinePackAdmissionService(new(enabled), approvals.Object, ledger.Object, jobs.Object);
+        Mock<IOfflinePackGenerationLock> mutex = new(MockBehavior.Strict);
+        if (enabled)
+        {
+            mutex.Setup(x => x.TryAcquireAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new OfflinePackTestLockHandle());
+        }
+        OfflinePackAdmissionService service = new OfflinePackAdmissionService(new(enabled), approvals.Object, ledger.Object, jobs.Object, mutex.Object);
         Assert.Null(await service.TryEnqueueAsync(request, CancellationToken.None));
         jobs.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task BusyGenerationMutexNeverReadsApprovalOrReserves()
+    {
+        OfflinePackBuildRequest request = new("fixture-park", "fixture-r1", 1, "fr", "essential");
+        Mock<IOfflinePackGenerationLock> mutex = new(MockBehavior.Strict);
+        mutex.Setup(x => x.TryAcquireAsync(It.IsAny<CancellationToken>())).ReturnsAsync((IAsyncDisposable?)null);
+        OfflinePackAdmissionService service = new(new(true),
+            new Mock<IOfflinePackProjectionApprovalReader>(MockBehavior.Strict).Object,
+            new Mock<IOfflinePackAdmissionLedger>(MockBehavior.Strict).Object,
+            new Mock<IDurableBackgroundJobRepository>(MockBehavior.Strict).Object, mutex.Object);
+        Assert.Null(await service.TryEnqueueAsync(request, CancellationToken.None));
     }
 
     [Fact]
@@ -54,7 +72,9 @@ public sealed class OfflinePackAdmissionServiceTests
                 requests.Add(queued);
                 return Task.FromException<DurableBackgroundJob>(new IOException("synthetic outage"));
             });
-        OfflinePackAdmissionService service = new OfflinePackAdmissionService(new(true), approvals.Object, ledger.Object, jobs.Object);
+        Mock<IOfflinePackGenerationLock> mutex = new(MockBehavior.Strict);
+        mutex.Setup(x => x.TryAcquireAsync(It.IsAny<CancellationToken>())).ReturnsAsync(() => new OfflinePackTestLockHandle());
+        OfflinePackAdmissionService service = new OfflinePackAdmissionService(new(true), approvals.Object, ledger.Object, jobs.Object, mutex.Object);
         await Assert.ThrowsAsync<IOException>(() => service.TryEnqueueAsync(request, CancellationToken.None));
         await Assert.ThrowsAsync<IOException>(() => service.TryEnqueueAsync(request, CancellationToken.None));
         Assert.Equal(2, requests.Count);

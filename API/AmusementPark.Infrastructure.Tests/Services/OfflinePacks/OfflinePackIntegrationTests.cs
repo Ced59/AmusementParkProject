@@ -89,12 +89,55 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
         Assert.True(await publications.IsCommittedAsync(revision1.Request, ct));
         Assert.True(await publications.IsCommittedAsync(Request(2), ct));
         Assert.False(await publications.IsCommittedAsync(revision1.Request with { RevisionSequence = 99 }, ct));
+        // Only a committed exact identity can release a slot, and only while
+        // the same generation mutex excludes admissions and generation.
+        await using (IAsyncDisposable? reclaim = await mutex.TryAcquireAsync(ct))
+        {
+            Assert.NotNull(reclaim);
+            Assert.False(await ledger.ReleaseCommittedAsync(Request(100), ct));
+            Assert.True(await ledger.ReleaseCommittedAsync(revision1.Request, ct));
+            Assert.True(await ledger.ReleaseCommittedAsync(revision1.Request, ct));
+            Assert.False(await ledger.IsReservedAsync(revision1.Request, ct));
+        }
+        // Reservation 1 may or may not have won the parallel initial quota race.
+        // Fill a known slot deterministically below in a fresh ledger test.
         Assert.False(await publications.TryCommitAsync(Publication(5) with
         { Request = Request(5) with { RevisionId = revision1.Request.RevisionId } }, ct));
         OfflinePackPublicationState decoded = OfflinePackPublicationRepository.Decode(pointer);
         Assert.Contains(decoded.Retired, x => x.RevisionSequence == 1 && x.WasApproved);
         Assert.All(pointer["retired"].AsBsonArray, x => Assert.Equal(3, x.AsBsonDocument.ElementCount));
         output.WriteLine("APF_OFFLINE_MONGO lock, quota, replay, CAS and metadata-only retired identities passed");
+    }
+
+    [OfflinePackIntegrationFact]
+    public async Task CommittedReservationIsRecycledWithoutAllowingUncommittedRelease()
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        OfflinePackAdmissionLedger ledger = new(db);
+        OfflinePackPublicationRepository publications = new(db);
+        OfflinePackGenerationLock mutex = new(db);
+        await using IAsyncDisposable? handle = await mutex.TryAcquireAsync(ct);
+        Assert.NotNull(handle);
+        for (int i = 1; i <= OfflinePackAdmissionLedger.MaximumPilotReservations; i++)
+        {
+            Assert.True(await ledger.TryReserveAsync(Request(i), ct));
+        }
+        Assert.False(await ledger.TryReserveAsync(Request(100), ct));
+        Assert.False(await ledger.ReleaseCommittedAsync(Request(1), ct));
+        Assert.True(await ledger.IsReservedAsync(Request(1), ct));
+        Assert.True(await publications.TryCommitAsync(Publication(1), ct));
+        Assert.True(await publications.TryCommitAsync(Publication(2), ct));
+        Assert.True(await ledger.ReleaseCommittedAsync(Request(1), ct)); // retired exact identity
+        Assert.True(await ledger.ReleaseCommittedAsync(Request(1), ct)); // idempotent
+        Assert.False(await ledger.ReleaseCommittedAsync(Request(1) with { RevisionSequence = 99 }, ct));
+        Assert.False(await ledger.IsReservedAsync(Request(1), ct));
+        Assert.True(await ledger.TryReserveAsync(Request(100), ct));
+        Assert.False(await ledger.TryReserveAsync(Request(101), ct));
+        Assert.True(await ledger.ReleaseCommittedAsync(Request(2), ct)); // current exact identity
+        Assert.True(await ledger.TryReserveAsync(Request(101), ct));
+        Assert.False(await ledger.TryReserveAsync(Request(102), ct));
     }
 
     [OfflinePackIntegrationFact]
@@ -339,6 +382,7 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
             output.WriteLine($"APF_OFFLINE_E2E tier={tier} synthetic_items={itemCount} elapsed_ms={elapsed.ElapsedMilliseconds} test_process_cpu_ms={(process.TotalProcessorTime - cpuBefore).TotalMilliseconds:F0} test_process_peak_working_set_bytes={process.PeakWorkingSet64} (not isolated pack RAM or VPS measurements)");
             Assert.Equal(DurableBackgroundJobHandlerOutcome.Succeeded, result.Outcome);
             Assert.True(await publications.IsCommittedAsync(request, ct));
+            Assert.False(await admission.IsReservedAsync(request, ct));
             OfflinePackPublicationState pointer = OfflinePackPublicationRepository.Decode(await runtimeDb.GetCollection<BsonDocument>("offlinePackPublications")
                 .Find(Builders<BsonDocument>.Filter.Empty).SingleAsync(ct));
             Assert.Equal(projectionFingerprint, pointer.Current.ProjectionSha256);

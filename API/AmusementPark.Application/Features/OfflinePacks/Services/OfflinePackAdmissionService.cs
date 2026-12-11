@@ -8,17 +8,24 @@ namespace AmusementPark.Application.Features.OfflinePacks.Services;
 
 /// <summary>Internal explicit pilot admission only. Not a public GET, automatic scan or scheduler.
 /// Reserve before durable enqueue; an interrupted enqueue can replay the same identity.
-/// Never release a reservation automatically on failure.</summary>
+/// Share the generation mutex to prevent a stale approval read from reserving an already
+/// committed identity after its slot has been released. No release on ambiguous failures.</summary>
 public sealed class OfflinePackAdmissionService(
     OfflinePackGenerationPolicy policy,
     IOfflinePackProjectionApprovalReader approvals,
     IOfflinePackAdmissionLedger ledger,
-    IDurableBackgroundJobRepository jobs)
+    IDurableBackgroundJobRepository jobs,
+    IOfflinePackGenerationLock generationLock)
 {
     public async Task<DurableBackgroundJob?> TryEnqueueAsync(OfflinePackBuildRequest request, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (!policy.Enabled || !request.IsValid())
+        {
+            return null;
+        }
+        await using IAsyncDisposable? mutex = await generationLock.TryAcquireAsync(cancellationToken);
+        if (mutex is null)
         {
             return null;
         }
