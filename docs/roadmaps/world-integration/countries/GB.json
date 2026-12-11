@@ -6,7 +6,7 @@
   "geographicScope": "Europe — périmètre national/territorial des sources",
   "geographicGroup": "Europe",
   "coverageStatus": "Pistes sourcées ; compléments locaux requis",
-  "sourceObservationCount": 459,
+  "sourceObservationCount": 460,
   "sourceFamilies": [
     "Aerophile — références constructeur",
     "AmusementForce",
@@ -16877,6 +16877,55 @@
         "attractions": [],
         "rationale": "Tour d’observation à billet autonome et nouvel exploitant identifié ; aucune fiche Park porteuse trouvée."
       }
+    },
+    {
+      "entryId": "GB-candidate-discovery-emsr-20261211",
+      "name": "EMSR Adventure Park",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs familial et ferroviaire",
+      "locality": "Eastbourne, East Sussex, England",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Parc saisonnier exploité ; site officiel décrivant un accès commun à toutes les attractions et un trajet en train inclus",
+      "identityConfidence": "Identité, adresse et offre de loisirs confirmées par le site officiel ; aucune ligne GB correspondante ni résultat dans la recherche Web publique, présence dans PDE à vérifier",
+      "possibleMatches": [],
+      "aliases": [
+        "Eastbourne Miniature Steam Railway",
+        "Eastbourne Miniature Steam Railway Adventure Park",
+        "E.M.S.R. Adventure Park"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et adresse Lottbridge Drove, Eastbourne BN23 6QJ via PARK_DATA_EDITOR, y compris les fiches masquées. Confirmer le périmètre Park (train miniature, mini-golf, labyrinthe, jeux et services), les horaires et le cycle de vie avant toute création ; intégrer selon le workflow complet sans publication anticipée.",
+      "sources": [
+        {
+          "label": "EMSR — site officiel",
+          "url": "https://emsr.co.uk/",
+          "accessedAt": "2026-12-11"
+        },
+        {
+          "label": "EMSR — adresse officielle",
+          "url": "https://emsr.co.uk/find-us/",
+          "accessedAt": "2026-12-11"
+        },
+        {
+          "label": "EMSR — admission commune et train inclus",
+          "url": "https://emsr.co.uk/admission-prices/",
+          "accessedAt": "2026-12-11"
+        },
+        {
+          "label": "Visit Eastbourne — office de tourisme",
+          "url": "https://www.visiteastbourne.com/things-to-do/eastbourne-miniature-steam-railway-p1440791",
+          "accessedAt": "2026-12-11"
+        }
+      ]
     }
   ]
 }

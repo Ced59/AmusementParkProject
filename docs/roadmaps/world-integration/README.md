@@ -1,6 +1,6 @@
 # Inventaire mondial et backlog permanent — résumé par pays
 
-Photographie initiale du 22 octobre 2026. **250 pays et territoires**, plus la file des pays non résolus ; **12575 lignes conservées**. France et Portugal inclus. Les JSON nationaux sont le registre permanent ; les vues et compteurs sont régénérés par `node tools/codex/integration-backlog.mjs render`.
+Photographie initiale du 22 octobre 2026. **250 pays et territoires**, plus la file des pays non résolus ; **12576 lignes conservées**. France et Portugal inclus. Les JSON nationaux sont le registre permanent ; les vues et compteurs sont régénérés par `node tools/codex/integration-backlog.mjs render`.
 
 **Lecture des chiffres :** « publiés » répond au repère des intégrations déjà visibles sur le site. Ce recensement n’a pas réaudité leur complétude et ne prétend pas connaître leur dernière date d’intégration. Les fiches masquées ordinaires nécessitent une intégration éditoriale complète. Les fiches masquées `NotRelevant` sont comptées séparément : beaucoup sont des exploitants forains ou des anciennes identités ; une source de vrai lieu peut rouvrir leur examen.
 
@@ -16,7 +16,7 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 
 | Type | Publiés¹ | Fiches masquées à intégrer | Candidats sans fiche |
 | --- | ---: | ---: | ---: |
-| Parcs | 324 | 1866 | 7554 |
+| Parcs | 324 | 1866 | 7555 |
 | Standalone | 490 | 1 | 103 |
 
 **Reprise standalone :** en plus des 103 candidates sans correspondance, **192 fiches Park masquées** et **20 fiches Park publiées** contiennent une piste standalone à requalifier ; **533 dossiers sans identifiant du site** demandent encore un rapprochement ou une décision sur leur rattachement à un parc. Les fiches Park sont des sous-ensembles des compteurs Park, les dossiers incertains un sous-ensemble des rapprochements : ne pas les additionner deux fois. **87 dossiers rattachés à un parc structuré** restent hors des créations standalone. [Vérification dédiée, sources et limites](STANDALONE-AUDIT.md).
@@ -71,17 +71,17 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 | [Pologne](countries/PL.md) | 1 | 59 | 34 | 116 | 251 |
 | [Portugal](countries/PT.md) | 5 | 8 | 10 | 106 | 176 |
 | [Roumanie](countries/RO.md) | 1 | 23 | 2 | 36 | 95 |
-| [Royaume-Uni](countries/GB.md) | 9 | 90 | 26 | 253 | 459 |
+| [Royaume-Uni](countries/GB.md) | 9 | 90 | 26 | 254 | 460 |
 | [Saint-Marin](countries/SM.md) | 0 | 0 | 0 | 1 | 1 |
 | [Serbie](countries/RS.md) | 1 | 4 | 0 | 19 | 30 |
 | [Slovaquie](countries/SK.md) | 0 | 8 | 5 | 21 | 36 |
 | [Slovénie](countries/SI.md) | 0 | 4 | 1 | 14 | 25 |
 | [Suède](countries/SE.md) | 0 | 21 | 12 | 39 | 111 |
-| [Suisse](countries/CH.md) | 1 | 25 | 14 | 31 | 108 |
+| [Suisse](countries/CH.md) | 1 | 25 | 14 | 31 | 109 |
 | [Svalbard et Jan Mayen](countries/SJ.md) | 0 | 0 | 0 | 0 | 0 |
 | [Tchéquie](countries/CZ.md) | 1 | 21 | 48 | 46 | 115 |
 | [Ukraine](countries/UA.md) | 1 | 33 | 1 | 42 | 72 |
-| **Total** | **226** | **766** | **672** | **1849** | **4610** |
+| **Total** | **226** | **766** | **672** | **1850** | **4612** |
 
 ### Attractions standalone et dossiers à trancher
 
