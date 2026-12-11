@@ -16,4 +16,12 @@ public interface IOfflinePackAdmissionLedger
     /// <summary>Bounded recovery under the global generation mutex. Missing, active or
     /// malformed jobs must retain their slot; a succeeded job needs publication proof.</summary>
     Task<int> ReconcileTerminalAsync(CancellationToken cancellationToken);
+
+    /// <summary>Exact requests atomically journaled with new reservations, not yet
+    /// confirmed enqueued. Legacy hash-only reservations are never inferred.</summary>
+    Task<IReadOnlyList<OfflinePackBuildRequest>> ReadUnconfirmedAsync(CancellationToken cancellationToken);
+
+    /// <summary>Clear the enqueue journal only after exact durable job evidence.
+    /// Caller holds the generation mutex; reservation itself is retained.</summary>
+    Task<bool> ConfirmEnqueuedAsync(OfflinePackBuildRequest request, CancellationToken cancellationToken);
 }

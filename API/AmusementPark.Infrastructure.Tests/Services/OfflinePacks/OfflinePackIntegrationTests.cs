@@ -201,6 +201,54 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
     }
 
     [OfflinePackIntegrationFact]
+    public async Task ReservationJournalsExactRequestAndConfirmsOnlyDurableMatchingJob()
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        MongoDbSettings settings = new() { DurableBackgroundJobsCollectionName = "fixturePackJobs" };
+        OfflinePackAdmissionLedger ledger = new(db, settings);
+        OfflinePackGenerationLock mutex = new(db);
+        await using IAsyncDisposable? handle = await mutex.TryAcquireAsync(ct);
+        Assert.NotNull(handle);
+        OfflinePackBuildRequest request = Request(1);
+        Assert.True(await ledger.TryReserveAsync(request, ct));
+        Assert.True(await ledger.TryReserveAsync(request, ct));
+        OfflinePackAdmissionLedger reopened = new(db, settings);
+        Assert.Equal(request, Assert.Single(await reopened.ReadUnconfirmedAsync(ct)));
+        Assert.False(await reopened.ConfirmEnqueuedAsync(request, ct));
+        IMongoCollection<DurableBackgroundJobDocument> jobs = db.GetCollection<DurableBackgroundJobDocument>(settings.DurableBackgroundJobsCollectionName);
+        DurableBackgroundJobDocument job = new()
+        {
+            Kind = OfflinePackGenerationJobHandler.Kind, IdempotencyKey = request.IdempotencyKey, PayloadVersion = 1,
+            PayloadJson = JsonSerializer.Serialize(Request(2)), Status = DurableBackgroundJobStatus.Pending
+        };
+        await jobs.InsertOneAsync(job, cancellationToken: ct);
+        Assert.False(await reopened.ConfirmEnqueuedAsync(request, ct));
+        await jobs.UpdateOneAsync(x => x.Id == job.Id, Builders<DurableBackgroundJobDocument>.Update
+            .Set(x => x.PayloadJson, JsonSerializer.Serialize(request)), cancellationToken: ct);
+        Assert.True(await reopened.ConfirmEnqueuedAsync(request, ct));
+        Assert.True(await reopened.ConfirmEnqueuedAsync(request, ct));
+        Assert.Empty(await reopened.ReadUnconfirmedAsync(ct));
+        Assert.True(await reopened.IsReservedAsync(request, ct));
+        // A confirmed job disappearing does not recreate an unconfirmed entry.
+        await jobs.DeleteOneAsync(x => x.Id == job.Id, ct);
+        Assert.True(await reopened.TryReserveAsync(request, ct));
+        Assert.Empty(await reopened.ReadUnconfirmedAsync(ct));
+        // A legacy hash-only reservation also remains unknown.
+        await db.GetCollection<BsonDocument>("offlinePackAdmission").UpdateOneAsync(
+            Builders<BsonDocument>.Filter.Eq("_id", "pilot-v1"), Builders<BsonDocument>.Update
+                .AddToSet("keys", Request(2).IdempotencyKey).Inc("count", 1), cancellationToken: ct);
+        Assert.True(await reopened.TryReserveAsync(Request(2), ct));
+        Assert.Empty(await reopened.ReadUnconfirmedAsync(ct));
+        Assert.True(await reopened.TryReserveAsync(Request(3), ct));
+        Assert.Equal(Request(3), Assert.Single(await reopened.ReadUnconfirmedAsync(ct)));
+        Assert.True(await new OfflinePackPublicationRepository(db).TryCommitAsync(Publication(3), ct));
+        Assert.True(await reopened.ReleaseCommittedAsync(Request(3), ct));
+        Assert.Empty(await reopened.ReadUnconfirmedAsync(ct));
+    }
+
+    [OfflinePackIntegrationFact]
     public async Task CurrentPublicationReadIsExactAndNeverFallsBackToPreviousOrUnboundPointer()
     {
         using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
