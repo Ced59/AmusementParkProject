@@ -34,6 +34,7 @@ class PinnedPilotTrustTest {
         assertEquals(setOf(keyId), trust.trust().activeKeys(policy).keys)
         now = null
         assertFails { trust.policy(17) }
+        assertEquals(setOf("fixture-r2"), trust.trust().knownRevisionWithdrawals())
         now = expiry
         assertFails { trust.policy(17) }
         now = Instant.parse("2026-11-30T00:00:00Z")

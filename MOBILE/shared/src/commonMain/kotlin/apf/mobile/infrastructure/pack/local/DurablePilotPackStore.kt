@@ -50,8 +50,8 @@ internal class DurablePilotPackStore(
         fenced {
             withRegistry { registry ->
                 val state = registry.state()
-                val identity = state.active ?: return@withRegistry null
                 if (!refreshKnownWithdrawals(registry, state)) return@withRegistry null
+                val identity = state.active ?: return@withRegistry null
                 identity.takeIf { !registry.isRevoked(it) && verifyStored(it, it.revisionSequence - 1) != null }
             }
         }
@@ -64,8 +64,9 @@ internal class DurablePilotPackStore(
         fenced {
             withRegistry { registry ->
                 val state = registry.state()
+                persistKnownWithdrawals(registry, state, trust().knownRevisionWithdrawals())
                 val context = currentContext(state.highWater)
-                persistKnownWithdrawals(registry, state, context)
+                persistKnownWithdrawals(registry, state, context.revokedRevisionIds)
                 val pack = evidence.prepare(trust(), verifierFactory, context, preparer)
                 val identity = LocalPackIdentity.from(pack)
                 require(LocalPackInstallPolicy.isCurrent(currentOffer, pack, evidence, context, state.highWater))
@@ -129,9 +130,10 @@ internal class DurablePilotPackStore(
             fenced {
                 withRegistry { registry ->
                     val state = registry.state()
+                    if (!refreshKnownWithdrawals(registry, state)) return@withRegistry null
                     if (expected != null && state != expected) return@withRegistry null
                     val active = state.active ?: return@withRegistry null
-                    if (!refreshKnownWithdrawals(registry, state) || registry.isRevoked(active)) return@withRegistry null
+                    if (registry.isRevoked(active)) return@withRegistry null
                     // Only the retained exact active identity can use seq-1 when checking
                     // its existing signature; this NEVER authorizes a new older import.
                     // An unavailable/corrupt active copy does not authorize an old fallback.
@@ -148,6 +150,7 @@ internal class DurablePilotPackStore(
         fenced {
             withRegistry { registry ->
                 val state = registry.state()
+                persistKnownWithdrawals(registry, state, trust().knownRevisionWithdrawals())
                 PilotPackManagementSnapshot(state,
                     state.active == null && state.previous == null && revisions().isNotEmpty())
             }
@@ -186,27 +189,31 @@ internal class DurablePilotPackStore(
     // revocation. The registry flag survives policy replacement and process restart.
     private fun refreshKnownWithdrawals(registry: LocalPackRegistry, state: LocalPackActivationState): Boolean {
         val context = try {
+            // Permanent approved withdrawals must be recorded before checking time.
+            persistKnownWithdrawals(registry, state, trust().knownRevisionWithdrawals())
             currentContext(state.highWater)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
             return false
         }
-        persistKnownWithdrawals(registry, state, context)
+        persistKnownWithdrawals(registry, state, context.revokedRevisionIds)
         return true
     }
 
     private fun persistKnownWithdrawals(registry: LocalPackRegistry, state: LocalPackActivationState,
-                                       context: PackValidationContext) {
+                                       withdrawn: Set<String>) {
         for (identity in listOfNotNull(state.active, state.previous)) {
-            if (identity.revisionId in context.revokedRevisionIds && !registry.isRevoked(identity)) {
+            if (identity.revisionId in withdrawn && !registry.isRevoked(identity)) {
                 registry.revoke(identity.revisionSequence)
             }
         }
     }
 
     private fun currentContext(highWater: Long): PackValidationContext =
-        policy(highWater).also {
+        policy(highWater).let {
+            it.copy(revokedRevisionIds = it.revokedRevisionIds + trust().knownRevisionWithdrawals())
+        }.also {
             require(it.parkId == scope.parkId && it.locale == scope.locale && it.tier == scope.tier &&
                 it.platform == platform && it.capabilities == setOf("catalog") &&
                 it.lastAcceptedSequence == highWater && it.clockTrusted) { "pilot_policy" }

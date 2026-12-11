@@ -64,7 +64,7 @@ internal class PinnedPilotTrust(
             PackTrustedKey(keyId, PackContractReader.decodeBase64Url(key.string("SpkiBase64Url"), 200),
                 Instant.parse(key.string("NotBeforeUtc")), Instant.parse(key.string("NotAfterUtc")))
         }
-        snapshot = PackTrustSnapshot(entries, revokedIds.toSet(), validUntil)
+        snapshot = PackTrustSnapshot(entries, revokedIds.toSet(), validUntil, withdrawals)
     }
 
     fun trust(): PackTrustSnapshot = snapshot

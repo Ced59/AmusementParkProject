@@ -47,9 +47,10 @@ class IosDurablePilotStoreTest {
         manifest.revisionSequence, end, Instant.parse("2026-12-08T00:00:10Z"),
         evidence.envelopeBytes, evidence.transferBytes)
 
-    private fun store(base: PilotPrivateFile, policy: (Long) -> PackValidationContext =
+    private fun store(base: PilotPrivateFile, snapshot: PackTrustSnapshot = trust,
+        policy: (Long) -> PackValidationContext =
         { context.copy(lastAcceptedSequence = it) }) =
-        DurablePilotPackStore(base, scope, "ios", { trust }, policy,
+        DurablePilotPackStore(base, scope, "ios", { snapshot }, policy,
             { keys -> PackSignatureVerifier { id, bytes, _ -> id in keys && bytes.contentEquals(payload) } },
             LocalPackGzipDecoder { bytes, _ -> bytes },
             { file, readOnly, _ -> IosLocalPackSqliteConnection.open(file.path, readOnly) })
@@ -143,6 +144,26 @@ class IosDurablePilotStoreTest {
             assertEquals(PackRemovalDecision.READY, reopened.remove(before).decision)
             assertEquals(1L, reopened.highWater())
             assertFailsWith<IllegalArgumentException> { reopened.install(evidence, offer) }
+        }
+    }
+
+    @Test fun approvedWithdrawalSurvivesUnavailableClockAndLaterPolicyOmission() = runTest {
+        withDirectory { base ->
+            val initial = store(base)
+            initial.install(evidence, offer)
+            assertNotNull(initial.readActive())
+            val state = initial.removalSnapshot()
+            val withdrawnSnapshot = PackTrustSnapshot(listOf(key), emptySet(), end, setOf(manifest.revisionId))
+            val withdrawn = store(base, withdrawnSnapshot) { error("pilot_clock_untrusted") }
+            assertEquals(state, withdrawn.managementSnapshot().state)
+            assertNull(withdrawn.activeIdentity())
+            assertNull(withdrawn.readActiveFor(state))
+            val reopened = store(base)
+            assertNull(reopened.readActive())
+            assertNull(reopened.activeIdentity())
+            assertEquals(state, reopened.removalSnapshot())
+            assertEquals(1L, reopened.highWater())
+            assertEquals(PackRemovalDecision.READY, reopened.remove(state).decision)
         }
     }
 
