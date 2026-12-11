@@ -439,13 +439,20 @@ class OfflinePackPilotRepositoryTest {
             val repository = repository(http)
             val coordinator = PilotPackInstallCoordinator(repository, store, { trust }, allow,
                 { context.copy(lastAcceptedSequence = it) }, preparer)
-            val port = PilotOfflineDownloads("fixture-park", "Parc fictif", repository, coordinator, store) {
-                PilotPackAdmission(PackNetwork.UNMETERED, it, 64L * 1024 * 1024)
-            }
+            var clockRefreshes = 0
+            var clockAccepted = false
+            val port = PilotOfflineDownloads("fixture-park", "Parc fictif", repository, coordinator, store,
+                admission = { PilotPackAdmission(PackNetwork.UNMETERED, it, 64L * 1024 * 1024) },
+                refreshTrustedTime = { clockRefreshes++; clockAccepted })
+            assertEquals(CatalogResult.InvalidResponse, port.inspect())
+            assertEquals(1, clockRefreshes)
+            assertEquals(0, requests)
+            clockAccepted = true
             assertEquals(0, requests)
             assertNull(assertIs<CatalogResult.Data<OfflineInstalledCopy?>>(port.installed()).value)
             val offer = assertNotNull(assertIs<CatalogResult.Data<OfflineDownloadOffer?>>(port.inspect()).value)
             assertEquals(2, requests)
+            assertEquals(2, clockRefreshes)
             assertEquals(0, chunks)
             assertEquals(0, installations)
             assertEquals(manifest.totalTransferBytes + envelope.size, offer.transferBytes)
@@ -454,8 +461,17 @@ class OfflinePackPilotRepositoryTest {
             assertEquals(CatalogResult.InvalidResponse, port.download(offer, false) {})
             assertEquals(2, requests)
             val renewed = assertNotNull(assertIs<CatalogResult.Data<OfflineDownloadOffer?>>(port.inspect()).value)
+            val beforeRejectedDownload = requests
+            clockAccepted = false
+            assertEquals(CatalogResult.InvalidResponse, port.download(renewed, false) {})
+            assertEquals(beforeRejectedDownload, requests)
+            assertEquals(0, installations)
+            clockAccepted = true
+            assertEquals(CatalogResult.InvalidResponse, port.download(renewed, false) {})
+            assertEquals(beforeRejectedDownload, requests)
+            val confirmed = assertNotNull(assertIs<CatalogResult.Data<OfflineDownloadOffer?>>(port.inspect()).value)
             val progress = mutableListOf<OfflineDownloadProgress>()
-            assertIs<CatalogResult.Data<Unit>>(port.download(renewed, false) { progress += it })
+            assertIs<CatalogResult.Data<Unit>>(port.download(confirmed, false) { progress += it })
             assertEquals(4, chunks)
             assertEquals(1, installations)
             assertEquals(OfflineDownloadProgress.Installing, progress.last())
