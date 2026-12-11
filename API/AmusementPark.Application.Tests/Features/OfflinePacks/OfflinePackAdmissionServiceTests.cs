@@ -120,6 +120,52 @@ public sealed class OfflinePackAdmissionServiceTests
         Assert.Equal(1, handle.DisposeCount);
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task MaintenanceOnlyReconcilesAndReadsJournalWithPolicyAndOwnedMutex(bool enabled, bool acquired)
+    {
+        Mock<IOfflinePackAdmissionLedger> ledger = new(MockBehavior.Strict);
+        Mock<IOfflinePackGenerationLock> mutex = new(MockBehavior.Strict);
+        OfflinePackTestLockHandle handle = new();
+        if (enabled)
+        {
+            mutex.Setup(x => x.TryAcquireAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(acquired ? handle : (IAsyncDisposable?)null);
+        }
+        if (enabled && acquired)
+        {
+            MockSequence sequence = new();
+            ledger.InSequence(sequence).Setup(x => x.ReconcileTerminalAsync(It.IsAny<CancellationToken>())).ReturnsAsync(2);
+            ledger.InSequence(sequence).Setup(x => x.ReadUnconfirmedAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(Array.Empty<OfflinePackBuildRequest>());
+        }
+        OfflinePackAdmissionService service = new(new(enabled),
+            new Mock<IOfflinePackProjectionApprovalReader>(MockBehavior.Strict).Object, ledger.Object,
+            new Mock<IDurableBackgroundJobRepository>(MockBehavior.Strict).Object, mutex.Object);
+        Assert.Equal((enabled && acquired ? 2 : 0, 0), await service.RunMaintenanceAsync(CancellationToken.None));
+        Assert.Equal(enabled && acquired ? 1 : 0, handle.DisposeCount);
+        ledger.Verify(x => x.ReconcileTerminalAsync(It.IsAny<CancellationToken>()), enabled && acquired ? Times.Once() : Times.Never());
+        ledger.Verify(x => x.ReadUnconfirmedAsync(It.IsAny<CancellationToken>()), enabled && acquired ? Times.Once() : Times.Never());
+    }
+
+    [Fact]
+    public async Task FailedMaintenanceNeverReplaysAndDisposesMutex()
+    {
+        Mock<IOfflinePackAdmissionLedger> ledger = new(MockBehavior.Strict);
+        ledger.Setup(x => x.ReconcileTerminalAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new IOException("fixture"));
+        Mock<IOfflinePackGenerationLock> mutex = new(MockBehavior.Strict);
+        OfflinePackTestLockHandle handle = new();
+        mutex.Setup(x => x.TryAcquireAsync(It.IsAny<CancellationToken>())).ReturnsAsync(handle);
+        OfflinePackAdmissionService service = new(new(true),
+            new Mock<IOfflinePackProjectionApprovalReader>(MockBehavior.Strict).Object, ledger.Object,
+            new Mock<IDurableBackgroundJobRepository>(MockBehavior.Strict).Object, mutex.Object);
+        await Assert.ThrowsAsync<IOException>(() => service.RunMaintenanceAsync(CancellationToken.None));
+        ledger.Verify(x => x.ReadUnconfirmedAsync(It.IsAny<CancellationToken>()), Times.Never);
+        Assert.Equal(1, handle.DisposeCount);
+    }
+
     [Fact]
     public async Task InterruptedEnqueueReusesSameReservationAndDurableIdentity()
     {

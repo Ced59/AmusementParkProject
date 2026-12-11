@@ -6,7 +6,7 @@ using AmusementPark.Application.Features.OfflinePacks.Ports;
 
 namespace AmusementPark.Application.Features.OfflinePacks.Services;
 
-/// <summary>Internal explicit pilot admission only. Not a public GET, automatic scan or scheduler.
+/// <summary>Internal admission and bounded reservation maintenance. Never invoked by a public GET.
 /// Reserve before durable enqueue; an interrupted enqueue can replay the same identity.
 /// Share the generation mutex to prevent a stale approval read from reserving an already
 /// committed identity after its slot has been released. Reconcile only exact terminal jobs;
@@ -46,7 +46,7 @@ public sealed class OfflinePackAdmissionService(
     }
 
     /// <summary>Bounded internal recovery, independent of a repeat visitor request.
-    /// No scheduler/route registered here. Missing approvals retain the slot, and
+    /// Missing approvals retain the slot, and
     /// the exact same durable job identity is used on replay.</summary>
     public async Task<int> RecoverUnconfirmedAsync(CancellationToken cancellationToken)
     {
@@ -60,6 +60,31 @@ public sealed class OfflinePackAdmissionService(
         {
             return 0;
         }
+        return await RecoverUnderLockAsync(cancellationToken);
+    }
+
+    /// <summary>One bounded maintenance pass under the global mutex. Reclaim exact
+    /// terminal reservations first, then replay at most four approved unconfirmed
+    /// requests. Does not read the catalogue, delete objects or generate a pack.</summary>
+    public async Task<(int Released, int Recovered)> RunMaintenanceAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!policy.Enabled)
+        {
+            return (0, 0);
+        }
+        await using IAsyncDisposable? mutex = await generationLock.TryAcquireAsync(cancellationToken);
+        if (mutex is null)
+        {
+            return (0, 0);
+        }
+        int released = await ledger.ReconcileTerminalAsync(cancellationToken);
+        int recovered = await RecoverUnderLockAsync(cancellationToken);
+        return (released, recovered);
+    }
+
+    private async Task<int> RecoverUnderLockAsync(CancellationToken cancellationToken)
+    {
         IReadOnlyList<OfflinePackBuildRequest> requests = await ledger.ReadUnconfirmedAsync(cancellationToken);
         int recovered = 0;
         foreach (OfflinePackBuildRequest request in requests)
