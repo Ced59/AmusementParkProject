@@ -1,5 +1,9 @@
 namespace AmusementPark.Application.Features.OfflinePacks.Models;
 
-/// <summary>Atomic pointer state: keep the current and immediately previous qualified revision.
-/// Older content-addressed objects are not deleted by this transition.</summary>
-public sealed record OfflinePackPublicationState(OfflinePackPublication Current, OfflinePackPublication? Previous);
+/// <summary>One current revision; Previous is read only for compatibility with legacy
+/// documents until an advancing publication atomically detaches it. Retired metadata
+/// preserves known revision identities without retaining content-addressed objects.</summary>
+public sealed record OfflinePackPublicationState(OfflinePackPublication Current, OfflinePackPublication? Previous)
+{
+    public IReadOnlyList<OfflinePackRetiredRevision> Retired { get; init; } = Array.Empty<OfflinePackRetiredRevision>();
+}
