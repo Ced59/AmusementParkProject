@@ -1,0 +1,7 @@
+# Production directe — sélection bornée d'un candidat à l'éviction
+
+Première tranche après #1456 : un calcul pur, sans route, timer, suppression, modification Mongo ou activation. Le planner réutilise la validation complète de l'inventaire existant et sélectionne au plus une publication courante explicitement autorisée par son identité exacte (scope et révision). Il estime les seuls octets et objets devenus non référencés : références partagées, répétitions internes, previous des autres scopes et orphelins préexistants ne sont pas comptés. À égalité, tri ordinal stable. Aucun droit déduit de l'âge ou de la saturation ; les scopes legacy avec previous et publications sans liaison d'approbation ne sont pas sélectionnés. Le résultat n'est pas une autorisation de suppression.
+
+Suite nécessaire : politique d'éligibilité indépendante, CAS du pointeur exact sous fences, conservation durable du high-water et des identités déjà commises, inventaire borné distinguant métadonnées et objets, et nouvelle révision approuvée pour régénérer (le rejeu d'un ancien job réussi ne doit jamais recréer un pack). Le nettoyage physique reste une opération distincte, uniquement après inventaire complet et exclusion des lecteurs/writers. Ne pas augmenter les limites 128 Mio / 512 objets. Aucun serveur additionnel, aucun coût, aucun changement VPS ni APK dans cette tranche.
+
+Tests unitaires : partage tardif ou legacy, références répétées, orphelins, choix déterministe, autorisation exacte, inventaire incomplet. CI et revue à constater sur le HEAD exact.
