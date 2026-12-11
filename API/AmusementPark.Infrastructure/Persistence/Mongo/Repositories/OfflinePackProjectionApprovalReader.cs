@@ -16,7 +16,7 @@ namespace AmusementPark.Infrastructure.Persistence.Mongo.Repositories;
 /// No approval creation or inferred rights. The deployment must enforce separate write privileges.
 /// A single current approval per park/locale/tier binds the exact revision and projection.
 /// </summary>
-public sealed class OfflinePackProjectionApprovalReader : IOfflinePackProjectionApprovalReader, IOfflinePackCurrentApprovalReader
+public sealed class OfflinePackProjectionApprovalReader : IOfflinePackProjectionApprovalReader, IOfflinePackCurrentApprovalReader, IOfflinePackDemandApprovalReader
 {
     private static readonly Regex Digest = new(@"\A[a-f0-9]{64}\z", RegexOptions.CultureInvariant);
     private static readonly JsonSerializerOptions Wire = new()
@@ -38,6 +38,40 @@ public sealed class OfflinePackProjectionApprovalReader : IOfflinePackProjection
         this.clock = clock;
         this.appVersion = appVersion;
         this.clockTrusted = clockTrusted;
+    }
+
+    public async Task<OfflinePackBuildRequest?> ReadNextApprovedRequestAsync(
+        OfflinePackDemandRequest scope, CancellationToken cancellationToken)
+    {
+        if (!clockTrusted || !scope.IsValid())
+        {
+            return null;
+        }
+        string id = $"v1:{scope.ParkId}:{scope.Locale}:{scope.Tier}";
+        BsonDocument? identity = await approvals.Find(Builders<BsonDocument>.Filter.Eq("_id", id)
+            & Builders<BsonDocument>.Filter.Eq("approved", true))
+            .Project<BsonDocument>(Builders<BsonDocument>.Projection.Include("approved")
+                .Include("revisionId").Include("revisionSequence"))
+            .FirstOrDefaultAsync(cancellationToken);
+        OfflinePackBuildRequest? request = identity is null ? null : DecodeDemandIdentity(identity, scope);
+        // ReadAsync binds the exact revision again and verifies high-water,
+        // projection, rights, expiry and withdrawals. A concurrent change fails closed.
+        return request is not null && await ReadAsync(request, cancellationToken) is not null ? request : null;
+    }
+
+    internal static OfflinePackBuildRequest? DecodeDemandIdentity(BsonDocument document, OfflinePackDemandRequest scope)
+    {
+        if (!scope.IsValid()
+            || !document.TryGetValue("_id", out BsonValue id) || !id.IsString
+            || id.AsString != $"v1:{scope.ParkId}:{scope.Locale}:{scope.Tier}"
+            || !document.TryGetValue("approved", out BsonValue approved) || !approved.IsBoolean || !approved.AsBoolean
+            || !document.TryGetValue("revisionId", out BsonValue revision) || !revision.IsString
+            || !document.TryGetValue("revisionSequence", out BsonValue sequence) || !(sequence.IsInt64 || sequence.IsInt32))
+        {
+            return null;
+        }
+        OfflinePackBuildRequest request = new(scope.ParkId, revision.AsString, sequence.ToInt64(), scope.Locale, scope.Tier);
+        return request.IsValid() ? request : null;
     }
 
     public async Task<OfflinePackProjectionApproval?> ReadAsync(OfflinePackBuildRequest request, CancellationToken cancellationToken)
