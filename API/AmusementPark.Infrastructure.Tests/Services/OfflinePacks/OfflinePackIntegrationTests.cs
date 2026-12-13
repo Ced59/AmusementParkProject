@@ -93,6 +93,75 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
     }
 
     [OfflinePackIntegrationFact]
+    public async Task DemandApprovalPreservesHighWaterAfterDetachAndRejectsReusedIdentities()
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        IMongoDatabase approvalDb = CreateFixtureDatabase();
+        OfflinePackPublicationRepository publications = new(db);
+        IOfflinePackEvictionStore eviction = publications;
+        OfflinePackPublication first = Publication(1);
+        OfflinePackPublication second = Publication(2);
+        Assert.True(await publications.TryCommitAsync(first, ct));
+        Assert.True(await publications.TryCommitAsync(second, ct));
+        using Stream templateStream = typeof(OfflinePackIntegrationTests).Assembly
+            .GetManifestResourceStream("Apf.OfflinePacks.SyntheticManifest")!;
+        PackManifestV1 template = JsonSerializer.Deserialize<PackManifestV1>(templateStream)!;
+        IMongoCollection<BsonDocument> approvals = approvalDb.GetCollection<BsonDocument>("offlinePackApprovals");
+        IMongoCollection<BsonDocument> pointers = db.GetCollection<BsonDocument>("offlinePackPublications");
+        FilterDefinition<BsonDocument> scopeFilter = Builders<BsonDocument>.Filter.Eq("_id", "v1:fixture-park:fr:essential");
+        OfflinePackProjectionApprovalReader reader = new(approvalDb, db,
+            new OfflinePackFixtureClock(new DateTimeOffset(2026, 12, 8, 0, 0, 0, TimeSpan.Zero)), "0.2.0", clockTrusted: true);
+        OfflinePackDemandRequest scope = new("fixture-park", "fr", "essential");
+        await ApproveAsync(Request(3));
+        Assert.Equal(Request(3), await reader.ReadNextApprovedRequestAsync(scope, ct));
+        Assert.Equal(2L, (await reader.ReadAsync(Request(3), ct))!.ValidationContext.LastAcceptedSequence);
+        await ApproveAsync(Request(3) with { RevisionId = first.Request.RevisionId });
+        Assert.Null(await reader.ReadNextApprovedRequestAsync(scope, ct));
+
+        // Isolated fixture: no serving path, generation mutex held for metadata detach.
+        await using (IAsyncDisposable? handle = await new OfflinePackGenerationLock(db).TryAcquireAsync(ct))
+        {
+            Assert.NotNull(handle);
+            Assert.True(await eviction.TryDetachAsync(new(second.Request, second.Envelope.Sha256, 200, 2), ct));
+        }
+        await ApproveAsync(second.Request);
+        Assert.Null(await reader.ReadNextApprovedRequestAsync(scope, ct));
+        Assert.Null(await reader.ReadAsync(second.Request, ct));
+        Assert.Null(await reader.ReadForCurrentAsync(second, ct));
+        await ApproveAsync(Request(3) with { RevisionId = first.Request.RevisionId });
+        Assert.Null(await reader.ReadNextApprovedRequestAsync(scope, ct));
+        await ApproveAsync(Request(3));
+        Assert.Equal(Request(3), await reader.ReadNextApprovedRequestAsync(scope, ct));
+        Assert.Equal(2L, (await reader.ReadAsync(Request(3), ct))!.ValidationContext.LastAcceptedSequence);
+
+        // A malformed ledger cannot reset high-water or become a fresh scope.
+        BsonDocument detached = await pointers.Find(scopeFilter).SingleAsync(ct);
+        await pointers.UpdateOneAsync(scopeFilter, Builders<BsonDocument>.Update.Set("detached.sequence", 1L), cancellationToken: ct);
+        Assert.Null(await reader.ReadNextApprovedRequestAsync(scope, ct));
+        await pointers.ReplaceOneAsync(scopeFilter, detached, cancellationToken: ct);
+        Assert.True(await publications.TryCommitAsync(Publication(3), ct));
+        Assert.Null(await reader.ReadNextApprovedRequestAsync(scope, ct));
+        await ApproveAsync(Request(4));
+        Assert.Equal(4L, (await reader.ReadNextApprovedRequestAsync(scope, ct))!.RevisionSequence);
+        Assert.Equal(3L, (await reader.ReadAsync(Request(4), ct))!.ValidationContext.LastAcceptedSequence);
+        output.WriteLine("APF_OFFLINE_MONGO approved demand preserves detached high-water and rejects reused identities (fixture only)");
+
+        async Task ApproveAsync(OfflinePackBuildRequest request)
+        {
+            PackManifestV1 manifest = template with { RevisionId = request.RevisionId, RevisionSequence = request.RevisionSequence };
+            await approvals.ReplaceOneAsync(scopeFilter, new BsonDocument
+            {
+                { "_id", "v1:fixture-park:fr:essential" }, { "approved", true },
+                { "revisionId", request.RevisionId }, { "revisionSequence", request.RevisionSequence },
+                { "projectionSha256", new string('1', 64) }, { "rightId", manifest.Rights[0].Id },
+                { "manifestTemplateJson", JsonSerializer.Serialize(manifest) }, { "revokedRevisionIds", new BsonArray() }
+            }, new ReplaceOptions { IsUpsert = true }, ct);
+        }
+    }
+
+    [OfflinePackIntegrationFact]
     public async Task EvictionInventorySkipsHistoryFullScopeWithoutDiscardingItsReplayProof()
     {
         using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
