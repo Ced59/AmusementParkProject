@@ -93,6 +93,52 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
     }
 
     [OfflinePackIntegrationFact]
+    public async Task EvictionInventorySkipsHistoryFullScopeWithoutDiscardingItsReplayProof()
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        OfflinePackPublicationRepository publications = new(db);
+        OfflinePackCleanupInventory inventory = new(db);
+        int maximum = OfflinePackPublicationTransition.MaximumRetiredRevisions;
+        OfflinePackPublication full = Publication(maximum + 1);
+        OfflinePackPublication eligible = Publication(1) with
+        {
+            Request = Request(1) with { ParkId = "fixture-other" },
+            Catalog = Object('a'), Envelope = Object('c')
+        };
+        // Add an exclusive chunk so the saturated scope would win without the fix.
+        full = full with { AdditionalChunks = new[] { new OfflinePackPublishedChunk("items.json.gz", Object('d')) } };
+        Assert.True(await publications.TryCommitAsync(full, ct));
+        Assert.True(await publications.TryCommitAsync(eligible, ct));
+        IMongoCollection<BsonDocument> collection = db.GetCollection<BsonDocument>("offlinePackPublications");
+        FilterDefinition<BsonDocument> exact = Builders<BsonDocument>.Filter.Eq("_id", "v1:fixture-park:fr:essential");
+        BsonArray history = new(Enumerable.Range(1, maximum).Select(i =>
+            new BsonDocument { { "revisionId", $"r{i}" }, { "sequence", (long)i }, { "wasApproved", true } }));
+        Assert.Equal(1L, (await collection.UpdateOneAsync(exact, Builders<BsonDocument>.Update.Set("retired", history),
+            cancellationToken: ct)).ModifiedCount);
+        OfflinePackStorageBudget budget = new(db);
+        foreach (char key in "abcd")
+        {
+            OfflinePackObjectReference item = Object(key);
+            Assert.True(await budget.TryReserveAsync(item.Sha256, item.Length, ct));
+        }
+        OfflinePackEvictionInventorySnapshot snapshot = await inventory.ReadEvictionInventoryAsync(ct);
+        Assert.Equal(full.Request, Assert.Single(snapshot.FullHistory));
+        Assert.Equal(2, snapshot.Publications.Count);
+        Assert.All(snapshot.Publications, x => Assert.Empty(x.Retired));
+        IReadOnlyList<OfflinePackStorageReservation> reservations = await inventory.ReadReservationsAsync(ct);
+        Assert.Empty(OfflinePackCleanupPlanner.Plan(snapshot.Publications, reservations));
+        OfflinePackEvictionCandidate candidate = Assert.IsType<OfflinePackEvictionCandidate>(
+            OfflinePackEvictionPlanner.Select(snapshot.Publications, reservations,
+                new HashSet<OfflinePackBuildRequest> { full.Request, eligible.Request }, snapshot.FullHistory));
+        Assert.Equal(eligible.Request, candidate.Request);
+        Assert.Equal(100L, candidate.ReclaimableBytes);
+        Assert.True(await publications.IsCommittedAsync(Request(1), ct));
+        Assert.Equal(maximum, (await collection.Find(exact).SingleAsync(ct))["retired"].AsBsonArray.Count);
+    }
+
+    [OfflinePackIntegrationFact]
     public async Task MongoSerializesWritersAndReservationsAndRetiresPreviousIdentity()
     {
         using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));

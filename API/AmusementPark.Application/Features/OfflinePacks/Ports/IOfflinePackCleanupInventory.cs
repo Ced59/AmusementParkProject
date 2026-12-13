@@ -9,6 +9,8 @@ namespace AmusementPark.Application.Features.OfflinePacks.Ports;
 public interface IOfflinePackCleanupInventory
 {
     Task<IReadOnlyList<OfflinePackPublicationState>> ReadPublicationsAsync(CancellationToken cancellationToken);
+    // Same complete scan; retain capacity information without retaining every historical identity.
+    Task<OfflinePackEvictionInventorySnapshot> ReadEvictionInventoryAsync(CancellationToken cancellationToken);
     Task<IReadOnlyList<OfflinePackStorageReservation>> ReadReservationsAsync(CancellationToken cancellationToken);
     Task<bool> ReleaseAbsentAsync(OfflinePackStorageReservation reservation, CancellationToken cancellationToken);
 }

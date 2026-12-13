@@ -9,7 +9,8 @@ public static class OfflinePackEvictionPlanner
     public static OfflinePackEvictionCandidate? Select(
         IReadOnlyList<OfflinePackPublicationState> states,
         IReadOnlyList<OfflinePackStorageReservation> reservations,
-        IReadOnlySet<OfflinePackBuildRequest> permitted)
+        IReadOnlySet<OfflinePackBuildRequest> permitted,
+        IReadOnlySet<OfflinePackBuildRequest>? fullHistory = null)
     {
         if (permitted.Count > OfflinePackCleanupPlanner.MaximumScopes || permitted.Any(x => !x.IsValid()))
         {
@@ -18,6 +19,11 @@ public static class OfflinePackEvictionPlanner
 
         // Reuse the complete fail-closed validation; its orphan batch is irrelevant here.
         _ = OfflinePackCleanupPlanner.Plan(states, reservations);
+        if (fullHistory is not null && (fullHistory.Count > states.Count
+            || !fullHistory.IsSubsetOf(states.Select(x => x.Current.Request).ToHashSet())))
+        {
+            throw new FormatException("pack_eviction_history_inventory");
+        }
         Dictionary<string, int> references = new(StringComparer.Ordinal);
         foreach (OfflinePackPublicationState state in states)
         {
@@ -35,6 +41,8 @@ public static class OfflinePackEvictionPlanner
             // Do not infer permission from age, visibility, lack of traffic or storage pressure.
             // Legacy previous pointers require a separate migration before eviction.
             if (state.Previous is not null || !permitted.Contains(current.Request)
+                || state.Retired.Count >= OfflinePackPublicationTransition.MaximumRetiredRevisions
+                || fullHistory?.Contains(current.Request) == true
                 || !OfflinePackPublicationTransition.HasApprovalBinding(current))
             {
                 continue;

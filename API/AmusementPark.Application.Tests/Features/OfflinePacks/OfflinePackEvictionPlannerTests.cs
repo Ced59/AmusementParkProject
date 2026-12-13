@@ -65,6 +65,31 @@ public sealed class OfflinePackEvictionPlannerTests
             new HashSet<OfflinePackBuildRequest> { first.Request with { RevisionId = "../bad" } }));
     }
 
+    [Fact]
+    public void FullHistoryCannotStarveEligibleCandidatesOrHideSharedReferences()
+    {
+        int maximum = OfflinePackPublicationTransition.MaximumRetiredRevisions;
+        OfflinePackPublication full = Publication("park-a", maximum + 1, 'a', 'b')
+            with { AdditionalChunks = new[] { new OfflinePackPublishedChunk("items.json.gz", Object('d')) } };
+        OfflinePackPublication eligible = Publication("park-b", 1, 'a', 'c');
+        OfflinePackPublicationState fullState = new(full, null)
+        {
+            Retired = Enumerable.Range(1, maximum)
+                .Select(i => new OfflinePackRetiredRevision($"r{i}", i, true)).ToArray()
+        };
+        HashSet<OfflinePackBuildRequest> permitted = new() { full.Request, eligible.Request };
+        OfflinePackPublicationState[] states = { fullState, new(eligible, null) };
+        OfflinePackEvictionCandidate chosen = Assert.IsType<OfflinePackEvictionCandidate>(
+            OfflinePackEvictionPlanner.Select(states, Reservations("abcd"), permitted));
+        Assert.Equal(eligible.Request, chosen.Request);
+        Assert.Equal(100L, chosen.ReclaimableBytes); // shared 'a' remains protected
+        states[0] = fullState with { Retired = Array.Empty<OfflinePackRetiredRevision>() };
+        Assert.Equal(chosen, OfflinePackEvictionPlanner.Select(states, Reservations("abcd"), permitted,
+            new HashSet<OfflinePackBuildRequest> { full.Request }));
+        Assert.Throws<FormatException>(() => OfflinePackEvictionPlanner.Select(states, Reservations("abcd"), permitted,
+            new HashSet<OfflinePackBuildRequest> { full.Request with { RevisionSequence = 1 } }));
+    }
+
     private static OfflinePackPublication Publication(string park, int revision, char catalog, char envelope) =>
         new(new(park, $"r{revision}", revision, "fr", "essential"), Object(catalog), Object(envelope), new string('f', 64))
         { ProjectionSha256 = new string('1', 64), ApprovalStamp = new string('2', 64) };

@@ -30,9 +30,9 @@ public sealed class OfflinePackEvictionService(
         {
             return false;
         }
-        IReadOnlyList<OfflinePackPublicationState> states = await inventory.ReadPublicationsAsync(cancellationToken);
+        OfflinePackEvictionInventorySnapshot snapshot = await inventory.ReadEvictionInventoryAsync(cancellationToken);
         IReadOnlyList<OfflinePackStorageReservation> reservations = await inventory.ReadReservationsAsync(cancellationToken);
-        OfflinePackEvictionCandidate? candidate = OfflinePackEvictionPlanner.Select(states, reservations, permitted);
+        OfflinePackEvictionCandidate? candidate = OfflinePackEvictionPlanner.Select(snapshot.Publications, reservations, permitted, snapshot.FullHistory);
         cancellationToken.ThrowIfCancellationRequested();
         return candidate is not null && await store.TryDetachAsync(candidate, cancellationToken);
     }

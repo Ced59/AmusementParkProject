@@ -16,7 +16,10 @@ public sealed class OfflinePackCleanupInventory(IMongoDatabase database) : IOffl
         .WithReadPreference(ReadPreference.Primary).WithWriteConcern(WriteConcern.WMajority);
     private static FilterDefinition<BsonDocument> Identity => Builders<BsonDocument>.Filter.Eq("_id", "storage-v1");
 
-    public async Task<IReadOnlyList<OfflinePackPublicationState>> ReadPublicationsAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<OfflinePackPublicationState>> ReadPublicationsAsync(CancellationToken cancellationToken) =>
+        (await ReadEvictionInventoryAsync(cancellationToken)).Publications;
+
+    public async Task<OfflinePackEvictionInventorySnapshot> ReadEvictionInventoryAsync(CancellationToken cancellationToken)
     {
         // Both external fences are held by the service throughout this complete
         // scan and subsequent cleanup. Never return a partial cursor as evidence.
@@ -25,6 +28,7 @@ public sealed class OfflinePackCleanupInventory(IMongoDatabase database) : IOffl
             .Sort(Builders<BsonDocument>.Sort.Ascending("_id"))
             .Limit(OfflinePackCleanupPlanner.MaximumScopes + 1).ToCursorAsync(cancellationToken);
         List<OfflinePackPublicationState> states = new();
+        HashSet<OfflinePackBuildRequest> fullHistory = new();
         int scanned = 0;
         while (await cursor.MoveNextAsync(cancellationToken))
         {
@@ -51,11 +55,15 @@ public sealed class OfflinePackCleanupInventory(IMongoDatabase database) : IOffl
                 }
                 // Decode validates the complete history first. Retired entries
                 // carry no object references and need not accumulate in memory.
+                if (state.Retired.Count == OfflinePackPublicationTransition.MaximumRetiredRevisions)
+                {
+                    fullHistory.Add(request);
+                }
                 states.Add(state with { Retired = Array.Empty<OfflinePackRetiredRevision>() });
             }
         }
         cancellationToken.ThrowIfCancellationRequested();
-        return states.ToArray();
+        return new(states.ToArray(), fullHistory);
     }
 
     public async Task<IReadOnlyList<OfflinePackStorageReservation>> ReadReservationsAsync(CancellationToken cancellationToken)
