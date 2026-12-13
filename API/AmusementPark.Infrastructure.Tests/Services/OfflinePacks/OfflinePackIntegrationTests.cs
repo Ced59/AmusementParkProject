@@ -30,6 +30,115 @@ namespace AmusementPark.Infrastructure.Tests.Services.OfflinePacks;
 public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
 {
     [OfflinePackIntegrationFact]
+    public async Task EvictionDetachesOnlyExactRevisionAndRetainsDurableReplayProof()
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        OfflinePackPublicationRepository publications = new(db);
+        IOfflinePackEvictionStore eviction = publications;
+        OfflinePackStorageBudget budget = new(db);
+        OfflinePackGenerationLock mutex = new(db);
+        OfflinePackCleanupInventory inventory = new(db);
+        OfflinePackPublication first = Publication(1);
+        OfflinePackPublication second = Publication(2);
+        foreach (OfflinePackObjectReference item in new[] { first.Catalog, first.Envelope })
+        {
+            Assert.True(await budget.TryReserveAsync(item.Sha256, item.Length, ct));
+        }
+        Assert.True(await publications.TryCommitAsync(first, ct));
+        Assert.True(await publications.TryCommitAsync(second, ct));
+        // No production serving exists in the isolated database. The test owns the
+        // generation mutex, and uses the explicit fixture-only reader exclusion.
+        await using (IAsyncDisposable? handle = await mutex.TryAcquireAsync(ct))
+        {
+            Assert.NotNull(handle);
+            Assert.False(await eviction.TryDetachAsync(new(first.Request, first.Envelope.Sha256, 200, 2), ct));
+            Assert.False(await eviction.TryDetachAsync(new(second.Request, new string('f', 64), 200, 2), ct));
+            Mock<IOfflinePackMaintenanceFence> unavailable = new(MockBehavior.Strict);
+            unavailable.Setup(x => x.TryEnterAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync((IAsyncDisposable?)null);
+            Mock<IOfflinePackEvictionPermissionReader> policy = new(MockBehavior.Strict);
+            OfflinePackEvictionService blocked = new(unavailable.Object, mutex, inventory, policy.Object, eviction);
+            Assert.False(await blocked.TryDetachOneAsync(ct));
+            Assert.NotNull(await publications.ReadCurrentAsync(second.Request.ParkId, "fr", "essential", ct));
+        }
+        Mock<IOfflinePackMaintenanceFence> fixtureFence = new(MockBehavior.Strict);
+        Mock<IAsyncDisposable> fixtureHandle = new();
+        fixtureHandle.Setup(x => x.DisposeAsync()).Returns(ValueTask.CompletedTask);
+        fixtureFence.Setup(x => x.TryEnterAsync(It.IsAny<CancellationToken>())).ReturnsAsync(fixtureHandle.Object);
+        Mock<IOfflinePackEvictionPermissionReader> permitted = new(MockBehavior.Strict);
+        permitted.Setup(x => x.ReadPermittedAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new HashSet<OfflinePackBuildRequest> { second.Request });
+        OfflinePackEvictionService service = new(fixtureFence.Object, mutex, inventory, permitted.Object, eviction);
+        Assert.True(await service.TryDetachOneAsync(ct));
+        Assert.False(await service.TryDetachOneAsync(ct));
+        OfflinePackPublicationRepository restarted = new(db);
+        Assert.Null(await restarted.ReadCurrentAsync(second.Request.ParkId, "fr", "essential", ct));
+        Assert.True(await restarted.IsCommittedAsync(first.Request, ct));
+        Assert.True(await restarted.IsCommittedAsync(second.Request, ct));
+        Assert.False(await restarted.IsCommittedAsync(second.Request with { RevisionSequence = 99 }, ct));
+        Assert.Empty(await inventory.ReadPublicationsAsync(ct));
+        IReadOnlyList<OfflinePackStorageReservation> reservations = await inventory.ReadReservationsAsync(ct);
+        Assert.Equal(2, reservations.Count); // detach has not released any byte or reservation
+        Assert.Equal(2, OfflinePackCleanupPlanner.Plan(await inventory.ReadPublicationsAsync(ct), reservations).Count);
+        Assert.False(await restarted.TryCommitAsync(second, ct));
+        Assert.False(await restarted.TryCommitAsync(Publication(3) with
+        { Request = second.Request with { RevisionSequence = 3 } }, ct));
+        Assert.True(await restarted.TryCommitAsync(Publication(3), ct));
+        Assert.True(await restarted.IsCommittedAsync(second.Request, ct));
+        Assert.Empty(OfflinePackCleanupPlanner.Plan(await inventory.ReadPublicationsAsync(ct), reservations));
+        Assert.False(await service.TryDetachOneAsync(ct)); // stale policy cannot detach new current
+        output.WriteLine("APF_OFFLINE_MONGO exact detach, durable replay, no reservation release and monotone regeneration passed (fixture only)");
+    }
+
+    [OfflinePackIntegrationFact]
+    public async Task EvictionInventorySkipsHistoryFullScopeWithoutDiscardingItsReplayProof()
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        OfflinePackPublicationRepository publications = new(db);
+        OfflinePackCleanupInventory inventory = new(db);
+        int maximum = OfflinePackPublicationTransition.MaximumRetiredRevisions;
+        OfflinePackPublication full = Publication(maximum + 1);
+        OfflinePackPublication eligible = Publication(1) with
+        {
+            Request = Request(1) with { ParkId = "fixture-other" },
+            Catalog = Object('a'), Envelope = Object('c')
+        };
+        // Add an exclusive chunk so the saturated scope would win without the fix.
+        full = full with { AdditionalChunks = new[] { new OfflinePackPublishedChunk("items.json.gz", Object('d')) } };
+        Assert.True(await publications.TryCommitAsync(full, ct));
+        Assert.True(await publications.TryCommitAsync(eligible, ct));
+        IMongoCollection<BsonDocument> collection = db.GetCollection<BsonDocument>("offlinePackPublications");
+        FilterDefinition<BsonDocument> exact = Builders<BsonDocument>.Filter.Eq("_id", "v1:fixture-park:fr:essential");
+        BsonArray history = new(Enumerable.Range(1, maximum).Select(i =>
+            new BsonDocument { { "revisionId", $"r{i}" }, { "sequence", (long)i }, { "wasApproved", true } }));
+        Assert.Equal(1L, (await collection.UpdateOneAsync(exact, Builders<BsonDocument>.Update.Set("retired", history),
+            cancellationToken: ct)).ModifiedCount);
+        OfflinePackStorageBudget budget = new(db);
+        foreach (char key in "abcd")
+        {
+            OfflinePackObjectReference item = Object(key);
+            Assert.True(await budget.TryReserveAsync(item.Sha256, item.Length, ct));
+        }
+        OfflinePackEvictionInventorySnapshot snapshot = await inventory.ReadEvictionInventoryAsync(ct);
+        Assert.Equal(full.Request, Assert.Single(snapshot.FullHistory));
+        Assert.Equal(2, snapshot.Publications.Count);
+        Assert.All(snapshot.Publications, x => Assert.Empty(x.Retired));
+        IReadOnlyList<OfflinePackStorageReservation> reservations = await inventory.ReadReservationsAsync(ct);
+        Assert.Empty(OfflinePackCleanupPlanner.Plan(snapshot.Publications, reservations));
+        OfflinePackEvictionCandidate candidate = Assert.IsType<OfflinePackEvictionCandidate>(
+            OfflinePackEvictionPlanner.Select(snapshot.Publications, reservations,
+                new HashSet<OfflinePackBuildRequest> { full.Request, eligible.Request }, snapshot.FullHistory));
+        Assert.Equal(eligible.Request, candidate.Request);
+        Assert.Equal(100L, candidate.ReclaimableBytes);
+        Assert.True(await publications.IsCommittedAsync(Request(1), ct));
+        Assert.Equal(maximum, (await collection.Find(exact).SingleAsync(ct))["retired"].AsBsonArray.Count);
+    }
+
+    [OfflinePackIntegrationFact]
     public async Task MongoSerializesWritersAndReservationsAndRetiresPreviousIdentity()
     {
         using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
