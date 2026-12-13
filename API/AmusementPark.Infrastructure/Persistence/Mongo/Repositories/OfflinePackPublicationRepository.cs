@@ -150,15 +150,20 @@ public sealed class OfflinePackPublicationRepository : IOfflinePackPublicationSt
 
     private static FilterDefinition<BsonDocument> ExactPointer(string id, BsonDocument current)
     {
-        FilterDefinitionBuilder<BsonDocument> builder = Builders<BsonDocument>.Filter;
-        FilterDefinition<BsonDocument> filter = builder.Eq("_id", id);
+        // Keep equality explicit: combining Exists and driver Eq on an embedded
+        // document can flatten its fields into an operator document (Mongo code 2).
+        // Presence is checked separately, including for BSON null.
+        BsonDocument filter = new("_id", id);
         foreach (string field in new[] { "current", "previous", "retired", "detached" })
         {
-            filter &= current.Contains(field)
-                ? builder.Exists(field, true) & builder.Eq(field, current[field])
-                : builder.Exists(field, false);
+            BsonDocument condition = new("$exists", current.Contains(field));
+            if (current.Contains(field))
+            {
+                condition.Add("$eq", current[field]);
+            }
+            filter.Add(field, condition);
         }
-        return filter;
+        return new BsonDocumentFilterDefinition<BsonDocument>(filter);
     }
 
     private Task<BsonDocument?> ReadAsync(OfflinePackBuildRequest request, CancellationToken cancellationToken) =>
