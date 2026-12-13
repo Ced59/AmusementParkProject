@@ -25,14 +25,22 @@ public sealed class OfflinePackCleanupInventory(IMongoDatabase database) : IOffl
             .Sort(Builders<BsonDocument>.Sort.Ascending("_id"))
             .Limit(OfflinePackCleanupPlanner.MaximumScopes + 1).ToCursorAsync(cancellationToken);
         List<OfflinePackPublicationState> states = new();
+        int scanned = 0;
         while (await cursor.MoveNextAsync(cancellationToken))
         {
             foreach (BsonDocument document in cursor.Current)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (states.Count == OfflinePackCleanupPlanner.MaximumScopes)
+                if (scanned++ == OfflinePackCleanupPlanner.MaximumScopes)
                 {
                     throw new FormatException("pack_cleanup_scopes");
+                }
+                if (document.Contains("detached"))
+                {
+                    // Validate all tombstones before omitting their metadata-only entries.
+                    // They still count towards the existing conservative scan ceiling.
+                    _ = OfflinePackPublicationRepository.DecodeDetached(document);
+                    continue;
                 }
                 OfflinePackPublicationState state = OfflinePackPublicationRepository.Decode(document);
                 OfflinePackBuildRequest request = state.Current.Request;
