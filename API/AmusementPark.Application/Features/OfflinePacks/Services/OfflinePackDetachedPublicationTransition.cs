@@ -1,4 +1,5 @@
 using AmusementPark.Application.Features.OfflinePacks.Models;
+using AmusementPark.Core.OfflinePacks.Publication;
 
 namespace AmusementPark.Application.Features.OfflinePacks.Services;
 
@@ -51,14 +52,20 @@ public static class OfflinePackDetachedPublicationTransition
         && state.Retired.Any(x => x.WasApproved && x.RevisionId == request.RevisionId
             && x.RevisionSequence == request.RevisionSequence);
 
+    /// <summary>Evaluate a new identity against an already validated detached ledger.</summary>
+    public static bool CanAdvance(OfflinePackDetachedPublication state, OfflinePackBuildRequest request) =>
+        request.IsValid() && OfflinePackGenerationEligibility.CanAdvance(
+            (state.LastRequest.ParkId, state.LastRequest.Locale, state.LastRequest.Tier),
+            (request.ParkId, request.Locale, request.Tier),
+            state.LastRequest.RevisionSequence, request.RevisionSequence, request.RevisionId,
+            state.Retired.Select(x => x.RevisionId), state.Retired.Count, 0);
+
     public static OfflinePackPublicationState? Next(
         OfflinePackDetachedPublication state, OfflinePackPublication candidate)
     {
         if (!IsValid(state) || !OfflinePackPublicationTransition.IsValid(candidate)
             || !OfflinePackPublicationTransition.HasApprovalBinding(candidate)
-            || !OfflinePackPublicationTransition.SameScope(state.LastRequest, candidate.Request)
-            || candidate.Request.RevisionSequence <= state.LastRequest.RevisionSequence
-            || state.Retired.Any(x => x.RevisionId == candidate.Request.RevisionId))
+            || !CanAdvance(state, candidate.Request))
         {
             return null;
         }

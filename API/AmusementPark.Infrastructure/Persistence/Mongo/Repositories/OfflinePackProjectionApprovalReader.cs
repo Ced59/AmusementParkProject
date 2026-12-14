@@ -33,8 +33,8 @@ public sealed class OfflinePackProjectionApprovalReader : IOfflinePackProjection
     public OfflinePackProjectionApprovalReader(IMongoDatabase approvalDatabase, IMongoDatabase publicationDatabase, TimeProvider clock,
         string appVersion, bool clockTrusted = false)
     {
-        approvals = approvalDatabase.GetCollection<BsonDocument>("offlinePackApprovals");
-        publications = publicationDatabase.GetCollection<BsonDocument>("offlinePackPublications");
+        approvals = approvalDatabase.GetCollection<BsonDocument>("offlinePackApprovals").WithReadPreference(ReadPreference.Primary);
+        publications = publicationDatabase.GetCollection<BsonDocument>("offlinePackPublications").WithReadPreference(ReadPreference.Primary);
         this.clock = clock;
         this.appVersion = appVersion;
         this.clockTrusted = clockTrusted;
@@ -86,11 +86,47 @@ public sealed class OfflinePackProjectionApprovalReader : IOfflinePackProjection
         {
             return null;
         }
+        // One indexed lookup, only on the generation path. Validate the entire bounded
+        // ledger to reject reuse before building or uploading bytes, including detached scopes.
         BsonDocument? current = await publications.Find(Builders<BsonDocument>.Filter.Eq("_id", scope))
-            .Project<BsonDocument>(Builders<BsonDocument>.Projection.Include("current.sequence"))
             .FirstOrDefaultAsync(cancellationToken);
-        long highWater = current is null ? 0 : current["current"]["sequence"].ToInt64();
-        return Decode(approval, request, clock.GetUtcNow(), highWater, appVersion);
+        return TryReadGenerationHighWater(current, request, out long highWater)
+            ? Decode(approval, request, clock.GetUtcNow(), highWater, appVersion) : null;
+    }
+
+    internal static bool TryReadGenerationHighWater(BsonDocument? document, OfflinePackBuildRequest request, out long highWater)
+    {
+        highWater = 0;
+        if (!request.IsValid())
+        {
+            return false;
+        }
+        if (document is null)
+        {
+            return true;
+        }
+        try
+        {
+            if (!document.TryGetValue("_id", out BsonValue id) || !id.IsString
+                || id.AsString != $"v1:{request.ParkId}:{request.Locale}:{request.Tier}")
+            {
+                return false;
+            }
+            if (document.Contains("detached"))
+            {
+                OfflinePackDetachedPublication detached = OfflinePackPublicationRepository.DecodeDetached(document);
+                highWater = detached.LastRequest.RevisionSequence;
+                return OfflinePackDetachedPublicationTransition.CanAdvance(detached, request);
+            }
+            OfflinePackPublicationState state = OfflinePackPublicationRepository.Decode(document);
+            highWater = state.Current.Request.RevisionSequence;
+            return OfflinePackPublicationTransition.CanAdvance(state, request);
+        }
+        catch (Exception ex) when (ex is FormatException or InvalidCastException or KeyNotFoundException
+            or InvalidOperationException or OverflowException)
+        {
+            return false;
+        }
     }
 
     public async Task<OfflinePackProjectionApproval?> ReadForCurrentAsync(OfflinePackPublication expected, CancellationToken cancellationToken)
@@ -109,6 +145,7 @@ public sealed class OfflinePackProjectionApprovalReader : IOfflinePackProjection
         }
         // Match only the current pointer, never previous. This is a bounded indexed lookup.
         FilterDefinition<BsonDocument> currentFilter = Builders<BsonDocument>.Filter.Eq("_id", scope)
+            & Builders<BsonDocument>.Filter.Exists("detached", false)
             & Builders<BsonDocument>.Filter.Eq("current.parkId", request.ParkId)
             & Builders<BsonDocument>.Filter.Eq("current.locale", request.Locale)
             & Builders<BsonDocument>.Filter.Eq("current.tier", request.Tier)
