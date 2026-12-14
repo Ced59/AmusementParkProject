@@ -19,7 +19,7 @@ class PilotUtcHttpTransportTest {
     private fun hash(bytes: ByteArray) = packSha256 { it(bytes, bytes.size) }
         .joinToString("") { (it.toInt() and 255).toString(16).padStart(2, '0') }
     private fun authority(): PilotUtcAuthority {
-        val config = """{"schema":"apf-dev-pilot-v1","endpoint":"https://pack.example.invalid/api","parkId":"fixture-park","parkName":"Fixture only","locale":"fr","tier":"essential","appVersion":"0.2.0","registrySha256":"${"a".repeat(64)}","revokedRevisionIds":[]}""".encodeToByteArray()
+        val config = """{"schema":"apf-dev-pilot-v1","endpoint":"https://amusement-parks.fun/api","parkId":"fixture-park","parkName":"Fixture only","locale":"fr","tier":"essential","appVersion":"0.2.0","registrySha256":"${"a".repeat(64)}","revokedRevisionIds":[]}""".encodeToByteArray()
         val pack = PilotApprovedConfiguration.read(config, hash(config), "0.2.0")
         val bytes = """{"schema":"apf-dev-pilot-utc-authority-v1","endpoint":"https://clock.example.invalid/api","keyId":"fixture-clock","spkiBase64Url":"${PackSyntheticFixture.publicKeySpkiBase64Url}","appVersion":"0.2.0"}""".encodeToByteArray()
         return PilotUtcAuthority.read(bytes, hash(bytes), pack)

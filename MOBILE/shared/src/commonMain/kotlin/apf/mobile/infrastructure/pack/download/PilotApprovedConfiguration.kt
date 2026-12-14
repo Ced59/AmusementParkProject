@@ -12,7 +12,7 @@ import kotlinx.serialization.json.JsonPrimitive
  * The expected digest must come from the independent approval, not this file,
  * the pack server, preferences or an intent. A null/absent configuration must
  * leave the host disabled. This authenticates bytes against that approval;
- * it does not itself establish isolation, trusted UTC or rights.
+ * it does not itself establish operational readiness, trusted UTC or rights.
  */
 internal class PilotApprovedConfiguration private constructor(
     val endpoint: PilotApprovedEndpoint,
@@ -58,7 +58,7 @@ internal class PilotApprovedConfiguration private constructor(
                 value.content
             }
             require(ids.toSet().size == ids.size)
-            return PilotApprovedConfiguration(PilotApprovedEndpoint(root.string("endpoint")),
+            return PilotApprovedConfiguration(PilotApprovedEndpoint.forProductionPack(root.string("endpoint")),
                 parkId, name, version, registry, ids.toSet())
         }
 

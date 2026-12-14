@@ -6,7 +6,7 @@ import kotlin.time.Instant
 
 class PilotUtcAuthorityTest {
     private val key = PackSyntheticFixture.publicKeySpkiBase64Url
-    private val config = """{"schema":"apf-dev-pilot-v1","endpoint":"https://pack.example.invalid/api","parkId":"fixture-park","parkName":"Fixture only","locale":"fr","tier":"essential","appVersion":"0.2.0","registrySha256":"${"a".repeat(64)}","revokedRevisionIds":[]}"""
+    private val config = """{"schema":"apf-dev-pilot-v1","endpoint":"https://amusement-parks.fun/api","parkId":"fixture-park","parkName":"Fixture only","locale":"fr","tier":"essential","appVersion":"0.2.0","registrySha256":"${"a".repeat(64)}","revokedRevisionIds":[]}"""
     private val authority = """{"schema":"apf-dev-pilot-utc-authority-v1","endpoint":"https://clock.example.invalid/api","keyId":"fixture-clock","spkiBase64Url":"$key","appVersion":"0.2.0"}"""
     private fun hash(bytes: ByteArray) = packSha256 { it(bytes, bytes.size) }
         .joinToString("") { (it.toInt() and 255).toString(16).padStart(2, '0') }
@@ -33,8 +33,8 @@ class PilotUtcAuthorityTest {
     }
 
     @Test fun evenPinnedInvalidAuthoritiesAreRejectedAndDefaultProvisioningIsOff() {
-        for (invalid in listOf(authority.replace("clock.example.invalid", "pack.example.invalid"),
-            authority.replace("clock.example.invalid", "amusement-parks.fun"),
+        for (invalid in listOf(authority.replace("clock.example.invalid", "amusement-parks.fun"),
+            authority.replace("clock.example.invalid", "www.amusement-parks.fun"),
             authority.replace("0.2.0", "0.2.1"),
             authority.replace(key, "AA"),
             authority.replace("\"keyId\":", "\"keyId\":\"other\",\"keyId\":"))) {
