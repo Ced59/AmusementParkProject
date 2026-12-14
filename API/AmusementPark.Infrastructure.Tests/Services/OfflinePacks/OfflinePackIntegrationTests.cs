@@ -30,6 +30,61 @@ namespace AmusementPark.Infrastructure.Tests.Services.OfflinePacks;
 public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
 {
     [OfflinePackIntegrationFact]
+    public async Task IndependentEvictionPermissionReaderUsesOnlyExactApprovalSnapshot()
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        IMongoDatabase approvalDb = CreateFixtureDatabase();
+        OfflinePackEvictionPermissionReader reader = new(approvalDb);
+        IMongoCollection<BsonDocument> approvals = approvalDb.GetCollection<BsonDocument>("offlinePackEvictionPermissions")
+            .WithWriteConcern(WriteConcern.WMajority);
+        IMongoCollection<BsonDocument> runtime = db.GetCollection<BsonDocument>("offlinePackEvictionPermissions");
+        BsonDocument snapshot = new()
+        {
+            { "_id", "eviction-v1" }, { "version", 1L }, { "enabled", true },
+            { "revisions", new BsonArray { new BsonDocument
+                {
+                    { "parkId", "fixture-park" }, { "locale", "fr" }, { "tier", "essential" },
+                    { "revisionId", "fixture-r2" }, { "revisionSequence", 2L }
+                } } }
+        };
+        await runtime.InsertOneAsync(snapshot, cancellationToken: ct);
+        Assert.Empty(await reader.ReadPermittedAsync(ct));
+        await approvals.InsertOneAsync(snapshot, cancellationToken: ct);
+        IReadOnlySet<OfflinePackBuildRequest> permitted = await reader.ReadPermittedAsync(ct);
+        Assert.Single(permitted);
+        Assert.Contains(new OfflinePackBuildRequest("fixture-park", "fixture-r2", 2, "fr", "essential"), permitted);
+        Assert.DoesNotContain(new OfflinePackBuildRequest("fixture-park", "fixture-r3", 3, "fr", "essential"), permitted);
+        FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", "eviction-v1");
+        OfflinePackEvictionPermissionWriter writer = new(db, approvalDb);
+        OfflinePackBuildRequest request = new("fixture-park", "fixture-r2", 2, "fr", "essential");
+        OfflinePackGenerationLock mutex = new(db);
+        await using (IAsyncDisposable? held = await mutex.TryAcquireAsync(ct))
+        {
+            Assert.NotNull(held);
+            Assert.False(await writer.TryReplaceAsync(1, false, Array.Empty<OfflinePackBuildRequest>(), ct));
+            Assert.Contains(request, await reader.ReadPermittedAsync(ct));
+        }
+        Assert.False(await writer.TryReplaceAsync(1, false, new[] { request }, ct));
+        Assert.True(await writer.TryReplaceAsync(1, false, Array.Empty<OfflinePackBuildRequest>(), ct));
+        Assert.Empty(await reader.ReadPermittedAsync(ct));
+        Assert.False(await writer.TryReplaceAsync(1, true, new[] { request }, ct));
+        Assert.True(await writer.TryReplaceAsync(2, true, new[] { request }, ct));
+        Assert.Contains(request, await reader.ReadPermittedAsync(ct));
+        BsonDocument updated = await approvals.Find(filter).SingleAsync(ct);
+        Assert.Equal(3L, updated["version"].AsInt64);
+        // Deliberate out-of-protocol corruption, fixture administrator only.
+        await approvals.UpdateOneAsync(filter, Builders<BsonDocument>.Update
+            .Set("revisions.0.revisionSequence", "2"), cancellationToken: ct);
+        Assert.Empty(await reader.ReadPermittedAsync(ct));
+        Assert.False(await writer.TryReplaceAsync(3, false, Array.Empty<OfflinePackBuildRequest>(), ct));
+        await using IAsyncDisposable? released = await mutex.TryAcquireAsync(ct);
+        Assert.NotNull(released);
+        output.WriteLine("APF_OFFLINE_MONGO independent exact eviction permissions, shared mutex, version CAS and fail-closed decoding passed (fixture only)");
+    }
+
+    [OfflinePackIntegrationFact]
     public async Task EvictionDetachesOnlyExactRevisionAndRetainsDurableReplayProof()
     {
         using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
