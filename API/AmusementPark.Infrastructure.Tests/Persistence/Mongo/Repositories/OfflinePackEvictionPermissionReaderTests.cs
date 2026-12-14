@@ -9,6 +9,18 @@ namespace AmusementPark.Infrastructure.Tests.Persistence.Mongo.Repositories;
 public sealed class OfflinePackEvictionPermissionReaderTests
 {
     [Fact]
+    public void BootstrapSnapshotIsStrictlyDisabledVersionOneAndContainsNoPermission()
+    {
+        BsonDocument snapshot = OfflinePackEvictionPermissionWriter.CreateDisabledSnapshot();
+        Assert.True(OfflinePackEvictionPermissionReader.TryDecodeSnapshot(snapshot, out long version,
+            out bool enabled, out HashSet<OfflinePackBuildRequest> revisions));
+        Assert.Equal(1L, version);
+        Assert.False(enabled);
+        Assert.Empty(revisions);
+        Assert.Empty(OfflinePackEvictionPermissionReader.Decode(snapshot));
+    }
+
+    [Fact]
     public void OnlyExactExplicitSnapshotIdentitiesAreAllowed()
     {
         BsonDocument snapshot = Snapshot(Identity("fixture-park", "r2", 2L), Identity("fixture-other", "r1", 1));
