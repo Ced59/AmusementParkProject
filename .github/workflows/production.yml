@@ -809,6 +809,7 @@ jobs:
       - name: Require every applicable check
         env:
           CLASSIFY_RESULT: ${{ needs.classify.result }}
+          PRODUCTION_DEPLOY_CONFIGURED: ${{ vars.PRODUCTION_DEPLOY_ENABLED == 'true' }}
           WEB: ${{ needs.classify.outputs.web }}
           WEB_CI: ${{ needs.classify.outputs.web_ci }}
           MOBILE: ${{ needs.classify.outputs.mobile }}
@@ -856,8 +857,17 @@ jobs:
       # Preserve the previous master key during the first workflow handoff.
       group: production-deploy-master
       cancel-in-progress: false
+    # required-ci explicitly accepts non-applicable mobile jobs that were skipped.
+    # Do not let the implicit success() propagate these skips to deployment.
+    # Still require every direct dependency to succeed and reject failure/cancellation.
     if: >-
       ${{
+        !cancelled() && !failure() &&
+        needs.classify.result == 'success' &&
+        needs.required-ci.result == 'success' &&
+        needs.docker-images.result == 'success' &&
+        needs.dependency-security.result == 'success' &&
+        needs.deployment-configuration-tests.result == 'success' &&
         needs.classify.outputs.web == 'true' &&
         github.event_name != 'pull_request' &&
         (github.ref_name == 'main' || github.ref_name == 'master') &&

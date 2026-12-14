@@ -16,7 +16,7 @@ namespace AmusementPark.Infrastructure.Persistence.Mongo.Repositories;
 /// No approval creation or inferred rights. The deployment must enforce separate write privileges.
 /// A single current approval per park/locale/tier binds the exact revision and projection.
 /// </summary>
-public sealed class OfflinePackProjectionApprovalReader : IOfflinePackProjectionApprovalReader, IOfflinePackCurrentApprovalReader
+public sealed class OfflinePackProjectionApprovalReader : IOfflinePackProjectionApprovalReader, IOfflinePackCurrentApprovalReader, IOfflinePackDemandApprovalReader
 {
     private static readonly Regex Digest = new(@"\A[a-f0-9]{64}\z", RegexOptions.CultureInvariant);
     private static readonly JsonSerializerOptions Wire = new()
@@ -33,11 +33,45 @@ public sealed class OfflinePackProjectionApprovalReader : IOfflinePackProjection
     public OfflinePackProjectionApprovalReader(IMongoDatabase approvalDatabase, IMongoDatabase publicationDatabase, TimeProvider clock,
         string appVersion, bool clockTrusted = false)
     {
-        approvals = approvalDatabase.GetCollection<BsonDocument>("offlinePackApprovals");
-        publications = publicationDatabase.GetCollection<BsonDocument>("offlinePackPublications");
+        approvals = approvalDatabase.GetCollection<BsonDocument>("offlinePackApprovals").WithReadPreference(ReadPreference.Primary);
+        publications = publicationDatabase.GetCollection<BsonDocument>("offlinePackPublications").WithReadPreference(ReadPreference.Primary);
         this.clock = clock;
         this.appVersion = appVersion;
         this.clockTrusted = clockTrusted;
+    }
+
+    public async Task<OfflinePackBuildRequest?> ReadNextApprovedRequestAsync(
+        OfflinePackDemandRequest scope, CancellationToken cancellationToken)
+    {
+        if (!clockTrusted || !scope.IsValid())
+        {
+            return null;
+        }
+        string id = $"v1:{scope.ParkId}:{scope.Locale}:{scope.Tier}";
+        BsonDocument? identity = await approvals.Find(Builders<BsonDocument>.Filter.Eq("_id", id)
+            & Builders<BsonDocument>.Filter.Eq("approved", true))
+            .Project<BsonDocument>(Builders<BsonDocument>.Projection.Include("approved")
+                .Include("revisionId").Include("revisionSequence"))
+            .FirstOrDefaultAsync(cancellationToken);
+        OfflinePackBuildRequest? request = identity is null ? null : DecodeDemandIdentity(identity, scope);
+        // ReadAsync binds the exact revision again and verifies high-water,
+        // projection, rights, expiry and withdrawals. A concurrent change fails closed.
+        return request is not null && await ReadAsync(request, cancellationToken) is not null ? request : null;
+    }
+
+    internal static OfflinePackBuildRequest? DecodeDemandIdentity(BsonDocument document, OfflinePackDemandRequest scope)
+    {
+        if (!scope.IsValid()
+            || !document.TryGetValue("_id", out BsonValue id) || !id.IsString
+            || id.AsString != $"v1:{scope.ParkId}:{scope.Locale}:{scope.Tier}"
+            || !document.TryGetValue("approved", out BsonValue approved) || !approved.IsBoolean || !approved.AsBoolean
+            || !document.TryGetValue("revisionId", out BsonValue revision) || !revision.IsString
+            || !document.TryGetValue("revisionSequence", out BsonValue sequence) || !(sequence.IsInt64 || sequence.IsInt32))
+        {
+            return null;
+        }
+        OfflinePackBuildRequest request = new(scope.ParkId, revision.AsString, sequence.ToInt64(), scope.Locale, scope.Tier);
+        return request.IsValid() ? request : null;
     }
 
     public async Task<OfflinePackProjectionApproval?> ReadAsync(OfflinePackBuildRequest request, CancellationToken cancellationToken)
@@ -52,11 +86,47 @@ public sealed class OfflinePackProjectionApprovalReader : IOfflinePackProjection
         {
             return null;
         }
+        // One indexed lookup, only on the generation path. Validate the entire bounded
+        // ledger to reject reuse before building or uploading bytes, including detached scopes.
         BsonDocument? current = await publications.Find(Builders<BsonDocument>.Filter.Eq("_id", scope))
-            .Project<BsonDocument>(Builders<BsonDocument>.Projection.Include("current.sequence"))
             .FirstOrDefaultAsync(cancellationToken);
-        long highWater = current is null ? 0 : current["current"]["sequence"].ToInt64();
-        return Decode(approval, request, clock.GetUtcNow(), highWater, appVersion);
+        return TryReadGenerationHighWater(current, request, out long highWater)
+            ? Decode(approval, request, clock.GetUtcNow(), highWater, appVersion) : null;
+    }
+
+    internal static bool TryReadGenerationHighWater(BsonDocument? document, OfflinePackBuildRequest request, out long highWater)
+    {
+        highWater = 0;
+        if (!request.IsValid())
+        {
+            return false;
+        }
+        if (document is null)
+        {
+            return true;
+        }
+        try
+        {
+            if (!document.TryGetValue("_id", out BsonValue id) || !id.IsString
+                || id.AsString != $"v1:{request.ParkId}:{request.Locale}:{request.Tier}")
+            {
+                return false;
+            }
+            if (document.Contains("detached"))
+            {
+                OfflinePackDetachedPublication detached = OfflinePackPublicationRepository.DecodeDetached(document);
+                highWater = detached.LastRequest.RevisionSequence;
+                return OfflinePackDetachedPublicationTransition.CanAdvance(detached, request);
+            }
+            OfflinePackPublicationState state = OfflinePackPublicationRepository.Decode(document);
+            highWater = state.Current.Request.RevisionSequence;
+            return OfflinePackPublicationTransition.CanAdvance(state, request);
+        }
+        catch (Exception ex) when (ex is FormatException or InvalidCastException or KeyNotFoundException
+            or InvalidOperationException or OverflowException)
+        {
+            return false;
+        }
     }
 
     public async Task<OfflinePackProjectionApproval?> ReadForCurrentAsync(OfflinePackPublication expected, CancellationToken cancellationToken)
@@ -75,6 +145,7 @@ public sealed class OfflinePackProjectionApprovalReader : IOfflinePackProjection
         }
         // Match only the current pointer, never previous. This is a bounded indexed lookup.
         FilterDefinition<BsonDocument> currentFilter = Builders<BsonDocument>.Filter.Eq("_id", scope)
+            & Builders<BsonDocument>.Filter.Exists("detached", false)
             & Builders<BsonDocument>.Filter.Eq("current.parkId", request.ParkId)
             & Builders<BsonDocument>.Filter.Eq("current.locale", request.Locale)
             & Builders<BsonDocument>.Filter.Eq("current.tier", request.Tier)

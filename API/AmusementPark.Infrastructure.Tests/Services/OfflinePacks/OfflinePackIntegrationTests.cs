@@ -12,6 +12,7 @@ using AmusementPark.Infrastructure.Persistence.Mongo.Documents.Images;
 using AmusementPark.Infrastructure.Configuration.Mongo;
 using AmusementPark.Infrastructure.Persistence.Mongo.Documents.Parks;
 using AmusementPark.Infrastructure.Persistence.Mongo.Documents.Common;
+using AmusementPark.Infrastructure.Persistence.Mongo.Documents.BackgroundJobs;
 using Apf.Mobile.PackContracts;
 using Moq;
 using AmusementPark.Application.Features.OfflinePacks.Models;
@@ -29,7 +30,185 @@ namespace AmusementPark.Infrastructure.Tests.Services.OfflinePacks;
 public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
 {
     [OfflinePackIntegrationFact]
-    public async Task MongoSerializesWritersAndReservationsAndRetainsPreviousRevision()
+    public async Task EvictionDetachesOnlyExactRevisionAndRetainsDurableReplayProof()
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        OfflinePackPublicationRepository publications = new(db);
+        IOfflinePackEvictionStore eviction = publications;
+        OfflinePackStorageBudget budget = new(db);
+        OfflinePackGenerationLock mutex = new(db);
+        OfflinePackCleanupInventory inventory = new(db);
+        OfflinePackPublication first = Publication(1);
+        OfflinePackPublication second = Publication(2);
+        foreach (OfflinePackObjectReference item in new[] { first.Catalog, first.Envelope })
+        {
+            Assert.True(await budget.TryReserveAsync(item.Sha256, item.Length, ct));
+        }
+        Assert.True(await publications.TryCommitAsync(first, ct));
+        Assert.True(await publications.TryCommitAsync(second, ct));
+        // No production serving exists in the isolated database. The test owns the
+        // generation mutex, and uses the explicit fixture-only reader exclusion.
+        await using (IAsyncDisposable? handle = await mutex.TryAcquireAsync(ct))
+        {
+            Assert.NotNull(handle);
+            Assert.False(await eviction.TryDetachAsync(new(first.Request, first.Envelope.Sha256, 200, 2), ct));
+            Assert.False(await eviction.TryDetachAsync(new(second.Request, new string('f', 64), 200, 2), ct));
+            Mock<IOfflinePackMaintenanceFence> unavailable = new(MockBehavior.Strict);
+            unavailable.Setup(x => x.TryEnterAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync((IAsyncDisposable?)null);
+            Mock<IOfflinePackEvictionPermissionReader> policy = new(MockBehavior.Strict);
+            OfflinePackEvictionService blocked = new(unavailable.Object, mutex, inventory, policy.Object, eviction);
+            Assert.False(await blocked.TryDetachOneAsync(ct));
+            Assert.NotNull(await publications.ReadCurrentAsync(second.Request.ParkId, "fr", "essential", ct));
+        }
+        Mock<IOfflinePackMaintenanceFence> fixtureFence = new(MockBehavior.Strict);
+        Mock<IAsyncDisposable> fixtureHandle = new();
+        fixtureHandle.Setup(x => x.DisposeAsync()).Returns(ValueTask.CompletedTask);
+        fixtureFence.Setup(x => x.TryEnterAsync(It.IsAny<CancellationToken>())).ReturnsAsync(fixtureHandle.Object);
+        Mock<IOfflinePackEvictionPermissionReader> permitted = new(MockBehavior.Strict);
+        permitted.Setup(x => x.ReadPermittedAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new HashSet<OfflinePackBuildRequest> { second.Request });
+        OfflinePackEvictionService service = new(fixtureFence.Object, mutex, inventory, permitted.Object, eviction);
+        Assert.True(await service.TryDetachOneAsync(ct));
+        Assert.False(await service.TryDetachOneAsync(ct));
+        OfflinePackPublicationRepository restarted = new(db);
+        Assert.Null(await restarted.ReadCurrentAsync(second.Request.ParkId, "fr", "essential", ct));
+        Assert.True(await restarted.IsCommittedAsync(first.Request, ct));
+        Assert.True(await restarted.IsCommittedAsync(second.Request, ct));
+        Assert.False(await restarted.IsCommittedAsync(second.Request with { RevisionSequence = 99 }, ct));
+        Assert.Empty(await inventory.ReadPublicationsAsync(ct));
+        IReadOnlyList<OfflinePackStorageReservation> reservations = await inventory.ReadReservationsAsync(ct);
+        Assert.Equal(2, reservations.Count); // detach has not released any byte or reservation
+        Assert.Equal(2, OfflinePackCleanupPlanner.Plan(await inventory.ReadPublicationsAsync(ct), reservations).Count);
+        Assert.False(await restarted.TryCommitAsync(second, ct));
+        Assert.False(await restarted.TryCommitAsync(Publication(3) with
+        { Request = second.Request with { RevisionSequence = 3 } }, ct));
+        Assert.True(await restarted.TryCommitAsync(Publication(3), ct));
+        Assert.True(await restarted.IsCommittedAsync(second.Request, ct));
+        Assert.Empty(OfflinePackCleanupPlanner.Plan(await inventory.ReadPublicationsAsync(ct), reservations));
+        Assert.False(await service.TryDetachOneAsync(ct)); // stale policy cannot detach new current
+        output.WriteLine("APF_OFFLINE_MONGO exact detach, durable replay, no reservation release and monotone regeneration passed (fixture only)");
+    }
+
+    [OfflinePackIntegrationFact]
+    public async Task DemandApprovalPreservesHighWaterAfterDetachAndRejectsReusedIdentities()
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        IMongoDatabase approvalDb = CreateFixtureDatabase();
+        OfflinePackPublicationRepository publications = new(db);
+        IOfflinePackEvictionStore eviction = publications;
+        OfflinePackPublication first = Publication(1);
+        OfflinePackPublication second = Publication(2);
+        Assert.True(await publications.TryCommitAsync(first, ct));
+        Assert.True(await publications.TryCommitAsync(second, ct));
+        using Stream templateStream = typeof(OfflinePackIntegrationTests).Assembly
+            .GetManifestResourceStream("Apf.OfflinePacks.SyntheticManifest")!;
+        PackManifestV1 template = JsonSerializer.Deserialize<PackManifestV1>(templateStream)!;
+        IMongoCollection<BsonDocument> approvals = approvalDb.GetCollection<BsonDocument>("offlinePackApprovals");
+        IMongoCollection<BsonDocument> pointers = db.GetCollection<BsonDocument>("offlinePackPublications");
+        FilterDefinition<BsonDocument> scopeFilter = Builders<BsonDocument>.Filter.Eq("_id", "v1:fixture-park:fr:essential");
+        OfflinePackProjectionApprovalReader reader = new(approvalDb, db,
+            new OfflinePackFixtureClock(new DateTimeOffset(2026, 12, 8, 0, 0, 0, TimeSpan.Zero)), "0.2.0", clockTrusted: true);
+        OfflinePackDemandRequest scope = new("fixture-park", "fr", "essential");
+        await ApproveAsync(Request(3));
+        Assert.Equal(Request(3), await reader.ReadNextApprovedRequestAsync(scope, ct));
+        Assert.Equal(2L, (await reader.ReadAsync(Request(3), ct))!.ValidationContext.LastAcceptedSequence);
+        await ApproveAsync(Request(3) with { RevisionId = first.Request.RevisionId });
+        Assert.Null(await reader.ReadNextApprovedRequestAsync(scope, ct));
+
+        // Isolated fixture: no serving path, generation mutex held for metadata detach.
+        await using (IAsyncDisposable? handle = await new OfflinePackGenerationLock(db).TryAcquireAsync(ct))
+        {
+            Assert.NotNull(handle);
+            Assert.True(await eviction.TryDetachAsync(new(second.Request, second.Envelope.Sha256, 200, 2), ct));
+        }
+        await ApproveAsync(second.Request);
+        Assert.Null(await reader.ReadNextApprovedRequestAsync(scope, ct));
+        Assert.Null(await reader.ReadAsync(second.Request, ct));
+        Assert.Null(await reader.ReadForCurrentAsync(second, ct));
+        await ApproveAsync(Request(3) with { RevisionId = first.Request.RevisionId });
+        Assert.Null(await reader.ReadNextApprovedRequestAsync(scope, ct));
+        await ApproveAsync(Request(3));
+        Assert.Equal(Request(3), await reader.ReadNextApprovedRequestAsync(scope, ct));
+        Assert.Equal(2L, (await reader.ReadAsync(Request(3), ct))!.ValidationContext.LastAcceptedSequence);
+
+        // A malformed ledger cannot reset high-water or become a fresh scope.
+        BsonDocument detached = await pointers.Find(scopeFilter).SingleAsync(ct);
+        await pointers.UpdateOneAsync(scopeFilter, Builders<BsonDocument>.Update.Set("detached.sequence", 1L), cancellationToken: ct);
+        Assert.Null(await reader.ReadNextApprovedRequestAsync(scope, ct));
+        await pointers.ReplaceOneAsync(scopeFilter, detached, cancellationToken: ct);
+        Assert.True(await publications.TryCommitAsync(Publication(3), ct));
+        Assert.Null(await reader.ReadNextApprovedRequestAsync(scope, ct));
+        await ApproveAsync(Request(4));
+        Assert.Equal(4L, (await reader.ReadNextApprovedRequestAsync(scope, ct))!.RevisionSequence);
+        Assert.Equal(3L, (await reader.ReadAsync(Request(4), ct))!.ValidationContext.LastAcceptedSequence);
+        output.WriteLine("APF_OFFLINE_MONGO approved demand preserves detached high-water and rejects reused identities (fixture only)");
+
+        async Task ApproveAsync(OfflinePackBuildRequest request)
+        {
+            PackManifestV1 manifest = template with { RevisionId = request.RevisionId, RevisionSequence = request.RevisionSequence };
+            await approvals.ReplaceOneAsync(scopeFilter, new BsonDocument
+            {
+                { "_id", "v1:fixture-park:fr:essential" }, { "approved", true },
+                { "revisionId", request.RevisionId }, { "revisionSequence", request.RevisionSequence },
+                { "projectionSha256", new string('1', 64) }, { "rightId", manifest.Rights[0].Id },
+                { "manifestTemplateJson", JsonSerializer.Serialize(manifest) }, { "revokedRevisionIds", new BsonArray() }
+            }, new ReplaceOptions { IsUpsert = true }, ct);
+        }
+    }
+
+    [OfflinePackIntegrationFact]
+    public async Task EvictionInventorySkipsHistoryFullScopeWithoutDiscardingItsReplayProof()
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        OfflinePackPublicationRepository publications = new(db);
+        OfflinePackCleanupInventory inventory = new(db);
+        int maximum = OfflinePackPublicationTransition.MaximumRetiredRevisions;
+        OfflinePackPublication full = Publication(maximum + 1);
+        OfflinePackPublication eligible = Publication(1) with
+        {
+            Request = Request(1) with { ParkId = "fixture-other" },
+            Catalog = Object('a'), Envelope = Object('c')
+        };
+        // Add an exclusive chunk so the saturated scope would win without the fix.
+        full = full with { AdditionalChunks = new[] { new OfflinePackPublishedChunk("items.json.gz", Object('d')) } };
+        Assert.True(await publications.TryCommitAsync(full, ct));
+        Assert.True(await publications.TryCommitAsync(eligible, ct));
+        IMongoCollection<BsonDocument> collection = db.GetCollection<BsonDocument>("offlinePackPublications");
+        FilterDefinition<BsonDocument> exact = Builders<BsonDocument>.Filter.Eq("_id", "v1:fixture-park:fr:essential");
+        BsonArray history = new(Enumerable.Range(1, maximum).Select(i =>
+            new BsonDocument { { "revisionId", $"r{i}" }, { "sequence", (long)i }, { "wasApproved", true } }));
+        Assert.Equal(1L, (await collection.UpdateOneAsync(exact, Builders<BsonDocument>.Update.Set("retired", history),
+            cancellationToken: ct)).ModifiedCount);
+        OfflinePackStorageBudget budget = new(db);
+        foreach (char key in "abcd")
+        {
+            OfflinePackObjectReference item = Object(key);
+            Assert.True(await budget.TryReserveAsync(item.Sha256, item.Length, ct));
+        }
+        OfflinePackEvictionInventorySnapshot snapshot = await inventory.ReadEvictionInventoryAsync(ct);
+        Assert.Equal(full.Request, Assert.Single(snapshot.FullHistory));
+        Assert.Equal(2, snapshot.Publications.Count);
+        Assert.All(snapshot.Publications, x => Assert.Empty(x.Retired));
+        IReadOnlyList<OfflinePackStorageReservation> reservations = await inventory.ReadReservationsAsync(ct);
+        Assert.Empty(OfflinePackCleanupPlanner.Plan(snapshot.Publications, reservations));
+        OfflinePackEvictionCandidate candidate = Assert.IsType<OfflinePackEvictionCandidate>(
+            OfflinePackEvictionPlanner.Select(snapshot.Publications, reservations,
+                new HashSet<OfflinePackBuildRequest> { full.Request, eligible.Request }, snapshot.FullHistory));
+        Assert.Equal(eligible.Request, candidate.Request);
+        Assert.Equal(100L, candidate.ReclaimableBytes);
+        Assert.True(await publications.IsCommittedAsync(Request(1), ct));
+        Assert.Equal(maximum, (await collection.Find(exact).SingleAsync(ct))["retired"].AsBsonArray.Count);
+    }
+
+    [OfflinePackIntegrationFact]
+    public async Task MongoSerializesWritersAndReservationsAndRetiresPreviousIdentity()
     {
         using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
         CancellationToken ct = timeout.Token;
@@ -85,8 +264,223 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
         BsonDocument pointer = await db.GetCollection<BsonDocument>("offlinePackPublications")
             .Find(Builders<BsonDocument>.Filter.Empty).SingleAsync(ct);
         Assert.InRange(pointer["current"]["sequence"].ToInt64(), 3L, 4L);
-        Assert.True(pointer["previous"]["sequence"].ToInt64() < pointer["current"]["sequence"].ToInt64());
-        output.WriteLine("APF_OFFLINE_MONGO lock, quota, replay, CAS and previous pointer passed");
+        Assert.True(pointer["previous"].IsBsonNull);
+        Assert.True(await publications.IsCommittedAsync(revision1.Request, ct));
+        Assert.True(await publications.IsCommittedAsync(Request(2), ct));
+        Assert.False(await publications.IsCommittedAsync(revision1.Request with { RevisionSequence = 99 }, ct));
+        // Only a committed exact identity can release a slot, and only while
+        // the same generation mutex excludes admissions and generation.
+        await using (IAsyncDisposable? reclaim = await mutex.TryAcquireAsync(ct))
+        {
+            Assert.NotNull(reclaim);
+            Assert.False(await ledger.ReleaseCommittedAsync(Request(100), ct));
+            Assert.True(await ledger.ReleaseCommittedAsync(revision1.Request, ct));
+            Assert.True(await ledger.ReleaseCommittedAsync(revision1.Request, ct));
+            Assert.False(await ledger.IsReservedAsync(revision1.Request, ct));
+        }
+        // Reservation 1 may or may not have won the parallel initial quota race.
+        // Fill a known slot deterministically below in a fresh ledger test.
+        Assert.False(await publications.TryCommitAsync(Publication(5) with
+        { Request = Request(5) with { RevisionId = revision1.Request.RevisionId } }, ct));
+        OfflinePackPublicationState decoded = OfflinePackPublicationRepository.Decode(pointer);
+        Assert.Contains(decoded.Retired, x => x.RevisionSequence == 1 && x.WasApproved);
+        Assert.All(pointer["retired"].AsBsonArray, x => Assert.Equal(3, x.AsBsonDocument.ElementCount));
+        output.WriteLine("APF_OFFLINE_MONGO lock, quota, replay, CAS and metadata-only retired identities passed");
+    }
+
+    [OfflinePackIntegrationFact]
+    public async Task CommittedReservationIsRecycledWithoutAllowingUncommittedRelease()
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        OfflinePackAdmissionLedger ledger = new(db);
+        OfflinePackPublicationRepository publications = new(db);
+        OfflinePackGenerationLock mutex = new(db);
+        await using IAsyncDisposable? handle = await mutex.TryAcquireAsync(ct);
+        Assert.NotNull(handle);
+        for (int i = 1; i <= OfflinePackAdmissionLedger.MaximumPilotReservations; i++)
+        {
+            Assert.True(await ledger.TryReserveAsync(Request(i), ct));
+        }
+        Assert.False(await ledger.TryReserveAsync(Request(100), ct));
+        Assert.False(await ledger.ReleaseCommittedAsync(Request(1), ct));
+        Assert.True(await ledger.IsReservedAsync(Request(1), ct));
+        Assert.True(await publications.TryCommitAsync(Publication(1), ct));
+        Assert.True(await publications.TryCommitAsync(Publication(2), ct));
+        Assert.True(await ledger.ReleaseCommittedAsync(Request(1), ct)); // retired exact identity
+        Assert.True(await ledger.ReleaseCommittedAsync(Request(1), ct)); // idempotent
+        Assert.False(await ledger.ReleaseCommittedAsync(Request(1) with { RevisionSequence = 99 }, ct));
+        Assert.False(await ledger.IsReservedAsync(Request(1), ct));
+        Assert.True(await ledger.TryReserveAsync(Request(100), ct));
+        Assert.False(await ledger.TryReserveAsync(Request(101), ct));
+        Assert.True(await ledger.ReleaseCommittedAsync(Request(2), ct)); // current exact identity
+        Assert.True(await ledger.TryReserveAsync(Request(101), ct));
+        Assert.False(await ledger.TryReserveAsync(Request(102), ct));
+    }
+
+    [OfflinePackIntegrationFact]
+    public async Task TerminalRecoveryReleasesOnlyExactFinishedJobsAndKeepsMissingOrAmbiguousSlots()
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        MongoDbSettings settings = new() { DurableBackgroundJobsCollectionName = "fixturePackJobs" };
+        OfflinePackAdmissionLedger ledger = new(db, settings);
+        OfflinePackPublicationRepository publications = new(db);
+        OfflinePackGenerationLock mutex = new(db);
+        await using IAsyncDisposable? handle = await mutex.TryAcquireAsync(ct);
+        Assert.NotNull(handle);
+        for (int i = 1; i <= OfflinePackAdmissionLedger.MaximumPilotReservations; i++)
+        {
+            Assert.True(await ledger.TryReserveAsync(Request(i), ct));
+        }
+        IMongoCollection<DurableBackgroundJobDocument> jobs = db.GetCollection<DurableBackgroundJobDocument>(settings.DurableBackgroundJobsCollectionName);
+        DurableBackgroundJobDocument Job(int i, DurableBackgroundJobStatus status) => new()
+        {
+            Kind = OfflinePackGenerationJobHandler.Kind, IdempotencyKey = Request(i).IdempotencyKey,
+            PayloadVersion = 1, PayloadJson = JsonSerializer.Serialize(Request(i)), Status = status,
+            CompletedAtUtc = DateTime.UtcNow
+        };
+        DurableBackgroundJobDocument leased = Job(3, DurableBackgroundJobStatus.DeadLetter);
+        leased.LeaseToken = "fixture-token";
+        DurableBackgroundJobDocument wrongPayload = Job(4, DurableBackgroundJobStatus.Cancelled);
+        wrongPayload.PayloadJson = JsonSerializer.Serialize(Request(5));
+        DurableBackgroundJobDocument incomplete = Job(8, DurableBackgroundJobStatus.Cancelled);
+        incomplete.CompletedAtUtc = null;
+        await jobs.InsertManyAsync(new[]
+        {
+            Job(1, DurableBackgroundJobStatus.DeadLetter), Job(2, DurableBackgroundJobStatus.Cancelled),
+            leased, wrongPayload, Job(5, DurableBackgroundJobStatus.Pending),
+            Job(6, DurableBackgroundJobStatus.Succeeded), Job(7, DurableBackgroundJobStatus.Succeeded), incomplete
+        }, cancellationToken: ct);
+        // Only job 7 has independent proof of a committed publication.
+        Assert.True(await publications.TryCommitAsync(Publication(7), ct));
+        Assert.False(await ledger.TryReserveAsync(Request(100), ct));
+        Assert.Equal(3, await ledger.ReconcileTerminalAsync(ct));
+        Assert.Equal(0, await ledger.ReconcileTerminalAsync(ct));
+        foreach (int i in new[] { 1, 2, 7 })
+        {
+            Assert.False(await ledger.IsReservedAsync(Request(i), ct));
+        }
+        foreach (int i in new[] { 3, 4, 5, 6, 8, 9 })
+        {
+            Assert.True(await ledger.IsReservedAsync(Request(i), ct));
+        }
+        foreach (int i in new[] { 100, 101, 102 })
+        {
+            Assert.True(await ledger.TryReserveAsync(Request(i), ct));
+        }
+        Assert.False(await ledger.TryReserveAsync(Request(103), ct));
+        // A deleted job is not proof of terminal completion.
+        await jobs.DeleteManyAsync(Builders<DurableBackgroundJobDocument>.Filter.Empty, ct);
+        Assert.Equal(0, await ledger.ReconcileTerminalAsync(ct));
+        Assert.False(await ledger.TryReserveAsync(Request(104), ct));
+    }
+
+    [OfflinePackIntegrationFact]
+    public async Task ReservationJournalsExactRequestAndConfirmsOnlyDurableMatchingJob()
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        MongoDbSettings settings = new() { DurableBackgroundJobsCollectionName = "fixturePackJobs" };
+        OfflinePackAdmissionLedger ledger = new(db, settings);
+        OfflinePackGenerationLock mutex = new(db);
+        await using IAsyncDisposable? handle = await mutex.TryAcquireAsync(ct);
+        Assert.NotNull(handle);
+        OfflinePackBuildRequest request = Request(1);
+        Assert.True(await ledger.TryReserveAsync(request, ct));
+        Assert.True(await ledger.TryReserveAsync(request, ct));
+        OfflinePackAdmissionLedger reopened = new(db, settings);
+        Assert.Equal(request, Assert.Single(await reopened.ReadUnconfirmedAsync(ct)));
+        Assert.False(await reopened.ConfirmEnqueuedAsync(request, ct));
+        IMongoCollection<DurableBackgroundJobDocument> jobs = db.GetCollection<DurableBackgroundJobDocument>(settings.DurableBackgroundJobsCollectionName);
+        DurableBackgroundJobDocument job = new()
+        {
+            Kind = OfflinePackGenerationJobHandler.Kind, IdempotencyKey = request.IdempotencyKey, PayloadVersion = 1,
+            PayloadJson = JsonSerializer.Serialize(Request(2)), Status = DurableBackgroundJobStatus.Pending
+        };
+        await jobs.InsertOneAsync(job, cancellationToken: ct);
+        Assert.False(await reopened.ConfirmEnqueuedAsync(request, ct));
+        await jobs.UpdateOneAsync(x => x.Id == job.Id, Builders<DurableBackgroundJobDocument>.Update
+            .Set(x => x.PayloadJson, JsonSerializer.Serialize(request)), cancellationToken: ct);
+        Assert.True(await reopened.ConfirmEnqueuedAsync(request, ct));
+        Assert.True(await reopened.ConfirmEnqueuedAsync(request, ct));
+        Assert.Empty(await reopened.ReadUnconfirmedAsync(ct));
+        Assert.True(await reopened.IsReservedAsync(request, ct));
+        // A confirmed job disappearing does not recreate an unconfirmed entry.
+        await jobs.DeleteOneAsync(x => x.Id == job.Id, ct);
+        Assert.True(await reopened.TryReserveAsync(request, ct));
+        Assert.Empty(await reopened.ReadUnconfirmedAsync(ct));
+        // A legacy hash-only reservation also remains unknown.
+        await db.GetCollection<BsonDocument>("offlinePackAdmission").UpdateOneAsync(
+            Builders<BsonDocument>.Filter.Eq("_id", "pilot-v1"), Builders<BsonDocument>.Update
+                .AddToSet("keys", Request(2).IdempotencyKey).Inc("count", 1), cancellationToken: ct);
+        Assert.True(await reopened.TryReserveAsync(Request(2), ct));
+        Assert.Empty(await reopened.ReadUnconfirmedAsync(ct));
+        Assert.True(await reopened.TryReserveAsync(Request(3), ct));
+        Assert.Equal(Request(3), Assert.Single(await reopened.ReadUnconfirmedAsync(ct)));
+        Assert.True(await new OfflinePackPublicationRepository(db).TryCommitAsync(Publication(3), ct));
+        Assert.True(await reopened.ReleaseCommittedAsync(Request(3), ct));
+        Assert.Empty(await reopened.ReadUnconfirmedAsync(ct));
+    }
+
+    [OfflinePackIntegrationFact]
+    public async Task CleanupInventoryReadsAllPagesAndRejectsLateMalformedOrOversizedState()
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        OfflinePackGenerationLock mutex = new(db);
+        await using IAsyncDisposable? handle = await mutex.TryAcquireAsync(ct);
+        Assert.NotNull(handle);
+        OfflinePackPublicationRepository publications = new(db);
+        for (int i = 1; i <= 40; i++)
+        {
+            OfflinePackPublication first = Publication(1);
+            first = first with { Request = first.Request with { ParkId = $"fixture-park-{i:D3}" } };
+            Assert.True(await publications.TryCommitAsync(first, ct));
+            OfflinePackPublication next = Publication(2);
+            next = next with { Request = next.Request with { ParkId = first.Request.ParkId },
+                Envelope = Object(i == 40 ? 'c' : 'b') };
+            Assert.True(await publications.TryCommitAsync(next, ct));
+        }
+        OfflinePackCleanupInventory inventory = new(db);
+        IReadOnlyList<OfflinePackPublicationState> states = await inventory.ReadPublicationsAsync(ct);
+        Assert.Equal(40, states.Count);
+        Assert.All(states, x => Assert.Empty(x.Retired));
+        Assert.Equal("fixture-park-040", states[^1].Current.Request.ParkId);
+        OfflinePackStorageReservation[] reservations = new[] { 'a', 'b', 'c', 'd' }
+            .Select(c => new OfflinePackStorageReservation(new string(c, 64), 100)).ToArray();
+        Assert.Equal(new string('d', 64), Assert.Single(OfflinePackCleanupPlanner.Plan(states, reservations)).Sha256);
+
+        IMongoCollection<BsonDocument> pointers = db.GetCollection<BsonDocument>("offlinePackPublications");
+        FilterDefinition<BsonDocument> late = Builders<BsonDocument>.Filter.Eq("_id", "v1:fixture-park-040:fr:essential");
+        BsonDocument valid = await pointers.Find(late).SingleAsync(ct);
+        Assert.Single(valid["retired"].AsBsonArray); // metadata remains on disk
+        await pointers.UpdateOneAsync(late, Builders<BsonDocument>.Update.Set("retired",
+            new BsonArray { new BsonDocument { { "revisionId", "r2" }, { "sequence", 1L }, { "wasApproved", true } } }),
+            cancellationToken: ct);
+        await Assert.ThrowsAsync<FormatException>(() => inventory.ReadPublicationsAsync(ct));
+        await pointers.ReplaceOneAsync(late, valid, cancellationToken: ct);
+
+        BsonDocument mismatched = valid.DeepClone().AsBsonDocument;
+        mismatched["_id"] = "v1:wrong-scope:fr:essential";
+        await pointers.InsertOneAsync(mismatched, cancellationToken: ct);
+        await Assert.ThrowsAsync<FormatException>(() => inventory.ReadPublicationsAsync(ct));
+        await pointers.DeleteOneAsync(Builders<BsonDocument>.Filter.Eq("_id", mismatched["_id"]), ct);
+
+        BsonDocument[] extra = Enumerable.Range(41, OfflinePackCleanupPlanner.MaximumScopes + 1 - 40).Select(i =>
+        {
+            BsonDocument value = valid.DeepClone().AsBsonDocument;
+            string park = $"fixture-park-{i:D3}";
+            value["_id"] = $"v1:{park}:fr:essential";
+            value["current"]["parkId"] = park;
+            return value;
+        }).ToArray();
+        await pointers.InsertManyAsync(extra, cancellationToken: ct);
+        await Assert.ThrowsAsync<FormatException>(() => inventory.ReadPublicationsAsync(ct));
     }
 
     [OfflinePackIntegrationFact]
@@ -119,9 +513,10 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
         await collection.UpdateOneAsync(scope, Builders<BsonDocument>.Update.Set("current.parkId", "fixture-park")
             .Set("current.envelope.length", "invalid"), cancellationToken: ct);
         Assert.Null(await reader.ReadCurrentAsync("fixture-park", "fr", "essential", ct));
-        // Previous stays stored but never becomes an implicit serving fallback.
+        // No previous payload remains referenced or becomes an implicit fallback.
         BsonDocument document = await collection.Find(scope).SingleAsync(ct);
-        Assert.Equal(1L, document["previous"]["sequence"].ToInt64());
+        Assert.True(document["previous"].IsBsonNull);
+        Assert.Equal(1L, document["retired"].AsBsonArray.Single()["sequence"].ToInt64());
     }
 
     [OfflinePackIntegrationFact]
@@ -330,6 +725,7 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
             output.WriteLine($"APF_OFFLINE_E2E tier={tier} synthetic_items={itemCount} elapsed_ms={elapsed.ElapsedMilliseconds} test_process_cpu_ms={(process.TotalProcessorTime - cpuBefore).TotalMilliseconds:F0} test_process_peak_working_set_bytes={process.PeakWorkingSet64} (not isolated pack RAM or VPS measurements)");
             Assert.Equal(DurableBackgroundJobHandlerOutcome.Succeeded, result.Outcome);
             Assert.True(await publications.IsCommittedAsync(request, ct));
+            Assert.False(await admission.IsReservedAsync(request, ct));
             OfflinePackPublicationState pointer = OfflinePackPublicationRepository.Decode(await runtimeDb.GetCollection<BsonDocument>("offlinePackPublications")
                 .Find(Builders<BsonDocument>.Filter.Empty).SingleAsync(ct));
             Assert.Equal(projectionFingerprint, pointer.Current.ProjectionSha256);

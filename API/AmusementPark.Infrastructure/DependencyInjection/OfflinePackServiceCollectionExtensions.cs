@@ -49,7 +49,8 @@ internal static class OfflinePackServiceCollectionExtensions
                 settings.AppVersion, settings.ClockTrusted));
         services.AddScoped<IOfflinePackMediaReader, MinioOfflinePackMediaReader>();
         services.AddScoped<IOfflinePackSource, QualifiedOfflinePackSource>();
-        services.AddScoped<IOfflinePackAdmissionLedger, OfflinePackAdmissionLedger>();
+        services.AddScoped<IOfflinePackAdmissionLedger>(provider => new OfflinePackAdmissionLedger(
+            provider.GetRequiredService<IMongoDatabase>(), mongo));
         services.AddScoped<IOfflinePackPublicationStore, OfflinePackPublicationRepository>();
         services.AddScoped<IOfflinePackGenerationLock, OfflinePackGenerationLock>();
         services.AddScoped<IOfflinePackStorageBudget, OfflinePackStorageBudget>();
@@ -59,6 +60,10 @@ internal static class OfflinePackServiceCollectionExtensions
             provider.GetRequiredKeyedService<IMinioClient>("offline-pack-storage"), settings.StorageBucket, images.Bucket,
             provider.GetRequiredService<IOfflinePackStorageBudget>()));
         services.AddScoped<OfflinePackAdmissionService>();
+        if (settings.AdmissionMaintenanceEnabled)
+        {
+            services.AddHostedService<OfflinePackAdmissionMaintenanceBackgroundService>();
+        }
         services.AddScoped<IDurableBackgroundJobHandler, OfflinePackGenerationJobHandler>();
         return services;
     }

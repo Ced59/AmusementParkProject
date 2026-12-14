@@ -10,6 +10,36 @@ namespace AmusementPark.Infrastructure.Tests.Persistence.Mongo.Repositories;
 public sealed class OfflinePackProjectionApprovalReaderTests
 {
     [Fact]
+    public void DemandIdentityComesOnlyFromExactApprovedScope()
+    {
+        OfflinePackDemandRequest scope = new("fixture-park", "fr", "essential");
+        BsonDocument document = new()
+        {
+            { "_id", "v1:fixture-park:fr:essential" },
+            { "approved", true },
+            { "revisionId", "fixture-r2" },
+            { "revisionSequence", 2L }
+        };
+        Assert.Equal(new OfflinePackBuildRequest("fixture-park", "fixture-r2", 2, "fr", "essential"),
+            OfflinePackProjectionApprovalReader.DecodeDemandIdentity(document, scope));
+        Assert.Null(OfflinePackProjectionApprovalReader.DecodeDemandIdentity(document, scope with { Locale = "en" }));
+        Assert.Null(OfflinePackProjectionApprovalReader.DecodeDemandIdentity(document, scope with { ParkId = "bad:park" }));
+        foreach (BsonValue invalid in new BsonValue[] { BsonNull.Value, new BsonString("2"), new BsonDouble(2), new BsonInt64(0), new BsonInt64((long)int.MaxValue + 1) })
+        {
+            BsonDocument altered = document.DeepClone().AsBsonDocument;
+            altered["revisionSequence"] = invalid;
+            Assert.Null(OfflinePackProjectionApprovalReader.DecodeDemandIdentity(altered, scope));
+        }
+        document["approved"] = new BsonArray { true };
+        Assert.Null(OfflinePackProjectionApprovalReader.DecodeDemandIdentity(document, scope));
+        document["approved"] = false;
+        Assert.Null(OfflinePackProjectionApprovalReader.DecodeDemandIdentity(document, scope));
+        document["approved"] = true;
+        document["revisionId"] = "../other";
+        Assert.Null(OfflinePackProjectionApprovalReader.DecodeDemandIdentity(document, scope));
+    }
+
+    [Fact]
     public void ApprovalBindsScopeRightsAndMonotoneRevision()
     {
         OfflinePackBuildRequest request = new OfflinePackBuildRequest("fixture-park", "fixture-r1", 1, "fr", "essential");

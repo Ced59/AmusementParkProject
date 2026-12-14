@@ -90,7 +90,8 @@ public sealed class OfflinePackGenerationJobHandlerTests
                 return true;
             });
         Mock<IOfflinePackAdmissionLedger> admission = new Mock<IOfflinePackAdmissionLedger>();
-        admission.Setup(x => x.IsReservedAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        admission.Setup(x => x.IsReservedAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(!alreadyCommitted);
+        admission.Setup(x => x.ReleaseCommittedAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(true);
         Mock<IOfflinePackGenerationLock> mutex = new Mock<IOfflinePackGenerationLock>();
         OfflinePackTestLockHandle handle = new OfflinePackTestLockHandle();
         mutex.Setup(x => x.TryAcquireAsync(It.IsAny<CancellationToken>())).ReturnsAsync(handle);
@@ -127,6 +128,8 @@ public sealed class OfflinePackGenerationJobHandlerTests
             }
         }
         Assert.Equal(1, handle.DisposeCount);
+        admission.Verify(x => x.ReleaseCommittedAsync(request, It.IsAny<CancellationToken>()),
+            alreadyCommitted || current && !failSecondObject && !revokeDuringUpload ? Times.Once() : Times.Never());
         publications.Verify(x => x.TryCommitAsync(It.IsAny<OfflinePackPublication>(), It.IsAny<CancellationToken>()),
             current && !failSecondObject && !alreadyCommitted && !revokeDuringUpload ? Times.Once() : Times.Never());
     }
@@ -147,6 +150,38 @@ public sealed class OfflinePackGenerationJobHandlerTests
             new Mock<IOfflinePackPublicationStore>(MockBehavior.Strict).Object, admission.Object, mutex.Object);
         DurableBackgroundJobHandlerResult result = await handler.HandleAsync(Context(request), CancellationToken.None);
         Assert.Equal("pack_generation_busy", result.ErrorCode);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task CommittedReplayWithoutReservationNeverRegenerates(bool releaseSucceeds)
+    {
+        OfflinePackBuildRequest request = Request();
+        Mock<IOfflinePackAdmissionLedger> admission = new(MockBehavior.Strict);
+        admission.Setup(x => x.ReleaseCommittedAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(releaseSucceeds);
+        Mock<IOfflinePackPublicationStore> publications = new(MockBehavior.Strict);
+        publications.Setup(x => x.IsCommittedAsync(request, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        Mock<IOfflinePackGenerationLock> mutex = new(MockBehavior.Strict);
+        OfflinePackTestLockHandle handle = new();
+        mutex.Setup(x => x.TryAcquireAsync(It.IsAny<CancellationToken>())).ReturnsAsync(handle);
+        OfflinePackGenerationJobHandler handler = new(new(true),
+            new Mock<IOfflinePackSource>(MockBehavior.Strict).Object, new(),
+            new Mock<IOfflinePackSigner>(MockBehavior.Strict).Object,
+            new Mock<IOfflinePackTrustProvider>(MockBehavior.Strict).Object,
+            new Mock<IOfflinePackObjectStore>(MockBehavior.Strict).Object, publications.Object, admission.Object, mutex.Object);
+        if (releaseSucceeds)
+        {
+            Assert.Equal(DurableBackgroundJobHandlerOutcome.Succeeded,
+                (await handler.HandleAsync(Context(request), CancellationToken.None)).Outcome);
+        }
+        else
+        {
+            await Assert.ThrowsAsync<InvalidOperationException>(() => handler.HandleAsync(Context(request), CancellationToken.None));
+        }
+        Assert.Equal(1, handle.DisposeCount);
+        admission.Verify(x => x.ReleaseCommittedAsync(request, It.IsAny<CancellationToken>()), Times.Once);
+        admission.VerifyNoOtherCalls();
     }
 
     [Fact]

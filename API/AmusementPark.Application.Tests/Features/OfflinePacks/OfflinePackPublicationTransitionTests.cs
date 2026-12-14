@@ -7,13 +7,14 @@ namespace AmusementPark.Application.Tests.Features.OfflinePacks;
 public sealed class OfflinePackPublicationTransitionTests
 {
     [Fact]
-    public void AdvancePreservesPreviousAndRejectsRollback()
+    public void AdvanceRetiresIdentityWithoutRetainingObjectsAndRejectsRollback()
     {
         OfflinePackPublication first = Candidate(1);
         OfflinePackPublicationState state = Assert.IsType<OfflinePackPublicationState>(OfflinePackPublicationTransition.Next(null, first));
         OfflinePackPublication second = Candidate(2);
         OfflinePackPublicationState advanced = Assert.IsType<OfflinePackPublicationState>(OfflinePackPublicationTransition.Next(state, second));
-        Assert.Equal(first, advanced.Previous);
+        Assert.Null(advanced.Previous);
+        Assert.Equal(new OfflinePackRetiredRevision(first.Request.RevisionId, 1, true), Assert.Single(advanced.Retired));
         Assert.Equal(second, advanced.Current);
         Assert.Null(OfflinePackPublicationTransition.Next(advanced, first));
         Assert.Null(OfflinePackPublicationTransition.Next(advanced, Candidate(2) with
@@ -22,6 +23,38 @@ public sealed class OfflinePackPublicationTransitionTests
         { Request = Candidate(3).Request with { RevisionId = first.Request.RevisionId } }));
         Assert.Null(OfflinePackPublicationTransition.Next(advanced, Candidate(3) with
         { Request = Candidate(3).Request with { Locale = "en" } }));
+    }
+
+    [Fact]
+    public void LegacyPreviousIsProtectedUntilAdvanceAndItsKnownIdentityIsRetained()
+    {
+        OfflinePackPublication first = Candidate(1) with { ProjectionSha256 = null, ApprovalStamp = null };
+        OfflinePackPublication second = Candidate(2);
+        OfflinePackPublicationState legacy = new(second, first);
+        Assert.Same(legacy, OfflinePackPublicationTransition.Next(legacy, second));
+        OfflinePackPublicationState next = Assert.IsType<OfflinePackPublicationState>(
+            OfflinePackPublicationTransition.Next(legacy, Candidate(3)));
+        Assert.Null(next.Previous);
+        Assert.Equal(new[] { new OfflinePackRetiredRevision("r1", 1, false),
+            new OfflinePackRetiredRevision("r2", 2, true) }, next.Retired.ToArray());
+        Assert.Null(OfflinePackPublicationTransition.Next(next, Candidate(4) with
+        { Request = Candidate(4).Request with { RevisionId = "r1" } }));
+        Assert.Null(OfflinePackPublicationTransition.Next(next with
+        { Retired = new[] { new OfflinePackRetiredRevision("r3", 1, true) } }, Candidate(4)));
+    }
+
+    [Fact]
+    public void BoundedHistoryFailsClosedWithoutForgettingIdentities()
+    {
+        int maximum = OfflinePackPublicationTransition.MaximumRetiredRevisions;
+        OfflinePackPublicationState full = new(Candidate(maximum + 1), null)
+        {
+            Retired = Enumerable.Range(1, maximum).Select(i =>
+                new OfflinePackRetiredRevision($"r{i}", i, true)).ToArray()
+        };
+        Assert.True(OfflinePackPublicationTransition.IsValidState(full));
+        Assert.Null(OfflinePackPublicationTransition.Next(full, Candidate(maximum + 2)));
+        Assert.Same(full, OfflinePackPublicationTransition.Next(full, full.Current));
     }
 
     [Fact]

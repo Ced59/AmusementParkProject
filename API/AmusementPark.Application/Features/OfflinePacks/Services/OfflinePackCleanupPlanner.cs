@@ -2,11 +2,13 @@ using AmusementPark.Application.Features.OfflinePacks.Models;
 
 namespace AmusementPark.Application.Features.OfflinePacks.Services;
 
-/// <summary>Fail closed on incomplete/inconsistent inventory. Preserve both retained revisions
-/// and all shared object references. No MinIO listing, no deletion by prefix or age alone.</summary>
+/// <summary>Fail closed on incomplete/inconsistent inventory. Preserve current and legacy previous
+/// pointers and all shared references. Retired metadata has no object references. No deletion by prefix or age alone.</summary>
 public static class OfflinePackCleanupPlanner
 {
-    public const int MaximumScopes = 32;
+    // Every actual published scope needs its own signed envelope in the object budget.
+    // This is a conservative scan ceiling, not a new storage or admission entitlement.
+    public const int MaximumScopes = OfflinePackStorageLimits.MaximumObjects;
     public const int MaximumBatch = 16;
 
     public static IReadOnlyList<OfflinePackStorageReservation> Plan(
@@ -37,6 +39,10 @@ public static class OfflinePackCleanupPlanner
         HashSet<(string, string, string)> scopes = new HashSet<(string, string, string)>();
         foreach (OfflinePackPublicationState state in states)
         {
+            if (!OfflinePackPublicationTransition.IsValidState(state))
+            {
+                throw new FormatException("pack_cleanup_publication_state");
+            }
             OfflinePackPublication current = state.Current;
             if (!scopes.Add((current.Request.ParkId, current.Request.Locale, current.Request.Tier)))
             {

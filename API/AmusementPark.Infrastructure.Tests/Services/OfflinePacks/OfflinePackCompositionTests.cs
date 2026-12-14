@@ -6,8 +6,10 @@ using AmusementPark.Infrastructure.Configuration.BackgroundJobs;
 using AmusementPark.Infrastructure.Configuration.Images;
 using AmusementPark.Infrastructure.Configuration.Mongo;
 using AmusementPark.Infrastructure.DependencyInjection;
+using AmusementPark.Infrastructure.Services.OfflinePacks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Xunit;
 
 namespace AmusementPark.Infrastructure.Tests.Services.OfflinePacks;
@@ -23,8 +25,50 @@ public sealed class OfflinePackCompositionTests
         Assert.DoesNotContain(services, x => x.ServiceType == typeof(IDurableBackgroundJobHandler));
         Assert.DoesNotContain(services, x => x.ServiceType == typeof(IOfflinePackObjectStore));
         Assert.DoesNotContain(services, x => x.ServiceType == typeof(OfflinePackAdmissionService));
+        Assert.DoesNotContain(services, x => x.ImplementationType == typeof(OfflinePackAdmissionMaintenanceBackgroundService));
         OfflinePackGenerationPolicy policy = Assert.IsType<OfflinePackGenerationPolicy>(Assert.Single(services).ImplementationInstance);
         Assert.False(policy.Enabled);
+    }
+
+    [Fact]
+    public void MaintenanceWithoutGenerationFailsClosed()
+    {
+        IConfigurationRoot configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        { ["OfflinePacks:Generation:AdmissionMaintenanceEnabled"] = "true" }).Build();
+        ServiceCollection services = new();
+        Assert.Throws<InvalidOperationException>(() => services.AddOfflinePackGeneration(configuration,
+            new MongoDbSettings(), new MinioImageStorageSettings(), new DurableBackgroundJobWorkerSettings()));
+        Assert.Empty(services);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void QualifiedGenerationRegistersMaintenanceOnlyWhenExplicitlyEnabled(bool maintenance)
+    {
+        const string prefix = "OfflinePacks:Generation:";
+        IConfigurationRoot configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            [prefix + "Enabled"] = "true",
+            [prefix + "OperationalPrerequisitesVerified"] = "true",
+            [prefix + "ClockTrusted"] = "true",
+            [prefix + "AdmissionMaintenanceEnabled"] = maintenance.ToString(),
+            [prefix + "AppVersion"] = "0.2.5",
+            [prefix + "ApprovalMongoUrl"] = "mongodb://fixture-approval",
+            [prefix + "ApprovalDatabaseName"] = "fixture-approvals",
+            [prefix + "StorageEndpoint"] = "fixture-minio",
+            [prefix + "StorageAccessKey"] = "fixture-pack-user",
+            [prefix + "StorageSecretKey"] = "fixture-only",
+            [prefix + "StorageBucket"] = "fixture-packs",
+            [prefix + "SigningKeyId"] = "fixture-key",
+            [prefix + "SigningKeyPath"] = Path.GetFullPath("fixture-signing.key"),
+            [prefix + "TrustRegistryPath"] = Path.GetFullPath("fixture-trust.json")
+        }).Build();
+        ServiceCollection services = new();
+        services.AddOfflinePackGeneration(configuration, new MongoDbSettings { Url = "mongodb://fixture-runtime" },
+            new MinioImageStorageSettings(), new DurableBackgroundJobWorkerSettings());
+        Assert.Equal(maintenance ? 1 : 0, services.Count(x => x.ServiceType == typeof(IHostedService)
+            && x.ImplementationType == typeof(OfflinePackAdmissionMaintenanceBackgroundService)));
     }
 
     [Fact]

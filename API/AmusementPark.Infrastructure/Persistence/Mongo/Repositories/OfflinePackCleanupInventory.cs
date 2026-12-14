@@ -9,20 +9,61 @@ namespace AmusementPark.Infrastructure.Persistence.Mongo.Repositories;
 /// <summary>Maintenance-only adapter. No DI registration, no public API or timer.</summary>
 public sealed class OfflinePackCleanupInventory(IMongoDatabase database) : IOfflinePackCleanupInventory
 {
-    private readonly IMongoCollection<BsonDocument> publications = database.GetCollection<BsonDocument>("offlinePackPublications");
+    internal const int PublicationPageSize = 8;
+    private readonly IMongoCollection<BsonDocument> publications = database.GetCollection<BsonDocument>("offlinePackPublications")
+        .WithReadPreference(ReadPreference.Primary);
     private readonly IMongoCollection<BsonDocument> budget = database.GetCollection<BsonDocument>("offlinePackStorageBudget")
-        .WithWriteConcern(WriteConcern.WMajority);
+        .WithReadPreference(ReadPreference.Primary).WithWriteConcern(WriteConcern.WMajority);
     private static FilterDefinition<BsonDocument> Identity => Builders<BsonDocument>.Filter.Eq("_id", "storage-v1");
 
-    public async Task<IReadOnlyList<OfflinePackPublicationState>> ReadPublicationsAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<OfflinePackPublicationState>> ReadPublicationsAsync(CancellationToken cancellationToken) =>
+        (await ReadEvictionInventoryAsync(cancellationToken)).Publications;
+
+    public async Task<OfflinePackEvictionInventorySnapshot> ReadEvictionInventoryAsync(CancellationToken cancellationToken)
     {
-        List<BsonDocument> documents = await publications.Find(Builders<BsonDocument>.Filter.Empty)
-            .Limit(OfflinePackCleanupPlanner.MaximumScopes + 1).ToListAsync(cancellationToken);
-        if (documents.Count > OfflinePackCleanupPlanner.MaximumScopes)
+        // Both external fences are held by the service throughout this complete
+        // scan and subsequent cleanup. Never return a partial cursor as evidence.
+        using IAsyncCursor<BsonDocument> cursor = await publications.Find(Builders<BsonDocument>.Filter.Empty,
+                new FindOptions { BatchSize = PublicationPageSize })
+            .Sort(Builders<BsonDocument>.Sort.Ascending("_id"))
+            .Limit(OfflinePackCleanupPlanner.MaximumScopes + 1).ToCursorAsync(cancellationToken);
+        List<OfflinePackPublicationState> states = new();
+        HashSet<OfflinePackBuildRequest> fullHistory = new();
+        int scanned = 0;
+        while (await cursor.MoveNextAsync(cancellationToken))
         {
-            throw new FormatException("pack_cleanup_scopes");
+            foreach (BsonDocument document in cursor.Current)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (scanned++ == OfflinePackCleanupPlanner.MaximumScopes)
+                {
+                    throw new FormatException("pack_cleanup_scopes");
+                }
+                if (document.Contains("detached"))
+                {
+                    // Validate all tombstones before omitting their metadata-only entries.
+                    // They still count towards the existing conservative scan ceiling.
+                    _ = OfflinePackPublicationRepository.DecodeDetached(document);
+                    continue;
+                }
+                OfflinePackPublicationState state = OfflinePackPublicationRepository.Decode(document);
+                OfflinePackBuildRequest request = state.Current.Request;
+                if (!document.TryGetValue("_id", out BsonValue id) || !id.IsString
+                    || id.AsString != $"v1:{request.ParkId}:{request.Locale}:{request.Tier}")
+                {
+                    throw new FormatException("pack_cleanup_scope_identity");
+                }
+                // Decode validates the complete history first. Retired entries
+                // carry no object references and need not accumulate in memory.
+                if (state.Retired.Count == OfflinePackPublicationTransition.MaximumRetiredRevisions)
+                {
+                    fullHistory.Add(request);
+                }
+                states.Add(state with { Retired = Array.Empty<OfflinePackRetiredRevision>() });
+            }
         }
-        return documents.Select(OfflinePackPublicationRepository.Decode).ToArray();
+        cancellationToken.ThrowIfCancellationRequested();
+        return new(states.ToArray(), fullHistory);
     }
 
     public async Task<IReadOnlyList<OfflinePackStorageReservation>> ReadReservationsAsync(CancellationToken cancellationToken)

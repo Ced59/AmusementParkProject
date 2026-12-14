@@ -8,6 +8,7 @@ public sealed class OfflinePackGenerationSettings
 {
     public const string SectionName = "OfflinePacks:Generation";
     public bool Enabled { get; set; }
+    public bool AdmissionMaintenanceEnabled { get; set; }
     public bool OperationalPrerequisitesVerified { get; set; }
     public bool ClockTrusted { get; set; }
     public string AppVersion { get; set; } = "";
@@ -26,6 +27,10 @@ public sealed class OfflinePackGenerationSettings
     {
         if (!Enabled)
         {
+            if (AdmissionMaintenanceEnabled)
+            {
+                throw new InvalidOperationException("Offline pack admission maintenance requires generation.");
+            }
             return;
         }
         // An explicit operational gate is necessary but does not establish ACL or NTP evidence itself.
