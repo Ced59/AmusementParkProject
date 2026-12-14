@@ -28,14 +28,25 @@ public sealed class OfflinePackEvictionPermissionReader(IMongoDatabase approvalD
 
     internal static IReadOnlySet<OfflinePackBuildRequest> Decode(BsonDocument? snapshot)
     {
-        HashSet<OfflinePackBuildRequest> result = new();
-        if (snapshot is null || snapshot.ElementCount != 3
+        return TryDecodeSnapshot(snapshot, out _, out bool enabled, out HashSet<OfflinePackBuildRequest> result)
+            && enabled ? result : new HashSet<OfflinePackBuildRequest>();
+    }
+
+    internal static bool TryDecodeSnapshot(BsonDocument? snapshot, out long version, out bool isEnabled,
+        out HashSet<OfflinePackBuildRequest> result)
+    {
+        version = 0;
+        isEnabled = false;
+        result = new HashSet<OfflinePackBuildRequest>();
+        if (snapshot is null || snapshot.ElementCount != 4
             || !snapshot.TryGetValue("_id", out BsonValue id) || !id.IsString || id.AsString != SnapshotId
-            || !snapshot.TryGetValue("enabled", out BsonValue enabled) || !enabled.IsBoolean || !enabled.AsBoolean
+            || !snapshot.TryGetValue("version", out BsonValue stamp) || !stamp.IsInt64 || stamp.AsInt64 <= 0
+            || !snapshot.TryGetValue("enabled", out BsonValue enabled) || !enabled.IsBoolean
             || !snapshot.TryGetValue("revisions", out BsonValue entries) || !entries.IsBsonArray
-            || entries.AsBsonArray.Count > OfflinePackCleanupPlanner.MaximumScopes)
+            || entries.AsBsonArray.Count > OfflinePackCleanupPlanner.MaximumScopes
+            || (!enabled.AsBoolean && entries.AsBsonArray.Count != 0))
         {
-            return result;
+            return false;
         }
 
         HashSet<(string, string, string)> scopes = new();
@@ -44,10 +55,13 @@ public sealed class OfflinePackEvictionPermissionReader(IMongoDatabase approvalD
             if (!entry.IsBsonDocument || !TryDecodeIdentity(entry.AsBsonDocument, out OfflinePackBuildRequest? request)
                 || request is null || !scopes.Add((request.ParkId, request.Locale, request.Tier)) || !result.Add(request))
             {
-                return new HashSet<OfflinePackBuildRequest>();
+                result.Clear();
+                return false;
             }
         }
-        return result;
+        version = stamp.AsInt64;
+        isEnabled = enabled.AsBoolean;
+        return true;
     }
 
     private static bool TryDecodeIdentity(BsonDocument entry, out OfflinePackBuildRequest? request)

@@ -20,6 +20,11 @@ public sealed class OfflinePackEvictionPermissionReaderTests
         Assert.Empty(OfflinePackEvictionPermissionReader.Decode(null));
         snapshot["enabled"] = false;
         Assert.Empty(OfflinePackEvictionPermissionReader.Decode(snapshot));
+        Assert.False(OfflinePackEvictionPermissionReader.TryDecodeSnapshot(snapshot, out _, out _, out _));
+        snapshot["revisions"] = new BsonArray();
+        Assert.True(OfflinePackEvictionPermissionReader.TryDecodeSnapshot(snapshot, out long version, out bool enabled, out _));
+        Assert.Equal(1L, version);
+        Assert.False(enabled);
     }
 
     [Fact]
@@ -46,6 +51,17 @@ public sealed class OfflinePackEvictionPermissionReaderTests
     }
 
     [Fact]
+    public void SnapshotVersionMustBeAnExactPositiveInt64()
+    {
+        foreach (BsonValue version in new BsonValue[] { BsonNull.Value, new BsonInt32(1), new BsonInt64(0), new BsonDouble(1), new BsonString("1") })
+        {
+            BsonDocument snapshot = Snapshot(Identity("fixture-park", "r1", 1));
+            snapshot["version"] = version;
+            Assert.Empty(OfflinePackEvictionPermissionReader.Decode(snapshot));
+        }
+    }
+
+    [Fact]
     public void BoundIsCheckedBeforeReadingAnyIdentity()
     {
         BsonDocument[] entries = Enumerable.Range(1, OfflinePackCleanupPlanner.MaximumScopes + 1)
@@ -58,6 +74,7 @@ public sealed class OfflinePackEvictionPermissionReaderTests
     private static BsonDocument Snapshot(params BsonDocument[] entries) => new()
     {
         { "_id", OfflinePackEvictionPermissionReader.SnapshotId },
+        { "version", 1L },
         { "enabled", true },
         { "revisions", new BsonArray(entries) }
     };
