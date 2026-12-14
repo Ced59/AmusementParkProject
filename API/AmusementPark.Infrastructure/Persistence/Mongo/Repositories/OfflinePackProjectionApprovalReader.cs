@@ -116,19 +116,11 @@ public sealed class OfflinePackProjectionApprovalReader : IOfflinePackProjection
             {
                 OfflinePackDetachedPublication detached = OfflinePackPublicationRepository.DecodeDetached(document);
                 highWater = detached.LastRequest.RevisionSequence;
-                return OfflinePackPublicationTransition.SameScope(detached.LastRequest, request)
-                    && request.RevisionSequence > highWater
-                    && !detached.Retired.Any(x => x.RevisionId == request.RevisionId);
+                return OfflinePackDetachedPublicationTransition.CanAdvance(detached, request);
             }
             OfflinePackPublicationState state = OfflinePackPublicationRepository.Decode(document);
             highWater = state.Current.Request.RevisionSequence;
-            return OfflinePackPublicationTransition.SameScope(state.Current.Request, request)
-                && request.RevisionSequence > highWater
-                && request.RevisionId != state.Current.Request.RevisionId
-                && request.RevisionId != state.Previous?.Request.RevisionId
-                && !state.Retired.Any(x => x.RevisionId == request.RevisionId)
-                && state.Retired.Count + (state.Previous is null ? 1 : 2)
-                    <= OfflinePackPublicationTransition.MaximumRetiredRevisions;
+            return OfflinePackPublicationTransition.CanAdvance(state, request);
         }
         catch (Exception ex) when (ex is FormatException or InvalidCastException or KeyNotFoundException
             or InvalidOperationException or OverflowException)
