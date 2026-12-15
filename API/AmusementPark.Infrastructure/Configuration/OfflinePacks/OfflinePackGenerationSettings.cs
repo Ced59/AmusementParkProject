@@ -1,3 +1,4 @@
+using AmusementPark.Application.Features.OfflinePacks.Models;
 using System.Text.RegularExpressions;
 
 namespace AmusementPark.Infrastructure.Configuration.OfflinePacks;
@@ -9,6 +10,8 @@ public sealed class OfflinePackGenerationSettings
     public const string SectionName = "OfflinePacks:Generation";
     public bool Enabled { get; set; }
     public bool AdmissionMaintenanceEnabled { get; set; }
+    // One explicit server-side scope. Empty means no automatic build.
+    public string PrebuildParkId { get; set; } = "";
     public bool OperationalPrerequisitesVerified { get; set; }
     public bool ClockTrusted { get; set; }
     public string AppVersion { get; set; } = "";
@@ -25,6 +28,11 @@ public sealed class OfflinePackGenerationSettings
 
     internal void Validate(string runtimeMongoUrl, string imageBucket, string imageAccessKey, bool heavyWorkerEnabled)
     {
+        if (PrebuildParkId != "" && (!Enabled || !AdmissionMaintenanceEnabled ||
+            !OfflinePackBuildRequest.IsValidScope(PrebuildParkId, "fr", "essential")))
+        {
+            throw new InvalidOperationException("Offline pack prebuild requires a single valid park and admission maintenance.");
+        }
         if (!Enabled)
         {
             if (AdmissionMaintenanceEnabled)

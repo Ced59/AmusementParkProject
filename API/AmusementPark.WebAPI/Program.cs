@@ -1,7 +1,35 @@
+using AmusementPark.Infrastructure.Services.OfflinePacks;
 using AmusementPark.Infrastructure.DependencyInjection;
 using AmusementPark.WebAPI.DependencyInjection;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Hosting;
+
+if (args.Any(arg => arg.StartsWith("--offline-pack-projection-fr", StringComparison.Ordinal)))
+{
+    if (args is not ["--offline-pack-projection-fr", var parkId])
+    {
+        Environment.ExitCode = 2;
+        return;
+    }
+    try
+    {
+        using CancellationTokenSource deadline = new(TimeSpan.FromSeconds(20));
+        WebApplicationBuilder inspection = WebApplication.CreateBuilder(Array.Empty<string>());
+        string? report = await OfflinePackProjectionInspection.ReadAsync(inspection.Configuration, parkId, deadline.Token);
+        if (report is not null)
+        {
+            Console.WriteLine(report);
+            return;
+        }
+    }
+    catch (Exception)
+    {
+        // Never print connection strings, credentials, catalogue values or stack traces.
+    }
+    Console.Error.WriteLine("offline_pack_projection_unavailable");
+    Environment.ExitCode = 1;
+    return;
+}
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 

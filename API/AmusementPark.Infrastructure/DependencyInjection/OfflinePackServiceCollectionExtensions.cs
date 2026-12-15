@@ -41,12 +41,25 @@ internal static class OfflinePackServiceCollectionExtensions
 
         services.AddSingleton<OfflinePackBuilder>();
         services.AddScoped<IOfflinePackCatalogReader, OfflinePackCatalogReader>();
-        services.AddScoped<IOfflinePackProjectionApprovalReader>(provider =>
+        services.AddScoped<OfflinePackProjectionApprovalReader>(provider =>
             new OfflinePackProjectionApprovalReader(
                 provider.GetRequiredKeyedService<IMongoClient>("offline-pack-approval")
                     .GetDatabase(settings.ApprovalDatabaseName),
                 provider.GetRequiredService<IMongoDatabase>(), TimeProvider.System,
                 settings.AppVersion, settings.ClockTrusted));
+        services.AddScoped<IOfflinePackProjectionApprovalReader>(provider =>
+            provider.GetRequiredService<OfflinePackProjectionApprovalReader>());
+        if (settings.PrebuildParkId != "")
+        {
+            if (string.Equals(settings.ApprovalDatabaseName, mongo.DatabaseName, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("Offline pack approvals require a separate database.");
+            }
+            services.AddScoped<IOfflinePackDemandApprovalReader>(provider =>
+                provider.GetRequiredService<OfflinePackProjectionApprovalReader>());
+            services.AddSingleton(new OfflinePackDemandRequest(settings.PrebuildParkId, "fr", "essential"));
+            services.AddScoped<OfflinePackPrebuildService>();
+        }
         services.AddScoped<IOfflinePackMediaReader, MinioOfflinePackMediaReader>();
         services.AddScoped<IOfflinePackSource, QualifiedOfflinePackSource>();
         services.AddScoped<IOfflinePackAdmissionLedger>(provider => new OfflinePackAdmissionLedger(

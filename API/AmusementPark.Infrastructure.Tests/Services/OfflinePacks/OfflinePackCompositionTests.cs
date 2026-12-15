@@ -42,9 +42,12 @@ public sealed class OfflinePackCompositionTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void QualifiedGenerationRegistersMaintenanceOnlyWhenExplicitlyEnabled(bool maintenance)
+    [InlineData(false, "")]
+    [InlineData(true, "")]
+    [InlineData(true, "fixture-park")]
+    [InlineData(false, "fixture-park")]
+    [InlineData(true, "a,b")]
+    public void QualifiedGenerationRegistersMaintenanceOnlyWhenExplicitlyEnabled(bool maintenance, string parkId)
     {
         const string prefix = "OfflinePacks:Generation:";
         IConfigurationRoot configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
@@ -53,6 +56,7 @@ public sealed class OfflinePackCompositionTests
             [prefix + "OperationalPrerequisitesVerified"] = "true",
             [prefix + "ClockTrusted"] = "true",
             [prefix + "AdmissionMaintenanceEnabled"] = maintenance.ToString(),
+            [prefix + "PrebuildParkId"] = parkId,
             [prefix + "AppVersion"] = "0.2.5",
             [prefix + "ApprovalMongoUrl"] = "mongodb://fixture-approval",
             [prefix + "ApprovalDatabaseName"] = "fixture-approvals",
@@ -65,8 +69,23 @@ public sealed class OfflinePackCompositionTests
             [prefix + "TrustRegistryPath"] = Path.GetFullPath("fixture-trust.json")
         }).Build();
         ServiceCollection services = new();
+        if (parkId != "" && (!maintenance || parkId == "a,b"))
+        {
+            Assert.Throws<InvalidOperationException>(() => services.AddOfflinePackGeneration(configuration,
+                new MongoDbSettings { Url = "mongodb://fixture-runtime" }, new MinioImageStorageSettings(),
+                new DurableBackgroundJobWorkerSettings()));
+            Assert.Empty(services);
+            return;
+        }
         services.AddOfflinePackGeneration(configuration, new MongoDbSettings { Url = "mongodb://fixture-runtime" },
             new MinioImageStorageSettings(), new DurableBackgroundJobWorkerSettings());
+        Assert.Equal(parkId != "", services.Any(x => x.ServiceType == typeof(OfflinePackPrebuildService)));
+        Assert.Equal(parkId != "", services.Any(x => x.ServiceType == typeof(IOfflinePackDemandApprovalReader)));
+        if (parkId != "")
+        {
+            Assert.Equal(new OfflinePackDemandRequest(parkId, "fr", "essential"),
+                Assert.Single(services, x => x.ServiceType == typeof(OfflinePackDemandRequest)).ImplementationInstance);
+        }
         Assert.Equal(maintenance ? 1 : 0, services.Count(x => x.ServiceType == typeof(IHostedService)
             && x.ImplementationType == typeof(OfflinePackAdmissionMaintenanceBackgroundService)));
     }
