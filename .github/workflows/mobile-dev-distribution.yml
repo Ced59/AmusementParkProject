@@ -96,6 +96,16 @@ jobs:
           archive: false
           retention-days: 1
           if-no-files-found: error
+      # The upload can be finalized before the run's artifact list includes
+      # the ID. Keep the same ID, strict digest and byte comparison below.
+      - name: Allow raw fixture metadata to propagate
+        shell: bash
+        env:
+          FIXTURE_ID: ${{ steps.fixture.outputs.artifact-id }}
+        run: |
+          set -euo pipefail
+          [[ "$FIXTURE_ID" =~ ^[1-9][0-9]*$ ]]
+          sleep 10
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           artifact-ids: ${{ steps.fixture.outputs.artifact-id }}
