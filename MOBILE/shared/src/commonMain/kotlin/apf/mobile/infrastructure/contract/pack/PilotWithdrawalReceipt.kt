@@ -67,7 +67,7 @@ internal object PilotWithdrawalReceipt {
 }
 
 /**
- * Native port, intentionally not implemented/provisioned in this lot.
+ * Native port. Android implements this separately from enrolment and provisioning.
  * An empty array means an independently initialized, authenticated empty
  * sentinel, NEVER a missing file/key or a read failure. Null means unavailable.
  * CAS must be atomic, durable, bound to the exact approved authority/scope,
