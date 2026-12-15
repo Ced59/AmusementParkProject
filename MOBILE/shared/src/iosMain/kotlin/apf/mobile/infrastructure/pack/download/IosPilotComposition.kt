@@ -15,10 +15,12 @@ internal class IosPilotComposition private constructor(
     private val http: HttpClient,
     private val clockHttp: HttpClient,
     private val clock: PilotUtcSession,
+    private val withdrawals: PilotWithdrawalSession,
     private val admission: IosPilotAdmission,
     val downloads: OfflineDownloads,
 ) {
     fun close() {
+        withdrawals.close()
         clock.close()
         try { admission.close() } finally {
             try { clockHttp.close() } finally { http.close() }
@@ -40,9 +42,19 @@ internal class IosPilotComposition private constructor(
                 val source = IosPilotMonotonicSource()
                 val clock = PilotUtcSession(authority.keyId, IosPackSignatureVerifier(authority.verifierKeys()),
                     86_400_000L, ::nonce, source::sample, exchange = timeTransport::exchange)
-                val trust = PinnedPilotTrust(configuration.registrySha256, approved.registry, parkId, "fr",
+                val pinned = PinnedPilotTrust(configuration.registrySha256, approved.registry, parkId, "fr",
                     "ios", appVersion, configuration.revokedRevisionIds, clock::now)
-                authority.requireIndependentOf(trust.trust())
+                authority.requireIndependentOf(pinned.trust())
+                val withdrawalAuthority = approved.withdrawalAuthority
+                require(withdrawalAuthority.parkId == parkId)
+                withdrawalAuthority.requireIndependentOf(pinned.trust())
+                val receipts = IosPilotWithdrawalReceiptStore(parkId,
+                    withdrawalAuthority.keyId, withdrawalAuthority.pin)
+                val transport = PilotWithdrawalHttpTransport(clockHttp, withdrawalAuthority)
+                val withdrawals = PilotWithdrawalSession(parkId, withdrawalAuthority.keyId,
+                    IosPackSignatureVerifier(withdrawalAuthority.verifierKeys()), receipts,
+                    ::nonce, source::sample, clock::now, transport::exchange)
+                val trust = PilotWithdrawalTrust(pinned, withdrawals)
                 val client = PilotPackClient("ios", appVersion).also { require(it.isValid()) }
                 val store = IosPilotPackStore(scope, trust::trust, trust::policy)
                 val staging = IosPilotChunkStaging(scope)
@@ -56,8 +68,13 @@ internal class IosPilotComposition private constructor(
                         val coordinator = PilotPackInstallCoordinator(repository, store, trust::trust,
                             ::IosPackSignatureVerifier, trust::policy,
                             LocalPackImportPreparer(IosLocalPackGzipDecoder), staging)
-                        return IosPilotComposition(http, clockHttp, clock, admission, PilotOfflineDownloads(parkId, parkName,
-                            repository, coordinator, store, admission::sample, clock::refresh))
+                        return IosPilotComposition(http, clockHttp, clock, withdrawals, admission,
+                            PilotOfflineDownloads(parkId, parkName, repository, coordinator, store, admission::sample,
+                                refreshTrustedTime = { clock.refresh() && withdrawals.refresh() },
+                                restoreTrustedTime = {
+                                    val loaded = withdrawals.recheckLocal()
+                                    clock.restore() && loaded && withdrawals.freshSnapshot() != null
+                                }))
                     } catch (failure: Throwable) {
                         admission.close()
                         throw failure
