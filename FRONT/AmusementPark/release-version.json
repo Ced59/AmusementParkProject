@@ -1,6 +1,48 @@
 {
-  "version": "6.0.68",
+  "version": "6.0.71",
   "history": [
+    {
+      "version": "6.0.71",
+      "releasedAt": "2026-12-15",
+      "labels": {
+        "fr": "Préparation de l’application mobile",
+        "en": "Mobile app preparation",
+        "de": "Vorbereitung der mobilen App",
+        "nl": "Voorbereiding van de mobiele app",
+        "it": "Preparazione dell’app mobile",
+        "es": "Preparación de la aplicación móvil",
+        "pl": "Przygotowanie aplikacji mobilnej",
+        "pt": "Preparação da aplicação móvel"
+      }
+    },
+    {
+      "version": "6.0.70",
+      "releasedAt": "2026-12-15",
+      "labels": {
+        "fr": "Préparation de l’application mobile",
+        "en": "Mobile app preparation",
+        "de": "Vorbereitung der mobilen App",
+        "nl": "Voorbereiding van de mobiele app",
+        "it": "Preparazione dell’app mobile",
+        "es": "Preparación de la aplicación móvil",
+        "pl": "Przygotowanie aplikacji mobilnej",
+        "pt": "Preparação da aplicação móvel"
+      }
+    },
+    {
+      "version": "6.0.69",
+      "releasedAt": "2026-12-15",
+      "labels": {
+        "fr": "Préparation de l’application mobile",
+        "en": "Mobile app preparation",
+        "de": "Vorbereitung der mobilen App",
+        "nl": "Voorbereiding van de mobiele app",
+        "it": "Preparazione dell’app mobile",
+        "es": "Preparación de la aplicación móvil",
+        "pl": "Przygotowanie aplikacji mobilnej",
+        "pt": "Preparação da aplicação móvel"
+      }
+    },
     {
       "version": "6.0.68",
       "releasedAt": "2026-12-15",

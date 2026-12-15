@@ -12,6 +12,9 @@ public sealed class MongoDbSettings
     /// </summary>
     public const string SectionName = "MongoDB";
 
+    // Off until the common durable fence, operational recovery and ACLs are provisioned.
+    public bool OfflinePackSourceFenceEnabled { get; set; }
+
     public string Url { get; set; } = string.Empty;
 
     public string DatabaseName { get; set; } = string.Empty;

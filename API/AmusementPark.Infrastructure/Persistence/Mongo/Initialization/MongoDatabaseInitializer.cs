@@ -1948,8 +1948,14 @@ private async Task InitializeParksIndexesAsync(CancellationToken cancellationTok
 
     private async Task BackfillAdminReviewPrioritiesAsync(CancellationToken cancellationToken)
     {
-        await BackfillAdminReviewPriorityAsync(this.database.GetCollection<ParkDocument>(this.settings.ParksCollectionName), cancellationToken);
-        await BackfillAdminReviewPriorityAsync(this.database.GetCollection<ParkItemDocument>(this.settings.ParkItemsCollectionName), cancellationToken);
+        OfflinePackSourceMutation mutation = new(this.database, this.settings);
+        await mutation.RunAsync(async () =>
+        {
+            await BackfillAdminReviewPriorityAsync(mutation.RequireAcknowledgement(
+                this.database.GetCollection<ParkDocument>(this.settings.ParksCollectionName)), cancellationToken);
+            await BackfillAdminReviewPriorityAsync(mutation.RequireAcknowledgement(
+                this.database.GetCollection<ParkItemDocument>(this.settings.ParkItemsCollectionName)), cancellationToken);
+        }, cancellationToken);
         await BackfillAdminReviewPriorityAsync(this.database.GetCollection<ParkOperatorDocument>(this.settings.ParkOperatorsCollectionName), cancellationToken);
         await BackfillAdminReviewPriorityAsync(this.database.GetCollection<AttractionManufacturerDocument>(this.settings.AttractionManufacturersCollectionName), cancellationToken);
         await BackfillAdminReviewPriorityAsync(this.database.GetCollection<TechnicalPageDocument>(this.settings.TechnicalPagesCollectionName), cancellationToken);

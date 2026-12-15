@@ -30,6 +30,67 @@ namespace AmusementPark.Infrastructure.Tests.Services.OfflinePacks;
 public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
 {
     [OfflinePackIntegrationFact]
+    public async Task EssentialZoneWriterClosesAdmissionAndWaitsForReaderExitBeforeMutation()
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(60));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        MongoDbSettings settings = new() { OfflinePackSourceFenceEnabled = true };
+        ParkZoneRepository repository = new(db, settings);
+        ParkZone zone = new() { Id = "fixture-zone", ParkId = "fixture-park", Name = "First", IsVisible = true };
+        IMongoCollection<BsonDocument> state = db.GetCollection<BsonDocument>("offlinePackServingState");
+        FilterDefinition<BsonDocument> identity = Builders<BsonDocument>.Filter.Eq("_id", "pilot-v1");
+        await Assert.ThrowsAsync<InvalidOperationException>(() => repository.CreateAsync(zone, ct));
+        Assert.Null(await repository.GetByIdAsync(zone.Id, ct));
+        await state.InsertOneAsync(new BsonDocument
+        {
+            { "_id", "pilot-v1" }, { "sourceEpoch", 1L }, { "admissionOpen", true }, { "sourceSnapshotFrozen", true }
+        }, cancellationToken: ct);
+        OfflinePackGenerationLock mutex = new(db);
+        await using (IAsyncDisposable? reader = await mutex.TryAcquireAsync(ct))
+        {
+            Assert.NotNull(reader);
+            await Assert.ThrowsAsync<InvalidOperationException>(() => repository.CreateAsync(zone, ct));
+            Assert.Null(await repository.GetByIdAsync(zone.Id, ct));
+            BsonDocument closed = await state.Find(identity).SingleAsync(ct);
+            Assert.False(closed["admissionOpen"].AsBoolean);
+            Assert.Equal(2L, closed["sourceEpoch"].AsInt64);
+        }
+        ParkZone created = await repository.CreateAsync(zone, ct);
+        Assert.Equal("First", created.Name);
+        created.Name = "Second";
+        ParkZone? updated = await repository.UpdateAsync(created.Id, created, ct);
+        Assert.NotNull(updated);
+        Assert.Equal("Second", updated.Name);
+        Assert.True(await repository.DeleteAsync(created.Id, ct));
+        Assert.Null(await repository.GetByIdAsync(created.Id, ct));
+        Assert.False((await state.Find(identity).SingleAsync(ct))["admissionOpen"].AsBoolean);
+        await using IAsyncDisposable? released = await mutex.TryAcquireAsync(ct);
+        Assert.NotNull(released);
+    }
+
+    [OfflinePackIntegrationFact]
+    public async Task DisabledMutationNeedsNoStateAndUncertainEnabledDispatchRetainsMutex()
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(60));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        OfflinePackSourceMutation disabled = new(db, new MongoDbSettings());
+        Assert.Equal(12, await disabled.RunAsync(() => Task.FromResult(12), ct));
+        await db.GetCollection<BsonDocument>("offlinePackServingState").InsertOneAsync(new BsonDocument
+        {
+            { "_id", "pilot-v1" }, { "sourceEpoch", 10L }, { "admissionOpen", false }, { "sourceSnapshotFrozen", false }
+        }, cancellationToken: ct);
+        OfflinePackSourceMutation guarded = new(db, new MongoDbSettings { OfflinePackSourceFenceEnabled = true });
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            guarded.RunAsync(() => Task.CompletedTask, new CancellationToken(true)));
+        await Assert.ThrowsAsync<IOException>(() =>
+            guarded.RunAsync(() => Task.FromException(new IOException("unknown write outcome")), ct));
+        OfflinePackGenerationLock mutex = new(db);
+        Assert.Null(await mutex.TryAcquireAsync(ct));
+    }
+
+    [OfflinePackIntegrationFact]
     public async Task EvictionPermissionBootstrapIsDisabledAndNeverResetsExistingSnapshot()
     {
         using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
@@ -965,6 +1026,17 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
             }, cancellationToken: ct);
             TimeProvider servingClock = new OfflinePackFixtureClock(now);
             MongoOfflinePackServingGate servingGate = new(runtimeDb, approvalReaderDb, settings, new[] { parkId }, servingClock);
+            // A matching array member must not grant a scalar permit.
+            FilterDefinition<BsonDocument> permitId = Builders<BsonDocument>.Filter.Eq("_id", $"v1:{parkId}:fr:{tier}");
+            await servingPermits.UpdateOneAsync(permitId,
+                Builders<BsonDocument>.Update.Set("approved", new BsonArray { true }), cancellationToken: ct);
+            Assert.Null(await servingGate.ReadPermitAsync(pointer.Current, ct));
+            await servingPermits.UpdateOneAsync(permitId,
+                Builders<BsonDocument>.Update.Set("approved", true).Set("sourceEpoch", 1.0), cancellationToken: ct);
+            Assert.Null(await servingGate.ReadPermitAsync(pointer.Current, ct));
+            await servingPermits.UpdateOneAsync(permitId,
+                Builders<BsonDocument>.Update.Set("sourceEpoch", 1L), cancellationToken: ct);
+            Assert.NotNull(await servingGate.ReadPermitAsync(pointer.Current, ct));
             IOfflinePackReadObjectStore readObjects = new MinioOfflinePackReadObjectStore(readMinio, bucket, imageBucket);
             OfflinePackPublishedArtifactReader artifactReader = new(readObjects, trust, servingClock);
             OfflinePackReadService readService = new(servingGate, publications, approvalReader, artifactReader, servingClock,
