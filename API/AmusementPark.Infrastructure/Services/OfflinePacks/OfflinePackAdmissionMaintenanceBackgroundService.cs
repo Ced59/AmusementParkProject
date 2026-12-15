@@ -54,6 +54,12 @@ public sealed class OfflinePackAdmissionMaintenanceBackgroundService : Backgroun
             await using AsyncServiceScope scope = scopes.CreateAsyncScope();
             OfflinePackAdmissionService admission = scope.ServiceProvider.GetRequiredService<OfflinePackAdmissionService>();
             (int released, int recovered) = await admission.RunMaintenanceAsync(cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            OfflinePackPrebuildService? prebuild = scope.ServiceProvider.GetService<OfflinePackPrebuildService>();
+            if (prebuild is not null)
+            {
+                await prebuild.TryScheduleAsync(cancellationToken);
+            }
             if (released > 0 || recovered > 0)
             {
                 logger.LogInformation("Offline pack admission maintenance: {Released} slots released, {Recovered} requests recovered.",
