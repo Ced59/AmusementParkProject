@@ -30,6 +30,57 @@ namespace AmusementPark.Infrastructure.Tests.Services.OfflinePacks;
 public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
 {
     [OfflinePackIntegrationFact]
+    public async Task EvictionPermissionBootstrapIsDisabledAndNeverResetsExistingSnapshot()
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        IMongoDatabase approvalDb = CreateFixtureDatabase();
+        OfflinePackEvictionPermissionWriter writer = new(db, approvalDb);
+        OfflinePackEvictionPermissionReader reader = new(approvalDb);
+        OfflinePackGenerationLock mutex = new(db);
+        IMongoCollection<BsonDocument> approvals = approvalDb.GetCollection<BsonDocument>("offlinePackEvictionPermissions")
+            .WithReadPreference(ReadPreference.Primary).WithReadConcern(ReadConcern.Majority)
+            .WithWriteConcern(WriteConcern.WMajority);
+        FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", "eviction-v1");
+
+        using (CancellationTokenSource cancelled = new())
+        {
+            cancelled.Cancel();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => writer.TryInitializeDisabledAsync(cancelled.Token));
+        }
+        await using (IAsyncDisposable? held = await mutex.TryAcquireAsync(ct))
+        {
+            Assert.NotNull(held);
+            Assert.False(await writer.TryInitializeDisabledAsync(ct));
+            Assert.Null(await approvals.Find(filter).FirstOrDefaultAsync(ct));
+        }
+
+        Assert.True(await writer.TryInitializeDisabledAsync(ct));
+        Assert.False(await writer.TryInitializeDisabledAsync(ct));
+        Assert.Empty(await reader.ReadPermittedAsync(ct));
+        BsonDocument initial = await approvals.Find(filter).SingleAsync(ct);
+        Assert.Equal(OfflinePackEvictionPermissionWriter.CreateDisabledSnapshot(), initial);
+        Assert.Equal(0L, await db.GetCollection<BsonDocument>("offlinePackEvictionPermissions")
+            .CountDocumentsAsync(Builders<BsonDocument>.Filter.Empty, cancellationToken: ct));
+
+        OfflinePackBuildRequest request = new("fixture-park", "fixture-r2", 2, "fr", "essential");
+        Assert.True(await writer.TryReplaceAsync(1, true, new[] { request }, ct));
+        Assert.False(await writer.TryInitializeDisabledAsync(ct));
+        Assert.Contains(request, await reader.ReadPermittedAsync(ct));
+        Assert.Equal(2L, (await approvals.Find(filter).SingleAsync(ct))["version"].AsInt64);
+
+        // A malformed existing document must not be repaired or reset by bootstrap.
+        await approvals.UpdateOneAsync(filter, Builders<BsonDocument>.Update.Set("version", "bad"), cancellationToken: ct);
+        Assert.False(await writer.TryInitializeDisabledAsync(ct));
+        Assert.Equal("bad", (await approvals.Find(filter).SingleAsync(ct))["version"].AsString);
+        Assert.Empty(await reader.ReadPermittedAsync(ct));
+        await using IAsyncDisposable? released = await mutex.TryAcquireAsync(ct);
+        Assert.NotNull(released);
+        output.WriteLine("APF_OFFLINE_MONGO disabled bootstrap, contention and no reset passed (fixture only)");
+    }
+
+    [OfflinePackIntegrationFact]
     public async Task IndependentEvictionPermissionReaderUsesOnlyExactApprovalSnapshot()
     {
         using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));

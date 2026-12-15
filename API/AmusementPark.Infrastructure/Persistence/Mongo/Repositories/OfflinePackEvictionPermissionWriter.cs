@@ -26,6 +26,52 @@ public sealed class OfflinePackEvictionPermissionWriter
             .WithWriteConcern(WriteConcern.WMajority);
     }
 
+    /// <summary>Explicit operator bootstrap only. Creates a disabled, empty version 1
+    /// exactly once under the generation mutex; never resets or repairs an existing snapshot.
+    /// No runtime registration or automatic invocation.</summary>
+    public async Task<bool> TryInitializeDisabledAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        IAsyncDisposable? handle = await mutex.TryAcquireAsync(cancellationToken);
+        if (handle is null)
+        {
+            return false;
+        }
+
+        bool writeInDoubt = false;
+        try
+        {
+            FilterDefinition<BsonDocument> identity = Builders<BsonDocument>.Filter.Eq("_id", OfflinePackEvictionPermissionReader.SnapshotId);
+            if (await permissions.Find(identity).FirstOrDefaultAsync(cancellationToken) is not null)
+            {
+                return false;
+            }
+
+            cancellationToken.ThrowIfCancellationRequested();
+            // The majority insert may have succeeded even if the caller sees an error.
+            // Retain the shared mutex on any uncertain outcome, as for replacement.
+            writeInDoubt = true;
+            await permissions.InsertOneAsync(CreateDisabledSnapshot(), cancellationToken: cancellationToken);
+            writeInDoubt = false;
+            return true;
+        }
+        finally
+        {
+            if (!writeInDoubt)
+            {
+                await handle.DisposeAsync();
+            }
+        }
+    }
+
+    internal static BsonDocument CreateDisabledSnapshot() => new()
+    {
+        { "_id", OfflinePackEvictionPermissionReader.SnapshotId },
+        { "version", 1L },
+        { "enabled", false },
+        { "revisions", new BsonArray() }
+    };
+
     public async Task<bool> TryReplaceAsync(long expectedVersion, bool enabled,
         IReadOnlyCollection<OfflinePackBuildRequest> revisions, CancellationToken cancellationToken)
     {
