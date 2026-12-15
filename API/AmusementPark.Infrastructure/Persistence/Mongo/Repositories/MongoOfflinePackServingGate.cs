@@ -36,9 +36,9 @@ public sealed class MongoOfflinePackServingGate : IOfflinePackServingGate
             throw new ArgumentException("Separate approval database required.", nameof(approval));
         }
         PilotParkIds = Array.AsReadOnly(pilotParkIds.OrderBy(x => x, StringComparer.Ordinal).ToArray());
-        parks = runtime.GetCollection<ParkDocument>(settings.ParksCollectionName).WithReadPreference(ReadPreference.Primary);
-        state = runtime.GetCollection<BsonDocument>("offlinePackServingState").WithReadPreference(ReadPreference.Primary);
-        permits = approval.GetCollection<BsonDocument>("offlinePackServingPermits").WithReadPreference(ReadPreference.Primary);
+        parks = runtime.GetCollection<ParkDocument>(settings.ParksCollectionName).WithReadPreference(ReadPreference.Primary).WithReadConcern(ReadConcern.Majority);
+        state = runtime.GetCollection<BsonDocument>("offlinePackServingState").WithReadPreference(ReadPreference.Primary).WithReadConcern(ReadConcern.Majority);
+        permits = approval.GetCollection<BsonDocument>("offlinePackServingPermits").WithReadPreference(ReadPreference.Primary).WithReadConcern(ReadConcern.Majority);
         mutex = new OfflinePackGenerationLock(runtime);
         this.clock = clock;
     }
@@ -65,47 +65,51 @@ public sealed class MongoOfflinePackServingGate : IOfflinePackServingGate
         {
             return null;
         }
-        BsonDocument? control = await state.Find(Builders<BsonDocument>.Filter.Eq("_id", "pilot-v1")
-            & Builders<BsonDocument>.Filter.Eq("admissionOpen", true)
-            & Builders<BsonDocument>.Filter.Eq("sourceSnapshotFrozen", true))
-            .Project<BsonDocument>(Builders<BsonDocument>.Projection.Include("sourceEpoch").Include("expiresAtUtc"))
+        BsonDocument? control = await state.Find(Builders<BsonDocument>.Filter.Eq("_id", "pilot-v1"))
+            .Project<BsonDocument>(Builders<BsonDocument>.Projection.Include("sourceEpoch").Include("expiresAtUtc")
+                .Include("admissionOpen").Include("sourceSnapshotFrozen"))
             .FirstOrDefaultAsync(cancellationToken);
-        if (control is null || !TryEpoch(control, out long epoch) || !TryExpiry(control, out DateTimeOffset controlExpiry)
-            || controlExpiry <= clock.GetUtcNow())
+        if (control is null || !MongoOfflinePackSourceWriteFence.TryReadState(control, out long epoch, out bool open)
+            || !open || !TryExpiry(control, out DateTimeOffset controlExpiry) || controlExpiry <= clock.GetUtcNow())
         {
             return null;
         }
+        // Query equality alone also matches array members. Check every scalar of
+        // the independent permit, including the integer types, before admission.
         string scope = $"v1:{request.ParkId}:{request.Locale}:{request.Tier}";
-        FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", scope)
-            & Builders<BsonDocument>.Filter.Eq("approved", true)
-            & Builders<BsonDocument>.Filter.Eq("sourceEpoch", epoch)
-            & Builders<BsonDocument>.Filter.Eq("revisionId", request.RevisionId)
-            & Builders<BsonDocument>.Filter.Eq("revisionSequence", request.RevisionSequence)
-            & Builders<BsonDocument>.Filter.Eq("envelopeSha256", publication.Envelope.Sha256)
-            & Builders<BsonDocument>.Filter.Eq("payloadSha256", publication.PayloadSha256)
-            & Builders<BsonDocument>.Filter.Eq("projectionSha256", publication.ProjectionSha256)
-            & Builders<BsonDocument>.Filter.Eq("approvalStamp", publication.ApprovalStamp);
-        BsonDocument? permit = await permits.Find(filter)
-            .Project<BsonDocument>(Builders<BsonDocument>.Projection.Include("expiresAtUtc"))
+        BsonDocument? permit = await permits.Find(Builders<BsonDocument>.Filter.Eq("_id", scope))
+            .Project<BsonDocument>(Builders<BsonDocument>.Projection.Include("expiresAtUtc").Include("approved")
+                .Include("sourceEpoch").Include("revisionId").Include("revisionSequence")
+                .Include("envelopeSha256").Include("payloadSha256").Include("projectionSha256").Include("approvalStamp"))
             .FirstOrDefaultAsync(cancellationToken);
-        if (permit is null || !TryExpiry(permit, out DateTimeOffset expiry) || expiry <= clock.GetUtcNow())
+        if (permit is null || !MatchesPermit(permit, publication, epoch)
+            || !TryExpiry(permit, out DateTimeOffset expiry))
         {
             return null;
         }
-        return new OfflinePackServingPermit(epoch, expiry < controlExpiry ? expiry : controlExpiry);
+        DateTimeOffset until = expiry < controlExpiry ? expiry : controlExpiry;
+        return until > clock.GetUtcNow() ? new OfflinePackServingPermit(epoch, until) : null;
     }
 
-    private static bool TryEpoch(BsonDocument document, out long epoch)
+    private static bool MatchesPermit(BsonDocument permit, OfflinePackPublication publication, long epoch)
     {
-        epoch = 0;
-        BsonValue value = document.GetValue("sourceEpoch", BsonNull.Value);
-        if (!value.IsInt64 && !value.IsInt32)
-        {
-            return false;
-        }
-        epoch = value.ToInt64();
-        return epoch > 0;
+        OfflinePackBuildRequest request = publication.Request;
+        return permit.TryGetValue("approved", out BsonValue approved) && approved.IsBoolean && approved.AsBoolean
+            && ExactInteger(permit, "sourceEpoch", epoch)
+            && ExactInteger(permit, "revisionSequence", request.RevisionSequence)
+            && ExactString(permit, "_id", $"v1:{request.ParkId}:{request.Locale}:{request.Tier}")
+            && ExactString(permit, "revisionId", request.RevisionId)
+            && ExactString(permit, "envelopeSha256", publication.Envelope.Sha256)
+            && ExactString(permit, "payloadSha256", publication.PayloadSha256)
+            && ExactString(permit, "projectionSha256", publication.ProjectionSha256)
+            && ExactString(permit, "approvalStamp", publication.ApprovalStamp);
     }
+
+    private static bool ExactString(BsonDocument document, string field, string? expected) =>
+        document.TryGetValue(field, out BsonValue value) && value.IsString && value.AsString == expected;
+
+    private static bool ExactInteger(BsonDocument document, string field, long expected) =>
+        document.TryGetValue(field, out BsonValue value) && (value.IsInt32 || value.IsInt64) && value.ToInt64() == expected;
 
     private static bool TryExpiry(BsonDocument document, out DateTimeOffset expiry)
     {

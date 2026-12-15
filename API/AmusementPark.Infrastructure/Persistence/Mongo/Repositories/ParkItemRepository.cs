@@ -28,6 +28,7 @@ public sealed class ParkItemRepository : IParkItemRepository
 {
     private const int ConditionalBulkMutationBatchSize = 200;
 
+    private readonly OfflinePackSourceMutation sourceMutation;
     private readonly IMongoCollection<ParkItemDocument> collection;
     private readonly IRatingRankSnapshotCache ratingRankSnapshotCache;
     private readonly IRatingRankingSourceChangeCoordinator rankingSourceChangeCoordinator;
@@ -38,7 +39,8 @@ public sealed class ParkItemRepository : IParkItemRepository
         IRatingRankSnapshotCache ratingRankSnapshotCache,
         IRatingRankingSourceChangeCoordinator rankingSourceChangeCoordinator)
     {
-        this.collection = database.GetCollection<ParkItemDocument>(settings.ParkItemsCollectionName);
+        this.sourceMutation = new OfflinePackSourceMutation(database, settings);
+        this.collection = this.sourceMutation.RequireAcknowledgement(database.GetCollection<ParkItemDocument>(settings.ParkItemsCollectionName));
         this.ratingRankSnapshotCache = ratingRankSnapshotCache;
         this.rankingSourceChangeCoordinator = rankingSourceChangeCoordinator;
     }
@@ -608,9 +610,9 @@ public sealed class ParkItemRepository : IParkItemRepository
         document.CreatedAt = DateTime.UtcNow;
         document.UpdatedAt = document.CreatedAt;
 
-        await this.collection.InsertOneAsync(
+        await this.sourceMutation.RunAsync(() => this.collection.InsertOneAsync(
             document,
-            cancellationToken: mutationCancellation.Token);
+            cancellationToken: mutationCancellation.Token), mutationCancellation.Token);
 
         this.ratingRankSnapshotCache.Invalidate();
         await this.rankingSourceChangeCoordinator.CompleteMutationAsync(
@@ -644,10 +646,10 @@ public sealed class ParkItemRepository : IParkItemRepository
                     cancellationToken,
                     rankingPreparation.ShareSourceMutationLeases);
 
-            ReplaceOneResult result = await this.collection.ReplaceOneAsync(
+            ReplaceOneResult result = await this.sourceMutation.RunAsync(() => this.collection.ReplaceOneAsync(
                 BuildObservedRankingStateFilter(existing),
                 document,
-                cancellationToken: mutationCancellation.Token);
+                cancellationToken: mutationCancellation.Token), mutationCancellation.Token);
 
             await this.rankingSourceChangeCoordinator.CompleteMutationAsync(
                 rankingPreparation,
@@ -685,9 +687,9 @@ public sealed class ParkItemRepository : IParkItemRepository
                 ShareSourceMutationCancellation.CreateLinkedSource(
                     cancellationToken,
                     rankingPreparation.ShareSourceMutationLeases);
-            DeleteResult result = await this.collection.DeleteOneAsync(
+            DeleteResult result = await this.sourceMutation.RunAsync(() => this.collection.DeleteOneAsync(
                 BuildObservedRankingStateFilter(existing),
-                cancellationToken: mutationCancellation.Token);
+                cancellationToken: mutationCancellation.Token), mutationCancellation.Token);
             bool deleted = result.DeletedCount > 0;
             await this.rankingSourceChangeCoordinator.CompleteMutationAsync(
                 rankingPreparation,
@@ -910,10 +912,10 @@ public sealed class ParkItemRepository : IParkItemRepository
             FilterDefinition<ParkItemDocument> observedStatesFilter =
                 Builders<ParkItemDocument>.Filter.Or(
                     previousDocuments.Select(BuildObservedRankingStateFilter));
-            UpdateResult result = await this.collection.UpdateManyAsync(
+            UpdateResult result = await this.sourceMutation.RunAsync(() => this.collection.UpdateManyAsync(
                 observedStatesFilter,
                 update,
-                cancellationToken: mutationCancellation.Token);
+                cancellationToken: mutationCancellation.Token), mutationCancellation.Token);
             bool batchSourceChanged = result.ModifiedCount > 0;
             rankingSourceChanged |= batchSourceChanged;
             await this.rankingSourceChangeCoordinator.CompleteMutationAsync(
