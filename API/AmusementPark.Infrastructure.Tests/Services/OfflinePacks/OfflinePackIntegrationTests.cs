@@ -136,6 +136,68 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
     }
 
     [OfflinePackIntegrationFact]
+    public async Task SourceWriterRechecksClosedEpochUnderMutexAndRejectsMalformedState()
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
+        CancellationToken ct = timeout.Token;
+        IMongoDatabase db = CreateFixtureDatabase();
+        IMongoCollection<BsonDocument> control = db.GetCollection<BsonDocument>("offlinePackServingState")
+            .WithWriteConcern(WriteConcern.WMajority);
+        FilterDefinition<BsonDocument> identity = Builders<BsonDocument>.Filter.Eq("_id", "pilot-v1");
+        OfflinePackGenerationLock realMutex = new(db);
+        MongoOfflinePackSourceWriteFence fence = new(db);
+        Assert.Null(await fence.CloseAndTryEnterAsync(ct));
+        await control.InsertOneAsync(new BsonDocument
+        {
+            { "_id", "pilot-v1" }, { "sourceEpoch", 1L },
+            { "admissionOpen", new BsonArray { true } }, { "sourceSnapshotFrozen", true }
+        }, cancellationToken: ct);
+        Assert.Null(await fence.CloseAndTryEnterAsync(ct));
+        Assert.True((await control.Find(identity).SingleAsync(ct))["admissionOpen"].IsBsonArray);
+        await control.UpdateOneAsync(identity, Builders<BsonDocument>.Update.Set("admissionOpen", true), cancellationToken: ct);
+
+        // A live reader holds the real shared mutex. Closing still invalidates admission,
+        // but no writer handle may escape until that reader actually ends.
+        await using (IAsyncDisposable? reader = await realMutex.TryAcquireAsync(ct))
+        {
+            Assert.NotNull(reader);
+            Assert.Null(await fence.CloseAndTryEnterAsync(ct));
+            BsonDocument closed = await control.Find(identity).SingleAsync(ct);
+            Assert.Equal(2L, closed["sourceEpoch"].AsInt64);
+            Assert.False(closed["admissionOpen"].AsBoolean);
+        }
+
+        // Fixture-only adversarial transition at the exact acquire boundary.
+        // Reopening or advancing the epoch invalidates the previously observed state.
+        foreach (bool reopen in new[] { true, false })
+        {
+            Mock<IOfflinePackGenerationLock> interleaving = new(MockBehavior.Strict);
+            interleaving.Setup(x => x.TryAcquireAsync(It.IsAny<CancellationToken>()))
+                .Returns(async (CancellationToken token) =>
+                {
+                    IAsyncDisposable? held = await realMutex.TryAcquireAsync(token);
+                    Assert.NotNull(held);
+                    await control.UpdateOneAsync(identity, Builders<BsonDocument>.Update
+                        .Set("admissionOpen", reopen).Set("sourceSnapshotFrozen", reopen)
+                        .Inc("sourceEpoch", 1L), cancellationToken: token);
+                    return held;
+                });
+            Assert.Null(await new MongoOfflinePackSourceWriteFence(db, interleaving.Object).CloseAndTryEnterAsync(ct));
+            await using (IAsyncDisposable? released = await realMutex.TryAcquireAsync(ct))
+            {
+                Assert.NotNull(released);
+                await control.UpdateOneAsync(identity, Builders<BsonDocument>.Update
+                    .Set("admissionOpen", false).Set("sourceSnapshotFrozen", false), cancellationToken: ct);
+            }
+        }
+
+        await using IAsyncDisposable? admitted = await fence.CloseAndTryEnterAsync(ct);
+        Assert.NotNull(admitted);
+        Assert.Null(await realMutex.TryAcquireAsync(ct));
+        output.WriteLine("APF_OFFLINE_MONGO source writer strict state and locked epoch recheck passed (fixture only)");
+    }
+
+    [OfflinePackIntegrationFact]
     public async Task EvictionDetachesOnlyExactRevisionAndRetainsDurableReplayProof()
     {
         using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(90));
