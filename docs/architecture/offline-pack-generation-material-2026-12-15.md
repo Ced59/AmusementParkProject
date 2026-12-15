@@ -1,0 +1,9 @@
+# Configuration de la génération sur le serveur existant
+
+Le service API du Compose de production reçoit le volume dédié `offline_pack_config` sous `/run/apf-offline`, en lecture seule et sans copie initiale depuis l’image. Ce volume est vide par défaut. Ni le frontend, ni le proxy, ni les autres services ne le montent. Le dépôt et la CI ne fournissent aucune clé et aucune donnée de production.
+
+La configuration montée ne concerne que la génération. Le serveur lit au démarrage un fichier `generation.json` de 16 Kio maximum, avec les noms de propriétés exacts de `OfflinePackGenerationSettings`. Les propriétés inconnues et dupliquées sont refusées. Les deux chemins sont imposés par le serveur. Le fichier `signing.der` reçoit le matériel privé du signataire de packs et `trust.json` le registre public indépendant. Le certificat de signature Android reste entièrement distinct. L’application mobile ne reçoit jamais les identifiants MongoDB ou MinIO ni la clé du serveur.
+
+L'absence de `generation.json` désactive la génération. Une configuration présente mais invalide empêche le démarrage de cette instance. Ne pas mélanger le mode monté et la section de configuration classique. Avant toute mise en service, valider le périmètre et les droits, la séparation des accès, le lecteur de l'approbation, les budgets, la rotation et la sauvegarde hors dépôt. Préparer les fichiers hors ligne avec les permissions minimales du processus API, puis effectuer le changement sur un serveur arrêté dans le cadre d’une intervention autorisée. Aucune mise à jour à chaud. La configuration ne doit pas être copiée dans une archive de déploiement, des journaux, un ticket ou une conversation.
+
+La disponibilité en lecture reste soumise à un contrôle distinct. Ce montage seul ne crée aucun pack, ne donne aucun droit de publication et ne modifie aucun paramètre de service des téléchargements.

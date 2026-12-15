@@ -156,7 +156,15 @@ services:
         condition: service_started
     expose:
       - "8080"
+    volumes:
+      - type: volume
+        source: offline_pack_config
+        target: /run/apf-offline
+        read_only: true
+        volume:
+          nocopy: true
     environment:
+      OfflinePacks__UseMountedGeneration: "true"
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       ASPNETCORE_URLS: http://+:8080
       Diagnostics__PerformanceLogging__Enabled: ${API_PERF_LOGGING_ENABLED:-true}
@@ -338,6 +346,7 @@ networks:
         - subnet: ${BACKEND_PRIVATE_SUBNET:-172.30.31.0/24}
 
 volumes:
+  offline_pack_config:
   mongodb_data:
   minio_data:
   ssr_page_cache:

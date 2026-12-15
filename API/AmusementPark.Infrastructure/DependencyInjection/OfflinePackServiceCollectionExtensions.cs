@@ -21,8 +21,7 @@ internal static class OfflinePackServiceCollectionExtensions
         IConfiguration configuration, MongoDbSettings mongo, MinioImageStorageSettings images,
         DurableBackgroundJobWorkerSettings worker)
     {
-        OfflinePackGenerationSettings settings = configuration.GetSection(OfflinePackGenerationSettings.SectionName)
-            .Get<OfflinePackGenerationSettings>() ?? new OfflinePackGenerationSettings();
+        OfflinePackGenerationSettings settings = OfflinePackGenerationConfiguration.Read(configuration);
         settings.Validate(mongo.Url, images.Bucket, images.AccessKey, worker.Enabled && worker.HeavyWorkerCount == 1);
         services.AddSingleton(new OfflinePackGenerationPolicy(settings.Enabled));
         if (!settings.Enabled)
