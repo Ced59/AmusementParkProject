@@ -1,0 +1,7 @@
+# Production directe — revalidation du fence source (15/12/2026)
+
+Le writer de préparation IMP-016 fermait l’admission puis observait l’état fermé avant acquisition du mutex durable. La nouvelle tranche refuse les états BSON ambigus (tableaux, flottants, booléens incohérents), ferme par CAS scalaire exact, relit sur primaire majority et revalide le même epoch fermé après acquisition. Une réouverture ou un changement d’epoch pendant l’acquisition ne donne aucun droit de mutation ; le mutex acquis est rendu sur refus, exception ou annulation. Aucun upsert, ouverture, TTL ou mutation catalogue. Les lecteurs vivants continuent d’exclure le writer via le mutex commun.
+
+Tests unitaires de décodage et Mongo isolé avec transition adverse injectée précisément à l’acquisition, contrôle de libération, contention avec lecteur et état malformé. Cette tranche ne prouve pas l’exclusion des writers hors protocole ni le droit d’administration du contrôle. Tout futur publisher d’état doit respecter le même mutex ; aucune registration DI, activation, opération de production ou nouveau serveur. La couverture des chemins catalogue et l’ACL réelle restent à établir.
+
+PR draft parallèle à #1461 : version 6.0.67 relative au master c195f145 au départ ; réaligner impérativement sur master et incrémenter à nouveau après #1461, avant fusion. Ne pas fusionner deux versions concurrentes. Pas de nouvel APK pour ce lot backend.
