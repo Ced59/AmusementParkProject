@@ -1,0 +1,88 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.Extensions.Configuration;
+
+namespace AmusementPark.Infrastructure.Configuration.OfflinePacks;
+
+/// <summary>Optional local-only generation material. The mounted file is never
+/// added to global configuration and cannot override other application settings.</summary>
+internal static class OfflinePackGenerationConfiguration
+{
+    private const int MaximumBytes = 16 * 1024;
+    private static readonly JsonSerializerOptions Wire = new()
+    {
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        AllowDuplicateProperties = false,
+        RespectNullableAnnotations = true,
+        MaxDepth = 4
+    };
+
+    internal static OfflinePackGenerationSettings Read(IConfiguration configuration,
+        string directory = "/run/apf-offline")
+    {
+        IConfigurationSection section = configuration.GetSection(OfflinePackGenerationSettings.SectionName);
+        if (!configuration.GetValue<bool>("OfflinePacks:UseMountedGeneration"))
+        {
+            return section.Get<OfflinePackGenerationSettings>() ?? new OfflinePackGenerationSettings();
+        }
+        if (section.Exists())
+        {
+            throw new InvalidOperationException("Ambiguous offline pack configuration.");
+        }
+        byte[] bytes = Array.Empty<byte>();
+        try
+        {
+            string path = Path.Combine(directory, "generation.json");
+            if (new FileInfo(path).LinkTarget is not null)
+            {
+                throw new FormatException();
+            }
+            using FileStream file = File.OpenRead(path);
+            if (file.Length is <= 0 or > MaximumBytes)
+            {
+                throw new FormatException();
+            }
+            bytes = new byte[(int)file.Length];
+            file.ReadExactly(bytes);
+            if (file.ReadByte() != -1)
+            {
+                throw new FormatException();
+            }
+            OfflinePackGenerationSettings settings =
+                JsonSerializer.Deserialize<OfflinePackGenerationSettings>(bytes, Wire) ?? throw new FormatException();
+            if (settings.SigningKeyPath != "" || settings.TrustRegistryPath != "")
+            {
+                throw new FormatException();
+            }
+            settings.SigningKeyPath = Path.Combine(directory, "signing.der");
+            settings.TrustRegistryPath = Path.Combine(directory, "trust.json");
+            if (settings.Enabled && (settings.PrebuildParkId == "" ||
+                !IsRegularFile(settings.SigningKeyPath) || !IsRegularFile(settings.TrustRegistryPath)))
+            {
+                throw new FormatException();
+            }
+            return settings;
+        }
+        catch (FileNotFoundException)
+        {
+            // An empty dedicated volume is the normal, unprovisioned deployment.
+            return new OfflinePackGenerationSettings();
+        }
+        catch (Exception)
+        {
+            // Configuration parsing errors can contain private material.
+            throw new InvalidOperationException("Invalid mounted offline pack configuration.");
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(bytes);
+        }
+    }
+
+    private static bool IsRegularFile(string path)
+    {
+        FileInfo info = new(path);
+        return info.Exists && info.LinkTarget is null && info.Length > 0;
+    }
+}

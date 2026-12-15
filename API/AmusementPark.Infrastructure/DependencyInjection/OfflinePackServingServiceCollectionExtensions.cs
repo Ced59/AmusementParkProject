@@ -28,8 +28,7 @@ public static class OfflinePackServingServiceCollectionExtensions
             return services;
         }
 
-        OfflinePackGenerationSettings generation = configuration.GetSection(OfflinePackGenerationSettings.SectionName)
-            .Get<OfflinePackGenerationSettings>() ?? new OfflinePackGenerationSettings();
+        OfflinePackGenerationSettings generation = OfflinePackGenerationConfiguration.Read(configuration);
         MongoDbSettings mongo = MongoDbSettings.Bind(configuration);
         MinioImageStorageSettings images = configuration.GetSection(MinioImageStorageSettings.SectionName)
             .Get<MinioImageStorageSettings>() ?? new MinioImageStorageSettings();
