@@ -20,14 +20,16 @@ namespace AmusementPark.Infrastructure.Persistence.Mongo.Repositories;
 /// </summary>
 public sealed class ParkZoneRepository : IParkZoneRepository
 {
+    private readonly OfflinePackSourceMutation sourceMutation;
     private readonly IMongoCollection<ParkZoneDocument> zonesCollection;
     private readonly IMongoCollection<ParkItemDocument> itemsCollection;
     private readonly IMongoCollection<HistoricalSubjectScopeDocument> historicalSubjectScopesCollection;
 
     public ParkZoneRepository(IMongoDatabase database, MongoDbSettings settings)
     {
-        this.zonesCollection = database.GetCollection<ParkZoneDocument>(settings.ParkZonesCollectionName);
-        this.itemsCollection = database.GetCollection<ParkItemDocument>(settings.ParkItemsCollectionName);
+        this.sourceMutation = new OfflinePackSourceMutation(database, settings);
+        this.zonesCollection = this.sourceMutation.RequireAcknowledgement(database.GetCollection<ParkZoneDocument>(settings.ParkZonesCollectionName));
+        this.itemsCollection = this.sourceMutation.RequireAcknowledgement(database.GetCollection<ParkItemDocument>(settings.ParkItemsCollectionName));
         this.historicalSubjectScopesCollection = database.GetCollection<HistoricalSubjectScopeDocument>(
             settings.HistoricalSubjectScopesCollectionName);
     }
@@ -69,7 +71,7 @@ public sealed class ParkZoneRepository : IParkZoneRepository
         document.CreatedAt = DateTime.UtcNow;
         document.UpdatedAt = document.CreatedAt;
 
-        await this.zonesCollection.InsertOneAsync(document, cancellationToken: cancellationToken);
+        await this.sourceMutation.RunAsync(() => this.zonesCollection.InsertOneAsync(document, cancellationToken: cancellationToken), cancellationToken);
         return document.ToDomain();
     }
 
@@ -79,10 +81,10 @@ public sealed class ParkZoneRepository : IParkZoneRepository
         document.Id = zoneId;
         document.UpdatedAt = DateTime.UtcNow;
 
-        ReplaceOneResult result = await this.zonesCollection.ReplaceOneAsync(
+        ReplaceOneResult result = await this.sourceMutation.RunAsync(() => this.zonesCollection.ReplaceOneAsync(
             existing => existing.Id == zoneId,
             document,
-            cancellationToken: cancellationToken);
+            cancellationToken: cancellationToken), cancellationToken);
 
         if (result.MatchedCount == 0)
         {
@@ -97,29 +99,32 @@ public sealed class ParkZoneRepository : IParkZoneRepository
         ParkZoneDocument? zone = await this.zonesCollection
             .Find(document => document.Id == zoneId)
             .FirstOrDefaultAsync(cancellationToken);
-        if (zone is not null)
+        return await this.sourceMutation.RunAsync(async () =>
         {
-            HistoricalSubjectScopeDocument retainedScope =
-                HistoricalSubjectScopeDocument.FromParkZone(zone, DateTime.UtcNow);
-            await this.historicalSubjectScopesCollection.ReplaceOneAsync(
-                scope => scope.Id == retainedScope.Id,
-                retainedScope,
-                new ReplaceOptions { IsUpsert = true },
-                cancellationToken);
-        }
+            if (zone is not null)
+            {
+                HistoricalSubjectScopeDocument retainedScope =
+                    HistoricalSubjectScopeDocument.FromParkZone(zone, DateTime.UtcNow);
+                await this.historicalSubjectScopesCollection.ReplaceOneAsync(
+                    scope => scope.Id == retainedScope.Id,
+                    retainedScope,
+                    new ReplaceOptions { IsUpsert = true },
+                    cancellationToken);
+            }
 
-        DeleteResult deleteZoneResult = await this.zonesCollection.DeleteOneAsync(
-            document => document.Id == zoneId,
-            cancellationToken: cancellationToken);
+            DeleteResult deleteZoneResult = await this.zonesCollection.DeleteOneAsync(
+                document => document.Id == zoneId,
+                cancellationToken: cancellationToken);
 
-        await this.itemsCollection.UpdateManyAsync(
-            document => document.ZoneId == zoneId,
-            Builders<ParkItemDocument>.Update
-                .Set(document => document.ZoneId, null)
-                .Set(document => document.UpdatedAt, DateTime.UtcNow),
-            cancellationToken: cancellationToken);
+            await this.itemsCollection.UpdateManyAsync(
+                document => document.ZoneId == zoneId,
+                Builders<ParkItemDocument>.Update
+                    .Set(document => document.ZoneId, null)
+                    .Set(document => document.UpdatedAt, DateTime.UtcNow),
+                cancellationToken: cancellationToken);
 
-        return deleteZoneResult.DeletedCount > 0;
+            return deleteZoneResult.DeletedCount > 0;
+        }, cancellationToken);
     }
 
     public async Task<ParkExplorerResult> GetExplorerAsync(string parkId, bool includeHidden, CancellationToken cancellationToken)
