@@ -25,29 +25,65 @@ internal class PilotUtcAuthority private constructor(
 
     companion object {
         fun read(bytes: ByteArray, approvedSha256: String, pack: PilotApprovedConfiguration): PilotUtcAuthority {
-            require(bytes.size in 1..4096 && Regex("[a-f0-9]{64}").matches(approvedSha256))
-            val snapshot = bytes.copyOf()
-            val actual = packSha256 { it(snapshot, snapshot.size) }
-                .joinToString("") { (it.toInt() and 255).toString(16).padStart(2, '0') }
-            require(actual == approvedSha256) { "pilot_utc_authority_pin" }
-            val root = PackStrictJson.parse(snapshot, 4096) as? JsonObject
-                ?: throw IllegalArgumentException("pilot_utc_authority")
-            require(root.keys == setOf("schema", "endpoint", "keyId", "spkiBase64Url", "appVersion"))
-            require(root.string("schema") == "apf-dev-pilot-utc-authority-v1")
-            require(root.string("appVersion") == pack.appVersion)
-            val endpoint = PilotApprovedEndpoint(root.string("endpoint"))
-            require(endpoint.host != pack.endpoint.host) { "pilot_utc_pack_host_reuse" }
-            val id = root.string("keyId")
-            require(Regex("[A-Za-z0-9][A-Za-z0-9_-]{0,95}").matches(id))
-            val key = PackContractReader.decodeBase64Url(root.string("spkiBase64Url"), 200)
-            require(PackP256Encoding.isP256Spki(key))
-            return PilotUtcAuthority(endpoint, id, key)
-        }
-
-        private fun JsonObject.string(key: String): String {
-            val value = getValue(key) as? JsonPrimitive ?: throw IllegalArgumentException("pilot_utc_field")
-            require(value.isString)
-            return value.content
+            val parsed = readAuthority(bytes, approvedSha256, pack, "apf-dev-pilot-utc-authority-v1")
+            return PilotUtcAuthority(parsed.endpoint, parsed.id, parsed.spki)
         }
     }
+}
+
+/** A UTC approval alone can never authorize withdrawals. The document explicitly
+ * approves the single park/profile served by this nonce-only endpoint. */
+internal class PilotWithdrawalAuthority private constructor(
+    val endpoint: PilotApprovedEndpoint,
+    val keyId: String,
+    private val spki: ByteArray,
+    val pin: String,
+    val parkId: String,
+) {
+    fun verifierKeys(): Map<String, ByteArray> = mapOf(keyId to spki.copyOf())
+
+    fun requireIndependentOf(trust: PackTrustSnapshot) {
+        require(!trust.containsKeyMaterial(spki)) { "pilot_withdrawal_pack_key_reuse" }
+    }
+
+    companion object {
+        fun read(bytes: ByteArray, approvedSha256: String, pack: PilotApprovedConfiguration): PilotWithdrawalAuthority {
+            val parsed = readAuthority(bytes, approvedSha256, pack, "apf-dev-pilot-withdrawals-v1", scoped = true)
+            return PilotWithdrawalAuthority(parsed.endpoint, parsed.id, parsed.spki, approvedSha256, pack.parkId)
+        }
+    }
+}
+
+private class AuthorityFields(val endpoint: PilotApprovedEndpoint, val id: String, val spki: ByteArray)
+
+private fun readAuthority(bytes: ByteArray, approvedSha256: String, pack: PilotApprovedConfiguration,
+                          schema: String, scoped: Boolean = false): AuthorityFields {
+    require(bytes.size in 1..4096 && Regex("[a-f0-9]{64}").matches(approvedSha256))
+    val snapshot = bytes.copyOf()
+    val actual = packSha256 { it(snapshot, snapshot.size) }
+        .joinToString("") { (it.toInt() and 255).toString(16).padStart(2, '0') }
+    require(actual == approvedSha256) { "pilot_utc_authority_pin" }
+    val root = PackStrictJson.parse(snapshot, 4096) as? JsonObject
+        ?: throw IllegalArgumentException("pilot_utc_authority")
+    val fields = setOf("schema", "endpoint", "keyId", "spkiBase64Url", "appVersion")
+    require(root.keys == if (scoped) fields + setOf("parkId", "locale", "tier") else fields)
+    require(root.string("schema") == schema)
+    if (scoped) {
+        require(root.string("parkId") == pack.parkId && root.string("locale") == "fr" &&
+            root.string("tier") == "essential")
+    }
+    require(root.string("appVersion") == pack.appVersion)
+    val endpoint = PilotApprovedEndpoint(root.string("endpoint"))
+    require(endpoint.host != pack.endpoint.host) { "pilot_utc_pack_host_reuse" }
+    val id = root.string("keyId")
+    require(Regex("[A-Za-z0-9][A-Za-z0-9_-]{0,95}").matches(id))
+    val key = PackContractReader.decodeBase64Url(root.string("spkiBase64Url"), 200)
+    require(PackP256Encoding.isP256Spki(key))
+    return AuthorityFields(endpoint, id, key)
+}
+
+private fun JsonObject.string(key: String): String {
+    val value = getValue(key) as? JsonPrimitive ?: throw IllegalArgumentException("pilot_utc_field")
+    require(value.isString)
+    return value.content
 }

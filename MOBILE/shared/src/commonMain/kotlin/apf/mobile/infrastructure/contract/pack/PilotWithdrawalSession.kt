@@ -14,7 +14,7 @@ internal data class PilotWithdrawalResponse(val payload: ByteArray, val signatur
  * supply permanent restrictions and high-water, never a fresh permission.
  * The latest verified proof must be persisted before a live result is exposed.
  * Failure invalidates freshness but does not erase the restrictive history.
- * No networking from accessors; no production composition in this lot.
+ * No networking from accessors.
  */
 internal class PilotWithdrawalSession(
     private val parkId: String,
@@ -27,7 +27,7 @@ internal class PilotWithdrawalSession(
     private val exchange: suspend (String) -> PilotWithdrawalResponse?,
 ) {
     private class State(val known: PilotWithdrawalSnapshot? = null,
-                        val fresh: Boolean = false, val closed: Boolean = false)
+                        val liveReceipt: ByteArray? = null, val closed: Boolean = false)
     private class Baseline(val bytes: ByteArray, val known: PilotWithdrawalSnapshot?)
     private val state = MutableStateFlow(State())
     private val lock = Mutex()
@@ -41,7 +41,7 @@ internal class PilotWithdrawalSession(
 
     fun freshSnapshot(): PilotWithdrawalSnapshot? {
         val current = state.value
-        if (current.closed || !current.fresh) return null
+        if (current.closed || current.liveReceipt == null) return null
         val time = try { trustedNow() } catch (_: Exception) { null } ?: return null
         val proof = current.known?.takeIf { it.isFreshAt(time) }
         return if (state.value === current) proof else null
@@ -58,7 +58,12 @@ internal class PilotWithdrawalSession(
     }
 
     /** Local only, restores history even if UTC is unavailable. Invalidates live freshness. */
-    suspend fun restoreKnown(): Boolean {
+    suspend fun restoreKnown(): Boolean = reload(false)
+
+    /** Local recheck can only retain an existing live challenge, never renew it. */
+    suspend fun recheckLocal(): Boolean = reload(true)
+
+    private suspend fun reload(keepLive: Boolean): Boolean {
         if (!lock.tryLock()) return false
         try {
             val previous = state.value
@@ -66,7 +71,9 @@ internal class PilotWithdrawalSession(
             if (previous.closed || !state.compareAndSet(previous, attempt)) return false
             val loaded = baseline(attempt.known) ?: return false
             currentCoroutineContext().ensureActive()
-            return state.compareAndSet(attempt, State(loaded.known))
+            val live = previous.liveReceipt?.takeIf { keepLive && it.contentEquals(loaded.bytes) &&
+                trustedNow()?.let { time -> loaded.known?.isFreshAt(time) } == true }
+            return state.compareAndSet(attempt, State(loaded.known, live))
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (_: Exception) { return false }
         finally { lock.unlock() }
@@ -105,7 +112,7 @@ internal class PilotWithdrawalSession(
             currentCoroutineContext().ensureActive()
             val now = trustedNow()
             val fresh = now != null && accepted.isFreshAt(now)
-            return state.compareAndSet(historical, State(accepted, fresh)) && fresh
+            return state.compareAndSet(historical, State(accepted, if (fresh) receipt else null)) && fresh
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (_: Exception) { return false }
         finally { lock.unlock() }

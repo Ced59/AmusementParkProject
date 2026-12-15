@@ -44,8 +44,11 @@ internal class AndroidPilotWithdrawalReceiptStore private constructor(
     constructor(context: Context, parkId: String, authorityId: String, authorityPin: String) :
         this(context.applicationContext.noBackupFilesDir, parkId, authorityId, authorityPin,
             DeviceWithdrawalKeys(), { directory ->
-                val fd = Os.open(directory.absolutePath, OsConstants.O_RDONLY or OsConstants.O_DIRECTORY, 0)
-                try { Os.fsync(fd) } finally { Os.close(fd) }
+                val fd = Os.open(directory.absolutePath, OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW, 0)
+                try {
+                    require(OsConstants.S_ISDIR(Os.fstat(fd).st_mode))
+                    Os.fsync(fd)
+                } finally { Os.close(fd) }
             }) {
         require(context.applicationContext.packageName in
             setOf("fun.amusementparks.dev", "fun.amusementparks.dev.debug"))
@@ -56,8 +59,9 @@ internal class AndroidPilotWithdrawalReceiptStore private constructor(
     private suspend fun <T> locked(failure: T, action: () -> T): T = withContext(Dispatchers.IO) {
         try {
             synchronized(processLock) {
+                check((slots + lockFile).all { it.canonicalFile == it.absoluteFile && (!it.exists() || it.isFile) })
                 RandomAccessFile(lockFile, "rw").use { file ->
-                    val held = file.channel.lock()
+                    val held = checkNotNull(file.channel.tryLock())
                     try { action() } finally { held.release() }
                 }
             }

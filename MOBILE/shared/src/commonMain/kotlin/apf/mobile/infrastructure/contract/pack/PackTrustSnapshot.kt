@@ -40,6 +40,12 @@ internal class PackTrustSnapshot(
     /** Permanent independently authenticated revision withdrawals are not leases. */
     fun knownRevisionWithdrawals(): Set<String> = withdrawnRevisions.toSet()
 
+    fun withWithdrawals(additional: Set<String>): PackTrustSnapshot {
+        if (additional.isEmpty()) return this
+        return PackTrustSnapshot(entries.values.toList(), revokedIds, validUntil,
+            withdrawnRevisions + additional)
+    }
+
     fun activeKeys(context: PackValidationContext): Map<String, ByteArray> {
         require(context.clockTrusted && context.notBeforeTime <= context.now && context.now < validUntil) { "trust" }
         return entries.values.filter { it.id !in revokedIds &&

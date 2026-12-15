@@ -103,6 +103,9 @@ internal class PilotOfflineDownloads(
         if (accepted == null || accepted.first !== confirmed || !confirmed.usable ||
             confirmed.cleanupPending) return@exclusive CatalogResult.InvalidResponse
         val identity = accepted.second.active ?: return@exclusive CatalogResult.InvalidResponse
+        // Recheck local proof after the UI delay. The store enforces the current
+        // policy again before disclosing the catalogue, even for an old selection.
+        restoreTrustedTime()
         val catalogue = store.readActiveFor(accepted.second) ?: return@exclusive CatalogResult.InvalidResponse
         if (catalogue.parkId != parkId || identity.parkId != parkId) return@exclusive CatalogResult.InvalidResponse
         CatalogResult.Data(OfflineParkSummary(catalogue.parkId, catalogue.name,

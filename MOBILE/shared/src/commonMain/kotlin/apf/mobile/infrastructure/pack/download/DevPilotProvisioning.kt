@@ -11,6 +11,8 @@ internal object DevPilotProvisioning {
         val registry: ByteArray,
         val utcAuthority: ByteArray,
         val utcAuthorityPin: String,
+        val withdrawalAuthority: ByteArray,
+        val withdrawalAuthorityPin: String,
     )
 
     // Replace only in an explicitly approved candidate commit; never embed private keys.
@@ -20,6 +22,7 @@ internal object DevPilotProvisioning {
         val configuration: PilotApprovedConfiguration,
         val registry: ByteArray,
         val utcAuthority: PilotUtcAuthority,
+        val withdrawalAuthority: PilotWithdrawalAuthority,
         val receiptBinding: String,
     )
 
@@ -27,7 +30,9 @@ internal object DevPilotProvisioning {
         val material = approvedMaterial() ?: return null
         val config = PilotApprovedConfiguration.read(material.configuration, material.configurationPin, version)
         val authority = PilotUtcAuthority.read(material.utcAuthority, material.utcAuthorityPin, config)
-        return Approved(config, material.registry.copyOf(), authority,
+        val withdrawals = PilotWithdrawalAuthority.read(material.withdrawalAuthority,
+            material.withdrawalAuthorityPin, config)
+        return Approved(config, material.registry.copyOf(), authority, withdrawals,
             material.configurationPin + ":" + material.utcAuthorityPin)
     }
 }

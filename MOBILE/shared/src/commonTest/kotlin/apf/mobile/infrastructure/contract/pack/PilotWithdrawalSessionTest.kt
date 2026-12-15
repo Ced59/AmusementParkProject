@@ -118,4 +118,37 @@ class PilotWithdrawalSessionTest {
         assertNull(PilotWithdrawalReceipt.restoreAuthenticated(receipt, "park", "withdrawal",
             PackSignatureVerifier { _, _, _ -> false }))
     }
+
+    @Test fun localRecheckCannotRenewPermissionOrDropPermanentRestrictions() = runTest {
+        val store = Store()
+        var now = utc
+        var calls = 0
+        fun open() = PilotWithdrawalSession("park", "withdrawal", verifier, store,
+            { ByteArray(32) }, { PilotMonotonicSample("boot", 1000) },
+            { PilotTrustedTime(now, now) }) { calls++; response(it) }
+        val session = open()
+        val registry = """{"ValidUntilUtc":"2027-01-01T00:00:00Z","Keys":[{"Id":"pack","SpkiBase64Url":"${PackSyntheticFixture.publicKeySpkiBase64Url}","NotBeforeUtc":"2026-12-01T00:00:00Z","NotAfterUtc":"2027-01-01T00:00:00Z"}],"Revoked":[]}""".encodeToByteArray()
+        val pin = packSha256 { it(registry, registry.size) }
+            .joinToString("") { (it.toInt() and 255).toString(16).padStart(2, '0') }
+        val pinned = PinnedPilotTrust(pin, registry, "park", "fr", "android", "0.2.0",
+            setOf("static")) { PilotTrustedTime(now, now) }
+        val trust = PilotWithdrawalTrust(pinned, session)
+        assertFails { trust.policy(0) }
+        assertTrue(session.refresh())
+        assertTrue(session.recheckLocal())
+        assertEquals(setOf("r1", "static"), trust.policy(0).revokedRevisionIds)
+        val restored = open()
+        assertTrue(restored.recheckLocal())
+        assertNull(restored.freshSnapshot())
+        assertFails { PilotWithdrawalTrust(pinned, restored).policy(0) }
+        now = utc + 60.seconds
+        assertTrue(session.recheckLocal())
+        assertFails { trust.policy(0) }
+        assertEquals(setOf("r1", "static"), trust.trust().knownRevisionWithdrawals())
+        assertEquals(1, calls)
+        store.bytes = null
+        assertFalse(session.recheckLocal())
+        assertFails { trust.policy(0) }
+        assertEquals(setOf("r1", "static"), trust.trust().knownRevisionWithdrawals())
+    }
 }

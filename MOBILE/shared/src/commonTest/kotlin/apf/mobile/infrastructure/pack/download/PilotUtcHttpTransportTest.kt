@@ -73,4 +73,46 @@ class PilotUtcHttpTransportTest {
             } finally { http.close() }
         }
     }
+
+    @Test fun withdrawalRequiresSeparateScopedPinAndUsesNonceOnly() = runTest {
+        val config = """{"schema":"apf-dev-pilot-v1","endpoint":"https://amusement-parks.fun/api","parkId":"fixture-park","parkName":"Fixture only","locale":"fr","tier":"essential","appVersion":"0.2.0","registrySha256":"${"a".repeat(64)}","revokedRevisionIds":[]}""".encodeToByteArray()
+        val pack = PilotApprovedConfiguration.read(config, hash(config), "0.2.0")
+        val document = """{"schema":"apf-dev-pilot-withdrawals-v1","endpoint":"https://withdraw.example.invalid/api","keyId":"fixture-withdraw","spkiBase64Url":"${PackSyntheticFixture.publicKeySpkiBase64Url}","appVersion":"0.2.0","parkId":"fixture-park","locale":"fr","tier":"essential"}"""
+        val bytes = document.encodeToByteArray()
+        val approved = PilotWithdrawalAuthority.read(bytes, hash(bytes), pack)
+        assertFails { PilotWithdrawalAuthority.read(bytes, "a".repeat(64), pack) }
+        assertFails { PilotUtcAuthority.read(bytes, hash(bytes), pack) }
+        for ((from, to) in listOf("fixture-park" to "other", "essential" to "full", "\"fr\"" to "\"nl\"",
+            "withdrawals-v1" to "utc-authority-v1", "withdraw.example.invalid" to "amusement-parks.fun")) {
+            val changed = document.replace(from, to).encodeToByteArray()
+            assertFails { PilotWithdrawalAuthority.read(changed, hash(changed), pack) }
+        }
+        val payloadBytes = ByteArray(PilotWithdrawalReceipt.maximumPayloadBytes) { 97 }
+        var responseBody = body.replace(PackContractReader.encodeBase64Url(payload),
+            PackContractReader.encodeBase64Url(payloadBytes))
+        var calls = 0
+        val http = HttpClient(MockEngine { request ->
+            calls++
+            assertEquals("https://withdraw.example.invalid/api/mobile/pilot-withdrawals/v1?nonce=$nonce",
+                request.url.toString())
+            assertNull(request.headers[HttpHeaders.Authorization])
+            assertNull(request.headers[HttpHeaders.Cookie])
+            respond(responseBody, headers = headersOf(HttpHeaders.ContentType to listOf("application/json"),
+                HttpHeaders.CacheControl to listOf("no-store")))
+        }) { configurePublicClient() }
+        try {
+            val transport = PilotWithdrawalHttpTransport(http, approved)
+            assertNull(transport.exchange("invalid"))
+            assertEquals(0, calls)
+            val actual = assertNotNull(transport.exchange(nonce))
+            assertContentEquals(payloadBytes, actual.payload)
+            assertContentEquals(signature, actual.signature)
+            responseBody = responseBody.replace(PackContractReader.encodeBase64Url(payloadBytes),
+                PackContractReader.encodeBase64Url(payloadBytes + byteArrayOf(1)))
+            assertNull(transport.exchange(nonce))
+            responseBody = "x".repeat(23 * 1024 + 1)
+            assertNull(transport.exchange(nonce))
+            assertEquals(3, calls)
+        } finally { http.close() }
+    }
 }

@@ -13,9 +13,11 @@ internal class AndroidPilotComposition private constructor(
     private val http: HttpClient,
     private val clockHttp: HttpClient,
     private val clock: PilotUtcSession,
+    private val withdrawals: PilotWithdrawalSession,
     val downloads: OfflineDownloads,
 ) {
     fun close() {
+        withdrawals.close()
         clock.close()
         try { clockHttp.close() } finally { http.close() }
     }
@@ -38,9 +40,19 @@ internal class AndroidPilotComposition private constructor(
                 val clock = PilotUtcSession(authority.keyId, AndroidPackSignatureVerifier(authority.verifierKeys()),
                     86_400_000L, { ByteArray(32).also(random::nextBytes) }, source::sample,
                     store = AndroidPilotUtcReceiptStore(app, approved.receiptBinding), exchange = timeTransport::exchange)
-                val trust = PinnedPilotTrust(configuration.registrySha256, approved.registry, parkId, "fr",
+                val pinned = PinnedPilotTrust(configuration.registrySha256, approved.registry, parkId, "fr",
                     "android", appVersion, configuration.revokedRevisionIds, clock::now)
-                authority.requireIndependentOf(trust.trust())
+                authority.requireIndependentOf(pinned.trust())
+                val withdrawalAuthority = approved.withdrawalAuthority
+                require(withdrawalAuthority.parkId == parkId)
+                withdrawalAuthority.requireIndependentOf(pinned.trust())
+                val receipts = AndroidPilotWithdrawalReceiptStore(app, parkId,
+                    withdrawalAuthority.keyId, withdrawalAuthority.pin)
+                val transport = PilotWithdrawalHttpTransport(clockHttp, withdrawalAuthority)
+                val withdrawals = PilotWithdrawalSession(parkId, withdrawalAuthority.keyId,
+                    AndroidPackSignatureVerifier(withdrawalAuthority.verifierKeys()), receipts,
+                    { ByteArray(32).also(random::nextBytes) }, source::sample, clock::now, transport::exchange)
+                val trust = PilotWithdrawalTrust(pinned, withdrawals)
                 val client = PilotPackClient("android", appVersion).also { require(it.isValid()) }
                 val store = AndroidPilotPackStore(app, scope, trust::trust, trust::policy)
                 val staging = AndroidPilotChunkStaging(app, scope)
@@ -53,8 +65,13 @@ internal class AndroidPilotComposition private constructor(
                     val coordinator = PilotPackInstallCoordinator(repository, store, trust::trust,
                         ::AndroidPackSignatureVerifier, trust::policy,
                         LocalPackImportPreparer(AndroidLocalPackGzipDecoder), staging)
-                    return AndroidPilotComposition(http, clockHttp, clock, PilotOfflineDownloads(parkId, parkName,
-                        repository, coordinator, store, admission::sample, clock::refresh, clock::restore))
+                    return AndroidPilotComposition(http, clockHttp, clock, withdrawals, PilotOfflineDownloads(parkId, parkName,
+                        repository, coordinator, store, admission::sample,
+                        refreshTrustedTime = { clock.refresh() && withdrawals.refresh() },
+                        restoreTrustedTime = {
+                            val loaded = withdrawals.recheckLocal()
+                            clock.restore() && loaded && withdrawals.freshSnapshot() != null
+                        }))
                 } catch (failure: Throwable) {
                     http.close()
                     throw failure
