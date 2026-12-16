@@ -92,7 +92,7 @@ jobs:
               exit 1
             fi
 
-            copy_with_retry "${upstream}:${tag}@${digest}" "${mirror}"
+            copy_with_retry "${upstream}@${digest}" "${mirror}"
 
             mirrored="$(skopeo inspect --authfile "${HOME}/.docker/config.json" --format '{{.Digest}}' "docker://${mirror}")"
             if [[ "${mirrored}" != "${digest}" ]]; then
