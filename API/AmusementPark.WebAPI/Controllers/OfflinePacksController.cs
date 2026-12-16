@@ -15,10 +15,11 @@ namespace AmusementPark.WebAPI.Controllers;
 
 /// <summary>Bounded pilot read-only API. No arbitrary storage key, direct MinIO URL or
 /// generation route. A session owns its distributed exclusive fence until the body ends.
-/// Production registration remains disabled.</summary>
+/// Private device authorization runs before any production read.</summary>
 [ApiController]
 [Route("mobile/offline-packs")]
 [AllowAnonymous]
+[ServiceFilter<OfflinePackDeviceAccess>]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [OutputCache(NoStore = true)]
 [EnableRateLimiting(RateLimitPolicyNames.OfflinePackReads)]
