@@ -65,12 +65,28 @@ public sealed class OfflinePackGenerationJobHandler(
             return DurableBackgroundJobHandlerResult.DeadLetter("pack_payload");
         }
 
-        await using IAsyncDisposable? mutex = await generationLock.TryAcquireAsync(cancellationToken);
+        IAsyncDisposable? mutex = await generationLock.TryAcquireAsync(cancellationToken);
         if (mutex is null)
         {
             return DurableBackgroundJobHandlerResult.Retry("pack_generation_busy");
         }
+        bool releaseMutex = true;
+        try
+        {
+            return await HandleLockedAsync(request, cancellationToken, () => releaseMutex = false);
+        }
+        finally
+        {
+            if (releaseMutex)
+            {
+                await mutex.DisposeAsync();
+            }
+        }
+    }
 
+    private async Task<DurableBackgroundJobHandlerResult> HandleLockedAsync(
+        OfflinePackBuildRequest request, CancellationToken cancellationToken, Action retainMutex)
+    {
         // A retry after publication or after slot release must not regenerate.
         // Publication proof is checked under the same mutex as admission and release.
         if (await publications.IsCommittedAsync(request, cancellationToken))
@@ -115,18 +131,18 @@ public sealed class OfflinePackGenerationJobHandler(
             cancellationToken.ThrowIfCancellationRequested();
 
             // No commit until both immutable objects have been uploaded and verified.
-            OfflinePackObjectReference catalog = await objects.PutVerifiedAsync(artifact.CatalogChunk, "application/gzip", cancellationToken);
+            OfflinePackObjectReference catalog = await PutVerifiedAsync(artifact.CatalogChunk, "application/gzip", cancellationToken, retainMutex);
             List<OfflinePackPublishedChunk> additional = new List<OfflinePackPublishedChunk>();
             foreach (OfflinePackChunkArtifact chunk in artifact.AdditionalChunks)
             {
-                OfflinePackObjectReference stored = await objects.PutVerifiedAsync(chunk.Bytes, chunk.Descriptor.ContentType, cancellationToken);
+                OfflinePackObjectReference stored = await PutVerifiedAsync(chunk.Bytes, chunk.Descriptor.ContentType, cancellationToken, retainMutex);
                 if (!Matches(stored, chunk.Bytes))
                 {
                     return DurableBackgroundJobHandlerResult.DeadLetter("pack_storage_integrity");
                 }
                 additional.Add(new(chunk.Descriptor.Path, stored));
             }
-            OfflinePackObjectReference signed = await objects.PutVerifiedAsync(envelopeBytes, "application/json", cancellationToken);
+            OfflinePackObjectReference signed = await PutVerifiedAsync(envelopeBytes, "application/json", cancellationToken, retainMutex);
             if (!Matches(catalog, artifact.CatalogChunk) || !Matches(signed, envelopeBytes))
             {
                 return DurableBackgroundJobHandlerResult.DeadLetter("pack_storage_integrity");
@@ -143,7 +159,7 @@ public sealed class OfflinePackGenerationJobHandler(
             cancellationToken.ThrowIfCancellationRequested();
             OfflinePackPublication publication = new OfflinePackPublication(request, catalog, signed, Hash(artifact.ManifestPayload))
             { AdditionalChunks = additional, ProjectionSha256 = input.ProjectionSha256, ApprovalStamp = input.ApprovalStamp };
-            if (!await publications.TryCommitAsync(publication, cancellationToken))
+            if (!await TryCommitAsync(publication, cancellationToken, retainMutex))
             {
                 return DurableBackgroundJobHandlerResult.Retry("pack_publication_conflict");
             }
@@ -160,6 +176,42 @@ public sealed class OfflinePackGenerationJobHandler(
         }
         // Transport/persistence failures and cancellation propagate to the durable worker;
         // it owns lease, bounded retries and cancellation handling.
+    }
+
+    // A dispatched remote mutation whose outcome is unknown may still complete
+    // after this handler stops waiting. Retain the writer mutex in that case so
+    // orphan cleanup can never run alongside it; operator recovery must first
+    // establish quiescence, exactly as for an uncertain cleanup mutation.
+    private async Task<OfflinePackObjectReference> PutVerifiedAsync(
+        ReadOnlyMemory<byte> bytes, string contentType, CancellationToken cancellationToken, Action retainMutex)
+    {
+        try
+        {
+            return await objects.PutVerifiedAsync(bytes, contentType, cancellationToken);
+        }
+        catch (Exception exception) when (exception is not FormatException)
+        {
+            // FormatException is a definitive local validation result (quota,
+            // metadata or read-back integrity): no mutation is left pending.
+            retainMutex();
+            throw;
+        }
+    }
+
+    private async Task<bool> TryCommitAsync(
+        OfflinePackPublication publication, CancellationToken cancellationToken, Action retainMutex)
+    {
+        try
+        {
+            return await publications.TryCommitAsync(publication, cancellationToken);
+        }
+        catch (Exception exception) when (exception is not FormatException)
+        {
+            // FormatException is a definitive local validation result (quota,
+            // metadata or read-back integrity): no mutation is left pending.
+            retainMutex();
+            throw;
+        }
     }
 
     private async Task ReleaseCommittedAsync(OfflinePackBuildRequest request, CancellationToken cancellationToken)

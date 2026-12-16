@@ -6,14 +6,14 @@ using MongoDB.Driver;
 
 namespace AmusementPark.Infrastructure.Persistence.Mongo.Repositories;
 
-/// <summary>Maintenance-only adapter. No DI registration, no public API or timer.</summary>
+/// <summary>Bounded maintenance inventory under both reader and writer locks.</summary>
 public sealed class OfflinePackCleanupInventory(IMongoDatabase database) : IOfflinePackCleanupInventory
 {
     internal const int PublicationPageSize = 8;
     private readonly IMongoCollection<BsonDocument> publications = database.GetCollection<BsonDocument>("offlinePackPublications")
-        .WithReadPreference(ReadPreference.Primary);
+        .WithReadPreference(ReadPreference.Primary).WithReadConcern(ReadConcern.Majority);
     private readonly IMongoCollection<BsonDocument> budget = database.GetCollection<BsonDocument>("offlinePackStorageBudget")
-        .WithReadPreference(ReadPreference.Primary).WithWriteConcern(WriteConcern.WMajority);
+        .WithReadPreference(ReadPreference.Primary).WithReadConcern(ReadConcern.Majority).WithWriteConcern(WriteConcern.WMajority);
     private static FilterDefinition<BsonDocument> Identity => Builders<BsonDocument>.Filter.Eq("_id", "storage-v1");
 
     public async Task<IReadOnlyList<OfflinePackPublicationState>> ReadPublicationsAsync(CancellationToken cancellationToken) =>
@@ -74,8 +74,11 @@ public sealed class OfflinePackCleanupInventory(IMongoDatabase database) : IOffl
             return Array.Empty<OfflinePackStorageReservation>();
         }
         BsonDocument objects = document["objects"].AsBsonDocument;
-        if (objects.ElementCount > OfflinePackStorageLimits.MaximumObjects
-            || document["count"].ToInt32() != objects.ElementCount)
+        if (objects.Elements.Any(x => !x.Value.IsInt32 && !x.Value.IsInt64)
+            || !(document["count"].IsInt32 || document["count"].IsInt64)
+            || !(document["bytes"].IsInt32 || document["bytes"].IsInt64)
+            || objects.ElementCount > OfflinePackStorageLimits.MaximumObjects
+            || document["count"].ToInt64() != objects.ElementCount)
         {
             throw new FormatException("pack_cleanup_budget");
         }
@@ -98,7 +101,15 @@ public sealed class OfflinePackCleanupInventory(IMongoDatabase database) : IOffl
         FilterDefinition<BsonDocument> filter = Identity & Builders<BsonDocument>.Filter.Eq(field, reservation.Length)
             & Builders<BsonDocument>.Filter.Gte("count", 1) & Builders<BsonDocument>.Filter.Gte("bytes", reservation.Length);
         UpdateDefinition<BsonDocument> update = Builders<BsonDocument>.Update.Unset(field).Inc("count", -1).Inc("bytes", -reservation.Length);
-        UpdateResult result = await budget.UpdateOneAsync(filter, update, cancellationToken: cancellationToken);
-        return result.ModifiedCount == 1;
+        cancellationToken.ThrowIfCancellationRequested();
+        try
+        {
+            UpdateResult result = await budget.UpdateOneAsync(filter, update, cancellationToken: cancellationToken);
+            return result.ModifiedCount == 1;
+        }
+        catch (Exception)
+        {
+            throw new OfflinePackUncertainMutationException();
+        }
     }
 }

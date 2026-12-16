@@ -14,6 +14,27 @@ namespace AmusementPark.Infrastructure.Tests.Services.OfflinePacks;
 public sealed class OfflinePackAdmissionMaintenanceBackgroundServiceTests
 {
     [Fact]
+    public async Task PassUsesTheOptionalCleanupAndStopsWhenItsFenceIsUnavailable()
+    {
+        Mock<IOfflinePackAdmissionLedger> ledger = new(MockBehavior.Strict);
+        ledger.Setup(x => x.ReconcileTerminalAsync(It.IsAny<CancellationToken>())).ReturnsAsync(0);
+        ledger.Setup(x => x.ReadUnconfirmedAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<OfflinePackBuildRequest>());
+        Mock<IOfflinePackMaintenanceFence> fence = new(MockBehavior.Strict);
+        fence.Setup(x => x.TryEnterAsync(It.IsAny<CancellationToken>())).ReturnsAsync((IAsyncDisposable?)null);
+        OfflinePackCleanupService cleanup = new(fence.Object,
+            new Mock<IOfflinePackGenerationLock>(MockBehavior.Strict).Object,
+            new Mock<IOfflinePackCleanupInventory>(MockBehavior.Strict).Object,
+            new Mock<IOfflinePackCleanupObjectStore>(MockBehavior.Strict).Object);
+        await using ServiceProvider provider = CreateProvider(() => ledger.Object, cleanup);
+        OfflinePackAdmissionMaintenanceBackgroundService worker = new(
+            provider.GetRequiredService<IServiceScopeFactory>(),
+            NullLogger<OfflinePackAdmissionMaintenanceBackgroundService>.Instance);
+        await worker.RunOnceAsync(CancellationToken.None);
+        fence.Verify(x => x.TryEnterAsync(It.Is<CancellationToken>(t => t.CanBeCanceled)), Times.Once);
+    }
+
+    [Fact]
     public async Task WaitsForPassAndAsyncScopeDisposalThenContinuesAfterFailure()
     {
         using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(15));
@@ -149,9 +170,13 @@ public sealed class OfflinePackAdmissionMaintenanceBackgroundServiceTests
         }
     }
 
-    private static ServiceProvider CreateProvider(Func<IOfflinePackAdmissionLedger> createLedger)
+    private static ServiceProvider CreateProvider(Func<IOfflinePackAdmissionLedger> createLedger, OfflinePackCleanupService? cleanup = null)
     {
         ServiceCollection services = new();
+        if (cleanup is not null)
+        {
+            services.AddSingleton(cleanup);
+        }
         services.AddSingleton(new OfflinePackGenerationPolicy(true));
         services.AddSingleton(new Mock<IOfflinePackProjectionApprovalReader>(MockBehavior.Strict).Object);
         services.AddSingleton(new Mock<IDurableBackgroundJobRepository>(MockBehavior.Strict).Object);

@@ -42,6 +42,8 @@ public sealed class OfflinePackServingSettings
             || ReadSecretKey == generation.StorageSecretKey || ReadSecretKey == images.SecretKey
             || !Path.IsPathFullyQualified(generation.TrustRegistryPath)
             || (mountedProduction && (SourceSnapshotFrozen || !mongo.OfflinePackSourceFenceEnabled
+                || !generation.CleanupEnabled || ReadAccessKey == generation.CleanupAccessKey
+                || ReadSecretKey == generation.CleanupSecretKey
                 || !generation.Enabled || !generation.AdmissionMaintenanceEnabled || !generation.OperationalPrerequisitesVerified
                 || PilotParkIds.Length != 1 || PilotParkIds[0] != generation.PrebuildParkId
                 || string.Equals(generation.ApprovalDatabaseName, mongo.DatabaseName, StringComparison.OrdinalIgnoreCase)

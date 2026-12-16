@@ -165,3 +165,5 @@ Le lot IMP-021 est exécuté en draft de convergence ([#1445](https://github.com
 | iOS | [IMP-101](03-enrichissements-ios.md#imp-101) | Non franchie | — |
 | E/F restantes | [IMP-117](04-ecosysteme.md#imp-117) | Non franchie | — |
 | LAB | Lots conditionnels indépendants | Non engagé | — |
+
+> Mise à jour #1468 (16/12/2026) : le nettoyage borné et exclusif des objets orphelins est clôturé par la PR [#1468](https://github.com/Ced59/AmusementParkProject/pull/1468) elle-même (configuration désactivée par défaut, aucun objet supprimé en production par son déploiement ; activation toujours soumise à audit des droits, capacité physique et procédure de récupération). La mention « Ouverte » ci-dessus décrit l'état au moment de la synthèse du 16/12.
