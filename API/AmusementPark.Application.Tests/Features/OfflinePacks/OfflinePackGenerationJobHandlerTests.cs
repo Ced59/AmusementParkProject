@@ -30,15 +30,15 @@ public sealed class OfflinePackGenerationJobHandlerTests
     }
 
     [Theory]
-    [InlineData(true, false, false, false, false)]
-    [InlineData(false, false, false, false, false)]
-    [InlineData(true, true, false, false, false)]
-    [InlineData(true, false, true, false, false)]
-    [InlineData(true, false, false, true, false)]
-    [InlineData(true, true, false, true, false)]
-    [InlineData(true, false, false, true, true)]
+    [InlineData(true, false, false, false, false, false)]
+    [InlineData(false, false, false, false, false, false)]
+    [InlineData(true, true, false, false, false, false)]
+    [InlineData(true, false, true, false, false, false)]
+    [InlineData(true, false, false, true, false, false)]
+    [InlineData(true, true, false, true, false, false)]
+    [InlineData(true, false, false, true, true, false)]
     [InlineData(true, false, false, false, false, true)]
-    public async Task CommitOnlyAfterSignedObjectsAndCurrentSource(bool current, bool failSecondObject, bool alreadyCommitted, bool extended, bool revokeDuringUpload, bool failCommit = false)
+    public async Task CommitOnlyAfterSignedObjectsAndCurrentSource(bool current, bool failSecondObject, bool alreadyCommitted, bool extended, bool revokeDuringUpload, bool failCommit)
     {
         OfflinePackBuildInput input = OfflinePackBuilderTests.Fixture() with
         { ProjectionSha256 = new string('a', 64), ApprovalStamp = new string('b', 64) };
