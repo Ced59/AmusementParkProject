@@ -12,6 +12,9 @@ outer_container_name="${container_name}-outer"
 network_name="${container_name}-network"
 live_nginx_directory="${temp_dir}/nginx"
 live_static_policy="${live_nginx_directory}/seo-static-routing.conf"
+# CI pre-pulls the digest-pinned GHCR mirror (tools/ci/ci-images.env);
+# the floating-tag default only serves manual runs outside CI.
+nginx_image="${CI_IMAGE_NGINX:-nginx:1.29-alpine}"
 
 mkdir -p "${live_nginx_directory}"
 cp "${deploy_directory}/nginx/edge.conf" "${live_nginx_directory}/edge.conf"
@@ -78,7 +81,7 @@ docker run -d \
   --tmpfs /var/run \
   --tmpfs /tmp \
   -v "${temp_dir}/front.conf:/etc/nginx/nginx.conf:ro" \
-  nginx:1.29-alpine >/dev/null
+  "${nginx_image}" >/dev/null
 
 start_edge() {
   docker rm -f "${container_name}" >/dev/null 2>&1 || true
@@ -91,7 +94,7 @@ start_edge() {
     --tmpfs /tmp \
     -v "${live_nginx_directory}:/etc/nginx/amusementpark:ro" \
     -v "${temp_dir}/seo:/srv/seo:ro" \
-    nginx:1.29-alpine \
+    "${nginx_image}" \
     /bin/sh -ec \
     "ln -sf /etc/nginx/amusementpark/seo-static-routing.conf /tmp/seo-static-routing.conf && exec nginx -c /etc/nginx/amusementpark/edge.conf -g 'daemon off;'" \
     >/dev/null
@@ -256,7 +259,7 @@ docker run -d \
   --tmpfs /var/run \
   --tmpfs /tmp \
   -v "${temp_dir}/outer.conf:/etc/nginx/nginx.conf:ro" \
-  nginx:1.29-alpine >/dev/null
+  "${nginx_image}" >/dev/null
 docker exec "${outer_container_name}" nginx -t
 # This exact path belongs only to the disposable test container.
 docker exec "${outer_container_name}" rm -rf /tmp/sitemap-proxy-temp
