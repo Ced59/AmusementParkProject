@@ -1,8 +1,8 @@
 {
-  "version": "6.0.75",
+  "version": "6.0.76",
   "history": [
     {
-      "version": "6.0.75",
+      "version": "6.0.76",
       "releasedAt": "2026-12-16",
       "labels": {
         "fr": "Améliorations de stabilité",
@@ -13,6 +13,20 @@
         "es": "Mejoras de estabilidad",
         "pl": "Poprawki stabilności",
         "pt": "Melhorias de estabilidade"
+      }
+    },
+    {
+      "version": "6.0.75",
+      "releasedAt": "2026-12-16",
+      "labels": {
+        "fr": "Améliorations de sécurité",
+        "en": "Security improvements",
+        "de": "Sicherheitsverbesserungen",
+        "nl": "Beveiligingsverbeteringen",
+        "it": "Miglioramenti di sicurezza",
+        "es": "Mejoras de seguridad",
+        "pl": "Ulepszenia bezpieczeństwa",
+        "pt": "Melhorias de segurança"
       }
     },
     {
