@@ -48,6 +48,8 @@ public static class OfflinePackProjectionCodec
         if (points.Select(x => (x.EntityKind, x.EntityId, x.Kind)).Distinct().Count() != points.Length
             || points.Any(x => x.LatitudeE6 is < -90_000_000 or > 90_000_000
                 || x.LongitudeE6 is < -180_000_000 or > 180_000_000
+                // (0,0) is an absent coordinate, never a real position (IMP-002).
+                || (x.LatitudeE6 == 0 && x.LongitudeE6 == 0)
                 || !ValidPoint(x, projection.Park.Id, zoneIds, itemIds)))
         {
             throw new FormatException("projection_point");
