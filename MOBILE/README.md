@@ -1,16 +1,27 @@
-# APF Mobile — application native durable 0.1.0
+# APF Mobile — application native durable
 
-> **Architecture et conventions obligatoires de présentation :** [ARCHITECTURE.md](ARCHITECTURE.md). L’index des écrans et la migration progressive vers une organisation par fonctionnalité y sont décrits. Le paragraphe historique ci-dessous décrit le premier lot 0.1.0, et non toutes les capacités actuelles.
+> **Architecture et conventions obligatoires de présentation :** [ARCHITECTURE.md](ARCHITECTURE.md). L'index des écrans et l'organisation par fonctionnalité y sont décrits. Statuts, preuves et gates : [registre de suivi](../docs/roadmaps/mobile-implementation/07-suivi.md).
 
-Android et iOS partagent domaine, cas d'usage, adaptateur HTTP et UI Compose. Le spike historique reste dans experiments/imp-005, sans SDK MapLibre dans ce nouveau binaire. Le premier écran est un catalogue réel en lecture seule : liste paginée, recherche par nom, fiche résumée et compteurs publics. Pas de compte, GPS, télémétrie, pack ni mutation. Démarrage sans réseau, consultation sur action explicite. Aucun jeu de données fictif dans le binaire ; fixtures uniquement en tests. Pas de cache persistant de catalogue dans ce premier lot.
+Android et iOS partagent domaine, cas d'usage, adaptateurs et UI Compose (Kotlin Multiplatform + Compose Multiplatform). Le spike historique reste dans `experiments/imp-005`, hors de l'application durable.
+
+**État au 16 décembre 2026** : version mobile `0.2.4` (voir `release-version.json`, versionnée indépendamment du Web). Trains 0.0 (cadrage/spike) et 0.1 (socle natif) terminés ; train 0.2 (packs offline) construit et en convergence sur IMP-021, **Gate B non franchie** : aucun vrai pack public qualifié ni diffusé, readiness des packs OFF par défaut côté serveur.
+
+Capacités présentes dans l'application durable :
+
+- catalogue public réel en lecture seule : liste paginée, recherche par nom, fiche parc résumée et compteurs publics, sur action explicite, sans données fictives dans le binaire (fixtures uniquement en tests) ;
+- client OpenAPI reproductible et transport Ktor typé (IMP-009), sans cookies ni identifiants, erreurs explicites et annulation propagée ; aucun scraping de l'interface Web ;
+- thème Compose V6, composants accessibles, navigation native et restauration, chaînes localisées en 8 langues ;
+- présentation organisée par fonctionnalité (`presentation/features/`, `designsystem/`, `navigation/`, `diagnostics/`) ;
+- observabilité privée et diagnostics Dev expurgés (IMP-013/013A), absents des variantes de production ;
+- chaîne de packs offline en tranche Dev : contrat de manifeste signé, base locale SQLite, téléchargements reprenables vérifiés, installateur atomique avec rollback, choix/stockage/fraîcheur du pack, panneaux de recette Dev à scénarios synthétiques.
+
+Pas encore présents : carte native, GPS, lecteur de plan officiel, session/journal de visite, compte, synchronisation, notifications — ce sont les trains 0.3 et suivants de la [roadmap](../docs/roadmaps/mobile-implementation-roadmap.md). iOS est compilé et testé en simulateur CI ; **aucune qualification sur iPhone physique** à ce jour.
 
 ## Build
 - Windows JDK 17 / SDK 36 : `gradlew.bat :shared:testDebugUnitTest :androidApp:assembleDevDebug`.
 - Linux : `./gradlew :shared:testDebugUnitTest :androidApp:assembleDevRelease`.
 - macOS/Xcode : `./scripts/build-ios.sh` (simulateur Dev, pas de publication Apple).
-- Dev Android `fun.amusementparks.dev`, debug suffix `.debug`, staging `fun.amusementparks.staging`, production `fun.amusementparks` ; aucune clé dans Gradle. Dev/prod utilisent uniquement les GET publics HTTPS ; staging Android est non configuré et bloque le réseau. L'hôte iOS de recette est explicitement Dev ; provisioning et packaging iOS staging/production restent ultérieurs. Le catalogue de versions directes est épinglé ; inventaire transitif et verrouillage complet à valider sur résolution réelle.
-
-Contrats actuels : GET /api/parks?visibleOnly=true&cardView=true&page=1&size=20&query=... et GET /api/parks/{id}/detail-summary, DTO HTTP ciblés. Client Ktor borné à 512 KiB, sans cookies/identifiants, redirects désactivés, erreurs explicites, annulation propagée. Ce n'est pas le client OpenAPI définitif IMP-009 ; le futur contrat généré remplacera l'adaptateur sans modifier le domaine. Aucun scraping de l'interface web.
+- Dev Android `fun.amusementparks.dev`, debug suffix `.debug`, staging `fun.amusementparks.staging`, production `fun.amusementparks` ; aucune clé dans Gradle. Le canal de recette signé et sa procédure sont décrits dans [distribution/README.md](distribution/README.md).
 
 ## Recette
-Mettre à jour APF Dev sans désinstaller, ouvrir, afficher les parcs, chercher Le Fleury et un autre parc, ouvrir une fiche, vérifier les noms et compteurs contre le site, retour, pagination, recherche sans résultat, mode avion (erreur claire, pas de crash), retour réseau et nouvelle recherche. Recette Android explicite sur APK signé du SHA exact. Le thème complet, les ressources multilingues, la navigation durable/restauration, les cartes, packs et permissions, et la recette physique iOS restent à leurs lots.
+La recette physique Android suit le [workflow de recette](../docs/architecture/mobile-android-recipe-workflow-2026-12-05.md) : mise à jour APF Dev sans désinstallation, candidat signé identifié par PR/SHA/run, checklist ciblée sur le lot, acceptation explicite du propriétaire avant merge fonctionnel. Une PR purement documentaire n'exige ni APK ni recette physique. Les preuves de chaque lot sont consignées dans le [registre de suivi](../docs/roadmaps/mobile-implementation/07-suivi.md) ; un merge ne vaut ni recette ni passage de gate.
