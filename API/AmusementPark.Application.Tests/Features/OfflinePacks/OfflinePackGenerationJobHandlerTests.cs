@@ -105,7 +105,11 @@ public sealed class OfflinePackGenerationJobHandlerTests
         if (failSecondObject || failCommit)
         {
             await Assert.ThrowsAsync<IOException>(() => handler.HandleAsync(Context(request), CancellationToken.None));
-            Assert.Equal(Enumerable.Repeat("application/gzip", extended ? 4 : 1).Append("application/json"), events);
+            // A commit failure happens after source revalidation, unlike an upload failure.
+            Assert.Equal(
+                Enumerable.Repeat("application/gzip", extended ? 4 : 1)
+                    .Concat(failCommit ? new[] { "application/json", "current" } : new[] { "application/json" }),
+                events);
         }
         else
         {
