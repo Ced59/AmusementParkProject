@@ -1,24 +1,24 @@
-# AmusementPark — Pack de guidelines pour Codex
+# AmusementPark — Pack de guidelines pour Codex et Muse
 
 > **Suivi permanent par pays :** consulter le [registre mondial](../roadmaps/world-integration/README.md) et ses [règles de suivi](../roadmaps/world-integration/WORKFLOW.md) avant le prochain lot, France et Portugal compris. Toute intégration réussie ajoute sa date réelle et sa preuve ; conserver la ligne et tout son historique après achèvement.
 
 Date : 2026-08-09
 Projet : `amusement-parks.fun`
 
-Ce dossier sert de contexte de travail pour Codex. Il centralise les règles éditoriales et techniques à appliquer lors des tâches liées aux JSON upsert, aux descriptions publiques et aux articles.
+Ce dossier sert de contexte de travail pour Codex et Muse, les deux seuls opérateurs autorisés du workflow API `PARK_DATA_EDITOR`, chacun dans le même périmètre borné et avec les mêmes garde-fous. Muse travaille sous Linux avec le client Node officiel `tools/codex/park-data-editor.mjs` et ne reçoit son jeton que par la remise chiffrée dans `/dev/shm` ; l'isolation de ChatGPT décrite ci-dessous est inchangée. Il centralise les règles éditoriales et techniques à appliquer lors des tâches liées aux JSON upsert, aux descriptions publiques et aux articles.
 
 ## Entrée recommandée
 
 - `park-data-integration-orchestrator.md` : fichier à donner à ChatGPT/Codex pour intégrer un parc de bout en bout sans saturer le contexte. Il impose le parcours par étapes, l’état de travail consolidé, l’unique export complet obligatoire juste avant l’étape 9, les limites de lots et les fichiers de règles à lire selon l’étape.
 - `standalone-attraction-data-integration.md` : fichier à utiliser quand l’entité pertinente est une attraction fixe isolée et non un parc.
-- `codex-park-data-editor-api-workflow.md` : complément strictement réservé à Codex lorsqu’il exécute lui-même les étapes par API avec le rôle technique `PARK_DATA_EDITOR`. Il ajoute les garde-fous Preview/Apply et l’upload local des photos et cartes officielles sans modifier le workflow ChatGPT.
+- `codex-park-data-editor-api-workflow.md` : complément strictement réservé à Codex et Muse lorsqu’ils exécutent eux-mêmes les étapes par API avec le rôle technique `PARK_DATA_EDITOR`. Il ajoute les garde-fous Preview/Apply et l’upload local des photos et cartes officielles sans modifier le workflow ChatGPT.
 - `published-park-backlog-workflow.md` : exception bornée pour reprendre un parc déjà visible depuis le backlog versionné, publier les contenus validés et l’annonce Facebook idempotente après un score strictement supérieur à 95, puis retirer la ligne par lots documentaires cumulés.
 
-Le complément API impose aussi une coordination globale entre toutes les instances Codex : consultation de l’état partagé avant les opérations coûteuses, absence d’appels concurrents, sondage espacé et respect strict de `Retry-After`.
+Le complément API impose aussi une coordination globale entre toutes les instances Codex et Muse : consultation de l’état partagé avant les opérations coûteuses, absence d’appels concurrents, sondage espacé et respect strict de `Retry-After`.
 
 ## Commande courte de complétude
 
-La demande `Complète le parc <nom>` suffit pour lancer le parcours complet avec Codex. Elle signifie :
+La demande `Complète le parc <nom>` suffit pour lancer le parcours complet avec Codex ou Muse. Elle signifie :
 
 - retrouver ou cadrer le parc à l’étape 0 ;
 - exécuter de façon autonome toutes les étapes 1 à 9 applicables avec le flux API `PARK_DATA_EDITOR` ;
@@ -29,16 +29,16 @@ La demande `Complète le parc <nom>` suffit pour lancer le parcours complet avec
 - atteindre le contrat de complétude exigeant décrit dans l’orchestrateur et produire un audit chiffré final ;
 - s’arrêter au seuil `prêt pour publication` tant que l’utilisateur n’a pas explicitement demandé de publier.
 
-La commande ne demande ni modification de code, ni accès direct à l’administration. Si le jeton technique manque, est expiré ou révoqué, Codex signale le blocage sans contourner le flux prévu.
+La commande ne demande ni modification de code, ni accès direct à l’administration. Si le jeton technique manque, est expiré ou révoqué, l’opérateur signale le blocage sans contourner le flux prévu. Muse ne crée, ne stocke et ne renouvelle jamais de jeton : une nouvelle remise chiffrée du propriétaire est alors requise.
 
-Une publication Facebook est une opération distincte et explicite. Après une demande dédiée, Codex résout d’abord le brouillon depuis l’URL publique afin d’obtenir le texte automatique et les images éligibles, puis publie avec le client officiel. L’absence de texte personnalisé conserve le texte bilingue par défaut ; l’absence d’image choisie conserve les règles Open Graph actuelles. Un identifiant d’image ne peut être repris que dans la liste paginée renvoyée pour ce parc ou parkItem précis.
+Une publication Facebook est une opération distincte et explicite. Après une demande dédiée, Codex ou Muse résout d’abord le brouillon depuis l’URL publique afin d’obtenir le texte automatique et les images éligibles, puis publie avec le client officiel (PowerShell sous Windows, Node sous Linux). L’absence de texte personnalisé conserve le texte bilingue par défaut ; l’absence d’image choisie conserve les règles Open Graph actuelles. Un identifiant d’image ne peut être repris que dans la liste paginée renvoyée pour ce parc ou parkItem précis.
 
 Dans ChatGPT, le même orchestrateur et les mêmes exigences éditoriales s’appliquent, mais l’utilisateur reste l’opérateur des exports, Preview et Apply et valide le passage entre les étapes.
 
 ## Documents disponibles
 
 - `park-data-integration-orchestrator.md` : orchestrateur principal du parcours complet.
-- `codex-park-data-editor-api-workflow.md` : surcouche d’exécution API autonome réservée à Codex ; ChatGPT continue d’utiliser l’orchestrateur et les étapes existantes sans changement.
+- `codex-park-data-editor-api-workflow.md` : surcouche d’exécution API autonome réservée à Codex et Muse ; ChatGPT continue d’utiliser l’orchestrateur et les étapes existantes sans changement.
 - `published-park-backlog-workflow.md` : sélection, garnissage, seuil de sortie, publication et retrait cumulatif des parcs déjà visibles inscrits au backlog.
 - `standalone-attraction-data-integration.md` : flux d’intégration et de migration des attractions fixes isolées.
 - `park-graph-upsert-enums.md` : liste des enums et valeurs autorisées dans les JSON Park Graph Upsert.
@@ -53,11 +53,11 @@ Dans ChatGPT, le même orchestrateur et les mêmes exigences éditoriales s’ap
 - `park-data-integration-steps/08-history-timelines-and-articles.md` : histoire du parc, histoire des parkItems et articles rattachés.
 - `park-data-integration-steps/09-final-audit-and-publication.md` : audit final avant publication.
 
-## Ordre de lecture conseillé pour Codex
+## Ordre de lecture conseillé pour Codex et Muse
 
 1. Lire ce `README.md`.
 2. Lire `park-data-integration-orchestrator.md` pour une intégration complète de parc.
-3. Lire `codex-park-data-editor-api-workflow.md` pour les autorisations et le parcours d’images propres à Codex.
+3. Lire `codex-park-data-editor-api-workflow.md` pour les autorisations et le parcours d’images propres à Codex et Muse.
 4. Lire successivement les fichiers applicables des étapes 0 à 9 dans `park-data-integration-steps/`.
 
 ## Règles globales non négociables
@@ -113,4 +113,4 @@ Les anciennes guidelines séparées JSON, descriptions et articles ont été con
 
 ## Usage attendu
 
-Quand Codex travaille sur le projet, il doit citer ou appliquer ces fichiers comme règles de référence, puis produire des changements cohérents avec le style validé pour AmusementPark.
+Quand Codex ou Muse travaille sur le projet, il doit citer ou appliquer ces fichiers comme règles de référence, puis produire des changements cohérents avec le style validé pour AmusementPark.
