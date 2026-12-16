@@ -1,6 +1,20 @@
 {
-  "version": "6.0.74",
+  "version": "6.0.75",
   "history": [
+    {
+      "version": "6.0.75",
+      "releasedAt": "2026-12-16",
+      "labels": {
+        "fr": "Améliorations de sécurité",
+        "en": "Security improvements",
+        "de": "Sicherheitsverbesserungen",
+        "nl": "Beveiligingsverbeteringen",
+        "it": "Miglioramenti di sicurezza",
+        "es": "Mejoras de seguridad",
+        "pl": "Ulepszenia bezpieczeństwa",
+        "pt": "Melhorias de segurança"
+      }
+    },
     {
       "version": "6.0.74",
       "releasedAt": "2026-12-16",
