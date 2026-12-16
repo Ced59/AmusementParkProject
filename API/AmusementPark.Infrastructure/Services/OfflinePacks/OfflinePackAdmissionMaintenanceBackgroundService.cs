@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 namespace AmusementPark.Infrastructure.Services.OfflinePacks;
 
 /// <summary>Optional low-frequency reservation maintenance in the existing API process.
-/// No external scheduler, new infrastructure, object deletion or catalogue scan.
+/// Optional, independently authorized orphan cleanup. Never detaches a publication.
 /// The next interval starts after the previous pass completes; no overlapping ticks.</summary>
 public sealed class OfflinePackAdmissionMaintenanceBackgroundService : BackgroundService
 {
@@ -54,6 +54,22 @@ public sealed class OfflinePackAdmissionMaintenanceBackgroundService : Backgroun
             await using AsyncServiceScope scope = scopes.CreateAsyncScope();
             OfflinePackAdmissionService admission = scope.ServiceProvider.GetRequiredService<OfflinePackAdmissionService>();
             (int released, int recovered) = await admission.RunMaintenanceAsync(cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            OfflinePackCleanupService? cleanup = scope.ServiceProvider.GetService<OfflinePackCleanupService>();
+            if (cleanup is not null)
+            {
+                using CancellationTokenSource deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                deadline.CancelAfter(TimeSpan.FromSeconds(30));
+                int? removed = await cleanup.TryRunBatchAsync(deadline.Token);
+                if (removed is null)
+                {
+                    return;
+                }
+                if (removed > 0)
+                {
+                    logger.LogInformation("Offline pack maintenance released {Count} orphan reservations.", removed);
+                }
+            }
             cancellationToken.ThrowIfCancellationRequested();
             OfflinePackPrebuildService? prebuild = scope.ServiceProvider.GetService<OfflinePackPrebuildService>();
             if (prebuild is not null)

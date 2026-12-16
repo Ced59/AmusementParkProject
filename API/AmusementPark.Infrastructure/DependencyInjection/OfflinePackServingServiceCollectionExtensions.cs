@@ -1,3 +1,4 @@
+using AmusementPark.Application.Features.OfflinePacks.Models;
 using AmusementPark.Application.Features.OfflinePacks.Ports;
 using AmusementPark.Application.Features.OfflinePacks.Services;
 using AmusementPark.Infrastructure.Configuration.Images;
@@ -13,14 +14,17 @@ using MongoDB.Driver;
 
 namespace AmusementPark.Infrastructure.DependencyInjection;
 
-/// <summary>Independent read-only client and explicit staging-only gate. Disabled mode
+/// <summary>Independent read-only client and explicit environment gates. Disabled mode
 /// resolves no storage/trust/approval dependency and cannot schedule generation.</summary>
 public static class OfflinePackServingServiceCollectionExtensions
 {
     public static IServiceCollection AddOfflinePackPilotServing(this IServiceCollection services,
-        IConfiguration configuration, bool isolatedStaging)
+        IConfiguration configuration, bool isolatedStaging, bool production = false)
     {
-        OfflinePackServingSettings serving = configuration.GetSection(OfflinePackServingSettings.SectionName)
+        bool mounted = production && configuration.GetValue<bool>("OfflinePacks:UseMountedGeneration");
+        OfflinePackServingSettings serving = mounted
+            ? OfflinePackGenerationConfiguration.ReadServing(configuration)
+            : configuration.GetSection(OfflinePackServingSettings.SectionName)
             .Get<OfflinePackServingSettings>() ?? new OfflinePackServingSettings();
         if (!serving.Enabled)
         {
@@ -32,7 +36,19 @@ public static class OfflinePackServingServiceCollectionExtensions
         MongoDbSettings mongo = MongoDbSettings.Bind(configuration);
         MinioImageStorageSettings images = configuration.GetSection(MinioImageStorageSettings.SectionName)
             .Get<MinioImageStorageSettings>() ?? new MinioImageStorageSettings();
-        serving.Validate(isolatedStaging, generation, mongo, images);
+        serving.Validate(isolatedStaging, generation, mongo, images, mounted);
+        if (mounted)
+        {
+            // The admission timer alone does not provide reader exclusion or object cleanup.
+            // Production must stay closed until dedicated maintenance is composed.
+            if (!services.Any(x => x.ServiceType == typeof(IOfflinePackMaintenanceFence))
+                || !services.Any(x => x.ServiceType == typeof(OfflinePackCleanupService)))
+            {
+                throw new InvalidOperationException("Private pack maintenance is unavailable.");
+            }
+            services.AddSingleton(new OfflinePackDeviceGrant(serving.PilotParkIds.Single(), generation.AppVersion,
+                serving.AndroidDeviceSpki, serving.DeviceValidFromUtc, serving.DeviceExpiresAtUtc));
+        }
         services.AddKeyedSingleton<IMongoClient>("offline-pack-serving-approval",
             (_, _) => new MongoClient(generation.ApprovalMongoUrl));
         services.AddKeyedSingleton<IMinioClient>("offline-pack-serving-read",

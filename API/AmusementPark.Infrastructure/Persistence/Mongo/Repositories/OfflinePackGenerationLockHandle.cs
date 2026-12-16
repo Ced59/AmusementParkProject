@@ -4,7 +4,7 @@ using MongoDB.Driver;
 namespace AmusementPark.Infrastructure.Persistence.Mongo.Repositories;
 
 internal sealed class OfflinePackGenerationLockHandle(
-    IMongoCollection<BsonDocument> collection, string owner) : IAsyncDisposable
+    IMongoCollection<BsonDocument> collection, string owner, string identity) : IAsyncDisposable
 {
     private int disposed;
 
@@ -17,7 +17,7 @@ internal sealed class OfflinePackGenerationLockHandle(
         // A cancelled job still releases its own lock; never delete another owner's lock.
         // On uncertain failure, stop safely and require operator recovery.
         using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-        FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", OfflinePackGenerationLock.LockId)
+        FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", identity)
             & Builders<BsonDocument>.Filter.Eq("owner", owner);
         await collection.DeleteOneAsync(filter, timeout.Token);
     }

@@ -4,9 +4,7 @@ using AmusementPark.Infrastructure.Configuration.Mongo;
 
 namespace AmusementPark.Infrastructure.Configuration.OfflinePacks;
 
-/// <summary>First serving implementation is restricted to an explicitly isolated staging
-/// environment with an externally verified frozen source. Production remains disabled
-/// until every editorial/background writer participates in the epoch interlock.</summary>
+/// <summary>Staging and mounted production use distinct, mutually exclusive admission rules.</summary>
 public sealed class OfflinePackServingSettings
 {
     public const string SectionName = "OfflinePacks:Serving";
@@ -17,14 +15,19 @@ public sealed class OfflinePackServingSettings
     public string ReadAccessKey { get; set; } = "";
     public string ReadSecretKey { get; set; } = "";
 
+    public string AndroidDeviceSpki { get; set; } = "";
+    public DateTimeOffset DeviceValidFromUtc { get; set; }
+    public DateTimeOffset DeviceExpiresAtUtc { get; set; }
+
     internal void Validate(bool isolatedStaging, OfflinePackGenerationSettings generation, MongoDbSettings mongo,
-        MinioImageStorageSettings images)
+        MinioImageStorageSettings images, bool mountedProduction = false)
     {
         if (!Enabled)
         {
             return;
         }
-        if (!isolatedStaging || !OperationalPrerequisitesVerified || !SourceSnapshotFrozen || !generation.ClockTrusted
+        if (isolatedStaging == mountedProduction || !OperationalPrerequisitesVerified || !generation.ClockTrusted
+            || (isolatedStaging && (!SourceSnapshotFrozen || AndroidDeviceSpki != ""))
             || PilotParkIds is null || PilotParkIds.Length is < 1 or > 4
             || PilotParkIds.Distinct(StringComparer.Ordinal).Count() != PilotParkIds.Length
             || PilotParkIds.Any(id => !OfflinePackBuildRequest.IsValidScope(id, "fr", "essential"))
@@ -37,9 +40,34 @@ public sealed class OfflinePackServingSettings
             || string.IsNullOrWhiteSpace(ReadAccessKey) || string.IsNullOrWhiteSpace(ReadSecretKey)
             || ReadAccessKey == generation.StorageAccessKey || ReadAccessKey == images.AccessKey
             || ReadSecretKey == generation.StorageSecretKey || ReadSecretKey == images.SecretKey
-            || !Path.IsPathFullyQualified(generation.TrustRegistryPath))
+            || !Path.IsPathFullyQualified(generation.TrustRegistryPath)
+            || (mountedProduction && (SourceSnapshotFrozen || !mongo.OfflinePackSourceFenceEnabled
+                || !generation.CleanupEnabled || ReadAccessKey == generation.CleanupAccessKey
+                || ReadSecretKey == generation.CleanupSecretKey
+                || !generation.Enabled || !generation.AdmissionMaintenanceEnabled || !generation.OperationalPrerequisitesVerified
+                || PilotParkIds.Length != 1 || PilotParkIds[0] != generation.PrebuildParkId
+                || string.Equals(generation.ApprovalDatabaseName, mongo.DatabaseName, StringComparison.OrdinalIgnoreCase)
+                || DeviceValidFromUtc == default || DeviceExpiresAtUtc <= DeviceValidFromUtc
+                || DeviceExpiresAtUtc - DeviceValidFromUtc > TimeSpan.FromDays(1) || !IsDeviceKey(AndroidDeviceSpki))))
         {
             throw new InvalidOperationException("Offline pack pilot serving prerequisites are not configured.");
         }
+    }
+
+    private static bool IsDeviceKey(string value)
+    {
+        if (value is not { Length: 124 })
+        {
+            return false;
+        }
+        try
+        {
+            byte[] bytes = Convert.FromBase64String(value);
+            using System.Security.Cryptography.ECDsa key = System.Security.Cryptography.ECDsa.Create();
+            key.ImportSubjectPublicKeyInfo(bytes, out int used);
+            return used == bytes.Length && key.ExportParameters(false).Curve.Oid.Value == "1.2.840.10045.3.1.7"
+                && Convert.ToBase64String(key.ExportSubjectPublicKeyInfo()) == value;
+        }
+        catch (Exception) { return false; }
     }
 }

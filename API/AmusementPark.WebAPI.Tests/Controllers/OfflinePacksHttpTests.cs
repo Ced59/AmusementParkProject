@@ -23,6 +23,98 @@ namespace AmusementPark.WebAPI.Tests.Controllers;
 public sealed class OfflinePacksHttpTests
 {
     [Fact]
+    public async Task PrivateReadsRequireSingleUseDeviceSignatureBeforeOpeningAnySession()
+    {
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(30));
+        CancellationToken ct = timeout.Token;
+        const string challenge = "X-APF-Pack-Challenge";
+        const string proof = "X-APF-Pack-Proof";
+        const string path = "/mobile/offline-packs/fixture-park/fr/essential/r1/chunks/catalog";
+        const string query = "?platform=android&appVersion=0.2.4&capabilities=catalog";
+        const string url = path + query;
+        using ECDsa key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        using ECDsa other = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        long ticks = 0;
+        Mock<TimeProvider> time = new();
+        time.Setup(x => x.GetUtcNow()).Returns(() => now);
+        time.SetupGet(x => x.TimestampFrequency).Returns(TimeSpan.TicksPerSecond);
+        time.Setup(x => x.GetTimestamp()).Returns(() => ticks);
+        Mock<IOfflinePackReadService> reads = new(MockBehavior.Strict);
+        reads.Setup(x => x.OpenAsync(It.IsAny<OfflinePackReadRequest>(), "r1", "catalog", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => OfflinePackReadSession.Denied(OfflinePackReadDecision.Hidden));
+        WebApplicationBuilder builder = WebApplication.CreateBuilder(new WebApplicationOptions
+        {
+            ApplicationName = typeof(OfflinePacksController).Assembly.GetName().Name!,
+            EnvironmentName = "Production"
+        });
+        builder.WebHost.UseKestrel().UseUrls("http://127.0.0.1:0");
+        builder.Services.AddControllers().AddApplicationPart(typeof(OfflinePacksController).Assembly);
+        builder.Services.AddSingleton(reads.Object);
+        builder.Services.AddSingleton(time.Object);
+        builder.Services.AddSingleton(new OfflinePackDeviceGrant("fixture-park", "0.2.4",
+            Convert.ToBase64String(key.ExportSubjectPublicKeyInfo()), now, now.AddMinutes(5)));
+        builder.Services.AddSingleton<OfflinePackDeviceAccess>();
+        await using WebApplication app = builder.Build();
+        app.MapControllers();
+        await app.StartAsync(ct);
+        using HttpClient client = new() { BaseAddress = new Uri(app.Urls.Single()) };
+        foreach (string target in new[] { url.Replace("fixture-park", "other"), url.Replace("android", "ios"),
+            url.Replace("0.2.4", "0.2.3"), url + "&capabilities=catalog", url.Replace("/fr/", "/en/") })
+        {
+            using HttpResponseMessage denied = await client.GetAsync(target, ct);
+            Assert.Equal(HttpStatusCode.NotFound, denied.StatusCode);
+            Assert.False(denied.Headers.Contains(challenge));
+        }
+        foreach (string target in new[] { "/mobile/offline-packs/catalogue" + query + "&locale=fr&tier=essential&page=1",
+            "/mobile/offline-packs/fixture-park/fr/essential/readiness" + query, path.Replace("chunks/catalog", "manifest") + query })
+        {
+            _ = await Issue(target);
+        }
+
+        string nonce = await Issue(url);
+        await Submit(nonce, other);
+        await Submit(nonce, key);
+        await Submit(await Issue(url), key, "bytes=3-");
+        nonce = await Issue(url);
+        ticks = TimeSpan.FromSeconds(15).Ticks;
+        await Submit(nonce, key);
+        reads.VerifyNoOtherCalls();
+        nonce = await Issue(url);
+        await Task.WhenAll(Submit(nonce, key), Submit(nonce, key));
+        reads.Verify(x => x.OpenAsync(It.IsAny<OfflinePackReadRequest>(), "r1", "catalog",
+            It.IsAny<CancellationToken>()), Times.Once);
+        now = now.AddMinutes(5);
+        using HttpResponseMessage expired = await client.GetAsync(url, ct);
+        Assert.Equal(HttpStatusCode.NotFound, expired.StatusCode);
+        Assert.False(expired.Headers.Contains(challenge));
+        reads.VerifyNoOtherCalls();
+
+        async Task<string> Issue(string target)
+        {
+            using HttpResponseMessage response = await client.GetAsync(target, ct);
+            Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+            Assert.True(response.Headers.CacheControl?.NoStore);
+            string value = Assert.Single(response.Headers.GetValues(challenge));
+            Assert.Matches("^[a-f0-9]{64}$", value);
+            return value;
+        }
+
+        async Task Submit(string value, ECDsa signer, string range = "bytes=2-")
+        {
+            using HttpRequestMessage request = new(HttpMethod.Get, url);
+            string message = $"apf-dev-pack-v1\n{value}\nGET\n{url}\nbytes=2-\n\n";
+            request.Headers.Add(challenge, value);
+            request.Headers.Add(proof, Convert.ToHexString(signer.SignData(System.Text.Encoding.UTF8.GetBytes(message),
+                HashAlgorithmName.SHA256, DSASignatureFormat.Rfc3279DerSequence)));
+            request.Headers.Add("Range", range);
+            using HttpResponseMessage response = await client.SendAsync(request, ct);
+            // The authorized request reaches the intentionally hidden fixture as well.
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+    }
+
+    [Fact]
     public async Task HttpVerbsRangesConditionalWithdrawalAndCompletionUseFreshSessions()
     {
         using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(30));
@@ -64,11 +156,12 @@ public sealed class OfflinePacksHttpTests
         WebApplicationBuilder builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
             ApplicationName = typeof(OfflinePacksController).Assembly.GetName().Name!,
-            EnvironmentName = "Testing"
+            EnvironmentName = "Staging"
         });
         builder.WebHost.UseKestrel().UseUrls("http://127.0.0.1:0");
         builder.Services.AddControllers().AddApplicationPart(typeof(OfflinePacksController).Assembly);
         builder.Services.AddSingleton(service.Object);
+        builder.Services.AddSingleton<OfflinePackDeviceAccess>();
         builder.Services.AddOutputCache();
         builder.Services.AddRateLimiter(options =>
             options.AddFixedWindowLimiter(RateLimitPolicyNames.OfflinePackReads, limiter =>

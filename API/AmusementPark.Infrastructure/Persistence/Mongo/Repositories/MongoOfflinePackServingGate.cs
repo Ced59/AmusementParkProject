@@ -9,7 +9,7 @@ using MongoDB.Driver;
 
 namespace AmusementPark.Infrastructure.Persistence.Mongo.Repositories;
 
-/// <summary>Read gate for a separately isolated, frozen staging source only.
+/// <summary>Read gate for a frozen epoch. Live writers close it before mutations.
 /// Exclusive durable mutex shared with generation/cleanup, no TTL or lock stealing.
 /// Neither this class nor a public request can open admission or create approval.
 /// The externally controlled source epoch must be closed before any source write.
@@ -19,6 +19,7 @@ public sealed class MongoOfflinePackServingGate : IOfflinePackServingGate
     private readonly IMongoCollection<ParkDocument> parks;
     private readonly IMongoCollection<BsonDocument> state;
     private readonly IMongoCollection<BsonDocument> permits;
+    private readonly IOfflinePackGenerationLock readers;
     private readonly IOfflinePackGenerationLock mutex;
     private readonly TimeProvider clock;
 
@@ -39,14 +40,34 @@ public sealed class MongoOfflinePackServingGate : IOfflinePackServingGate
         parks = runtime.GetCollection<ParkDocument>(settings.ParksCollectionName).WithReadPreference(ReadPreference.Primary).WithReadConcern(ReadConcern.Majority);
         state = runtime.GetCollection<BsonDocument>("offlinePackServingState").WithReadPreference(ReadPreference.Primary).WithReadConcern(ReadConcern.Majority);
         permits = approval.GetCollection<BsonDocument>("offlinePackServingPermits").WithReadPreference(ReadPreference.Primary).WithReadConcern(ReadConcern.Majority);
+        readers = OfflinePackGenerationLock.Readers(runtime);
         mutex = new OfflinePackGenerationLock(runtime);
         this.clock = clock;
     }
 
     public IReadOnlyList<string> PilotParkIds { get; }
 
-    public Task<IAsyncDisposable?> TryEnterAsync(CancellationToken cancellationToken) =>
-        mutex.TryAcquireAsync(cancellationToken);
+    public async Task<IAsyncDisposable?> TryEnterAsync(CancellationToken cancellationToken)
+    {
+        IAsyncDisposable? reader = await readers.TryAcquireAsync(cancellationToken);
+        if (reader is null)
+        {
+            return null;
+        }
+        IAsyncDisposable? writer = null;
+        try
+        {
+            writer = await mutex.TryAcquireAsync(cancellationToken);
+            return writer is null ? null : new OfflinePackReadLockHandle(reader, writer);
+        }
+        finally
+        {
+            if (writer is null)
+            {
+                await reader.DisposeAsync();
+            }
+        }
+    }
 
     public async Task<bool> IsVisibleAsync(string parkId, CancellationToken cancellationToken) =>
         PilotParkIds.Contains(parkId, StringComparer.Ordinal)

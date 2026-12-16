@@ -1,6 +1,8 @@
 # Amusement Parks Fun Mobile — Roadmap détaillée d'implémentation
 
-> Proposition v1.0 du 3 décembre 2026, fondée sur `master` [6a5700d](https://github.com/Ced59/AmusementParkProject/tree/6a5700d7eda5e3d3eaab9e215bfa734dbd158f2a). **Cadrage prêt pour arbitrage ; aucun lot d'implémentation démarré.** Android d'abord, iOS préparé dès le spike.
+> Proposition v1.0 du 3 décembre 2026, fondée sur `master` [6a5700d](https://github.com/Ced59/AmusementParkProject/tree/6a5700d7eda5e3d3eaab9e215bfa734dbd158f2a). Android d'abord, iOS préparé dès le spike.
+>
+> **État au 16 décembre 2026** (`master` `9f152d0`, PR #1467) : trains 0.0 et 0.1 terminés, train 0.2 construit et en convergence sur IMP-021 (draft PR #1445), **Gate B non franchie**. 20 lots IMP fusionnés sur 131, 1 en cours, 96 à faire, 14 conditionnels. Aucune exigence MOB n'est déclarée soldée et iOS n'est pas qualifié sur iPhone physique. Le [registre de suivi](mobile-implementation/07-suivi.md) est la référence vivante des statuts ; le présent document reste la référence d'organisation.
 >
 > Documents d'autorité : [ADR KMP/CMP](../architecture/mobile-framework-decision-2026-12-03.md), [audit Web/API](../architecture/mobile-existing-capabilities-audit-2026-12-03.md), [périmètre fonctionnel MOB](../product/mobile-functional-scope-2026-12-03.md), [conception UX/UI V6](mobile-ux-ui-design-2026-12-03.md), [roadmap ECO et gates](mobile-ecosystem-roadmap.md), [règles du dépôt](../../AGENTS.md), [guide Product Growth](../architecture/product-growth-final-guide-2026-09-30.md).
 >
@@ -54,12 +56,13 @@ Le [workflow de recette mobile APF](../architecture/mobile-android-recipe-workfl
 
 | Sous-lot | Train | Sujet | Dépendance | État |
 |---|---|---|---|---|
-| IMP-004C | 0.0 | Règles AGENTS, roadmap, livraison et recette physique | IMP-004 | PR documentaire |
-| IMP-004A | 0.0 | Canal APF Dev et signature persistante protégée | IMP-004C, provisionnement propriétaire | À faire |
-| IMP-004B | 0.0 | APK direct et compteur de builds ; preuve de mise à jour sans perte | IMP-004A | À faire |
-| IMP-013A | 0.1 | Diagnostics Dev et export expurgé | IMP-013, IMP-004A/B | À faire |
+| IMP-004C | 0.0 | Règles AGENTS, roadmap, livraison et recette physique | IMP-004 | Fusionné le 05/12/2026 ([PR #1420](https://github.com/Ced59/AmusementParkProject/pull/1420)) |
+| IMP-004A | 0.0 | Canal APF Dev et signature persistante protégée | IMP-004C, provisionnement propriétaire | Fusionné le 05/12/2026 ([PR #1421](https://github.com/Ced59/AmusementParkProject/pull/1421)) ; installation et mise à jour recettées le 05/12/2026 (builds 10010 puis 10012) |
+| IMP-004B | 0.0 | APK direct et compteur de builds ; preuve de mise à jour sans perte | IMP-004A | Fusionné le 05/12/2026 ([PR #1421](https://github.com/Ced59/AmusementParkProject/pull/1421)) ; mise à jour sans désinstallation recettée le 05/12/2026 |
+| IMP-004D | 0.0 | Automatisation opt-in de la distribution APF Dev | IMP-004A/B | Fusionné le 05/12/2026 ([PR #1422](https://github.com/Ced59/AmusementParkProject/pull/1422)) ; déclenchement automatique réel restant à prouver explicitement |
+| IMP-013A | 0.1 | Diagnostics Dev et export expurgé | IMP-013, IMP-004A/B | Fusionné avec IMP-013 le 08/12/2026 ([PR #1436](https://github.com/Ced59/AmusementParkProject/pull/1436)) ; recette Android acceptée, voir registre |
 
-IMP-006 (#1419) reste suspendu pendant IMP-004C/A/B, puis réaligné sur master avant recette. Seule la PR du sous-lot courant est active. La mise à jour intégrée à APF Dev reste une évolution future non planifiée. Aucun changement de gate, aucune publication ni achat implicite.
+IMP-006 (#1419) a été suspendu pendant IMP-004C/A/B, puis réaligné sur master et fusionné le 05/12/2026 après recette Android acceptée avec réserve (voir registre). La mise à jour intégrée à APF Dev reste une évolution future non planifiée. Aucun changement de gate, aucune publication ni achat implicite.
 
 ## 2. Dépendances et chemin critique
 
@@ -217,8 +220,10 @@ Les valeurs 1,5 s de démarrage, 60 FPS, 200 ms local, 50 Mo hors packs sont cib
 
 La durée dépend notamment des données, des droits cartographiques, de la faisabilité native, de la difficulté sync et des testeurs. La roadmap fixe l'ordre et les gates ; elle ne prétend pas connaître une date de sortie. Toute estimation de charge sera établie lot par lot après spike, et révisée selon les preuves. Les services payants et frais stores sont arbitrages explicites, pas des achats.
 
-## 7. Première exécution proposée
+## 7. Première exécution proposée (historique du 3 décembre 2026)
+
+> Section conservée comme trace du cadrage initial. L'exécution réelle a suivi cet ordre jusqu'à IMP-021 ; voir le [registre de suivi](mobile-implementation/07-suivi.md) pour l'état courant.
 
 Commencer par [IMP-001](mobile-implementation/01-pilote.md#imp-001) (charte, responsable/gates/mesures), puis [IMP-002](mobile-implementation/01-pilote.md#imp-002) (données et parc pilote, contrats et droits) ; poursuivre [IMP-003](mobile-implementation/01-pilote.md#imp-003) et [IMP-004](mobile-implementation/01-pilote.md#imp-004), puis spike [IMP-005](mobile-implementation/01-pilote.md#imp-005)/[IMP-006](mobile-implementation/01-pilote.md#imp-006). Aucun scaffold durable avant [IMP-007](mobile-implementation/01-pilote.md#imp-007). Le prochain lot doit être autorisé et vérifié par le propriétaire ; la fusion de cette roadmap ne lance ni implémentation ni publication.
 
-**État initial :** documents de choix, audit, périmètre et UX mergés ; aucune exigence MOB déclarée livrée pour l'application native. Le registre est initialisé sans fausse preuve. Lire les fiches par horizon et la matrice avant de découper une PR.
+**État initial (3 décembre 2026) :** documents de choix, audit, périmètre et UX mergés ; aucune exigence MOB déclarée livrée pour l'application native. **État au 16 décembre 2026 :** voir l'en-tête de ce document et le registre de suivi ; toujours aucune exigence MOB déclarée soldée.

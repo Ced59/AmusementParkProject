@@ -2,6 +2,8 @@
 
 > Générée à partir des référentiels au commit `6a5700d7eda5e3d3eaab9e215bfa734dbd158f2a`. [Index](../mobile-implementation-roadmap.md).
 >
+> **Lecture des statuts :** la colonne « Statut initial » est l'instantané du 3 décembre 2026 et n'est pas mise à jour lot par lot. L'état vivant des lots et des preuves est dans le [registre de suivi](07-suivi.md). Au 16 décembre 2026, aucune exigence MOB n'est déclarée soldée dans ce registre : un lot fusionné ou recetté en tranche Dev ne solde pas automatiquement les MOB dont il est responsable.
+>
 > Chaque MOB possède exactement un lot responsable ; autres lots peuvent préparer/compléter le travail. La présence d'un identifiant n'est pas une preuve de livraison. Horizons conservés sans promotion. Les UX sont des surfaces logiques, pas nécessairement des routes. ECO peut être réalisé en plusieurs horizons ; le laboratoire reste conditionnel. Les critères complets sont dans les référentiels sources et recopiés dans chaque lot responsable.
 
 ## Contrôle documentaire

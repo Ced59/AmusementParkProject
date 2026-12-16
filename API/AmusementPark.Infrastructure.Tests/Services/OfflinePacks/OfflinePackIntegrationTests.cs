@@ -1132,15 +1132,41 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
             await parks.UpdateOneAsync(x => x.Id == parkId, Builders<ParkDocument>.Update.Set(x => x.IsVisible, true), cancellationToken: ct);
             output.WriteLine($"APF_OFFLINE_SERVING tier={tier} scoped MinIO read, exact current, withdrawal during verification, live reader fence, closed epoch and visibility passed (isolated fixture only)");
 
-            // The test owns this private unversioned bucket and has no active serving route or readers.
-            // A real maintenance-fence provider is deliberately not registered in production.
+            // The CI fixture owns a private, unversioned bucket with separate scoped identities.
             OfflinePackObjectReference orphan = await store.PutVerifiedAsync("synthetic orphan"u8.ToArray(), "application/json", ct);
-            Mock<IOfflinePackMaintenanceFence> fence = new Mock<IOfflinePackMaintenanceFence>(MockBehavior.Strict);
-            Mock<IAsyncDisposable> fenceHandle = new Mock<IAsyncDisposable>();
-            fenceHandle.Setup(x => x.DisposeAsync()).Returns(ValueTask.CompletedTask);
-            fence.Setup(x => x.TryEnterAsync(It.IsAny<CancellationToken>())).ReturnsAsync(fenceHandle.Object);
-            OfflinePackCleanupService cleanup = new OfflinePackCleanupService(fence.Object, mutex, new OfflinePackCleanupInventory(runtimeDb),
+            const string cleanupId = "cleanup-v1";
+            string endpoint = "127.0.0.1:" + FixturePort("APF_OFFLINE_FIXTURE_MINIO_PORT");
+            OfflinePackMaintenanceFence fence = new(runtimeDb, approvalReaderDb, maintenanceMinio, endpoint,
+                bucket, imageBucket, "e2emaintenance");
+            OfflinePackCleanupService cleanup = new(fence, mutex, new OfflinePackCleanupInventory(runtimeDb),
                 new MinioOfflinePackCleanupObjectStore(maintenanceMinio, bucket, imageBucket));
+            Assert.Null(await cleanup.TryRunBatchAsync(ct));
+            IMongoCollection<BsonDocument> maintenancePermits = approvalsDb.GetCollection<BsonDocument>("offlinePackMaintenancePermits");
+            await maintenancePermits.InsertOneAsync(new BsonDocument
+            {
+                { "_id", cleanupId }, { "runtime", runtimeName }, { "endpoint", endpoint }, { "bucket", bucket },
+                { "identity", "e2emaintenance" }, { "exclusiveAccess", true }, { "noSignedUrls", true },
+                { "cleanupApproved", new BsonArray { true } }
+            }, cancellationToken: ct);
+            Assert.Null(await cleanup.TryRunBatchAsync(ct));
+            await maintenancePermits.UpdateOneAsync(Builders<BsonDocument>.Filter.Eq("_id", cleanupId),
+                Builders<BsonDocument>.Update.Set("cleanupApproved", true), cancellationToken: ct);
+            await using (IAsyncDisposable? reading = await servingGate.TryEnterAsync(ct))
+            {
+                Assert.NotNull(reading);
+                Assert.Null(await fence.TryEnterAsync(ct));
+                Assert.Equal(0, await cleanup.RunBatchAsync(ct));
+            }
+            await using (IAsyncDisposable? cleaning = await fence.TryEnterAsync(ct))
+            {
+                Assert.NotNull(cleaning);
+                Assert.Null(await servingGate.TryEnterAsync(ct));
+            }
+            await using (IAsyncDisposable? writing = await mutex.TryAcquireAsync(ct))
+            {
+                Assert.NotNull(writing);
+                Assert.Equal(0, await cleanup.RunBatchAsync(ct));
+            }
             Assert.Equal(1, await cleanup.RunBatchAsync(ct));
             await Assert.ThrowsAsync<Minio.Exceptions.ObjectNotFoundException>(() =>
                 readMinio.StatObjectAsync(new StatObjectArgs().WithBucket(bucket).WithObject(orphan.Key), ct));

@@ -1,3 +1,7 @@
+using System.Security.Cryptography;
+using AmusementPark.Infrastructure.Configuration.Images;
+using AmusementPark.Infrastructure.Configuration.Mongo;
+using AmusementPark.Infrastructure.Configuration.OfflinePacks;
 using AmusementPark.Application.Features.OfflinePacks.Ports;
 using AmusementPark.Application.Features.OfflinePacks.Services;
 using AmusementPark.Infrastructure.DependencyInjection;
@@ -9,6 +13,46 @@ namespace AmusementPark.Infrastructure.Tests.Services.OfflinePacks;
 
 public sealed class OfflinePackServingCompositionTests
 {
+    [Fact]
+    public void ProductionRequiresOneFencedPrebuildAndBoundedP256Grant()
+    {
+        using ECDsa key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        DateTimeOffset start = DateTimeOffset.UtcNow;
+        MongoDbSettings mongo = new() { OfflinePackSourceFenceEnabled = true, DatabaseName = "runtime" };
+        MinioImageStorageSettings images = new();
+        OfflinePackGenerationSettings generation = new()
+        {
+            Enabled = true, CleanupEnabled = true, AdmissionMaintenanceEnabled = true, OperationalPrerequisitesVerified = true,
+            ClockTrusted = true, AppVersion = "0.2.4", ApprovalDatabaseName = "approval", ApprovalMongoUrl = "approval-url",
+            PrebuildParkId = "fixture", StorageEndpoint = "storage", StorageBucket = "packs",
+            TrustRegistryPath = Path.GetFullPath("trust.json")
+        };
+        OfflinePackServingSettings serving = new()
+        {
+            Enabled = true, OperationalPrerequisitesVerified = true, PilotParkIds = ["fixture"],
+            ReadAccessKey = "read", ReadSecretKey = "test", DeviceValidFromUtc = start,
+            DeviceExpiresAtUtc = start.AddDays(1), AndroidDeviceSpki = Convert.ToBase64String(key.ExportSubjectPublicKeyInfo())
+        };
+        void Validate() => serving.Validate(false, generation, mongo, images, mountedProduction: true);
+        Validate();
+        Assert.Throws<InvalidOperationException>(() => serving.Validate(false, generation, mongo, images));
+        Assert.Throws<InvalidOperationException>(() => serving.Validate(true, generation, mongo, images, true));
+        generation.CleanupEnabled = false;
+        Assert.Throws<InvalidOperationException>(Validate);
+        generation.CleanupEnabled = true;
+        mongo.OfflinePackSourceFenceEnabled = false;
+        Assert.Throws<InvalidOperationException>(Validate);
+        mongo.OfflinePackSourceFenceEnabled = true;
+        serving.PilotParkIds = ["another"];
+        Assert.Throws<InvalidOperationException>(Validate);
+        serving.PilotParkIds = ["fixture"];
+        serving.DeviceExpiresAtUtc = start.AddDays(2);
+        Assert.Throws<InvalidOperationException>(Validate);
+        serving.DeviceExpiresAtUtc = start.AddHours(1);
+        serving.AndroidDeviceSpki = new string('A', 124);
+        Assert.Throws<InvalidOperationException>(Validate);
+    }
+
     [Fact]
     public void MissingSettingsRegistersOnlyDisabledServingService()
     {

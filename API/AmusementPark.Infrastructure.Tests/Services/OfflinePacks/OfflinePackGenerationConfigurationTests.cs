@@ -61,5 +61,19 @@ public sealed class OfflinePackGenerationConfigurationTests : IDisposable
         Assert.Throws<InvalidOperationException>(() => OfflinePackGenerationConfiguration.Read(both, directory.FullName));
     }
 
+    [Fact]
+    public void SeparateServingFileIsStrictAndCannotSwitchOnGeneration()
+    {
+        Assert.False(OfflinePackGenerationConfiguration.ReadServing(configuration, directory.FullName).Enabled);
+        string file = Path.Combine(directory.FullName, "serving.json");
+        File.WriteAllText(file, """{"Enabled":true,"ReadAccessKey":"test"}""");
+        Assert.True(OfflinePackGenerationConfiguration.ReadServing(configuration, directory.FullName).Enabled);
+        Assert.False(OfflinePackGenerationConfiguration.Read(configuration, directory.FullName).Enabled);
+        File.WriteAllText(file, """{"Enabled":true,"Enabled":false,"ReadSecretKey":"private-test"}""");
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(
+            () => OfflinePackGenerationConfiguration.ReadServing(configuration, directory.FullName));
+        Assert.DoesNotContain("private-test", error.ToString());
+    }
+
     public void Dispose() => directory.Delete(true);
 }

@@ -9,6 +9,9 @@ public sealed class OfflinePackGenerationSettings
 {
     public const string SectionName = "OfflinePacks:Generation";
     public bool Enabled { get; set; }
+    public bool CleanupEnabled { get; set; }
+    public string CleanupAccessKey { get; set; } = "";
+    public string CleanupSecretKey { get; set; } = "";
     public bool AdmissionMaintenanceEnabled { get; set; }
     // One explicit server-side scope. Empty means no automatic build.
     public string PrebuildParkId { get; set; } = "";
@@ -32,6 +35,12 @@ public sealed class OfflinePackGenerationSettings
             !OfflinePackBuildRequest.IsValidScope(PrebuildParkId, "fr", "essential")))
         {
             throw new InvalidOperationException("Offline pack prebuild requires a single valid park and admission maintenance.");
+        }
+        if (CleanupEnabled && (PrebuildParkId == "" || string.IsNullOrWhiteSpace(CleanupAccessKey)
+            || string.IsNullOrWhiteSpace(CleanupSecretKey) || CleanupAccessKey == imageAccessKey
+            || CleanupAccessKey == StorageAccessKey || CleanupSecretKey == StorageSecretKey))
+        {
+            throw new InvalidOperationException("Offline pack cleanup requires dedicated credentials and prebuild.");
         }
         if (!Enabled)
         {

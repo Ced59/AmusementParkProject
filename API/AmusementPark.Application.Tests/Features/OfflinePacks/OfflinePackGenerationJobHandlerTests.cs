@@ -30,14 +30,15 @@ public sealed class OfflinePackGenerationJobHandlerTests
     }
 
     [Theory]
-    [InlineData(true, false, false, false, false)]
-    [InlineData(false, false, false, false, false)]
-    [InlineData(true, true, false, false, false)]
-    [InlineData(true, false, true, false, false)]
-    [InlineData(true, false, false, true, false)]
-    [InlineData(true, true, false, true, false)]
-    [InlineData(true, false, false, true, true)]
-    public async Task CommitOnlyAfterSignedObjectsAndCurrentSource(bool current, bool failSecondObject, bool alreadyCommitted, bool extended, bool revokeDuringUpload)
+    [InlineData(true, false, false, false, false, false)]
+    [InlineData(false, false, false, false, false, false)]
+    [InlineData(true, true, false, false, false, false)]
+    [InlineData(true, false, true, false, false, false)]
+    [InlineData(true, false, false, true, false, false)]
+    [InlineData(true, true, false, true, false, false)]
+    [InlineData(true, false, false, true, true, false)]
+    [InlineData(true, false, false, false, false, true)]
+    public async Task CommitOnlyAfterSignedObjectsAndCurrentSource(bool current, bool failSecondObject, bool alreadyCommitted, bool extended, bool revokeDuringUpload, bool failCommit)
     {
         OfflinePackBuildInput input = OfflinePackBuilderTests.Fixture() with
         { ProjectionSha256 = new string('a', 64), ApprovalStamp = new string('b', 64) };
@@ -84,6 +85,10 @@ public sealed class OfflinePackGenerationJobHandlerTests
         publications.Setup(x => x.TryCommitAsync(It.IsAny<OfflinePackPublication>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((OfflinePackPublication publication, CancellationToken _) =>
             {
+                if (failCommit)
+                {
+                    throw new IOException("synthetic commit outage");
+                }
                 Assert.Equal(input.ProjectionSha256, publication.ProjectionSha256);
                 Assert.Equal(input.ApprovalStamp, publication.ApprovalStamp);
                 events.Add("commit");
@@ -97,10 +102,14 @@ public sealed class OfflinePackGenerationJobHandlerTests
         mutex.Setup(x => x.TryAcquireAsync(It.IsAny<CancellationToken>())).ReturnsAsync(handle);
         OfflinePackGenerationJobHandler handler = new OfflinePackGenerationJobHandler(new(true), source.Object, new(), signer.Object,
             trust.Object, store.Object, publications.Object, admission.Object, mutex.Object);
-        if (failSecondObject)
+        if (failSecondObject || failCommit)
         {
             await Assert.ThrowsAsync<IOException>(() => handler.HandleAsync(Context(request), CancellationToken.None));
-            Assert.Equal(Enumerable.Repeat("application/gzip", extended ? 4 : 1).Append("application/json"), events);
+            // A commit failure happens after source revalidation, unlike an upload failure.
+            Assert.Equal(
+                Enumerable.Repeat("application/gzip", extended ? 4 : 1)
+                    .Concat(failCommit ? new[] { "application/json", "current" } : new[] { "application/json" }),
+                events);
         }
         else
         {
@@ -127,9 +136,11 @@ public sealed class OfflinePackGenerationJobHandlerTests
                 Assert.Equal(Enumerable.Repeat("application/gzip", extended ? 4 : 1).Concat(new[] { "application/json", "current", "commit" }), events);
             }
         }
-        Assert.Equal(1, handle.DisposeCount);
+        // An uncertain dispatched mutation retains the writer mutex until operator
+        // recovery, so orphan cleanup can never run alongside it.
+        Assert.Equal(failSecondObject || failCommit ? 0 : 1, handle.DisposeCount);
         admission.Verify(x => x.ReleaseCommittedAsync(request, It.IsAny<CancellationToken>()),
-            alreadyCommitted || current && !failSecondObject && !revokeDuringUpload ? Times.Once() : Times.Never());
+            alreadyCommitted || current && !failSecondObject && !failCommit && !revokeDuringUpload ? Times.Once() : Times.Never());
         publications.Verify(x => x.TryCommitAsync(It.IsAny<OfflinePackPublication>(), It.IsAny<CancellationToken>()),
             current && !failSecondObject && !alreadyCommitted && !revokeDuringUpload ? Times.Once() : Times.Never());
     }
@@ -185,7 +196,7 @@ public sealed class OfflinePackGenerationJobHandlerTests
     }
 
     [Fact]
-    public async Task CancellationDuringObjectWriteReleasesMutexAndNeverCommits()
+    public async Task CancellationDuringObjectWriteRetainsMutexAndNeverCommits()
     {
         OfflinePackBuildRequest request = Request();
         OfflinePackBuildInput input = OfflinePackBuilderTests.Fixture() with
@@ -227,7 +238,7 @@ public sealed class OfflinePackGenerationJobHandlerTests
             trust.Object, store.Object, publications.Object, admission.Object, mutex.Object);
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => handler.HandleAsync(Context(request), token));
-        Assert.Equal(1, handle.DisposeCount);
+        Assert.Equal(0, handle.DisposeCount);
         publications.Verify(x => x.TryCommitAsync(It.IsAny<OfflinePackPublication>(), It.IsAny<CancellationToken>()), Times.Never());
         store.Verify(x => x.PutVerifiedAsync(It.IsAny<ReadOnlyMemory<byte>>(), "application/json", It.IsAny<CancellationToken>()), Times.Never());
     }

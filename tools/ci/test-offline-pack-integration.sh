@@ -95,7 +95,7 @@ fixture_e2e_policy() {
   local user="$1" password="$2" actions="$3"
   jq -n --argjson actions "$actions" \
     '{Version:"2012-10-17",Statement:[
-      {Effect:"Allow",Action:["s3:ListBucket","s3:GetBucketLocation"],Resource:["arn:aws:s3:::apf-offline-e2e-100","arn:aws:s3:::apf-offline-e2e-900","arn:aws:s3:::apf-offline-e2e-complete"]},
+      {Effect:"Allow",Action:(["s3:ListBucket","s3:GetBucketLocation"] + (if ($actions | index("s3:DeleteObject")) != null then ["s3:GetBucketVersioning"] else [] end)),Resource:["arn:aws:s3:::apf-offline-e2e-100","arn:aws:s3:::apf-offline-e2e-900","arn:aws:s3:::apf-offline-e2e-complete"]},
       {Effect:"Allow",Action:$actions,Resource:["arn:aws:s3:::apf-offline-e2e-100/v1/sha256/*","arn:aws:s3:::apf-offline-e2e-900/v1/sha256/*","arn:aws:s3:::apf-offline-e2e-complete/v1/sha256/*"]}
     ]}' > "$fixture_dir/$user.json"
   fixture_mc admin user add fixture "$user" "$password" >/dev/null

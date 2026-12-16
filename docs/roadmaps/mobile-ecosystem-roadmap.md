@@ -1,6 +1,8 @@
 # Amusement Parks Fun — Roadmap de l’écosystème Web et Mobile
 
-> Statut : choix technologique validé le 3 décembre 2026 — Kotlin Multiplatform + Compose Multiplatform, Android-first. Périmètre et roadmap détaillée à arbitrer ; aucune implémentation mobile n’est autorisée par ce document.
+> Statut : choix technologique validé le 3 décembre 2026 — Kotlin Multiplatform + Compose Multiplatform, Android-first. Périmètre et roadmap détaillée arbitrés depuis (voir [roadmap d'implémentation](mobile-implementation-roadmap.md)) ; ce document reste la référence écosystème et gates, pas le registre d'exécution.
+>
+> **État au 16 décembre 2026 :** implémentation mobile en cours (trains 0.0 et 0.1 terminés, train 0.2 en convergence IMP-021, Gate B non franchie). Statuts et preuves : [registre de suivi](mobile-implementation/07-suivi.md).
 >
 > Décision : [ADR mobile](../architecture/mobile-framework-decision-2026-12-03.md). Inventaire actualisé : [audit de réutilisation Web/API](../architecture/mobile-existing-capabilities-audit-2026-12-03.md). Périmètre fonctionnel cible proposé : [catalogue MOB et parcours](../product/mobile-functional-scope-2026-12-03.md). Conception UX/UI acceptée (PR #1412) : [architecture de l’information, écrans et parcours](mobile-ux-ui-design-2026-12-03.md). Roadmap d’implémentation détaillée proposée : [trains, lots IMP, gates et traçabilité](mobile-implementation-roadmap.md).
 >
