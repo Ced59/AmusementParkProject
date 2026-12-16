@@ -28,4 +28,8 @@
     <string name="pilot_open_local">Otwórz offline</string>
     <string name="pilot_summary_checked">Lokalne podsumowanie zweryfikowane podczas ostatniej kontroli.</string>
     <string name="pilot_summary_counts">Strefy: %1$d · Elementy: %2$d</string>
+    <string name="pilot_device_title">APF Dev · Dostęp urządzenia</string>
+    <string name="pilot_device_hint">Klucz publiczny identyfikuje tę instalację. Wyświetlenie go nie wysyła danych ani nie przyznaje dostępu.</string>
+    <string name="pilot_device_show">Pokaż klucz publiczny</string>
+    <string name="pilot_device_failed">Klucz publiczny jest niedostępny.</string>
 </resources>

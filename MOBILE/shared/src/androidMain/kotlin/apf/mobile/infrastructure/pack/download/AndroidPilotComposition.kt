@@ -59,6 +59,7 @@ internal class AndroidPilotComposition private constructor(
                 val admission = AndroidPilotAdmission(app)
                 val http = createPlatformClient()
                 try {
+                    http.installPilotDeviceProof(configuration.endpoint.baseUrl, parkId, client, AndroidPilotDeviceKey::sign)
                     val repository = OfflinePackPilotRepository(http, configuration.endpoint.baseUrl, client) {
                         trust.policy(0L).now
                     }
@@ -67,6 +68,7 @@ internal class AndroidPilotComposition private constructor(
                         LocalPackImportPreparer(AndroidLocalPackGzipDecoder), staging)
                     return AndroidPilotComposition(http, clockHttp, clock, withdrawals, PilotOfflineDownloads(parkId, parkName,
                         repository, coordinator, store, admission::sample,
+                        deviceEnrollment = AndroidPilotDeviceKey,
                         refreshTrustedTime = { clock.refresh() && withdrawals.refresh() },
                         restoreTrustedTime = {
                             val loaded = withdrawals.recheckLocal()

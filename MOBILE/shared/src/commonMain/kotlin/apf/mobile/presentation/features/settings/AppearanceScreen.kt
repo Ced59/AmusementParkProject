@@ -18,6 +18,7 @@ import apf.mobile.presentation.features.downloads.PilotInstalledStateHolder
 import apf.mobile.presentation.designsystem.components.*
 import apf.mobile.presentation.diagnostics.DiagnosticsPanel
 import apf.mobile.presentation.diagnostics.PackRecipePanel
+import apf.mobile.presentation.diagnostics.PilotDevicePanel
 import apf.mobile.resources.*
 import org.jetbrains.compose.resources.stringResource
 
@@ -50,6 +51,7 @@ internal fun AppearanceScreen(current: Appearance, diagnostics: LocalDiagnostics
             Text(stringResource(Res.string.system_language))
         }
         if (installedHolder != null) PilotInstalledPanel(installedHolder)
+        if (diagnostics != null) offlineDownloads?.deviceEnrollment?.let { PilotDevicePanel(it) }
         if (diagnostics != null) DiagnosticsPanel(diagnostics, version)
         if (packRecipeProbe != null) PackRecipePanel(packRecipeProbe)
     }

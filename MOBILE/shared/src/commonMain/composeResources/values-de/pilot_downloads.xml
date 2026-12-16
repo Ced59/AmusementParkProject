@@ -28,4 +28,8 @@
     <string name="pilot_open_local">Offline öffnen</string>
     <string name="pilot_summary_checked">Lokale Übersicht bei der letzten Prüfung verifiziert.</string>
     <string name="pilot_summary_counts">Bereiche: %1$d · Elemente: %2$d</string>
+    <string name="pilot_device_title">APF Dev · Gerätezugriff</string>
+    <string name="pilot_device_hint">Der öffentliche Schlüssel identifiziert diese Installation. Beim Anzeigen werden keine Daten gesendet oder Zugriffsrechte erteilt.</string>
+    <string name="pilot_device_show">Öffentlichen Schlüssel anzeigen</string>
+    <string name="pilot_device_failed">Öffentlicher Schlüssel nicht verfügbar.</string>
 </resources>

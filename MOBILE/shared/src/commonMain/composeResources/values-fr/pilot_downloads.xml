@@ -28,4 +28,8 @@
     <string name="pilot_open_local">Ouvrir hors ligne</string>
     <string name="pilot_summary_checked">Résumé local vérifié au dernier contrôle.</string>
     <string name="pilot_summary_counts">Zones : %1$d · Éléments : %2$d</string>
+    <string name="pilot_device_title">APF Dev · Accès du téléphone</string>
+    <string name="pilot_device_hint">La clé publique identifie cette installation. Son affichage ne transmet rien et ne donne aucun droit d’accès.</string>
+    <string name="pilot_device_show">Afficher la clé publique</string>
+    <string name="pilot_device_failed">Clé publique indisponible.</string>
 </resources>

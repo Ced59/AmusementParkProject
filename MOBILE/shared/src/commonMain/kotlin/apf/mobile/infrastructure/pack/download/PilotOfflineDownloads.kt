@@ -17,6 +17,7 @@ internal class PilotOfflineDownloads(
     private val store: ManagedLocalPilotPackStore,
     private val admission: (Boolean) -> PilotPackAdmission,
     private val refreshTrustedTime: suspend () -> Boolean,
+    override val deviceEnrollment: PilotDeviceEnrollment? = null,
     private val restoreTrustedTime: suspend () -> Boolean = { false },
 ) : OfflineDownloads {
     private val operations = Mutex()

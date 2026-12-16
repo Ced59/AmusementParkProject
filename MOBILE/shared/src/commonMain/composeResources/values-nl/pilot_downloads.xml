@@ -28,4 +28,8 @@
     <string name="pilot_open_local">Offline openen</string>
     <string name="pilot_summary_checked">Lokale samenvatting bij de laatste controle geverifieerd.</string>
     <string name="pilot_summary_counts">Zones: %1$d · Elementen: %2$d</string>
+    <string name="pilot_device_title">APF Dev · Apparaattoegang</string>
+    <string name="pilot_device_hint">De openbare sleutel identificeert deze installatie. Bij het tonen wordt niets verzonden en geen toegang verleend.</string>
+    <string name="pilot_device_show">Openbare sleutel tonen</string>
+    <string name="pilot_device_failed">Openbare sleutel niet beschikbaar.</string>
 </resources>

@@ -28,4 +28,8 @@
     <string name="pilot_open_local">Open offline</string>
     <string name="pilot_summary_checked">Local summary verified at the last check.</string>
     <string name="pilot_summary_counts">Zones: %1$d · Items: %2$d</string>
+    <string name="pilot_device_title">APF Dev · Device access</string>
+    <string name="pilot_device_hint">The public key identifies this installation. Displaying it does not send anything or grant access.</string>
+    <string name="pilot_device_show">Show public key</string>
+    <string name="pilot_device_failed">Public key unavailable.</string>
 </resources>

@@ -5,6 +5,7 @@ package apf.mobile.application
  * Production composition does not supply this port.
  */
 interface OfflineDownloads {
+    val deviceEnrollment: PilotDeviceEnrollment? get() = null
     val parkId: String
     val parkName: String
     suspend fun inspect(): CatalogResult<OfflineDownloadOffer?>
@@ -47,4 +48,9 @@ sealed interface OfflineDownloadProgress {
     data class Transferring(val verifiedBytes: Long, val totalBytes: Long) : OfflineDownloadProgress
     data object Verifying : OfflineDownloadProgress
     data object Installing : OfflineDownloadProgress
+}
+
+/** Local export of a public key only. No transmission, registration or authorization is implied. */
+fun interface PilotDeviceEnrollment {
+    suspend fun publicKeyForRegistration(): String
 }
