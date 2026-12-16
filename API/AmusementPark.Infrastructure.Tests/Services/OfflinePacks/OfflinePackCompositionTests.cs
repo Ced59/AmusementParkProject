@@ -17,6 +17,35 @@ namespace AmusementPark.Infrastructure.Tests.Services.OfflinePacks;
 public sealed class OfflinePackCompositionTests
 {
     [Fact]
+    public void CleanupCannotRunFromOrdinaryConfigurationOrByReusingAWriter()
+    {
+        const string prefix = "OfflinePacks:Generation:";
+        Dictionary<string, string?> settings = new()
+        {
+            [prefix + "Enabled"] = "true", [prefix + "CleanupEnabled"] = "true",
+            [prefix + "PrebuildParkId"] = "fixture", [prefix + "AdmissionMaintenanceEnabled"] = "true",
+            [prefix + "CleanupAccessKey"] = "writer", [prefix + "StorageAccessKey"] = "writer",
+            [prefix + "CleanupSecretKey"] = "cleanup-secret", [prefix + "StorageSecretKey"] = "writer-secret",
+            [prefix + "OperationalPrerequisitesVerified"] = "true", [prefix + "ClockTrusted"] = "true",
+            [prefix + "AppVersion"] = "0.2.4", [prefix + "ApprovalMongoUrl"] = "mongodb://approval",
+            [prefix + "ApprovalDatabaseName"] = "approval", [prefix + "StorageEndpoint"] = "fixture",
+            [prefix + "StorageBucket"] = "packs", [prefix + "SigningKeyId"] = "fixture",
+            [prefix + "SigningKeyPath"] = Path.GetFullPath("fixture.der"),
+            [prefix + "TrustRegistryPath"] = Path.GetFullPath("trust.json")
+        };
+        foreach (string account in new[] { "writer", "maintenance" })
+        {
+            settings[prefix + "CleanupAccessKey"] = account;
+            ServiceCollection services = new();
+            IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
+            Assert.Throws<InvalidOperationException>(() => services.AddOfflinePackGeneration(configuration,
+                new MongoDbSettings { OfflinePackSourceFenceEnabled = true }, new MinioImageStorageSettings(),
+                new DurableBackgroundJobWorkerSettings()));
+            Assert.Empty(services);
+        }
+    }
+
+    [Fact]
     public void MissingConfigurationDoesNotRegisterWorkerOrStorage()
     {
         ServiceCollection services = new ServiceCollection();
@@ -24,6 +53,7 @@ public sealed class OfflinePackCompositionTests
             new MinioImageStorageSettings(), new DurableBackgroundJobWorkerSettings());
         Assert.DoesNotContain(services, x => x.ServiceType == typeof(IDurableBackgroundJobHandler));
         Assert.DoesNotContain(services, x => x.ServiceType == typeof(IOfflinePackObjectStore));
+        Assert.DoesNotContain(services, x => x.ServiceType == typeof(OfflinePackCleanupService));
         Assert.DoesNotContain(services, x => x.ServiceType == typeof(OfflinePackAdmissionService));
         Assert.DoesNotContain(services, x => x.ImplementationType == typeof(OfflinePackAdmissionMaintenanceBackgroundService));
         OfflinePackGenerationPolicy policy = Assert.IsType<OfflinePackGenerationPolicy>(Assert.Single(services).ImplementationInstance);

@@ -9,6 +9,29 @@ namespace AmusementPark.Application.Tests.Features.OfflinePacks;
 public sealed class OfflinePackCleanupServiceTests
 {
     [Fact]
+    public async Task UncertainDispatchRetainsWriterMutexUntilOperatorRecovery()
+    {
+        Mock<IOfflinePackMaintenanceFence> fence = new(MockBehavior.Strict);
+        Mock<IOfflinePackGenerationLock> mutex = new(MockBehavior.Strict);
+        OfflinePackTestLockHandle reader = new();
+        OfflinePackTestLockHandle writer = new();
+        fence.Setup(x => x.TryEnterAsync(It.IsAny<CancellationToken>())).ReturnsAsync(reader);
+        mutex.Setup(x => x.TryAcquireAsync(It.IsAny<CancellationToken>())).ReturnsAsync(writer);
+        OfflinePackStorageReservation item = new(new string('f', 64), 100);
+        Mock<IOfflinePackCleanupInventory> inventory = new(MockBehavior.Strict);
+        inventory.Setup(x => x.ReadPublicationsAsync(It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<OfflinePackPublicationState>());
+        inventory.Setup(x => x.ReadReservationsAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new[] { item });
+        Mock<IOfflinePackCleanupObjectStore> objects = new(MockBehavior.Strict);
+        objects.Setup(x => x.ConfirmAbsentAfterDeleteAsync(item, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new OfflinePackUncertainMutationException());
+        OfflinePackCleanupService service = new(fence.Object, mutex.Object, inventory.Object, objects.Object);
+        await Assert.ThrowsAsync<OfflinePackUncertainMutationException>(() => service.RunBatchAsync(CancellationToken.None));
+        Assert.Equal(1, reader.DisposeCount);
+        Assert.Equal(0, writer.DisposeCount);
+        inventory.Verify(x => x.ReleaseAbsentAsync(item, It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task NoReaderFenceMeansNoAccessToWritersOrStorage()
     {
         Mock<IOfflinePackMaintenanceFence> fence = new Mock<IOfflinePackMaintenanceFence>(MockBehavior.Strict);
@@ -17,7 +40,7 @@ public sealed class OfflinePackCleanupServiceTests
             new Mock<IOfflinePackGenerationLock>(MockBehavior.Strict).Object,
             new Mock<IOfflinePackCleanupInventory>(MockBehavior.Strict).Object,
             new Mock<IOfflinePackCleanupObjectStore>(MockBehavior.Strict).Object);
-        Assert.Equal(0, await service.RunBatchAsync(CancellationToken.None));
+        Assert.Null(await service.TryRunBatchAsync(CancellationToken.None));
     }
 
     [Fact]

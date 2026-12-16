@@ -22,7 +22,7 @@ public sealed class OfflinePackServingCompositionTests
         MinioImageStorageSettings images = new();
         OfflinePackGenerationSettings generation = new()
         {
-            Enabled = true, AdmissionMaintenanceEnabled = true, OperationalPrerequisitesVerified = true,
+            Enabled = true, CleanupEnabled = true, AdmissionMaintenanceEnabled = true, OperationalPrerequisitesVerified = true,
             ClockTrusted = true, AppVersion = "0.2.4", ApprovalDatabaseName = "approval", ApprovalMongoUrl = "approval-url",
             PrebuildParkId = "fixture", StorageEndpoint = "storage", StorageBucket = "packs",
             TrustRegistryPath = Path.GetFullPath("trust.json")
@@ -37,6 +37,9 @@ public sealed class OfflinePackServingCompositionTests
         Validate();
         Assert.Throws<InvalidOperationException>(() => serving.Validate(false, generation, mongo, images));
         Assert.Throws<InvalidOperationException>(() => serving.Validate(true, generation, mongo, images, true));
+        generation.CleanupEnabled = false;
+        Assert.Throws<InvalidOperationException>(Validate);
+        generation.CleanupEnabled = true;
         mongo.OfflinePackSourceFenceEnabled = false;
         Assert.Throws<InvalidOperationException>(Validate);
         mongo.OfflinePackSourceFenceEnabled = true;

@@ -23,6 +23,12 @@ internal static class OfflinePackServiceCollectionExtensions
     {
         OfflinePackGenerationSettings settings = OfflinePackGenerationConfiguration.Read(configuration);
         settings.Validate(mongo.Url, images.Bucket, images.AccessKey, worker.Enabled && worker.HeavyWorkerCount == 1);
+        if (settings.CleanupEnabled && (!configuration.GetValue<bool>("OfflinePacks:UseMountedGeneration")
+            || !mongo.OfflinePackSourceFenceEnabled || settings.CleanupSecretKey == images.SecretKey
+            || string.Equals(settings.ApprovalDatabaseName, mongo.DatabaseName, StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new InvalidOperationException("Offline pack maintenance requires mounted, isolated configuration.");
+        }
         services.AddSingleton(new OfflinePackGenerationPolicy(settings.Enabled));
         if (!settings.Enabled)
         {
@@ -71,6 +77,22 @@ internal static class OfflinePackServiceCollectionExtensions
         services.AddScoped<IOfflinePackObjectStore>(provider => new MinioOfflinePackObjectStore(
             provider.GetRequiredKeyedService<IMinioClient>("offline-pack-storage"), settings.StorageBucket, images.Bucket,
             provider.GetRequiredService<IOfflinePackStorageBudget>()));
+        if (settings.CleanupEnabled)
+        {
+            services.AddKeyedSingleton<IMinioClient>("offline-pack-cleanup",
+                (_, _) => new MinioClient().WithEndpoint(settings.StorageEndpoint)
+                    .WithCredentials(settings.CleanupAccessKey, settings.CleanupSecretKey)
+                    .WithSSL(settings.StorageWithSsl).Build());
+            services.AddScoped<IOfflinePackMaintenanceFence>(provider => new OfflinePackMaintenanceFence(
+                provider.GetRequiredService<IMongoDatabase>(),
+                provider.GetRequiredKeyedService<IMongoClient>("offline-pack-approval").GetDatabase(settings.ApprovalDatabaseName),
+                provider.GetRequiredKeyedService<IMinioClient>("offline-pack-cleanup"),
+                settings.StorageEndpoint, settings.StorageBucket, images.Bucket, settings.CleanupAccessKey));
+            services.AddScoped<IOfflinePackCleanupInventory, OfflinePackCleanupInventory>();
+            services.AddScoped<IOfflinePackCleanupObjectStore>(provider => new MinioOfflinePackCleanupObjectStore(
+                provider.GetRequiredKeyedService<IMinioClient>("offline-pack-cleanup"), settings.StorageBucket, images.Bucket));
+            services.AddScoped<OfflinePackCleanupService>();
+        }
         services.AddScoped<OfflinePackAdmissionService>();
         if (settings.AdmissionMaintenanceEnabled)
         {

@@ -40,7 +40,16 @@ public sealed class MinioOfflinePackCleanupObjectStore : IOfflinePackCleanupObje
             }
         }
         catch (Minio.Exceptions.ObjectNotFoundException) { return; }
-        await client.RemoveObjectAsync(new RemoveObjectArgs().WithBucket(bucket).WithObject(reservation.Key), cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        try
+        {
+            await client.RemoveObjectAsync(new RemoveObjectArgs().WithBucket(bucket).WithObject(reservation.Key), cancellationToken);
+        }
+        catch (Exception)
+        {
+            // A late DELETE must never race a later upload of the same content hash.
+            throw new OfflinePackUncertainMutationException();
+        }
         try
         {
             _ = await client.StatObjectAsync(new StatObjectArgs().WithBucket(bucket).WithObject(reservation.Key), cancellationToken);
