@@ -2,7 +2,9 @@
 
 > IMP-001 · 3 décembre 2026. [Charte et protocole](../../product/mobile-pilot-charter-2026-12-03.md) · [Roadmap](../mobile-implementation-roadmap.md) · [Registre IMP](07-suivi.md).
 >
-> État initial : tous les lots techniques et gates restent non franchis. Document vivant, compléter par preuves datées et décisions du propriétaire. Ne jamais remplacer une valeur inconnue par un résultat inventé. Un merge de documentation n'est pas une preuve de faisabilité.
+> État initial (3 décembre 2026) : tous les lots techniques et gates restaient non franchis. Document vivant, compléter par preuves datées et décisions du propriétaire. Ne jamais remplacer une valeur inconnue par un résultat inventé. Un merge de documentation n'est pas une preuve de faisabilité.
+>
+> **État au 16 décembre 2026 :** Gate A en GO de construction interne conditionnel (DEC-016) ; **Gate B non franchie** (IMP-021 en convergence, draft PR #1445) ; gates C/P, D, V1, E, Apple et LAB non franchies ou non engagées. Détail des lots : [registre de suivi](07-suivi.md).
 
 ## 1. Journal de décisions
 
@@ -26,7 +28,9 @@
 
 Les décisions acceptées sont celles du cadrage ; elles ne présument ni validation de tous les budgets nouveaux ni preuve technique. Ajouter chaque modification avec date, auteur/autorité, état précédent, motif, lien de preuve et lot concerné.
 
-| DEC-016 | Clôture préparation, MapLibre maintenu, périmètre Gate A de construction limité | Demande de finalisation propriétaire du 06/12/2026 ; GO construction interne conditionnel à merge #1425 + CI verte | [Dossier final §8](12-imp-007-final-evidence-runbook.md) | Preuves d'exploitation obligatoires avant capacité et gates B/C/P/D/Apple ; aucun GO store ni dérogation droits/privacy/intégrité/sécurité |
+| DEC-016 | Clôture préparation, MapLibre maintenu, périmètre Gate A de construction limité | Demande de finalisation propriétaire du 06/12/2026 ; GO construction interne conditionnel, #1425 fusionnée le 06/12/2026 | [Dossier final §8](12-imp-007-final-evidence-runbook.md) | Preuves d'exploitation obligatoires avant capacité et gates B/C/P/D/Apple ; aucun GO store ni dérogation droits/privacy/intégrité/sécurité |
+| DEC-017 | Présentation mobile par fonctionnalité (écrans, state holders, diagnostics séparés) | Accepté et appliqué les 10/12/2026 | PR #1447 (formalisation) et #1448 (migration), [MOBILE/ARCHITECTURE.md](../../../MOBILE/ARCHITECTURE.md) | Toute nouvelle fonctionnalité suit cette organisation ; ne valide aucun IMP ni aucune gate |
+| DEC-018 | Convergence IMP-021 par draft unique alimenté de sous-PR serveur indépendantes | En cours depuis le 09/12/2026 ; écart assumé à la règle « un lot = une PR », tracé au registre | Draft PR #1445 ; sous-PR #1446 à #1467 fusionnées, #1468 ouverte au 16/12/2026 | Gate B reste conditionnée aux droits, au provisionnement et à la recette physique du vrai pack ; ne pas fusionner le draft avant cette validation |
 
 ## 2. Registre des gates et responsables
 
@@ -34,7 +38,7 @@ Les décisions acceptées sont celles du cadrage ; elles ne présument ni valida
 |---|---|---|---|---|
 | Cadrage IMP-001 | [IMP-001](01-pilote.md#imp-001) | Charte et protocole acceptés, responsabilités identifiées, contrôle MOB/UX/ECO, PR et revue | À valider | Propriétaire produit et responsable technique à confirmer |
 | A | [IMP-007](01-pilote.md#imp-007) | Faisabilité Android/iOS, architecture, signature Dev, sécurité contextualisée, décision de portée ; preuves restantes exigées avant capacités réelles | GO construction interne conditionnel après merge #1425 + CI post-merge verte ; exploitation non qualifiée ([DEC-016](12-imp-007-final-evidence-runbook.md)) | Propriétaire + technique, référent droits pour exploitation |
-| B | [IMP-021](01-pilote.md#imp-021) | Pack réel autorisé, appareil neuf, mode avion, reprise, corruption/rollback, budget et ancienne compatibilité | Non franchie | Propriétaire + technique |
+| B | [IMP-021](01-pilote.md#imp-021) | Pack réel autorisé, appareil neuf, mode avion, reprise, corruption/rollback, budget et ancienne compatibilité | Non franchie — en préparation (draft #1445 ; droits/provisionnement/recette ouverts) | Propriétaire + technique |
 | C/P | [IMP-034](01-pilote.md#imp-034) | Pilote anonyme, valeur terrain, scénarios P/U01–U04/U09/U18/U20, U19 applicable, données, langues, batterie et intégrité | Non franchie | Propriétaire + technique, retours testeurs |
 | D | [IMP-064](02-android-v1.md#imp-064) | Auth, idempotence/sync, cross-user, droits/export/suppression, anciens clients et migrations | Non franchie | Propriétaire + technique, confidentialité |
 | V1 Android | [IMP-066](02-android-v1.md#imp-066) | Toutes exigences P+V1, deux parcs qualifiés, huit langues, tests réels/fermés, règles Play revérifiées, signature, support, accord avant publication et approbation réelle | Non franchie | Propriétaire, approbation store distincte |
@@ -67,13 +71,13 @@ Statuts gate : Non franchie / En préparation / Bloquée / GO / NO-GO / Réouver
 |---|---|---|---|---|---|
 | R-01 | Redistribution de fonds/plan/média sans droit | C | Audit usage lecture/offline/transformation, attribution et source ; repli autorisé, NO-GO si carte non qualifiée | IMP-002/003/006/007 | Ouvert |
 | R-02 | Catalogue/coords/entrées/zone incomplets | H | Matrice de readiness par champ et source, liste alternative, correction par circuit officiel | IMP-002/021/034 | Ouvert |
-| R-03 | SDK KMP/carto/SQLite iOS incompatibles | C | Spike isolé Android release + iOS compile, alternatives/coût de sortie ADR | IMP-003/005/006/007 | Ouvert |
+| R-03 | SDK KMP/carto/SQLite iOS incompatibles | C | Spike isolé Android release + iOS compile, alternatives/coût de sortie ADR | IMP-003/005/006/007 | Ouvert, réduit pour KMP/SQLite (trains 0.1/0.2) ; carto réelle et iPhone physique toujours non qualifiés |
 | R-04 | Appareils et macOS/signature indisponibles | C | Inventaire moyens et quotas, artefacts signés environnement protégé ; pas de faux benchmark | IMP-004/005/007/101 | Ouvert |
-| R-05 | Workflow mobile-only redéploie Web ou casse checks | H | Classification testée, check agrégé, préservation dispatch/rollback et bump Web pour API | IMP-004 | Ouvert |
+| R-05 | Workflow mobile-only redéploie Web ou casse checks | H | Classification testée, check agrégé, préservation dispatch/rollback et bump Web pour API | IMP-004 | Ouvert, réduit : classification démontrée par les lots 0.1/0.2 sans déploiement VPS parasite consigné |
 | R-06 | Surcoût cartes/CI/stockage/stores | H | Inventaire tarifs/quotas vérifiés, nouveaux frais soumis au propriétaire, pack borné | IMP-002/004/007/066/101 | Ouvert |
 | R-07 | CPU/RAM/IO du VPS saturés | C | Baseline, jobs préconstruits bornés, cache/ETag, aucun pack par requête ni stress test prod | IMP-007/015/021 | Ouvert |
 | R-08 | Batterie, latence, mémoire insuffisantes | H | Release sur Android physique, protocole BUD, GPS stoppé, mesures comparables | IMP-006/007/013/034 | Ouvert |
-| R-09 | Pack corrompu, crash ou disque plein | C | Install atomique, validation, rollback, migrations et injection de pannes | IMP-006/018/019/021 | Ouvert |
+| R-09 | Pack corrompu, crash ou disque plein | C | Install atomique, validation, rollback, migrations et injection de pannes | IMP-006/018/019/021 | Ouvert : tranches Dev recettées (IMP-018/019), vrai pack et Gate B non prouvés |
 | R-10 | Perte ou duplication de journal | C | ID stable, commit local, tests double geste/kill et undo exact | IMP-027 à IMP-032 selon fiche ; IMP-034 | Ouvert |
 | R-11 | Absence de valeur vs site Web | H | Parcours comparatif réel et retours, gate C avant compte/sync | IMP-033/034 | Ouvert |
 | R-12 | Fuite privée (GPS, log, compte, journal) | C | Permissions progressives, données minimales, stockage séparé et cross-user, threat model | IMP-003/013/064 | Ouvert |
@@ -81,7 +85,7 @@ Statuts gate : Non franchie / En préparation / Bloquée / GO / NO-GO / Réouver
 | R-14 | Store refusé ou accès compte/testeurs manquants | H | Revalider règles et compte, signatures, testeurs, déclarations, support ; aucune date promise | IMP-066/101 | Ouvert |
 | R-15 | Fonction non accessible / longue traduction | H | Composants V6 contrastés, cibles tactiles, liste, TalkBack, 8 langues, texte agrandi | IMP-010/033/064 | Ouvert |
 | R-16 | Geofencing/UGC/partage non opérable | H | Hors P ; consentement, modération, coût et stop conditionnel | IMP-099/117 | Différé |
-| R-17 | Scope creep et multiplication de PR non indépendantes | H | Registre stable MOB/UX/IMP, une PR à la fois, sous-lot explicite et gates | IMP-001 puis transverse | Ouvert |
+| R-17 | Scope creep et multiplication de PR non indépendantes | H | Registre stable MOB/UX/IMP, une PR à la fois, sous-lot explicite et gates | IMP-001 puis transverse | Ouvert et constaté sur IMP-021 (draft + ~20 sous-PR serveur, DEC-018) ; complexité du serveur de packs devenue poste dominant, à contenir avant le train 0.3 |
 | R-18 | Backups/rollback client incompatibles | C | Migration additive et versionnée, restore, forward fix, server compat, pas de wipe | IMP-019/032/064/066 | Ouvert |
 
 À chaque gate, réévaluer les risques ouverts : déclencheur constaté, gravité réelle, preuve, action, échéance liée au lot et décision. Un risque différé reste présent. Les risques C bloquent le lot concerné lorsqu'avérés ; un écart de périmètre exige accord et ne vaut pas livraison d'une capacité.
@@ -141,3 +145,12 @@ Statuts gate : Non franchie / En préparation / Bloquée / GO / NO-GO / Réouver
 - 2026-12-05 : PR #1417 mergée `1760d2f`, CI 47296398966 et revue Codex vertes. IMP-005 : prototype KMP/CMP, deux moteurs Ktor, jobs natifs sur runners standard publics, version mobile 0.0.1/Android 2/iOS 1 ; preuve CI, recette physique, scan du graphe exact et signature interne protégée en attente. Aucun achat ni GO gate A. Une modification de production.yml est un changement CI partagé selon la règle adoptée, donc version Web de transition 6.0.51 ; aucune modification du métier Web/API.
 
 - 2026-12-06 : DEC-016 — clôture de la préparation conditionnelle aux contrôles et au merge #1425 ; choix MapLibre maintenu avec qualification limitée ; liste de preuves différées par lot dans le dossier final. Aucun GO terrain, données non autorisées ni distribution publique.
+
+## 6. Historique 7–16 décembre 2026 (ajouté le 16/12/2026)
+
+- 2026-12-07/08 : train 0.1 fusionné lot par lot (IMP-008 à IMP-013, PR #1427 à #1436), recettes Android physiques acceptées par le propriétaire ; iOS en simulateur CI uniquement, TalkBack/texte 200 % non prouvés physiquement. Aucune exigence MOB déclarée soldée.
+- 2026-12-08/09 : train 0.2 construit en tranches Dev recettées (IMP-014 à IMP-020, PR #1437 à #1444) ; readiness et génération de packs fusionnées OFF (#1438/#1441). Version mobile 0.2.4 au 16/12.
+- 2026-12-09 : ouverture du draft de convergence IMP-021 (#1445). Gate B explicitement non franchie ; aucun APK de simulation supplémentaire.
+- 2026-12-10 : présentation par fonctionnalité formalisée puis appliquée (#1447/#1448, DEC-017) ; correctifs de revue tardive IMP-016 fusionnés (#1446).
+- 2026-12-11 au 16 : sous-PR serveur de production directe, rétention/éviction, préconstruction Essential FR et lectures privées Android fusionnées (#1449 à #1467, détail au registre) ; #1468 (nettoyage d'objets orphelins) ouverte au 16/12, configuration désactivée par défaut.
+- Au 16/12/2026 : blocages Gate B inchangés dans leur nature — droits et empreinte du contenu réel Le Fleury Essential FR, provisionnement hors Git (signataire, registre, accès séparés), qualification stockage/catalogue, recette du vrai parcours sur APF Dev physique. Aucune activation production, aucun vrai pack diffusé, aucune gate nouvelle franchie.

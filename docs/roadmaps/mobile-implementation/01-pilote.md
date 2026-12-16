@@ -2,7 +2,7 @@
 
 > Horizon P · proposition du 3 décembre 2026. [Index et règles](../mobile-implementation-roadmap.md) · [Matrice exhaustive](06-tracabilite.md) · [Périmètre MOB](../../product/mobile-functional-scope-2026-12-03.md) · [UX](../mobile-ux-ui-design-2026-12-03.md).
 >
-> 34 lots proposés, 38 exigences MOB affectées. Statut de départ : **non démarré**. Les numéros IMP sont des identifiants de backlog, pas des numéros GitHub. Les versions sont des trains cibles, à ajuster aux releases réelles. Un lot ne démarre qu'après ses dépendances et gates ; tous les lots exécutables appliquent la Definition of Ready/Done et les règles de rollback de l'index. Une PR de cadrage/spike/recette n'est pas une livraison de capacité.
+> 34 lots proposés, 38 exigences MOB affectées. Statut de départ (3 décembre 2026) : **non démarré**. **État au 16 décembre 2026 :** IMP-001 à IMP-020 fusionnés, IMP-021 en cours (draft PR #1445, Gate B non franchie), IMP-022 à IMP-034 à faire ; le [registre de suivi](07-suivi.md) fait foi pour les statuts et les preuves. Les numéros IMP sont des identifiants de backlog, pas des numéros GitHub. Les versions sont des trains cibles, à ajuster aux releases réelles. Un lot ne démarre qu'après ses dépendances et gates ; tous les lots exécutables appliquent la Definition of Ready/Done et les règles de rollback de l'index. Une PR de cadrage/spike/recette n'est pas une livraison de capacité.
 
 ## 0.0 — Cadrage exécutable et spike
 
