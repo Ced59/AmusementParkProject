@@ -820,8 +820,12 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
             AttractionDetails = new() { Status = status, ExternalId = "NOT_IN_PACK" },
             AttractionLocations = new() { Entrance = new GeoPointDocument { Latitude = 50.12, Longitude = 3.12 } }
         };
+        ParkItemDocument zeroRide = Ride("zero-ride", true, "Operating");
+        zeroRide.Latitude = 0;
+        zeroRide.Longitude = 0;
+        zeroRide.AttractionLocations = new() { Entrance = new GeoPointDocument { Latitude = 0, Longitude = 0 } };
         IEnumerable<ParkItemDocument> rides = Enumerable.Range(1, itemCount).Select(n => Ride($"ride-{n:D3}", true, "Operating"))
-            .Concat(new[] { Ride("hidden-ride", false, "Operating"), Ride("closed-ride", true, "ClosedDefinitively") });
+            .Concat(new[] { Ride("hidden-ride", false, "Operating"), Ride("closed-ride", true, "ClosedDefinitively"), zeroRide });
         await items.InsertManyAsync(rides, cancellationToken: ct);
         string runtimeName = db.DatabaseNamespace.DatabaseName;
         string approvalName = approvalsDb.DatabaseNamespace.DatabaseName;
@@ -838,9 +842,12 @@ public sealed class OfflinePackIntegrationTests(ITestOutputHelper output)
         OfflinePackCatalogReader catalog = new OfflinePackCatalogReader(runtimeDb, settings);
         OfflinePackCatalogProjection projection = Assert.IsType<OfflinePackCatalogProjection>(await catalog.ReadAsync(parkId, "fr", ct));
         Assert.Single(projection.Zones);
-        Assert.Equal(itemCount, projection.Items.Count);
+        Assert.Equal(itemCount + 1, projection.Items.Count);
         Assert.All(projection.Items, x => Assert.Null(x.ZoneId));
         Assert.DoesNotContain(projection.Points, x => x.EntityId == "hidden-ride" || x.EntityId == "closed-ride");
+        // (0,0) is an absent coordinate: the item stays listed, no point is projected.
+        Assert.Contains(projection.Items, x => x.Id == "zero-ride");
+        Assert.DoesNotContain(projection.Points, x => x.EntityId == "zero-ride");
         Assert.Contains(projection.Points, x => x.EntityId == "ride-001" && x.Kind == "entrance" && x.LatitudeE6 == 50_120_000);
         Assert.Null(await catalog.ReadAsync(parkId, "en", ct));
 
