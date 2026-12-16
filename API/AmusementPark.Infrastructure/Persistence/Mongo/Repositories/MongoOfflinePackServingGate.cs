@@ -9,7 +9,7 @@ using MongoDB.Driver;
 
 namespace AmusementPark.Infrastructure.Persistence.Mongo.Repositories;
 
-/// <summary>Read gate for a separately isolated, frozen staging source only.
+/// <summary>Read gate for a frozen epoch. Live writers close it before mutations.
 /// Exclusive durable mutex shared with generation/cleanup, no TTL or lock stealing.
 /// Neither this class nor a public request can open admission or create approval.
 /// The externally controlled source epoch must be closed before any source write.
