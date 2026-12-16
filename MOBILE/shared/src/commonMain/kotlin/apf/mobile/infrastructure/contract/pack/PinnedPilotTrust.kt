@@ -69,6 +69,20 @@ internal class PinnedPilotTrust(
 
     fun trust(): PackTrustSnapshot = snapshot
 
+    /**
+     * Cryptographic evaluation at a past acceptance instant (visit lease issue).
+     * Key and registry validity are judged when the pack was accepted online,
+     * never extended to a new download: install/preview keep using [policy].
+     */
+    fun policyAt(highWater: Long, issued: Instant): PackValidationContext {
+        require(highWater >= 0)
+        require(issued < validUntil) { "pilot_trust_expired" }
+        val context = PackValidationContext(parkId, locale, "essential", platform, appVersion,
+            issued, true, setOf("catalog"), highWater, withdrawals.toSet(), issued)
+        require(snapshot.activeKeys(context).isNotEmpty()) { "pilot_no_active_key" }
+        return context
+    }
+
     fun policy(highWater: Long): PackValidationContext {
         require(highWater >= 0)
         val time = checkNotNull(trustedNow()) { "pilot_clock_untrusted" }

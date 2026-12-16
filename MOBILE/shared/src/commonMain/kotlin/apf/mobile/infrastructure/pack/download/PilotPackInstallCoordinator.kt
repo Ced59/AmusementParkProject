@@ -29,7 +29,14 @@ internal class PilotPackInstallCoordinator(
     suspend fun preview(offer: PilotPackReadiness.Available): CatalogResult<PilotPackPreview> =
         try {
             val highWater = store.highWater()
-            repository.inspectVerifiedOffer(offer, trust, verifierFactory) { policy(highWater) }
+            val retained = store.retainedHighWater()
+            val validationHighWater = if (offer.revisionSequence == highWater && highWater > 0 &&
+                retained?.revisionId == offer.revisionId && store.activeIdentity() == null) {
+                highWater - 1
+            } else {
+                highWater
+            }
+            repository.inspectVerifiedOffer(offer, trust, verifierFactory) { policy(validationHighWater) }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
@@ -70,7 +77,12 @@ internal class PilotPackInstallCoordinator(
             // A fresh offer may renew its short availability deadline, but must not
             // change what the visitor confirmed (scope, revision, size or expiry).
             if (!sameConfirmedPack(confirmed, offer)) return CatalogResult.InvalidResponse
-            if (offer.revisionSequence <= highWater) {
+            val retained = store.retainedHighWater()
+            val exactReinstall = offer.revisionSequence == highWater && highWater > 0 &&
+                retained?.revisionId == offer.revisionId && retained.payloadSha256 == preview.payloadSha256 &&
+                store.activeIdentity() == null
+            val validationHighWater = if (exactReinstall) highWater - 1 else highWater
+            if (offer.revisionSequence <= highWater && !exactReinstall) {
                 // Commit and coroutine cancellation can race after the durable boundary.
                 // Reconcile an exact, freshly verified active identity, not a replayed import.
                 val active = store.activeIdentity()
@@ -81,7 +93,7 @@ internal class PilotPackInstallCoordinator(
             }
             if (!canTransfer(preview.choice)) return CatalogResult.InvalidResponse
             val download = when (val r = repository.downloadVerified(offer, trust, verifierFactory,
-                { policy(highWater) }, preparer, staging, preview, ::canTransfer, progress)) {
+                { policy(validationHighWater) }, preparer, staging, preview, ::canTransfer, progress)) {
                 is CatalogResult.Data -> r.value
                 is CatalogResult.HttpError -> return r
                 CatalogResult.NetworkError -> return CatalogResult.NetworkError
@@ -100,7 +112,7 @@ internal class PilotPackInstallCoordinator(
             }
             if (!sameConfirmedPack(confirmed, current)) return CatalogResult.InvalidResponse
             if (!LocalPackInstallPolicy.isCurrent(current, download.prepared, download.evidence,
-                policy(highWater), highWater)) return CatalogResult.InvalidResponse
+                policy(validationHighWater), highWater, retained)) return CatalogResult.InvalidResponse
             if (!canTransfer(preview.choice)) return CatalogResult.InvalidResponse
             progress(PilotPackProgress.Installing)
             CatalogResult.Data(store.install(download.evidence, current))

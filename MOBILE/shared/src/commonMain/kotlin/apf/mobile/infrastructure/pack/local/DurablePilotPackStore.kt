@@ -8,6 +8,8 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 /**
  * Real Essential bytes, separate from every Dev diagnostic/fixture, account and journal.
@@ -27,6 +29,13 @@ internal class DurablePilotPackStore(
     private val verifierFactory: (Map<String, ByteArray>) -> PackSignatureVerifier,
     gzip: LocalPackGzipDecoder,
     private val openSqlite: (PilotPrivateFile, Boolean, Boolean) -> LocalPackSqliteConnection,
+    // Visit lease ports (owner decision 2026-12-16). Defaults keep fixture
+    // compositions on the fresh-proof path; real compositions must supply all
+    // three. deviceKeySha256 must never create a key on a read path.
+    private val leasePolicy: ((Long, Instant) -> PackValidationContext)? = null,
+    private val leaseIssuance: (() -> Pair<Instant, Long>?)? = null,
+    private val deviceKeySha256: () -> String? = { null },
+    private val wallNow: () -> Instant = { Clock.System.now() },
 ) : ManagedLocalPilotPackStore {
     private val root = baseDirectory.child("apf-pilot-packs-v1")
     private val directory = root.child(scope.parkId + "-" + scope.locale + "-essential")
@@ -50,9 +59,24 @@ internal class DurablePilotPackStore(
         fenced {
             withRegistry { registry ->
                 val state = registry.state()
-                if (!refreshKnownWithdrawals(registry, state)) return@withRegistry null
+                refreshWithdrawals(registry, state)
                 val identity = state.active ?: return@withRegistry null
-                identity.takeIf { !registry.isRevoked(it) && verifyStored(it, it.revisionSequence - 1) != null }
+                identity.takeIf { readableIdentity(registry, state, it) }
+            }
+        }
+    }
+
+    override suspend fun retainedHighWater(): LocalPackIdentity? = withContext(Dispatchers.IO) {
+        fenced { withRegistry { it.retainedHighWater()?.takeIf { retained -> retained.second }?.first } }
+    }
+
+    override suspend fun leaseRefusal(): PilotLeaseRefusal? = withContext(Dispatchers.IO) {
+        fenced {
+            withRegistry { registry ->
+                val state = registry.state()
+                refreshWithdrawals(registry, state)
+                val active = state.active ?: return@withRegistry PilotLeaseRefusal.UNAVAILABLE
+                leaseRefusal(registry, active)
             }
         }
     }
@@ -65,12 +89,20 @@ internal class DurablePilotPackStore(
             withRegistry { registry ->
                 val state = registry.state()
                 persistKnownWithdrawals(registry, state, trust().knownRevisionWithdrawals())
-                val context = currentContext(state.highWater)
+                val retained = registry.retainedHighWater()?.takeIf { it.second }?.first
+                val exactReinstall = retained != null &&
+                    currentOffer.revisionSequence == state.highWater &&
+                    currentOffer.revisionId == retained.revisionId &&
+                    state.active == null && state.previous == null
+                val validationHighWater = if (exactReinstall) state.highWater - 1 else state.highWater
+                val context = currentContext(validationHighWater)
                 persistKnownWithdrawals(registry, state, context.revokedRevisionIds)
                 val pack = evidence.prepare(trust(), verifierFactory, context, preparer)
                 val identity = LocalPackIdentity.from(pack)
-                require(LocalPackInstallPolicy.isCurrent(currentOffer, pack, evidence, context, state.highWater))
-                require(state.contains(identity) && identity.revisionSequence > state.highWater)
+                require(LocalPackInstallPolicy.isCurrent(currentOffer, pack, evidence, context, state.highWater, retained))
+                require(state.contains(identity) &&
+                    (identity.revisionSequence > state.highWater ||
+                        (identity == retained && state.active == null && state.previous == null)))
                 require(pack.manifest.requiredFreeBytes <= directory.usableSpace &&
                     reserveBytes <= directory.usableSpace - pack.manifest.requiredFreeBytes) { "pilot_space" }
 
@@ -97,19 +129,19 @@ internal class DurablePilotPackStore(
                 jobContext.ensureActive()
                 check(registry.activate(identity, { requested ->
                     if (requested == identity) {
-                        val verified = verifyStored(requested, state.highWater)
+                        val verified = verifyStored(requested, validationHighWater)
                         verified != null && LocalPackInstallPolicy.isCurrent(currentOffer, verified, evidence,
-                            currentContext(state.highWater), state.highWater)
+                            currentContext(validationHighWater), state.highWater, retained)
                     } else verifyStored(requested, requested.revisionSequence - 1) != null
-                }) {
+                }, lease = newLease(identity, context)) {
                     // Recheck the independent trust, known revocations and offer deadline
                     // inside the same transaction, before advancing the active pointer.
                     jobContext.ensureActive()
-                    val fresh = currentContext(state.highWater)
+                    val fresh = currentContext(validationHighWater)
                     val verified = readEvidence(identity.revisionSequence)
                         .prepare(trust(), verifierFactory, fresh, preparer)
                     require(LocalPackIdentity.from(verified) == identity &&
-                        LocalPackInstallPolicy.isCurrent(currentOffer, verified, evidence, fresh, state.highWater))
+                        LocalPackInstallPolicy.isCurrent(currentOffer, verified, evidence, fresh, state.highWater, retained))
                     jobContext.ensureActive()
                 }) { "pilot_activation" }
                 syncDirectory(directory)
@@ -130,14 +162,26 @@ internal class DurablePilotPackStore(
             fenced {
                 withRegistry { registry ->
                     val state = registry.state()
-                    if (!refreshKnownWithdrawals(registry, state)) return@withRegistry null
+                    val fresh = refreshWithdrawals(registry, state)
                     if (expected != null && state != expected) return@withRegistry null
                     val active = state.active ?: return@withRegistry null
                     if (registry.isRevoked(active)) return@withRegistry null
+                    // Fresh proof renews the lease; without it, a valid lease still
+                    // authorizes reading the exact accepted revision until expiry.
                     // Only the retained exact active identity can use seq-1 when checking
                     // its existing signature; this NEVER authorizes a new older import.
-                    // An unavailable/corrupt active copy does not authorize an old fallback.
-                    verifyStored(active, active.revisionSequence - 1)?.catalog
+                    if (fresh) {
+                        verifyStored(active, active.revisionSequence - 1)?.also {
+                            renewLeaseIfPossible(registry, active)
+                        }?.catalog
+                    } else {
+                        val lease = registry.lease()
+                        if (leaseRefusal(registry, active, lease) != null) return@withRegistry null
+                        val verified = verifyStored(active, active.revisionSequence - 1,
+                            leaseContext(active, checkNotNull(lease))) ?: return@withRegistry null
+                        registry.touchLease(lease.leaseNow(wallNow()).toString())
+                        verified.catalog
+                    }
                 }
             }
         }
@@ -187,10 +231,14 @@ internal class DurablePilotPackStore(
     // Only independent authenticated policy can persist a withdrawal. HTTP
     // unavailability or an absent catalogue is never interpreted as an irreversible
     // revocation. The registry flag survives policy replacement and process restart.
-    private fun refreshKnownWithdrawals(registry: LocalPackRegistry, state: LocalPackActivationState): Boolean {
+    /**
+     * Persist every known withdrawal first, then try a fresh proof. Returns
+     * true only when a fresh context was established; false leaves the lease
+     * path available and never erases restrictive history.
+     */
+    private fun refreshWithdrawals(registry: LocalPackRegistry, state: LocalPackActivationState): Boolean {
+        persistKnownWithdrawals(registry, state, trust().knownRevisionWithdrawals())
         val context = try {
-            // Permanent approved withdrawals must be recorded before checking time.
-            persistKnownWithdrawals(registry, state, trust().knownRevisionWithdrawals())
             currentContext(state.highWater)
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -199,6 +247,66 @@ internal class DurablePilotPackStore(
         }
         persistKnownWithdrawals(registry, state, context.revokedRevisionIds)
         return true
+    }
+
+    private fun leaseRefusal(registry: LocalPackRegistry, active: LocalPackIdentity,
+                             lease: PilotVisitLease? = registry.lease()): PilotLeaseRefusal? {
+        if (leasePolicy == null) return PilotLeaseRefusal.RECONNECT
+        val known = trust().knownRevisionWithdrawals()
+        return PilotVisitLeasePolicy.refusal(lease, active, registry.isRevoked(active), known,
+            deviceKeySha256(), wallNow())
+    }
+
+    private fun leaseContext(active: LocalPackIdentity, lease: PilotVisitLease): PackValidationContext {
+        val provider = checkNotNull(leasePolicy) { "pilot_lease_unconfigured" }
+        return provider(active.revisionSequence - 1, Instant.parse(lease.issuedUtc)).let {
+            it.copy(revokedRevisionIds = it.revokedRevisionIds + trust().knownRevisionWithdrawals())
+        }.also {
+            require(it.parkId == scope.parkId && it.locale == scope.locale && it.tier == scope.tier &&
+                it.platform == platform && it.capabilities == setOf("catalog") &&
+                it.lastAcceptedSequence == active.revisionSequence - 1 && it.clockTrusted) { "pilot_lease_policy" }
+        }
+    }
+
+    private fun readableIdentity(registry: LocalPackRegistry, state: LocalPackActivationState,
+                                 identity: LocalPackIdentity): Boolean {
+        if (registry.isRevoked(identity)) return false
+        // Fresh context when available; otherwise the lease decision alone.
+        val fresh = try {
+            currentContext(state.highWater)
+            true
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            false
+        }
+        return if (fresh) {
+            verifyStored(identity, identity.revisionSequence - 1) != null
+        } else {
+            val lease = registry.lease()
+            leaseRefusal(registry, identity, lease) == null &&
+                verifyStored(identity, identity.revisionSequence - 1,
+                    leaseContext(identity, checkNotNull(lease))) != null
+        }
+    }
+
+    private fun newLease(identity: LocalPackIdentity, context: PackValidationContext): PilotVisitLease? {
+        val issuance = leaseIssuance?.invoke() ?: return null
+        val fingerprint = deviceKeySha256() ?: return null
+        val issued = maxOf(issuance.first, context.notBeforeTime)
+        return PilotVisitLease(identity, fingerprint, issued.toString(), identity.expiresUtc,
+            issuance.second, maxOf(issued, wallNow()).toString())
+    }
+
+    private fun renewLeaseIfPossible(registry: LocalPackRegistry, active: LocalPackIdentity) {
+        try {
+            val context = currentContext(registry.state().highWater)
+            newLease(active, context)?.let { registry.renewLease(it) }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // Renewal failure never revokes an existing valid lease.
+        }
     }
 
     private fun persistKnownWithdrawals(registry: LocalPackRegistry, state: LocalPackActivationState,
@@ -272,11 +380,12 @@ internal class DurablePilotPackStore(
         require(db.query("PRAGMA synchronous", maximumRows = 1) == listOf(listOf("2")))
     }
 
-    private fun verifyStored(identity: LocalPackIdentity, highWater: Long): PreparedLocalPack? {
+    private fun verifyStored(identity: LocalPackIdentity, highWater: Long,
+                             context: PackValidationContext? = null): PreparedLocalPack? {
         return try {
             identity.validate()
             val pack = readEvidence(identity.revisionSequence)
-                .prepare(trust(), verifierFactory, currentContext(highWater), preparer)
+                .prepare(trust(), verifierFactory, context ?: currentContext(highWater), preparer)
             if (LocalPackIdentity.from(pack) != identity) return null
             val path = revisionDirectory(identity.revisionSequence).child("catalog.db")
             if (!path.isFile || !path.isSafe ||

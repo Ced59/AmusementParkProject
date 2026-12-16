@@ -72,4 +72,22 @@ class LocalPackEvidenceTest {
         assertFalse(LocalPackInstallPolicy.isCurrent(offer, pack, evidence,
             context.copy(revokedRevisionIds = setOf("fixture-r1")), 0))
     }
+
+    @Test fun exactReinstallAfterRemovalRequiresRetainedIdentity() {
+        val evidence = LocalPackEvidence(syntheticEnvelope(payload), raw)
+        val pack = evidence.prepare(trust, verifier, context, preparer)
+        val offer = PilotPackReadiness.Available("fixture-park", "fr", "fixture-r1", 1, end,
+            Instant.parse("2026-12-08T00:00:10Z"), evidence.envelopeBytes, evidence.transferBytes)
+        val retained = LocalPackIdentity.from(pack)
+        // Validation context bound is seq-1 for the exact reinstall.
+        assertTrue(LocalPackInstallPolicy.isCurrent(offer, pack, evidence, context, 1, retained))
+        // No retained identity, substituted identity and revoked all refuse.
+        assertFalse(LocalPackInstallPolicy.isCurrent(offer, pack, evidence, context, 1))
+        assertFalse(LocalPackInstallPolicy.isCurrent(offer, pack, evidence, context, 1,
+            retained.copy(payloadSha256 = "b".repeat(64))))
+        assertFalse(LocalPackInstallPolicy.isCurrent(offer, pack, evidence,
+            context.copy(revokedRevisionIds = setOf("fixture-r1")), 1, retained))
+        // Lower than high-water never reinstalls.
+        assertFalse(LocalPackInstallPolicy.isCurrent(offer, pack, evidence, context, 2, retained))
+    }
 }

@@ -9,6 +9,7 @@ import kotlinx.coroutines.withContext
 import java.security.KeyPairGenerator
 import java.security.KeyStore
 import java.security.PrivateKey
+import java.security.MessageDigest
 import java.security.Signature
 import java.security.spec.ECGenParameterSpec
 
@@ -31,6 +32,19 @@ internal object AndroidPilotDeviceKey : PilotDeviceEnrollment {
             val publicKey = checkNotNull(store.getCertificate(alias)).publicKey
             check(publicKey.algorithm == "EC" && publicKey.encoded.size == 91)
             Base64.encodeToString(publicKey.encoded, Base64.NO_WRAP)
+        }
+    }
+
+    /** SHA-256 of the existing SPKI, or null. Never creates/replaces the key. */
+    fun existingFingerprintSha256(): String? = synchronized(this) {
+        try {
+            val store = KeyStore.getInstance(provider).apply { load(null) }
+            val publicKey = store.getCertificate(alias)?.publicKey ?: return null
+            if (publicKey.algorithm != "EC" || publicKey.encoded.size != 91) return null
+            MessageDigest.getInstance("SHA-256").digest(publicKey.encoded)
+                .joinToString("") { (it.toInt() and 255).toString(16).padStart(2, '0') }
+        } catch (_: Exception) {
+            null
         }
     }
 

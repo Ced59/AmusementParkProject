@@ -31,9 +31,13 @@ data class OfflineInstalledCopy(
     val usable: Boolean,
     /** Detached residual files only; never a usable catalogue or valid expiry. */
     val cleanupPending: Boolean = false,
+    /** Differentiated refusal when not usable; never a generic dead end. */
+    val refusal: OfflineInstalledRefusal? = null,
 )
 
-/** Point-in-time verified summary; not a persistent visit session or a grant for later reads. */
+enum class OfflineInstalledRefusal { EXPIRED, WITHDRAWN, RECONNECT, CLOCK, UNAVAILABLE }
+
+/** Verified summary under a fresh proof or a valid visit lease; never presented as up to date. */
 data class OfflineParkSummary(
     val parkId: String,
     val name: String,

@@ -1,5 +1,6 @@
 package apf.mobile.presentation.features.downloads
 
+import apf.mobile.application.OfflineInstalledRefusal
 import apf.mobile.presentation.designsystem.components.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -18,7 +19,7 @@ internal fun PilotInstalledPanel(holder: PilotInstalledStateHolder) {
         ApfHeading(stringResource(Res.string.pilot_my_downloads))
         Text(holder.parkName, style = MaterialTheme.typography.titleMedium)
         state.summary?.let { verified ->
-            // Point-in-time summary only; no retained authorization or visit session.
+            // Verified under a fresh proof or a valid visit lease; never shown as up to date.
             Column(Modifier.testTag("pilot:local-summary"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(verified.name, style = MaterialTheme.typography.titleMedium)
                 ApfStatus(stringResource(Res.string.pilot_summary_checked))
@@ -33,7 +34,15 @@ internal fun PilotInstalledPanel(holder: PilotInstalledStateHolder) {
             } else {
                 Text(stringResource(Res.string.pilot_language))
                 Text(stringResource(Res.string.pilot_expiry, copy.expiresAtUtc))
-                ApfStatus(stringResource(if (copy.usable) Res.string.pilot_copy_checked else Res.string.pilot_copy_unavailable))
+                ApfStatus(when {
+                    copy.usable -> stringResource(Res.string.pilot_offline_until, copy.expiresAtUtc)
+                    copy.refusal == OfflineInstalledRefusal.EXPIRED ->
+                        stringResource(Res.string.pilot_copy_expired, copy.expiresAtUtc)
+                    copy.refusal == OfflineInstalledRefusal.WITHDRAWN -> stringResource(Res.string.pilot_copy_withdrawn)
+                    copy.refusal == OfflineInstalledRefusal.RECONNECT -> stringResource(Res.string.pilot_copy_reconnect)
+                    copy.refusal == OfflineInstalledRefusal.CLOCK -> stringResource(Res.string.pilot_copy_clock)
+                    else -> stringResource(Res.string.pilot_copy_unavailable)
+                })
             }
             if (copy.usable && !copy.cleanupPending && !state.confirm) {
                 ApfAction(stringResource(Res.string.pilot_open_local), !state.busy, holder::open,

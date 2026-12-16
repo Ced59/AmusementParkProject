@@ -25,8 +25,16 @@ internal class LocalPackRegistry(
                 LocalRegistrySql.statements.filterNot { it == "PRAGMA foreign_keys = ON" }.forEach { db.execute(it) }
             }
         }
-        require(db.query("PRAGMA application_id", maximumRows = 1) == listOf(listOf("1095779922")) &&
-            db.query("PRAGMA user_version", maximumRows = 1) == listOf(listOf("1"))) { "registry_schema" }
+        require(db.query("PRAGMA application_id", maximumRows = 1) == listOf(listOf("1095779922"))) { "registry_schema" }
+        // Additive v1 -> v2 migration (visit lease table). No retroactive lease:
+        // an existing pack needs one online reconnection to issue its lease.
+        val version = db.query("PRAGMA user_version", maximumRows = 1).singleOrNull()?.singleOrNull()
+        if (!initialize && version == "1") {
+            db.transaction {
+                migrationV2.forEach { db.execute(it) }
+            }
+        }
+        require(db.query("PRAGMA user_version", maximumRows = 1) == listOf(listOf("2"))) { "registry_schema" }
         require(db.query("PRAGMA quick_check(1)", maximumRows = 1) == listOf(listOf("ok")) &&
             db.query("PRAGMA foreign_key_check", maximumRows = 1).isEmpty()) { "registry_integrity" }
     }
@@ -54,24 +62,73 @@ internal class LocalPackRegistry(
         return stored.first == identity && stored.second && eligible(identity)
     }
 
+    /** Exact retained high-water identity and non-revoked flag, or null before any install. */
+    fun retainedHighWater(): Pair<LocalPackIdentity, Boolean>? {
+        val current = state()
+        if (current.highWater == 0L) return null
+        return revision(current.highWater)
+    }
+
+    fun lease(): PilotVisitLease? {
+        val row = db.query(
+            "SELECT revision_sequence,revision_id,manifest_sha256,device_key_sha256,issued_utc," +
+                "expires_utc,withdrawal_sequence,last_seen_utc FROM pack_visit_lease WHERE $where",
+            scope, 1).singleOrNull() ?: return null
+        val sequence = requireNotNull(row[0]).toLong()
+        val identity = LocalPackIdentity(parkId, requireNotNull(row[1]), sequence, locale, tier,
+            requireNotNull(row[2]), requireNotNull(row[5]))
+        return PilotVisitLease(identity, requireNotNull(row[3]), requireNotNull(row[4]),
+            requireNotNull(row[5]), requireNotNull(row[6]).toLong(), requireNotNull(row[7]))
+            .also { it.validate() }
+    }
+
+    /** Monotone last-seen touch; never lowers the lease clock bound. */
+    fun touchLease(lastSeenUtc: String) {
+        db.transaction {
+            db.execute("UPDATE pack_visit_lease SET last_seen_utc=? WHERE $where AND last_seen_utc < ?",
+                listOf(lastSeenUtc) + scope + lastSeenUtc)
+        }
+    }
+
+    private fun writeLease(lease: PilotVisitLease?) {
+        db.execute("DELETE FROM pack_visit_lease WHERE $where", scope)
+        if (lease != null) {
+            lease.validate()
+            val identity = lease.identity
+            require(identity.parkId == parkId && identity.locale == locale && identity.tier == tier)
+            db.execute("INSERT INTO pack_visit_lease VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                scope + listOf(identity.revisionSequence, identity.revisionId, identity.payloadSha256,
+                    lease.deviceKeySha256, lease.issuedUtc, lease.expiresUtc,
+                    lease.withdrawalSequence, lease.lastSeenUtc))
+        }
+    }
+
     fun activate(candidate: LocalPackIdentity, eligible: (LocalPackIdentity) -> Boolean,
-                 beforeCommit: () -> Unit = {}): Boolean {
+                 lease: PilotVisitLease? = null, beforeCommit: () -> Unit = {}): Boolean {
         var activated = false
         db.transaction {
             val current = state()
-            val next = LocalPackActivationPolicy.activate(current, candidate) { identity ->
+            val retained = retainedHighWater()?.takeIf { it.second }?.first
+            val next = LocalPackActivationPolicy.activate(current, candidate, retained) { identity ->
                 if (identity == candidate) eligible(identity) else retainedEligible(identity, eligible)
             }
             if (next != null) {
-                // SQL uniqueness also rejects reuse of a revision ID no longer retained.
-                db.execute("INSERT INTO pack_revision VALUES (?,?,?,?,?,?,?,0)",
-                    scope + listOf(candidate.revisionSequence, candidate.revisionId, candidate.payloadSha256, candidate.expiresUtc))
+                // Exact reinstall reuses the retained row; never re-insert it.
+                if (candidate.revisionSequence > current.highWater) {
+                    // SQL uniqueness also rejects reuse of a revision ID no longer retained.
+                    db.execute("INSERT INTO pack_revision VALUES (?,?,?,?,?,?,?,0)",
+                        scope + listOf(candidate.revisionSequence, candidate.revisionId, candidate.payloadSha256, candidate.expiresUtc))
+                }
                 if (current.highWater == 0L) {
                     db.execute("INSERT INTO pack_scope VALUES (?,?,?,?,?,?)",
                         scope + listOf(next.highWater, next.active?.revisionSequence, next.previous?.revisionSequence))
                 } else {
                     writeState(next)
                 }
+                // Lease issued/replaced atomically with activation; a lease for a
+                // different identity is a programming error, never persisted.
+                require(lease == null || lease.identity == candidate) { "lease_identity" }
+                writeLease(lease)
                 beforeCommit()
                 activated = true
             }
@@ -79,12 +136,25 @@ internal class LocalPackRegistry(
         return activated
     }
 
+    /** Renew/replace the lease for the exact active identity after a fresh online proof. */
+    fun renewLease(lease: PilotVisitLease) {
+        db.transaction {
+            val current = state()
+            require(current.active == lease.identity && !isRevoked(lease.identity)) { "lease_renew" }
+            writeLease(lease)
+        }
+    }
+
     fun recover(eligible: (LocalPackIdentity) -> Boolean): LocalPackActivationState {
         var recovered: LocalPackActivationState? = null
         db.transaction {
             val current = state()
             val next = LocalPackActivationPolicy.recover(current) { retainedEligible(it, eligible) }
-            if (next != current) writeState(next)
+            if (next != current) {
+                writeState(next)
+                // A fallback identity has no lease; it needs a fresh online proof.
+                if (next.active != current.active) writeLease(null)
+            }
             recovered = next
         }
         return checkNotNull(recovered)
@@ -104,6 +174,7 @@ internal class LocalPackRegistry(
             val result = LocalPackManagementPolicy.removal(current, confirmed, readerSessionActive)
             if (result == PackRemovalDecision.READY) {
                 writeState(current.copy(active = null, previous = null))
+                writeLease(null)
             }
             decision = result
         }
@@ -122,6 +193,7 @@ internal class LocalPackRegistry(
         require(sequence in 1L..2147483647L)
         db.transaction {
             db.execute("UPDATE pack_revision SET revoked=1 WHERE $where AND revision_sequence=?", scope + sequence)
+            db.execute("DELETE FROM pack_visit_lease WHERE $where AND revision_sequence=?", scope + sequence)
         }
     }
 
@@ -130,3 +202,10 @@ internal class LocalPackRegistry(
             listOf(state.highWater, state.active?.revisionSequence, state.previous?.revisionSequence) + scope)
     }
 }
+
+private val migrationV2 = listOf(
+    "CREATE TABLE pack_visit_lease (\n    park_id TEXT NOT NULL,\n    locale TEXT NOT NULL,\n    tier TEXT NOT NULL,\n    revision_sequence INTEGER NOT NULL CHECK (revision_sequence BETWEEN 1 AND 2147483647),\n    revision_id TEXT NOT NULL CHECK (length(revision_id) BETWEEN 1 AND 96),\n    manifest_sha256 TEXT NOT NULL CHECK (length(manifest_sha256) = 64 AND manifest_sha256 NOT GLOB '*[^0-9a-f]*'),\n    device_key_sha256 TEXT NOT NULL CHECK (length(device_key_sha256) = 64 AND device_key_sha256 NOT GLOB '*[^0-9a-f]*'),\n    issued_utc TEXT NOT NULL,\n    expires_utc TEXT NOT NULL,\n    withdrawal_sequence INTEGER NOT NULL CHECK (withdrawal_sequence >= 0),\n    last_seen_utc TEXT NOT NULL,\n    PRIMARY KEY (park_id,locale,tier),\n    FOREIGN KEY (park_id,locale,tier,revision_sequence)\n        REFERENCES pack_revision(park_id,locale,tier,revision_sequence)\n)",
+    "CREATE TRIGGER lease_bounded BEFORE INSERT ON pack_visit_lease\nWHEN NEW.expires_utc > (SELECT catalog_expires_utc FROM pack_revision\n    WHERE park_id=NEW.park_id AND locale=NEW.locale AND tier=NEW.tier\n      AND revision_sequence=NEW.revision_sequence)\n  OR NEW.revision_id <> (SELECT revision_id FROM pack_revision\n    WHERE park_id=NEW.park_id AND locale=NEW.locale AND tier=NEW.tier\n      AND revision_sequence=NEW.revision_sequence)\n  OR NEW.manifest_sha256 <> (SELECT manifest_sha256 FROM pack_revision\n    WHERE park_id=NEW.park_id AND locale=NEW.locale AND tier=NEW.tier\n      AND revision_sequence=NEW.revision_sequence)\nBEGIN SELECT RAISE(ABORT, 'lease_identity'); END",
+    "CREATE TRIGGER lease_immutable BEFORE UPDATE ON pack_visit_lease\nWHEN NEW.park_id <> OLD.park_id OR NEW.locale <> OLD.locale OR NEW.tier <> OLD.tier\n    OR NEW.revision_sequence <> OLD.revision_sequence OR NEW.revision_id <> OLD.revision_id\n    OR NEW.manifest_sha256 <> OLD.manifest_sha256 OR NEW.device_key_sha256 <> OLD.device_key_sha256\n    OR NEW.issued_utc <> OLD.issued_utc OR NEW.expires_utc <> OLD.expires_utc\n    OR NEW.withdrawal_sequence <> OLD.withdrawal_sequence OR NEW.last_seen_utc < OLD.last_seen_utc\nBEGIN SELECT RAISE(ABORT, 'lease_immutable'); END",
+    "PRAGMA user_version = 2",
+)

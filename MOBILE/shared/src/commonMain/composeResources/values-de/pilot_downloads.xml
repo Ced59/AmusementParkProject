@@ -32,4 +32,9 @@
     <string name="pilot_device_hint">Der öffentliche Schlüssel identifiziert diese Installation. Beim Anzeigen werden keine Daten gesendet oder Zugriffsrechte erteilt.</string>
     <string name="pilot_device_show">Öffentlichen Schlüssel anzeigen</string>
     <string name="pilot_device_failed">Öffentlicher Schlüssel nicht verfügbar.</string>
+    <string name="pilot_offline_until">Offline lesbar bis %1$s (UTC).</string>
+    <string name="pilot_copy_expired">Dieser Katalog ist am %1$s (UTC) abgelaufen. Verbinde dich erneut, um ihn zu aktualisieren.</string>
+    <string name="pilot_copy_withdrawn">Dieser Katalog wurde zurückgezogen.</string>
+    <string name="pilot_copy_reconnect">Verbinde dich einmal erneut, um das Offline-Lesen zu reaktivieren.</string>
+    <string name="pilot_copy_clock">Die Gerätezeit scheint falsch zu sein. Prüfe sie und verbinde dich dann erneut.</string>
 </resources>

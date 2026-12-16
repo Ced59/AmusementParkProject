@@ -54,7 +54,8 @@ internal class AndroidPilotComposition private constructor(
                     { ByteArray(32).also(random::nextBytes) }, source::sample, clock::now, transport::exchange)
                 val trust = PilotWithdrawalTrust(pinned, withdrawals)
                 val client = PilotPackClient("android", appVersion).also { require(it.isValid()) }
-                val store = AndroidPilotPackStore(app, scope, trust::trust, trust::policy)
+                val store = AndroidPilotPackStore(app, scope, trust::trust, trust::policy,
+                        trust::leasePolicy, trust::leaseIssuance, AndroidPilotDeviceKey::existingFingerprintSha256)
                 val staging = AndroidPilotChunkStaging(app, scope)
                 val admission = AndroidPilotAdmission(app)
                 val http = createPlatformClient()
@@ -70,10 +71,9 @@ internal class AndroidPilotComposition private constructor(
                         repository, coordinator, store, admission::sample,
                         deviceEnrollment = AndroidPilotDeviceKey,
                         refreshTrustedTime = { clock.refresh() && withdrawals.refresh() },
-                        restoreTrustedTime = {
-                            val loaded = withdrawals.recheckLocal()
-                            clock.restore() && loaded && withdrawals.freshSnapshot() != null
-                        }))
+                        // Local restore only: known restrictions, never a freshness
+                        // requirement for opening an already accepted pack (lease).
+                        restoreTrustedTime = { withdrawals.recheckLocal() }))
                 } catch (failure: Throwable) {
                     http.close()
                     throw failure

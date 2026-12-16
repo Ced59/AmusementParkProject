@@ -32,4 +32,9 @@
     <string name="pilot_device_hint">La chiave pubblica identifica questa installazione. Visualizzarla non invia dati e non concede accesso.</string>
     <string name="pilot_device_show">Mostra chiave pubblica</string>
     <string name="pilot_device_failed">Chiave pubblica non disponibile.</string>
+    <string name="pilot_offline_until">Leggibile offline fino al %1$s (UTC).</string>
+    <string name="pilot_copy_expired">Questo catalogo è scaduto il %1$s (UTC). Riconnettiti per aggiornarlo.</string>
+    <string name="pilot_copy_withdrawn">Questo catalogo è stato ritirato.</string>
+    <string name="pilot_copy_reconnect">Riconnettiti una volta per riattivare la lettura offline.</string>
+    <string name="pilot_copy_clock">L’ora del dispositivo sembra errata. Controllala, poi riconnettiti.</string>
 </resources>

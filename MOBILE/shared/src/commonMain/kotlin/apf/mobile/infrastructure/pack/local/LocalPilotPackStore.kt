@@ -10,6 +10,8 @@ internal const val PILOT_LOCAL_RESERVE_BYTES = 8L * 1024 * 1024
 internal interface LocalPilotPackStore {
     suspend fun highWater(): Long
     suspend fun activeIdentity(): LocalPackIdentity?
+    /** Exact non-revoked retained high-water identity, for reinstall after removal. */
+    suspend fun retainedHighWater(): LocalPackIdentity? = null
     suspend fun install(evidence: LocalPackEvidence, currentOffer: PilotPackReadiness.Available): LocalPackIdentity
     suspend fun readActive(): LocalPackCatalog?
 }
@@ -20,6 +22,8 @@ internal interface ManagedLocalPilotPackStore : LocalPilotPackStore {
     suspend fun removalSnapshot(): LocalPackActivationState
     suspend fun managementSnapshot(): PilotPackManagementSnapshot
     suspend fun readActiveFor(expected: LocalPackActivationState): LocalPackCatalog?
+    /** Differentiated lease refusal for the installed copy, null when readable. */
+    suspend fun leaseRefusal(): PilotLeaseRefusal? = PilotLeaseRefusal.UNAVAILABLE
     suspend fun remove(confirmed: LocalPackActivationState): PilotPackRemovalResult
 }
 

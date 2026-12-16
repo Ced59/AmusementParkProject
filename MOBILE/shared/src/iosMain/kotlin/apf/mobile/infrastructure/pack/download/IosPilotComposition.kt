@@ -56,7 +56,7 @@ internal class IosPilotComposition private constructor(
                     ::nonce, source::sample, clock::now, transport::exchange)
                 val trust = PilotWithdrawalTrust(pinned, withdrawals)
                 val client = PilotPackClient("ios", appVersion).also { require(it.isValid()) }
-                val store = IosPilotPackStore(scope, trust::trust, trust::policy)
+                val store = IosPilotPackStore(scope, trust::trust, trust::policy, trust::leasePolicy, trust::leaseIssuance)
                 val staging = IosPilotChunkStaging(scope)
                 val http = createPlatformClient()
                 try {
@@ -71,10 +71,8 @@ internal class IosPilotComposition private constructor(
                         return IosPilotComposition(http, clockHttp, clock, withdrawals, admission,
                             PilotOfflineDownloads(parkId, parkName, repository, coordinator, store, admission::sample,
                                 refreshTrustedTime = { clock.refresh() && withdrawals.refresh() },
-                                restoreTrustedTime = {
-                                    val loaded = withdrawals.recheckLocal()
-                                    clock.restore() && loaded && withdrawals.freshSnapshot() != null
-                                }))
+                                // Local restore only; lease path needs no freshness.
+                                restoreTrustedTime = { withdrawals.recheckLocal() }))
                     } catch (failure: Throwable) {
                         admission.close()
                         throw failure

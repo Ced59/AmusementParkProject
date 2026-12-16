@@ -89,7 +89,15 @@ internal class PilotOfflineDownloads(
             OfflineInstalledCopy("fr", "", false, cleanupPending = true)
         } else {
             val active = store.activeIdentity()
-            OfflineInstalledCopy(identity.locale, identity.expiresUtc, active == identity)
+            val usable = active == identity
+            OfflineInstalledCopy(identity.locale, identity.expiresUtc, usable,
+                refusal = if (usable) null else when (store.leaseRefusal()) {
+                    PilotLeaseRefusal.EXPIRED -> OfflineInstalledRefusal.EXPIRED
+                    PilotLeaseRefusal.WITHDRAWN -> OfflineInstalledRefusal.WITHDRAWN
+                    PilotLeaseRefusal.RECONNECT -> OfflineInstalledRefusal.RECONNECT
+                    PilotLeaseRefusal.CLOCK -> OfflineInstalledRefusal.CLOCK
+                    else -> OfflineInstalledRefusal.UNAVAILABLE
+                })
         }
         // Check the registry and pending state again; never bind changed state.
         if (store.managementSnapshot() != management) return@exclusive CatalogResult.InvalidResponse
