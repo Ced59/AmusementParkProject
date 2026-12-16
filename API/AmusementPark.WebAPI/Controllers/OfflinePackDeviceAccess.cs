@@ -32,12 +32,18 @@ public sealed class OfflinePackDeviceAccess(IHostEnvironment environment, Offlin
         http.Response.Headers.CacheControl = "no-store, no-transform";
         http.Response.Headers.XContentTypeOptions = "nosniff";
         context.Result = new NotFoundResult();
-        if (grant is null || !environment.IsProduction() || !Active() || !InScope(request, grant)) return;
+        if (grant is null || !environment.IsProduction() || !Active() || !InScope(request, grant))
+        {
+            return;
+        }
 
         if (!request.Headers.ContainsKey(Challenge) && !request.Headers.ContainsKey(Proof))
         {
             string? nonce = Issue();
-            if (nonce is null) return;
+            if (nonce is null)
+            {
+                return;
+            }
             http.Response.Headers[Challenge] = nonce;
             http.Response.Headers.WWWAuthenticate = "APF-Device";
             context.Result = new UnauthorizedResult();
@@ -46,7 +52,10 @@ public sealed class OfflinePackDeviceAccess(IHostEnvironment environment, Offlin
 
         string token = request.Headers[Challenge].ToString();
         string proof = request.Headers[Proof].ToString();
-        if (token.Length != 64 || proof.Length is < 16 or > 144 || !Consume(token)) return;
+        if (token.Length != 64 || proof.Length is < 16 or > 144 || !Consume(token))
+        {
+            return;
+        }
         string message = string.Join("\n", "apf-dev-pack-v1", token, request.Method,
             request.Path.Value + request.QueryString.Value, request.Headers.Range.ToString(),
             request.Headers.IfRange.ToString(), request.Headers.IfNoneMatch.ToString());
@@ -74,7 +83,10 @@ public sealed class OfflinePackDeviceAccess(IHostEnvironment environment, Offlin
 
     private static bool InScope(HttpRequest request, OfflinePackDeviceGrant device)
     {
-        if (request.Method is not ("GET" or "HEAD")) return false;
+        if (request.Method is not ("GET" or "HEAD"))
+        {
+            return false;
+        }
         string query = $"?platform=android&appVersion={device.AppVersion}&capabilities=catalog";
         if (request.Path.Value == "/mobile/offline-packs/catalogue")
         {
@@ -94,7 +106,10 @@ public sealed class OfflinePackDeviceAccess(IHostEnvironment environment, Offlin
             {
                 pending.Remove(key);
             }
-            if (pending.Count >= 128) return null;
+            if (pending.Count >= 128)
+            {
+                return null;
+            }
             string token = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
             return pending.TryAdd(token, now) ? token : null;
         }
@@ -104,7 +119,10 @@ public sealed class OfflinePackDeviceAccess(IHostEnvironment environment, Offlin
     {
         lock (pending)
         {
-            if (!pending.Remove(token, out long issued)) return false;
+            if (!pending.Remove(token, out long issued))
+            {
+                return false;
+            }
             TimeSpan age = clock.GetElapsedTime(issued);
             return age >= TimeSpan.Zero && age < Lifetime;
         }

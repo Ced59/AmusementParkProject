@@ -54,7 +54,10 @@ public sealed class OfflinePackServingSettings
 
     private static bool IsDeviceKey(string value)
     {
-        if (value is not { Length: 124 }) return false;
+        if (value is not { Length: 124 })
+        {
+            return false;
+        }
         try
         {
             byte[] bytes = Convert.FromBase64String(value);
