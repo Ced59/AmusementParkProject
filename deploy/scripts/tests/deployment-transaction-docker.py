@@ -57,8 +57,11 @@ def main():
         fixture_images = {version: f"{project}-fixture:{version}" for version in ("old", "new")}
         # Same server/runtime, two genuinely distinct immutable image IDs. The
         # version is baked into each image, not switched by runtime mock data.
+        # CI pre-pulls the digest-pinned GHCR mirror (tools/ci/ci-images.env);
+        # the floating-tag default only serves manual runs outside CI.
+        node_image = os.environ.get("CI_IMAGE_NODE", "node:24-alpine")
         (directory / "fixture/Dockerfile").write_text(
-            "FROM node:24-alpine\nARG FIXTURE_VERSION\nENV FIXTURE_VERSION=$FIXTURE_VERSION\n")
+            f"FROM {node_image}\nARG FIXTURE_VERSION\nENV FIXTURE_VERSION=$FIXTURE_VERSION\n")
         for version, image in fixture_images.items():
             subprocess.run(["docker", "build", "--build-arg", "FIXTURE_VERSION=" + version,
                             "-t", image, str(directory / "fixture")], check=True)

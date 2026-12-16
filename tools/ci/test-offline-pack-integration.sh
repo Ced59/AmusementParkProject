@@ -28,16 +28,18 @@ export MINIO_ROOT_USER=apf-fixture
 export MINIO_ROOT_PASSWORD="$(openssl rand -hex 24)"
 # Official historical images are no longer reliably available (Quay 401).
 # Compile the corresponding upstream release via the Go module checksum database.
-# No production registry, credential or third-party mirror is involved.
+# Test images come from the private GHCR mirror pinned by digest in
+# tools/ci/ci-images.env (pre-pulled by the workflow); the floating-tag
+# defaults below only serve manual runs outside CI.
 docker run --rm --cpus 2 --memory 4g \
   -e CGO_ENABLED=0 -e GOMAXPROCS=2 -e GOGC=50 -e GOBIN=/out \
   -e GOPROXY=https://proxy.golang.org -e GOSUMDB=sum.golang.org -e GOTOOLCHAIN=local \
-  -v "$fixture_dir:/out" golang:1.24.2 \
+  -v "$fixture_dir:/out" "${CI_IMAGE_GOLANG:-golang:1.24.2}" \
   sh -ec 'go install -p 2 github.com/minio/minio@v0.0.0-20250723155402-7ced9663e6a7; go install -p 2 github.com/minio/mc@v0.0.0-20250721052808-ee72571936f1'
 test -x "$fixture_dir/minio"
 test -x "$fixture_dir/mc"
-docker run --rm -v "$fixture_dir:/fixture:ro" golang:1.24.2 go version -m /fixture/minio | grep -F 'v0.0.0-20250723155402-7ced9663e6a7'
-docker run --rm -v "$fixture_dir:/fixture:ro" golang:1.24.2 go version -m /fixture/mc | grep -F 'v0.0.0-20250721052808-ee72571936f1'
+docker run --rm -v "$fixture_dir:/fixture:ro" "${CI_IMAGE_GOLANG:-golang:1.24.2}" go version -m /fixture/minio | grep -F 'v0.0.0-20250723155402-7ced9663e6a7'
+docker run --rm -v "$fixture_dir:/fixture:ro" "${CI_IMAGE_GOLANG:-golang:1.24.2}" go version -m /fixture/mc | grep -F 'v0.0.0-20250721052808-ee72571936f1'
 # Constrain generation, not compilation: both services and test process share
 # two CPUs from the actual runner affinity, plus separate service memory ceilings.
 cpu_set="$(python3 -c 'import os; cpus=sorted(os.sched_getaffinity(0)); assert len(cpus)>=2; print(",".join(map(str,cpus[:2])))')"
@@ -53,8 +55,8 @@ sudo -n mkdir "$minio_data/objects"
 capacity="$(df -B1 --output=size "$minio_data" | tail -1 | tr -d ' ')"
 [[ "$capacity" =~ ^[0-9]+$ && "$capacity" -ge 1073741824 && "$capacity" -le 2147483648 ]]
 echo "APF_OFFLINE_RESOURCE fixture_shared_cpus=$cpu_set minio_fs_capacity_bytes=$capacity service_memory_limit_bytes=805306368"
-mongo_id="$(docker run --rm -d --memory 768m --memory-swap 768m --cpus 1 --cpuset-cpus "$cpu_set" -e MONGO_INITDB_ROOT_USERNAME -e MONGO_INITDB_ROOT_PASSWORD -p 127.0.0.1::27017 mongo:8.0)"
-minio_id="$(docker run --rm -d --memory 768m --memory-swap 768m --cpus 1 --cpuset-cpus "$cpu_set" -e MINIO_ROOT_USER -e MINIO_ROOT_PASSWORD -p 127.0.0.1::9000 -v "$fixture_dir/minio:/fixture/minio:ro" -v "$minio_data/objects:/data" --entrypoint /fixture/minio golang:1.24.2 server /data --address :9000 --console-address :9001)"
+mongo_id="$(docker run --rm -d --memory 768m --memory-swap 768m --cpus 1 --cpuset-cpus "$cpu_set" -e MONGO_INITDB_ROOT_USERNAME -e MONGO_INITDB_ROOT_PASSWORD -p 127.0.0.1::27017 "${CI_IMAGE_MONGO:-mongo:8.0}")"
+minio_id="$(docker run --rm -d --memory 768m --memory-swap 768m --cpus 1 --cpuset-cpus "$cpu_set" -e MINIO_ROOT_USER -e MINIO_ROOT_PASSWORD -p 127.0.0.1::9000 -v "$fixture_dir/minio:/fixture/minio:ro" -v "$minio_data/objects:/data" --entrypoint /fixture/minio "${CI_IMAGE_GOLANG:-golang:1.24.2}" server /data --address :9000 --console-address :9001)"
 export APF_OFFLINE_FIXTURE_MONGO_PORT="$(docker port "$mongo_id" 27017/tcp | sed 's/.*://')"
 export APF_OFFLINE_FIXTURE_MINIO_PORT="$(docker port "$minio_id" 9000/tcp | sed 's/.*://')"
 export APF_OFFLINE_FIXTURE_MINIO_PASSWORD="$MINIO_ROOT_PASSWORD"

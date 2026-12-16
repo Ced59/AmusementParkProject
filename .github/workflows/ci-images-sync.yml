@@ -1,0 +1,110 @@
+name: Sync CI test images to GHCR mirror
+
+# Copies the third-party test images recorded in tools/ci/ci-images.env
+# to the private GHCR mirror, by digest, so CI jobs never depend on
+# anonymous Docker Hub pulls (rate-limited per shared runner IP).
+# Runs only from master: manually, or automatically when the recorded
+# digests change on master. No secret beyond the ephemeral GITHUB_TOKEN.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+    paths:
+      - tools/ci/ci-images.env
+      - .github/workflows/ci-images-sync.yml
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: ci-images-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Mirror CI test images by digest
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/master'
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Login to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install skopeo
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends skopeo
+
+      - name: Copy recorded digests to the mirror and verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          source tools/ci/ci-images.env
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+
+          copy_with_retry() {
+            local source_reference="$1" destination_reference="$2" attempt
+            for attempt in 1 2 3; do
+              if skopeo copy --all --preserve-digests \
+                  --dest-authfile "${HOME}/.docker/config.json" \
+                  "docker://${source_reference}" \
+                  "docker://${destination_reference}"; then
+                return 0
+              fi
+              if [[ "${attempt}" -lt 3 ]]; then
+                echo "Copy of ${source_reference} failed (attempt ${attempt}/3), retrying..." >&2
+                sleep $((attempt * 30))
+              fi
+            done
+            return 1
+          }
+
+          for name in nginx node alpine golang mongo; do
+            upper="${name^^}"
+            upstream_var="CI_IMAGE_${upper}_UPSTREAM"
+            tag_var="CI_IMAGE_${upper}_TAG"
+            digest_var="CI_IMAGE_${upper}_DIGEST"
+            upstream="${!upstream_var}"
+            tag="${!tag_var}"
+            digest="${!digest_var}"
+            mirror="ghcr.io/${owner}/ci-mirror/${name}:${tag}"
+
+            if [[ ! "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+              echo "::error::Invalid digest recorded for ${name}: '${digest}'"
+              exit 1
+            fi
+
+            # Fail closed if upstream moved: the recorded digest is the
+            # reviewed content, a moved tag requires a digest-update PR.
+            actual="$(skopeo inspect --format '{{.Digest}}' "docker://${upstream}:${tag}")"
+            if [[ "${actual}" != "${digest}" ]]; then
+              echo "::error::Upstream ${upstream}:${tag} now resolves to ${actual}, but tools/ci/ci-images.env records ${digest}. Open a digest-update PR instead of mirroring unreviewed content."
+              exit 1
+            fi
+
+            copy_with_retry "${upstream}@${digest}" "${mirror}"
+
+            mirrored="$(skopeo inspect --authfile "${HOME}/.docker/config.json" --format '{{.Digest}}' "docker://${mirror}")"
+            if [[ "${mirrored}" != "${digest}" ]]; then
+              echo "::error::Mirror ${mirror} serves ${mirrored}, expected ${digest}."
+              exit 1
+            fi
+            echo "Mirrored ${name}: ${mirror}@${digest}"
+          done
+
+          {
+            echo "### CI image mirror synchronized"
+            echo ""
+            echo "All recorded digests are mirrored under \`ghcr.io/${owner}/ci-mirror/\`."
+            echo "First synchronization only: confirm each package stays private and grant this repository Actions access in the package settings, otherwise later workflow runs cannot pull."
+          } >> "${GITHUB_STEP_SUMMARY}"
