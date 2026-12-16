@@ -116,7 +116,15 @@ public sealed class OfflinePackCatalogReader(IMongoDatabase database, MongoDbSet
         {
             return;
         }
-        points.Add(new(entity, id, kind, (long)Math.Round(lat * 1_000_000, MidpointRounding.AwayFromZero),
-            (long)Math.Round(lon * 1_000_000, MidpointRounding.AwayFromZero)));
+        long latitudeE6 = (long)Math.Round(lat * 1_000_000, MidpointRounding.AwayFromZero);
+        long longitudeE6 = (long)Math.Round(lon * 1_000_000, MidpointRounding.AwayFromZero);
+        // (0,0) is the catalogue's absent-coordinate sentinel, not a real position
+        // (IMP-002 audit definition of a valid point): omit it like any invalid
+        // point so it can never enter an approved fingerprint.
+        if (latitudeE6 == 0 && longitudeE6 == 0)
+        {
+            return;
+        }
+        points.Add(new(entity, id, kind, latitudeE6, longitudeE6));
     }
 }

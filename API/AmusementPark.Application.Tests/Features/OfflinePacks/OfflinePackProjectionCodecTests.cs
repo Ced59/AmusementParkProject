@@ -32,6 +32,12 @@ public sealed class OfflinePackProjectionCodecTests
         { Zones = new[] { p.Zones[0], p.Zones[0] } }));
         Assert.Throws<FormatException>(() => OfflinePackProjectionCodec.Encode(p with
         { Points = new[] { p.Points[0] with { LatitudeE6 = 91_000_000 } } }));
+        // (0,0) is an absent coordinate (IMP-002), not a position in the Gulf of Guinea.
+        Assert.Throws<FormatException>(() => OfflinePackProjectionCodec.Encode(p with
+        { Points = new[] { p.Points[0] with { LatitudeE6 = 0, LongitudeE6 = 0 } } }));
+        // A single zero axis stays a valid coordinate.
+        OfflinePackProjectionCodec.Encode(p with
+        { Points = new[] { p.Points[0] with { LatitudeE6 = 0 } } });
         Assert.Throws<FormatException>(() => OfflinePackProjectionCodec.Encode(p with
         { Zones = Enumerable.Repeat(p.Zones[0], 257).ToArray() }));
         p.Park.IsVisible = false;

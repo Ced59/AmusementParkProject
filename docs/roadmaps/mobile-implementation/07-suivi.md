@@ -167,3 +167,5 @@ Le lot IMP-021 est exécuté en draft de convergence ([#1445](https://github.com
 | LAB | Lots conditionnels indépendants | Non engagé | — |
 
 > Mise à jour #1468 (16/12/2026) : le nettoyage borné et exclusif des objets orphelins est clôturé par la PR [#1468](https://github.com/Ced59/AmusementParkProject/pull/1468) elle-même (configuration désactivée par défaut, aucun objet supprimé en production par son déploiement ; activation toujours soumise à audit des droits, capacité physique et procédure de récupération). La mention « Ouverte » ci-dessus décrit l'état au moment de la synthèse du 16/12.
+>
+> Note coordonnée (0,0) (16/12/2026) : écart relevé entre l'audit IMP-002, qui exclut (0,0) des points valides, et le lecteur catalogue du pack Essential, qui l'acceptait. La PR portant cette note aligne le code sur l'audit : le lecteur omet (0,0) comme une coordonnée absente (l'élément reste listé, sans point) et le codec refuse toute projection contenant un point (0,0), afin qu'aucun point faux n'entre dans une empreinte approuvée. Gate B toujours non franchie, aucun vrai pack diffusé.
