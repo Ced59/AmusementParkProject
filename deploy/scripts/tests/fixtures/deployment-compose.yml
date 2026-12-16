@@ -36,7 +36,7 @@ services:
       timeout: 2s
       retries: 90
   edge:
-    image: nginx:1.29-alpine
+    image: ${CI_IMAGE_NGINX:-nginx:1.29-alpine}
     container_name: ${COMPOSE_PROJECT_NAME}-edge
     command: ["sh", "-ec", "ln -sf /etc/nginx/amusementpark/seo-static-true.conf /tmp/seo-static-routing.conf; exec nginx -c /etc/nginx/amusementpark/edge.conf -g 'daemon off;'"]
     ports: ["127.0.0.1:${PUBLIC_HTTP_PORT}:4000"]
@@ -48,11 +48,11 @@ services:
       timeout: 2s
       retries: 30
   mongodb:
-    image: alpine:3.22
+    image: ${CI_IMAGE_ALPINE:-alpine:3.22}
     command: ["sleep", "infinity"]
     networks: [backend_private]
   minio:
-    image: alpine:3.22
+    image: ${CI_IMAGE_ALPINE:-alpine:3.22}
     command: ["sleep", "infinity"]
     networks: [backend_private]
 networks:

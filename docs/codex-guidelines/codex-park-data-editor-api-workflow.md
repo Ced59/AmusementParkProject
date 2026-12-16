@@ -1,16 +1,18 @@
-# Workflow API autonome réservé à Codex
+# Workflow API autonome réservé à Codex et Muse
 
-Version : **2026-08-13-r5**
+Version : **2026-08-13-r6**
 
 Rôle : **PARK_DATA_EDITOR**
 
-Client : `tools/codex/park-data-editor.ps1`
+Clients officiels : `tools/codex/park-data-editor.ps1` (Windows) et `tools/codex/park-data-editor.mjs` (Linux, zéro dépendance)
 
-Ce document complète le parcours officiel des étapes 0 à 9 lorsque **Codex** exécute lui-même les exports, Preview, Apply, contrôles et uploads par API. Il ne remplace aucune règle éditoriale ou métier des fichiers `park-data-integration-steps/`.
+Ce document complète le parcours officiel des étapes 0 à 9 lorsque **Codex** ou **Muse** exécute lui-même les exports, Preview, Apply, contrôles et uploads par API. Il ne remplace aucune règle éditoriale ou métier des fichiers `park-data-integration-steps/`.
+
+Dans tout ce document, « l’opérateur » désigne Codex ou Muse, seuls autorisés à utiliser un jeton technique `PARK_DATA_EDITOR`, dans le même périmètre borné et avec les mêmes garde-fous. Les mentions historiques de Codex valent pour les deux opérateurs, sauf le coffre d’identifiants Windows et les actions `SaveAccountCredential`, `RegisterAccount`, `CreateToken`, `SaveToken` et `ClearToken`, qui restent propres au client PowerShell : Muse ne reçoit son jeton que par la remise chiffrée décrite plus bas, ne manipule jamais le mot de passe du compte et ne crée, ne stocke ni ne renouvelle aucun jeton. Une publication de parc, d’article ou Facebook exige toujours une instruction explicite séparée du propriétaire, quel que soit l’opérateur.
 
 ## Contrat de la commande `Complète le parc <nom>`
 
-Cette commande courte autorise Codex à :
+Cette commande courte autorise l’opérateur à :
 
 - rechercher le parc et ses doublons ;
 - exécuter toutes les étapes 0 à 9 applicables, en autant de lots bornés que nécessaire ;
@@ -18,13 +20,13 @@ Cette commande courte autorise Codex à :
 - exécuter Preview/Apply, importer les images, contrôler chaque réponse, tenir un état local consolidé et corriger jusqu’à un audit final propre, précédé d’un export complet frais ;
 - fournir un tableau de couverture chiffré et un état `prêt pour publication`.
 
-Elle n’autorise pas Codex à publier le parc, ses nouveaux contenus ou ses images, supprimer, masquer un parc déjà public, nettoyer une entité legacy ambiguë, gérer des utilisateurs ni appeler une route d’administration extérieure aux surfaces autorisées. La publication exige une nouvelle instruction explicite après l’audit de l’étape 9.
+Elle n’autorise pas l’opérateur à publier le parc, ses nouveaux contenus ou ses images, supprimer, masquer un parc déjà public, nettoyer une entité legacy ambiguë, gérer des utilisateurs ni appeler une route d’administration extérieure aux surfaces autorisées. La publication exige une nouvelle instruction explicite après l’audit de l’étape 9.
 
 Codex ne demande pas à l’utilisateur de relancer manuellement chaque étape. Il consigne les étapes non applicables et continue. Il s’arrête seulement lorsqu’une décision matérielle du propriétaire est nécessaire, que l’identité reste ambiguë, que les droits techniques manquent ou qu’un blocage ne peut pas être corrigé dans le périmètre autorisé.
 
 ## Isolation obligatoire du workflow ChatGPT
 
-Ce complément est réservé à Codex authentifié avec un jeton technique `PARK_DATA_EDITOR`.
+Ce complément est réservé à Codex et Muse authentifiés avec un jeton technique `PARK_DATA_EDITOR`.
 
 ChatGPT conserve exactement le workflow existant : l’utilisateur lui fournit les exports actualisés, ChatGPT livre les JSON bornés, et les images externes continuent à passer par les champs d’images distantes du Park Graph Upsert et son processeur actuel. ChatGPT ne doit ni utiliser le client technique, ni télécharger localement une image, ni appeler les endpoints `park-data-editor/*`.
 
@@ -46,7 +48,9 @@ Cette isolation ne crée aucune différence de qualité : logo, couverture des a
 
 Le compte déjà provisionné pour ce parcours est `admin@amusement-parks.fun`, auquel le propriétaire attribue le droit spécifique `PARK_DATA_EDITOR`. Ne jamais lancer `RegisterAccount` pour cette adresse existante et ne jamais inscrire son mot de passe ou un jeton dans le dépôt.
 
-Au début d’une commande de complétude :
+Pour Muse, cette section se réduit à la remise chiffrée : aucun coffre Windows, aucun mot de passe, aucune création ni renouvellement de jeton par le client ; un jeton absent, expiré ou révoqué impose une nouvelle remise du propriétaire.
+
+Au début d’une commande de complétude (parcours Windows/Codex) :
 
 1. Utiliser d’abord le jeton technique déjà chiffré localement et vérifier l’accès avec une lecture autorisée comme `SearchParks`.
 2. Si aucun jeton local n’existe, si son expiration naturelle est connue ou si un nouveau jeton a été explicitement demandé, utiliser `CreateToken`. Le client se connecte alors avec les identifiants de `admin@amusement-parks.fun` conservés dans le coffre local Windows, obtient un JWT court, crée un jeton `PARK_DATA_EDITOR`, le chiffre localement et n’en affiche jamais la valeur.
@@ -79,13 +83,13 @@ Cette procédure s’applique uniquement si le coffre local n’a pas encore ét
 
 Aucune session de navigateur n’est nécessaire à Codex. `SaveToken` reste disponible pour importer exceptionnellement un jeton créé par un autre client, toujours par le pipeline et sans l’afficher.
 
-### Remise chiffrée depuis un téléphone vers Codex Cloud
+### Remise chiffrée depuis un téléphone vers Codex Cloud ou Muse
 
-Lorsque Codex travaille sur Linux sans le coffre Windows du propriétaire, le titulaire du compte `PARK_DATA_EDITOR` peut ouvrir **son propre profil** sur le site, coller une clé publique fournie par Codex, puis créer un jeton de 30 jours. Le navigateur chiffre immédiatement le secret avec RSA-OAEP/SHA-256 et ne montre que le paquet `APF-PDE1.…`. L’API existante n’autorise cette création qu’avec le JWT du titulaire du rôle ; la fiche administrateur d’un autre utilisateur ne peut pas créer de jeton pour lui.
+Lorsque l’opérateur travaille sur Linux sans le coffre Windows du propriétaire — Codex Cloud ou Muse —, le titulaire du compte `PARK_DATA_EDITOR` peut ouvrir **son propre profil** sur le site, coller une clé publique fournie par l’opérateur, puis créer un jeton de 30 jours. Le navigateur chiffre immédiatement le secret avec RSA-OAEP/SHA-256 et ne montre que le paquet `APF-PDE1.…`. L’API existante n’autorise cette création qu’avec le JWT du titulaire du rôle ; la fiche administrateur d’un autre utilisateur ne peut pas créer de jeton pour lui.
 
-Codex génère la paire de clés avec `node tools/codex/park-data-editor-cloud-handoff.mjs generate`. La clé privée reste dans `/dev/shm`, en mode `0600`, hors du dépôt. Le propriétaire colle uniquement la **clé publique** dans son profil, puis peut remettre le paquet **chiffré** dans la conversation. Codex le déchiffre par l’entrée standard avec `node tools/codex/park-data-editor-cloud-handoff.mjs redeem CHEMIN_CLE_PRIVEE`. La commande écrit le jeton dans un fichier temporaire directement sous `/dev/shm`, en mode `0600`, efface la clé privée et n’affiche que le chemin du fichier.
+L’opérateur génère la paire de clés avec `node tools/codex/park-data-editor-cloud-handoff.mjs generate`. La clé privée reste dans `/dev/shm`, en mode `0600`, hors du dépôt. Le propriétaire colle uniquement la **clé publique** dans son profil, puis peut remettre le paquet **chiffré** dans la conversation. L’opérateur le déchiffre par l’entrée standard avec `node tools/codex/park-data-editor-cloud-handoff.mjs redeem CHEMIN_CLE_PRIVEE`. La commande écrit le jeton dans un fichier temporaire directement sous `/dev/shm`, en mode `0600`, efface la clé privée et n’affiche que le chemin du fichier.
 
-Sur cette machine Linux, appeler le client officiel avec `-EphemeralTokenPath CHEMIN_JETON` pour chaque action ; ce mode vérifie la localisation et les droits du fichier et ne charge jamais le coffre Windows. Tester d’abord `-Action Status`, puis les recherches requises. La remise chiffrée ne dispense d’aucune règle d’attente, d’audit ou de publication. À la fin de la session, `node tools/codex/park-data-editor-cloud-handoff.mjs clear CHEMIN_JETON` supprime la copie temporaire. Ne placer ni mot de passe ni jeton brut dans le dépôt, la conversation, les arguments de commande ou les logs. Une perte du fichier temporaire demande une nouvelle remise par le titulaire ; un `401` inattendu impose toujours l’arrêt et n’autorise aucune recréation automatique.
+Sur cette machine Linux, appeler le client officiel Node avec `--ephemeral-token-path CHEMIN_JETON` pour chaque action, par exemple `node tools/codex/park-data-editor.mjs --action Status --ephemeral-token-path CHEMIN_JETON` ; ce mode vérifie la localisation et les droits du fichier et ne charge jamais le coffre Windows. Tester d’abord `Status`, puis les recherches requises. Le client Node n’implémente volontairement ni `SaveAccountCredential`, ni `RegisterAccount`, ni `CreateToken`, ni `SaveToken`, ni `ClearToken` : la remise chiffrée est sa seule source de jeton. La remise chiffrée ne dispense d’aucune règle d’attente, d’audit ou de publication. À la fin de la session, `node tools/codex/park-data-editor-cloud-handoff.mjs clear CHEMIN_JETON` supprime la copie temporaire. Ne placer ni mot de passe ni jeton brut dans le dépôt, la conversation, les arguments de commande ou les logs. Une perte du fichier temporaire demande une nouvelle remise par le titulaire ; un `401` inattendu impose toujours l’arrêt et n’autorise aucune recréation automatique.
 
 Un jeton expiré n’est jamais réactivé. Après expiration naturelle, Codex peut exécuter explicitement `CreateToken` pour en créer un nouveau. Il ne doit jamais le faire automatiquement en réaction à un `401`.
 
@@ -155,7 +159,7 @@ Cette projection est en lecture seule. Elle ne change aucune visibilité, ne pub
 
 ## Coordination globale obligatoire
 
-Plusieurs instances Codex peuvent partager le même serveur sans partager leur état local. Avant tout export, Preview, Apply, import d’image ou autre demande coûteuse, chaque instance doit donc interroger l’état global avec le client officiel :
+Plusieurs instances Codex ou Muse peuvent partager le même serveur sans partager leur état local. Avant tout export, Preview, Apply, import d’image ou autre demande coûteuse, chaque instance doit donc interroger l’état global avec le client officiel :
 
 ```powershell
 .\tools\codex\park-data-editor.ps1 -Action Status
@@ -165,7 +169,7 @@ La réponse agrège les requêtes et exports actifs de **tous** les jetons `PARK
 
 Les règles suivantes sont non négociables :
 
-1. Une instance Codex n’émet jamais deux appels `PARK_DATA_EDITOR` en parallèle.
+1. Une instance, Codex ou Muse, n’émet jamais deux appels `PARK_DATA_EDITOR` en parallèle.
 2. Si `isBusy` vaut `true` ou si `canStartResourceIntensiveOperation` vaut `false`, Codex n’envoie aucune nouvelle demande coûteuse. Il attend au minimum `recommendedPollIntervalSeconds`, puis relit l’état.
 3. Le suivi de l’état global et celui d’un job d’export sont espacés d’au moins cinq secondes. Il est interdit de lancer une boucle rapide, plusieurs pollers ou un second export « de secours ».
 4. Tout `429` avec le code `park-data-editor.operation-busy` impose d’honorer `Retry-After`. Les reprises restent séquentielles ; augmenter le nombre d’instances ou changer de jeton pour contourner le refus est interdit.
@@ -175,7 +179,7 @@ Le serveur rend ces règles contraignantes : au plus deux requêtes techniques o
 
 ## Publication Facebook explicite
 
-Une complétude ou une publication de données ne déclenche jamais cette opération par elle-même. Codex utilise cette surface uniquement lorsque l’utilisateur demande explicitement une publication Facebook, qu’elle concerne une fiche parc, un parkItem, une vidéo ou une autre page publique reconnue.
+Une complétude ou une publication de données ne déclenche jamais cette opération par elle-même. L’opérateur utilise cette surface uniquement lorsque l’utilisateur demande explicitement une publication Facebook, qu’elle concerne une fiche parc, un parkItem, une vidéo ou une autre page publique reconnue.
 
 Le résolveur reconnaît les routes publiques qui peuvent porter un partage utile : pages statiques éditoriales, parc et ses sous-pages, parkItem et ses sous-pages, vidéo publiée, attraction isolée et son historique, zone publique, article historique publié, exploitant, fondateur, constructeur, guide technique visible et classement personnel rendu public par son propriétaire. Les redirections historiques, les variantes de route inconnues, les entités masquées et toutes les routes privées restent refusées.
 
