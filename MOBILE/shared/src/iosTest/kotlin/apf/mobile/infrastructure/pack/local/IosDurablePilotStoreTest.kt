@@ -202,7 +202,9 @@ class IosDurablePilotStoreTest {
             assertFalse(dir.child("r1").exists())
             assertContentEquals(byteArrayOf(7, 8, 9), unrelated.readExact(3))
             assertEquals(1L, reopened.highWater())
-            assertFailsWith<IllegalArgumentException> { reopened.install(evidence, offer) }
+            // Exact retained revision reinstalls after removal (2026-12-16 fix).
+            assertEquals(1L, reopened.install(evidence, offer).revisionSequence)
+            assertEquals("Parc fictif", reopened.readActive()?.name)
         }
     }
 
