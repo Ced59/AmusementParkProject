@@ -53,8 +53,8 @@ describe('ParkDetailViewComponent gallery accessible name', () => {
     const style: CSSStyleDeclaration = getComputedStyle(meta);
     expect(style.display).toBe('flex');
     expect(style.flexWrap).toBe('wrap');
-    expect(parseFloat(style.columnGap)).toBeGreaterThan(0);
-    expect(parseFloat(style.rowGap)).toBeGreaterThan(0);
+    expect(style.gap).not.toBe('normal');
+    expect(parseFloat(style.gap)).toBeGreaterThan(0);
     expect(meta.scrollWidth).toBeLessThanOrEqual(meta.clientWidth + 1);
   });
 
