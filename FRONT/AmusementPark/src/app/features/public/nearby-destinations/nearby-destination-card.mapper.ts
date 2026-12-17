@@ -40,8 +40,8 @@ export function mapNearbyDestinationToCard(
     // Already formatted by the card transport; do not strip or truncate a second time.
     card.shortDescription = resolveLocalizedValue(target.shortDescriptions, language) ?? null;
   }
+  card.photoImageId = target.photoImageId?.trim() || card.photoImageId || null;
   if (attraction) {
-    card.photoImageId = target.photoImageId?.trim() || null;
     card.statusLabelKey = getAttractionStatusValueKey(attraction.attractionDetails?.status);
     card.statusIconClass = null;
     card.statusTone = 'soft';
