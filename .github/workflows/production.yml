@@ -1055,6 +1055,7 @@ jobs:
       SSR_WARMUP_FAIL_IF_LOCKED: ${{ vars.SSR_WARMUP_FAIL_IF_LOCKED || 'true' }}
       SSR_WARMUP_BOT_USER_AGENT: ${{ vars.SSR_WARMUP_BOT_USER_AGENT || 'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)' }}
       SSR_WARMUP_BOT_VALIDATION_MAX_URLS: ${{ vars.SSR_WARMUP_BOT_VALIDATION_MAX_URLS || '250' }}
+      OFFLINE_PACK_SOURCE_FENCE_ENABLED: ${{ vars.OFFLINE_PACK_SOURCE_FENCE_ENABLED || 'false' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
