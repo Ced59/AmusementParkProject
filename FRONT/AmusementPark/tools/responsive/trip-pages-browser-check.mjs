@@ -484,8 +484,8 @@ const fixtureMarkup = `
           <div class="park-banner__below">
             <section class="park-glance"><h2 class="park-glance__title">Auf einen Blick</h2>
               <a class="park-glance__tile" href="#" data-check-bound><span class="park-glance__icon"></span><span class="park-glance__copy"><strong>Preise und Tickets</strong><small>Veröffentlichte Preise ansehen</small></span></a>
-              <a class="park-glance__tile" href="#" data-check-bound><span class="park-glance__icon"></span><span class="park-glance__copy"><strong>Daten und Öffnungszeiten</strong><small>Öffnungszeiten nicht angegeben</small></span></a>
-              <a class="park-glance__tile" href="#" data-check-bound><span class="park-glance__icon"></span><span class="park-glance__copy"><strong>Wetter heute</strong><small>Leichter Regen · 8°C / 9°C</small></span></a>
+              <a class="park-glance__tile" href="#" data-check-bound><span class="park-glance__icon"></span><span class="park-glance__copy"><strong>Daten und Öffnungszeiten</strong><small>Heute : 10:00–13:00, 14:00–18:30</small></span></a>
+              <a class="park-glance__tile" href="#" data-check-bound><span class="park-glance__icon"></span><span class="park-glance__copy"><strong>Wetter heute</strong><small>Überwiegend bewölkt mit leichtem Regen · 8°C / 9°C</small></span></a>
             </section>
             <div class="park-banner__actions" data-check-bound><button data-check-bound>Alle Attraktionen und Orte entdecken</button><a data-check-bound>Zurück zur Übersicht</a></div>
           </div>

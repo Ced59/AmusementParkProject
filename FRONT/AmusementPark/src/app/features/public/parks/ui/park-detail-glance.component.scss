@@ -124,12 +124,9 @@ a.park-glance__tile:focus-visible {
   }
 
   .park-glance__copy small {
-    display: -webkit-box;
-    overflow: hidden;
     font-size: 0.75rem;
     line-height: 1.35;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
   }
 
   .park-glance__arrow {

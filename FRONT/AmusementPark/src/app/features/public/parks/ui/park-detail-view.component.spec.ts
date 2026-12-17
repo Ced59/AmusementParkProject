@@ -138,7 +138,7 @@ describe('ParkDetailViewComponent gallery accessible name', () => {
     )).map((element: Element): string => element.className || element.tagName.toLowerCase());
     expect(order[0]).toContain('park-banner__name');
     expect(order[1]).toContain('park-banner__meta');
-    expect(order[2]).toContain('app-park-detail-glance');
+    expect(order[2]).toContain('park-banner__glance');
     expect(order[3]).toContain('park-banner__rating');
     expect(order[4]).toContain('park-banner__actions');
     expect(host.querySelector('.park-banner__hero .park-banner__photo')).not.toBeNull();
