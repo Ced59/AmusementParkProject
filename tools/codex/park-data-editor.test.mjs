@@ -227,6 +227,39 @@ test('preview writes a receipt, blocks warnings, apply verifies hash and age', a
   }
 });
 
+test('preview and apply bind the receipt to the snapshot actually sent', async () => {
+  const directory = mkdtempSync(join(tmpdir(), 'pde-test-'));
+  const jsonPath = join(directory, 'lot.json');
+  const original = JSON.stringify({ targetParkId: 'park-1' });
+  writeFileSync(jsonPath, original);
+  const { client, calls, cleanup } = makeClient((call) => {
+    if (call.url.endsWith('/operations/status')) return jsonResponse(idleStatus);
+    if (call.url.endsWith('/preview')) {
+      return jsonResponse({ operationId: 'op-1', canApply: true, errors: [], warnings: [] });
+    }
+    if (call.url.endsWith('/apply')) return jsonResponse({ isApplied: true, errors: [] });
+    throw new Error(`unexpected ${call.url}`);
+  });
+  try {
+    // Editing the file while waiting for availability must not change the
+    // payload sent nor the hash recorded in the receipt.
+    client.waitForAvailability = async () => {
+      writeFileSync(jsonPath, JSON.stringify({ targetParkId: 'park-edited' }));
+    };
+    const previewed = await preview(client, { jsonPath });
+    const previewCall = calls.find((call) => call.url.endsWith('/preview'));
+    assert.deepEqual(JSON.parse(previewCall.init.body), { targetParkId: 'park-1' });
+    writeFileSync(jsonPath, original);
+    const applied = await apply(client, { jsonPath, receiptPath: previewed.receiptPath });
+    assert.equal(applied.result.isApplied, true);
+    const applyCall = calls.find((call) => call.url.endsWith('/apply'));
+    assert.deepEqual(JSON.parse(applyCall.init.body), { targetParkId: 'park-1' });
+  } finally {
+    cleanup();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test('controlled deletion keeps full request and result parity', async () => {
   const directory = mkdtempSync(join(tmpdir(), 'pde-test-'));
   const jsonPath = join(directory, 'deletion.json');
@@ -452,7 +485,14 @@ test('official map import sniffs the file and returns the hidden map record', as
 test('facebook publish resolves first and only accepts draft images', async () => {
   const { client, calls, cleanup } = makeClient((call) => {
     if (call.url.includes('/social-publications/facebook/draft')) {
-      return jsonResponse({ images: [{ id: 'image-1' }] });
+      // Real SocialPublicationDraftDto shape: PagedResponseDto under images.
+      const page = Number(new URL(call.url).searchParams.get('page'));
+      return jsonResponse({
+        images: {
+          data: [{ id: `image-${page}` }],
+          pagination: { totalItems: 2, totalPages: 2, currentPage: page }
+        }
+      });
     }
     if (call.url.endsWith('/operations/status')) return jsonResponse(idleStatus);
     if (call.url.endsWith('/social-publications/facebook')) return jsonResponse({ id: 'pub-1' });
@@ -460,14 +500,14 @@ test('facebook publish resolves first and only accepts draft images', async () =
   });
   try {
     await assert.rejects(
-      publishFacebook(client, { url: 'https://amusement-parks.fun/fr/article', imageId: 'image-2' }),
+      publishFacebook(client, { url: 'https://amusement-parks.fun/fr/article', imageId: 'image-3' }),
       /not returned by the Facebook draft/
     );
     assert.equal(calls.some((call) => call.method === 'POST'), false);
     const published = await publishFacebook(client, {
       url: 'https://amusement-parks.fun/fr/article',
       message: 'Accroche sur mesure',
-      imageId: 'image-1'
+      imageId: 'image-2'
     });
     assert.equal(published.id, 'pub-1');
     const post = calls.find((call) => call.method === 'POST');
@@ -475,7 +515,7 @@ test('facebook publish resolves first and only accepts draft images', async () =
       network: 'Facebook',
       url: 'https://amusement-parks.fun/fr/article',
       message: 'Accroche sur mesure',
-      previewImageId: 'image-1'
+      previewImageId: 'image-2'
     });
   } finally { cleanup(); }
 });

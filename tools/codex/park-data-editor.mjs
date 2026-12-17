@@ -325,8 +325,22 @@ function defaultOutputPath(inputPath, suffix) {
   return join(directory, `${name}.${suffix}.json`);
 }
 
-function sha256FileHex(path) {
-  return createHash('sha256').update(readFileSync(path)).digest('hex').toUpperCase();
+function sha256Hex(bytes) {
+  return createHash('sha256').update(bytes).digest('hex').toUpperCase();
+}
+
+// One immutable snapshot per lot: the parsed body and the receipt hash always
+// come from the exact same bytes, even if the file is edited while waiting
+// for server availability.
+function readJsonSnapshot(path) {
+  const bytes = readFileSync(path);
+  let body;
+  try {
+    body = JSON.parse(bytes.toString('utf8'));
+  } catch (error) {
+    fail(`Could not parse JSON file ${path}: ${error.message}`);
+  }
+  return { body, sha256: sha256Hex(bytes) };
 }
 
 // ---------------------------------------------------------------------------
@@ -496,9 +510,9 @@ function countOf(value) {
 
 export async function preview(client, { jsonPath, outputPath, receiptPath, allowWarnings = false } = {}) {
   const resolvedJsonPath = resolveRequiredFile(jsonPath, 'JsonPath');
-  const jsonBody = readJsonFile(resolvedJsonPath);
+  const snapshot = readJsonSnapshot(resolvedJsonPath);
   await client.waitForAvailability();
-  const result = await client.requestJson('POST', 'admin/park-graph-upserts/preview', jsonBody);
+  const result = await client.requestJson('POST', 'admin/park-graph-upserts/preview', snapshot.body);
   const previewOutputPath = isBlank(outputPath) ? defaultOutputPath(resolvedJsonPath, 'preview') : resolve(String(outputPath));
   writeJsonFile(result, previewOutputPath);
   const effectiveReceiptPath = isBlank(receiptPath)
@@ -508,7 +522,7 @@ export async function preview(client, { jsonPath, outputPath, receiptPath, allow
     schemaVersion: 1,
     apiBaseUrl: client.apiBaseUrl,
     jsonPath: resolvedJsonPath,
-    jsonSha256: sha256FileHex(resolvedJsonPath),
+    jsonSha256: snapshot.sha256,
     createdAtUtc: new Date(client.now()).toISOString(),
     operationId: result?.operationId ?? null,
     canApply: Boolean(result?.canApply),
@@ -526,11 +540,11 @@ export async function preview(client, { jsonPath, outputPath, receiptPath, allow
   return { previewPath: previewOutputPath, receiptPath: effectiveReceiptPath, result };
 }
 
-function assertReceiptFresh(client, receipt, resolvedJsonPath) {
+function assertReceiptFresh(client, receipt, snapshotSha256) {
   const ageMs = client.now() - Date.parse(receipt?.createdAtUtc);
   if (receipt?.schemaVersion !== 1 ||
       receipt?.apiBaseUrl !== client.apiBaseUrl ||
-      receipt?.jsonSha256 !== sha256FileHex(resolvedJsonPath) ||
+      receipt?.jsonSha256 !== snapshotSha256 ||
       !receipt?.canApply ||
       Number(receipt?.errorCount) > 0 ||
       !Number.isFinite(ageMs) || ageMs > 30 * 60 * 1000 || ageMs < 0) {
@@ -543,13 +557,13 @@ export async function apply(client, { jsonPath, receiptPath, outputPath } = {}) 
   const resolvedJsonPath = resolveRequiredFile(jsonPath, 'JsonPath');
   const resolvedReceiptPath = resolveRequiredFile(receiptPath, 'ReceiptPath');
   const receipt = readJsonFile(resolvedReceiptPath);
-  if (!assertReceiptFresh(client, receipt, resolvedJsonPath) ||
+  const snapshot = readJsonSnapshot(resolvedJsonPath);
+  if (!assertReceiptFresh(client, receipt, snapshot.sha256) ||
       (Number(receipt.warningCount) > 0 && !receipt.warningsApproved)) {
     fail('The Preview receipt is invalid, stale, targets another API, or does not match the current JSON. Run Preview again.');
   }
   await client.waitForAvailability();
-  const jsonBody = readJsonFile(resolvedJsonPath);
-  const result = await client.requestJson('POST', 'admin/park-graph-upserts/apply', jsonBody);
+  const result = await client.requestJson('POST', 'admin/park-graph-upserts/apply', snapshot.body);
   const applyOutputPath = isBlank(outputPath) ? defaultOutputPath(resolvedJsonPath, 'apply') : resolve(String(outputPath));
   writeJsonFile(result, applyOutputPath);
   if (!result?.isApplied || countOf(result?.errors) > 0) {
@@ -633,7 +647,8 @@ export function assertDeletionResult(result, request, expectedDeletionCount, req
 
 export async function previewDeletion(client, { parkId, jsonPath, outputPath, receiptPath } = {}) {
   const resolvedJsonPath = resolveRequiredFile(jsonPath, 'JsonPath');
-  const jsonBody = readJsonFile(resolvedJsonPath);
+  const snapshot = readJsonSnapshot(resolvedJsonPath);
+  const jsonBody = snapshot.body;
   const expectedDeletionCount = assertDeletionRequest(jsonBody, parkId);
   await client.waitForAvailability();
   const result = await client.requestJson('POST', 'admin/park-graph-upserts/preview', jsonBody);
@@ -653,7 +668,7 @@ export async function previewDeletion(client, { parkId, jsonPath, outputPath, re
     apiBaseUrl: client.apiBaseUrl,
     targetParkId: String(parkId).trim(),
     jsonPath: resolvedJsonPath,
-    jsonSha256: sha256FileHex(resolvedJsonPath),
+    jsonSha256: snapshot.sha256,
     createdAtUtc: new Date(client.now()).toISOString(),
     operationId: result?.operationId ?? null,
     canApply: Boolean(result?.canApply),
@@ -667,10 +682,11 @@ export async function previewDeletion(client, { parkId, jsonPath, outputPath, re
 export async function applyDeletion(client, { parkId, jsonPath, receiptPath, outputPath } = {}) {
   const resolvedJsonPath = resolveRequiredFile(jsonPath, 'JsonPath');
   const resolvedReceiptPath = resolveRequiredFile(receiptPath, 'ReceiptPath');
-  const jsonBody = readJsonFile(resolvedJsonPath);
+  const snapshot = readJsonSnapshot(resolvedJsonPath);
+  const jsonBody = snapshot.body;
   const expectedDeletionCount = assertDeletionRequest(jsonBody, parkId);
   const receipt = readJsonFile(resolvedReceiptPath);
-  if (!assertReceiptFresh(client, receipt, resolvedJsonPath) ||
+  if (!assertReceiptFresh(client, receipt, snapshot.sha256) ||
       receipt.workflow !== 'controlled-deletion' ||
       receipt.targetParkId !== String(parkId).trim() ||
       Number(receipt.warningCount) > 0 ||
@@ -1110,22 +1126,17 @@ export async function resolveFacebookPublication(client, { url, imagePage = 1, i
   );
 }
 
-// The draft DTO field names are not visible from the client sources alone,
-// so image eligibility is checked fail-closed against the image collections
-// the draft may expose. If none is present, publishing with an image is
-// refused instead of guessed; confirm the exact DTO at integration time.
-const DRAFT_IMAGE_COLLECTIONS = ['images', 'imageOptions', 'previewImages', 'eligibleImages', 'items'];
-
+// SocialPublicationDraftDto.Images is a
+// PagedResponseDto<SocialPublicationImageOptionDto>: the eligible choices
+// live in draft.images.data (each with an id) and pagination in
+// draft.images.pagination.totalPages. Anything else is refused fail-closed
+// instead of guessed.
 export function draftImageIds(draft) {
-  for (const key of DRAFT_IMAGE_COLLECTIONS) {
-    if (Array.isArray(draft?.[key])) {
-      return draft[key]
-        .map((entry) => entry?.id ?? entry?.imageId ?? entry?.previewImageId)
-        .filter((value) => !isBlank(value))
-        .map(String);
-    }
-  }
-  return null;
+  if (!Array.isArray(draft?.images?.data)) return null;
+  return draft.images.data
+    .map((entry) => entry?.id)
+    .filter((value) => !isBlank(value))
+    .map(String);
 }
 
 export async function publishFacebook(client, { url, message, imageId, imagePageSize = 6 } = {}) {
@@ -1143,8 +1154,8 @@ export async function publishFacebook(client, { url, message, imageId, imagePage
       fail('The Facebook draft did not expose an image collection the client can verify; refusing to publish with an unverified ImageId.');
     }
     if (ids.includes(previewImageId)) break;
-    const hasNext = draft?.hasNextPage === true ||
-      (Number.isFinite(Number(draft?.totalPages)) && page < Number(draft.totalPages));
+    const totalPages = Number(draft?.images?.pagination?.totalPages);
+    const hasNext = Number.isFinite(totalPages) && page < totalPages;
     if (!hasNext || page >= 100) {
       fail(`ImageId '${previewImageId}' was not returned by the Facebook draft for this target; refusing to publish.`);
     }
