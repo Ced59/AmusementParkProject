@@ -198,6 +198,7 @@ services:
       RateLimiting__Authentication__PasswordReset__WindowSeconds: ${AUTH_RATE_LIMIT_PASSWORD_RESET_WINDOW_SECONDS:-900}
       MongoDB__Url: mongodb://${MONGO_APP_USERNAME_URL_ENCODED:?MONGO_APP_USERNAME_URL_ENCODED is required}:${MONGO_APP_PASSWORD_URL_ENCODED:?MONGO_APP_PASSWORD_URL_ENCODED is required}@mongodb:27017/${MONGO_DATABASE_NAME:-AmusementPark}?authSource=${MONGO_DATABASE_NAME:-AmusementPark}
       MongoDB__DatabaseName: ${MONGO_DATABASE_NAME:-AmusementPark}
+      MongoDB__OfflinePackSourceFenceEnabled: ${OFFLINE_PACK_SOURCE_FENCE_ENABLED:-false}
       Images__MinIo__Endpoint: minio:9000
       Images__MinIo__AccessKey: ${MINIO_ROOT_USER:?MINIO_ROOT_USER is required}
       Images__MinIo__SecretKey: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD is required}

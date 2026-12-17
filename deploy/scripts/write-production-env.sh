@@ -209,6 +209,7 @@ ssr_allowed_hosts="$(value_or_default SSR_ALLOWED_HOSTS "${public_domain};www.${
   write_line AUTH_RATE_LIMIT_PASSWORD_RESET_WINDOW_SECONDS "$(value_or_default AUTH_RATE_LIMIT_PASSWORD_RESET_WINDOW_SECONDS '900')"
   write_line ASPNETCORE_ENVIRONMENT "$(value_or_default ASPNETCORE_ENVIRONMENT 'Production')"
   write_line MONGO_DATABASE_NAME "$(value_or_default MONGO_DATABASE_NAME 'AmusementPark')"
+  write_line OFFLINE_PACK_SOURCE_FENCE_ENABLED "$(value_or_default OFFLINE_PACK_SOURCE_FENCE_ENABLED 'false')"
   write_line MONGO_INITDB_ROOT_USERNAME "${MONGO_INITDB_ROOT_USERNAME:?MONGO_INITDB_ROOT_USERNAME is required}"
   write_line MONGO_INITDB_ROOT_PASSWORD "${MONGO_INITDB_ROOT_PASSWORD:?MONGO_INITDB_ROOT_PASSWORD is required}"
   mongo_app_username="${MONGO_APP_USERNAME:?MONGO_APP_USERNAME is required}"
