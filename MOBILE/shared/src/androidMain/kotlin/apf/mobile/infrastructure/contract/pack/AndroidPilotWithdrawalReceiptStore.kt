@@ -31,20 +31,27 @@ import javax.crypto.spec.SecretKeySpec
  * so a missing key with slot files but no marker still fails closed.
  */
 internal class AndroidPilotWithdrawalReceiptStore private constructor(
-    private val directory: File,
+    directory: File,
     parkId: String,
     authorityId: String,
     authorityPin: String,
     private val keys: WithdrawalKeys,
     private val syncDirectory: (File) -> Unit,
 ) : PilotWithdrawalReceiptStore {
+    // Canonicalize the base once, like the pack store: the per-file safety
+    // check below compares canonical and absolute paths, so a symlinked
+    // app-data path must not make every operation fail closed.
+    private val directory = directory.canonicalFile
     private val aad = "APF-WITHDRAWALS-LOCAL-V1:$parkId:fr:essential:$authorityId:$authorityPin"
     private val slots = List(2) { File(directory, "apf-withdrawals-v1.$it") }
     private val lockFile = File(directory, "apf-withdrawals-v1.lock")
     private val initMarker = File(directory, "apf-withdrawals-v1.init")
     private val limit = PilotWithdrawalReceipt.maximumReceiptBytes
-    // IV (12) + GCM tag (16) around the empty first-install sentinel.
-    private val emptyRecordBytes = 28
+    // One sentinel byte, never an empty plaintext: IV (12) + 1 + GCM tag
+    // (16). Empty-plaintext AEAD through a hardware Keystore key is an
+    // untested edge on device; the sentinel maps back to the empty history.
+    private val sentinel = byteArrayOf(0)
+    private val emptyRecordBytes = 29
 
     init {
         require(pilotWithdrawalId.matches(parkId) && pilotWithdrawalId.matches(authorityId))
@@ -108,7 +115,7 @@ internal class AndroidPilotWithdrawalReceiptStore private constructor(
             if (slots.any { it.exists() }) return@locked false
             createInitMarker()
         }
-        if (!commit(0, byteArrayOf())) return@locked false
+        if (!commit(0, sentinel)) return@locked false
         retireInitMarker()
         true
     }
@@ -147,7 +154,9 @@ internal class AndroidPilotWithdrawalReceiptStore private constructor(
     private fun current(): Current? {
         val key = keys.current() ?: return null
         return slots.indices.mapNotNull { slot ->
-            open(slot, key)?.let { Current(slot, it) }
+            open(slot, key)?.let {
+                Current(slot, if (it.contentEquals(sentinel)) byteArrayOf() else it)
+            }
         }.singleOrNull()
     }
 
@@ -187,7 +196,8 @@ internal class AndroidPilotWithdrawalReceiptStore private constructor(
         if (open(slot, key)?.contentEquals(bytes) != true) return false
         keys.replace(key)
         val confirmed = current() ?: return false
-        return confirmed.slot == slot && confirmed.bytes.contentEquals(bytes)
+        val expected = if (bytes.contentEquals(sentinel)) byteArrayOf() else bytes
+        return confirmed.slot == slot && confirmed.bytes.contentEquals(expected)
     }
 
     internal companion object {
@@ -215,9 +225,14 @@ private class DeviceWithdrawalKeys : WithdrawalKeys {
     }
 
     override fun replace(key: SecretKey) {
+        // Decrypt-only imported key: encryption happened outside Keystore
+        // with a fresh random IV, so randomized encryption must not be
+        // required of a key that can never encrypt (CTS imports of GCM
+        // keys with externally supplied IVs disable it the same way).
         val protection = KeyProtection.Builder(KeyProperties.PURPOSE_DECRYPT)
             .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+            .setRandomizedEncryptionRequired(false)
             .build()
         store().setEntry(alias, KeyStore.SecretKeyEntry(key), protection)
     }

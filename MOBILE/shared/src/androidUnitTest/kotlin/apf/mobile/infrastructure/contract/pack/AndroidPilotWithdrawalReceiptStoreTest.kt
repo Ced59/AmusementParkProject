@@ -114,11 +114,11 @@ class AndroidPilotWithdrawalReceiptStoreTest {
     @Test fun preparationMarkerNeverAuthorizesDiscardingReceiptSizedHistory() = runTest {
         exercise {
             initMarker().writeBytes(byteArrayOf(1))
-            slot(0).writeBytes(ByteArray(29))
+            slot(0).writeBytes(ByteArray(30))
             assertFalse(store().initializeNewInstallation())
-            assertEquals(29, slot(0).length())
+            assertEquals(30, slot(0).length())
             assertTrue(slot(0).delete())
-            slot(1).writeBytes(ByteArray(28))
+            slot(1).writeBytes(ByteArray(29))
             assertFalse(store().initializeNewInstallation())
             assertTrue(slot(1).exists())
             assertNull(store().readAuthenticated())
@@ -163,6 +163,22 @@ class AndroidPilotWithdrawalReceiptStoreTest {
             assertTrue(slot(1).delete())
             assertNull(store().readAuthenticated())
             assertFalse(store().initializeNewInstallation())
+        }
+    }
+
+    @Test fun symlinkedBaseDirectoryStillInitializes() = runTest {
+        exercise {
+            // App-data paths may traverse a symlink; the store canonicalizes
+            // its base like the pack store instead of failing every check.
+            val link = File(root.parentFile, root.name + "-link")
+            Files.createSymbolicLink(link.toPath(), root.toPath())
+            try {
+                val linked = AndroidPilotWithdrawalReceiptStore.forTest(
+                    link, "park", "withdraw", "a".repeat(64), keys) { check(allowSync) }
+                assertTrue(linked.initializeNewInstallation())
+                assertContentEquals(empty, linked.readAuthenticated())
+                assertEquals(29, slot(0).length())
+            } finally { link.delete() }
         }
     }
 

@@ -8,4 +8,5 @@ internal data class PilotDeviceUiState(
     val enrolled: Boolean = false,
     val publicKey: String? = null,
     val failed: Boolean = false,
+    val failureCode: String? = null,
 )

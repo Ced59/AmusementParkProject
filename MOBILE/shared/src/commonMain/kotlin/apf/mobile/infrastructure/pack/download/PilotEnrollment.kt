@@ -1,6 +1,15 @@
 package apf.mobile.infrastructure.pack.download
 
 import apf.mobile.application.PilotDeviceEnrollment
+import kotlinx.coroutines.CancellationException
+
+/** Stage-tagged enrolment failure for the Dev panel: the stage code is
+ * shown verbatim so a physical failure is diagnosable from a screenshot
+ * instead of one undifferentiated "unavailable" message. */
+internal class PilotEnrollmentFailure(
+    val stage: String,
+    cause: Throwable? = null,
+) : IllegalStateException("pilot_enrollment_$stage", cause)
 
 /**
  * Explicit enrolment composition shared by Android and iOS: initialize the
@@ -15,7 +24,20 @@ internal class PilotEnrollment(
     private val publicKeyForRegistration: (suspend () -> String)? = null,
 ) : PilotDeviceEnrollment {
     override suspend fun enrollFirstInstallation(): String? {
-        check(firstInstall.ensureWithdrawalHistory()) { "pilot_enrollment_unavailable" }
-        return publicKeyForRegistration?.invoke()
+        val history = try {
+            firstInstall.ensureWithdrawalHistory()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            throw PilotEnrollmentFailure("history_${failure::class.simpleName}", failure)
+        }
+        if (!history) throw PilotEnrollmentFailure("history_unavailable")
+        return try {
+            publicKeyForRegistration?.invoke()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            throw PilotEnrollmentFailure("device_key_${failure::class.simpleName}", failure)
+        }
     }
 }

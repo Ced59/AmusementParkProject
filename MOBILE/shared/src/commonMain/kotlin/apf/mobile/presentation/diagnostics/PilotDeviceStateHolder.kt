@@ -40,8 +40,10 @@ internal class PilotDeviceStateHolder(
             } catch (cancelled: CancellationException) {
                 if (!closed) mutable.value = PilotDeviceUiState()
                 throw cancelled
-            } catch (_: Exception) {
-                if (!closed) mutable.value = PilotDeviceUiState(busy = true, failed = true)
+            } catch (failure: Exception) {
+                if (!closed) mutable.value = PilotDeviceUiState(busy = true, failed = true,
+                    failureCode = failure.message?.takeIf { it.startsWith("pilot_enrollment_") }
+                        ?: failure::class.simpleName)
             } finally {
                 if (!closed) mutable.update { it.copy(busy = false) }
             }

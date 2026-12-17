@@ -35,5 +35,6 @@ internal fun PilotDevicePanel(device: PilotDeviceEnrollment) {
             Modifier.testTag("dev:pilot-device:enrolled"))
         state.publicKey?.let { SelectionContainer { Text(it, Modifier.testTag("dev:pilot-device:key")) } }
         if (state.failed) Text(stringResource(Res.string.pilot_device_failed))
+        state.failureCode?.let { Text(it, Modifier.testTag("dev:pilot-device:failure")) }
     }
 }

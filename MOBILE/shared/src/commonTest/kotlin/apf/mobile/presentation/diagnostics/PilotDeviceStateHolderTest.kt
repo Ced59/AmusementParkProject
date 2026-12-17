@@ -47,7 +47,7 @@ class PilotDeviceStateHolderTest {
         val device = Device().apply { fail = true }
         val holder = PilotDeviceStateHolder(device, this)
         holder.enroll()
-        assertEquals(PilotDeviceUiState(failed = true), holder.state.value)
+        assertEquals(PilotDeviceUiState(failed = true, failureCode = "IllegalStateException"), holder.state.value)
         device.fail = false
         holder.enroll()
         assertEquals(PilotDeviceUiState(enrolled = true, publicKey = "public-key"), holder.state.value)
