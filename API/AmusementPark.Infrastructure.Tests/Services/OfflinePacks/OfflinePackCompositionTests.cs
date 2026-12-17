@@ -120,6 +120,45 @@ public sealed class OfflinePackCompositionTests
             && x.ImplementationType == typeof(OfflinePackAdmissionMaintenanceBackgroundService)));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void EnabledGenerationIsDormantOnlyWhenWorkerDisabled(bool workerEnabled)
+    {
+        const string prefix = "OfflinePacks:Generation:";
+        IConfigurationRoot configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            [prefix + "Enabled"] = "true",
+            [prefix + "OperationalPrerequisitesVerified"] = "true",
+            [prefix + "ClockTrusted"] = "true",
+            [prefix + "AdmissionMaintenanceEnabled"] = "true",
+            [prefix + "PrebuildParkId"] = "fixture-park",
+            [prefix + "AppVersion"] = "0.2.4",
+            [prefix + "ApprovalMongoUrl"] = "mongodb://fixture-approval",
+            [prefix + "ApprovalDatabaseName"] = "fixture-approvals",
+            [prefix + "StorageEndpoint"] = "fixture-minio",
+            [prefix + "StorageAccessKey"] = "fixture-pack-user",
+            [prefix + "StorageSecretKey"] = "fixture-only",
+            [prefix + "StorageBucket"] = "fixture-packs",
+            [prefix + "SigningKeyId"] = "fixture-key",
+            [prefix + "SigningKeyPath"] = Path.GetFullPath("fixture-signing.key"),
+            [prefix + "TrustRegistryPath"] = Path.GetFullPath("fixture-trust.json")
+        }).Build();
+        ServiceCollection services = new();
+        services.AddOfflinePackGeneration(configuration, new MongoDbSettings { Url = "mongodb://fixture-runtime" },
+            new MinioImageStorageSettings(),
+            new DurableBackgroundJobWorkerSettings { Enabled = workerEnabled });
+        OfflinePackGenerationPolicy policy = Assert.IsType<OfflinePackGenerationPolicy>(
+            Assert.Single(services, x => x.ServiceType == typeof(OfflinePackGenerationPolicy)).ImplementationInstance);
+        Assert.Equal(workerEnabled, policy.Enabled);
+        Assert.Equal(workerEnabled, services.Any(x => x.ServiceType == typeof(IDurableBackgroundJobHandler)));
+        Assert.Equal(workerEnabled, services.Any(x => x.ServiceType == typeof(IOfflinePackObjectStore)));
+        Assert.Equal(workerEnabled ? 1 : 0, services.Count(x => x.ServiceType == typeof(IHostedService)
+            && x.ImplementationType == typeof(OfflinePackAdmissionMaintenanceBackgroundService)));
+        Assert.Equal(workerEnabled ? 0 : 1, services.Count(x => x.ServiceType == typeof(IHostedService)
+            && x.ImplementationType == typeof(OfflinePackGenerationDormantWarningService)));
+    }
+
     [Fact]
     public void EnableWithoutOperationalPrerequisitesFailsClosed()
     {
