@@ -73,7 +73,10 @@ presentation/
 └── diagnostics/
     ├── DiagnosticsPanel.kt
     ├── PackRecipePanel.kt
-    └── PackManagementRecipePanel.kt
+    ├── PackManagementRecipePanel.kt
+    ├── PilotDevicePanel.kt
+    ├── PilotDeviceUiState.kt
+    └── PilotDeviceStateHolder.kt
 ```
 
 Cet arbre décrit la migration actuelle. Les dossiers visit, passport et downloads seront créés à l'arrivée de leurs fonctionnalités. Le catalogue et la fiche partagent volontairement un state holder de session pour préserver la restauration et l'annulation existantes ; les deux écrans consomment des états UI dédiés. La typographie Material 3 existante reste dans le thème, sans fichier vide ni changement visuel.
@@ -132,6 +135,8 @@ Chemins relatifs à [presentation/](shared/src/commonMain/kotlin/apf/mobile/pres
 | Diagnostic Dev | diagnostics/DiagnosticsPanel.kt | DiagnosticsPanel |
 | Recette des packs Dev | diagnostics/PackRecipePanel.kt | PackRecipePanel |
 | Recette de gestion Dev | diagnostics/PackManagementRecipePanel.kt | PackManagementRecipePanel |
+| Enrôlement appareil pilote Dev | diagnostics/PilotDevicePanel.kt | PilotDevicePanel |
+| État de l'enrôlement pilote | diagnostics/PilotDeviceUiState.kt, PilotDeviceStateHolder.kt | StateFlow, tap explicite et annulation |
 
 HOME, EXPLORE et ME sont disponibles dans Destination ; VISIT et PASSPORT ne le sont pas. Les packs de recette utilisent des scénarios synthétiques ; leur présence ne prouve ni disponibilité de packs publics ni qualification de l'intégration utilisateur réelle.
 

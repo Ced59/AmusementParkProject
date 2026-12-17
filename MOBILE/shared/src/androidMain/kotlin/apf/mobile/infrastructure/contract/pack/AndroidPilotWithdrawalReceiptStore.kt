@@ -22,6 +22,13 @@ import javax.crypto.spec.SecretKeySpec
  * Write/fsync/verify the inactive slot first. Replacing the sole decrypt key
  * commits the change. A missing key, missing current slot or ambiguous result
  * never authorizes a fallback. No hardware rollback resistance is assumed.
+ *
+ * First installation additionally writes a durable preparation marker before
+ * the empty sentinel slot and removes it only after the key commit is
+ * confirmed. A marker with no key therefore proves a preparation that was
+ * never published and may be discarded and retried; committed history has no
+ * marker (a later initialize attempt or receipt write retires a leftover one),
+ * so a missing key with slot files but no marker still fails closed.
  */
 internal class AndroidPilotWithdrawalReceiptStore private constructor(
     private val directory: File,
@@ -34,7 +41,10 @@ internal class AndroidPilotWithdrawalReceiptStore private constructor(
     private val aad = "APF-WITHDRAWALS-LOCAL-V1:$parkId:fr:essential:$authorityId:$authorityPin"
     private val slots = List(2) { File(directory, "apf-withdrawals-v1.$it") }
     private val lockFile = File(directory, "apf-withdrawals-v1.lock")
+    private val initMarker = File(directory, "apf-withdrawals-v1.init")
     private val limit = PilotWithdrawalReceipt.maximumReceiptBytes
+    // IV (12) + GCM tag (16) around the empty first-install sentinel.
+    private val emptyRecordBytes = 28
 
     init {
         require(pilotWithdrawalId.matches(parkId) && pilotWithdrawalId.matches(authorityId))
@@ -59,7 +69,9 @@ internal class AndroidPilotWithdrawalReceiptStore private constructor(
     private suspend fun <T> locked(failure: T, action: () -> T): T = withContext(Dispatchers.IO) {
         try {
             synchronized(processLock) {
-                check((slots + lockFile).all { it.canonicalFile == it.absoluteFile && (!it.exists() || it.isFile) })
+                check((slots + lockFile + initMarker).all {
+                    it.canonicalFile == it.absoluteFile && (!it.exists() || it.isFile)
+                })
                 RandomAccessFile(lockFile, "rw").use { file ->
                     val held = checkNotNull(file.channel.tryLock())
                     try { action() } finally { held.release() }
@@ -72,8 +84,47 @@ internal class AndroidPilotWithdrawalReceiptStore private constructor(
     // Only the explicit, guarded first-install enrolment may invoke this.
     // Never call from open/restore/refresh, even when both files are absent.
     suspend fun initializeNewInstallation(): Boolean = locked(false) {
-        if (keys.current() != null || slots.any { it.exists() }) return@locked false
-        commit(0, byteArrayOf())
+        if (keys.current() != null) {
+            // A key was committed: history exists and is never reinitialized.
+            // Retire a marker left by an interruption after that commit so a
+            // later key loss cannot be mistaken for an unpublished preparation.
+            retireInitMarker()
+            return@locked false
+        }
+        if (initMarker.exists()) {
+            // Never-published preparation: the marker precedes the slot write
+            // and the key commit never happened. Only an absent or
+            // empty-sentinel-sized first slot may be discarded; anything that
+            // could hold receipts (second slot, larger record) fails closed.
+            if (slots[1].exists() ||
+                (slots[0].exists() && slots[0].length() > emptyRecordBytes)) return@locked false
+            if (slots[0].exists()) {
+                check(slots[0].delete())
+                syncDirectory(directory)
+            }
+        } else {
+            // No marker: any slot file is committed or unknown history whose
+            // key is missing. Never reset it.
+            if (slots.any { it.exists() }) return@locked false
+            createInitMarker()
+        }
+        if (!commit(0, byteArrayOf())) return@locked false
+        retireInitMarker()
+        true
+    }
+
+    private fun createInitMarker() {
+        FileOutputStream(initMarker).use {
+            it.write("APF-WITHDRAWALS-INIT-V1\n".encodeToByteArray())
+            it.fd.sync()
+        }
+        syncDirectory(directory)
+    }
+
+    private fun retireInitMarker() {
+        if (!initMarker.exists()) return
+        check(initMarker.delete())
+        syncDirectory(directory)
     }
 
     override suspend fun readAuthenticated(): ByteArray? = locked<ByteArray?>(null) { current()?.bytes }
@@ -85,6 +136,10 @@ internal class AndroidPilotWithdrawalReceiptStore private constructor(
         return locked(false) {
             val current = current() ?: return@locked false
             if (!current.bytes.contentEquals(before)) return@locked false
+            // A readable current slot proves the key commit happened, so a
+            // leftover preparation marker is stale and must not survive into
+            // a later key loss. Retire it before writing any receipt.
+            retireInitMarker()
             commit(1 - current.slot, after)
         }
     }

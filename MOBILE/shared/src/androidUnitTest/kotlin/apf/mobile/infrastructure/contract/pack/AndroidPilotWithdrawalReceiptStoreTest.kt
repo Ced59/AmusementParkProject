@@ -30,6 +30,7 @@ class AndroidPilotWithdrawalReceiptStoreTest {
         fun store(park: String = "park", authority: String = "withdraw", pin: String = "a".repeat(64)) =
             AndroidPilotWithdrawalReceiptStore.forTest(root, park, authority, pin, keys) { check(allowSync) }
         fun slot(i: Int) = File(root, "apf-withdrawals-v1.$i")
+        fun initMarker() = File(root, "apf-withdrawals-v1.init")
     }
 
     private suspend fun exercise(action: suspend Fixture.() -> Unit) {
@@ -56,6 +57,71 @@ class AndroidPilotWithdrawalReceiptStoreTest {
             keys.active = null
             assertNull(store().readAuthenticated())
             assertFalse(store().initializeNewInstallation())
+        }
+    }
+
+    @Test fun interruptedBeforeFirstKeyCommitIsRecoverable() = runTest {
+        exercise {
+            // Interruption while making the preparation marker durable:
+            // no slot was written yet and no key exists.
+            allowSync = false
+            assertFalse(store().initializeNewInstallation())
+            assertTrue(initMarker().exists())
+            assertFalse(slot(0).exists())
+            assertNull(store().readAuthenticated())
+            // Interruption after the sentinel slot is durable but before the
+            // Keystore import commits the first key.
+            allowSync = true
+            keys.failBefore = true
+            assertFalse(store().initializeNewInstallation())
+            assertTrue(initMarker().exists())
+            assertTrue(slot(0).exists())
+            assertNull(keys.active)
+            assertNull(store().readAuthenticated())
+            // The never-published preparation is discarded and retried.
+            keys.failBefore = false
+            assertTrue(store().initializeNewInstallation())
+            assertFalse(initMarker().exists())
+            assertContentEquals(empty, store().readAuthenticated())
+            assertFalse(store().initializeNewInstallation())
+            assertTrue(store().compareAndReplaceAuthenticated(empty, first))
+            // Once committed, losing the key never authorizes a reset.
+            keys.active = null
+            assertNull(store().readAuthenticated())
+            assertFalse(store().initializeNewInstallation())
+        }
+    }
+
+    @Test fun interruptedAfterFirstKeyCommitKeepsCommittedHistory() = runTest {
+        exercise {
+            // The key import commits, then the process dies before the
+            // preparation marker is retired.
+            keys.failAfter = true
+            assertFalse(store().initializeNewInstallation())
+            assertTrue(initMarker().exists())
+            assertContentEquals(empty, store().readAuthenticated())
+            keys.failAfter = false
+            // Already initialized: no reset, and the stale marker is retired.
+            assertFalse(store().initializeNewInstallation())
+            assertFalse(initMarker().exists())
+            assertTrue(store().compareAndReplaceAuthenticated(empty, first))
+            keys.active = null
+            assertFalse(store().initializeNewInstallation())
+            assertTrue(slot(1).exists())
+        }
+    }
+
+    @Test fun preparationMarkerNeverAuthorizesDiscardingReceiptSizedHistory() = runTest {
+        exercise {
+            initMarker().writeBytes(byteArrayOf(1))
+            slot(0).writeBytes(ByteArray(29))
+            assertFalse(store().initializeNewInstallation())
+            assertEquals(29, slot(0).length())
+            assertTrue(slot(0).delete())
+            slot(1).writeBytes(ByteArray(28))
+            assertFalse(store().initializeNewInstallation())
+            assertTrue(slot(1).exists())
+            assertNull(store().readAuthenticated())
         }
     }
 
