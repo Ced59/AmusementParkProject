@@ -154,6 +154,7 @@ describe('ParkDetailGlanceComponent', () => {
     await fixture.whenStable();
 
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('.park-glance__title')?.textContent).toContain('En un coup d’œil');
     const glance: HTMLElement = host.querySelector('.park-glance') as HTMLElement;
     for (const width of [390, 768, 1366]) {
       host.style.width = `${width}px`;
@@ -162,7 +163,7 @@ describe('ParkDetailGlanceComponent', () => {
       const columns: number = getComputedStyle(glance).gridTemplateColumns.split(' ').filter(Boolean).length;
       // The breakpoint follows the viewport, not the simulated host width:
       // assert the layout is one of the two designed modes and never overflows.
-      expect([1, 3]).toContain(columns);
+      expect(columns).toBe(3);
       for (const tile of Array.from(host.querySelectorAll<HTMLElement>('.park-glance__tile'))) {
         expect(tile.scrollWidth).toBeLessThanOrEqual(tile.clientWidth + 1);
       }

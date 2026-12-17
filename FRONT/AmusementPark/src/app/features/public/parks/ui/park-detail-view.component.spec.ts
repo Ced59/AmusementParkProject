@@ -96,6 +96,56 @@ describe('ParkDetailViewComponent gallery accessible name', () => {
     fixture.componentRef.setInput('park', { ...park, heroImageId: 'logo-1', logoImageId: 'logo-1' });
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.park-banner').classList.contains('park-banner--has-photo')).toBe(false);
+    expect(fixture.nativeElement.querySelector('.park-banner__photo')).toBeNull();
     expect(fixture.nativeElement.querySelector('.park-logo-frame app-image-display')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.park-main-photo__link')).not.toBeNull();
+  });
+
+  it('overlays title and pills on the hero, then glance, rating and actions below without the generic lead', async () => {
+    await TestBed.configureTestingModule({
+      imports: [ParkDetailViewComponent], providers: provideCommonTestDependencies()
+    }).overrideComponent(ParkDetailViewComponent, {
+      set: { imports: [TranslateModule, RouterLink, SafeExternalUrlPipe, SafeRichHtmlPipe, ImageDisplayComponent], schemas: [NO_ERRORS_SCHEMA] }
+    }).compileComponents();
+    const translate: TranslateService = TestBed.inject(TranslateService);
+    translate.setTranslation('fr', {
+      parks: { detail: { heroDescription: 'Consulte les informations actuellement documentées pour ce parc.' } }
+    });
+    translate.use('fr');
+    const fixture = TestBed.createComponent(ParkDetailViewComponent);
+    const park = mapParkToDetailViewModel({
+      id: 'park-1', name: 'Familiepretpark Mini Mundi', countryCode: 'NL', city: 'Middelburg',
+      status: 'Operating', latitude: 51, longitude: 3
+    }, 'fr');
+    fixture.componentRef.setInput('park', {
+      ...park,
+      description: '<p>Un parc couvert pour les enfants.</p>',
+      heroImageId: 'photo-1',
+      logoImageId: 'logo-1',
+      locationLine: 'Middelburg · Pays-Bas',
+      typeLabelKey: 'parks.types.themePark',
+      rating: {
+        targetType: 'Park', targetId: 'park-1', ratingCount: 2,
+        averageRating: 4, bayesianScore: 4
+      }
+    });
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    host.style.width = '390px';
+    fixture.detectChanges();
+    const order: string[] = Array.from(host.querySelectorAll(
+      '.park-banner__name, .park-banner__meta, app-park-detail-glance, app-rating-stars, .park-banner__actions'
+    )).map((element: Element): string => element.className || element.tagName.toLowerCase());
+    expect(order[0]).toContain('park-banner__name');
+    expect(order[1]).toContain('park-banner__meta');
+    expect(order[2]).toContain('park-banner__glance');
+    expect(order[3]).toContain('park-banner__rating');
+    expect(order[4]).toContain('park-banner__actions');
+    expect(host.querySelector('.park-banner__hero .park-banner__photo')).not.toBeNull();
+    expect(host.querySelector('.park-banner__hero .park-logo-frame')).not.toBeNull();
+    expect(host.querySelector('.park-banner__lead')).toBeNull();
+    expect(host.textContent).not.toContain('Consulte les informations actuellement documentées pour ce parc.');
+    const banner: HTMLElement = host.querySelector('.park-banner') as HTMLElement;
+    expect(banner.scrollWidth).toBeLessThanOrEqual(banner.clientWidth + 1);
   });
 });
