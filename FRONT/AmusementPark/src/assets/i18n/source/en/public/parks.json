@@ -387,7 +387,7 @@
     "statuses": {
       "planned": "Planned project — not open yet",
       "underConstruction": "Under construction — not open yet",
-      "operating": "Open",
+      "operating": "Operating",
       "temporarilyClosed": "Temporarily closed",
       "closedDefinitively": "Permanently closed",
       "cancelled": "Cancelled project"

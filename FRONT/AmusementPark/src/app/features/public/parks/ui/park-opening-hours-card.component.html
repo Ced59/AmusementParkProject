@@ -100,4 +100,16 @@
       <p>{{ 'parkOpeningHours.card.loading' | translate }}</p>
     </div>
   </section>
+} @else {
+  <section class="park-opening-hours-card park-opening-hours-card--not-defined">
+    <header class="park-opening-hours-card__header">
+      <span class="park-opening-hours-card__icon" aria-hidden="true">
+        <i class="pi pi-clock"></i>
+      </span>
+      <div>
+        <h2>{{ 'parkOpeningHours.card.title' | translate }}</h2>
+        <p>{{ 'parkOpeningHours.card.notDefined' | translate }}</p>
+      </div>
+    </header>
+  </section>
 }

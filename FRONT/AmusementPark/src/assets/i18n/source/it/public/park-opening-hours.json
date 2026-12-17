@@ -14,6 +14,7 @@
       "visitorTimeZone": "Il tuo fuso: {{ timeZone }}",
       "viewAll": "Vedi tutte le date e gli orari",
       "loading": "Caricamento orari",
+      "notDefined": "Orari non indicati",
       "weeklyTitle": "Orari abituali",
       "weeklyHint": "Gli orari abituali possono variare in alcune date.",
       "viewSource": "Consulta la fonte degli orari"
