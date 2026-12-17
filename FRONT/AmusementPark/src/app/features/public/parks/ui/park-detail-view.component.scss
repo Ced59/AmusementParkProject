@@ -99,7 +99,24 @@
   gap: 0.65rem;
 }
 
-.park-banner__meta,
+.park-banner__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  gap: 0.55rem;
+}
+
+.park-banner__meta app-ui-kicker,
+.park-banner__meta app-ui-chip {
+  max-width: 100%;
+  min-width: 0;
+  height: auto;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .park-banner__glance {
   grid-column: 1 / -1;
   padding-bottom: 1rem;
