@@ -217,6 +217,20 @@ Ces limites ciblent login, OAuth externe, refresh-token, inscription, confirmati
 
 En production, le déploiement utilise `Smtp` par défaut si `PROD_EMAIL_MODE` n'est pas renseignée. Le mode `Console` journalise le contenu des emails applicatifs et ne doit pas être utilisé avec de vrais utilisateurs.
 
+### Variable GitHub obligatoire : clé d'hôte SSH épinglée
+
+- `VPS_SSH_HOST_KEY` : ligne(s) publique(s) `known_hosts` du VPS, une par type de clé accepté. Le déploiement ne fait plus de `ssh-keyscan` (point de rupture intermittent et confiance aveugle en ce qui répond) : il écrit cette variable dans `known_hosts`, la valide (hôte conforme à `VPS_HOST` et au port, type de clé supporté, base64, fichier analysable par `ssh-keygen -lf`) et échoue fermé si elle est absente ou incohérente. Les connexions `ssh`/`scp` utilisent `StrictHostKeyChecking=yes` avec ce seul fichier.
+- Valeur à relever sur le VPS, en root, pour le port 22 (adapter l'hôte si `VPS_HOST` n'est pas l'IP) :
+
+  ```bash
+  awk '{print "185.158.107.198", $1, $2}' /etc/ssh/ssh_host_ed25519_key.pub
+  ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+  ```
+
+  Pour un port différent de 22, le premier champ doit être `[hôte]:port`. La valeur est publique : variable de dépôt, pas un secret.
+- Où la poser : GitHub → dépôt → Settings → Secrets and variables → Actions → onglet **Variables** → New repository variable → nom `VPS_SSH_HOST_KEY`, valeur = la ligne complète. À poser **avant** le merge du workflow qui l'exige, sinon le premier déploiement échoue fermé au step `Configure SSH`.
+- Rotation de la clé d'hôte (réinstallation VPS, compromission suspectée) : générer la nouvelle clé sur le VPS, relever la nouvelle ligne publique comme ci-dessus, remplacer la variable, puis relancer le déploiement. Pendant la fenêtre entre rotation serveur et mise à jour de la variable, les déploiements échouent fermé — c'est voulu. Ne jamais revenir à `ssh-keyscan` ni à `StrictHostKeyChecking=no` pour « débloquer ».
+
 ### Variables GitHub optionnelles
 
 - `PUBLIC_BASE_URL`, défaut `https://amusement-parks.fun`
