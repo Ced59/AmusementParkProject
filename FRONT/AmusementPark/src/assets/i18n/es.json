@@ -8259,6 +8259,10 @@
     "detail": {
       "heroBadge": "Vista general del parque",
       "heroDescription": "Consulta la información actualmente documentada para este parque.",
+      "glance": {
+        "label": "De un vistazo",
+        "pricingNotProvided": "Precios no indicados"
+      },
       "loadingTitle": "Cargando parque",
       "loadingMessage": "The parque page is being loaded.",
       "errorTitle": "Sin se puede cargar the parque",

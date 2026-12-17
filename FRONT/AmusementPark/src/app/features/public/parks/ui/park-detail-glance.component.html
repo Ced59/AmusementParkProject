@@ -1,0 +1,65 @@
+@if (park) {
+  <section class="park-glance" [attr.aria-label]="'parks.detail.glance.label' | translate">
+    @if (park.pricingLink) {
+      <a class="park-glance__tile" [routerLink]="park.pricingLink">
+        <span class="park-glance__icon" aria-hidden="true"><i class="pi pi-ticket"></i></span>
+        <span class="park-glance__copy">
+          <strong>{{ 'parkPricing.detailCta.title' | translate }}</strong>
+          <small>{{ 'parkPricing.detailCta.subtitle' | translate }}</small>
+        </span>
+        <i class="pi pi-arrow-up-right park-glance__arrow" aria-hidden="true"></i>
+      </a>
+    } @else {
+      <div class="park-glance__tile park-glance__tile--muted">
+        <span class="park-glance__icon" aria-hidden="true"><i class="pi pi-ticket"></i></span>
+        <span class="park-glance__copy">
+          <strong>{{ 'parkPricing.detailCta.title' | translate }}</strong>
+          <small>{{ 'parks.detail.glance.pricingNotProvided' | translate }}</small>
+        </span>
+      </div>
+    }
+
+    @if (park.openingHoursLink) {
+      <a class="park-glance__tile" [routerLink]="park.openingHoursLink">
+        <span class="park-glance__icon" aria-hidden="true"><i class="pi pi-clock"></i></span>
+        <span class="park-glance__copy">
+          <strong>{{ 'parkOpeningHours.card.title' | translate }}</strong>
+          @if (isOpeningHoursLoading) {
+            <small>{{ 'parkOpeningHours.card.loading' | translate }}</small>
+          } @else if (todayOpeningHoursLabel) {
+            <small>{{ 'parkOpeningHours.card.today' | translate }} : {{ todayOpeningHoursLabel }}</small>
+          } @else if (isClosedToday) {
+            <small>{{ 'parkOpeningHours.card.closedToday' | translate }}</small>
+          } @else {
+            <small>{{ 'parkOpeningHours.card.notDefined' | translate }}</small>
+          }
+        </span>
+        <i class="pi pi-arrow-up-right park-glance__arrow" aria-hidden="true"></i>
+      </a>
+    }
+
+    @if (park.weatherLink) {
+      <a class="park-glance__tile" [routerLink]="park.weatherLink">
+        <span class="park-glance__icon" aria-hidden="true">
+          <i [class]="todayWeather ? weatherIconClass(todayWeather) : 'pi pi-cloud'"></i>
+        </span>
+        <span class="park-glance__copy">
+          <strong>{{ 'parkWeather.today.title' | translate }}</strong>
+          @if (todayWeather; as day) {
+            <small>
+              {{ weatherConditionKey(day) | translate }}
+              @if (temperatureRange(day)) {
+                · {{ temperatureRange(day) }}
+              }
+            </small>
+          } @else if (isWeatherLoading) {
+            <small>{{ 'parkWeather.loading' | translate }}</small>
+          } @else {
+            <small>{{ 'parkWeather.conditions.unknown' | translate }}</small>
+          }
+        </span>
+        <i class="pi pi-arrow-up-right park-glance__arrow" aria-hidden="true"></i>
+      </a>
+    }
+  </section>
+}

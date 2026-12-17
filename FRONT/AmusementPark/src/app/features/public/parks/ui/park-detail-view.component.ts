@@ -17,6 +17,7 @@ import { UiButtonDirective, UiChipComponent, UiKickerComponent, UiStatCardCompon
 import { ParkContentSummaryViewModel } from '../models/park-content-summary.model';
 import { ParkDetailViewModel } from '../models/park-detail-view.model';
 import { ParkContentSummaryComponent } from './park-content-summary.component';
+import { ParkDetailGlanceComponent } from './park-detail-glance.component';
 import { ParkLocationSectionComponent } from './park-location-section.component';
 import { ParkNearbySectionComponent } from './park-nearby-section.component';
 import { ParkOpeningHoursCardComponent } from './park-opening-hours-card.component';
@@ -40,6 +41,7 @@ import { PARK_DETAIL_HERO_IMAGE_SIZES, PARK_DETAIL_HERO_IMAGE_WIDTH, PARK_DETAIL
     PageStateComponent,
     ImageDisplayComponent,
     ParkContentSummaryComponent,
+    ParkDetailGlanceComponent,
     ParkLocationSectionComponent,
     ParkNearbySectionComponent,
     ParkOpeningHoursCardComponent,

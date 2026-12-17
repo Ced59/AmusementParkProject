@@ -1,6 +1,20 @@
 {
-  "version": "6.0.82",
+  "version": "6.0.83",
   "history": [
+    {
+      "version": "6.0.83",
+      "releasedAt": "2026-12-17",
+      "labels": {
+        "fr": "Photo et infos clés sur la fiche parc",
+        "en": "Photo and key info on park pages",
+        "de": "Foto und Kerninfos auf Parkseiten",
+        "nl": "Foto en kerninfo op parkpagina's",
+        "it": "Foto e info chiave sulle schede parco",
+        "es": "Foto e info clave en fichas de parques",
+        "pl": "Zdjęcie i kluczowe informacje o parkach",
+        "pt": "Foto e infos-chave nos cartões dos parques"
+      }
+    },
     {
       "version": "6.0.82",
       "releasedAt": "2026-12-17",

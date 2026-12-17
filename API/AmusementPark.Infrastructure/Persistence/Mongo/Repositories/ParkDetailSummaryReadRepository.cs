@@ -232,16 +232,21 @@ public sealed class ParkDetailSummaryReadRepository : IParkDetailSummaryReadRepo
 
     private async Task<Image?> GetMainImageAsync(ParkDocument parkDocument, CancellationToken cancellationToken)
     {
-        FilterDefinition<ImageDocument> currentParkImageFilter = Builders<ImageDocument>.Filter.Eq(document => document.OwnerType, ImageOwnerType.Park)
+        // Same representative-photo rule as the park cards: the current published
+        // park photo when one is designated, otherwise the most recent published
+        // park photo. The logo below is only the fallback when no photo exists.
+        FilterDefinition<ImageDocument> parkPhotoFilter = Builders<ImageDocument>.Filter.Eq(document => document.OwnerType, ImageOwnerType.Park)
             & Builders<ImageDocument>.Filter.Eq(document => document.OwnerId, parkDocument.Id)
             & Builders<ImageDocument>.Filter.Eq(document => document.Category, ImageCategory.Park)
-            & Builders<ImageDocument>.Filter.Eq(document => document.IsCurrent, true)
             & Builders<ImageDocument>.Filter.Eq(document => document.IsPublished, true);
 
-        ImageDocument? currentParkImage = await this.imagesCollection.Find(currentParkImageFilter).FirstOrDefaultAsync(cancellationToken);
-        if (currentParkImage is not null)
+        ImageDocument? parkPhoto = await this.imagesCollection.Find(parkPhotoFilter)
+            .SortByDescending(document => document.IsCurrent)
+            .ThenByDescending(document => document.CreatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (parkPhoto is not null)
         {
-            return currentParkImage.ToDomain();
+            return parkPhoto.ToDomain();
         }
 
         if (string.IsNullOrWhiteSpace(parkDocument.CurrentLogoImageId))

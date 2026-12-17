@@ -8259,6 +8259,10 @@
     "detail": {
       "heroBadge": "Park overview",
       "heroDescription": "Review the information currently documented for this park.",
+      "glance": {
+        "label": "At a glance",
+        "pricingNotProvided": "Prices not provided"
+      },
       "loadingTitle": "Loading park",
       "loadingMessage": "The park page is being loaded.",
       "errorTitle": "Unable to load the park",
