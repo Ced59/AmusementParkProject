@@ -29,6 +29,35 @@ describe('ParkDetailViewComponent gallery accessible name', () => {
     expect(hero.textContent).not.toMatch(/\bPT\b/);
   });
 
+  it('spaces the hero badges without horizontal overflow at 390px with long labels', async () => {
+    await TestBed.configureTestingModule({
+      imports: [ParkDetailViewComponent], providers: provideCommonTestDependencies()
+    }).overrideComponent(ParkDetailViewComponent, {
+      set: { imports: [TranslateModule, RouterLink, SafeExternalUrlPipe, SafeRichHtmlPipe, ImageDisplayComponent], schemas: [NO_ERRORS_SCHEMA] }
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ParkDetailViewComponent);
+    const park = mapParkToDetailViewModel({
+      id: 'park-1', name: 'Familiepretpark Mini Mundi', countryCode: 'NL', city: 'Middelburg',
+      status: 'Operating', latitude: 51, longitude: 3
+    }, 'fr');
+    fixture.componentRef.setInput('park', {
+      ...park,
+      locationLine: 'Middelburg · Pays-Bas',
+      typeLabelKey: 'parks.types.themePark'
+    });
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    host.style.width = '390px';
+    fixture.detectChanges();
+    const meta: HTMLElement = host.querySelector('.park-banner__meta') as HTMLElement;
+    const style: CSSStyleDeclaration = getComputedStyle(meta);
+    expect(style.display).toBe('flex');
+    expect(style.flexWrap).toBe('wrap');
+    expect(style.gap).not.toBe('normal');
+    expect(parseFloat(style.gap)).toBeGreaterThan(0);
+    expect(meta.scrollWidth).toBeLessThanOrEqual(meta.clientWidth + 1);
+  });
+
   it('preserves the gallery name and distinguishes an actual hero photo from the logo fallback', async () => {
     await TestBed.configureTestingModule({
       imports: [ParkDetailViewComponent], providers: provideCommonTestDependencies()

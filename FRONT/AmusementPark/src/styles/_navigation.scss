@@ -116,7 +116,7 @@ html:has(.app-public-nav) {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0;
+  gap: 0.25rem;
   padding: 0.35rem 0.5rem max(0.35rem, env(safe-area-inset-bottom));
   border: 0;
   border-top: 1px solid var(--app-line);
@@ -127,12 +127,11 @@ html:has(.app-public-nav) {
 
 .mobile-bottom-nav__item,
 .app-mobile-bottom-nav__item {
-  // Let complete localized words determine wrapping instead of narrow columns.
   font-size: 0.68rem;
   min-width: min-content;
   max-width: 100%;
   min-height: 3.9rem;
-  flex: 1 1 0;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
