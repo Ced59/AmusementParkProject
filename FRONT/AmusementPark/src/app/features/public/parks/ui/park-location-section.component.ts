@@ -23,6 +23,10 @@ export class ParkLocationSectionComponent {
   ) {
   }
 
+  protected formatCoordinate(value: number | null | undefined): string {
+    return value == null ? '' : value.toFixed(5);
+  }
+
   get hasCoordinates(): boolean {
     return this.park?.hasLocationInfo ?? false;
   }

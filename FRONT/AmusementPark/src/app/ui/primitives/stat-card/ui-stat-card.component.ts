@@ -13,6 +13,7 @@ export class UiStatCardComponent {
   @Input() labelKey: string | null = null;
   @Input() labelText: string | null = null;
   @Input() value: string | number | null = null;
+  @Input() valueKey: string | null = null;
   @Input() hintKey: string | null = null;
   @Input() hintText: string | null = null;
   @Input() tone: UiPrimitiveTone = 'soft';

@@ -247,7 +247,7 @@ describe('RatingStarsComponent', () => {
 
   it('fills the interactive stars from the personal rating rather than the community average', () => {
     const stars: NodeListOf<HTMLElement> =
-      fixture.nativeElement.querySelectorAll('.rating-stars__star');
+      fixture.nativeElement.querySelectorAll('.rating-stars__control .rating-stars__star');
 
     expect(stars[0]?.style.getPropertyValue('--fill')).toBe('100%');
     expect(stars[2]?.style.getPropertyValue('--fill')).toBe('100%');
@@ -264,7 +264,7 @@ describe('RatingStarsComponent', () => {
     const clearButton: HTMLButtonElement | null =
       fixture.nativeElement.querySelector('.rating-stars__clear');
     const stars: NodeListOf<HTMLElement> =
-      fixture.nativeElement.querySelectorAll('.rating-stars__star');
+      fixture.nativeElement.querySelectorAll('.rating-stars__control .rating-stars__star');
 
     expect(message?.textContent?.trim()).toBe('Choisis ta note');
     expect(clearButton).toBeNull();
@@ -273,6 +273,21 @@ describe('RatingStarsComponent', () => {
         star.style.getPropertyValue('--fill'),
       ),
     ).toEqual(['0%', '0%', '0%', '0%', '0%']);
+  });
+
+  it('shows the community average as filled read-only stars beside the score', () => {
+    facade.userRatingValue.set(null);
+    fixture.detectChanges();
+
+    const averageStars: NodeListOf<HTMLElement> =
+      fixture.nativeElement.querySelectorAll('.rating-stars__star--average');
+
+    expect(averageStars).toHaveLength(5);
+    expect(
+      Array.from(averageStars).map((star: HTMLElement): string =>
+        star.style.getPropertyValue('--fill'),
+      ),
+    ).toEqual(['100%', '100%', '100%', '100%', '0%']);
   });
 });
 

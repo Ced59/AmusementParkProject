@@ -13,6 +13,7 @@
 
 .rating-stars__score {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 0.35rem;
   min-width: 0;
@@ -28,6 +29,28 @@
   color: var(--app-text-muted);
   font-size: 0.86rem;
   font-weight: 800;
+}
+
+.rating-stars__average-stars {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+}
+
+.rating-stars__star.rating-stars__star--average {
+  flex: 0 0 1.15rem;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.rating-stars__star--average .rating-stars__visual {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.rating-stars__star--average .rating-stars__star-empty,
+.rating-stars__star--average .rating-stars__star-filled {
+  font-size: 0.95rem;
 }
 
 .rating-stars__meta,

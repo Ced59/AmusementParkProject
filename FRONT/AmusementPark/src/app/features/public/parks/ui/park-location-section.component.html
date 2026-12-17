@@ -29,11 +29,11 @@
         <dl class="park-location-card__coordinates">
           <div>
             <dt>{{ 'parks.fields.latitude' | translate }}</dt>
-            <dd>{{ currentPark.latitude }}</dd>
+            <dd>{{ formatCoordinate(currentPark.latitude) }}</dd>
           </div>
           <div>
             <dt>{{ 'parks.fields.longitude' | translate }}</dt>
-            <dd>{{ currentPark.longitude }}</dd>
+            <dd>{{ formatCoordinate(currentPark.longitude) }}</dd>
           </div>
         </dl>
       }

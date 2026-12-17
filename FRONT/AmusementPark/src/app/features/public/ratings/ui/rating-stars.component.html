@@ -2,6 +2,18 @@
   <div class="rating-stars__score" [attr.aria-label]="'publicCounts.averageRating' | localizedPlural:count():{ value: formattedAverage() }">
     <span class="rating-stars__score-label">{{ 'ratings.stars.averageLabel' | translate }}</span>
     <span class="rating-stars__average">{{ formattedAverage() }}</span>
+    @if (count() > 0) {
+      <span class="rating-stars__average-stars" aria-hidden="true">
+        @for (star of starIndexes; track star) {
+          <span class="rating-stars__star rating-stars__star--average" [style.--fill]="averageFillPercent(star)">
+            <span class="rating-stars__visual">
+              <i class="pi pi-star rating-stars__star-empty"></i>
+              <i class="pi pi-star-fill rating-stars__star-filled"></i>
+            </span>
+          </span>
+        }
+      </span>
+    }
     <span class="rating-stars__meta">
       @if (count() > 0) {
         {{ 'publicCounts.rating' | localizedPlural:count() }}

@@ -233,8 +233,8 @@ export function buildStats(
   if (type) {
     stats.push({
       labelKey: 'parks.detail.identity.type',
-      value: '•',
-      hintKey: getParkTypeTranslationKey(type),
+      value: null,
+      valueKey: getParkTypeTranslationKey(type),
       tone: 'gold'
     });
   }

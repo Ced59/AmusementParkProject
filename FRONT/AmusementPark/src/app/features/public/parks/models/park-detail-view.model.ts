@@ -8,7 +8,8 @@ import { ParkDetailInfoRowViewModel } from './park-detail-info-row.model';
 
 export interface ParkDetailStatViewModel {
   labelKey: string;
-  value: string | number;
+  value: string | number | null;
+  valueKey?: string | null;
   hintKey?: string | null;
   hintText?: string | null;
   tone?: 'primary' | 'lime' | 'sky' | 'gold' | 'rose' | 'soft';
