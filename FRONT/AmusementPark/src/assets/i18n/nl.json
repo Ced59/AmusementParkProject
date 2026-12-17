@@ -4552,7 +4552,7 @@
       "statuses": {
         "planned": "Aangekondigd project",
         "underConstruction": "In aanbouw",
-        "operating": "In bedrijf",
+        "operating": "Open",
         "temporarilyClosed": "Tijdelijk gesloten",
         "closedDefinitively": "Definitief gesloten",
         "cancelled": "Geannuleerd project"

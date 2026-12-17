@@ -4552,7 +4552,7 @@
       "statuses": {
         "planned": "Projeto anunciado",
         "underConstruction": "Em construção",
-        "operating": "Em funcionamento",
+        "operating": "Aberto",
         "temporarilyClosed": "Encerrado temporariamente",
         "closedDefinitively": "Encerrado definitivamente",
         "cancelled": "Projeto cancelado"
