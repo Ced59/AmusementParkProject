@@ -59,6 +59,8 @@ public sealed class ParkDto
 
     public string? CurrentLogoImageId { get; set; }
 
+    public string? PhotoImageId { get; set; }
+
     public int? ParkItemsTotalCount { get; set; }
 
     public int? ParkItemsVisibleCount { get; set; }

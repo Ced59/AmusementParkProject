@@ -38,6 +38,7 @@ export function mapParkToCardModel(
     latitude: hasCoordinates ? park.latitude : null,
     longitude: hasCoordinates ? park.longitude : null,
     logoImageId: park.currentLogoImageId?.trim() ?? null,
+    photoImageId: park.photoImageId?.trim() || null,
     websiteUrl: park.webSiteUrl?.trim() ?? null,
     locationLine: buildParkLocationLine(park, countryName),
     addressLine: buildParkAddressLine(park),

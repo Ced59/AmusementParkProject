@@ -166,7 +166,7 @@ public sealed class GetNearbyDestinationsQueryHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_LoadsOnlyPublishedPhotosForTheSelectedStandaloneOwnersInOneBatch()
+    public async Task HandleAsync_LoadsOnlyPublishedPhotosForTheSelectedOwnersInOneBatchPerKind()
     {
         Mock<IParkRepository> parks = new Mock<IParkRepository>(MockBehavior.Strict);
         Mock<IStandaloneAttractionRepository> attractions = new Mock<IStandaloneAttractionRepository>(MockBehavior.Strict);
@@ -181,11 +181,16 @@ public sealed class GetNearbyDestinationsQueryHandlerTests
             It.Is<IReadOnlyCollection<string>>(ids => ids.SequenceEqual(new[] { "photo-owner", "without-photo" })),
             ImageCategory.StandaloneAttraction, true, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<string, string> { ["photo-owner"] = "published-photo" });
+        images.Setup(repository => repository.GetMainImageIdsByOwnersAsync(
+            ImageOwnerType.Park,
+            It.Is<IReadOnlyCollection<string>>(ids => ids.SequenceEqual(new[] { "near-park" })),
+            ImageCategory.Park, true, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, string> { ["near-park"] = "park-photo" });
 
         ApplicationResult<IReadOnlyCollection<NearbyDestinationResult>> result = await new GetNearbyDestinationsQueryHandler(parks.Object, attractions.Object, images.Object)
             .HandleAsync(new GetNearbyDestinationsQuery(NearbyDestinationKind.Park, "source", 3));
 
-        Assert.Equal(new string?[] { "published-photo", null, null }, result.Value!.Select(target => target.PhotoImageId));
+        Assert.Equal(new string?[] { "published-photo", "park-photo", null }, result.Value!.Select(target => target.PhotoImageId));
         Assert.Equal(new[] { 1, 2, 3 }, result.Value!.Select(target => target.ProximityRank));
         images.VerifyAll();
         images.VerifyNoOtherCalls();
@@ -195,8 +200,8 @@ public sealed class GetNearbyDestinationsQueryHandlerTests
     {
         Mock<IImageRepository> images = new Mock<IImageRepository>(MockBehavior.Strict);
         images.Setup(repository => repository.GetMainImageIdsByOwnersAsync(
-            ImageOwnerType.StandaloneAttraction, It.IsAny<IReadOnlyCollection<string>>(),
-            ImageCategory.StandaloneAttraction, true, It.IsAny<CancellationToken>()))
+            It.IsAny<ImageOwnerType>(), It.IsAny<IReadOnlyCollection<string>>(),
+            It.IsAny<ImageCategory>(), true, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<string, string>());
         return images.Object;
     }

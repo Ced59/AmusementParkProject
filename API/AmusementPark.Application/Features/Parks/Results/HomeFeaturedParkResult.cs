@@ -8,4 +8,5 @@ namespace AmusementPark.Application.Features.Parks.Results;
 public sealed record HomeFeaturedParkResult(
     Park Park,
     IReadOnlyDictionary<ParkItemCategory, int> CountsByCategory,
-    bool IsManualFeatured);
+    bool IsManualFeatured,
+    string? PhotoImageId = null);

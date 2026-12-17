@@ -155,6 +155,7 @@ internal static class ParksHttpMappers
         ArgumentNullException.ThrowIfNull(value);
 
         ParkDto dto = value.Park.ToHttp();
+        dto.PhotoImageId = value.PhotoImageId;
         dto.ParkItemsTotalCount = value.ParkItemsTotalCount;
         dto.ParkItemsVisibleCount = value.ParkItemsVisibleCount;
         dto.OpeningHours = value.OpeningHours?.ToHttp();

@@ -31,6 +31,8 @@ public sealed class HomeFeaturedParkDto
 
     public string? CurrentLogoImageId { get; set; }
 
+    public string? PhotoImageId { get; set; }
+
     public bool IsManualFeatured { get; set; }
 
     public bool IsSponsoredFeatured { get; set; }

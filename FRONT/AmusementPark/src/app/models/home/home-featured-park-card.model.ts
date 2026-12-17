@@ -17,6 +17,7 @@ export interface HomeFeaturedParkCardModel {
   countryName: string | null;
   locationLine: string | null;
   logoImageId: string | null;
+  photoImageId?: string | null;
   description: string | null;
   metrics: HomeFeaturedParkMetricModel[];
   isManualFeatured: boolean;

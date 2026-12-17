@@ -53,6 +53,18 @@ describe('mapParkToCardModel', () => {
     expect(result.isClosedDefinitively).toBe(false);
   });
 
+  it('maps the representative photo and falls back to null without one', () => {
+    expect(
+      mapParkToCardModel(createPark({ photoImageId: ' photo-1 ' }), 'en')
+        .photoImageId,
+    ).toBe('photo-1');
+    expect(mapParkToCardModel(createPark(), 'en').photoImageId).toBeNull();
+    expect(
+      mapParkToCardModel(createPark({ photoImageId: '  ' }), 'en')
+        .photoImageId,
+    ).toBeNull();
+  });
+
   it('marks permanently closed parks for public cards', () => {
     const result = mapParkToCardModel(
       createPark({ status: 'ClosedDefinitively' }),

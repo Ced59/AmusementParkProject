@@ -1,6 +1,7 @@
 using AmusementPark.Application.Abstractions;
 using AmusementPark.Application.Common.Requests;
 using AmusementPark.Application.Errors;
+using AmusementPark.Application.Features.Images.Ports;
 using AmusementPark.Application.Features.ParkItems.Ports;
 using AmusementPark.Application.Features.Parks.Ports;
 using AmusementPark.Application.Features.Parks.Queries;
@@ -20,11 +21,13 @@ public sealed class GetHomeFeaturedParksQueryHandler : IQueryHandler<GetHomeFeat
 
     private readonly IParkRepository parkRepository;
     private readonly IParkItemRepository parkItemRepository;
+    private readonly IImageRepository? imageRepository;
 
-    public GetHomeFeaturedParksQueryHandler(IParkRepository parkRepository, IParkItemRepository parkItemRepository)
+    public GetHomeFeaturedParksQueryHandler(IParkRepository parkRepository, IParkItemRepository parkItemRepository, IImageRepository? imageRepository = null)
     {
         this.parkRepository = parkRepository;
         this.parkItemRepository = parkItemRepository;
+        this.imageRepository = imageRepository;
     }
 
     public async Task<ApplicationResult<IReadOnlyCollection<HomeFeaturedParkResult>>> HandleAsync(
@@ -71,7 +74,8 @@ public sealed class GetHomeFeaturedParksQueryHandler : IQueryHandler<GetHomeFeat
         IReadOnlyCollection<HomeFeaturedParkResult> results = await HomeParkCardResultBuilder.BuildAsync(
             normalizedSelection,
             this.parkItemRepository,
-            cancellationToken);
+            cancellationToken,
+            this.imageRepository);
 
         return ApplicationResult<IReadOnlyCollection<HomeFeaturedParkResult>>.Success(results);
     }
