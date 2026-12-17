@@ -81,7 +81,9 @@ internal class IosPilotComposition private constructor(
                                 deviceEnrollment = enrollment,
                                 refreshTrustedTime = { clock.refresh() && withdrawals.refresh() },
                                 // Local restore only; lease path needs no freshness.
-                                restoreTrustedTime = { withdrawals.recheckLocal() },
+                                // iOS persists no UTC receipt, so the anchor restore
+                                // is a no-op and never refuses the lease by itself.
+                                restoreTrustedTime = { restorePilotLocalTrust(clock, withdrawals) },
                                 stagingPending = { staging.hasStaged() }, clearStaging = { staging.clearStaged() }))
                     } catch (failure: Throwable) {
                         admission.close()

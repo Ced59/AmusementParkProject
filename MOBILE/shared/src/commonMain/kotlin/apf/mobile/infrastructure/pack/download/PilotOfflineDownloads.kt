@@ -18,9 +18,11 @@ internal class PilotOfflineDownloads(
     private val admission: (Boolean) -> PilotPackAdmission,
     private val refreshTrustedTime: suspend () -> Boolean,
     override val deviceEnrollment: PilotDeviceEnrollment? = null,
-    // Local authenticated withdrawal-history recheck; required wiring, no
-    // permissive default. False means the history is unproven (missing,
-    // corrupt, locked or contended) and the copy must stay unusable.
+    // Local restore before inspection/opening: authenticated UTC anchor
+    // (best-effort, its absence never refuses the lease) then withdrawal-
+    // history recheck; required wiring, no permissive default. False means
+    // the history is unproven (missing, corrupt, locked or contended) and
+    // the copy must stay unusable.
     private val restoreTrustedTime: suspend () -> Boolean,
     // Staging holds a full compressed copy after install; removal must
     // clear it too, and a leftover stays visible as cleanup pending.

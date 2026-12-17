@@ -79,9 +79,10 @@ internal class AndroidPilotComposition private constructor(
                         repository, coordinator, store, admission::sample,
                         deviceEnrollment = enrollment,
                         refreshTrustedTime = { clock.refresh() && withdrawals.refresh() },
-                        // Local restore only: known restrictions, never a freshness
-                        // requirement for opening an already accepted pack (lease).
-                        restoreTrustedTime = { withdrawals.recheckLocal() },
+                        // Local restore only: same-boot UTC anchor first, then
+                        // known restrictions; never a freshness requirement or
+                        // a network request for opening an accepted pack (lease).
+                        restoreTrustedTime = { restorePilotLocalTrust(clock, withdrawals) },
                         stagingPending = { staging.hasStaged() }, clearStaging = { staging.clearStaged() }))
                 } catch (failure: Throwable) {
                     http.close()
