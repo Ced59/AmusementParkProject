@@ -32,6 +32,7 @@ export interface Park {
   city?: string;
   postalCode?: string;
   currentLogoImageId?: string | null;
+  photoImageId?: string | null;
   parkItemsTotalCount?: number | null;
   parkItemsVisibleCount?: number | null;
   openingHours?: ParkOpeningHoursAdminSummary | null;

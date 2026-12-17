@@ -654,6 +654,12 @@
               "integer"
             ]
           },
+          "photoImageId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "postalCode": {
             "type": [
               "null",

@@ -6,6 +6,8 @@ public sealed class ParkListResult
 {
     public required Park Park { get; init; }
 
+    public string? PhotoImageId { get; init; }
+
     public int? ParkItemsTotalCount { get; init; }
 
     public int? ParkItemsVisibleCount { get; init; }

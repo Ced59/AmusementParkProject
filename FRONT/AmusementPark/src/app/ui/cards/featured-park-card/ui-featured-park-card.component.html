@@ -1,6 +1,6 @@
 @if (park; as currentPark) {
   <article class="ui-featured-park-card" [attr.data-tone]="currentPark.tone" [attr.aria-label]="currentPark.name">
-    <div class="ui-featured-park-card__visual" [class.ui-featured-park-card__visual--placeholder]="!hasLogo">
+    <div class="ui-featured-park-card__visual" [class.ui-featured-park-card__visual--placeholder]="!hasPhoto && !hasLogo">
       <div class="ui-featured-park-card__visual-bg" aria-hidden="true"></div>
       <div class="ui-featured-park-card__badges">
         @if (currentPark.countryName) {
@@ -16,18 +16,30 @@
         }
       </div>
 
-      <div class="ui-featured-park-card__logo-frame">
+      @if (currentPark.photoImageId) {
         <app-image-display
-          [imageId]="currentPark.logoImageId"
+          [imageId]="currentPark.photoImageId"
           [alt]="currentPark.name"
-          sizes="57px"
-          [srcWidth]="64"
-          [responsiveWidths]="logoResponsiveWidths"
-          imgClass="ui-featured-park-card__logo"
-          placeholderClass="ui-featured-park-card__logo-placeholder"
-          placeholderKind="park">
+          sizes="(max-width: 680px) calc(100vw - 3rem), 480px"
+          [srcWidth]="480"
+          [responsiveWidths]="photoResponsiveWidths"
+          imgClass="ui-featured-park-card__photo"
+          placeholderClass="ui-featured-park-card__photo">
         </app-image-display>
-      </div>
+      } @else {
+        <div class="ui-featured-park-card__logo-frame">
+          <app-image-display
+            [imageId]="currentPark.logoImageId"
+            [alt]="currentPark.name"
+            sizes="57px"
+            [srcWidth]="64"
+            [responsiveWidths]="logoResponsiveWidths"
+            imgClass="ui-featured-park-card__logo"
+            placeholderClass="ui-featured-park-card__logo-placeholder"
+            placeholderKind="park">
+          </app-image-display>
+        </div>
+      }
     </div>
 
     <div class="ui-featured-park-card__body">

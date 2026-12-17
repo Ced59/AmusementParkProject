@@ -1,6 +1,20 @@
 {
-  "version": "6.0.81",
+  "version": "6.0.82",
   "history": [
+    {
+      "version": "6.0.82",
+      "releasedAt": "2026-12-17",
+      "labels": {
+        "fr": "Photos sur les cartes des parcs",
+        "en": "Photos on park cards",
+        "de": "Fotos auf den Parkkarten",
+        "nl": "Foto's op de parkkaarten",
+        "it": "Foto sulle schede dei parchi",
+        "es": "Fotos en las tarjetas de parques",
+        "pl": "Zdjęcia na kartach parków",
+        "pt": "Fotos nos cartões dos parques"
+      }
+    },
     {
       "version": "6.0.81",
       "releasedAt": "2026-12-17",

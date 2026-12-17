@@ -31,6 +31,7 @@ internal static class HomeHttpMappers
             Descriptions = value.Park.Descriptions.ToHttp(),
             City = value.Park.City,
             CurrentLogoImageId = value.Park.CurrentLogoImageId,
+            PhotoImageId = value.PhotoImageId,
             IsManualFeatured = value.IsManualFeatured,
             IsSponsoredFeatured = value.IsManualFeatured && value.Park.IsFeaturedOnHomeSponsored,
             CountsByCategory = value.CountsByCategory

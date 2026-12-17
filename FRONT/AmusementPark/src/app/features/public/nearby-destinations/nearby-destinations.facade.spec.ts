@@ -135,16 +135,17 @@ describe('NearbyDestinationsFacade', () => {
     expect(getNearby).toHaveBeenCalledTimes(1);
   });
 
-  it('uses the published standalone photo while preserving park logos and missing-photo fallbacks', () => {
+  it('uses the published photo for standalone attractions and parks, with logo fallback', () => {
     facade.setIncludeStandalone(true);
     const targets = mixedNearbyDestinations();
     targets[0].photoImageId = 'published-photo';
+    targets[1].photoImageId = 'park-photo';
     targets[1].park!.currentLogoImageId = 'park-logo';
     getNearby.mockReturnValue(of(targets));
     facade.load('Park', 'source');
     expect(facade.cards()[0].card.photoImageId).toBe('published-photo');
+    expect(facade.cards()[1].card.photoImageId).toBe('park-photo');
     expect(facade.cards()[1].card.logoImageId).toBe('park-logo');
-    expect(facade.cards()[1].card.photoImageId).toBeUndefined();
 
     getNearby.mockReturnValue(of(mixedNearbyDestinations()));
     facade.load('StandaloneAttraction', 'other');
