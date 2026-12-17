@@ -13,7 +13,7 @@ describe('logoNeedsDarkMatte', () => {
       [250, 210, 0, 255]
     ]);
 
-    expect(logoNeedsDarkMatte(pixels)).toBeTrue();
+    expect(logoNeedsDarkMatte(pixels)).toBe(true);
   });
 
   it('keeps the cream matte for a transparent dark-ink logo', () => {
@@ -24,7 +24,7 @@ describe('logoNeedsDarkMatte', () => {
       [200, 0, 40, 255]
     ]);
 
-    expect(logoNeedsDarkMatte(pixels)).toBeFalse();
+    expect(logoNeedsDarkMatte(pixels)).toBe(false);
   });
 
   it('never reclassifies an opaque logo, even a light one', () => {
@@ -35,11 +35,11 @@ describe('logoNeedsDarkMatte', () => {
       [255, 255, 255, 255]
     ]);
 
-    expect(logoNeedsDarkMatte(pixels)).toBeFalse();
+    expect(logoNeedsDarkMatte(pixels)).toBe(false);
   });
 
   it('keeps the cream matte for empty or fully transparent pixels', () => {
-    expect(logoNeedsDarkMatte(new Uint8ClampedArray(0))).toBeFalse();
-    expect(logoNeedsDarkMatte(pixelsOf([[0, 0, 0, 0]]))).toBeFalse();
+    expect(logoNeedsDarkMatte(new Uint8ClampedArray(0))).toBe(false);
+    expect(logoNeedsDarkMatte(pixelsOf([[0, 0, 0, 0]]))).toBe(false);
   });
 });
