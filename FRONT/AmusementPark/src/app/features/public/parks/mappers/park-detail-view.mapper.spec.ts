@@ -1,3 +1,6 @@
+import { ImageCategory } from '@app/models/images/image-category';
+import { ImageDto } from '@app/models/images/image-dto';
+import { ImageOwnerType } from '@app/models/images/image-owner-type';
 import { Park } from '@app/models/parks/park';
 
 import { mapParkToDetailViewModel } from './park-detail-view.mapper';
@@ -41,6 +44,33 @@ describe('mapParkToDetailViewModel lifecycle actions', () => {
     expect(mapParkToDetailViewModel(plannedPark, 'en').weatherLink).toBeNull();
     expect(mapParkToDetailViewModel(plannedPark, 'en').openingHoursLink).toBeNull();
     expect(mapParkToDetailViewModel(plannedPark, 'en').pricingLink).toBeNull();
+  });
+
+  it('uses a published park photo as hero and keeps the logo only as fallback', () => {
+    const parkWithLogo: Park = { ...operatingPark, currentLogoImageId: 'logo-1' };
+    const photo: ImageDto = {
+      id: 'photo-1',
+      category: ImageCategory.PARK,
+      ownerType: ImageOwnerType.PARK,
+      ownerId: 'park-1',
+      isCurrent: false,
+      isPublished: true,
+      isWatermarked: false,
+      width: 1200,
+      height: 800,
+      sizeInBytes: 1024,
+      altTexts: [],
+      captions: [],
+      credits: [],
+      tagIds: [],
+      createdAt: '2026-12-17T00:00:00Z',
+      updatedAt: '2026-12-17T00:00:00Z'
+    };
+
+    expect(mapParkToDetailViewModel(parkWithLogo, 'en', {}, {}, [photo]).heroImageId).toBe('photo-1');
+    expect(mapParkToDetailViewModel(parkWithLogo, 'en').heroImageId).toBe('logo-1');
+    expect(mapParkToDetailViewModel(
+      parkWithLogo, 'en', {}, {}, [{ ...photo, category: ImageCategory.LOGO }]).heroImageId).toBe('logo-1');
   });
 
   it('does not expose pricing when the operating park has no current public offer', () => {

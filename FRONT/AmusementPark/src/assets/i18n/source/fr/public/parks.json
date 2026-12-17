@@ -38,6 +38,10 @@
     "detail": {
       "heroBadge": "Vue d’ensemble du parc",
       "heroDescription": "Consulte les informations actuellement documentées pour ce parc.",
+      "glance": {
+        "label": "En un coup d’œil",
+        "pricingNotProvided": "Tarifs non renseignés"
+      },
       "loadingTitle": "Chargement du parc",
       "loadingMessage": "La page du parc est en cours de chargement.",
       "errorTitle": "Impossible de charger le parc",
@@ -316,7 +320,11 @@
       "errorTitle": "Carte indisponible",
       "errorMessage": "Impossible de charger la carte de ce parc pour le moment.",
       "backToPark": "Retour à {{name}}",
-      "tabs": { "label": "Types de carte", "interactive": "Carte interactive", "official": "Cartes officielles" },
+      "tabs": {
+        "label": "Types de carte",
+        "interactive": "Carte interactive",
+        "official": "Cartes officielles"
+      },
       "official": {
         "kicker": "Éditions officielles",
         "title": "Cartes officielles de {{name}}",
@@ -325,7 +333,11 @@
         "fallbackTitle": "Carte officielle {{year}}",
         "open": "Voir la carte",
         "source": "Source officielle",
-        "formats": { "image": "Image", "pdf": "PDF", "other": "Fichier" }
+        "formats": {
+          "image": "Image",
+          "pdf": "PDF",
+          "other": "Fichier"
+        }
       }
     },
     "zones": {
@@ -361,13 +373,31 @@
       "emptyItemsTitle": "Aucun lieu dans cette zone",
       "emptyItemsMessage": "Aucun lieu public n'est actuellement rattaché à cette zone."
     },
-    "statusFilters": { "label": "Étape de vie", "all": "Tous les statuts" },
+    "statusFilters": {
+      "label": "Étape de vie",
+      "all": "Tous les statuts"
+    },
     "lifecycle": {
-      "planned": { "title": "Projet annoncé", "body": "Cette fiche documente un projet planifié. Les informations reflètent les annonces connues, pas un parc actuellement visitable." },
-      "underConstruction": { "title": "Parc en construction", "body": "Le projet est en construction. Les contenus publiés documentent son avancement ; aucune visite n’est actuellement possible." },
-      "temporarilyClosed": { "title": "Parc temporairement fermé", "body": "Cette fiche et les avis passés documentent le parc, mais vérifie sa réouverture avant de prévoir une visite." },
-      "closedDefinitively": { "title": "Parc fermé définitivement", "body": "Cette fiche conserve la mémoire du parc, de ses lieux et des visites passées." },
-      "cancelled": { "title": "Projet annulé", "body": "Cette fiche documente un projet abandonné ; les lieux annoncés ne correspondent pas à un parc visitable." }
+      "planned": {
+        "title": "Projet annoncé",
+        "body": "Cette fiche documente un projet planifié. Les informations reflètent les annonces connues, pas un parc actuellement visitable."
+      },
+      "underConstruction": {
+        "title": "Parc en construction",
+        "body": "Le projet est en construction. Les contenus publiés documentent son avancement ; aucune visite n’est actuellement possible."
+      },
+      "temporarilyClosed": {
+        "title": "Parc temporairement fermé",
+        "body": "Cette fiche et les avis passés documentent le parc, mais vérifie sa réouverture avant de prévoir une visite."
+      },
+      "closedDefinitively": {
+        "title": "Parc fermé définitivement",
+        "body": "Cette fiche conserve la mémoire du parc, de ses lieux et des visites passées."
+      },
+      "cancelled": {
+        "title": "Projet annulé",
+        "body": "Cette fiche documente un projet abandonné ; les lieux annoncés ne correspondent pas à un parc visitable."
+      }
     },
     "closedFilters": {
       "label": "Statut",

@@ -38,6 +38,10 @@
     "detail": {
       "heroBadge": "Parkoverzicht",
       "heroDescription": "Bekijk de informatie die momenteel voor dit park is gedocumenteerd.",
+      "glance": {
+        "label": "In één oogopslag",
+        "pricingNotProvided": "Prijzen niet vermeld"
+      },
       "loadingTitle": "Laden park",
       "loadingMessage": "De parkpagina wordt geladen.",
       "errorTitle": "Kan niet laden the park",
@@ -316,7 +320,11 @@
       "errorTitle": "Kaart niet beschikbaar",
       "errorMessage": "De kaart van dit park kan momenteel niet worden geladen.",
       "backToPark": "Terug naar {{name}}",
-      "tabs": { "label": "Kaarttypen", "interactive": "Interactieve kaart", "official": "Officiële kaarten" },
+      "tabs": {
+        "label": "Kaarttypen",
+        "interactive": "Interactieve kaart",
+        "official": "Officiële kaarten"
+      },
       "official": {
         "kicker": "Officiële edities",
         "title": "Officiële kaarten van {{name}}",
@@ -325,7 +333,11 @@
         "fallbackTitle": "Officiële kaart {{year}}",
         "open": "Kaart bekijken",
         "source": "Officiële bron",
-        "formats": { "image": "Afbeelding", "pdf": "PDF", "other": "Bestand" }
+        "formats": {
+          "image": "Afbeelding",
+          "pdf": "PDF",
+          "other": "Bestand"
+        }
       }
     },
     "zones": {
@@ -361,13 +373,31 @@
       "emptyItemsTitle": "Geen plek in deze zone",
       "emptyItemsMessage": "Er is momenteel geen openbare plek aan deze zone gekoppeld."
     },
-    "statusFilters": { "label": "Levenscyclusfase", "all": "Alle statussen" },
+    "statusFilters": {
+      "label": "Levenscyclusfase",
+      "all": "Alle statussen"
+    },
     "lifecycle": {
-      "planned": { "title": "Aangekondigd project", "body": "Deze pagina documenteert een gepland project. De informatie weerspiegelt bekende aankondigingen, niet een park dat momenteel te bezoeken is." },
-      "underConstruction": { "title": "Park in aanbouw", "body": "Het project is in aanbouw. Gepubliceerde inhoud documenteert de voortgang; een bezoek is momenteel niet mogelijk." },
-      "temporarilyClosed": { "title": "Park tijdelijk gesloten", "body": "Deze pagina en eerdere beoordelingen documenteren het park. Controleer vóór een gepland bezoek of het weer open is." },
-      "closedDefinitively": { "title": "Definitief gesloten park", "body": "Deze pagina bewaart de geschiedenis van het park, de locaties en eerdere bezoeken." },
-      "cancelled": { "title": "Geannuleerd project", "body": "Deze pagina documenteert een stopgezet project; de aangekondigde locaties vormen geen bezoekbaar park." }
+      "planned": {
+        "title": "Aangekondigd project",
+        "body": "Deze pagina documenteert een gepland project. De informatie weerspiegelt bekende aankondigingen, niet een park dat momenteel te bezoeken is."
+      },
+      "underConstruction": {
+        "title": "Park in aanbouw",
+        "body": "Het project is in aanbouw. Gepubliceerde inhoud documenteert de voortgang; een bezoek is momenteel niet mogelijk."
+      },
+      "temporarilyClosed": {
+        "title": "Park tijdelijk gesloten",
+        "body": "Deze pagina en eerdere beoordelingen documenteren het park. Controleer vóór een gepland bezoek of het weer open is."
+      },
+      "closedDefinitively": {
+        "title": "Definitief gesloten park",
+        "body": "Deze pagina bewaart de geschiedenis van het park, de locaties en eerdere bezoeken."
+      },
+      "cancelled": {
+        "title": "Geannuleerd project",
+        "body": "Deze pagina documenteert een stopgezet project; de aangekondigde locaties vormen geen bezoekbaar park."
+      }
     },
     "closedFilters": {
       "label": "Status",

@@ -8259,6 +8259,10 @@
     "detail": {
       "heroBadge": "Parkoverzicht",
       "heroDescription": "Bekijk de informatie die momenteel voor dit park is gedocumenteerd.",
+      "glance": {
+        "label": "In één oogopslag",
+        "pricingNotProvided": "Prijzen niet vermeld"
+      },
       "loadingTitle": "Laden park",
       "loadingMessage": "De parkpagina wordt geladen.",
       "errorTitle": "Kan niet laden the park",

@@ -38,6 +38,10 @@
     "detail": {
       "heroBadge": "Vista general del parque",
       "heroDescription": "Consulta la información actualmente documentada para este parque.",
+      "glance": {
+        "label": "De un vistazo",
+        "pricingNotProvided": "Precios no indicados"
+      },
       "loadingTitle": "Cargando parque",
       "loadingMessage": "The parque page is being loaded.",
       "errorTitle": "Sin se puede cargar the parque",
@@ -316,7 +320,11 @@
       "errorTitle": "Mapa no disponible",
       "errorMessage": "No se puede cargar el mapa de este parque en este momento.",
       "backToPark": "Volver a {{name}}",
-      "tabs": { "label": "Tipos de mapa", "interactive": "Mapa interactivo", "official": "Mapas oficiales" },
+      "tabs": {
+        "label": "Tipos de mapa",
+        "interactive": "Mapa interactivo",
+        "official": "Mapas oficiales"
+      },
       "official": {
         "kicker": "Ediciones oficiales",
         "title": "Mapas oficiales de {{name}}",
@@ -325,7 +333,11 @@
         "fallbackTitle": "Mapa oficial {{year}}",
         "open": "Ver el mapa",
         "source": "Fuente oficial",
-        "formats": { "image": "Imagen", "pdf": "PDF", "other": "Archivo" }
+        "formats": {
+          "image": "Imagen",
+          "pdf": "PDF",
+          "other": "Archivo"
+        }
       }
     },
     "zones": {
@@ -361,13 +373,31 @@
       "emptyItemsTitle": "Ningún lugar en esta zona",
       "emptyItemsMessage": "No hay ningún lugar público vinculado actualmente a esta zona."
     },
-    "statusFilters": { "label": "Etapa del ciclo de vida", "all": "Todos los estados" },
+    "statusFilters": {
+      "label": "Etapa del ciclo de vida",
+      "all": "Todos los estados"
+    },
     "lifecycle": {
-      "planned": { "title": "Proyecto anunciado", "body": "Esta página documenta un proyecto planificado. La información refleja anuncios conocidos, no un parque que se pueda visitar actualmente." },
-      "underConstruction": { "title": "Parque en construcción", "body": "El proyecto está en construcción. El contenido publicado documenta su avance; actualmente no es posible visitarlo." },
-      "temporarilyClosed": { "title": "Parque cerrado temporalmente", "body": "Esta página y las reseñas anteriores documentan el parque, pero comprueba su reapertura antes de planificar una visita." },
-      "closedDefinitively": { "title": "Parque cerrado definitivamente", "body": "Esta página conserva la historia del parque, sus lugares y las visitas pasadas." },
-      "cancelled": { "title": "Proyecto cancelado", "body": "Esta página documenta un proyecto abandonado; los lugares anunciados no representan un parque visitable." }
+      "planned": {
+        "title": "Proyecto anunciado",
+        "body": "Esta página documenta un proyecto planificado. La información refleja anuncios conocidos, no un parque que se pueda visitar actualmente."
+      },
+      "underConstruction": {
+        "title": "Parque en construcción",
+        "body": "El proyecto está en construcción. El contenido publicado documenta su avance; actualmente no es posible visitarlo."
+      },
+      "temporarilyClosed": {
+        "title": "Parque cerrado temporalmente",
+        "body": "Esta página y las reseñas anteriores documentan el parque, pero comprueba su reapertura antes de planificar una visita."
+      },
+      "closedDefinitively": {
+        "title": "Parque cerrado definitivamente",
+        "body": "Esta página conserva la historia del parque, sus lugares y las visitas pasadas."
+      },
+      "cancelled": {
+        "title": "Proyecto cancelado",
+        "body": "Esta página documenta un proyecto abandonado; los lugares anunciados no representan un parque visitable."
+      }
     },
     "closedFilters": {
       "label": "Estado",
