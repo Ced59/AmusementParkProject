@@ -65,6 +65,35 @@ internal class DurablePilotChunkStaging(baseDirectory: PilotPrivateFile,
         } finally { lease.release() }
     }
 
+    override suspend fun hasStaged(): Boolean = withContext(Dispatchers.IO) {
+        if (!directory.exists()) return@withContext false
+        require(directory.isDirectory && directory.isSafe)
+        directory.listFiles().any { it.isDirectory }
+    }
+
+    override suspend fun clearStaged(): Boolean = withContext(Dispatchers.IO) {
+        try {
+            if (!directory.exists()) return@withContext true
+            require(directory.isDirectory && directory.isSafe)
+            val lock = directory.child("scope.lock")
+            require(lock.isSafe)
+            val lease = lock.acquire()
+            try {
+                val entries = directory.listFiles()
+                require(entries.size <= 3 && entries.all {
+                    it.isSafe && (it.name == "scope.lock" && it.isFile ||
+                        revisionName.matches(it.name) && it.isDirectory)
+                }) { "pilot_download_inventory" }
+                for (revision in entries.filter { it.isDirectory }) {
+                    for (part in checkedParts(revision)) check(part.delete())
+                    check(revision.delete())
+                }
+                syncPilotDirectory(directory)
+                directory.listFiles().none { it.isDirectory }
+            } finally { lease.release() }
+        } catch (_: Exception) { false }
+    }
+
     private inner class Session(private val folder: PilotPrivateFile,
                                 private val descriptors: Map<String, PackManifestV1ChunksItem>) : PilotChunkSession {
         private fun part(chunk: PackManifestV1ChunksItem): PilotPrivateFile {

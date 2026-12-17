@@ -382,6 +382,8 @@ class OfflinePackPilotRepositoryTest {
             parts[chunk.role] = prefix.copyOf()
         }
         override fun discard(chunk: PackManifestV1ChunksItem) { parts.remove(chunk.role) }
+        override suspend fun hasStaged(): Boolean = parts.isNotEmpty()
+        override suspend fun clearStaged(): Boolean { parts.clear(); return true }
     }
 
     @Test fun productPortRequiresExactOneShotConsentAndExplicitRemoval() = runTest {
@@ -442,10 +444,14 @@ class OfflinePackPilotRepositoryTest {
             var clockRefreshes = 0
             var clockAccepted = false
             var historyRestored = true
+            var stagingClears = 0
+            var stagingLeft = true
             val port = PilotOfflineDownloads("fixture-park", "Parc fictif", repository, coordinator, store,
                 admission = { PilotPackAdmission(PackNetwork.UNMETERED, it, 64L * 1024 * 1024) },
                 refreshTrustedTime = { clockRefreshes++; clockAccepted },
-                restoreTrustedTime = { historyRestored })
+                restoreTrustedTime = { historyRestored },
+                stagingPending = { stagingLeft },
+                clearStaging = { stagingClears++; stagingLeft = false; true })
             assertEquals(CatalogResult.InvalidResponse, port.inspect())
             assertEquals(1, clockRefreshes)
             assertEquals(0, requests)
@@ -531,6 +537,9 @@ class OfflinePackPilotRepositoryTest {
             val exactRetry = assertNotNull(assertIs<CatalogResult.Data<OfflineInstalledCopy?>>(port.installed()).value)
             assertEquals(CatalogResult.Data(false), port.remove(exactRetry))
             assertEquals(2, removals)
+            // Removal also clears the staged chunks copy.
+            assertTrue(stagingClears >= 1)
+            assertFalse(stagingLeft)
             assertEquals(1L, state.highWater)
             assertNull(assertIs<CatalogResult.Data<OfflineInstalledCopy?>>(port.installed()).value)
         } finally { http.close() }

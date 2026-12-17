@@ -22,6 +22,10 @@ internal class PilotOfflineDownloads(
     // permissive default. False means the history is unproven (missing,
     // corrupt, locked or contended) and the copy must stay unusable.
     private val restoreTrustedTime: suspend () -> Boolean,
+    // Staging holds a full compressed copy after install; removal must
+    // clear it too, and a leftover stays visible as cleanup pending.
+    private val stagingPending: suspend () -> Boolean,
+    private val clearStaging: suspend () -> Boolean,
 ) : OfflineDownloads {
     private val operations = Mutex()
     private var consent: Pair<OfflineDownloadOffer, PilotPackPreview>? = null
@@ -90,7 +94,7 @@ internal class PilotOfflineDownloads(
         val snapshot = management.state
         val identity = snapshot.active ?: snapshot.previous
         val display = if (identity == null) {
-            if (!management.cleanupPending) return@exclusive CatalogResult.Data(null)
+            if (!management.cleanupPending && !stagingPending()) return@exclusive CatalogResult.Data(null)
             OfflineInstalledCopy("fr", "", false, cleanupPending = true)
         } else {
             val active = store.activeIdentity()
@@ -140,7 +144,9 @@ internal class PilotOfflineDownloads(
         val result = store.remove(accepted.second)
         val expected = if (confirmed.cleanupPending) PackRemovalDecision.NOTHING_INSTALLED else PackRemovalDecision.READY
         if (result.decision != expected) return@exclusive CatalogResult.InvalidResponse
-        CatalogResult.Data(result.cleanupPending)
+        // Staging cleanup is part of removal; failure is reported as
+        // cleanup pending so the exact retry path stays available.
+        CatalogResult.Data(result.cleanupPending || !clearStaging())
     }
 
     private suspend fun <T> exclusive(action: suspend () -> CatalogResult<T>): CatalogResult<T> {

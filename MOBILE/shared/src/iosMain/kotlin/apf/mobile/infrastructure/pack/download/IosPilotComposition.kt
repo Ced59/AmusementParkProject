@@ -78,7 +78,8 @@ internal class IosPilotComposition private constructor(
                                 deviceEnrollment = enrollment,
                                 refreshTrustedTime = { clock.refresh() && withdrawals.refresh() },
                                 // Local restore only; lease path needs no freshness.
-                                restoreTrustedTime = { withdrawals.recheckLocal() }))
+                                restoreTrustedTime = { withdrawals.recheckLocal() },
+                                stagingPending = { staging.hasStaged() }, clearStaging = { staging.clearStaged() }))
                     } catch (failure: Throwable) {
                         admission.close()
                         throw failure

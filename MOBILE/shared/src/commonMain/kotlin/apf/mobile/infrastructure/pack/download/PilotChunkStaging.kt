@@ -10,6 +10,11 @@ import apf.mobile.infrastructure.contract.pack.PackManifestV1ChunksItem
  */
 internal interface PilotChunkStaging {
     suspend fun <T> withManifest(manifest: PackManifestV1, block: suspend (PilotChunkSession) -> T): T
+    /** True when staged bytes for this scope remain (removal retry). */
+    suspend fun hasStaged(): Boolean
+    /** Delete every staged revision of this scope under its lock.
+     * True only when nothing remains; failure stays retryable. */
+    suspend fun clearStaged(): Boolean
 }
 
 internal interface PilotChunkSession {
