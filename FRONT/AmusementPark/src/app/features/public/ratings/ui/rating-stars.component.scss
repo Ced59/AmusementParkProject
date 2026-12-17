@@ -30,6 +30,28 @@
   font-weight: 800;
 }
 
+.rating-stars__average-stars {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+}
+
+.rating-stars__star--average {
+  flex-basis: 1.15rem;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.rating-stars__star--average .rating-stars__visual {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.rating-stars__star--average .rating-stars__star-empty,
+.rating-stars__star--average .rating-stars__star-filled {
+  font-size: 0.95rem;
+}
+
 .rating-stars__meta,
 .rating-stars__message,
 .rating-stars__status,

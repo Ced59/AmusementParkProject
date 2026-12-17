@@ -107,7 +107,14 @@ export class RatingStarsComponent implements OnChanges {
   }
 
   protected fillPercent(starIndex: number): string {
-    const value: number = this.displayValue();
+    return this.fillPercentFor(this.displayValue(), starIndex);
+  }
+
+  protected averageFillPercent(starIndex: number): string {
+    return this.fillPercentFor(this.summary()?.averageRating ?? 0, starIndex);
+  }
+
+  private fillPercentFor(value: number, starIndex: number): string {
     const filled: number = Math.max(0, Math.min(1, value - (starIndex - 1)));
     return `${filled * 100}%`;
   }
