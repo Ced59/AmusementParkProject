@@ -4552,7 +4552,7 @@
       "statuses": {
         "planned": "Proyecto anunciado",
         "underConstruction": "En construcción",
-        "operating": "Abierto",
+        "operating": "En funcionamiento",
         "temporarilyClosed": "Cerrado temporalmente",
         "closedDefinitively": "Cerrado definitivamente",
         "cancelled": "Proyecto cancelado"
@@ -7981,6 +7981,7 @@
       "visitorTimeZone": "Tu zona horaria: {{ timeZone }}",
       "viewAll": "Ver todas las fechas y horarios",
       "loading": "Cargando horarios",
+      "notDefined": "Horarios no indicados",
       "weeklyTitle": "Horarios habituales",
       "weeklyHint": "Los horarios habituales pueden variar en determinadas fechas.",
       "viewSource": "Consultar la fuente de los horarios"
