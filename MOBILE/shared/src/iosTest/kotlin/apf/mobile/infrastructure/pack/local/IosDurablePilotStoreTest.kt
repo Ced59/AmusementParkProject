@@ -48,12 +48,18 @@ class IosDurablePilotStoreTest {
         evidence.envelopeBytes, evidence.transferBytes)
 
     private fun store(base: PilotPrivateFile, snapshot: PackTrustSnapshot = trust,
+        leasePolicy: ((Long, Instant) -> PackValidationContext)? = null,
+        leaseIssuance: (() -> Pair<Instant, Long>?)? = null,
+        deviceKeySha256: () -> String? = { null },
+        wallNow: () -> Instant = { Instant.parse("2026-12-08T00:00:00Z") },
+        anchoredNow: () -> PilotTrustedTime? = { null },
         policy: (Long) -> PackValidationContext =
         { context.copy(lastAcceptedSequence = it) }) =
         DurablePilotPackStore(base, scope, "ios", { snapshot }, policy,
             { keys -> PackSignatureVerifier { id, bytes, _ -> id in keys && bytes.contentEquals(payload) } },
             LocalPackGzipDecoder { bytes, _ -> bytes },
-            { file, readOnly, _ -> IosLocalPackSqliteConnection.open(file.path, readOnly) })
+            { file, readOnly, _ -> IosLocalPackSqliteConnection.open(file.path, readOnly) },
+            leasePolicy, leaseIssuance, deviceKeySha256, wallNow, anchoredNow)
 
     private suspend fun withDirectory(block: suspend (PilotPrivateFile) -> Unit) {
         val base = IosPilotPrivateFile(checkNotNull(IosPilotPrivateFile.canonical(NSTemporaryDirectory())))
@@ -164,6 +170,53 @@ class IosDurablePilotStoreTest {
             assertEquals(state, reopened.removalSnapshot())
             assertEquals(1L, reopened.highWater())
             assertEquals(PackRemovalDecision.READY, reopened.remove(state).decision)
+        }
+    }
+
+    @Test fun anchoredTimeRefusesExpiredLeaseDespiteStaleWithdrawalProofAndRolledBackWall() = runTest {
+        withDirectory { base ->
+            val fingerprint = "b".repeat(64)
+            val issued = Instant.parse("2026-12-08T00:00:00Z")
+            val leasePolicy: (Long, Instant) -> PackValidationContext = { highWater, at ->
+                context.copy(lastAcceptedSequence = highWater, now = at, earliestNow = at)
+            }
+            var anchored: PilotTrustedTime? = PilotTrustedTime(issued, issued)
+            val initial = store(base, leasePolicy = leasePolicy,
+                leaseIssuance = { issued to 7L }, deviceKeySha256 = { fingerprint },
+                wallNow = { issued }, anchoredNow = { anchored })
+            val identity = initial.install(evidence, offer)
+            assertEquals(end, Instant.parse(identity.expiresUtc))
+
+            // Withdrawal proof expired (fresh policy unavailable) but the
+            // same-boot UTC anchor is still valid; wall clock rolled back.
+            val stale: (Long) -> PackValidationContext = { error("pilot_withdrawals_unavailable") }
+            val rolledBackWall = { Instant.parse("2026-12-20T00:00:00Z") }
+            val beforeExpiry = Instant.parse("2026-12-31T23:59:59Z")
+            anchored = PilotTrustedTime(beforeExpiry, beforeExpiry)
+            val readable = store(base, leasePolicy = leasePolicy,
+                deviceKeySha256 = { fingerprint }, wallNow = rolledBackWall,
+                anchoredNow = { anchored }, policy = stale)
+            assertNull(readable.leaseRefusal())
+            assertEquals("Parc fictif", readable.readActive()?.name)
+
+            // Authenticated time reaches expiry: refused despite the wall clock.
+            anchored = PilotTrustedTime(end, end)
+            val expired = store(base, leasePolicy = leasePolicy,
+                deviceKeySha256 = { fingerprint }, wallNow = rolledBackWall,
+                anchoredNow = { anchored }, policy = stale)
+            assertEquals(PilotLeaseRefusal.EXPIRED, expired.leaseRefusal())
+            assertNull(expired.readActive())
+            assertNull(expired.activeIdentity())
+
+            // Anchor lost (reboot) afterwards: the persisted last observed
+            // instant keeps the expired pack unreadable.
+            anchored = null
+            val anchorless = store(base, leasePolicy = leasePolicy,
+                deviceKeySha256 = { fingerprint }, wallNow = rolledBackWall,
+                anchoredNow = { anchored }, policy = stale)
+            assertEquals(PilotLeaseRefusal.EXPIRED, anchorless.leaseRefusal())
+            assertNull(anchorless.readActive())
+            assertNull(anchorless.activeIdentity())
         }
     }
 

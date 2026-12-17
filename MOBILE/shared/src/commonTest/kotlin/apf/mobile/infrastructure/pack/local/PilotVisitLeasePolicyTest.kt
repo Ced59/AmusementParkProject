@@ -14,8 +14,10 @@ class PilotVisitLeasePolicyTest {
 
     private fun refusal(wall: String, candidate: PilotVisitLease? = lease,
                         active: LocalPackIdentity? = identity, revoked: Boolean = false,
-                        known: Set<String> = emptySet(), key: String? = fingerprint) =
-        PilotVisitLeasePolicy.refusal(candidate, active, revoked, known, key, Instant.parse(wall))
+                        known: Set<String> = emptySet(), key: String? = fingerprint,
+                        anchored: String? = null) =
+        PilotVisitLeasePolicy.refusal(candidate, active, revoked, known, key, Instant.parse(wall),
+            anchored?.let(Instant::parse))
 
     @Test fun readableOfflineLongAfterIssueAndRestart() {
         // No freshness input exists on this path: weeks later still readable.
@@ -33,6 +35,20 @@ class PilotVisitLeasePolicyTest {
         assertEquals(Instant.parse("2026-12-20T12:00:00Z"),
             lease.leaseNow(Instant.parse("2026-12-17T12:00:00Z")))
         assertNull(refusal("2026-12-17T12:00:00Z"))
+    }
+
+    @Test fun anchoredTimePastExpiryRefusesDespiteRolledBackWallClock() {
+        // Withdrawal proof stale but same-boot UTC anchor still valid: the
+        // authenticated instant, not the rolled-back wall clock, decides.
+        assertEquals(PilotLeaseRefusal.EXPIRED,
+            refusal("2027-01-15T09:00:00Z", anchored = "2027-06-01T00:00:00Z"))
+        assertEquals(PilotLeaseRefusal.EXPIRED,
+            refusal("2026-12-17T12:00:00Z", anchored = "2027-07-01T00:00:00Z"))
+        // Anchor still before expiry keeps the lease readable.
+        assertNull(refusal("2026-12-17T12:00:00Z", anchored = "2027-05-31T23:59:59Z"))
+        assertEquals(Instant.parse("2027-07-01T00:00:00Z"),
+            lease.leaseNow(Instant.parse("2026-12-17T12:00:00Z"),
+                Instant.parse("2027-07-01T00:00:00Z")))
     }
 
     @Test fun clockBeforeIssuanceIsIncoherent() {

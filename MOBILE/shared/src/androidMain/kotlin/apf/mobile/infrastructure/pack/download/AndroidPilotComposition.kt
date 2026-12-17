@@ -55,7 +55,10 @@ internal class AndroidPilotComposition private constructor(
                 val trust = PilotWithdrawalTrust(pinned, withdrawals)
                 val client = PilotPackClient("android", appVersion).also { require(it.isValid()) }
                 val store = AndroidPilotPackStore(app, scope, trust::trust, trust::policy,
-                        trust::leasePolicy, trust::leaseIssuance, AndroidPilotDeviceKey::existingFingerprintSha256)
+                        trust::leasePolicy, trust::leaseIssuance, AndroidPilotDeviceKey::existingFingerprintSha256,
+                        // Authenticated UTC anchor, independent of withdrawal-proof
+                        // freshness, for the lease expiry check.
+                        anchoredNow = clock::now)
                 val staging = AndroidPilotChunkStaging(app, scope)
                 val admission = AndroidPilotAdmission(app)
                 val http = createPlatformClient()

@@ -31,11 +31,16 @@ internal class DurablePilotPackStore(
     private val openSqlite: (PilotPrivateFile, Boolean, Boolean) -> LocalPackSqliteConnection,
     // Visit lease ports (owner decision 2026-12-16). Defaults keep fixture
     // compositions on the fresh-proof path; real compositions must supply all
-    // three. deviceKeySha256 must never create a key on a read path.
+    // four. deviceKeySha256 must never create a key on a read path.
+    // anchoredNow is the independently authenticated UTC anchor (same boot),
+    // supplied independently of withdrawal-proof freshness: an expired
+    // withdrawal proof must not hide authenticated time from the lease expiry
+    // check. Null means no anchor is currently available (offline restart).
     private val leasePolicy: ((Long, Instant) -> PackValidationContext)? = null,
     private val leaseIssuance: (() -> Pair<Instant, Long>?)? = null,
     private val deviceKeySha256: () -> String? = { null },
     private val wallNow: () -> Instant = { Clock.System.now() },
+    private val anchoredNow: () -> PilotTrustedTime? = { null },
 ) : ManagedLocalPilotPackStore {
     private val root = baseDirectory.child("apf-pilot-packs-v1")
     private val directory = root.child(scope.parkId + "-" + scope.locale + "-essential")
@@ -179,7 +184,7 @@ internal class DurablePilotPackStore(
                         if (leaseRefusal(registry, active, lease) != null) return@withRegistry null
                         val verified = verifyStored(active, active.revisionSequence - 1,
                             leaseContext(active, checkNotNull(lease))) ?: return@withRegistry null
-                        registry.touchLease(lease.leaseNow(wallNow()).toString())
+                        registry.touchLease(lease.leaseNow(wallNow(), anchoredLatest()).toString())
                         verified.catalog
                     }
                 }
@@ -249,12 +254,30 @@ internal class DurablePilotPackStore(
         return true
     }
 
+    /**
+     * Upper bound of the authenticated anchor, matching the fresh-proof path
+     * where expiry is judged on `now` (the upper bound), never the lower one.
+     */
+    private fun anchoredLatest(): Instant? = anchoredNow()?.latest
+
     private fun leaseRefusal(registry: LocalPackRegistry, active: LocalPackIdentity,
                              lease: PilotVisitLease? = registry.lease()): PilotLeaseRefusal? {
+        val wall = wallNow()
+        val anchored = anchoredLatest()
+        // Persist the last observed instant before deciding, including on an
+        // EXPIRED refusal: once authenticated time has been seen past expiry,
+        // losing the anchor (reboot) or rolling the wall clock back must not
+        // make the pack readable again. Monotone touch, exact identity only.
+        if (lease != null && lease.identity == active) {
+            val observed = lease.leaseNow(wall, anchored)
+            if (observed > Instant.parse(lease.lastSeenUtc)) {
+                registry.touchLease(observed.toString())
+            }
+        }
         if (leasePolicy == null) return PilotLeaseRefusal.RECONNECT
         val known = trust().knownRevisionWithdrawals()
         return PilotVisitLeasePolicy.refusal(lease, active, registry.isRevoked(active), known,
-            deviceKeySha256(), wallNow())
+            deviceKeySha256(), wall, anchored)
     }
 
     private fun leaseContext(active: LocalPackIdentity, lease: PilotVisitLease): PackValidationContext {
@@ -295,7 +318,7 @@ internal class DurablePilotPackStore(
         val fingerprint = deviceKeySha256() ?: return null
         val issued = maxOf(issuance.first, context.notBeforeTime)
         return PilotVisitLease(identity, fingerprint, issued.toString(), identity.expiresUtc,
-            issuance.second, maxOf(issued, wallNow()).toString())
+            issuance.second, maxOf(issued, wallNow(), anchoredLatest() ?: issued).toString())
     }
 
     private fun renewLeaseIfPossible(registry: LocalPackRegistry, active: LocalPackIdentity) {

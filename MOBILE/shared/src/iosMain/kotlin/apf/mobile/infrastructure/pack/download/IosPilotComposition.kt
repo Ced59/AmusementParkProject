@@ -56,7 +56,10 @@ internal class IosPilotComposition private constructor(
                     ::nonce, source::sample, clock::now, transport::exchange)
                 val trust = PilotWithdrawalTrust(pinned, withdrawals)
                 val client = PilotPackClient("ios", appVersion).also { require(it.isValid()) }
-                val store = IosPilotPackStore(scope, trust::trust, trust::policy, trust::leasePolicy, trust::leaseIssuance)
+                val store = IosPilotPackStore(scope, trust::trust, trust::policy, trust::leasePolicy, trust::leaseIssuance,
+                    // Authenticated UTC anchor, independent of withdrawal-proof
+                    // freshness, for the lease expiry check.
+                    anchoredNow = clock::now)
                 val staging = IosPilotChunkStaging(scope)
                 val http = createPlatformClient()
                 try {

@@ -14,10 +14,12 @@ internal class IosPilotPackStore(
     policy: (Long) -> PackValidationContext,
     leasePolicy: ((Long, kotlin.time.Instant) -> PackValidationContext)? = null,
     leaseIssuance: (() -> Pair<kotlin.time.Instant, Long>?)? = null,
+    anchoredNow: () -> PilotTrustedTime? = { null },
 ) : ManagedLocalPilotPackStore by DurablePilotPackStore(IosPilotPrivateFile.devBase(), scope, "ios",
     trust, policy, ::IosPackSignatureVerifier, IosLocalPackGzipDecoder,
     { file, readOnly, _ -> IosLocalPackSqliteConnection.open(file.path, readOnly) },
     leasePolicy, leaseIssuance,
+    anchoredNow = anchoredNow,
     deviceKeySha256 = {
         val material = "apf-ios-lease-scope-v1:${scope.parkId}:${scope.locale}:${scope.tier}"
             .encodeToByteArray()
