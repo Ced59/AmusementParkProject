@@ -51,7 +51,8 @@ describe('HomeComponent', () => {
     expect(styles).toMatch(/@media \(max-width: 680px\)[\s\S]*\.home-featured__grid[\s\S]*display: flex[\s\S]*overflow-x: auto/);
     expect(styles).toMatch(/\.home-featured[^{]*>\s*app-page-state[^{]*\{[^}]*min-width: 0;[^}]*width: 100%/);
     expect(styles).toContain('scroll-snap-type: x mandatory');
-    expect(styles).not.toMatch(/(?:linear|radial|conic)-gradient\(/);
+    expect(styles.match(/linear-gradient\(/g)?.length).toBe(1);
+    expect(styles).not.toMatch(/(?:radial|conic)-gradient\(/);
     expect(styles).not.toMatch(/animation\s*:/);
   });
 

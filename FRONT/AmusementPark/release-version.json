@@ -1,6 +1,20 @@
 {
-  "version": "6.0.86",
+  "version": "6.0.87",
   "history": [
+    {
+      "version": "6.0.87",
+      "releasedAt": "2026-12-17",
+      "labels": {
+        "fr": "Accueil immersif avec photo et recherche intégrée",
+        "en": "Immersive home page with photo and built-in search",
+        "de": "Immersive Startseite mit Foto und integrierter Suche",
+        "nl": "Immersieve homepage met foto en ingebouwde zoekfunctie",
+        "it": "Home immersiva con foto e ricerca integrata",
+        "es": "Inicio inmersivo con foto y búsqueda integrada",
+        "pl": "Immersyjna strona główna ze zdjęciem i wbudowaną wyszukiwarką",
+        "pt": "Página inicial imersiva com foto e pesquisa integrada"
+      }
+    },
     {
       "version": "6.0.86",
       "releasedAt": "2026-12-17",

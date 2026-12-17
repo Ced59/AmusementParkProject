@@ -45,7 +45,8 @@ test('the Playground home hero is stable and respects direct feedback states', (
   );
 
   assert.doesNotMatch(source, /animation\s*:/);
-  assert.doesNotMatch(source, /(?:linear|radial|conic)-gradient\(/);
+  assert.equal(source.match(/linear-gradient\(/g)?.length, 1, 'only the hero photo readability gradient');
+  assert.doesNotMatch(source, /(?:radial|conic)-gradient\(/);
   assert.doesNotMatch(source, /translate(?:X|Y|3d)?\(/);
   assert.match(source, /\.home-hero-card:hover\s*\{/);
   assert.match(source, /\.home-hero-card:focus-visible\s*\{/);

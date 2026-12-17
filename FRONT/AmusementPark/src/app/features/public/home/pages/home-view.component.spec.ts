@@ -243,6 +243,28 @@ describe('HomeViewComponent', () => {
     expect(card.querySelector('.home-hero-card__tag')?.textContent?.trim()).toBeTruthy();
     expect(card.querySelector('.home-hero-card__media')?.getAttribute('aria-hidden')).toBe('true');
   });
+  it('shows the featured park photo in the hero with the search integrated and no empty hint', () => {
+    const fixture: ComponentFixture<HomeViewComponent> = createComponent([]);
+    const park: ParkCardModel = {
+      id: 'park-1', name: 'Example Park', countryCode: 'FR', city: 'Paris',
+      status: 'Operating', statusLabelKey: null, statusIconClass: null,
+      statusTone: 'lime', latitude: null, longitude: null, logoImageId: 'logo-1',
+      photoImageId: 'photo-1',
+      websiteUrl: null, locationLine: 'Paris · France', addressLine: null,
+      coordinatesLine: null, shortDescription: null,
+      isClosedDefinitively: false, isOpenToVisitors: true,
+    };
+    fixture.componentInstance.heroFeaturedParks = signal<ParkCardModel[]>([park]).asReadonly();
+    fixture.componentInstance.hasPerformedSearch = signal(false).asReadonly();
+
+    fixture.detectChanges();
+
+    const hero: HTMLElement = fixture.nativeElement.querySelector('.home-hero');
+    expect(hero.classList.contains('home-hero--has-photo')).toBe(true);
+    expect(hero.querySelector('.home-hero__photo')).not.toBeNull();
+    expect(hero.querySelector('.home-hero__search #home-search-input')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.home-hint-state')).toBeNull();
+  });
 });
 
 function createComponent(
