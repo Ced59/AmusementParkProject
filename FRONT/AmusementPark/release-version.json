@@ -1,6 +1,20 @@
 {
-  "version": "6.0.81",
+  "version": "6.0.83",
   "history": [
+    {
+      "version": "6.0.83",
+      "releasedAt": "2026-12-17",
+      "labels": {
+        "fr": "Améliorations de stabilité",
+        "en": "Stability improvements",
+        "de": "Verbesserungen der Stabilität",
+        "nl": "Verbeteringen van de stabiliteit",
+        "it": "Miglioramenti della stabilità",
+        "es": "Mejoras de estabilidad",
+        "pl": "Poprawki stabilności",
+        "pt": "Melhorias de estabilidade"
+      }
+    },
     {
       "version": "6.0.81",
       "releasedAt": "2026-12-17",
