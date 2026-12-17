@@ -1,6 +1,20 @@
 {
-  "version": "6.0.83",
+  "version": "6.0.84",
   "history": [
+    {
+      "version": "6.0.84",
+      "releasedAt": "2026-12-17",
+      "labels": {
+        "fr": "Badges et navigation mobile plus lisibles",
+        "en": "Clearer badges and mobile navigation",
+        "de": "Übersichtlichere Badges und mobile Navigation",
+        "nl": "Duidelijkere badges en mobiele navigatie",
+        "it": "Badge e navigazione mobile più chiari",
+        "es": "Insignias y navegación móvil más claras",
+        "pl": "Czytelniejsze odznaki i nawigacja mobilna",
+        "pt": "Distintivos e navegação móvel mais claros"
+      }
+    },
     {
       "version": "6.0.83",
       "releasedAt": "2026-12-17",
