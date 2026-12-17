@@ -16,15 +16,18 @@ class PilotApprovedEndpointTest {
             "https://amusement-parks.fun@pilot.example.invalid/api",
             "https://AMUSEMENT-PARKS.FUN/api", "https://amusement-parks.fun/other"
         )) assertFails("expected rejection: $url") { PilotApprovedEndpoint.forProductionPack(url) }
-        assertFails { PilotApprovedEndpoint(canonical) }
+        // DEC-020 option A: the generic syntax guard also accepts the pack
+        // origin, because the pinned authority documents use the same host.
+        // Exact-origin equality is enforced by the authority reader, not here.
+        assertEquals(canonical, PilotApprovedEndpoint(canonical).baseUrl)
     }
 
-    @Test fun exactHttpsApiOnlyNoProductionFallback() {
-        for (url in listOf("https://pilot.example.invalid/api", "https://pilot.example.invalid:8443/api")) {
+    @Test fun exactHttpsApiOnly() {
+        for (url in listOf("https://pilot.example.invalid/api", "https://pilot.example.invalid:8443/api",
+            "https://amusement-parks.fun/api", "https://www.amusement-parks.fun/api")) {
             assertEquals(url, PilotApprovedEndpoint(url).baseUrl)
         }
-        for (url in listOf("http://pilot.example.invalid/api", "https://amusement-parks.fun/api",
-            "https://www.amusement-parks.fun/api", "https://pilot.example.invalid/api/",
+        for (url in listOf("http://pilot.example.invalid/api", "https://pilot.example.invalid/api/",
             "https://pilot.example.invalid/api?x=1", "https://pilot.example.invalid/api#x",
             "https://pilot.example.invalid@amusement-parks.fun/api", "https://pilot.example.invalid:99999/api",
             "https://pilot..invalid/api", "https://-pilot.example.invalid/api",

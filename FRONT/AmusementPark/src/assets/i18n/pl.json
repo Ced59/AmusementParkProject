@@ -7981,6 +7981,7 @@
       "visitorTimeZone": "Twoja strefa: {{ timeZone }}",
       "viewAll": "Zobacz wszystkie daty i godziny",
       "loading": "Ładowanie godzin",
+      "notDefined": "Godziny otwarcia niepodane",
       "weeklyTitle": "Zwykłe godziny otwarcia",
       "weeklyHint": "Zwykłe godziny otwarcia mogą się różnić w wybrane dni.",
       "viewSource": "Zobacz źródło godzin otwarcia"
@@ -8633,7 +8634,7 @@
     "statuses": {
       "planned": "Zapowiedziany projekt — park jeszcze nieotwarty",
       "underConstruction": "W budowie — park jeszcze nieotwarty",
-      "operating": "Otwarty",
+      "operating": "Działający",
       "temporarilyClosed": "Tymczasowo zamknięty",
       "closedDefinitively": "Zamknięty na stałe",
       "cancelled": "Anulowany projekt"

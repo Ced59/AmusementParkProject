@@ -7981,6 +7981,7 @@
       "visitorTimeZone": "Ton fuseau : {{ timeZone }}",
       "viewAll": "Voir toutes les dates et horaires",
       "loading": "Chargement des horaires",
+      "notDefined": "Horaires non renseignés",
       "weeklyTitle": "Horaires habituels",
       "weeklyHint": "Horaires habituels, susceptibles de varier selon la date.",
       "viewSource": "Consulter la source des horaires"
@@ -8633,7 +8634,7 @@
     "statuses": {
       "planned": "Projet annoncé — parc non encore ouvert",
       "underConstruction": "En construction — parc non encore ouvert",
-      "operating": "Ouvert",
+      "operating": "En activité",
       "temporarilyClosed": "Fermé temporairement",
       "closedDefinitively": "Fermé définitivement",
       "cancelled": "Projet annulé"

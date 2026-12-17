@@ -1055,6 +1055,7 @@ jobs:
       SSR_WARMUP_FAIL_IF_LOCKED: ${{ vars.SSR_WARMUP_FAIL_IF_LOCKED || 'true' }}
       SSR_WARMUP_BOT_USER_AGENT: ${{ vars.SSR_WARMUP_BOT_USER_AGENT || 'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)' }}
       SSR_WARMUP_BOT_VALIDATION_MAX_URLS: ${{ vars.SSR_WARMUP_BOT_VALIDATION_MAX_URLS || '250' }}
+      OFFLINE_PACK_SOURCE_FENCE_ENABLED: ${{ vars.OFFLINE_PACK_SOURCE_FENCE_ENABLED || 'false' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -1132,38 +1133,66 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT || '22' }}
           VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          VPS_SSH_HOST_KEY: ${{ vars.VPS_SSH_HOST_KEY }}
         run: |
           set -euo pipefail
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
           printf '%s\n' "${VPS_SSH_PRIVATE_KEY}" > ~/.ssh/amusementpark_deploy_key
           chmod 600 ~/.ssh/amusementpark_deploy_key
-          touch ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/known_hosts
 
-          max_attempts=4
-          scan_succeeded=false
-          for attempt in $(seq 1 "${max_attempts}"); do
-            echo "Scanning SSH host key, attempt ${attempt}/${max_attempts}."
-            scan_output="$(mktemp)"
-            if ssh-keyscan -T 10 -p "${VPS_SSH_PORT}" "${VPS_HOST}" > "${scan_output}" 2>/dev/null && [ -s "${scan_output}" ]; then
-              cat "${scan_output}" >> ~/.ssh/known_hosts
-              rm -f "${scan_output}"
-              sort -u ~/.ssh/known_hosts -o ~/.ssh/known_hosts
-              scan_succeeded=true
-              break
-            fi
-
-            rm -f "${scan_output}"
-            if [ "${attempt}" -lt "${max_attempts}" ]; then
-              sleep $((attempt * 5))
-            fi
-          done
-
-          if [ "${scan_succeeded}" != "true" ]; then
-            echo "::error::Unable to scan SSH host key after ${max_attempts} attempts."
+          # Pinned host key (public known_hosts line(s)) from the
+          # VPS_SSH_HOST_KEY repository variable. No ssh-keyscan: the scan
+          # was the intermittent failure point and trusts whatever answers.
+          # Fail closed when the variable is missing or inconsistent.
+          if [ -z "${VPS_SSH_HOST_KEY//[[:space:]]/}" ]; then
+            echo "::error::VPS_SSH_HOST_KEY repository variable is missing. Set it to the public known_hosts line of the VPS (see deploy/README.md)."
             exit 1
           fi
+          printf '%s\n' "${VPS_SSH_HOST_KEY}" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+          if [ "${VPS_SSH_PORT}" = "22" ]; then
+            expected_host="${VPS_HOST}"
+          else
+            expected_host="[${VPS_HOST}]:${VPS_SSH_PORT}"
+          fi
+          valid_lines=0
+          while IFS= read -r line || [ -n "${line}" ]; do
+            [ -z "${line//[[:space:]]/}" ] && continue
+            host_field="$(printf '%s' "${line}" | awk '{print $1}')"
+            key_type="$(printf '%s' "${line}" | awk '{print $2}')"
+            key_blob="$(printf '%s' "${line}" | awk '{print $3}')"
+            case ",${host_field}," in
+              *",${expected_host},"*) ;;
+              *)
+                echo "::error::VPS_SSH_HOST_KEY line host '${host_field}' does not match expected '${expected_host}'."
+                exit 1
+                ;;
+            esac
+            case "${key_type}" in
+              ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp256|ecdsa-sha2-nistp384|ecdsa-sha2-nistp521) ;;
+              *)
+                echo "::error::VPS_SSH_HOST_KEY line has unsupported key type '${key_type}'."
+                exit 1
+                ;;
+            esac
+            if ! printf '%s' "${key_blob}" | grep -Eq '^[A-Za-z0-9+/]+={0,3}$'; then
+              echo "::error::VPS_SSH_HOST_KEY line key material is not valid base64."
+              exit 1
+            fi
+            valid_lines=$((valid_lines + 1))
+          done < ~/.ssh/known_hosts
+          if [ "${valid_lines}" -lt 1 ]; then
+            echo "::error::VPS_SSH_HOST_KEY contains no usable known_hosts line."
+            exit 1
+          fi
+          if ! ssh-keygen -lf ~/.ssh/known_hosts > /dev/null; then
+            echo "::error::VPS_SSH_HOST_KEY is not a parseable known_hosts file."
+            exit 1
+          fi
+          echo "Pinned SSH host key installed (${valid_lines} line(s) for ${expected_host})."
+          ssh-keygen -lf ~/.ssh/known_hosts
 
       - name: Upload deployment bundle
         if: steps.deployment-freshness.outputs.should_deploy == 'true' && (inputs.application_rollback_checkpoint || '') == ''
@@ -1174,9 +1203,9 @@ jobs:
           VPS_DEPLOY_PATH: ${{ vars.VPS_DEPLOY_PATH || '/opt/amusementpark' }}
         run: |
           set -euo pipefail
-          ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=10 -i ~/.ssh/amusementpark_deploy_key -p "${VPS_SSH_PORT}" "${VPS_SSH_USER}@${VPS_HOST}" "mkdir -p '${VPS_DEPLOY_PATH}'"
-          scp -o ServerAliveInterval=30 -o ServerAliveCountMax=10 -i ~/.ssh/amusementpark_deploy_key -P "${VPS_SSH_PORT}" amusementpark-deploy.tgz "${VPS_SSH_USER}@${VPS_HOST}:/tmp/amusementpark-deploy-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.tgz"
-          scp -o ServerAliveInterval=30 -o ServerAliveCountMax=10 -i ~/.ssh/amusementpark_deploy_key -P "${VPS_SSH_PORT}" deploy/scripts/install-deployment.py "${VPS_SSH_USER}@${VPS_HOST}:/tmp/amusementpark-install-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.py"
+          ssh -o StrictHostKeyChecking=yes -o GlobalKnownHostsFile=/dev/null -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o ServerAliveInterval=30 -o ServerAliveCountMax=10 -i ~/.ssh/amusementpark_deploy_key -p "${VPS_SSH_PORT}" "${VPS_SSH_USER}@${VPS_HOST}" "mkdir -p '${VPS_DEPLOY_PATH}'"
+          scp -o StrictHostKeyChecking=yes -o GlobalKnownHostsFile=/dev/null -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o ServerAliveInterval=30 -o ServerAliveCountMax=10 -i ~/.ssh/amusementpark_deploy_key -P "${VPS_SSH_PORT}" amusementpark-deploy.tgz "${VPS_SSH_USER}@${VPS_HOST}:/tmp/amusementpark-deploy-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.tgz"
+          scp -o StrictHostKeyChecking=yes -o GlobalKnownHostsFile=/dev/null -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o ServerAliveInterval=30 -o ServerAliveCountMax=10 -i ~/.ssh/amusementpark_deploy_key -P "${VPS_SSH_PORT}" deploy/scripts/install-deployment.py "${VPS_SSH_USER}@${VPS_HOST}:/tmp/amusementpark-install-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.py"
 
       - name: Deploy on VPS
         if: steps.deployment-freshness.outputs.should_deploy == 'true'
@@ -1195,7 +1224,7 @@ jobs:
             {
               printf '%s\n' "${GHCR_USERNAME}"
               printf '%s\n' "${GHCR_TOKEN}"
-            } | ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=10 -i ~/.ssh/amusementpark_deploy_key -p "${VPS_SSH_PORT}" "${VPS_SSH_USER}@${VPS_HOST}" \
+            } | ssh -o StrictHostKeyChecking=yes -o GlobalKnownHostsFile=/dev/null -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o ServerAliveInterval=30 -o ServerAliveCountMax=10 -i ~/.ssh/amusementpark_deploy_key -p "${VPS_SSH_PORT}" "${VPS_SSH_USER}@${VPS_HOST}" \
               "set -euo pipefail; \
                read -r GHCR_USERNAME; read -r GHCR_TOKEN; \
                if [ -n \"\${GHCR_USERNAME}\" ] && [ -n \"\${GHCR_TOKEN}\" ]; then echo \"\${GHCR_TOKEN}\" | docker login ghcr.io -u \"\${GHCR_USERNAME}\" --password-stdin; fi; \
@@ -1207,7 +1236,7 @@ jobs:
           {
             printf '%s\n' "${GHCR_USERNAME}"
             printf '%s\n' "${GHCR_TOKEN}"
-          } | ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=10 -i ~/.ssh/amusementpark_deploy_key -p "${VPS_SSH_PORT}" "${VPS_SSH_USER}@${VPS_HOST}" \
+          } | ssh -o StrictHostKeyChecking=yes -o GlobalKnownHostsFile=/dev/null -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o ServerAliveInterval=30 -o ServerAliveCountMax=10 -i ~/.ssh/amusementpark_deploy_key -p "${VPS_SSH_PORT}" "${VPS_SSH_USER}@${VPS_HOST}" \
             "set -euo pipefail; \
              read -r GHCR_USERNAME; \
              read -r GHCR_TOKEN; \

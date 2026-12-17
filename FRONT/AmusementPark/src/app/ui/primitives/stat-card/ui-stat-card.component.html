@@ -7,7 +7,11 @@
 </span>
 
 <strong class="app-stat-card__value">
-  {{ value }}
+  @if (valueKey) {
+    {{ valueKey | translate }}
+  } @else {
+    {{ value }}
+  }
 </strong>
 
 @if (hasHint()) {

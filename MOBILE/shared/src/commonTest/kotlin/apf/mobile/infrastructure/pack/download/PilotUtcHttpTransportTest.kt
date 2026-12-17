@@ -21,7 +21,7 @@ class PilotUtcHttpTransportTest {
     private fun authority(): PilotUtcAuthority {
         val config = """{"schema":"apf-dev-pilot-v1","endpoint":"https://amusement-parks.fun/api","parkId":"fixture-park","parkName":"Fixture only","locale":"fr","tier":"essential","appVersion":"0.2.0","registrySha256":"${"a".repeat(64)}","revokedRevisionIds":[]}""".encodeToByteArray()
         val pack = PilotApprovedConfiguration.read(config, hash(config), "0.2.0")
-        val bytes = """{"schema":"apf-dev-pilot-utc-authority-v1","endpoint":"https://clock.example.invalid/api","keyId":"fixture-clock","spkiBase64Url":"${PackSyntheticFixture.publicKeySpkiBase64Url}","appVersion":"0.2.0"}""".encodeToByteArray()
+        val bytes = """{"schema":"apf-dev-pilot-utc-authority-v1","endpoint":"https://amusement-parks.fun/api","keyId":"fixture-clock","spkiBase64Url":"${PackSyntheticFixture.publicKeySpkiBase64Url}","appVersion":"0.2.0"}""".encodeToByteArray()
         return PilotUtcAuthority.read(bytes, hash(bytes), pack)
     }
 
@@ -29,7 +29,7 @@ class PilotUtcHttpTransportTest {
         var requests = 0
         val http = HttpClient(MockEngine { req ->
             requests++
-            assertEquals("clock.example.invalid", req.url.host)
+            assertEquals("amusement-parks.fun", req.url.host)
             assertEquals("/api/mobile/pilot-utc/v1", req.url.encodedPath)
             assertEquals(setOf("nonce"), req.url.parameters.names())
             assertEquals(nonce, req.url.parameters["nonce"])
@@ -77,13 +77,14 @@ class PilotUtcHttpTransportTest {
     @Test fun withdrawalRequiresSeparateScopedPinAndUsesNonceOnly() = runTest {
         val config = """{"schema":"apf-dev-pilot-v1","endpoint":"https://amusement-parks.fun/api","parkId":"fixture-park","parkName":"Fixture only","locale":"fr","tier":"essential","appVersion":"0.2.0","registrySha256":"${"a".repeat(64)}","revokedRevisionIds":[]}""".encodeToByteArray()
         val pack = PilotApprovedConfiguration.read(config, hash(config), "0.2.0")
-        val document = """{"schema":"apf-dev-pilot-withdrawals-v1","endpoint":"https://withdraw.example.invalid/api","keyId":"fixture-withdraw","spkiBase64Url":"${PackSyntheticFixture.publicKeySpkiBase64Url}","appVersion":"0.2.0","parkId":"fixture-park","locale":"fr","tier":"essential"}"""
+        val document = """{"schema":"apf-dev-pilot-withdrawals-v1","endpoint":"https://amusement-parks.fun/api","keyId":"fixture-withdraw","spkiBase64Url":"${PackSyntheticFixture.publicKeySpkiBase64Url}","appVersion":"0.2.0","parkId":"fixture-park","locale":"fr","tier":"essential"}"""
         val bytes = document.encodeToByteArray()
         val approved = PilotWithdrawalAuthority.read(bytes, hash(bytes), pack)
         assertFails { PilotWithdrawalAuthority.read(bytes, "a".repeat(64), pack) }
         assertFails { PilotUtcAuthority.read(bytes, hash(bytes), pack) }
         for ((from, to) in listOf("fixture-park" to "other", "essential" to "full", "\"fr\"" to "\"nl\"",
-            "withdrawals-v1" to "utc-authority-v1", "withdraw.example.invalid" to "amusement-parks.fun")) {
+            "withdrawals-v1" to "utc-authority-v1", "amusement-parks.fun" to "withdraw.example.invalid",
+            "amusement-parks.fun" to "www.amusement-parks.fun")) {
             val changed = document.replace(from, to).encodeToByteArray()
             assertFails { PilotWithdrawalAuthority.read(changed, hash(changed), pack) }
         }
@@ -93,7 +94,7 @@ class PilotUtcHttpTransportTest {
         var calls = 0
         val http = HttpClient(MockEngine { request ->
             calls++
-            assertEquals("https://withdraw.example.invalid/api/mobile/pilot-withdrawals/v1?nonce=$nonce",
+            assertEquals("https://amusement-parks.fun/api/mobile/pilot-withdrawals/v1?nonce=$nonce",
                 request.url.toString())
             assertNull(request.headers[HttpHeaders.Authorization])
             assertNull(request.headers[HttpHeaders.Cookie])

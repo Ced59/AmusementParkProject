@@ -7981,6 +7981,7 @@
       "visitorTimeZone": "O teu fuso: {{ timeZone }}",
       "viewAll": "Ver todas as datas e horários",
       "loading": "A carregar horários",
+      "notDefined": "Horários não indicados",
       "weeklyTitle": "Horários habituais",
       "weeklyHint": "Os horários habituais podem variar em determinadas datas.",
       "viewSource": "Consultar a fonte dos horários"
@@ -8633,7 +8634,7 @@
     "statuses": {
       "planned": "Projeto anunciado — parque ainda não aberto",
       "underConstruction": "Em construção — parque ainda não aberto",
-      "operating": "Aberto",
+      "operating": "Em funcionamento",
       "temporarilyClosed": "Encerrado temporariamente",
       "closedDefinitively": "Encerrado definitivamente",
       "cancelled": "Projeto cancelado"

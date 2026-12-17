@@ -1,10 +1,13 @@
 package apf.mobile.infrastructure.pack.download
 
 /**
- * Syntax guard for independently approved HTTPS endpoints. The production pack
- * origin is accepted only through the dedicated exact-origin factory, never by
- * the generic endpoint used for UTC authorities and isolated transport tests.
- * Neither syntax nor origin establishes approval, rights, readiness or trust.
+ * Syntax guard for approved HTTPS endpoints. Per owner decision DEC-020
+ * (2026-12-17, option A), the UTC and withdrawal authorities are served by the
+ * same VPS API and host as the packs (https://amusement-parks.fun/api), with
+ * distinct signing keys; a different host is no longer required. Approval
+ * still comes only from the exact pinned documents, and the authority reader
+ * requires the endpoint to equal the approved pack origin exactly. Neither
+ * syntax nor origin establishes approval, rights, readiness or trust.
  */
 internal class PilotApprovedEndpoint private constructor(val baseUrl: String, productionPack: Boolean) {
     constructor(baseUrl: String) : this(baseUrl, false)
@@ -18,8 +21,6 @@ internal class PilotApprovedEndpoint private constructor(val baseUrl: String, pr
         })
         if (productionPack) {
             require(baseUrl == PRODUCTION_PACK_API) { "pilot_pack_origin" }
-        } else {
-            require(host !in setOf("amusement-parks.fun", "www.amusement-parks.fun"))
         }
         val port = match.groupValues[2]
         require(port.isEmpty() || port.toIntOrNull() in 1..65535)

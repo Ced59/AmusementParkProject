@@ -7981,6 +7981,7 @@
       "visitorTimeZone": "Deine Zeitzone: {{ timeZone }}",
       "viewAll": "Alle Daten und Zeiten ansehen",
       "loading": "Zeiten werden geladen",
+      "notDefined": "Öffnungszeiten nicht angegeben",
       "weeklyTitle": "Übliche Öffnungszeiten",
       "weeklyHint": "Die üblichen Öffnungszeiten können an einzelnen Tagen abweichen.",
       "viewSource": "Quelle der Öffnungszeiten ansehen"
@@ -8633,7 +8634,7 @@
     "statuses": {
       "planned": "Geplantes Projekt — noch nicht geöffnet",
       "underConstruction": "Im Bau — noch nicht geöffnet",
-      "operating": "Geöffnet",
+      "operating": "In Betrieb",
       "temporarilyClosed": "Vorübergehend geschlossen",
       "closedDefinitively": "Dauerhaft geschlossen",
       "cancelled": "Abgesagtes Projekt"

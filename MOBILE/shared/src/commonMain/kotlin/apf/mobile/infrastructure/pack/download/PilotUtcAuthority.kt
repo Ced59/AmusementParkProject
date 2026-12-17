@@ -8,9 +8,11 @@ import apf.mobile.infrastructure.contract.pack.packSha256
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-/** Independent, exact build-time approval of a candidate UTC authority.
- * The pin is supplied separately from these bytes and the pack approval.
- * Different host/key are necessary checks, not proof of operational independence.
+/** Exact build-time approval of a candidate UTC authority. The pin is supplied
+ * separately from these bytes and the pack approval. Per DEC-020 the authority
+ * shares the pack host/API; separation rests on a distinct signing key, checked
+ * against the pack trust snapshot. Same host is not operational independence:
+ * a VPS compromise can affect packs and authorities together (accepted risk).
  */
 internal class PilotUtcAuthority private constructor(
     val endpoint: PilotApprovedEndpoint,
@@ -74,7 +76,10 @@ private fun readAuthority(bytes: ByteArray, approvedSha256: String, pack: PilotA
     }
     require(root.string("appVersion") == pack.appVersion)
     val endpoint = PilotApprovedEndpoint(root.string("endpoint"))
-    require(endpoint.host != pack.endpoint.host) { "pilot_utc_pack_host_reuse" }
+    // DEC-020 option A: authorities live on the exact approved pack origin.
+    // Any other host (including www or a subdomain) is rejected, so a pinned
+    // document can never redirect authority traffic elsewhere.
+    require(endpoint.baseUrl == pack.endpoint.baseUrl) { "pilot_authority_pack_origin" }
     val id = root.string("keyId")
     require(Regex("[A-Za-z0-9][A-Za-z0-9_-]{0,95}").matches(id))
     val key = PackContractReader.decodeBase64Url(root.string("spkiBase64Url"), 200)

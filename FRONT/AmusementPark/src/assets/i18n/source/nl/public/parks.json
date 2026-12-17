@@ -387,7 +387,7 @@
     "statuses": {
       "planned": "Aangekondigd project — nog niet geopend",
       "underConstruction": "In aanbouw — nog niet geopend",
-      "operating": "Open",
+      "operating": "In bedrijf",
       "temporarilyClosed": "Tijdelijk gesloten",
       "closedDefinitively": "Definitief gesloten",
       "cancelled": "Geannuleerd project"
