@@ -228,6 +228,7 @@ En production, le déploiement utilise `Smtp` par défaut si `PROD_EMAIL_MODE` n
 - `SSR_TECHNICAL_STATS_FLUSH_INTERVAL_SECONDS`, défaut `60`.
 - `DEPLOY_ZERO_DOWNTIME_ENABLED`, défaut `true`. Le chemin transactionnel n’accepte pas `false` et ne retombe pas sur un démarrage global en cas d’échec. Voir le [protocole, la reprise et les limites](../docs/deploy/transactional-app-deployment.md).
 - `SSR_WARMUP_CONTINUOUS_ENABLED`, défaut `false`, relance périodiquement un warmup borné par verrou.
+- `OFFLINE_PACK_SOURCE_FENCE_ENABLED`, défaut `false` : branche `MongoDB__OfflinePackSourceFenceEnabled` dans le service API. Ne passer à `true` que lorsque l'état de contrôle du fence catalogue est initialisé et que le service des packs offline est activé selon le runbook ; l'activer sans état initialisé rend les mutations catalogue protégées indisponibles. Le `.env` de production étant régénéré à chaque déploiement, l'activation durable passe par la variable d'environnement du workflow de déploiement, pas par une édition manuelle du `.env` sur le VPS.
 - `SSR_WARMUP_CONTINUOUS_INTERVAL_SECONDS`, défaut `21600` entre deux cycles terminés.
 - `SSR_WARMUP_CONTINUOUS_RETRY_SECONDS`, défaut `300` après un échec ou un verrou de cycle occupé.
 - `SSR_WARMUP_ARTIFACT_RETENTION_DAYS`, défaut `7`, supprime les journaux et rapports horodatés plus anciens.
