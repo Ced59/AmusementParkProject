@@ -68,8 +68,14 @@ internal class IosPilotComposition private constructor(
                         val coordinator = PilotPackInstallCoordinator(repository, store, trust::trust,
                             ::IosPackSignatureVerifier, trust::policy,
                             LocalPackImportPreparer(IosLocalPackGzipDecoder), staging)
+                        // Explicit enrolment is the only first-install history
+                        // initialization path; iOS has no device key yet.
+                        val enrollment = PilotEnrollment(pilotFirstInstallEnrollment(
+                            receipts::readAuthenticated, receipts::initializeNewInstallation, store,
+                        ) { withdrawals.knownSnapshot() != null })
                         return IosPilotComposition(http, clockHttp, clock, withdrawals, admission,
                             PilotOfflineDownloads(parkId, parkName, repository, coordinator, store, admission::sample,
+                                deviceEnrollment = enrollment,
                                 refreshTrustedTime = { clock.refresh() && withdrawals.refresh() },
                                 // Local restore only; lease path needs no freshness.
                                 restoreTrustedTime = { withdrawals.recheckLocal() }))

@@ -69,7 +69,7 @@ internal class AndroidPilotWithdrawalReceiptStore private constructor(
         catch (_: Exception) { failure }
     }
 
-    // Only an independently authorized, first-install enrolment may invoke this.
+    // Only the explicit, guarded first-install enrolment may invoke this.
     // Never call from open/restore/refresh, even when both files are absent.
     suspend fun initializeNewInstallation(): Boolean = locked(false) {
         if (keys.current() != null || slots.any { it.exists() }) return@locked false

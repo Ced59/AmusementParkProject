@@ -29,9 +29,10 @@
     <string name="pilot_summary_checked">Riepilogo locale verificato all’ultimo controllo.</string>
     <string name="pilot_summary_counts">Zone: %1$d · Elementi: %2$d</string>
     <string name="pilot_device_title">APF Dev · Accesso del dispositivo</string>
-    <string name="pilot_device_hint">La chiave pubblica identifica questa installazione. Visualizzarla non invia dati e non concede accesso.</string>
-    <string name="pilot_device_show">Mostra chiave pubblica</string>
-    <string name="pilot_device_failed">Chiave pubblica non disponibile.</string>
+    <string name="pilot_device_hint">La registrazione prepara questa installazione per i pacchetti offline e mostra la sua chiave pubblica, se presente. Non invia dati e non concede accesso.</string>
+    <string name="pilot_device_show">Registra questa installazione</string>
+    <string name="pilot_device_failed">Registrazione non disponibile.</string>
+    <string name="pilot_device_enrolled">Installazione registrata.</string>
     <string name="pilot_offline_until">Leggibile offline fino al %1$s (UTC).</string>
     <string name="pilot_copy_expired">Questo catalogo è scaduto il %1$s (UTC). Riconnettiti per aggiornarlo.</string>
     <string name="pilot_copy_withdrawn">Questo catalogo è stato ritirato.</string>

@@ -441,9 +441,11 @@ class OfflinePackPilotRepositoryTest {
                 { context.copy(lastAcceptedSequence = it) }, preparer)
             var clockRefreshes = 0
             var clockAccepted = false
+            var historyRestored = true
             val port = PilotOfflineDownloads("fixture-park", "Parc fictif", repository, coordinator, store,
                 admission = { PilotPackAdmission(PackNetwork.UNMETERED, it, 64L * 1024 * 1024) },
-                refreshTrustedTime = { clockRefreshes++; clockAccepted })
+                refreshTrustedTime = { clockRefreshes++; clockAccepted },
+                restoreTrustedTime = { historyRestored })
             assertEquals(CatalogResult.InvalidResponse, port.inspect())
             assertEquals(1, clockRefreshes)
             assertEquals(0, requests)
@@ -488,6 +490,20 @@ class OfflinePackPilotRepositoryTest {
             assertEquals(0, opened.itemCount)
             assertEquals(beforeOpenRequests, requests)
             assertEquals(CatalogResult.InvalidResponse, port.openInstalled(selected))
+            // Unproven withdrawal history: inspection stays available, the
+            // copy is unusable (never empty-withdrawals fallback) and opening
+            // is refused, including when history is lost after inspection.
+            historyRestored = false
+            val unproven = assertNotNull(assertIs<CatalogResult.Data<OfflineInstalledCopy?>>(port.installed()).value)
+            assertFalse(unproven.usable)
+            assertEquals(OfflineInstalledRefusal.RECONNECT, unproven.refusal)
+            assertEquals(CatalogResult.InvalidResponse, port.openInstalled(unproven))
+            historyRestored = true
+            val reselected = assertNotNull(assertIs<CatalogResult.Data<OfflineInstalledCopy?>>(port.installed()).value)
+            assertTrue(reselected.usable)
+            historyRestored = false
+            assertEquals(CatalogResult.InvalidResponse, port.openInstalled(reselected))
+            historyRestored = true
             val stale = assertNotNull(assertIs<CatalogResult.Data<OfflineInstalledCopy?>>(port.installed()).value)
             val originalState = state
             state = state.copy(active = null)
@@ -495,8 +511,13 @@ class OfflinePackPilotRepositoryTest {
             state = originalState // test double only; production never resets a ledger
             assertEquals(CatalogResult.InvalidResponse, port.remove(installed.copy()))
             assertEquals(0, removals)
+            // Removal stays available while the withdrawal history is unproven.
+            historyRestored = false
             val current = assertNotNull(assertIs<CatalogResult.Data<OfflineInstalledCopy?>>(port.installed()).value)
+            assertFalse(current.usable)
+            assertEquals(OfflineInstalledRefusal.RECONNECT, current.refusal)
             assertEquals(CatalogResult.Data(true), port.remove(current))
+            historyRestored = true
             assertEquals(1, removals)
             assertEquals(1L, state.highWater)
             val residual = assertNotNull(assertIs<CatalogResult.Data<OfflineInstalledCopy?>>(port.installed()).value)

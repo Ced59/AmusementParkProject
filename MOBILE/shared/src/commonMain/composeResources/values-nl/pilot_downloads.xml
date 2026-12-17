@@ -29,9 +29,10 @@
     <string name="pilot_summary_checked">Lokale samenvatting bij de laatste controle geverifieerd.</string>
     <string name="pilot_summary_counts">Zones: %1$d · Elementen: %2$d</string>
     <string name="pilot_device_title">APF Dev · Apparaattoegang</string>
-    <string name="pilot_device_hint">De openbare sleutel identificeert deze installatie. Bij het tonen wordt niets verzonden en geen toegang verleend.</string>
-    <string name="pilot_device_show">Openbare sleutel tonen</string>
-    <string name="pilot_device_failed">Openbare sleutel niet beschikbaar.</string>
+    <string name="pilot_device_hint">Inschrijving bereidt deze installatie voor op offline pakketten en toont de openbare sleutel als die er is. Er wordt niets verzonden en geen toegang verleend.</string>
+    <string name="pilot_device_show">Deze installatie inschrijven</string>
+    <string name="pilot_device_failed">Inschrijving niet beschikbaar.</string>
+    <string name="pilot_device_enrolled">Installatie ingeschreven.</string>
     <string name="pilot_offline_until">Offline leesbaar tot %1$s (UTC).</string>
     <string name="pilot_copy_expired">Deze catalogus is op %1$s (UTC) verlopen. Maak opnieuw verbinding om hem bij te werken.</string>
     <string name="pilot_copy_withdrawn">Deze catalogus is ingetrokken.</string>

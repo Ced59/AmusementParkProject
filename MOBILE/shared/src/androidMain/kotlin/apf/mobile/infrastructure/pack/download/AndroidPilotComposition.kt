@@ -67,9 +67,14 @@ internal class AndroidPilotComposition private constructor(
                     val coordinator = PilotPackInstallCoordinator(repository, store, trust::trust,
                         ::AndroidPackSignatureVerifier, trust::policy,
                         LocalPackImportPreparer(AndroidLocalPackGzipDecoder), staging)
+                    // Explicit enrolment is the only first-install history
+                    // initialization path; it precedes device-key creation.
+                    val enrollment = PilotEnrollment(pilotFirstInstallEnrollment(
+                        receipts::readAuthenticated, receipts::initializeNewInstallation, store,
+                    ) { withdrawals.knownSnapshot() != null }, AndroidPilotDeviceKey::publicKeyForRegistration)
                     return AndroidPilotComposition(http, clockHttp, clock, withdrawals, PilotOfflineDownloads(parkId, parkName,
                         repository, coordinator, store, admission::sample,
-                        deviceEnrollment = AndroidPilotDeviceKey,
+                        deviceEnrollment = enrollment,
                         refreshTrustedTime = { clock.refresh() && withdrawals.refresh() },
                         // Local restore only: known restrictions, never a freshness
                         // requirement for opening an already accepted pack (lease).

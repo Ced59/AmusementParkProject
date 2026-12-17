@@ -29,9 +29,10 @@
     <string name="pilot_summary_checked">Resumo local verificado na última verificação.</string>
     <string name="pilot_summary_counts">Zonas: %1$d · Elementos: %2$d</string>
     <string name="pilot_device_title">APF Dev · Acesso do dispositivo</string>
-    <string name="pilot_device_hint">A chave pública identifica esta instalação. Mostrá-la não envia dados nem concede acesso.</string>
-    <string name="pilot_device_show">Mostrar a chave pública</string>
-    <string name="pilot_device_failed">Chave pública indisponível.</string>
+    <string name="pilot_device_hint">A inscrição prepara esta instalação para os pacotes offline e mostra a sua chave pública, se existir. Não envia dados nem concede acesso.</string>
+    <string name="pilot_device_show">Inscrever esta instalação</string>
+    <string name="pilot_device_failed">Inscrição indisponível.</string>
+    <string name="pilot_device_enrolled">Instalação inscrita.</string>
     <string name="pilot_offline_until">Legível offline até %1$s (UTC).</string>
     <string name="pilot_copy_expired">Este catálogo expirou em %1$s (UTC). Volta a ligar-te para o atualizar.</string>
     <string name="pilot_copy_withdrawn">Este catálogo foi retirado.</string>

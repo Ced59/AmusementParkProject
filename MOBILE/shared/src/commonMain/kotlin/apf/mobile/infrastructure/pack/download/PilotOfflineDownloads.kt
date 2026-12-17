@@ -18,7 +18,10 @@ internal class PilotOfflineDownloads(
     private val admission: (Boolean) -> PilotPackAdmission,
     private val refreshTrustedTime: suspend () -> Boolean,
     override val deviceEnrollment: PilotDeviceEnrollment? = null,
-    private val restoreTrustedTime: suspend () -> Boolean = { false },
+    // Local authenticated withdrawal-history recheck; required wiring, no
+    // permissive default. False means the history is unproven (missing,
+    // corrupt, locked or contended) and the copy must stay unusable.
+    private val restoreTrustedTime: suspend () -> Boolean,
 ) : OfflineDownloads {
     private val operations = Mutex()
     private var consent: Pair<OfflineDownloadOffer, PilotPackPreview>? = null
@@ -79,8 +82,10 @@ internal class PilotOfflineDownloads(
 
     override suspend fun installed(): CatalogResult<OfflineInstalledCopy?> = exclusive {
         removal = null
-        // Local-only restore; failure must not block removal of unusable bytes.
-        restoreTrustedTime()
+        // Local-only restore. Failure must not block inspection or removal of
+        // unusable bytes, but the copy is unusable until an authenticated
+        // withdrawal history is proven: never fall back to empty withdrawals.
+        val historyRestored = restoreTrustedTime()
         val management = store.managementSnapshot()
         val snapshot = management.state
         val identity = snapshot.active ?: snapshot.previous
@@ -89,14 +94,19 @@ internal class PilotOfflineDownloads(
             OfflineInstalledCopy("fr", "", false, cleanupPending = true)
         } else {
             val active = store.activeIdentity()
-            val usable = active == identity
+            val usable = historyRestored && active == identity
+            val leaseRefusal = if (usable) null else store.leaseRefusal()
             OfflineInstalledCopy(identity.locale, identity.expiresUtc, usable,
-                refusal = if (usable) null else when (store.leaseRefusal()) {
+                refusal = if (usable) null else when (leaseRefusal) {
+                    // Known permanent restrictions stay the specific reason;
+                    // an unproven history otherwise requires reconnection.
                     PilotLeaseRefusal.EXPIRED -> OfflineInstalledRefusal.EXPIRED
                     PilotLeaseRefusal.WITHDRAWN -> OfflineInstalledRefusal.WITHDRAWN
+                    PilotLeaseRefusal.CLOCK -> if (historyRestored) OfflineInstalledRefusal.CLOCK
+                        else OfflineInstalledRefusal.RECONNECT
                     PilotLeaseRefusal.RECONNECT -> OfflineInstalledRefusal.RECONNECT
-                    PilotLeaseRefusal.CLOCK -> OfflineInstalledRefusal.CLOCK
-                    else -> OfflineInstalledRefusal.UNAVAILABLE
+                    else -> if (historyRestored) OfflineInstalledRefusal.UNAVAILABLE
+                        else OfflineInstalledRefusal.RECONNECT
                 })
         }
         // Check the registry and pending state again; never bind changed state.
@@ -112,9 +122,10 @@ internal class PilotOfflineDownloads(
         if (accepted == null || accepted.first !== confirmed || !confirmed.usable ||
             confirmed.cleanupPending) return@exclusive CatalogResult.InvalidResponse
         val identity = accepted.second.active ?: return@exclusive CatalogResult.InvalidResponse
-        // Recheck local proof after the UI delay. The store enforces the current
-        // policy again before disclosing the catalogue, even for an old selection.
-        restoreTrustedTime()
+        // Recheck local proof after the UI delay. An unproven withdrawal
+        // history refuses opening, even for a copy inspected as usable; the
+        // store also enforces the current policy before disclosing content.
+        if (!restoreTrustedTime()) return@exclusive CatalogResult.InvalidResponse
         val catalogue = store.readActiveFor(accepted.second) ?: return@exclusive CatalogResult.InvalidResponse
         if (catalogue.parkId != parkId || identity.parkId != parkId) return@exclusive CatalogResult.InvalidResponse
         CatalogResult.Data(OfflineParkSummary(catalogue.parkId, catalogue.name,

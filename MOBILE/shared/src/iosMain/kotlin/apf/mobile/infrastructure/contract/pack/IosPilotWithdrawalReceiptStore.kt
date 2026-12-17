@@ -50,8 +50,8 @@ internal class IosPilotWithdrawalReceiptStore private constructor(
         return record.copyOfRange(binding.size, record.size)
     }
 
-    // Reserved for separately authorized first-install enrolment only.
-    // No production composition calls this. Never reset a missing history.
+    // Only the explicit, guarded first-install enrolment may invoke this.
+    // Never call from open/restore/refresh; never reset a missing history.
     suspend fun initializeNewInstallation(): Boolean = locked(false) {
         if (item.read() != null) return@locked false
         if (!item.add(binding.copyOf())) return@locked false

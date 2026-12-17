@@ -3,7 +3,6 @@ package apf.mobile.infrastructure.pack.download
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
-import apf.mobile.application.PilotDeviceEnrollment
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.security.KeyPairGenerator
@@ -13,12 +12,13 @@ import java.security.MessageDigest
 import java.security.Signature
 import java.security.spec.ECGenParameterSpec
 
-/** Explicit public-key display creates the installation key. Reading a pack never creates or replaces it. */
-internal object AndroidPilotDeviceKey : PilotDeviceEnrollment {
+/** Explicit enrolment creates the installation key, after the first-install
+ * withdrawal history is proven. Reading a pack never creates or replaces it. */
+internal object AndroidPilotDeviceKey {
     private const val alias = "apf-dev-pack-reads-p256-v1"
     private const val provider = "AndroidKeyStore"
 
-    override suspend fun publicKeyForRegistration(): String = withContext(Dispatchers.IO) {
+    suspend fun publicKeyForRegistration(): String = withContext(Dispatchers.IO) {
         synchronized(this@AndroidPilotDeviceKey) {
             val store = KeyStore.getInstance(provider).apply { load(null) }
             if (!store.containsAlias(alias)) {

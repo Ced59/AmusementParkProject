@@ -29,9 +29,10 @@
     <string name="pilot_summary_checked">Lokalne podsumowanie zweryfikowane podczas ostatniej kontroli.</string>
     <string name="pilot_summary_counts">Strefy: %1$d · Elementy: %2$d</string>
     <string name="pilot_device_title">APF Dev · Dostęp urządzenia</string>
-    <string name="pilot_device_hint">Klucz publiczny identyfikuje tę instalację. Wyświetlenie go nie wysyła danych ani nie przyznaje dostępu.</string>
-    <string name="pilot_device_show">Pokaż klucz publiczny</string>
-    <string name="pilot_device_failed">Klucz publiczny jest niedostępny.</string>
+    <string name="pilot_device_hint">Rejestracja przygotowuje tę instalację do pakietów offline i pokazuje jej klucz publiczny, jeśli istnieje. Nie wysyła danych ani nie przyznaje dostępu.</string>
+    <string name="pilot_device_show">Zarejestruj tę instalację</string>
+    <string name="pilot_device_failed">Rejestracja jest niedostępna.</string>
+    <string name="pilot_device_enrolled">Instalacja zarejestrowana.</string>
     <string name="pilot_offline_until">Czytelny offline do %1$s (UTC).</string>
     <string name="pilot_copy_expired">Ten katalog wygasł %1$s (UTC). Połącz się ponownie, aby go zaktualizować.</string>
     <string name="pilot_copy_withdrawn">Ten katalog został wycofany.</string>

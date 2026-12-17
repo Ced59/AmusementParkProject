@@ -29,9 +29,10 @@
     <string name="pilot_summary_checked">Lokale Übersicht bei der letzten Prüfung verifiziert.</string>
     <string name="pilot_summary_counts">Bereiche: %1$d · Elemente: %2$d</string>
     <string name="pilot_device_title">APF Dev · Gerätezugriff</string>
-    <string name="pilot_device_hint">Der öffentliche Schlüssel identifiziert diese Installation. Beim Anzeigen werden keine Daten gesendet oder Zugriffsrechte erteilt.</string>
-    <string name="pilot_device_show">Öffentlichen Schlüssel anzeigen</string>
-    <string name="pilot_device_failed">Öffentlicher Schlüssel nicht verfügbar.</string>
+    <string name="pilot_device_hint">Die Registrierung bereitet diese Installation für Offline-Pakete vor und zeigt ihren öffentlichen Schlüssel, falls vorhanden. Es werden keine Daten gesendet oder Zugriffsrechte erteilt.</string>
+    <string name="pilot_device_show">Diese Installation registrieren</string>
+    <string name="pilot_device_failed">Registrierung nicht verfügbar.</string>
+    <string name="pilot_device_enrolled">Installation registriert.</string>
     <string name="pilot_offline_until">Offline lesbar bis %1$s (UTC).</string>
     <string name="pilot_copy_expired">Dieser Katalog ist am %1$s (UTC) abgelaufen. Verbinde dich erneut, um ihn zu aktualisieren.</string>
     <string name="pilot_copy_withdrawn">Dieser Katalog wurde zurückgezogen.</string>

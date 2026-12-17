@@ -54,7 +54,14 @@ sealed interface OfflineDownloadProgress {
     data object Installing : OfflineDownloadProgress
 }
 
-/** Local export of a public key only. No transmission, registration or authorization is implied. */
-fun interface PilotDeviceEnrollment {
-    suspend fun publicKeyForRegistration(): String
+/**
+ * Explicit, user-triggered first-install enrolment. This is the only path
+ * allowed to initialize the local withdrawal history of a new installation;
+ * refresh/restore/open must never reset a missing historical state. Returns
+ * the public key to register when the platform has a device key, or null
+ * when enrolment only initializes the local history. No transmission,
+ * registration or authorization is implied; failure is closed.
+ */
+interface PilotDeviceEnrollment {
+    suspend fun enrollFirstInstallation(): String?
 }

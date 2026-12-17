@@ -70,8 +70,13 @@ class PilotWithdrawalSessionTest {
         val session = PilotWithdrawalSession("park", "withdrawal", verifier, store,
             { ByteArray(32) }, { PilotMonotonicSample("boot", 1000) },
             { PilotTrustedTime(utc, utc) }) { calls++; response(it) }
+        // Fresh install without enrolment: refresh fails closed and never
+        // initializes/resets the missing historical state by itself.
         store.bytes = null
         assertFalse(session.refresh())
+        assertNull(store.bytes)
+        assertFalse(session.recheckLocal())
+        assertNull(store.bytes)
         store.bytes = "corrupt".encodeToByteArray()
         assertFalse(session.refresh())
         assertEquals(0, calls)
