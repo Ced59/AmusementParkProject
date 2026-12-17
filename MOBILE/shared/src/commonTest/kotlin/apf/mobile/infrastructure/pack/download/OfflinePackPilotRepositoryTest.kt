@@ -445,7 +445,7 @@ class OfflinePackPilotRepositoryTest {
             var clockAccepted = false
             var historyRestored = true
             var stagingClears = 0
-            var stagingLeft = true
+            var stagingLeft = false
             val port = PilotOfflineDownloads("fixture-park", "Parc fictif", repository, coordinator, store,
                 admission = { PilotPackAdmission(PackNetwork.UNMETERED, it, 64L * 1024 * 1024) },
                 refreshTrustedTime = { clockRefreshes++; clockAccepted },
@@ -483,6 +483,7 @@ class OfflinePackPilotRepositoryTest {
             assertEquals(4, chunks)
             assertEquals(1, installations)
             assertEquals(OfflineDownloadProgress.Installing, progress.last())
+            stagingLeft = true // staged chunks remain after install
             assertEquals(CatalogResult.InvalidResponse, port.download(renewed, false) {})
             val installed = assertNotNull(assertIs<CatalogResult.Data<OfflineInstalledCopy?>>(port.installed()).value)
             assertTrue(installed.usable)
