@@ -71,3 +71,18 @@ La fixture CI ajoute un scénario Complete E2E synthétique : bucket pack distin
 ## Probe physique isolée après les mesures
 
 Après les E2E et ACL, la CI vérifie que le filesystem MinIO est bien le montage loop dédié, adossé au seul fichier image de 2 Gio de la fixture, et contrôle la marge du disque hôte. Elle réserve des blocs par fallocate hors du répertoire objet jusqu'à 128 Kio libres au maximum, puis envoie un objet aléatoire de 256 Kio dont la taille excède nécessairement l'espace libre mesuré. Le premier essai (48341060551) avait laissé 4 Mio libres pour un petit objet, donc le PUT 200 était légitime et ne prouvait pas la saturation. Le PUT signé corrigé sous identité writer doit recevoir 507/XMinioStorageFull, un GET sous identité lecteur doit conserver les octets antérieurs. Après libération du fichier de réservation, aucun nouvel objet partiel ne doit exister et la même écriture doit réussir. Trap dédié, aucune saturation sur poste utilisateur, VPS ou disque Docker racine. Test physique stockage distinct du test de pointeur/annulation ; résultat à constater en CI exacte, ne constitue ni une preuve de crash du worker ni une charge staging.
+
+## Autorités pilote UTC/retraits (B3, 17 décembre 2026)
+
+Option A (décision propriétaire du 17 décembre 2026) : servies par l'API VPS
+existante sur le host public existant, routes
+`/api/mobile/pilot-utc/v1` et `/api/mobile/pilot-withdrawals/v1` — abandon de
+l'exigence d'hôte différent/sous-domaine pilote, donc aucun vhost edge, DNS,
+certificat NPM ni modification `ALLOWED_HOSTS`/`FORWARDED_HEADERS_ALLOWED_HOSTS`.
+Clés P-256 distinctes (UTC ≠ retraits ≠ pack), matériel monté OFF par défaut
+dans `/run/apf-offline` (`authorities.json`, `utc-signing.der`,
+`withdrawals-signing.der`), fail-closed et rate limit applicatif. Protocole
+exact, provisionnement, matériel candidat #1445, révocation/rotation et arrêt
+d'urgence : `docs/architecture/offline-pack-pilot-authorities-2026-12-17.md`.
+Aucune activation sans sauvegarde chiffrée des deux clés et recette physique
+du candidat APF Dev.

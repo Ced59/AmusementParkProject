@@ -36,6 +36,7 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 builder.Services.AddApplicationModules(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddOfflinePackPilotServing(builder.Configuration, builder.Environment.IsStaging(), builder.Environment.IsProduction());
+builder.Services.AddPilotAuthorities(builder.Configuration, builder.Environment.IsProduction());
 builder.Services.AddSingleton<AmusementPark.WebAPI.Controllers.OfflinePackDeviceAccess>();
 builder.Services.AddMongoInitialization();
 builder.Services.AddApiAuthentication(builder.Configuration);

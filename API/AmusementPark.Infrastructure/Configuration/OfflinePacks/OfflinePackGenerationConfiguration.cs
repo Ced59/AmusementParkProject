@@ -56,6 +56,26 @@ internal static class OfflinePackGenerationConfiguration
         return ReadFile<OfflinePackServingSettings>(directory, "serving.json", _ => { });
     }
 
+    /// <summary>Null when authorities.json is absent: the normal unprovisioned
+    /// deployment, pilot authorities disabled. A present file must be strict
+    /// and complete, with both key files beside it, even while disabled.</summary>
+    internal static PilotAuthoritiesSettings? ReadPilotAuthorities(string directory = "/run/apf-offline")
+    {
+        if (!File.Exists(Path.Combine(directory, "authorities.json")))
+        {
+            return null;
+        }
+        return ReadFile<PilotAuthoritiesSettings>(directory, "authorities.json", settings =>
+        {
+            settings.Validate();
+            if (!IsRegularFile(Path.Combine(directory, "utc-signing.der"))
+                || !IsRegularFile(Path.Combine(directory, "withdrawals-signing.der")))
+            {
+                throw new FormatException();
+            }
+        });
+    }
+
     private static T ReadFile<T>(string directory, string name, Action<T> validate) where T : class, new()
     {
         byte[] bytes = Array.Empty<byte>();
