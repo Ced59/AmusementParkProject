@@ -30,6 +30,8 @@
             <small>{{ 'parkOpeningHours.card.today' | translate }} : {{ todayOpeningHoursLabel }}</small>
           } @else if (isClosedToday) {
             <small>{{ 'parkOpeningHours.card.closedToday' | translate }}</small>
+          } @else if (hasWeeklyHours) {
+            <small>{{ 'parkOpeningHours.card.weeklyTitle' | translate }}</small>
           } @else {
             <small>{{ 'parkOpeningHours.card.notDefined' | translate }}</small>
           }

@@ -64,6 +64,10 @@ export class ParkDetailGlanceComponent {
       .join(' / ');
   }
 
+  protected get hasWeeklyHours(): boolean {
+    return !!this.openingHours?.weeklyRules?.length;
+  }
+
   protected get isClosedToday(): boolean {
     const today: ParkOpeningHoursDay | null = this.todayOpeningHours;
     return !!today && today.isDefined && (today.isClosed || today.timeRanges.length === 0);

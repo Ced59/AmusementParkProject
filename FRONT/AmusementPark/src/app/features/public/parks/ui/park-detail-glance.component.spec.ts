@@ -28,6 +28,7 @@ describe('ParkDetailGlanceComponent', () => {
           title: 'Dates et horaires',
           today: 'Aujourd’hui',
           closedToday: 'Fermé aujourd’hui',
+          weeklyTitle: 'Horaires habituels',
           loading: 'Chargement des horaires',
           notDefined: 'Horaires non renseignés'
         }
@@ -115,6 +116,27 @@ describe('ParkDetailGlanceComponent', () => {
     expect(text).toContain('Météo indisponible');
     const links: string[] = Array.from(host.querySelectorAll('a')).map((link) => link.getAttribute('href') ?? '');
     expect(links.some((href) => href.includes('/pricing'))).toBe(false);
+  });
+
+  it('shows usual weekly hours instead of missing data for a weekly-only schedule', () => {
+    component.park = createPark(true);
+    component.openingHours = {
+      parkId: 'park-1',
+      timeZoneId: 'Europe/Paris',
+      updatedAtUtc: '2026-12-17T00:00:00Z',
+      fromDate: '2026-12-17',
+      toDate: '2026-12-17',
+      days: [],
+      weeklyRules: [{
+        id: 'usual', daysOfWeek: ['Thursday'], isClosed: false, sortOrder: 1,
+        timeRanges: [{ opensAt: '11:00', closesAt: '19:00', closesNextDay: false, lastAdmissionNextDay: false }]
+      }]
+    };
+    fixture.detectChanges();
+
+    const text: string = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Horaires habituels');
+    expect(text).not.toContain('Horaires non renseignés');
   });
 
   it('keeps the tiles readable without horizontal overflow at mobile, tablet and desktop widths', async () => {
