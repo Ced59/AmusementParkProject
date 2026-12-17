@@ -1,6 +1,8 @@
 using AmusementPark.Application.Features.Ratings.Results;
+using AmusementPark.Core.Domain.Images;
 using AmusementPark.Core.Domain.Parks;
 using AmusementPark.Core.Domain.Ratings;
+using AmusementPark.Infrastructure.Persistence.Mongo.Documents.Images;
 using AmusementPark.Infrastructure.Persistence.Mongo.Repositories;
 using Xunit;
 
@@ -36,6 +38,54 @@ public sealed class ParkDetailSummaryReadRepositoryTests
 
         Assert.Equal(RankingEvidenceLevel.Eligible, summary.Evidence?.Level);
         Assert.True(summary.Evidence?.IsEligibleForMainRanking);
+    }
+
+    [Fact]
+    public void SelectRepresentativeParkPhoto_PrefersDesignatedCurrentPhotoOverNewerPhoto()
+    {
+        ImageDocument current = CreateImage("current", ImageCategory.Park, isCurrent: true, isPublished: true, createdAtDay: 1);
+        ImageDocument newer = CreateImage("newer", ImageCategory.Park, isCurrent: false, isPublished: true, createdAtDay: 3);
+
+        ImageDocument? selected = ParkDetailSummaryReadRepository.SelectRepresentativeParkPhoto([newer, current]);
+
+        Assert.Equal("current", selected?.Id);
+    }
+
+    [Fact]
+    public void SelectRepresentativeParkPhoto_WithoutDesignatedPhoto_ChoosesNewestPublishedParkPhoto()
+    {
+        ImageDocument older = CreateImage("older", ImageCategory.Park, isCurrent: false, isPublished: true, createdAtDay: 1);
+        ImageDocument newer = CreateImage("newer", ImageCategory.Park, isCurrent: false, isPublished: true, createdAtDay: 3);
+        ImageDocument unpublishedNewest = CreateImage("draft", ImageCategory.Park, isCurrent: true, isPublished: false, createdAtDay: 4);
+
+        ImageDocument? selected = ParkDetailSummaryReadRepository.SelectRepresentativeParkPhoto([older, unpublishedNewest, newer]);
+
+        Assert.Equal("newer", selected?.Id);
+    }
+
+    [Fact]
+    public void SelectRepresentativeParkPhoto_WithoutPublishedParkPhoto_ReturnsNullForLogoFallback()
+    {
+        ImageDocument logo = CreateImage("logo", ImageCategory.Logo, isCurrent: true, isPublished: true, createdAtDay: 3);
+        ImageDocument unpublished = CreateImage("draft", ImageCategory.Park, isCurrent: false, isPublished: false, createdAtDay: 2);
+
+        ImageDocument? selected = ParkDetailSummaryReadRepository.SelectRepresentativeParkPhoto([logo, unpublished]);
+
+        Assert.Null(selected);
+    }
+
+    private static ImageDocument CreateImage(string id, ImageCategory category, bool isCurrent, bool isPublished, int createdAtDay)
+    {
+        return new ImageDocument
+        {
+            Id = id,
+            Category = category,
+            OwnerType = ImageOwnerType.Park,
+            OwnerId = "park-1",
+            IsCurrent = isCurrent,
+            IsPublished = isPublished,
+            CreatedAt = new DateTime(2026, 12, createdAtDay, 0, 0, 0, DateTimeKind.Utc),
+        };
     }
 
     private static RatingAggregate CreateAggregate()

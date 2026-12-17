@@ -235,15 +235,11 @@ public sealed class ParkDetailSummaryReadRepository : IParkDetailSummaryReadRepo
         // Same representative-photo rule as the park cards: the current published
         // park photo when one is designated, otherwise the most recent published
         // park photo. The logo below is only the fallback when no photo exists.
-        FilterDefinition<ImageDocument> parkPhotoFilter = Builders<ImageDocument>.Filter.Eq(document => document.OwnerType, ImageOwnerType.Park)
-            & Builders<ImageDocument>.Filter.Eq(document => document.OwnerId, parkDocument.Id)
-            & Builders<ImageDocument>.Filter.Eq(document => document.Category, ImageCategory.Park)
-            & Builders<ImageDocument>.Filter.Eq(document => document.IsPublished, true);
+        FilterDefinition<ImageDocument> parkImageFilter = Builders<ImageDocument>.Filter.Eq(document => document.OwnerType, ImageOwnerType.Park)
+            & Builders<ImageDocument>.Filter.Eq(document => document.OwnerId, parkDocument.Id);
 
-        ImageDocument? parkPhoto = await this.imagesCollection.Find(parkPhotoFilter)
-            .SortByDescending(document => document.IsCurrent)
-            .ThenByDescending(document => document.CreatedAt)
-            .FirstOrDefaultAsync(cancellationToken);
+        List<ImageDocument> parkImages = await this.imagesCollection.Find(parkImageFilter).ToListAsync(cancellationToken);
+        ImageDocument? parkPhoto = SelectRepresentativeParkPhoto(parkImages);
         if (parkPhoto is not null)
         {
             return parkPhoto.ToDomain();
@@ -259,6 +255,15 @@ public sealed class ParkDetailSummaryReadRepository : IParkDetailSummaryReadRepo
 
         ImageDocument? logoImage = await this.imagesCollection.Find(logoFilter).FirstOrDefaultAsync(cancellationToken);
         return logoImage?.ToDomain();
+    }
+
+    internal static ImageDocument? SelectRepresentativeParkPhoto(IEnumerable<ImageDocument> parkImages)
+    {
+        return parkImages
+            .Where(document => document.Category == ImageCategory.Park && document.IsPublished)
+            .OrderByDescending(document => document.IsCurrent)
+            .ThenByDescending(document => document.CreatedAt)
+            .FirstOrDefault();
     }
 
     private async Task<string?> GetFounderNameAsync(string? founderId, CancellationToken cancellationToken)

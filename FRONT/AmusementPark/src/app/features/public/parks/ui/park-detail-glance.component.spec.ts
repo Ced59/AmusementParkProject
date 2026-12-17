@@ -116,4 +116,32 @@ describe('ParkDetailGlanceComponent', () => {
     const links: string[] = Array.from(host.querySelectorAll('a')).map((link) => link.getAttribute('href') ?? '');
     expect(links.some((href) => href.includes('/pricing'))).toBe(false);
   });
+
+  it('keeps the tiles readable without horizontal overflow at mobile, tablet and desktop widths', async () => {
+    const translateService: TranslateService = TestBed.inject(TranslateService);
+    translateService.setTranslation('fr', {
+      parkPricing: {
+        detailCta: {
+          title: 'Tarifs et billets',
+          subtitle: 'Consulte les tarifs publiés, les options d’achat et les conditions de visite détaillées'
+        }
+      }
+    }, true);
+    component.park = createPark(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    const glance: HTMLElement = host.querySelector('.park-glance') as HTMLElement;
+    for (const width of [390, 768, 1366]) {
+      host.style.width = `${width}px`;
+      fixture.detectChanges();
+      expect(glance.scrollWidth).toBeLessThanOrEqual(glance.clientWidth + 1);
+      const columns: number = getComputedStyle(glance).gridTemplateColumns.split(' ').filter(Boolean).length;
+      expect(columns).toBe(width <= 680 ? 1 : 3);
+      for (const tile of Array.from(host.querySelectorAll<HTMLElement>('.park-glance__tile'))) {
+        expect(tile.scrollWidth).toBeLessThanOrEqual(tile.clientWidth + 1);
+      }
+    }
+  });
 });
