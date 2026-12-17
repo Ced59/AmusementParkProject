@@ -8634,7 +8634,7 @@
     "statuses": {
       "planned": "Geplantes Projekt — noch nicht geöffnet",
       "underConstruction": "Im Bau — noch nicht geöffnet",
-      "operating": "Geöffnet",
+      "operating": "In Betrieb",
       "temporarilyClosed": "Vorübergehend geschlossen",
       "closedDefinitively": "Dauerhaft geschlossen",
       "cancelled": "Abgesagtes Projekt"

@@ -8634,7 +8634,7 @@
     "statuses": {
       "planned": "Proyecto anunciado — parque aún no abierto",
       "underConstruction": "En construcción — parque aún no abierto",
-      "operating": "Abierto",
+      "operating": "En funcionamiento",
       "temporarilyClosed": "Cerrado temporalmente",
       "closedDefinitively": "Cerrado definitivamente",
       "cancelled": "Proyecto cancelado"
