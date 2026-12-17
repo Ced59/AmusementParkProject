@@ -13,6 +13,7 @@
 
 .rating-stars__score {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 0.35rem;
   min-width: 0;
@@ -36,8 +37,8 @@
   align-self: center;
 }
 
-.rating-stars__star--average {
-  flex-basis: 1.15rem;
+.rating-stars__star.rating-stars__star--average {
+  flex: 0 0 1.15rem;
   width: 1.15rem;
   height: 1.15rem;
 }
