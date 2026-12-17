@@ -34,7 +34,7 @@
           }
 
           <div class="park-banner__content">
-            <div class="park-logo-frame" [class.park-logo-frame--placeholder]="!currentPark.logoImageId">
+            <div class="park-logo-frame" appLogoMatte [class.park-logo-frame--placeholder]="!currentPark.logoImageId">
               <app-image-display
                 [imageId]="currentPark.logoImageId"
                 [alt]="currentPark.name || 'Park logo'"

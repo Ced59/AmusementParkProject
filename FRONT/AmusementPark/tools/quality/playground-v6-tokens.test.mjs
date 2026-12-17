@@ -375,6 +375,15 @@ test('transparent entity logos retain a light neutral matte in both themes witho
   for (const source of [cards, home, park]) assert.doesNotMatch(source, /filter:\s*invert\(/);
 });
 
+test('light-ink transparent logos get a dark matte with readable contrast', () => {
+  const darkMatte = variables(designTokens).get('--app-logo-surface-dark');
+  assert.equal(darkMatte, '#151a17');
+  assert.ok(contrast('#ffffff', darkMatte) >= 4.5);
+  assert.ok(contrast('#fad200', darkMatte) >= 4.5);
+  const park = readFileSync(resolve(styles, '../app/features/public/parks/ui/park-detail-view.component.scss'), 'utf8');
+  assert.match(park, /\.park-logo-frame\.logo-matte--dark\s*\{[^}]*background:\s*var\(--app-logo-surface-dark\)/);
+});
+
 test('Playground V6 keeps the canonical palette in both existing theme selectors', () => {
   const lightVariables = variables(light);
   const darkVariables = variables(dark);

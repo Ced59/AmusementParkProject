@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { ImageDisplayComponent } from '@shared/components/image-display/image-display.component';
+import { LogoMatteDirective } from '@shared/directives/logo-matte/logo-matte.directive';
 import { HomeFeaturedParkCardModel } from '@app/models/home/home-featured-park-card.model';
 import { UiButtonDirective, UiChipComponent } from '@ui/primitives';
 import { LocalizedPluralPipe } from '@shared/pipes';
@@ -11,7 +12,7 @@ import { LocalizedPluralPipe } from '@shared/pipes';
   selector: 'app-ui-featured-park-card',
   templateUrl: './ui-featured-park-card.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TranslateModule, ImageDisplayComponent, UiButtonDirective, UiChipComponent, LocalizedPluralPipe]
+  imports: [RouterLink, TranslateModule, ImageDisplayComponent, LogoMatteDirective, UiButtonDirective, UiChipComponent, LocalizedPluralPipe]
 })
 export class UiFeaturedParkCardComponent {
   readonly logoResponsiveWidths: readonly number[] = [64, 128, 192];

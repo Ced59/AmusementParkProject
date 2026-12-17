@@ -1,6 +1,20 @@
 {
-  "version": "6.0.85",
+  "version": "6.0.86",
   "history": [
+    {
+      "version": "6.0.86",
+      "releasedAt": "2026-12-17",
+      "labels": {
+        "fr": "Logos de parcs lisibles sur toutes les fiches",
+        "en": "Readable park logos on every page",
+        "de": "Lesbare Parklogos auf allen Seiten",
+        "nl": "Leesbare parklogo's op elke pagina",
+        "it": "Loghi dei parchi leggibili su ogni scheda",
+        "es": "Logotipos de parques legibles en cada ficha",
+        "pl": "Czytelne logo parków na każdej stronie",
+        "pt": "Logótipos de parques legíveis em cada página"
+      }
+    },
     {
       "version": "6.0.85",
       "releasedAt": "2026-12-17",
