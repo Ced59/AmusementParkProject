@@ -1,6 +1,7 @@
 using AmusementPark.Application.Common.Requests;
 using AmusementPark.Application.Common.Results;
 using AmusementPark.Application.Errors;
+using AmusementPark.Application.Features.Images.Ports;
 using AmusementPark.Application.Features.ParkItems.Contracts;
 using AmusementPark.Application.Features.ParkItems.Ports;
 using AmusementPark.Application.Features.ParkOpeningHours.Ports;
@@ -11,6 +12,7 @@ using AmusementPark.Application.Features.Parks.Ports;
 using AmusementPark.Application.Features.Parks.Queries;
 using AmusementPark.Application.Features.Parks.Results;
 using AmusementPark.Application.Validation;
+using AmusementPark.Core.Domain.Images;
 using AmusementPark.Core.Domain.Parks;
 using Moq;
 using Xunit;
@@ -218,6 +220,49 @@ public sealed class GetParksPageQueryHandlerTests
         parkItemRepository.VerifyAll();
         openingHoursRepository.VerifyAll();
         pricingRepository.VerifyAll();
+    }
+
+    [Fact]
+    public async Task HandleAsync_PublicPage_LoadsRepresentativePublishedPhotoPerPark()
+    {
+        Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> parkItemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        Mock<IParkOpeningHoursRepository> openingHoursRepository = new Mock<IParkOpeningHoursRepository>(MockBehavior.Strict);
+        Mock<IImageRepository> imageRepository = new Mock<IImageRepository>(MockBehavior.Strict);
+        List<Park> parks = new List<Park> { CreatePark("park-a", "Alpha"), CreatePark("park-b", "Beta") };
+        parkRepository
+            .Setup(repository => repository.GetPageAsync(
+                1, 12, false, null, null, null, null, null,
+                ClosedEntityFilter.OpenOnly, It.IsAny<CancellationToken>(),
+                ParkAdminSortField.Default, false, null))
+            .ReturnsAsync(new PagedResult<Park>(parks, 1, 12, 2));
+        imageRepository
+            .Setup(repository => repository.GetMainImageIdsByOwnersAsync(
+                ImageOwnerType.Park,
+                It.Is<IReadOnlyCollection<string>>(ids => ids.SequenceEqual(new[] { "park-a", "park-b" })),
+                ImageCategory.Park, true, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, string> { ["park-a"] = "photo-a" });
+
+        GetParksPageQueryHandler handler = new GetParksPageQueryHandler(
+            parkRepository.Object,
+            parkItemRepository.Object,
+            openingHoursRepository.Object,
+            new ParkOpeningHoursAdminStatusResolver(),
+            new PagedQueryValidator(),
+            null,
+            imageRepository.Object);
+
+        ApplicationResult<PagedResult<ParkListResult>> result = await handler.HandleAsync(
+            new GetParksPageQuery(new PagedQuery(1, 12)));
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("photo-a", result.Value!.Items.First().PhotoImageId);
+        Assert.Null(result.Value.Items.Last().PhotoImageId);
+        Assert.Null(result.Value.Items.First().ParkItemsTotalCount);
+        parkRepository.VerifyAll();
+        imageRepository.VerifyAll();
+        parkItemRepository.VerifyNoOtherCalls();
+        openingHoursRepository.VerifyNoOtherCalls();
     }
 
     private static Park CreatePark(string id, string name)

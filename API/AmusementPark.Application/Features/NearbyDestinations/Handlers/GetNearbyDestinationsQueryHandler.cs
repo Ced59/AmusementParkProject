@@ -91,17 +91,34 @@ public sealed class GetNearbyDestinationsQueryHandler
             .Where(static target => target.StandaloneAttraction is not null)
             .Select(static target => target.StandaloneAttraction!.Id)
             .ToList();
-        if (attractionIds.Count > 0)
-        {
-            IReadOnlyDictionary<string, string> photoIds = await this.images.GetMainImageIdsByOwnersAsync(
+        List<string> parkIds = targets
+            .Where(static target => target.Park is not null)
+            .Select(static target => target.Park!.Id)
+            .ToList();
+
+        // Photo représentative publiée : image principale si définie, sinon première
+        // photo publiée de la catégorie de la destination (jamais le logo).
+        IReadOnlyDictionary<string, string> attractionPhotoIds = attractionIds.Count > 0
+            ? await this.images.GetMainImageIdsByOwnersAsync(
                 ImageOwnerType.StandaloneAttraction, attractionIds, ImageCategory.StandaloneAttraction,
-                publishedOnly: true, cancellationToken);
-            targets = targets.Select(target => target with
-            {
-                PhotoImageId = target.StandaloneAttraction is not null &&
-                    photoIds.TryGetValue(target.StandaloneAttraction.Id, out string? photoId) ? photoId : null
-            }).ToList();
-        }
+                publishedOnly: true, cancellationToken)
+            : new Dictionary<string, string>(StringComparer.Ordinal);
+        IReadOnlyDictionary<string, string> parkPhotoIds = parkIds.Count > 0
+            ? await this.images.GetMainImageIdsByOwnersAsync(
+                ImageOwnerType.Park, parkIds, ImageCategory.Park,
+                publishedOnly: true, cancellationToken)
+            : new Dictionary<string, string>(StringComparer.Ordinal);
+
+        targets = targets.Select(target => target with
+        {
+            PhotoImageId = target.StandaloneAttraction is not null &&
+                    attractionPhotoIds.TryGetValue(target.StandaloneAttraction.Id, out string? attractionPhotoId)
+                ? attractionPhotoId
+                : target.Park is not null &&
+                    parkPhotoIds.TryGetValue(target.Park.Id, out string? parkPhotoId)
+                    ? parkPhotoId
+                    : null
+        }).ToList();
 
         return ApplicationResult<IReadOnlyCollection<NearbyDestinationResult>>.Success(targets);
     }

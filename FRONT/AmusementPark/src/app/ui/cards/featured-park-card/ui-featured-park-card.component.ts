@@ -15,10 +15,15 @@ import { LocalizedPluralPipe } from '@shared/pipes';
 })
 export class UiFeaturedParkCardComponent {
   readonly logoResponsiveWidths: readonly number[] = [64, 128, 192];
+  readonly photoResponsiveWidths: readonly number[] = [320, 480, 640];
   @Input() park: HomeFeaturedParkCardModel | null = null;
 
   protected get hasLogo(): boolean {
     return !!this.park?.logoImageId?.trim();
+  }
+
+  protected get hasPhoto(): boolean {
+    return !!this.park?.photoImageId?.trim();
   }
 
   protected get hasMetrics(): boolean {

@@ -35,6 +35,7 @@ export function mapHomeFeaturedParkToCardModel(
     countryName,
     locationLine,
     logoImageId: normalizeOptionalString(park.currentLogoImageId),
+    photoImageId: normalizeOptionalString(park.photoImageId),
     description: park.shortDescriptions !== undefined
       ? resolveLocalizedValue(park.shortDescriptions, currentLanguage) ?? null
       : truncator.truncate(plainDescription, { maxLength: FEATURED_DESCRIPTION_MAX_LENGTH }),

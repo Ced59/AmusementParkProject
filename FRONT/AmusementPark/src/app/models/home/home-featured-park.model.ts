@@ -18,6 +18,7 @@ export interface HomeFeaturedParkModel {
   descriptions: LocalizedItem<string>[];
   city: string | null;
   currentLogoImageId: string | null;
+  photoImageId?: string | null;
   isManualFeatured: boolean;
   isSponsoredFeatured: boolean;
   countsByCategory: HomeFeaturedParkCategoryCountModel[];

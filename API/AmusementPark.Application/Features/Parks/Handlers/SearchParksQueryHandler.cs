@@ -19,6 +19,7 @@ using AmusementPark.Application.Features.Parks.Queries;
 using AmusementPark.Application.Features.Parks.Results;
 using AmusementPark.Application.Features.Parks.Services;
 using AmusementPark.Application.Validation;
+using AmusementPark.Core.Domain.Images;
 using AmusementPark.Core.Domain.Parks;
 using ParkPricingEntity = AmusementPark.Core.Domain.Parks.ParkPricing;
 
@@ -180,20 +181,22 @@ public sealed class SearchParksQueryHandler : IQueryHandler<SearchParksQuery, Ap
 
     private async Task<PagedResult<ParkListResult>> EnrichAsync(PagedResult<Park> page, bool includeCounts, bool includeOpeningHours, bool includeDataCompleteness, CancellationToken cancellationToken)
     {
-        if (!includeCounts && !includeOpeningHours && !includeDataCompleteness)
-        {
-            return new PagedResult<ParkListResult>(
-                page.Items.Select(static park => new ParkListResult { Park = park }).ToList(),
-                page.Page,
-                page.PageSize,
-                page.TotalItems);
-        }
-
         List<string> parkIds = page.Items
             .Select(static park => park.Id)
             .Where(static parkId => !string.IsNullOrWhiteSpace(parkId))
             .Select(static parkId => parkId!)
             .ToList();
+
+        // Photo représentative publiée : image principale si définie, sinon première
+        // photo publiée de catégorie Park (jamais le logo, catégorie distincte).
+        IReadOnlyDictionary<string, string> photoIdsByParkId = this.imageRepository is not null && parkIds.Count > 0
+            ? await this.imageRepository.GetMainImageIdsByOwnersAsync(
+                ImageOwnerType.Park,
+                parkIds,
+                ImageCategory.Park,
+                publishedOnly: true,
+                cancellationToken)
+            : new Dictionary<string, string>(StringComparer.Ordinal);
 
         bool loadCounts = includeCounts || includeDataCompleteness;
         bool loadOpeningHours = includeOpeningHours || includeDataCompleteness;
@@ -245,11 +248,16 @@ public sealed class SearchParksQueryHandler : IQueryHandler<SearchParksQuery, Ap
                     ? resolvedContext
                     : null;
 
+                string? photoImageId = !string.IsNullOrWhiteSpace(park.Id) && photoIdsByParkId.TryGetValue(park.Id, out string? resolvedPhotoId)
+                    ? resolvedPhotoId
+                    : null;
+
                 return new ParkListResult
                 {
                     Park = park,
-                    ParkItemsTotalCount = itemCounts?.TotalCount ?? 0,
-                    ParkItemsVisibleCount = itemCounts?.VisibleCount ?? 0,
+                    PhotoImageId = photoImageId,
+                    ParkItemsTotalCount = loadCounts ? itemCounts?.TotalCount ?? 0 : null,
+                    ParkItemsVisibleCount = loadCounts ? itemCounts?.VisibleCount ?? 0 : null,
                     OpeningHours = includeOpeningHours ? this.ToOpeningHoursSummaryResult(openingHoursSummary) : null,
                     DataCompleteness = includeDataCompleteness ? park.CalculateDataCompletenessScore(dataCompletenessContext) : null,
                 };
