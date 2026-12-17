@@ -15,62 +15,8 @@
       <section class="park-banner"
         [class.park-banner--has-photo]="currentPark.heroImageId && currentPark.heroImageId !== currentPark.logoImageId"
         [appPublicContextualBlock]="getContextualBlock('park.hero', currentPark)">
-        <div class="park-banner__content">
-          <div class="park-logo-frame" [class.park-logo-frame--placeholder]="!currentPark.logoImageId">
-            <app-image-display
-              [imageId]="currentPark.logoImageId"
-              [alt]="currentPark.name || 'Park logo'"
-              sizes="180px"
-              placeholderKind="park">
-            </app-image-display>
-          </div>
-
-          <div class="park-banner__info">
-            <div class="park-banner__meta">
-              <app-ui-kicker iconClass="pi pi-compass">
-                {{ 'parks.detail.heroBadge' | translate }}
-              </app-ui-kicker>
-
-              @if (currentPark.locationLine) {
-                <app-ui-chip tone="soft" iconClass="pi pi-map-marker">{{ currentPark.locationLine }}</app-ui-chip>
-              }
-
-              @if (currentPark.typeLabelKey) {
-                <app-ui-chip tone="gold" iconClass="pi pi-tag">{{ currentPark.typeLabelKey | translate }}</app-ui-chip>
-              }
-
-              <app-ui-chip [tone]="currentPark.statusTone" [iconClass]="currentPark.statusIconClass">
-                {{ currentPark.statusLabelKey | translate }}
-              </app-ui-chip>
-            </div>
-
-            <h1 class="park-banner__name">{{ currentPark.name }}</h1>
-
-            @if (currentPark.description) {
-              <p class="park-banner__lead">{{ 'parks.detail.heroDescription' | translate }}</p>
-            }
-
-            @if (currentPark.id && currentPark.rating) {
-              <app-rating-stars
-                class="park-banner__rating"
-                targetType="Park"
-                [targetId]="currentPark.id"
-                [initialSummary]="currentPark.rating"
-                [contextHintKey]="currentPark.ratingContextHintKey">
-              </app-rating-stars>
-            }
-
-            @if (currentPark.id && currentPark.commentsLink) {
-              <app-comment-summary-link
-                targetType="Park"
-                [targetId]="currentPark.id"
-                [commentsLink]="currentPark.commentsLink"
-                [currentLanguage]="currentLang">
-              </app-comment-summary-link>
-            }
-          </div>
-
-          @if (currentPark.heroImageId) {
+        <div class="park-banner__hero">
+          @if (currentPark.heroImageId && currentPark.heroImageId !== currentPark.logoImageId) {
             <div class="park-banner__photo" aria-hidden="true">
               <app-image-display
                 [imageId]="currentPark.heroImageId"
@@ -84,6 +30,72 @@
                 placeholderClass="park-banner__photo-placeholder"
                 placeholderKind="photo">
               </app-image-display>
+            </div>
+          }
+
+          <div class="park-banner__content">
+            <div class="park-logo-frame" [class.park-logo-frame--placeholder]="!currentPark.logoImageId">
+              <app-image-display
+                [imageId]="currentPark.logoImageId"
+                [alt]="currentPark.name || 'Park logo'"
+                sizes="180px"
+                placeholderKind="park">
+              </app-image-display>
+            </div>
+
+            <div class="park-banner__info">
+              <h1 class="park-banner__name">{{ currentPark.name }}</h1>
+
+              <div class="park-banner__meta">
+                @if (currentPark.locationLine) {
+                  <app-ui-chip tone="soft" iconClass="pi pi-map-marker">{{ currentPark.locationLine }}</app-ui-chip>
+                }
+
+                @if (currentPark.typeLabelKey) {
+                  <app-ui-chip tone="gold" iconClass="pi pi-tag">{{ currentPark.typeLabelKey | translate }}</app-ui-chip>
+                }
+
+                <app-ui-chip [tone]="currentPark.statusTone" [iconClass]="currentPark.statusIconClass">
+                  {{ currentPark.statusLabelKey | translate }}
+                </app-ui-chip>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="park-banner__below">
+          @if (currentPark.isOpenToVisitors) {
+            <app-park-detail-glance
+              class="park-banner__glance"
+              [park]="currentPark"
+              [openingHours]="openingHours"
+              [openingHoursState]="openingHoursState"
+              [weather]="weather"
+              [weatherState]="weatherState"
+              [currentLang]="currentLang">
+            </app-park-detail-glance>
+          }
+
+          @if ((currentPark.id && currentPark.rating) || (currentPark.id && currentPark.commentsLink)) {
+            <div class="park-banner__social">
+              @if (currentPark.id && currentPark.rating) {
+                <app-rating-stars
+                  class="park-banner__rating"
+                  targetType="Park"
+                  [targetId]="currentPark.id"
+                  [initialSummary]="currentPark.rating"
+                  [contextHintKey]="currentPark.ratingContextHintKey">
+                </app-rating-stars>
+              }
+
+              @if (currentPark.id && currentPark.commentsLink) {
+                <app-comment-summary-link
+                  targetType="Park"
+                  [targetId]="currentPark.id"
+                  [commentsLink]="currentPark.commentsLink"
+                  [currentLanguage]="currentLang">
+                </app-comment-summary-link>
+              }
             </div>
           }
 
@@ -161,19 +173,7 @@
                 <span>{{ 'parks.actions.website' | translate }}</span>
               </a>
             }
-          </div>
-
-          @if (currentPark.isOpenToVisitors) {
-            <app-park-detail-glance
-              class="park-banner__glance"
-              [park]="currentPark"
-              [openingHours]="openingHours"
-              [openingHoursState]="openingHoursState"
-              [weather]="weather"
-              [weatherState]="weatherState"
-              [currentLang]="currentLang">
-            </app-park-detail-glance>
-          }
+        </div>
         </div>
       </section>
 
@@ -210,7 +210,7 @@
           }
 
           @if (currentPark.primaryPhoto; as mainPhoto) {
-            @if (currentPark.imagesLink) {
+            @if (currentPark.imagesLink && !(currentPark.heroImageId && currentPark.heroImageId !== currentPark.logoImageId)) {
               <section class="park-main-photo">
                 <a
                   class="park-main-photo__link"

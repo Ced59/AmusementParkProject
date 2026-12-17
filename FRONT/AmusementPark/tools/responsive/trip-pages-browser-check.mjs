@@ -42,6 +42,7 @@ const componentStyles = [
   'src/app/features/public/parks/ui/park-location-section.component.scss',
   'src/app/features/public/parks/ui/park-nearby-section.component.scss',
   'src/app/features/public/parks/ui/park-detail-view.component.scss',
+  'src/app/features/public/parks/ui/park-detail-glance.component.scss',
   'src/app/features/public/standalone-attractions/pages/standalone-attraction-detail-page.component.scss',
   'src/app/features/public/park-items/ui/attraction-access-conditions.component.scss',
   'src/app/features/public/ratings/ui/rating-stars.component.scss',
@@ -471,12 +472,24 @@ const fixtureMarkup = `
   <div class="app-public-layout" data-check-bound>
     <main class="app-layout-main app-public-layout__main">
       <section class="park-detail">
-        <section class="park-banner park-banner--has-photo"><div class="park-banner__content">
-          <div class="park-logo-frame" data-check-bound></div>
-          <div class="park-banner__info" data-check-bound><h1 class="park-banner__name">Ein besonders langer Freizeitparkname</h1></div>
-          <div class="park-banner__photo" data-hero-slot data-check-bound></div>
-          <div class="park-banner__actions" data-check-bound><button data-check-bound>Alle Attraktionen und Orte entdecken</button><a data-check-bound>Zurück zur Übersicht</a></div>
-        </div></section>
+        <section class="park-banner park-banner--has-photo">
+          <div class="park-banner__hero" data-check-bound>
+            <div class="park-banner__photo" data-hero-slot></div>
+            <div class="park-banner__content">
+              <div class="park-logo-frame" data-check-bound></div>
+              <div class="park-banner__info" data-check-bound><h1 class="park-banner__name">Ein besonders langer Freizeitparkname</h1>
+              <div class="park-banner__meta"><span class="app-chip app-chip--soft">Middelburg · Niederlande</span><span class="app-chip app-chip--gold">Freizeitpark</span><span class="app-chip app-chip--lime">In Betrieb</span></div></div>
+            </div>
+          </div>
+          <div class="park-banner__below">
+            <section class="park-glance"><h2 class="park-glance__title">Auf einen Blick</h2>
+              <a class="park-glance__tile" href="#" data-check-bound><span class="park-glance__icon"></span><span class="park-glance__copy"><strong>Preise und Tickets</strong><small>Veröffentlichte Preise ansehen</small></span></a>
+              <a class="park-glance__tile" href="#" data-check-bound><span class="park-glance__icon"></span><span class="park-glance__copy"><strong>Daten und Öffnungszeiten</strong><small>Öffnungszeiten nicht angegeben</small></span></a>
+              <a class="park-glance__tile" href="#" data-check-bound><span class="park-glance__icon"></span><span class="park-glance__copy"><strong>Wetter heute</strong><small>Leichter Regen · 8°C / 9°C</small></span></a>
+            </section>
+            <div class="park-banner__actions" data-check-bound><button data-check-bound>Alle Attraktionen und Orte entdecken</button><a data-check-bound>Zurück zur Übersicht</a></div>
+          </div>
+        </section>
         <div class="park-detail__body">
           <main class="park-main">
             <section class="park-main-photo" data-check-bound>

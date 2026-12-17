@@ -1,6 +1,20 @@
 {
-  "version": "6.0.84",
+  "version": "6.0.85",
   "history": [
+    {
+      "version": "6.0.85",
+      "releasedAt": "2026-12-17",
+      "labels": {
+        "fr": "Fiche parc immersive avec photo plein cadre",
+        "en": "Immersive park page with full-width photo",
+        "de": "Immersive Parkseite mit Foto in voller Breite",
+        "nl": "Immersieve parkpagina met foto over de volle breedte",
+        "it": "Scheda parco immersiva con foto a tutta larghezza",
+        "es": "Ficha de parque inmersiva con foto a todo ancho",
+        "pl": "Immersyjna strona parku ze zdjęciem na całą szerokość",
+        "pt": "Página do parque imersiva com foto em toda a largura"
+      }
+    },
     {
       "version": "6.0.84",
       "releasedAt": "2026-12-17",

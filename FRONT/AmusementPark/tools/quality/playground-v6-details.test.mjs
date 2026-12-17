@@ -16,6 +16,8 @@ test('standalone browser acceptance follows a visible search result, eight real 
 });
 const parkTemplate = read('src/app/features/public/parks/ui/park-detail-view.component.html');
 const parkStyles = read('src/app/features/public/parks/ui/park-detail-view.component.scss');
+const parkGlanceTemplate = read('src/app/features/public/parks/ui/park-detail-glance.component.html');
+const parkGlanceStyles = read('src/app/features/public/parks/ui/park-detail-glance.component.scss');
 const itemListTemplate = read('src/app/features/public/park-items/ui/park-items-list-view.component.html');
 const itemListStyles = read('src/app/features/public/park-items/ui/park-items-list-view.component.scss');
 const itemTemplate = read('src/app/features/public/park-items/ui/park-item-detail-view.component.html');
@@ -101,18 +103,28 @@ test('history restoration follows the stable key even after index changes and re
   assert.ok(capture.indexOf("'Page.resetNavigationHistory'") < capture.indexOf("'necessary-cookie choice handled by Angular'"));
 });
 
-test('the editorial park header separates real photography and puts every action below the identity row', () => {
+test('the immersive park hero overlays identity on the photo and puts glance, rating and actions below it', () => {
   assert.ok(parkTemplate.includes('[class.park-banner--has-photo]="currentPark.heroImageId && currentPark.heroImageId !== currentPark.logoImageId"'));
-  assert.match(parkStyles, /\.park-banner--has-photo \.park-banner__content\s*\{[^}]*grid-template-columns:\s*72px minmax\(0, 1fr\) 52%/);
-  assert.match(parkStyles, /\.park-banner__actions\s*\{[^}]*grid-column:\s*1 \/ -1/);
+  assert.match(parkStyles, /\.park-banner--has-photo \.park-banner__hero\s*\{[^}]*min-height:\s*clamp\(360px, 38vw, 480px\)/);
+  assert.match(parkStyles, /\.park-banner__photo\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0/);
+  assert.match(parkStyles, /\.park-banner__hero::after\s*\{[^}]*linear-gradient\(to top, rgb\(10 14 11 \/ 88%\)/);
+  assert.equal((parkStyles.match(/linear-gradient\(/g) ?? []).length, 1);
+  assert.match(parkStyles, /\.park-banner__content\s*\{[^}]*grid-template-columns:\s*88px minmax\(0, 1fr\)/);
   assert.match(parkStyles, /font-size:\s*clamp\(34px, 4\.4vw, 57px\)/);
+  assert.match(parkStyles, /\.park-banner__meta\s*\{[^}]*gap:\s*0\.55rem/);
   assert.match(parkStyles, /\.park-banner__actions span\s*\{[^}]*white-space:\s*normal;[^}]*overflow-wrap:\s*anywhere/);
   assert.doesNotMatch(parkStyles, /opacity:\s*0\.(?:24|1);/);
   assert.doesNotMatch(parkStyles, /\.park-banner__actions\s*\{[^}]*flex-direction:\s*column/);
-  assert.doesNotMatch(parkTemplate, /park-banner__bg|park-banner__pattern/);
+  assert.doesNotMatch(parkTemplate, /park-banner__bg|park-banner__pattern|park-banner__lead|heroDescription/);
+  assert.ok(parkTemplate.indexOf('park-banner__name') < parkTemplate.indexOf('park-banner__meta'));
+  assert.ok(parkTemplate.indexOf('park-banner__hero') < parkTemplate.indexOf('app-park-detail-glance'));
+  assert.ok(parkTemplate.indexOf('app-park-detail-glance') < parkTemplate.indexOf('app-rating-stars'));
+  assert.ok(parkTemplate.indexOf('app-rating-stars') < parkTemplate.indexOf('park-banner__actions'));
   assert.match(parkStyles, /\.park-banner__info\s*\{[^}]*display:\s*contents/);
   assert.match(parkStyles, /\.park-banner__meta\s*\{[^}]*grid-column:\s*1 \/ -1;[^}]*grid-row:\s*2/);
   assert.match(parkStyles, /app-user-collection-actions:empty/);
+  assert.ok(parkGlanceTemplate.includes('<h2 class="park-glance__title">'));
+  assert.match(parkGlanceStyles, /@media \(max-width: 680px\) \{[\s\S]*?\.park-glance \{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/);
 });
 
 test('park image sizes follow the V6 shell gutters and existing detail columns at every QA width', () => {
@@ -130,7 +142,7 @@ test('park image sizes follow the V6 shell gutters and existing detail columns a
   }
   for (const width of [320, 360, 390, 414, 480, 680, 768, 960, 1024, 1180, 1366, 1440, 1920]) {
     const shell = Math.min(1160, width - (width <= 480 ? 28 : width <= 680 ? 30 : 48));
-    const heroWidth = width <= 680 ? shell : shell * 0.52;
+    const heroWidth = shell;
     const photoWidth = width <= 680 ? shell - 32 : width <= 959 ? shell - 24 : width <= 1119 ? shell - 40 : shell - 40 - 22.4 - 410;
     assert.ok(Math.abs(advertisedWidth(hero, width) - heroWidth) <= 1, `hero at ${width}px`);
     assert.ok(Math.abs(advertisedWidth(photo, width) - photoWidth) <= 1, `photo at ${width}px`);
@@ -197,7 +209,7 @@ test('the park detail uses the editorial Playground surface at every breakpoint'
   assert.match(parkStyles, /\.park-banner[\s\S]*?border-top:\s*4px solid var\(--c-orange\)/);
   assert.match(parkStyles, /\.park-desc,[\s\S]*?border-radius:\s*var\(--radius-md\)[\s\S]*?background:\s*var\(--app-surface\)/);
   assert.match(parkStyles, /@media \(max-width:\s*680px\)/);
-  assert.doesNotMatch(parkStyles, /(?:linear|radial|conic|repeating-linear)-gradient\(/);
+  assert.doesNotMatch(parkStyles, /(?:radial|conic|repeating-linear)-gradient\(/);
   assert.doesNotMatch(parkStyles, /mask-image\s*:/);
   assert.doesNotMatch(parkStyles, /!important/);
 });
