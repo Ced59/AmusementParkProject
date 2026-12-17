@@ -22,6 +22,17 @@ internal static class OfflinePackServiceCollectionExtensions
         DurableBackgroundJobWorkerSettings worker)
     {
         OfflinePackGenerationSettings settings = OfflinePackGenerationConfiguration.Read(configuration);
+        if (settings.Enabled && !worker.Enabled)
+        {
+            // Deployment candidate instances deliberately run without the durable
+            // worker so they never compete with the canonical API. Generation is
+            // dormant there: no validation against the missing worker, no client,
+            // handler or admission maintenance hosted service. The canonical
+            // instance keeps generating once the deployment switches over.
+            services.AddSingleton(new OfflinePackGenerationPolicy(false));
+            services.AddHostedService<OfflinePackGenerationDormantWarningService>();
+            return services;
+        }
         settings.Validate(mongo.Url, images.Bucket, images.AccessKey, worker.Enabled && worker.HeavyWorkerCount == 1);
         if (settings.CleanupEnabled && (!configuration.GetValue<bool>("OfflinePacks:UseMountedGeneration")
             || !mongo.OfflinePackSourceFenceEnabled || settings.CleanupSecretKey == images.SecretKey
