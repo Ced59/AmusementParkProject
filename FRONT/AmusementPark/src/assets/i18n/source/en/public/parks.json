@@ -38,6 +38,10 @@
     "detail": {
       "heroBadge": "Park overview",
       "heroDescription": "Review the information currently documented for this park.",
+      "glance": {
+        "label": "At a glance",
+        "pricingNotProvided": "Prices not provided"
+      },
       "loadingTitle": "Loading park",
       "loadingMessage": "The park page is being loaded.",
       "errorTitle": "Unable to load the park",
@@ -316,7 +320,11 @@
       "errorTitle": "Map unavailable",
       "errorMessage": "The map for this park cannot be loaded right now.",
       "backToPark": "Back to {{name}}",
-      "tabs": { "label": "Map types", "interactive": "Interactive map", "official": "Official maps" },
+      "tabs": {
+        "label": "Map types",
+        "interactive": "Interactive map",
+        "official": "Official maps"
+      },
       "official": {
         "kicker": "Official editions",
         "title": "Official maps of {{name}}",
@@ -325,7 +333,11 @@
         "fallbackTitle": "Official map {{year}}",
         "open": "View map",
         "source": "Official source",
-        "formats": { "image": "Image", "pdf": "PDF", "other": "File" }
+        "formats": {
+          "image": "Image",
+          "pdf": "PDF",
+          "other": "File"
+        }
       }
     },
     "zones": {
@@ -361,13 +373,31 @@
       "emptyItemsTitle": "No place in this zone",
       "emptyItemsMessage": "No public place is currently attached to this zone."
     },
-    "statusFilters": { "label": "Lifecycle stage", "all": "All statuses" },
+    "statusFilters": {
+      "label": "Lifecycle stage",
+      "all": "All statuses"
+    },
     "lifecycle": {
-      "planned": { "title": "Announced project", "body": "This page documents a planned project. The information reflects known announcements, not a park currently open to visitors." },
-      "underConstruction": { "title": "Park under construction", "body": "The project is under construction. Published content documents its progress; no visit is currently possible." },
-      "temporarilyClosed": { "title": "Park temporarily closed", "body": "This page and past reviews document the park, but check that it has reopened before planning a visit." },
-      "closedDefinitively": { "title": "Permanently closed park", "body": "This page preserves the history of the park, its places and past visits." },
-      "cancelled": { "title": "Cancelled project", "body": "This page documents an abandoned project; the announced places do not represent a visitable park." }
+      "planned": {
+        "title": "Announced project",
+        "body": "This page documents a planned project. The information reflects known announcements, not a park currently open to visitors."
+      },
+      "underConstruction": {
+        "title": "Park under construction",
+        "body": "The project is under construction. Published content documents its progress; no visit is currently possible."
+      },
+      "temporarilyClosed": {
+        "title": "Park temporarily closed",
+        "body": "This page and past reviews document the park, but check that it has reopened before planning a visit."
+      },
+      "closedDefinitively": {
+        "title": "Permanently closed park",
+        "body": "This page preserves the history of the park, its places and past visits."
+      },
+      "cancelled": {
+        "title": "Cancelled project",
+        "body": "This page documents an abandoned project; the announced places do not represent a visitable park."
+      }
     },
     "closedFilters": {
       "label": "Status",

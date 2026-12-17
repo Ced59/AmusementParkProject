@@ -162,6 +162,18 @@
               </a>
             }
           </div>
+
+          @if (currentPark.isOpenToVisitors) {
+            <app-park-detail-glance
+              class="park-banner__glance"
+              [park]="currentPark"
+              [openingHours]="openingHours"
+              [openingHoursState]="openingHoursState"
+              [weather]="weather"
+              [weatherState]="weatherState"
+              [currentLang]="currentLang">
+            </app-park-detail-glance>
+          }
         </div>
       </section>
 
