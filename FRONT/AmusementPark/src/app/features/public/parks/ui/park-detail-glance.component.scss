@@ -9,6 +9,28 @@
   gap: 0.75rem;
 }
 
+.park-glance__title {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  color: var(--app-heading);
+  font-family: var(--font-heading);
+  font-size: clamp(1.15rem, 2.4vw, 1.45rem);
+  font-weight: 900;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.park-glance__title::before {
+  content: "";
+  flex: 0 0 1.35rem;
+  height: 0.32rem;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--c-orange);
+}
+
 .park-glance__tile {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -81,16 +103,33 @@ a.park-glance__tile:focus-visible {
 
 @media (max-width: 680px) {
   .park-glance {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.5rem;
   }
 
   .park-glance__tile {
-    padding: 0.65rem 0.75rem;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.45rem;
+    padding: 0.65rem;
   }
 
   .park-glance__icon {
     width: 2.25rem;
     height: 2.25rem;
+  }
+
+  .park-glance__copy strong {
+    font-size: 0.85rem;
+  }
+
+  .park-glance__copy small {
+    font-size: 0.75rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .park-glance__arrow {
+    display: none;
   }
 }

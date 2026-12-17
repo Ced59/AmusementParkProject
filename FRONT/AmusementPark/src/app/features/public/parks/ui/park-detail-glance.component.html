@@ -1,5 +1,6 @@
 @if (park) {
-  <section class="park-glance" [attr.aria-label]="'parks.detail.glance.label' | translate">
+  <section class="park-glance">
+    <h2 class="park-glance__title">{{ 'parks.detail.glance.label' | translate }}</h2>
     @if (park.pricingLink) {
       <a class="park-glance__tile" [routerLink]="park.pricingLink">
         <span class="park-glance__icon" aria-hidden="true"><i class="pi pi-ticket"></i></span>
