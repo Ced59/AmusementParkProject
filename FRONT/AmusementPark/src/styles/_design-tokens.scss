@@ -7,6 +7,7 @@
   // Transparent entity logos keep their authored dark ink in both themes.
   // This matte is not a page/card surface and never recolors image pixels.
   --app-logo-surface: #f7f6f0;
+  --app-logo-surface-dark: #151a17;
 
   --radius-xs: 0.125rem;
   --radius-sm: 0.125rem;
@@ -62,4 +63,13 @@
   --breakpoint-tablet: 960px;
   --breakpoint-mobile: 680px;
   --breakpoint-phone: 480px;
+}
+
+/* Light-ink transparent logos switch to the dark matte (appLogoMatte). */
+.logo-matte--dark.logo-matte--dark {
+  background: var(--app-logo-surface-dark);
+}
+
+.logo-matte--dark .ui-search-result-card__logo {
+  background: var(--app-logo-surface-dark);
 }
