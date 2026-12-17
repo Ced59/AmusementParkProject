@@ -3,6 +3,8 @@ package apf.mobile.infrastructure.pack.local
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.test.assertFailsWith
 import kotlin.time.Instant
 
 class PilotVisitLeasePolicyTest {
@@ -73,5 +75,63 @@ class PilotVisitLeasePolicyTest {
     @Test fun corruptLeaseRequiresReconnect() {
         assertEquals(PilotLeaseRefusal.RECONNECT, refusal("2027-01-01T00:00:00Z",
             candidate = lease.copy(expiresUtc = "2028-01-01T00:00:00Z")))
+    }
+
+    @Test fun canonicalLeaseUtcIsFixedWidthAndLexicographicOrderIsChronological() {
+        assertEquals("2026-12-16T12:00:00.000000000Z",
+            Instant.parse("2026-12-16T12:00:00Z").toLeaseUtc())
+        assertEquals("2026-12-16T12:00:00.500000000Z",
+            Instant.parse("2026-12-16T12:00:00.500Z").toLeaseUtc())
+        assertEquals("2026-12-16T12:00:00.123456789Z",
+            Instant.parse("2026-12-16T12:00:00.123456789Z").toLeaseUtc())
+        // Legacy spellings canonicalize to the same fixed-width form.
+        assertEquals("2026-12-16T12:00:00.000000000Z", canonicalLeaseUtc("2026-12-16T12:00:00Z"))
+        assertEquals("2026-12-16T12:00:00.500000000Z", canonicalLeaseUtc("2026-12-16T12:00:00.5Z"))
+        // Same second: whole < fractional, and canonical text order agrees.
+        val whole = canonicalLeaseUtc("2026-12-16T12:00:00Z")
+        val fractional = canonicalLeaseUtc("2026-12-16T12:00:00.000000001Z")
+        assertTrue(whole < fractional)
+        assertEquals(Instant.parse("2026-12-16T12:00:00.123456789Z"),
+            leaseInstant("2026-12-16T12:00:00.123456789Z"))
+        assertEquals(Instant.parse("2028-02-29T23:59:59.999999999Z"),
+            leaseInstant(Instant.parse("2028-02-29T23:59:59.999999999Z").toLeaseUtc()))
+    }
+
+    @Test fun leaseInstantParsingIsStrict() {
+        for (bad in listOf("2026-12-16T12:00:00", "2026-12-16T12:00:00+00:00",
+            "2026-12-16T12:00:00.1234567890Z", "2026-12-16t12:00:00z",
+            "0000-12-16T12:00:00Z", "2026-13-16T12:00:00Z", "2026-02-30T12:00:00Z",
+            "2027-02-29T12:00:00Z", "2026-12-16T24:00:00Z", "2026-12-16T12:00:60Z",
+            "2026-12-16 12:00:00Z", "not-a-date", "")) {
+            assertFailsWith<IllegalArgumentException>(bad) { leaseInstant(bad) }
+        }
+    }
+
+    @Test fun fractionalIssuedAndLastSeenAreAcceptedExpiresStaysWholeSecond() {
+        val fractional = lease.copy(issuedUtc = "2026-12-16T12:00:00.500Z",
+            lastSeenUtc = "2027-05-31T23:59:59.999999999Z")
+        fractional.validate()
+        assertNull(refusal("2026-12-16T12:00:00.500Z", candidate = fractional))
+        assertEquals(PilotLeaseRefusal.CLOCK,
+            refusal("2026-12-16T12:00:00.499999999Z", candidate = fractional))
+        // Expiry is the manifest whole-second instant, matched exactly: a
+        // fractional spelling is corrupt even for the same instant.
+        val fractionalExpiry = lease.copy(
+            identity = identity.copy(expiresUtc = "2027-06-01T00:00:00.000000000Z"),
+            expiresUtc = "2027-06-01T00:00:00.000000000Z")
+        assertFailsWith<IllegalArgumentException> { fractionalExpiry.validate() }
+        assertEquals(PilotLeaseRefusal.RECONNECT,
+            refusal("2027-01-01T00:00:00Z", candidate = fractionalExpiry,
+                active = fractionalExpiry.identity))
+    }
+
+    @Test fun fractionalLastSeenAtExpirySecondStaysExpiredAfterRollback() {
+        val expired = lease.copy(lastSeenUtc = "2027-06-01T00:00:00.500000000Z")
+        assertEquals(PilotLeaseRefusal.EXPIRED,
+            refusal("2026-12-17T12:00:00Z", candidate = expired))
+        val justBefore = lease.copy(lastSeenUtc = "2027-05-31T23:59:59.999999999Z")
+        assertNull(refusal("2026-12-17T12:00:00Z", candidate = justBefore))
+        assertEquals(PilotLeaseRefusal.EXPIRED, refusal("2026-12-17T12:00:00Z",
+            anchored = "2027-06-01T00:00:00.000000001Z"))
     }
 }

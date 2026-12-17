@@ -76,10 +76,20 @@ WHEN NEW.expires_utc > (SELECT catalog_expires_utc FROM pack_revision
     WHERE park_id=NEW.park_id AND locale=NEW.locale AND tier=NEW.tier
       AND revision_sequence=NEW.revision_sequence)
 BEGIN SELECT RAISE(ABORT, 'lease_identity'); END;
+-- last_seen_utc is stored canonically (fixed nine fractional digits) so text
+-- order is chronological; comparisons canonicalize both sides so a legacy
+-- whole-second or short-fraction value still orders by instant, never by
+-- spelling ('...00Z' would otherwise sort after '...00.500Z').
 CREATE TRIGGER lease_immutable BEFORE UPDATE ON pack_visit_lease
 WHEN NEW.park_id <> OLD.park_id OR NEW.locale <> OLD.locale OR NEW.tier <> OLD.tier
     OR NEW.revision_sequence <> OLD.revision_sequence OR NEW.revision_id <> OLD.revision_id
     OR NEW.manifest_sha256 <> OLD.manifest_sha256 OR NEW.device_key_sha256 <> OLD.device_key_sha256
     OR NEW.issued_utc <> OLD.issued_utc OR NEW.expires_utc <> OLD.expires_utc
-    OR NEW.withdrawal_sequence <> OLD.withdrawal_sequence OR NEW.last_seen_utc < OLD.last_seen_utc
+    OR NEW.withdrawal_sequence <> OLD.withdrawal_sequence
+    OR (CASE WHEN length(NEW.last_seen_utc) = 20 THEN substr(NEW.last_seen_utc,1,19) || '.000000000Z'
+        ELSE substr(NEW.last_seen_utc,1,19) || '.' ||
+            substr(substr(NEW.last_seen_utc,21,length(NEW.last_seen_utc)-21) || '000000000',1,9) || 'Z' END)
+      < (CASE WHEN length(OLD.last_seen_utc) = 20 THEN substr(OLD.last_seen_utc,1,19) || '.000000000Z'
+        ELSE substr(OLD.last_seen_utc,1,19) || '.' ||
+            substr(substr(OLD.last_seen_utc,21,length(OLD.last_seen_utc)-21) || '000000000',1,9) || 'Z' END)
 BEGIN SELECT RAISE(ABORT, 'lease_immutable'); END;

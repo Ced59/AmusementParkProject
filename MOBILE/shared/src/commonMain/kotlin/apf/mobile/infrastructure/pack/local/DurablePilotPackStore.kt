@@ -184,7 +184,7 @@ internal class DurablePilotPackStore(
                         if (leaseRefusal(registry, active, lease) != null) return@withRegistry null
                         val verified = verifyStored(active, active.revisionSequence - 1,
                             leaseContext(active, checkNotNull(lease))) ?: return@withRegistry null
-                        registry.touchLease(lease.leaseNow(wallNow(), anchoredLatest()).toString())
+                        registry.touchLease(lease.leaseNow(wallNow(), anchoredLatest()))
                         verified.catalog
                     }
                 }
@@ -271,7 +271,7 @@ internal class DurablePilotPackStore(
         if (lease != null && lease.identity == active) {
             val observed = lease.leaseNow(wall, anchored)
             if (observed > Instant.parse(lease.lastSeenUtc)) {
-                registry.touchLease(observed.toString())
+                registry.touchLease(observed)
             }
         }
         if (leasePolicy == null) return PilotLeaseRefusal.RECONNECT

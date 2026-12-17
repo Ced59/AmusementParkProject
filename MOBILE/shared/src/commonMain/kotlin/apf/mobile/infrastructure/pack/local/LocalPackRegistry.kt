@@ -1,5 +1,7 @@
 package apf.mobile.infrastructure.pack.local
 
+import kotlin.time.Instant
+
 /** Single private registry. Caller owns exclusive filesystem/reader fence for every
  * operation, including closing the connection. Eligibility is fresh server/fixture
  * evidence plus verified durable catalogue, never a caller assertion from UI. */
@@ -37,6 +39,38 @@ internal class LocalPackRegistry(
         require(db.query("PRAGMA user_version", maximumRows = 1) == listOf(listOf("2"))) { "registry_schema" }
         require(db.query("PRAGMA quick_check(1)", maximumRows = 1) == listOf(listOf("ok")) &&
             db.query("PRAGMA foreign_key_check", maximumRows = 1).isEmpty()) { "registry_integrity" }
+        repairLeaseClock()
+    }
+
+    /**
+     * In-place lease-clock repair, no schema version bump: databases written
+     * before the canonical nine-digit `last_seen_utc` format carry the old
+     * lexicographic `lease_immutable` trigger and possibly a whole-second or
+     * short-fraction value. Compare the stored trigger with the contract one
+     * and normalize the stored value, atomically: the old trigger is dropped
+     * first inside the transaction because it would abort canonicalizing a
+     * whole second (`...00.000000000Z` sorts before `...00Z`). An unreadable
+     * stored value fails closed before any mutation.
+     */
+    private fun repairLeaseClock() {
+        val storedTrigger = db.query(
+            "SELECT sql FROM sqlite_master WHERE type='trigger' AND name='lease_immutable' LIMIT 2",
+            maximumRows = 1).singleOrNull()?.singleOrNull()
+        val row = db.query("SELECT last_seen_utc FROM pack_visit_lease WHERE $where LIMIT 2",
+            scope, 1).singleOrNull()
+        val storedLastSeen = row?.let { requireNotNull(it.singleOrNull()) { "lease_time" } }
+        val canonicalLastSeen = storedLastSeen?.let { canonicalLeaseUtc(it) }
+        val triggerCurrent = storedTrigger != null &&
+            normalizeSql(storedTrigger) == normalizeSql(leaseImmutableTrigger)
+        if (triggerCurrent && storedLastSeen == canonicalLastSeen) return
+        db.transaction {
+            db.execute("DROP TRIGGER IF EXISTS lease_immutable")
+            if (canonicalLastSeen != null && canonicalLastSeen != storedLastSeen) {
+                db.execute("UPDATE pack_visit_lease SET last_seen_utc=? WHERE $where",
+                    listOf(canonicalLastSeen) + scope)
+            }
+            db.execute(leaseImmutableTrigger)
+        }
     }
 
     private fun revision(sequence: Long): Pair<LocalPackIdentity, Boolean> {
@@ -82,11 +116,19 @@ internal class LocalPackRegistry(
             .also { it.validate() }
     }
 
-    /** Monotone last-seen touch; never lowers the lease clock bound. */
-    fun touchLease(lastSeenUtc: String) {
+    /**
+     * Monotone last-seen touch; never lowers the lease clock bound. The new
+     * value is stored canonically and both sides of the comparison are
+     * canonicalized in SQL, so a legacy whole-second stored value does not
+     * hide a fractional observation in the same second. The canonicalizing
+     * expression repeats its operand, hence the repeated placeholders.
+     */
+    fun touchLease(lastSeen: Instant) {
+        val canonical = lastSeen.toLeaseUtc()
         db.transaction {
-            db.execute("UPDATE pack_visit_lease SET last_seen_utc=? WHERE $where AND last_seen_utc < ?",
-                listOf(lastSeenUtc) + scope + lastSeenUtc)
+            db.execute("UPDATE pack_visit_lease SET last_seen_utc=? WHERE $where AND " +
+                canonicalLeaseSql("last_seen_utc") + " < " + canonicalLeaseSql("?"),
+                listOf(canonical) + scope + List(5) { canonical })
         }
     }
 
@@ -98,8 +140,8 @@ internal class LocalPackRegistry(
             require(identity.parkId == parkId && identity.locale == locale && identity.tier == tier)
             db.execute("INSERT INTO pack_visit_lease VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                 scope + listOf(identity.revisionSequence, identity.revisionId, identity.payloadSha256,
-                    lease.deviceKeySha256, lease.issuedUtc, lease.expiresUtc,
-                    lease.withdrawalSequence, lease.lastSeenUtc))
+                    lease.deviceKeySha256, canonicalLeaseUtc(lease.issuedUtc), lease.expiresUtc,
+                    lease.withdrawalSequence, canonicalLeaseUtc(lease.lastSeenUtc)))
         }
     }
 
@@ -206,6 +248,22 @@ internal class LocalPackRegistry(
 private val migrationV2 = listOf(
     "CREATE TABLE pack_visit_lease (\n    park_id TEXT NOT NULL,\n    locale TEXT NOT NULL,\n    tier TEXT NOT NULL,\n    revision_sequence INTEGER NOT NULL CHECK (revision_sequence BETWEEN 1 AND 2147483647),\n    revision_id TEXT NOT NULL CHECK (length(revision_id) BETWEEN 1 AND 96),\n    manifest_sha256 TEXT NOT NULL CHECK (length(manifest_sha256) = 64 AND manifest_sha256 NOT GLOB '*[^0-9a-f]*'),\n    device_key_sha256 TEXT NOT NULL CHECK (length(device_key_sha256) = 64 AND device_key_sha256 NOT GLOB '*[^0-9a-f]*'),\n    issued_utc TEXT NOT NULL,\n    expires_utc TEXT NOT NULL,\n    withdrawal_sequence INTEGER NOT NULL CHECK (withdrawal_sequence >= 0),\n    last_seen_utc TEXT NOT NULL,\n    PRIMARY KEY (park_id,locale,tier),\n    FOREIGN KEY (park_id,locale,tier,revision_sequence)\n        REFERENCES pack_revision(park_id,locale,tier,revision_sequence)\n)",
     "CREATE TRIGGER lease_bounded BEFORE INSERT ON pack_visit_lease\nWHEN NEW.expires_utc > (SELECT catalog_expires_utc FROM pack_revision\n    WHERE park_id=NEW.park_id AND locale=NEW.locale AND tier=NEW.tier\n      AND revision_sequence=NEW.revision_sequence)\n  OR NEW.revision_id <> (SELECT revision_id FROM pack_revision\n    WHERE park_id=NEW.park_id AND locale=NEW.locale AND tier=NEW.tier\n      AND revision_sequence=NEW.revision_sequence)\n  OR NEW.manifest_sha256 <> (SELECT manifest_sha256 FROM pack_revision\n    WHERE park_id=NEW.park_id AND locale=NEW.locale AND tier=NEW.tier\n      AND revision_sequence=NEW.revision_sequence)\nBEGIN SELECT RAISE(ABORT, 'lease_identity'); END",
-    "CREATE TRIGGER lease_immutable BEFORE UPDATE ON pack_visit_lease\nWHEN NEW.park_id <> OLD.park_id OR NEW.locale <> OLD.locale OR NEW.tier <> OLD.tier\n    OR NEW.revision_sequence <> OLD.revision_sequence OR NEW.revision_id <> OLD.revision_id\n    OR NEW.manifest_sha256 <> OLD.manifest_sha256 OR NEW.device_key_sha256 <> OLD.device_key_sha256\n    OR NEW.issued_utc <> OLD.issued_utc OR NEW.expires_utc <> OLD.expires_utc\n    OR NEW.withdrawal_sequence <> OLD.withdrawal_sequence OR NEW.last_seen_utc < OLD.last_seen_utc\nBEGIN SELECT RAISE(ABORT, 'lease_immutable'); END",
+    "CREATE TRIGGER lease_immutable BEFORE UPDATE ON pack_visit_lease\nWHEN NEW.park_id <> OLD.park_id OR NEW.locale <> OLD.locale OR NEW.tier <> OLD.tier\n    OR NEW.revision_sequence <> OLD.revision_sequence OR NEW.revision_id <> OLD.revision_id\n    OR NEW.manifest_sha256 <> OLD.manifest_sha256 OR NEW.device_key_sha256 <> OLD.device_key_sha256\n    OR NEW.issued_utc <> OLD.issued_utc OR NEW.expires_utc <> OLD.expires_utc\n    OR NEW.withdrawal_sequence <> OLD.withdrawal_sequence\n    OR (CASE WHEN length(NEW.last_seen_utc) = 20 THEN substr(NEW.last_seen_utc,1,19) || '.000000000Z'\n        ELSE substr(NEW.last_seen_utc,1,19) || '.' ||\n            substr(substr(NEW.last_seen_utc,21,length(NEW.last_seen_utc)-21) || '000000000',1,9) || 'Z' END)\n      < (CASE WHEN length(OLD.last_seen_utc) = 20 THEN substr(OLD.last_seen_utc,1,19) || '.000000000Z'\n        ELSE substr(OLD.last_seen_utc,1,19) || '.' ||\n            substr(substr(OLD.last_seen_utc,21,length(OLD.last_seen_utc)-21) || '000000000',1,9) || 'Z' END)\nBEGIN SELECT RAISE(ABORT, 'lease_immutable'); END",
     "PRAGMA user_version = 2",
 )
+
+private val leaseImmutableTrigger: String =
+    LocalRegistrySql.statements.single { it.startsWith("CREATE TRIGGER lease_immutable") }
+
+private fun normalizeSql(sql: String): String =
+    sql.trim().removeSuffix(";").replace(Regex("\\s+"), " ")
+
+/**
+ * SQL canonicalization of a lease timestamp to the fixed nine-fraction-digit
+ * form, for legacy whole-second or short-fraction values. Mirrors the
+ * expression in the `lease_immutable` trigger of local-registry-v2.sql.
+ */
+private fun canonicalLeaseSql(value: String): String =
+    "(CASE WHEN length($value) = 20 THEN substr($value,1,19) || '.000000000Z' " +
+        "ELSE substr($value,1,19) || '.' || " +
+        "substr(substr($value,21,length($value)-21) || '000000000',1,9) || 'Z' END)"

@@ -174,6 +174,65 @@ class LocalPackSqliteTest(unittest.TestCase):
                 db.execute("UPDATE pack_visit_lease SET expires_utc='2027-01-01T00:00:00Z'")
 
 
+
+    def test_registry_v2_lease_clock_canonicalizes_legacy_spellings(self):
+        # Mirror of the canonicalizing expression used by the lease_immutable
+        # trigger and by the registry touch: fixed nine fractional digits.
+        def canon(value):
+            return ("(CASE WHEN length({v}) = 20 THEN substr({v},1,19) || '.000000000Z' "
+                    "ELSE substr({v},1,19) || '.' || "
+                    "substr(substr({v},21,length({v})-21) || '000000000',1,9) || 'Z' END)"
+                    ).format(v=value)
+        db = self.database("local-registry-v2.sql", "lease-clock.db")
+        for legacy, expected in [
+                ("2026-12-09T00:00:00Z", "2026-12-09T00:00:00.000000000Z"),
+                ("2026-12-09T00:00:00.5Z", "2026-12-09T00:00:00.500000000Z"),
+                ("2026-12-09T00:00:00.123456789Z", "2026-12-09T00:00:00.123456789Z")]:
+            self.assertEqual(
+                db.execute(f"SELECT {canon('?')}", (legacy,) * 5).fetchone(), (expected,))
+        # Canonical order is chronological within the same second, where the
+        # legacy spelling ordered whole-second after fractional ('Z' > '.').
+        ordered = ["2026-12-09T00:00:00Z", "2026-12-09T00:00:00.000000001Z",
+                   "2026-12-09T00:00:00.5Z", "2026-12-09T00:00:01Z"]
+        canonical = [db.execute(f"SELECT {canon('?')}", (v,) * 5).fetchone()[0]
+                     for v in ordered]
+        self.assertEqual(canonical, sorted(canonical))
+        self.assertNotEqual(ordered, sorted(ordered))
+
+        key = ("fixture", "fr", "essential")
+        db.execute("INSERT INTO pack_revision VALUES (?,?,?,?,?,?,?,0)",
+                   (*key, 1, "r1", DIGEST, EXPIRY))
+        db.execute("INSERT INTO pack_scope VALUES (?,?,?,1,1,NULL)", key)
+        # Legacy whole-second last_seen at the expiry second.
+        lease = (*key, 1, "r1", DIGEST, "b" * 64, "2026-12-08T00:00:00Z", EXPIRY,
+                 7, EXPIRY)
+        with db:
+            db.execute("INSERT INTO pack_visit_lease VALUES (?,?,?,?,?,?,?,?,?,?,?)", lease)
+        touch = ("UPDATE pack_visit_lease SET last_seen_utc=? WHERE park_id=? AND locale=? "
+                 f"AND tier=? AND {canon('last_seen_utc')} < {canon('?')}")
+        # Fractional observation in the same second is recorded, not dropped.
+        with db:
+            db.execute(touch, ("2026-12-09T00:00:00.500000000Z", *key,
+                               *("2026-12-09T00:00:00.500000000Z",) * 5))
+        self.assertEqual(db.execute("SELECT last_seen_utc FROM pack_visit_lease").fetchone(),
+                         ("2026-12-09T00:00:00.500000000Z",))
+        # A whole-second touch in that second must not lower the bound, and
+        # the trigger refuses lowering it directly in any spelling.
+        with db:
+            db.execute(touch, (EXPIRY, *key, *(EXPIRY,) * 5))
+        self.assertEqual(db.execute("SELECT last_seen_utc FROM pack_visit_lease").fetchone(),
+                         ("2026-12-09T00:00:00.500000000Z",))
+        for lowered in (EXPIRY, "2026-12-09T00:00:00.25Z",
+                        "2026-12-08T23:59:59.999999999Z"):
+            with self.assertRaises(sqlite3.IntegrityError):
+                with db:
+                    db.execute("UPDATE pack_visit_lease SET last_seen_utc=?", (lowered,))
+        # Raising within the same second in a legacy short spelling is allowed.
+        with db:
+            db.execute("UPDATE pack_visit_lease SET last_seen_utc='2026-12-09T00:00:00.75Z'")
+        self.assertEqual(db.execute("SELECT last_seen_utc FROM pack_visit_lease").fetchone(),
+                         ("2026-12-09T00:00:00.75Z",))
+
     def test_registry_v1_to_v2_migration_is_additive_without_retroactive_lease(self):
         db = self.database("local-registry-v1.sql", "migrate.db")
         key = ("fixture", "fr", "essential")
@@ -188,6 +247,11 @@ class LocalPackSqliteTest(unittest.TestCase):
             db.execute("PRAGMA user_version = 2")
         self.assertEqual(db.execute("PRAGMA user_version").fetchone(), (2,))
         self.assertEqual(db.execute("SELECT COUNT(*) FROM pack_visit_lease").fetchone(), (0,))
+        trigger = db.execute(
+            "SELECT sql FROM sqlite_master WHERE type='trigger' AND name='lease_immutable'"
+        ).fetchone()[0]
+        self.assertIn("length(NEW.last_seen_utc) = 20", trigger)
+        self.assertIn("length(OLD.last_seen_utc) = 20", trigger)
         self.assertEqual(db.execute("SELECT high_water,active_sequence FROM pack_scope").fetchone(), (1, 1))
         self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
 

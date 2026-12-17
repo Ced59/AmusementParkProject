@@ -220,6 +220,99 @@ class IosDurablePilotStoreTest {
         }
     }
 
+
+    @Test fun legacyLeaseClockIsRepairedOnOpenAndFractionalExpiryTouchPersists() = runTest {
+        withDirectory { base ->
+            val fingerprint = "b".repeat(64)
+            val issued = Instant.parse("2026-12-08T00:00:00.500Z")
+            val leasePolicy: (Long, Instant) -> PackValidationContext = { highWater, at ->
+                context.copy(lastAcceptedSequence = highWater, now = at, earliestNow = at)
+            }
+            var anchored: PilotTrustedTime? = PilotTrustedTime(issued, issued)
+            val initial = store(base, leasePolicy = leasePolicy,
+                leaseIssuance = { issued to 7L }, deviceKeySha256 = { fingerprint },
+                wallNow = { issued }, anchoredNow = { anchored })
+            initial.install(evidence, offer)
+
+            fun registry(block: (IosLocalPackSqliteConnection) -> Unit) {
+                val db = IosLocalPackSqliteConnection.open(
+                    scopeDirectory(base).child("registry.db").path, false)
+                try { block(db) } finally { db.close() }
+            }
+            fun stored(sql: String): String? {
+                var value: String? = null
+                registry { value = it.query(sql, maximumRows = 1).singleOrNull()?.singleOrNull() }
+                return value
+            }
+            // Fractional issuance is persisted in canonical nine-digit form.
+            assertEquals("2026-12-08T00:00:00.500000000Z",
+                stored("SELECT issued_utc FROM pack_visit_lease"))
+            assertEquals("2026-12-08T00:00:00.500000000Z",
+                stored("SELECT last_seen_utc FROM pack_visit_lease"))
+
+            // Rewrite as a legacy database: pre-canonical lexicographic
+            // trigger and a whole-second last_seen at the expiry second.
+            val legacyTrigger = "CREATE TRIGGER lease_immutable BEFORE UPDATE ON pack_visit_lease " +
+                "WHEN NEW.park_id <> OLD.park_id OR NEW.locale <> OLD.locale OR NEW.tier <> OLD.tier " +
+                "OR NEW.revision_sequence <> OLD.revision_sequence OR NEW.revision_id <> OLD.revision_id " +
+                "OR NEW.manifest_sha256 <> OLD.manifest_sha256 OR NEW.device_key_sha256 <> OLD.device_key_sha256 " +
+                "OR NEW.issued_utc <> OLD.issued_utc OR NEW.expires_utc <> OLD.expires_utc " +
+                "OR NEW.withdrawal_sequence <> OLD.withdrawal_sequence OR NEW.last_seen_utc < OLD.last_seen_utc " +
+                "BEGIN SELECT RAISE(ABORT, 'lease_immutable'); END"
+            registry { db ->
+                db.transaction {
+                    db.execute("DROP TRIGGER lease_immutable")
+                    db.execute(legacyTrigger)
+                    db.execute("UPDATE pack_visit_lease SET last_seen_utc='2027-01-01T00:00:00Z'")
+                }
+            }
+
+            // Authenticated time half a second past expiry: the fractional
+            // observation in the expiry second must be recorded despite the
+            // legacy whole-second stored value, with no version bump.
+            val stale: (Long) -> PackValidationContext = { error("pilot_withdrawals_unavailable") }
+            val rolledBackWall = { Instant.parse("2026-12-20T00:00:00Z") }
+            val pastExpiry = Instant.parse("2027-01-01T00:00:00.500Z")
+            anchored = PilotTrustedTime(pastExpiry, pastExpiry)
+            val expired = store(base, leasePolicy = leasePolicy,
+                deviceKeySha256 = { fingerprint }, wallNow = rolledBackWall,
+                anchoredNow = { anchored }, policy = stale)
+            assertEquals(PilotLeaseRefusal.EXPIRED, expired.leaseRefusal())
+            assertEquals("2027-01-01T00:00:00.500000000Z",
+                stored("SELECT last_seen_utc FROM pack_visit_lease"))
+            assertTrue(stored("SELECT sql FROM sqlite_master WHERE type='trigger' " +
+                "AND name='lease_immutable'")!!.contains("length(NEW.last_seen_utc) = 20"))
+            assertEquals("2", stored("PRAGMA user_version"))
+
+            // Anchor lost and wall clock rolled back: still expired.
+            anchored = null
+            val anchorless = store(base, leasePolicy = leasePolicy,
+                deviceKeySha256 = { fingerprint }, wallNow = rolledBackWall,
+                anchoredNow = { anchored }, policy = stale)
+            assertEquals(PilotLeaseRefusal.EXPIRED, anchorless.leaseRefusal())
+            assertNull(anchorless.readActive())
+
+            // An unreadable stored value fails closed on open, unmutated.
+            registry { db ->
+                db.transaction {
+                    db.execute("DROP TRIGGER lease_immutable")
+                    db.execute(legacyTrigger)
+                    db.execute("UPDATE pack_visit_lease SET last_seen_utc='not-a-date'")
+                }
+            }
+            var refused = false
+            try {
+                store(base, leasePolicy = leasePolicy,
+                    deviceKeySha256 = { fingerprint }, wallNow = rolledBackWall,
+                    anchoredNow = { anchored }, policy = stale).highWater()
+            } catch (_: IllegalArgumentException) { refused = true }
+            assertTrue(refused)
+            assertEquals("not-a-date", stored("SELECT last_seen_utc FROM pack_visit_lease"))
+            assertFalse(stored("SELECT sql FROM sqlite_master WHERE type='trigger' " +
+                "AND name='lease_immutable'")!!.contains("length(NEW.last_seen_utc)"))
+        }
+    }
+
     @Test fun removalPreservesLedgerAndRetriesOnlyExactDetachedScope() = runTest {
         withDirectory { base ->
             val first = store(base)
