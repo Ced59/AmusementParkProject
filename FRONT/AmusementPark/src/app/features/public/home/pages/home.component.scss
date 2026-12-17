@@ -9,11 +9,45 @@
 
 .home-hero {
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
   padding: 14px 0 36px;
   border-bottom: 3px solid var(--app-heading);
+  background: color-mix(in srgb, var(--c-orange) 14%, #151a17);
+}
+
+.home-hero__photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+:host ::ng-deep .home-hero__photo-img,
+.home-hero__photo-placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.home-hero--has-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to top, rgb(10 14 11 / 92%) 0%, rgb(10 14 11 / 62%) 46%, rgb(10 14 11 / 28%) 100%);
+  pointer-events: none;
+}
+
+.home-hero__search {
+  margin-top: 22px;
+  min-width: 0;
 }
 
 .home-hero__inner {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
   gap: clamp(18px, 3vw, 38px);
@@ -711,5 +745,67 @@ app-pagination {
 
   .home-hero-stat + .home-hero-stat {
     padding-left: 8px;
+  }
+}
+
+/* Hero photo: light text over the dark gradient, both themes. */
+.home-hero--has-photo .home-hero__kicker {
+  color: #ffb59d;
+}
+
+.home-hero--has-photo .home-hero__title {
+  color: #f5f5ec;
+}
+
+.home-hero--has-photo .home-hero__title-line--accent {
+  color: var(--c-orange);
+}
+
+.home-hero--has-photo .home-hero__title-line--outline {
+  color: transparent;
+  -webkit-text-stroke-color: #f5f5ec;
+}
+
+.home-hero--has-photo .home-hero__lead {
+  color: rgb(245 245 236 / 88%);
+}
+
+.home-hero--has-photo .home-hero__stats {
+  border-top-color: rgb(245 245 236 / 85%);
+  border-bottom-color: rgb(245 245 236 / 35%);
+}
+
+.home-hero--has-photo .home-hero-stat strong {
+  color: #f5f5ec;
+}
+
+.home-hero--has-photo .home-hero-stat span {
+  color: rgb(245 245 236 / 78%);
+}
+
+.home-hero--has-photo .home-hero-stat + .home-hero-stat {
+  border-left-color: rgb(245 245 236 / 35%);
+}
+
+.home-hero--has-photo .home-hero__spotlight {
+  border-left-color: rgb(245 245 236 / 55%);
+}
+
+.home-hero--has-photo .home-hero-card {
+  color: #f5f5ec;
+  border-bottom-color: rgb(245 245 236 / 30%);
+}
+
+.home-hero--has-photo .home-hero-card:hover {
+  background: rgb(10 14 11 / 45%);
+}
+
+.home-hero--has-photo .home-hero-card--1 {
+  background: rgb(10 14 11 / 55%);
+}
+
+@media (max-width: 960px) {
+  .home-hero--has-photo .home-hero__spotlight {
+    border-top-color: rgb(245 245 236 / 55%);
   }
 }
