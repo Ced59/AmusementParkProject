@@ -5,14 +5,14 @@
       "version": "6.0.80",
       "releasedAt": "2026-12-17",
       "labels": {
-        "fr": "Fiche parc plus lisible",
-        "en": "Clearer park pages",
-        "de": "Übersichtlichere Parkseiten",
-        "nl": "Duidelijkere parkpagina's",
-        "it": "Schede parco più chiare",
-        "es": "Fichas de parque más claras",
-        "pl": "Czytelniejsze strony parków",
-        "pt": "Páginas de parque mais claras"
+        "fr": "Améliorations de stabilité",
+        "en": "Stability improvements",
+        "de": "Verbesserungen der Stabilität",
+        "nl": "Verbeteringen van de stabiliteit",
+        "it": "Miglioramenti della stabilità",
+        "es": "Mejoras de estabilidad",
+        "pl": "Poprawki stabilności",
+        "pt": "Melhorias de estabilidade"
       }
     },
     {
