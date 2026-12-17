@@ -176,6 +176,10 @@ internal class DurablePilotPackStore(
                     // Only the retained exact active identity can use seq-1 when checking
                     // its existing signature; this NEVER authorizes a new older import.
                     if (fresh) {
+                        // Record observed time before verification, including
+                        // when it refuses an expired pack: losing the anchor
+                        // afterwards must not reactivate it on the lease path.
+                        persistObservedLeaseTime(registry, active)
                         verifyStored(active, active.revisionSequence - 1)?.also {
                             renewLeaseIfPossible(registry, active)
                         }?.catalog
@@ -260,20 +264,28 @@ internal class DurablePilotPackStore(
      */
     private fun anchoredLatest(): Instant? = anchoredNow()?.latest
 
-    private fun leaseRefusal(registry: LocalPackRegistry, active: LocalPackIdentity,
-                             lease: PilotVisitLease? = registry.lease()): PilotLeaseRefusal? {
-        val wall = wallNow()
-        val anchored = anchoredLatest()
-        // Persist the last observed instant before deciding, including on an
-        // EXPIRED refusal: once authenticated time has been seen past expiry,
-        // losing the anchor (reboot) or rolling the wall clock back must not
-        // make the pack readable again. Monotone touch, exact identity only.
+    /**
+     * Persist the last observed instant before deciding, including on an
+     * EXPIRED refusal: once authenticated time has been seen past expiry,
+     * losing the anchor (reboot) or rolling the wall clock back must not
+     * make the pack readable again. Monotone touch, exact identity only.
+     * Applies on the fresh-proof path too, not only the lease fallback.
+     */
+    private fun persistObservedLeaseTime(registry: LocalPackRegistry, active: LocalPackIdentity,
+                                         lease: PilotVisitLease? = registry.lease()) {
         if (lease != null && lease.identity == active) {
-            val observed = lease.leaseNow(wall, anchored)
+            val observed = lease.leaseNow(wallNow(), anchoredLatest())
             if (observed > Instant.parse(lease.lastSeenUtc)) {
                 registry.touchLease(observed)
             }
         }
+    }
+
+    private fun leaseRefusal(registry: LocalPackRegistry, active: LocalPackIdentity,
+                             lease: PilotVisitLease? = registry.lease()): PilotLeaseRefusal? {
+        val wall = wallNow()
+        val anchored = anchoredLatest()
+        persistObservedLeaseTime(registry, active, lease)
         if (leasePolicy == null) return PilotLeaseRefusal.RECONNECT
         val known = trust().knownRevisionWithdrawals()
         return PilotVisitLeasePolicy.refusal(lease, active, registry.isRevoked(active), known,
@@ -304,6 +316,7 @@ internal class DurablePilotPackStore(
             false
         }
         return if (fresh) {
+            persistObservedLeaseTime(registry, identity)
             verifyStored(identity, identity.revisionSequence - 1) != null
         } else {
             val lease = registry.lease()

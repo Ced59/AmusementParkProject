@@ -221,6 +221,43 @@ class IosDurablePilotStoreTest {
     }
 
 
+    @Test fun freshProofRefusalPastExpiryPersistsObservedTime() = runTest {
+        withDirectory { base ->
+            val fingerprint = "b".repeat(64)
+            val issued = Instant.parse("2026-12-08T00:00:00Z")
+            val leasePolicy: (Long, Instant) -> PackValidationContext = { highWater, at ->
+                context.copy(lastAcceptedSequence = highWater, now = at, earliestNow = at)
+            }
+            var anchored: PilotTrustedTime? = PilotTrustedTime(issued, issued)
+            val initial = store(base, leasePolicy = leasePolicy,
+                leaseIssuance = { issued to 7L }, deviceKeySha256 = { fingerprint },
+                wallNow = { issued }, anchoredNow = { anchored })
+            initial.install(evidence, offer)
+
+            // Fresh withdrawal proof still available past expiry: opening is
+            // refused, and the observed instant must be persisted anyway.
+            val rolledBackWall = { Instant.parse("2026-12-20T00:00:00Z") }
+            anchored = PilotTrustedTime(end, end)
+            val freshExpired = store(base, leasePolicy = leasePolicy,
+                deviceKeySha256 = { fingerprint }, wallNow = rolledBackWall,
+                anchoredNow = { anchored },
+                policy = { context.copy(lastAcceptedSequence = it, now = end, earliestNow = end) })
+            assertNull(freshExpired.readActive())
+            assertNull(freshExpired.activeIdentity())
+
+            // Anchor lost (reboot), proof stale, wall rolled back: the pack
+            // must not become readable again on the lease path.
+            anchored = null
+            val stale: (Long) -> PackValidationContext = { error("pilot_withdrawals_unavailable") }
+            val anchorless = store(base, leasePolicy = leasePolicy,
+                deviceKeySha256 = { fingerprint }, wallNow = rolledBackWall,
+                anchoredNow = { anchored }, policy = stale)
+            assertEquals(PilotLeaseRefusal.EXPIRED, anchorless.leaseRefusal())
+            assertNull(anchorless.readActive())
+            assertNull(anchorless.activeIdentity())
+        }
+    }
+
     @Test fun legacyLeaseClockIsRepairedOnOpenAndFractionalExpiryTouchPersists() = runTest {
         withDirectory { base ->
             val fingerprint = "b".repeat(64)
