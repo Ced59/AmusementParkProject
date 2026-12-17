@@ -89,6 +89,10 @@
   background: var(--app-logo-surface);
 }
 
+.park-logo-frame.logo-matte--dark {
+  background: var(--app-logo-surface-dark);
+}
+
 :host ::ng-deep .park-logo-frame img {
   width: 86%;
   height: 86%;
