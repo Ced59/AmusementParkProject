@@ -36,6 +36,7 @@ describe('ParkOpeningHoursCardComponent', () => {
           visitorTimeZone: 'Ton fuseau : {{ timeZone }}',
           viewAll: 'Voir toutes les dates et horaires',
           loading: 'Chargement des horaires',
+          notDefined: 'Horaires non renseignés',
           weeklyTitle: 'Horaires habituels',
           weeklyHint: 'Horaires habituels, susceptibles de varier selon la date.',
           viewSource: 'Consulter la source des horaires'
@@ -100,6 +101,19 @@ describe('ParkOpeningHoursCardComponent', () => {
     expect(textContent).toContain('Ouvert en ce moment');
     expect(textContent).toContain('10:30 - 20:00');
     expect(textContent).not.toContain('Non renseigné aujourd\'hui');
+  });
+
+  it('states explicitly that opening hours are not provided when no calendar is known', () => {
+    component.calendar = null;
+
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('.park-opening-hours-card--not-defined')).not.toBeNull();
+    expect(readText(fixture)).toContain('Dates et horaires');
+    expect(readText(fixture)).toContain('Horaires non renseignés');
+    expect(readText(fixture)).not.toContain('Ouvert en ce moment');
+    expect(host.querySelector('.park-opening-hours-card__status')).toBeNull();
   });
 
   it('shows the next opening delay when the park is currently closed', () => {

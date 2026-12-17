@@ -1,6 +1,20 @@
 {
-  "version": "6.0.78",
+  "version": "6.0.79",
   "history": [
+    {
+      "version": "6.0.79",
+      "releasedAt": "2026-12-17",
+      "labels": {
+        "fr": "Statut des parcs et horaires clarifiés",
+        "en": "Clearer park status and opening hours",
+        "de": "Klarerer Parkstatus und Öffnungszeiten",
+        "nl": "Duidelijkere parkstatus en openingstijden",
+        "it": "Stato dei parchi e orari più chiari",
+        "es": "Estado de los parques y horarios más claros",
+        "pl": "Czytelniejszy status parków i godziny otwarcia",
+        "pt": "Estado dos parques e horários mais claros"
+      }
+    },
     {
       "version": "6.0.78",
       "releasedAt": "2026-12-17",

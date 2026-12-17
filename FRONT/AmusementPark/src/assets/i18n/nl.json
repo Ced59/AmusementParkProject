@@ -7981,6 +7981,7 @@
       "visitorTimeZone": "Jouw tijdzone: {{ timeZone }}",
       "viewAll": "Bekijk alle data en tijden",
       "loading": "Tijden laden",
+      "notDefined": "Openingstijden niet vermeld",
       "weeklyTitle": "Gebruikelijke openingstijden",
       "weeklyHint": "De gebruikelijke tijden kunnen op bepaalde datums afwijken.",
       "viewSource": "Bron van de openingstijden bekijken"
@@ -8633,7 +8634,7 @@
     "statuses": {
       "planned": "Aangekondigd project — nog niet geopend",
       "underConstruction": "In aanbouw — nog niet geopend",
-      "operating": "Open",
+      "operating": "In bedrijf",
       "temporarilyClosed": "Tijdelijk gesloten",
       "closedDefinitively": "Definitief gesloten",
       "cancelled": "Geannuleerd project"

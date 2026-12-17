@@ -14,6 +14,7 @@
       "visitorTimeZone": "Jouw tijdzone: {{ timeZone }}",
       "viewAll": "Bekijk alle data en tijden",
       "loading": "Tijden laden",
+      "notDefined": "Openingstijden niet vermeld",
       "weeklyTitle": "Gebruikelijke openingstijden",
       "weeklyHint": "De gebruikelijke tijden kunnen op bepaalde datums afwijken.",
       "viewSource": "Bron van de openingstijden bekijken"
