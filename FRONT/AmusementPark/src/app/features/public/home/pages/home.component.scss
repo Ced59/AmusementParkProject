@@ -13,6 +13,9 @@
   overflow: hidden;
   padding: 14px 0 36px;
   border-bottom: 3px solid var(--app-heading);
+}
+
+.home-hero--has-photo {
   background: color-mix(in srgb, var(--c-orange) 14%, #151a17);
 }
 
@@ -807,5 +810,12 @@ app-pagination {
 @media (max-width: 960px) {
   .home-hero--has-photo .home-hero__spotlight {
     border-top-color: rgb(245 245 236 / 55%);
+  }
+}
+
+@media (max-width: 680px) {
+  .home-hero--has-photo .home-hero__title-line--outline {
+    color: #f5f5ec;
+    -webkit-text-stroke: 0;
   }
 }
