@@ -31,7 +31,7 @@ import javax.crypto.spec.SecretKeySpec
  * so a missing key with slot files but no marker still fails closed.
  */
 internal class AndroidPilotWithdrawalReceiptStore private constructor(
-    directory: File,
+    baseDirectory: File,
     parkId: String,
     authorityId: String,
     authorityPin: String,
@@ -41,7 +41,7 @@ internal class AndroidPilotWithdrawalReceiptStore private constructor(
     // Canonicalize the base once, like the pack store: the per-file safety
     // check below compares canonical and absolute paths, so a symlinked
     // app-data path must not make every operation fail closed.
-    private val directory = directory.canonicalFile
+    private val directory = baseDirectory.canonicalFile
     private val aad = "APF-WITHDRAWALS-LOCAL-V1:$parkId:fr:essential:$authorityId:$authorityPin"
     private val slots = List(2) { File(directory, "apf-withdrawals-v1.$it") }
     private val lockFile = File(directory, "apf-withdrawals-v1.lock")
