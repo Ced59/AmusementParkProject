@@ -93,10 +93,10 @@ class PilotLocalMapStateTest {
             assertFalse(style.contains("sprite"), style)
             assertFalse(style.contains("\"tiles\""), style)
             assertFalse(style.contains("raster"), style)
-        }
-        assertTrue(style.contains(PILOT_MAP_GRID_LAYER))
+            assertTrue(style.contains(PILOT_MAP_GRID_LAYER), style)
             assertTrue(style.contains("[\"zoom\"]"), style)
-        assertTrue(style.contains(PILOT_MAP_EXTENT_LINE_LAYER))
+            assertTrue(style.contains(PILOT_MAP_EXTENT_LINE_LAYER), style)
+        }
         assertTrue(pilotLocalMapStyle(markers, dark = false).contains("#E9EFE2"))
         assertTrue(pilotLocalMapStyle(markers, dark = true).contains("#151A17"))
     }
