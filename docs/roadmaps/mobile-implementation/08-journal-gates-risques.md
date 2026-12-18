@@ -4,7 +4,7 @@
 >
 > État initial (3 décembre 2026) : tous les lots techniques et gates restaient non franchis. Document vivant, compléter par preuves datées et décisions du propriétaire. Ne jamais remplacer une valeur inconnue par un résultat inventé. Un merge de documentation n'est pas une preuve de faisabilité.
 >
-> **État au 16 décembre 2026 :** Gate A en GO de construction interne conditionnel (DEC-016) ; **Gate B non franchie** (IMP-021 en convergence, draft PR #1445) ; gates C/P, D, V1, E, Apple et LAB non franchies ou non engagées. Détail des lots : [registre de suivi](07-suivi.md).
+> **État au 18 décembre 2026 :** Gate A en GO de construction interne conditionnel (DEC-016) ; **Gate B franchie — GO propriétaire du 18 décembre 2026** (IMP-021, PR #1445, candidat APF Dev 0.2.4/12969 recetté physiquement, voir §7) ; gates C/P, D, V1, E, Apple et LAB non franchies ou non engagées. Détail des lots : [registre de suivi](07-suivi.md).
 
 ## 1. Journal de décisions
 
@@ -157,3 +157,79 @@ Statuts gate : Non franchie / En préparation / Bloquée / GO / NO-GO / Réouver
 - 2026-12-11 au 16 : sous-PR serveur de production directe, rétention/éviction, préconstruction Essential FR et lectures privées Android fusionnées (#1449 à #1467, détail au registre) ; #1468 (nettoyage d'objets orphelins) ouverte au 16/12, configuration désactivée par défaut.
 - Au 16/12/2026 : blocages Gate B inchangés dans leur nature — droits et empreinte du contenu réel Le Fleury Essential FR, provisionnement hors Git (signataire, registre, accès séparés), qualification stockage/catalogue, recette du vrai parcours sur APF Dev physique. Aucune activation production, aucun vrai pack diffusé, aucune gate nouvelle franchie.
 - 2026-12-16 (soir) : DEC-019 — politique de droits Essential métadonnées tranchée par le propriétaire : droits considérés acquis par défaut pour chaque parc sur ce seul périmètre, validation automatique par parc avec escalade sur exception, attribution « Données Amusement Parks Fan », portée privé + public ultérieur, validité 1 an renouvelable ; Le Fleury première application (coordonnées relevés propres APF, noms descriptifs tels quels). Gate B toujours non franchie : aucune empreinte approuvée, aucun pack généré ou servi, première approbation explicite requise.
+
+## 7. Gate B — GO du 18 décembre 2026
+
+**Décision : Gate B GO, propriétaire, 18 décembre 2026 à 08 h 00
+(Europe/Paris)** (« Gate B GO, merge #1445 »), après recette complète
+validée le matin même. Recette cœur acceptée le 17 décembre 2026 à
+23 h 53. Ce GO franchit la Gate B du train 0.2 (chaîne de packs
+offline prouvée sur vrai pack pilote) ; il ne solde aucune exigence MOB
+individuelle sans critère complet, ne vaut ni GO opérationnel public, ni
+qualification iOS, ni autorisation de publication store/publique.
+
+### Candidat exact recetté
+
+- APF Dev 0.2.4, versionCode **12969**, PR #1445 head exact
+  `08263faa87bcbddd0b64e24c4954f6bebab9e11a`. Distribution automatique
+  IMP-004D prouvée (run `50168185565`, événement `workflow_run`, sans
+  commentaire, dispatch ni approbation d'environnement ; ledger
+  `mobile/dev/build/12969`). CI source `50165688101` Required verte ;
+  revue Codex exacte sans finding ; 15 threads, 0 non résolu. iOS
+  simulateur annulé sur ce head, non compté validé.
+- Installation en mise à jour sur le S24 Ultra du propriétaire, sans
+  désinstallation ; enrôlement de l'installation réussi (le candidat
+  12775, rejeté, échouait à l'enrôlement sur chemin frais).
+
+### Chaîne prouvée (17 décembre 2026)
+
+1. **A2 empreinte** Le Fleury Essential FR :
+   `e278ad8eff0bfa151a1414efa20506875b5c77461fc9eccc226338a0118406cd`,
+   38 items, 0 zone, 64 points (point sentinelle (0,0) exclu, accepté
+   par le propriétaire).
+2. **A3 approbation** explicite par l'admin dédié : révision
+   `le-fleury-fr-essential-r1`, séquence 1, expiration 17 décembre
+   2027, attribution « Données Amusement Parks Fan » (DEC-019).
+3. **Provisionnement VPS** : bucket MinIO privé quota 128 Mio, comptes
+   bornés writer/reader/maintenance, tests négatifs conformes,
+   anonyme 403, clé pack P-256 `apf-pack-2026-01`.
+4. **Qualification C** lecture seule : 21 PASS, 0 FAIL, 11 NON-MESURE
+   documentées (quota prouvé au provisionnement, pas de baseline
+   charge, couverture catalogue partielle).
+5. **D1 génération** activée pour Le Fleury seul : révision publiée,
+   5 objets, environ 8 Kio. **Autorités pilote option A** (DEC-020,
+   clés P-256 distinctes dans l'API VPS) provisionnées puis activées
+   (conversion PKCS#8 requise, 200 prouvé).
+6. **D2 service ouvert** le 17 décembre 2026 à 22 h 47 UTC : epoch 2,
+   fenêtre appareil/état/permis 24 h, fence catalogue actif,
+   `CleanupEnabled=true`, admission ouverte en dernier, catalogue gelé
+   pendant la recette.
+7. **Recette physique** : pack téléchargé et installé depuis l'app
+   (« Catalogue installé. »), lecture en mode avion prouvée (résumé
+   local vérifié, **38 éléments, 0 zone**, lisible hors connexion
+   jusqu'au 17 décembre 2027 — décision durée offline respectée),
+   puis le 18 décembre 2026 : suppression du téléchargement et
+   retéléchargement de la même révision validés, reboot du téléphone
+   puis relecture offline validés. Recette complète validée par le
+   propriétaire le 18 décembre 2026 au matin.
+
+### Limites et restes après Gate B
+
+- iOS : simulateur annulé sur le head candidat, aucune qualification
+  iPhone physique, liaison appareil iOS plus faible documentée.
+  Qualification iOS à reprendre avant toute distribution iOS.
+- Non prouvés physiquement : horloge avancée puis réparation en ligne,
+  corruption/rollback sur vrai pack, retrait à la reconnexion,
+  budgets terrain (BUD). À traiter dans les trains 0.3+ / Gate C.
+- Sauvegarde chiffrée hors VPS (clés pack et autorités PKCS#8) :
+  transfert et déchiffrement vérifié à confirmer par le propriétaire
+  avant suppression des fichiers de travail en clair.
+- Packages GHCR `ci-mirror/*` : visibilité privée et accès Actions à
+  confirmer, sinon repli amont bruyant.
+- Service téléchargements : fenêtre D2 de 24 h expirant le
+  18 décembre 2026 à 22 h 47 UTC ; toute journée de recette ultérieure
+  exige une nouvelle fenêtre. Le fence catalogue referme l'admission
+  sans réouverture automatique à toute mutation catalogue : gel levé
+  après merge, réouverture automatique = lot post-Gate B.
+- R-01 reste ouvert hors périmètre Essential (photos, plan officiel,
+  tuiles, descriptions) ; DEC-019 ne couvre que les métadonnées.
