@@ -1,6 +1,20 @@
 {
-  "version": "6.0.90",
+  "version": "6.0.91",
   "history": [
+    {
+      "version": "6.0.91",
+      "releasedAt": "2026-12-18",
+      "labels": {
+        "fr": "Recherche de l’accueil en pleine largeur sur ordinateur",
+        "en": "Full-width home page search on desktop",
+        "de": "Suche auf der Startseite in voller Breite auf dem Computer",
+        "nl": "Zoekbalk op de homepage over de volle breedte op desktop",
+        "it": "Ricerca della home a tutta larghezza su computer",
+        "es": "Buscador de inicio a todo el ancho en ordenador",
+        "pl": "Wyszukiwarka na stronie głównej na całą szerokość na komputerze",
+        "pt": "Pesquisa da página inicial em largura total no computador"
+      }
+    },
     {
       "version": "6.0.90",
       "releasedAt": "2026-12-18",

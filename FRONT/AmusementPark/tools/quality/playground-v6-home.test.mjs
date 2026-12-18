@@ -189,6 +189,11 @@ test('the home search bar uses the supplied desktop and mobile control compositi
   assert.match(formStyles, /\.home-command-center \.app-search-panel__grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) minmax\(190px, 0\.42fr\) auto/);
   assert.match(formStyles, /@media \(max-width:\s*680px\)\s*\{[\s\S]*?\.home-command-center \.app-search-panel__grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) auto/);
   assert.match(formStyles, /\.home-command-center \.app-search-panel__clear\s*\{[^}]*grid-column:\s*1 \/ -1;[^}]*min-height:\s*44px/);
+  // Desktop : recherche étendue à la largeur utile des deux colonnes.
+  assert.match(styles, /@media \(min-width:\s*1101px\)\s*\{[\s\S]*?\.home-hero__search\s*\{[^}]*width:\s*calc\(\(100% \+ 0\.54 \* var\(--home-hero-column-gap\)\) \/ 0\.54\)/);
+  // Mobile : libellé catégorie en lecture d'écran seulement, select élargi.
+  assert.match(styles, /\.app-search-panel__select-field \.app-field__label\s*\{[^}]*clip-path:\s*inset\(50%\)/);
+  assert.match(styles, /\.app-search-panel__select-field \.app-select\s*\{[^}]*min-width:\s*9rem/);
 });
 
 test('hero CTA typography follows the V6 reference while retaining 44px targets and both real destinations', () => {
