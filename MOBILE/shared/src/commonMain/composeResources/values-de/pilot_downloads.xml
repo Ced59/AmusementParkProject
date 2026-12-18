@@ -109,4 +109,9 @@
     <string name="pilot_direction_south_west">Südwesten</string>
     <string name="pilot_direction_west">Westen</string>
     <string name="pilot_direction_north_west">Nordwesten</string>
+    <string name="pilot_plan">Plan</string>
+    <string name="pilot_plan_title">Offizieller Plan</string>
+    <string name="pilot_plan_rights_absent">Kein autorisierter offizieller Plan in diesem Download.</string>
+    <string name="pilot_plan_fallback">Der offizielle Plan gehört nicht zu den Essential-Metadatenrechten, daher wird hier nichts heruntergeladen oder gezeigt. Nutze die Markerkarte oder die Liste mit denselben Orten.</string>
+    <string name="pilot_plan_no_gps">Auf einem nicht als georeferenziert validierten Plan wird nie eine GPS-Position gezeichnet.</string>
 </resources>

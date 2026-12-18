@@ -109,4 +109,9 @@
     <string name="pilot_direction_south_west">zuidwest</string>
     <string name="pilot_direction_west">west</string>
     <string name="pilot_direction_north_west">noordwest</string>
+    <string name="pilot_plan">Plan</string>
+    <string name="pilot_plan_title">Officieel plan</string>
+    <string name="pilot_plan_rights_absent">Geen geautoriseerd officieel plan in deze download.</string>
+    <string name="pilot_plan_fallback">Het officiële plan valt niet onder de Essential-metadatarechten, dus hier wordt niets gedownload of getoond. Gebruik de markeerkaart of de lijst met dezelfde plaatsen.</string>
+    <string name="pilot_plan_no_gps">Er wordt nooit een GPS-positie getekend op een plan dat niet als gegeorefereerd is gevalideerd.</string>
 </resources>
