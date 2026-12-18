@@ -37,6 +37,11 @@ import {
 import { buildPhotos } from './park-item-detail-photos.mapper';
 import { resolveParkItemTypeIconClass, resolveParkItemTypeTone } from './park-item-detail-presentation.mapper';
 import { resolveParkItemRatingContextHintKey } from '@features/public/ratings/utils/rating-lifecycle.helpers';
+import {
+  hasParkItemTechnicalCharacteristics,
+  measureParkItemDescriptionLengths
+} from '@core/seo/seo-page-value-policy';
+import { ParkItemDetailSeoSignalsViewModel } from '../models/park-item-detail-view.model';
 import { buildRelatedItems } from './park-item-detail-related.mapper';
 import { canLogParkItemRide } from './park-item-passport-ride.mapper';
 import {
@@ -143,7 +148,22 @@ export function mapParkItemToDetailViewModel(
       textTruncator,
       measurementSystem,
       measurementConversionService
-    )
+    ),
+    seoSignals: buildSeoSignals(item, galleryPhotos.length > 0)
+  };
+}
+
+function buildSeoSignals(item: ParkItem, hasPhoto: boolean): ParkItemDetailSeoSignalsViewModel {
+  return {
+    type: item.type,
+    // Éligibilité domaine fournie par l'API (`isPublishable`), jamais
+    // recalculée côté front ; absente = non éligible.
+    isPublishable: item.isPublishable === true,
+    hasPhoto,
+    hasTechnicalCharacteristics: hasParkItemTechnicalCharacteristics(item.attractionDetails),
+    descriptionLengthByLanguage: measureParkItemDescriptionLengths(item.descriptions),
+    status: trimOrNull(item.attractionDetails?.status),
+    adminReviewStatus: item.adminReviewStatus ?? null
   };
 }
 

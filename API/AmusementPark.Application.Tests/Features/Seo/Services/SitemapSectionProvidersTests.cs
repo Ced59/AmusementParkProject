@@ -419,16 +419,16 @@ public sealed class SitemapSectionProvidersTests
     [Fact]
     public async Task ParkItemsProvider_WhenVisibleItemHasVisibleParentPark_ShouldReturnUrlForEachLanguage()
     {
-        ParkItem[] itemCandidates = new[]
-        {
-            new ParkItem { Id = "item-1", ParkId = "park-1", Name = "Attraction familiale", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated, UpdatedAtUtc = new DateTime(2026, 2, 3, 0, 0, 0, DateTimeKind.Utc) },
-        };
+        ParkItem indexableItem = CreateIndexableParkItem("item-1", "park-1", "Attraction familiale");
+        indexableItem.UpdatedAtUtc = new DateTime(2026, 2, 3, 0, 0, 0, DateTimeKind.Utc);
+        ParkItem[] itemCandidates = new[] { indexableItem };
         Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
         Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        Mock<IImageRepository> imageRepository = CreateImageRepository();
         SetupPublicSitemapItems(itemRepository, itemCandidates);
         parkRepository.Setup(item => item.GetByIdsAsync(It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(new[] { "park-1" })), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { new Park { Id = "park-1", Name = "Visible Park", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated } });
-        ParkItemsSitemapSectionProvider provider = new ParkItemsSitemapSectionProvider(parkRepository.Object, itemRepository.Object);
+        ParkItemsSitemapSectionProvider provider = new ParkItemsSitemapSectionProvider(parkRepository.Object, itemRepository.Object, imageRepository.Object);
         SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr", "en" } };
 
         IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
@@ -439,6 +439,7 @@ public sealed class SitemapSectionProvidersTests
         Assert.DoesNotContain(urls, static url => url.RelativePath.EndsWith("/images", StringComparison.OrdinalIgnoreCase));
         parkRepository.VerifyAll();
         itemRepository.VerifyAll();
+        imageRepository.VerifyAll();
     }
 
     [Fact]
@@ -622,9 +623,9 @@ public sealed class SitemapSectionProvidersTests
     {
         ParkItem[] itemCandidates = new[]
         {
-            new ParkItem { Id = "item-1", ParkId = "park-1", Name = "Attraction", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
-            new ParkItem { Id = "item-2", ParkId = "hidden-park", Name = "Hidden parent", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
-            new ParkItem { Id = "item-3", ParkId = "missing-park", Name = "Orphan", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            CreateIndexableParkItem("item-1", "park-1", "Attraction"),
+            CreateIndexableParkItem("item-2", "hidden-park", "Hidden parent"),
+            CreateIndexableParkItem("item-3", "missing-park", "Orphan"),
         };
         Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
         Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
@@ -635,7 +636,8 @@ public sealed class SitemapSectionProvidersTests
                 new Park { Id = "park-1", Name = "Visible Park", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
                 new Park { Id = "hidden-park", Name = "Hidden Park", IsVisible = false, AdminReviewStatus = AdminReviewStatus.Validated },
             });
-        ParkItemsSitemapSectionProvider provider = new ParkItemsSitemapSectionProvider(parkRepository.Object, itemRepository.Object);
+        Mock<IImageRepository> imageRepository = CreateImageRepository();
+        ParkItemsSitemapSectionProvider provider = new ParkItemsSitemapSectionProvider(parkRepository.Object, itemRepository.Object, imageRepository.Object);
         SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr" } };
 
         IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
@@ -663,7 +665,8 @@ public sealed class SitemapSectionProvidersTests
         SetupPublicSitemapItems(itemRepository, itemCandidates);
         parkRepository.Setup(item => item.GetByIdsAsync(It.Is<IEnumerable<string>>(ids => !ids.Any()), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<Park>());
-        ParkItemsSitemapSectionProvider provider = new ParkItemsSitemapSectionProvider(parkRepository.Object, itemRepository.Object);
+        Mock<IImageRepository> imageRepository = CreateImageRepository();
+        ParkItemsSitemapSectionProvider provider = new ParkItemsSitemapSectionProvider(parkRepository.Object, itemRepository.Object, imageRepository.Object);
         SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr" } };
 
         IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
@@ -672,15 +675,15 @@ public sealed class SitemapSectionProvidersTests
     }
 
     [Fact]
-    public async Task ParkItemsProvider_WhenMultipleVisibleItemsShareParents_ShouldReturnAllWithoutDuplicates()
+    public async Task ParkItemsProvider_WhenMultipleVisibleItemsShareParents_ShouldReturnOnlyIndexableWithoutDuplicates()
     {
         ParkItem[] itemCandidates = new[]
         {
-            new ParkItem { Id = "item-1", ParkId = "park-2", Name = "Wood Coaster", Category = ParkItemCategory.Attraction, Type = ParkItemType.RollerCoaster, IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
-            new ParkItem { Id = "item-2", ParkId = "park-1", Name = "Water Ride", Category = ParkItemCategory.Attraction, Type = ParkItemType.WaterRide, IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
-            new ParkItem { Id = "item-3", ParkId = "park-2", Name = "Dark Ride", Category = ParkItemCategory.Attraction, Type = ParkItemType.DarkRide, IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
-            new ParkItem { Id = "item-4", ParkId = "park-1", Name = "Main Restaurant", Category = ParkItemCategory.Restaurant, Type = ParkItemType.Restaurant, IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
-            new ParkItem { Id = "item-5", ParkId = "park-2", Name = "Guest Services", Category = ParkItemCategory.Service, Type = ParkItemType.Service, IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            CreateIndexableParkItem("item-1", "park-2", "Wood Coaster", ParkItemCategory.Attraction, ParkItemType.RollerCoaster),
+            CreateIndexableParkItem("item-2", "park-1", "Water Ride", ParkItemCategory.Attraction, ParkItemType.WaterRide),
+            CreateIndexableParkItem("item-3", "park-2", "Dark Ride", ParkItemCategory.Attraction, ParkItemType.DarkRide),
+            CreateIndexableParkItem("item-4", "park-1", "Main Restaurant", ParkItemCategory.Restaurant, ParkItemType.Restaurant),
+            CreateIndexableParkItem("item-5", "park-2", "Guest Services", ParkItemCategory.Service, ParkItemType.Service),
         };
         Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
         Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
@@ -691,49 +694,48 @@ public sealed class SitemapSectionProvidersTests
                 new Park { Id = "park-1", Name = "Water Park", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
                 new Park { Id = "park-2", Name = "Theme Park", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
             });
-        ParkItemsSitemapSectionProvider provider = new ParkItemsSitemapSectionProvider(parkRepository.Object, itemRepository.Object);
+        Mock<IImageRepository> imageRepository = CreateImageRepository();
+        ParkItemsSitemapSectionProvider provider = new ParkItemsSitemapSectionProvider(parkRepository.Object, itemRepository.Object, imageRepository.Object);
         SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr" } };
 
         IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
 
-        Assert.Equal(5, urls.Count);
+        Assert.Equal(3, urls.Count);
         Assert.Equal(urls.Count, urls.Select(static url => url.RelativePath).Distinct(StringComparer.OrdinalIgnoreCase).Count());
         Assert.Contains(urls, static url => url.RelativePath == "/fr/park/park-2/theme-park/item/item-1/wood-coaster");
         Assert.Contains(urls, static url => url.RelativePath == "/fr/park/park-1/water-park/item/item-2/water-ride");
         Assert.Contains(urls, static url => url.RelativePath == "/fr/park/park-2/theme-park/item/item-3/dark-ride");
-        Assert.Contains(urls, static url => url.RelativePath == "/fr/park/park-1/water-park/item/item-4/main-restaurant");
-        Assert.Contains(urls, static url => url.RelativePath == "/fr/park/park-2/theme-park/item/item-5/guest-services");
+        Assert.DoesNotContain(urls, static url => url.RelativePath.Contains("main-restaurant", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(urls, static url => url.RelativePath.Contains("guest-services", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
-    public async Task ParkItemsProvider_WhenMoreThanTwelvePublicItemsExist_ShouldReturnEveryCandidate()
+    public async Task ParkItemsProvider_WhenMoreThanTwelvePublicItemsExist_ShouldReturnEveryIndexableCandidate()
     {
         List<ParkItem> itemCandidates = Enumerable.Range(1, 23)
-            .Select(static index => new ParkItem
-            {
-                Id = $"item-{index:D2}",
-                ParkId = "park-1",
-                Name = $"Visible Item {index:D2}",
-                Category = index % 3 == 0 ? ParkItemCategory.Restaurant : ParkItemCategory.Attraction,
-                Type = index % 3 == 0 ? ParkItemType.Restaurant : ParkItemType.FlatRide,
-                IsVisible = true,
-                AdminReviewStatus = AdminReviewStatus.Validated,
-            })
+            .Select(static index => CreateIndexableParkItem(
+                $"item-{index:D2}",
+                "park-1",
+                $"Visible Item {index:D2}",
+                index % 3 == 0 ? ParkItemCategory.Restaurant : ParkItemCategory.Attraction,
+                index % 3 == 0 ? ParkItemType.Restaurant : ParkItemType.FlatRide))
             .ToList();
         Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
         Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
         SetupPublicSitemapItems(itemRepository, itemCandidates);
         parkRepository.Setup(item => item.GetByIdsAsync(It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(new[] { "park-1" })), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { new Park { Id = "park-1", Name = "Visible Park", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated } });
-        ParkItemsSitemapSectionProvider provider = new ParkItemsSitemapSectionProvider(parkRepository.Object, itemRepository.Object);
+        Mock<IImageRepository> imageRepository = CreateImageRepository();
+        ParkItemsSitemapSectionProvider provider = new ParkItemsSitemapSectionProvider(parkRepository.Object, itemRepository.Object, imageRepository.Object);
         SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr" } };
 
         IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
 
-        Assert.Equal(23, urls.Count);
+        Assert.Equal(16, urls.Count);
         Assert.Equal(urls.Count, urls.Select(static url => url.RelativePath).Distinct(StringComparer.OrdinalIgnoreCase).Count());
         Assert.Contains(urls, static url => url.RelativePath == "/fr/park/park-1/visible-park/item/item-01/visible-item-01");
         Assert.Contains(urls, static url => url.RelativePath == "/fr/park/park-1/visible-park/item/item-23/visible-item-23");
+        Assert.DoesNotContain(urls, static url => url.RelativePath.Contains("item-03", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
@@ -741,14 +743,15 @@ public sealed class SitemapSectionProvidersTests
     {
         ParkItem[] itemCandidates = new[]
         {
-            new ParkItem { Id = "item-99", ParkId = "park-99", Name = "Late Attraction", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            CreateIndexableParkItem("item-99", "park-99", "Late Attraction"),
         };
         Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
         Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
         SetupPublicSitemapItems(itemRepository, itemCandidates);
         parkRepository.Setup(item => item.GetByIdsAsync(It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(new[] { "park-99" })), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { new Park { Id = "park-99", Name = "Late Park", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated } });
-        ParkItemsSitemapSectionProvider provider = new ParkItemsSitemapSectionProvider(parkRepository.Object, itemRepository.Object);
+        Mock<IImageRepository> imageRepository = CreateImageRepository();
+        ParkItemsSitemapSectionProvider provider = new ParkItemsSitemapSectionProvider(parkRepository.Object, itemRepository.Object, imageRepository.Object);
         SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr" } };
 
         IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
@@ -756,6 +759,109 @@ public sealed class SitemapSectionProvidersTests
         Assert.Single(urls);
         Assert.Contains(urls, static url => url.RelativePath == "/fr/park/park-99/late-park/item/item-99/late-attraction");
         parkRepository.Verify(repository => repository.GetPageAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool?>(), It.IsAny<AdminReviewStatus?>(), It.IsAny<ParkType?>(), It.IsAny<string?>(), It.IsAny<bool?>(), It.IsAny<ClosedEntityFilter>(), It.IsAny<CancellationToken>(), It.IsAny<ParkAdminSortField>(), It.IsAny<bool>(), It.IsAny<ParkAudienceClassificationFilter?>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(ParkItemCategory.Attraction, ParkItemType.FlatRide, true)]
+    [InlineData(ParkItemCategory.Show, ParkItemType.Show, true)]
+    [InlineData(ParkItemCategory.Animal, ParkItemType.AnimalExhibit, true)]
+    [InlineData(ParkItemCategory.Restaurant, ParkItemType.Restaurant, false)]
+    [InlineData(ParkItemCategory.Shop, ParkItemType.Shop, false)]
+    [InlineData(ParkItemCategory.Service, ParkItemType.Service, false)]
+    [InlineData(ParkItemCategory.Transport, ParkItemType.Transport, false)]
+    [InlineData(ParkItemCategory.Hotel, ParkItemType.Hotel, false)]
+    public async Task ParkItemsProvider_WhenCategoryIsNotExperience_ShouldSkipItemEvenWhenRich(
+        ParkItemCategory category,
+        ParkItemType type,
+        bool expected)
+    {
+        ParkItem[] itemCandidates = new[] { CreateIndexableParkItem("item-1", "park-1", "Rich Item", category, type) };
+        Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        Mock<IImageRepository> imageRepository = CreateImageRepository(
+            CreateImage("image-1", ImageOwnerType.ParkItem, "item-1", ImageCategory.ParkItem));
+        SetupPublicSitemapItems(itemRepository, itemCandidates);
+        parkRepository.Setup(item => item.GetByIdsAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new Park { Id = "park-1", Name = "Visible Park", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated } });
+        ParkItemsSitemapSectionProvider provider = new ParkItemsSitemapSectionProvider(parkRepository.Object, itemRepository.Object, imageRepository.Object);
+        SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr" } };
+
+        IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
+
+        Assert.Equal(expected, urls.Count == 1);
+    }
+
+    [Fact]
+    public async Task ParkItemsProvider_WhenDescriptionIsLongEnoughInOneLanguageOnly_ShouldReturnOnlyThatLanguage()
+    {
+        ParkItem item = CreateIndexableParkItem("item-1", "park-1", "Bilingual Ride");
+        item.Descriptions = new List<LocalizedText>
+        {
+            new LocalizedText("fr", new string('a', 300)),
+            new LocalizedText("en", new string('b', 299)),
+        };
+        Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        Mock<IImageRepository> imageRepository = CreateImageRepository();
+        SetupPublicSitemapItems(itemRepository, new[] { item });
+        parkRepository.Setup(repository => repository.GetByIdsAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new Park { Id = "park-1", Name = "Visible Park", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated } });
+        ParkItemsSitemapSectionProvider provider = new ParkItemsSitemapSectionProvider(parkRepository.Object, itemRepository.Object, imageRepository.Object);
+        SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr", "en" } };
+
+        IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
+
+        Assert.Single(urls);
+        Assert.Contains(urls, static url => url.RelativePath.StartsWith("/fr/", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task ParkItemsProvider_WhenItemHasPhotoOrTechnicalCharacteristics_ShouldReturnUrlOtherwiseSkip()
+    {
+        ParkItem photoOnly = CreateIndexableParkItem("item-photo", "park-1", "Photo Ride");
+        photoOnly.AttractionDetails = new AttractionDetails();
+        ParkItem technicalOnly = CreateIndexableParkItem("item-technical", "park-1", "Technical Ride");
+        ParkItem neither = CreateIndexableParkItem("item-neither", "park-1", "Bare Ride");
+        neither.AttractionDetails = new AttractionDetails();
+        Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        Mock<IImageRepository> imageRepository = CreateImageRepository(
+            CreateImage("image-1", ImageOwnerType.ParkItem, "item-photo", ImageCategory.ParkItem));
+        SetupPublicSitemapItems(itemRepository, new[] { photoOnly, technicalOnly, neither });
+        parkRepository.Setup(repository => repository.GetByIdsAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new Park { Id = "park-1", Name = "Visible Park", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated } });
+        ParkItemsSitemapSectionProvider provider = new ParkItemsSitemapSectionProvider(parkRepository.Object, itemRepository.Object, imageRepository.Object);
+        SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr" } };
+
+        IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
+
+        Assert.Equal(2, urls.Count);
+        Assert.Contains(urls, static url => url.RelativePath.Contains("item-photo", StringComparison.Ordinal));
+        Assert.Contains(urls, static url => url.RelativePath.Contains("item-technical", StringComparison.Ordinal));
+        Assert.DoesNotContain(urls, static url => url.RelativePath.Contains("item-neither", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task ParkItemsProvider_WhenItemIsNotPublishableOrClosedDefinitively_ShouldSkipButKeepRemoved()
+    {
+        ParkItem notPublishable = CreateIndexableParkItem("item-generic", "park-1", "Generic Ride", ParkItemCategory.Attraction, ParkItemType.Attraction);
+        ParkItem closed = CreateIndexableParkItem("item-closed", "park-1", "Closed Ride");
+        closed.AttractionDetails!.Status = ParkItemStatusNormalizer.ClosedDefinitively;
+        ParkItem removed = CreateIndexableParkItem("item-removed", "park-1", "Removed Ride");
+        removed.AttractionDetails!.Status = ParkItemStatusNormalizer.Removed;
+        Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        Mock<IImageRepository> imageRepository = CreateImageRepository();
+        SetupPublicSitemapItems(itemRepository, new[] { notPublishable, closed, removed });
+        parkRepository.Setup(repository => repository.GetByIdsAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new Park { Id = "park-1", Name = "Visible Park", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated } });
+        ParkItemsSitemapSectionProvider provider = new ParkItemsSitemapSectionProvider(parkRepository.Object, itemRepository.Object, imageRepository.Object);
+        SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr" } };
+
+        IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
+
+        Assert.Single(urls);
+        Assert.Contains(urls, static url => url.RelativePath.Contains("item-removed", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -1287,6 +1393,31 @@ public sealed class SitemapSectionProvidersTests
 
                 return Task.FromResult(new PagedResult<ParkItem>(pageItems, page, pageSize, items.Count));
             });
+    }
+
+    private static ParkItem CreateIndexableParkItem(
+        string id,
+        string parkId,
+        string name,
+        ParkItemCategory category = ParkItemCategory.Attraction,
+        ParkItemType type = ParkItemType.FlatRide)
+    {
+        return new ParkItem
+        {
+            Id = id,
+            ParkId = parkId,
+            Name = name,
+            Category = category,
+            Type = type,
+            IsVisible = true,
+            AdminReviewStatus = AdminReviewStatus.Validated,
+            Descriptions = new List<LocalizedText>
+            {
+                new LocalizedText("fr", new string('a', 320)),
+                new LocalizedText("en", new string('b', 320)),
+            },
+            AttractionDetails = new AttractionDetails { HeightInMeters = 10d },
+        };
     }
 
     private static Mock<IImageRepository> CreateImageRepository(params Image[] images)

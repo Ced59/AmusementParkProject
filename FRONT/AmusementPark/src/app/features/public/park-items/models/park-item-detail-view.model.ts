@@ -5,6 +5,8 @@ import { UiPhotoCarouselImage } from '@ui/media';
 import { ParkItemCardViewModel } from './park-item-card.model';
 import { ParkStatus } from '@app/models/parks/park-status';
 import { ParkItemCategory } from '@app/models/parks/park-item-category';
+import { ParkItemType } from '@app/models/parks/park-item-type';
+import { AdminReviewStatus } from '@app/models/admin/admin-review-status';
 
 export interface ParkItemDetailRowViewModel {
   labelKey: string;
@@ -78,6 +80,22 @@ export interface ParkItemAccessConditionViewModel {
   tone: string;
 }
 
+/**
+ * Signaux bruts du seuil de valeur SEO, calcules depuis l'element brut et
+ * ses photos. La description affichee (resolue avec fallback) ne permet pas
+ * d'evaluer le seuil par langue exacte, d'ou les longueurs par langue.
+ */
+export interface ParkItemDetailSeoSignalsViewModel {
+  type: ParkItemType;
+  /** Éligibilité domaine fournie par l'API (`ParkItem.isPublishable`). */
+  isPublishable: boolean;
+  hasPhoto: boolean;
+  hasTechnicalCharacteristics: boolean;
+  descriptionLengthByLanguage: Record<string, number>;
+  status: string | null;
+  adminReviewStatus: AdminReviewStatus | null;
+}
+
 export interface ParkItemDetailViewModel {
   id: string | null;
   parkId: string | null;
@@ -121,4 +139,5 @@ export interface ParkItemDetailViewModel {
   mapZoom: number;
   hasPreciseLocations: boolean;
   relatedItems: ParkItemCardViewModel[];
+  seoSignals: ParkItemDetailSeoSignalsViewModel;
 }

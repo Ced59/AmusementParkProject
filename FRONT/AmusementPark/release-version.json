@@ -1,6 +1,20 @@
 {
-  "version": "6.0.93",
+  "version": "6.0.94",
   "history": [
+    {
+      "version": "6.0.94",
+      "releasedAt": "2026-12-18",
+      "labels": {
+        "fr": "Fiches d’attractions, spectacles et animaux mieux mises en valeur dans les moteurs de recherche",
+        "en": "Attraction, show and animal pages better highlighted in search engines",
+        "de": "Seiten zu Attraktionen, Shows und Tieren werden in Suchmaschinen besser hervorgehoben",
+        "nl": "Pagina’s van attracties, shows en dieren beter uitgelicht in zoekmachines",
+        "it": "Pagine di attrazioni, spettacoli e animali meglio valorizzate nei motori di ricerca",
+        "es": "Páginas de atracciones, espectáculos y animales mejor destacadas en los buscadores",
+        "pl": "Strony atrakcji, pokazów i zwierząt lepiej wyróżnione w wyszukiwarkach",
+        "pt": "Páginas de atrações, espetáculos e animais melhor destacadas nos motores de busca"
+      }
+    },
     {
       "version": "6.0.93",
       "releasedAt": "2026-12-18",

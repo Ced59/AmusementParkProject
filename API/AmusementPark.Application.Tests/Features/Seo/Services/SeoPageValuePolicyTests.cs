@@ -1,4 +1,7 @@
+using System.Reflection;
 using AmusementPark.Application.Features.Seo.Services;
+using AmusementPark.Core.Domain.Parks;
+using AmusementPark.Core.Localization;
 using Xunit;
 
 namespace AmusementPark.Application.Tests.Features.Seo.Services;
@@ -24,5 +27,141 @@ public sealed class SeoPageValuePolicyTests
     public void IsCollectionIndexable_ShouldRequireAtLeastTwoEntries(int entryCount, bool expected)
     {
         Assert.Equal(expected, SeoPageValuePolicy.IsCollectionIndexable(entryCount));
+    }
+
+    [Theory]
+    [InlineData(ParkItemCategory.Attraction, true)]
+    [InlineData(ParkItemCategory.Show, true)]
+    [InlineData(ParkItemCategory.Animal, true)]
+    [InlineData(ParkItemCategory.Restaurant, false)]
+    [InlineData(ParkItemCategory.Shop, false)]
+    [InlineData(ParkItemCategory.Service, false)]
+    [InlineData(ParkItemCategory.Transport, false)]
+    [InlineData(ParkItemCategory.Hotel, false)]
+    [InlineData(ParkItemCategory.Other, false)]
+    public void IsParkItemCategoryIndexable_ShouldOnlyAcceptExperienceCategories(ParkItemCategory category, bool expected)
+    {
+        Assert.Equal(expected, SeoPageValuePolicy.IsParkItemCategoryIndexable(category));
+    }
+
+    [Fact]
+    public void HasParkItemTechnicalCharacteristics_WhenNoDetailsOrNoField_ShouldReturnFalse()
+    {
+        Assert.False(SeoPageValuePolicy.HasParkItemTechnicalCharacteristics(null));
+        Assert.False(SeoPageValuePolicy.HasParkItemTechnicalCharacteristics(new AttractionDetails()));
+        Assert.False(SeoPageValuePolicy.HasParkItemTechnicalCharacteristics(new AttractionDetails
+        {
+            Model = "  ",
+            IsLaunched = true,
+            IsIndoor = true,
+            WaterExposureLevel = AttractionWaterExposureLevel.Soaking,
+            AccessConditions = new List<AttractionAccessCondition> { new AttractionAccessCondition() },
+        }));
+    }
+
+    [Fact]
+    public void HasParkItemTechnicalCharacteristics_ForEachFrozenField_ShouldReturnTrue()
+    {
+        foreach (string field in SeoPageValuePolicy.ParkItemTechnicalCharacteristicFields)
+        {
+            AttractionDetails details = new AttractionDetails();
+            string propertyName = char.ToUpperInvariant(field[0]) + field.Substring(1);
+            PropertyInfo? property = typeof(AttractionDetails).GetProperty(propertyName);
+            Assert.NotNull(property);
+            Type propertyType = Nullable.GetUnderlyingType(property!.PropertyType) ?? property.PropertyType;
+            // Branches explicites : un ternaire `double ? 1.5d : 1` boxe
+            // toujours un Double, rejeté par SetValue sur les champs int?.
+            object value;
+            if (propertyType == typeof(string))
+            {
+                value = "value";
+            }
+            else if (propertyType == typeof(double))
+            {
+                value = 1.5d;
+            }
+            else
+            {
+                value = 1;
+            }
+
+            property.SetValue(details, value);
+
+            Assert.True(
+                SeoPageValuePolicy.HasParkItemTechnicalCharacteristics(details),
+                $"Field {field} should count as a technical characteristic.");
+        }
+    }
+
+    [Theory]
+    [InlineData(ParkItemCategory.Attraction, true, true, false, 300, null, AdminReviewStatus.Validated, true)]
+    [InlineData(ParkItemCategory.Show, true, false, true, 450, "Operating", AdminReviewStatus.Validated, true)]
+    [InlineData(ParkItemCategory.Animal, true, true, true, 300, "Removed", AdminReviewStatus.Validated, true)]
+    [InlineData(ParkItemCategory.Restaurant, true, true, true, 900, null, AdminReviewStatus.Validated, false)]
+    [InlineData(ParkItemCategory.Service, true, true, true, 900, null, AdminReviewStatus.Validated, false)]
+    [InlineData(ParkItemCategory.Attraction, false, true, true, 900, null, AdminReviewStatus.Validated, false)]
+    [InlineData(ParkItemCategory.Attraction, true, false, false, 900, null, AdminReviewStatus.Validated, false)]
+    [InlineData(ParkItemCategory.Attraction, true, true, false, 299, null, AdminReviewStatus.Validated, false)]
+    [InlineData(ParkItemCategory.Attraction, true, true, false, 300, "ClosedDefinitively", AdminReviewStatus.Validated, false)]
+    [InlineData(ParkItemCategory.Attraction, true, true, false, 300, "fermé définitivement", AdminReviewStatus.Validated, false)]
+    [InlineData(ParkItemCategory.Attraction, true, true, false, 300, null, AdminReviewStatus.NotRelevant, false)]
+    public void IsParkItemIndexable_ShouldApplyEveryThreshold(
+        ParkItemCategory category,
+        bool isPublishable,
+        bool hasPhoto,
+        bool hasTechnicalCharacteristics,
+        int descriptionLength,
+        string? status,
+        AdminReviewStatus adminReviewStatus,
+        bool expected)
+    {
+        bool result = SeoPageValuePolicy.IsParkItemIndexable(
+            category,
+            isPublishable,
+            hasPhoto,
+            hasTechnicalCharacteristics,
+            descriptionLength,
+            status,
+            adminReviewStatus);
+
+        Assert.Equal(expected, result);
+    }
+
+    [Theory]
+    [InlineData(null, 0)]
+    [InlineData("", 0)]
+    [InlineData("   ", 0)]
+    [InlineData("<p>Bonjour   le\n\tmonde</p>", 16)]
+    [InlineData("&lt;p&gt;Bonjour&lt;/p&gt;", 7)]
+    [InlineData("Caf&eacute; &amp; th&eacute;", 10)]
+    [InlineData("a&nbsp;&nbsp;b", 3)]
+    [InlineData("&#233;t&#xE9;", 3)]
+    [InlineData("&#128512;", 2)]
+    [InlineData("&inconnue;", 10)]
+    [InlineData("&#0;", 4)]
+    [InlineData("&#xD800;", 8)]
+    [InlineData("  <h2>Titre</h2>  <p>Texte</p>  ", 11)]
+    public void MeasureNormalizedDescriptionLength_ShouldNormalizeLikeTheFrontend(string? value, int expected)
+    {
+        Assert.Equal(expected, SeoPageValuePolicy.MeasureNormalizedDescriptionLength(value));
+    }
+
+    [Fact]
+    public void MeasureParkItemDescriptionLengths_ShouldUseExactLanguageAndFirstOccurrence()
+    {
+        List<LocalizedText> descriptions = new List<LocalizedText>
+        {
+            new LocalizedText(" FR ", new string('a', 300)),
+            new LocalizedText("fr", new string('b', 900)),
+            new LocalizedText("EN", new string('c', 299)),
+            new LocalizedText(" ", new string('d', 900)),
+        };
+
+        IReadOnlyDictionary<string, int> lengths = SeoPageValuePolicy.MeasureParkItemDescriptionLengths(descriptions);
+
+        Assert.Equal(2, lengths.Count);
+        Assert.Equal(300, lengths["fr"]);
+        Assert.Equal(299, lengths["en"]);
+        Assert.Empty(SeoPageValuePolicy.MeasureParkItemDescriptionLengths(null));
     }
 }
