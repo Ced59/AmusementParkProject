@@ -85,6 +85,21 @@ internal actual fun PilotOfflineMapSurface(
     var cameraTick by remember(markers, dark) { mutableStateOf(0) }
     var tappedId by remember(markers, dark) { mutableStateOf<String?>(null) }
 
+    fun frame(nativeMap: MapLibreMap, animate: Boolean) {
+        val target = bounds ?: return
+        val update = if (target.isDegenerate) {
+            CameraUpdateFactory.newLatLngZoom(
+                LatLng(target.centerLatitude, target.centerLongitude), 17.0)
+        } else {
+            val box = LatLngBounds.Builder()
+                .include(LatLng(target.minLatitude, target.minLongitude))
+                .include(LatLng(target.maxLatitude, target.maxLongitude))
+                .build()
+            CameraUpdateFactory.newLatLngBounds(box, 56)
+        }
+        if (animate) nativeMap.animateCamera(update) else nativeMap.moveCamera(update)
+    }
+
     // --- IMP-024 foreground location: holder owns intent and state,
     // the injected Android adapter owns providers and sensors. The
     // composable only binds lifecycle and the permission launcher.
