@@ -1,18 +1,46 @@
 {
-  "version": "6.0.86",
+  "version": "6.0.88",
   "history": [
+    {
+      "version": "6.0.88",
+      "releasedAt": "2026-12-18",
+      "labels": {
+        "fr": "Accueil immersif et déploiements plus fiables",
+        "en": "Immersive home page and more reliable deployments",
+        "de": "Immersive Startseite und zuverlässigere Bereitstellungen",
+        "nl": "Immersieve homepage en betrouwbaardere deployments",
+        "it": "Home immersiva e distribuzioni più affidabili",
+        "es": "Inicio inmersivo y despliegues más fiables",
+        "pl": "Immersyjna strona główna i bardziej niezawodne wdrożenia",
+        "pt": "Página inicial imersiva e implementações mais fiáveis"
+      }
+    },
+    {
+      "version": "6.0.87",
+      "releasedAt": "2026-12-17",
+      "labels": {
+        "fr": "Accueil immersif avec photo et recherche intégrée",
+        "en": "Immersive home page with photo and built-in search",
+        "de": "Immersive Startseite mit Foto und integrierter Suche",
+        "nl": "Immersieve homepage met foto en ingebouwde zoekfunctie",
+        "it": "Home immersiva con foto e ricerca integrata",
+        "es": "Inicio inmersivo con foto y búsqueda integrada",
+        "pl": "Immersyjna strona główna ze zdjęciem i wbudowaną wyszukiwarką",
+        "pt": "Página inicial imersiva com foto e pesquisa integrada"
+      }
+    },
     {
       "version": "6.0.86",
       "releasedAt": "2026-12-17",
       "labels": {
-        "fr": "Améliorations de stabilité",
-        "en": "Stability improvements",
-        "de": "Verbesserungen der Stabilität",
-        "nl": "Verbeteringen van de stabiliteit",
-        "it": "Miglioramenti della stabilità",
-        "es": "Mejoras de estabilidad",
-        "pl": "Poprawki stabilności",
-        "pt": "Melhorias de estabilidade"
+        "fr": "Logos de parcs lisibles sur toutes les fiches",
+        "en": "Readable park logos on every page",
+        "de": "Lesbare Parklogos auf allen Seiten",
+        "nl": "Leesbare parklogo's op elke pagina",
+        "it": "Loghi dei parchi leggibili su ogni scheda",
+        "es": "Logotipos de parques legibles en cada ficha",
+        "pl": "Czytelne logo parków na każdej stronie",
+        "pt": "Logótipos de parques legíveis em cada página"
       }
     },
     {
