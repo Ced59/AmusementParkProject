@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- IMP-026: package visibility for the browser-only Web fallback —
+         MainActivity must be able to enumerate external https handlers so
+         the fallback never resolves back to APF itself. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- IMP-024 foreground GPS only: requested on explicit tap, never in
          the background (no ACCESS_BACKGROUND_LOCATION). -->

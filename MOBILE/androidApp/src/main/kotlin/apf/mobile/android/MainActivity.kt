@@ -1,6 +1,8 @@
 package apf.mobile.android
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.Build
@@ -34,7 +36,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        if (intent?.action == Intent.ACTION_VIEW) pendingDeepLink = intent.dataString
+        // Only a genuinely fresh start may adopt the VIEW intent: after a
+        // recreation (rotation, process restore) the activity is rebuilt
+        // with the original intent, and replaying it would reopen a park
+        // the user has already left.
+        if (savedInstanceState == null && intent?.action == Intent.ACTION_VIEW) {
+            pendingDeepLink = intent.dataString
+        }
         val store = getSharedPreferences("apf_local_settings_" + BuildConfig.APF_ENVIRONMENT, MODE_PRIVATE)
         val preferences = object : LocalPreferences {
             override fun readAppearance(): String? = store.getString("appearance", null)
@@ -64,10 +72,33 @@ class MainActivity : ComponentActivity() {
                 }
             }, diagnosticContext = diagnosticContext, diagnosticProbe = diagnosticProbe, packRecipeProbe = packRecipeProbe, offlineDownloads = pilot,
                 deepLinkUrl = pendingDeepLink,
-                onDeepLinkConsumed = { pendingDeepLink = null },
-                onOpenWebUrl = { url -> startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }) { enabled, onBack ->
+                onDeepLinkConsumed = {
+                    pendingDeepLink = null
+                    // Drop the deep-link payload from the activity intent so
+                    // no later recreation can replay it.
+                    setIntent(Intent(Intent.ACTION_MAIN).setPackage(packageName))
+                },
+                onOpenWebUrl = { url -> openInBrowser(url) }) { enabled, onBack ->
                 BackHandler(enabled, onBack)
             }
+        }
+    }
+
+    /** IMP-026 Web fallback: hand the URL to a real browser, never back to
+     * this app. APF itself claims these park URLs, so an unrestricted VIEW
+     * intent would resolve to MainActivity and loop onto the unavailable
+     * screen. The intent is pinned to the first external handler package;
+     * when no external handler exists, nothing is opened. */
+    private fun openInBrowser(url: String) {
+        val probe = Intent(Intent.ACTION_VIEW, Uri.parse("https://amusement-parks.fun/"))
+        val external = packageManager.queryIntentActivities(probe, PackageManager.MATCH_ALL)
+            .map { it.activityInfo.packageName }
+            .firstOrNull { it != packageName }
+            ?: return
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(external))
+        } catch (e: ActivityNotFoundException) {
+            // The resolved handler vanished between query and start: stay put.
         }
     }
 }

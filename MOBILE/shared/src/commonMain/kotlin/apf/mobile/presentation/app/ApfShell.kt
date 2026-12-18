@@ -19,9 +19,15 @@ import apf.mobile.presentation.designsystem.theme.ApfTheme
 import apf.mobile.presentation.navigation.*
 import apf.mobile.presentation.features.catalog.CatalogRoute
 import apf.mobile.presentation.features.catalog.CatalogStateHolder
+import apf.mobile.presentation.features.deeplink.ParkDeepLinkScreen
 import apf.mobile.presentation.features.home.HomeScreen
 import apf.mobile.presentation.features.settings.AppearanceScreen
 import kotlinx.coroutines.flow.collect
+
+/** A validated deep link whose park detail is still loading. The original
+ * URL is retained verbatim so the Web fallback keeps its slug: the public
+ * Web route is `/{lang}/park/{id}/{slug}` and has no slugless variant. */
+private data class PendingDeepLink(val parkId: String, val language: String, val rawUrl: String)
 
 @Composable
 internal fun ApfShell(
@@ -58,13 +64,13 @@ internal fun ApfShell(
     // forbidden or unreachable), lands on the dedicated no-disclosure state.
     var deepLinkNoticeUrl by remember { mutableStateOf<String?>(null) }
     var deepLinkNoticeVisible by remember { mutableStateOf(false) }
-    var pendingDeepLinkPark by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var pendingDeepLinkPark by remember { mutableStateOf<PendingDeepLink?>(null) }
     LaunchedEffect(deepLinkUrl) {
         val raw = deepLinkUrl ?: return@LaunchedEffect
         when (val result = ParkDeepLink.parse(raw)) {
             is ParkDeepLinkResult.OpenPark -> {
                 deepLinkNoticeVisible = false
-                pendingDeepLinkPark = result.parkId to result.language
+                pendingDeepLinkPark = PendingDeepLink(result.parkId, result.language, raw)
                 session.resetDetail()
                 detailState.requestScrollToItem(0)
                 save(navigation.copy(
@@ -81,18 +87,30 @@ internal fun ApfShell(
         }
         onDeepLinkConsumed()
     }
+    // Leaving the linked park (back, or opening another park) abandons the
+    // pending deep link: a later detail result must never be attributed to it.
+    LaunchedEffect(navigation.parkId, pendingDeepLinkPark) {
+        val pending = pendingDeepLinkPark ?: return@LaunchedEffect
+        if (navigation.parkId != pending.parkId) pendingDeepLinkPark = null
+    }
     LaunchedEffect(session.detail, pendingDeepLinkPark) {
         val pending = pendingDeepLinkPark ?: return@LaunchedEffect
         val loaded = session.detail ?: return@LaunchedEffect
+        // A successful detail for another park is not this link's outcome.
+        if (loaded is CatalogResult.Data && loaded.value.park.id != pending.parkId) return@LaunchedEffect
         pendingDeepLinkPark = null
         if (loaded !is CatalogResult.Data) {
-            deepLinkNoticeUrl = ParkDeepLink.webUrl(pending.first, pending.second)
+            deepLinkNoticeUrl = pending.rawUrl
             deepLinkNoticeVisible = true
             save(navigation.copy(parkId = "", detailIndex = 0, detailOffset = 0))
         }
     }
 
-    fun navigate(next: Destination) { save(navigation.navigate(next)) }
+    fun navigate(next: Destination) {
+        // Navigating away always leaves the dedicated deep-link state.
+        deepLinkNoticeVisible = false
+        save(navigation.navigate(next))
+    }
     fun goBack() { save(navigation.back()) }
     fun load(text: String, page: Int) {
         session.resetSearch()
@@ -145,7 +163,11 @@ internal fun ApfShell(
         }
     }
 
-    systemBack(destination != Destination.HOME, ::goBack)
+    // System back first dismisses the dedicated deep-link state when it is
+    // shown; only then does it navigate back underneath.
+    systemBack(deepLinkNoticeVisible || destination != Destination.HOME) {
+        if (deepLinkNoticeVisible) deepLinkNoticeVisible = false else goBack()
+    }
     val dark = appearance.isDark(isSystemInDarkTheme())
     SideEffect { onAppearanceChanged(dark) }
     ApfTheme(dark = dark) {
@@ -153,7 +175,7 @@ internal fun ApfShell(
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     if (deepLinkNoticeVisible) {
-                        ParkDeepLinkPanel(deepLinkNoticeUrl, onOpenWebUrl) { deepLinkNoticeVisible = false }
+                        ParkDeepLinkScreen(deepLinkNoticeUrl, onOpenWebUrl) { deepLinkNoticeVisible = false }
                     } else when (destination) {
                         Destination.HOME -> HomeScreen(environment, version, onboarding, {
                             preferences.dismissOnboarding()
