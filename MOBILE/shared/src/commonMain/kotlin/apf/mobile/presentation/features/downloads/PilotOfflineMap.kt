@@ -49,7 +49,7 @@ internal fun PilotOfflineMap(
                 recenterRequests = recenterRequests,
                 onMarkerSelected = onMarkerSelected,
                 onUnavailable = { failed = true },
-                modifier = Modifier.fillMaxWidth().height(420.dp).testTag("pilot:local-map"),
+                modifier = Modifier.fillMaxWidth().height(520.dp).testTag("pilot:local-map"),
             )
             Text(stringResource(Res.string.pilot_map_hint))
             ApfAction(

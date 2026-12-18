@@ -94,7 +94,58 @@ class PilotLocalMapStateTest {
             assertFalse(style.contains("\"tiles\""), style)
             assertFalse(style.contains("raster"), style)
         }
+        assertTrue(style.contains(PILOT_MAP_GRID_LAYER))
+        assertTrue(style.contains(PILOT_MAP_EXTENT_LINE_LAYER))
         assertTrue(pilotLocalMapStyle(markers, dark = false).contains("#E9EFE2"))
         assertTrue(pilotLocalMapStyle(markers, dark = true).contains("#151A17"))
+    }
+
+    @Test fun labelsDeclutterAndRespectZoom() {
+        val markers = PilotLocalMapState.markers(items, listOf(
+            OfflineLocalPoint("i1", "position", 50.10, 3.10),
+            OfflineLocalPoint("i2", "position", 50.11, 3.11),
+            OfflineLocalPoint("i4", "position", 50.20, 3.20),
+        ))
+        val dense = markers.map { it to PilotMapScreenPoint(100f, 100f) }
+        val placed = PilotLocalMapState.placeLabels(dense, 17.0, 800, 1000, 2f)
+        assertEquals(1, placed.size)
+        assertEquals("i1", placed.first().itemId)
+        // Low zoom: restaurant label hidden, attractions kept.
+        val spread = markers.mapIndexed { index, marker ->
+            marker to PilotMapScreenPoint(60f + index * 260f, 100f)
+        }
+        val low = PilotLocalMapState.placeLabels(spread, 15.0, 1000, 1000, 2f)
+        assertEquals(setOf("i1", "i4"), low.map { it.itemId }.toSet())
+        val high = PilotLocalMapState.placeLabels(spread, 17.0, 1000, 1000, 2f)
+        assertEquals(3, high.size)
+    }
+
+    @Test fun nearestMarkerWithinToleranceOnly() {
+        val markers = PilotLocalMapState.markers(items, listOf(
+            OfflineLocalPoint("i1", "position", 50.10, 3.10),
+            OfflineLocalPoint("i4", "position", 50.20, 3.20),
+        ))
+        val candidates = listOf(
+            markers[0] to PilotMapScreenPoint(100f, 100f),
+            markers[1] to PilotMapScreenPoint(160f, 100f),
+        )
+        assertEquals("i4", PilotLocalMapState.nearestMarkerId(
+            candidates, PilotMapScreenPoint(145f, 108f), 80f))
+        assertNull(PilotLocalMapState.nearestMarkerId(
+            candidates, PilotMapScreenPoint(400f, 400f), 80f))
+    }
+
+    @Test fun referenceGridAndExtentFromPackCoordinatesOnly() {
+        val markers = PilotLocalMapState.markers(items, listOf(
+            OfflineLocalPoint("i1", "position", 50.10, 3.10),
+            OfflineLocalPoint("i2", "position", 50.11, 3.12),
+            OfflineLocalPoint("i4", "position", 50.12, 3.10),
+        ))
+        val bounds = PilotLocalMapState.bounds(markers)!!
+        val grid = PilotLocalMapState.referenceGrid(bounds)
+        assertTrue(grid.isNotEmpty())
+        assertTrue(grid.all { (a, b) -> a.first in 50.09..50.13 || a.second in 3.09..3.13 })
+        val hull = PilotLocalMapState.extentHull(markers)
+        assertEquals(3, hull.size)
     }
 }

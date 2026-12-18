@@ -1,7 +1,14 @@
 package apf.mobile.presentation.features.downloads
 
-import android.graphics.PointF
+import android.view.MotionEvent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -62,6 +69,7 @@ internal actual fun PilotOfflineMapSurface(
     val unavailable by rememberUpdatedState(onUnavailable)
     var map by remember(markers, dark) { mutableStateOf<MapLibreMap?>(null) }
     var cameraTick by remember(markers, dark) { mutableStateOf(0) }
+    var tappedId by remember(markers, dark) { mutableStateOf<String?>(null) }
 
     fun frame(nativeMap: MapLibreMap, animate: Boolean) {
         val target = bounds ?: return
@@ -73,14 +81,27 @@ internal actual fun PilotOfflineMapSurface(
                 .include(LatLng(target.minLatitude, target.minLongitude))
                 .include(LatLng(target.maxLatitude, target.maxLongitude))
                 .build()
-            CameraUpdateFactory.newLatLngBounds(box, 96)
+            CameraUpdateFactory.newLatLngBounds(box, 56)
         }
         if (animate) nativeMap.animateCamera(update) else nativeMap.moveCamera(update)
     }
 
     val view = remember(context, markers, dark) {
         MapLibre.getInstance(context.applicationContext)
-        MapView(context).also { it.onCreate(null) }
+        MapView(context).also { mapView ->
+            mapView.onCreate(null)
+            // The map sits inside a scrolling column: claim every touch
+            // sequence so pinch/pan/rotation win over the parent scroll.
+            mapView.setOnTouchListener { view, event ->
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE ->
+                        view.parent?.requestDisallowInterceptTouchEvent(true)
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+                        view.parent?.requestDisallowInterceptTouchEvent(false)
+                }
+                false
+            }
+        }
     }
 
     DisposableEffect(view, owner) {
@@ -130,6 +151,10 @@ internal actual fun PilotOfflineMapSurface(
                 nativeMap.uiSettings.isRotateGesturesEnabled = true
                 nativeMap.uiSettings.isZoomGesturesEnabled = true
                 nativeMap.uiSettings.isScrollGesturesEnabled = true
+                nativeMap.uiSettings.isDoubleTapGesturesEnabled = true
+                nativeMap.uiSettings.isQuickZoomGesturesEnabled = true
+                nativeMap.uiSettings.isTiltGesturesEnabled = false
+                nativeMap.uiSettings.setCompassMargins(24, 24, 24, 24)
                 bounds?.let {
                     nativeMap.cameraPosition = CameraPosition.Builder()
                         .target(LatLng(it.centerLatitude, it.centerLongitude))
@@ -139,11 +164,21 @@ internal actual fun PilotOfflineMapSurface(
                 nativeMap.addOnCameraMoveListener { if (!destroyed) cameraTick++ }
                 nativeMap.addOnCameraIdleListener { if (!destroyed) cameraTick++ }
                 nativeMap.addOnMapClickListener { tapped ->
+                    // Nearest projected marker within a generous tolerance:
+                    // pure arithmetic, immediate feedback ring, then sheet.
                     val screen = nativeMap.projection.toScreenLocation(tapped)
-                    val hit = nativeMap.queryRenderedFeatures(
-                        PointF(screen.x, screen.y), PILOT_MAP_CIRCLE_LAYER)
-                        .firstOrNull()?.getStringProperty("itemId")
-                    if (hit != null) select(hit)
+                    val candidates = markers.map { marker ->
+                        val point = nativeMap.projection.toScreenLocation(
+                            LatLng(marker.latitude, marker.longitude))
+                        marker to PilotMapScreenPoint(point.x, point.y)
+                    }
+                    val tolerance = 40f * context.resources.displayMetrics.density
+                    val hit = PilotLocalMapState.nearestMarkerId(
+                        candidates, PilotMapScreenPoint(screen.x, screen.y), tolerance)
+                    if (hit != null) {
+                        tappedId = hit
+                        select(hit)
+                    }
                     hit != null
                 }
                 nativeMap.setStyle(Style.Builder().fromJson(pilotLocalMapStyle(markers, dark))) {
@@ -175,29 +210,74 @@ internal actual fun PilotOfflineMapSurface(
             val labelColor = if (dark) Color(0xFFF5F5EC) else Color(0xFF19201D)
             // Read the tick so labels follow pan/zoom/rotation.
             @Suppress("UNUSED_EXPRESSION") cameraTick
-            markers.forEach { marker ->
+            val candidates = markers.map { marker ->
                 val point = nativeMap.projection.toScreenLocation(
                     LatLng(marker.latitude, marker.longitude))
-                if (point.x >= 0 && point.y >= 0 &&
-                    point.x <= view.width && point.y <= view.height) {
-                    Text(
-                        marker.name,
-                        color = labelColor,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        modifier = Modifier
+                marker to PilotMapScreenPoint(point.x, point.y)
+            }
+            val byId = markers.associateBy { it.itemId }
+            val placements = PilotLocalMapState.placeLabels(
+                candidates, nativeMap.cameraPosition.zoom,
+                view.width, view.height, density.density)
+            placements.forEach { placement ->
+                val marker = byId[placement.itemId] ?: return@forEach
+                Text(
+                    marker.name,
+                    color = labelColor,
+                    fontSize = 10.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .offset { IntOffset(placement.x.roundToInt(), placement.y.roundToInt()) }
+                        .background(labelBackground, RoundedCornerShape(4.dp))
+                        .padding(horizontal = 4.dp, vertical = 1.dp),
+                )
+            }
+            // Immediate tap feedback ring on the selected marker.
+            tappedId?.let { id ->
+                candidates.firstOrNull { it.first.itemId == id }?.let { (_, point) ->
+                    Box(
+                        Modifier
                             .offset {
                                 IntOffset(
-                                    point.x.roundToInt() + with(density) { 12.dp.roundToPx() },
-                                    point.y.roundToInt() - with(density) { 8.dp.roundToPx() },
+                                    point.x.roundToInt() - with(density) { 14.dp.roundToPx() },
+                                    point.y.roundToInt() - with(density) { 14.dp.roundToPx() },
                                 )
                             }
-                            .background(labelBackground)
-                            .padding(horizontal = 4.dp, vertical = 1.dp),
+                            .size(28.dp)
+                            .border(2.5.dp, Color(0xFFE54B28), CircleShape),
                     )
                 }
             }
+            // North + scale repères, computed from the live projection.
+            val origin = nativeMap.projection.fromScreenLocation(
+                android.graphics.PointF(0f, view.height.toFloat()))
+            val offsetPoint = nativeMap.projection.fromScreenLocation(
+                android.graphics.PointF(with(density) { 72.dp.toPx() }, view.height.toFloat()))
+            val metres = haversineMetres(origin, offsetPoint)
+            Column(
+                Modifier.align(Alignment.BottomEnd).padding(10.dp)
+                    .background(labelBackground, RoundedCornerShape(4.dp))
+                    .padding(horizontal = 6.dp, vertical = 3.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text("N ↑", color = labelColor, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Box(Modifier.size(width = 72.dp, height = 3.dp)
+                    .background(labelColor))
+                Text("≈ ${metres.roundToInt()} m", color = labelColor, fontSize = 10.sp)
+            }
         }
     }
+}
+
+private fun haversineMetres(a: LatLng, b: LatLng): Double {
+    val earth = 6_371_000.0
+    val dLat = Math.toRadians(b.latitude - a.latitude)
+    val dLon = Math.toRadians(b.longitude - a.longitude)
+    val h = kotlin.math.sin(dLat / 2) * kotlin.math.sin(dLat / 2) +
+        kotlin.math.cos(Math.toRadians(a.latitude)) *
+        kotlin.math.cos(Math.toRadians(b.latitude)) *
+        kotlin.math.sin(dLon / 2) * kotlin.math.sin(dLon / 2)
+    return 2 * earth * kotlin.math.asin(kotlin.math.sqrt(h))
 }
