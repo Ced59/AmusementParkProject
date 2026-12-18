@@ -79,6 +79,20 @@ class ParkDeepLinkCoordinatorTest {
     }
 
     @Test
+    fun unavailableLinkAbandonsThePreviouslyPendingPark() {
+        val state = ParkDeepLinkCoordinator()
+        state.consume(parkUrl)
+        state.consume("https://amusement-parks.fun/fr/admin/panel")
+        assertNull(state.pendingParkId)
+        assertNull(state.pendingRawUrl)
+        assertTrue(state.noticeVisible)
+        assertEquals("https://amusement-parks.fun/fr/admin/panel", state.noticeUrl)
+        // The abandoned park's late failure changes nothing.
+        assertFalse(state.onDetailResult(isData = false, loadedParkId = null))
+        assertEquals("https://amusement-parks.fun/fr/admin/panel", state.noticeUrl)
+    }
+
+    @Test
     fun dismissHidesTheNotice() {
         val state = ParkDeepLinkCoordinator()
         state.consume("https://amusement-parks.fun/fr/admin/panel")

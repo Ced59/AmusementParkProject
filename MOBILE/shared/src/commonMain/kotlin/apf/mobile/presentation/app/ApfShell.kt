@@ -85,7 +85,7 @@ internal fun ApfShell(
         val loaded = session.detail ?: return@LaunchedEffect
         val raiseNotice = deepLinks.onDetailResult(
             isData = loaded is CatalogResult.Data,
-            loadedParkId = (loaded as? CatalogResult.Data)?.value?.park?.id,
+            loadedParkId = if (loaded is CatalogResult.Data) loaded.value.park.id else null,
         )
         if (raiseNotice) save(navigation.copy(parkId = "", detailIndex = 0, detailOffset = 0))
     }

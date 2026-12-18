@@ -46,6 +46,10 @@ internal class ParkDeepLinkCoordinator(
                 result
             }
             ParkDeepLinkResult.Unavailable -> {
+                // The newest link wins: any park still loading for a
+                // previous link is abandoned, so its late outcome can
+                // never replace this link's notice or fallback.
+                clearPending()
                 noticeUrl = rawUrl.takeIf { ParkDeepLink.isPublicHostUrl(it) }
                 noticeVisible = true
                 result
