@@ -5,7 +5,7 @@ import { MapMarker } from '@app/models/map/map-marker';
 import { createLeafletMarkerClusterIcon, createLeafletMarkerIcon, createLeafletPopupLayoutOptions } from '@ui/maps/leaflet';
 import { MapMarkerPopupContentService } from '@shared/services/maps/map-marker-popup-content.service';
 import { createLeafletMapDisposer } from '@shared/utils/maps/leaflet-map-disposer';
-import type { LeafletEvent, LeafletMouseEvent, Marker as LeafletMarker, TileLayerOptions } from 'leaflet';
+import type { LeafletEvent, LeafletMouseEvent, MapOptions, Marker as LeafletMarker, TileLayerOptions } from 'leaflet';
 import { buildMarkerClusters, MarkerCluster, MarkerClusterPoint } from './leaflet-marker-cluster.builder';
 
 type LeafletNamespace = typeof import('leaflet');
@@ -29,6 +29,9 @@ export class LeafletMapComponent implements AfterViewInit, OnChanges, OnDestroy 
   private static readonly ClusterFocusZoom = 14;
   private static readonly ViewportPaddingRatio = 0.35;
   private static readonly ReducedMobileTileMaxViewportWidth = 768;
+  private static readonly SingleWorldZoomSnap = 0.25;
+  private static readonly SingleWorldTileSizePx = 256;
+  private static readonly SingleWorldMaxLatitude = 85.05112878;
 
   private resizeObserver: ResizeObserver | null = null;
   private viewportUpdateTimeoutId: number | null = null;
@@ -64,6 +67,14 @@ export class LeafletMapComponent implements AfterViewInit, OnChanges, OnDestroy 
    * This keeps viewport-dependent marker rendering in sync with programmatic bounds changes.
    */
   @Input() stabilizeDynamicMarkerViewport = false;
+
+  /**
+   * World-scale maps only: a single copy of the world, never repeated
+   * horizontally, with a minimum zoom derived from the container width so
+   * the world always covers the viewport. Local maps leave this off and
+   * keep the default Leaflet behaviour untouched.
+   */
+  @Input() singleWorld = false;
 
   /** Marqueur à centrer et ouvrir, utile pour synchroniser une liste de résultats avec la carte. */
   @Input() selectedMarkerId: string | null = null;
@@ -244,10 +255,7 @@ export class LeafletMapComponent implements AfterViewInit, OnChanges, OnDestroy 
       return;
     }
 
-    this.map = this.L.map(this.mapContainer.nativeElement, {
-      center: this.toMutableLatLng(this.center),
-      zoom: this.zoom
-    });
+    this.map = this.L.map(this.mapContainer.nativeElement, this.buildMapOptions());
     this.disposeMap = createLeafletMapDisposer(this.map);
 
     this.tileLayer = this.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', this.buildTileLayerOptions()).addTo(this.map);
@@ -293,7 +301,54 @@ export class LeafletMapComponent implements AfterViewInit, OnChanges, OnDestroy 
       options.zoomOffset = -1;
     }
 
+    if (this.singleWorld) {
+      options.noWrap = true;
+    }
+
     return options;
+  }
+
+  private buildMapOptions(): MapOptions {
+    const options: MapOptions = {
+      center: this.toMutableLatLng(this.center),
+      zoom: this.zoom
+    };
+
+    if (this.singleWorld) {
+      const minZoom: number = this.resolveSingleWorldMinZoom(this.mapContainer.nativeElement.clientWidth);
+      options.minZoom = minZoom;
+      options.zoom = Math.max(this.zoom, minZoom);
+      options.zoomSnap = LeafletMapComponent.SingleWorldZoomSnap;
+      options.maxBounds = [
+        [-LeafletMapComponent.SingleWorldMaxLatitude, -180],
+        [LeafletMapComponent.SingleWorldMaxLatitude, 180]
+      ];
+      options.maxBoundsViscosity = 1;
+      options.worldCopyJump = false;
+    }
+
+    return options;
+  }
+
+  /**
+   * Smallest snapped zoom whose world width (256 * 2^zoom px) still covers
+   * the container, so no repeated copy and no empty band can appear.
+   */
+  private resolveSingleWorldMinZoom(containerWidthPx: number): number {
+    if (!Number.isFinite(containerWidthPx) || containerWidthPx <= LeafletMapComponent.SingleWorldTileSizePx) {
+      return 0;
+    }
+
+    const exactZoom: number = Math.log2(containerWidthPx / LeafletMapComponent.SingleWorldTileSizePx);
+    return Math.ceil(exactZoom / LeafletMapComponent.SingleWorldZoomSnap) * LeafletMapComponent.SingleWorldZoomSnap;
+  }
+
+  private refreshSingleWorldMinZoom(): void {
+    if (!this.singleWorld || !this.map) {
+      return;
+    }
+
+    this.map.setMinZoom(this.resolveSingleWorldMinZoom(this.mapContainer.nativeElement.clientWidth));
   }
 
   private shouldUseReducedMobileTileRequests(): boolean {
@@ -489,6 +544,7 @@ export class LeafletMapComponent implements AfterViewInit, OnChanges, OnDestroy 
     }
 
     this.map.invalidateSize();
+    this.refreshSingleWorldMinZoom();
 
     if (this.focusSelectedMarker()) {
       return;

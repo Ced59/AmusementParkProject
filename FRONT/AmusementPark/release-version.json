@@ -1,6 +1,20 @@
 {
-  "version": "6.0.92",
+  "version": "6.0.93",
   "history": [
+    {
+      "version": "6.0.93",
+      "releasedAt": "2026-12-18",
+      "labels": {
+        "fr": "Carte du monde des parcs sans répétition sur grand écran",
+        "en": "Park world map without repetition on large screens",
+        "de": "Weltkarte der Parks ohne Wiederholung auf großen Bildschirmen",
+        "nl": "Wereldkaart van de parken zonder herhaling op grote schermen",
+        "it": "Mappa mondiale dei parchi senza ripetizioni su schermi grandi",
+        "es": "Mapa mundial de parques sin repetición en pantallas grandes",
+        "pl": "Mapa świata parków bez powtórzeń na dużych ekranach",
+        "pt": "Mapa mundial dos parques sem repetição em ecrãs grandes"
+      }
+    },
     {
       "version": "6.0.92",
       "releasedAt": "2026-12-18",
