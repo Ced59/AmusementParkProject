@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 MOBILE = Path(__file__).resolve().parents[1]
-SOURCE = MOBILE / "contracts/packs/local-registry-v1.sql"
+SOURCE = MOBILE / "contracts/packs/local-registry-v2.sql"
 DEST = MOBILE / "shared/src/commonMain/kotlin/apf/mobile/infrastructure/pack/local/LocalRegistrySql.kt"
 
 
@@ -21,9 +21,9 @@ def generated():
         if line.endswith("END;" if trigger else ";"):
             statements.append("\n".join(current)[:-1])
             current = []
-    if current or len(statements) != 7:
+    if current or len(statements) != 10:
         raise ValueError("Unexpected registry DDL shape")
-    return ("// Generated from local-registry-v1.sql by generate_local_registry_sql.py; do not edit.\n"
+    return ("// Generated from local-registry-v2.sql by generate_local_registry_sql.py; do not edit.\n"
             "package apf.mobile.infrastructure.pack.local\n\n"
             "internal object LocalRegistrySql {\n    val statements = listOf(\n"
             + "\n".join("        " + json.dumps(s, ensure_ascii=False) + "," for s in statements)

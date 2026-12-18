@@ -14,7 +14,12 @@ internal data class PackValidationContext(
     val capabilities: Set<String>,
     val lastAcceptedSequence: Long,
     val revokedRevisionIds: Set<String>,
-)
+    // For an independently bounded clock, now is the upper bound. Never use
+    // that bound to accept a key or publication that may still be in the future.
+    val earliestNow: Instant? = null,
+) {
+    val notBeforeTime: Instant get() = earliestNow ?: now
+}
 
 internal object PackManifestValidator {
     private val versionPattern = Regex("(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})")
@@ -29,7 +34,7 @@ internal object PackManifestValidator {
 
     /** Only for a schema-validated manifest. No filesystem, network or installation. */
     fun validateNewRevision(m: PackManifestV1, context: PackValidationContext) {
-        require(context.clockTrusted && context.lastAcceptedSequence >= 0) { "policy" }
+        require(context.clockTrusted && context.lastAcceptedSequence >= 0 && context.notBeforeTime <= context.now) { "policy" }
         require(m.parkId == context.parkId && m.locale == context.locale && m.tier == context.tier) { "scope" }
         require(m.revisionSequence > context.lastAcceptedSequence && m.revisionId !in context.revokedRevisionIds) { "revision" }
         val androidMin = version(m.compatibility.android.minApp)
@@ -48,7 +53,7 @@ internal object PackManifestValidator {
         val created = PackSchemaValidator.instant(m.createdAtUtc)
         val published = PackSchemaValidator.instant(m.publishedAtUtc)
         val expires = PackSchemaValidator.instant(m.expiresAtUtc)
-        require(created <= published && published <= context.now && context.now < expires) { "freshness" }
+        require(created <= published && published <= context.notBeforeTime && context.now < expires) { "freshness" }
 
         val sources = unique(m.sources.map { it.id }, "duplicate_source")
         val rights = unique(m.rights.map { it.id }, "duplicate_right")

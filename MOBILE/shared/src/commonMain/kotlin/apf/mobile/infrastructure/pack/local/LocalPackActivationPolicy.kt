@@ -31,14 +31,20 @@ internal object LocalPackActivationPolicy {
     /** Candidate must already be authenticated, durable, compatible and revalidated.
      * Return null for rejected transitions; never change state on failure. */
     fun activate(state: LocalPackActivationState, candidate: LocalPackIdentity,
+                 retainedHighWater: LocalPackIdentity? = null,
                  eligible: (LocalPackIdentity) -> Boolean): LocalPackActivationState? {
         state.validate()
         candidate.validate()
-        if (!state.contains(candidate) || candidate.revisionSequence <= state.highWater ||
+        // Exact reinstall after removal: candidate equals the retained high-water
+        // identity supplied by the registry (never by UI) from a detached state.
+        val exactReinstall = candidate.revisionSequence == state.highWater &&
+            candidate == retainedHighWater && state.active == null && state.previous == null
+        if (!state.contains(candidate) ||
+            (candidate.revisionSequence <= state.highWater && !exactReinstall) ||
             candidate.revisionId == state.active?.revisionId ||
             candidate.revisionId == state.previous?.revisionId || !eligible(candidate)) return null
         return state.copy(highWater = candidate.revisionSequence, active = candidate,
-            previous = state.active?.takeIf(eligible)).also { it.validate() }
+            previous = if (exactReinstall) null else state.active?.takeIf(eligible)).also { it.validate() }
     }
 
     /** Recovery/rollback never imports a stale pack or lowers the anti-rollback high-water.

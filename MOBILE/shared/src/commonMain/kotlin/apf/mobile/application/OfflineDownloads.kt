@@ -1,0 +1,67 @@
+package apf.mobile.application
+
+/** User-facing pilot port. No storage paths, signatures, credentials or fixtures.
+ * A preview describes signed content; it is not a serving authorization.
+ * Production composition does not supply this port.
+ */
+interface OfflineDownloads {
+    val deviceEnrollment: PilotDeviceEnrollment? get() = null
+    val parkId: String
+    val parkName: String
+    suspend fun inspect(): CatalogResult<OfflineDownloadOffer?>
+    suspend fun download(offer: OfflineDownloadOffer, allowMetered: Boolean,
+                         progress: (OfflineDownloadProgress) -> Unit): CatalogResult<Unit>
+    suspend fun installed(): CatalogResult<OfflineInstalledCopy?>
+    /** Fresh local-only verification of the exact selected installed copy. */
+    suspend fun openInstalled(confirmed: OfflineInstalledCopy): CatalogResult<OfflineParkSummary>
+    suspend fun remove(confirmed: OfflineInstalledCopy): CatalogResult<Boolean>
+}
+
+data class OfflineDownloadOffer(
+    val language: String,
+    val transferBytes: Long,
+    val requiredFreeBytes: Long,
+    val expiresAtUtc: String,
+    val credits: List<String>,
+)
+
+data class OfflineInstalledCopy(
+    val language: String,
+    val expiresAtUtc: String,
+    val usable: Boolean,
+    /** Detached residual files only; never a usable catalogue or valid expiry. */
+    val cleanupPending: Boolean = false,
+    /** Differentiated refusal when not usable; never a generic dead end. */
+    val refusal: OfflineInstalledRefusal? = null,
+)
+
+enum class OfflineInstalledRefusal { EXPIRED, WITHDRAWN, RECONNECT, CLOCK, UNAVAILABLE }
+
+/** Verified summary under a fresh proof or a valid visit lease; never presented as up to date. */
+data class OfflineParkSummary(
+    val parkId: String,
+    val name: String,
+    val language: String,
+    val expiresAtUtc: String,
+    val zoneCount: Int,
+    val itemCount: Int,
+)
+
+sealed interface OfflineDownloadProgress {
+    data object Checking : OfflineDownloadProgress
+    data class Transferring(val verifiedBytes: Long, val totalBytes: Long) : OfflineDownloadProgress
+    data object Verifying : OfflineDownloadProgress
+    data object Installing : OfflineDownloadProgress
+}
+
+/**
+ * Explicit, user-triggered first-install enrolment. This is the only path
+ * allowed to initialize the local withdrawal history of a new installation;
+ * refresh/restore/open must never reset a missing historical state. Returns
+ * the public key to register when the platform has a device key, or null
+ * when enrolment only initializes the local history. No transmission,
+ * registration or authorization is implied; failure is closed.
+ */
+interface PilotDeviceEnrollment {
+    suspend fun enrollFirstInstallation(): String?
+}

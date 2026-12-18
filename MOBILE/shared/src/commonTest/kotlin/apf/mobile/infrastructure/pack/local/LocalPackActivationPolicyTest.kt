@@ -48,6 +48,25 @@ class LocalPackActivationPolicyTest {
         assertEquals(current, LocalPackActivationPolicy.recover(current) { true })
     }
 
+    @Test fun exactReinstallAfterRemovalOnly() {
+        val installed = install(install(empty, 1), 2)
+        val detached = installed.copy(active = null, previous = null)
+        val reinstalled = requireNotNull(
+            LocalPackActivationPolicy.activate(detached, revision(2), revision(2)) { true })
+        assertEquals(revision(2), reinstalled.active)
+        assertNull(reinstalled.previous)
+        assertEquals(2L, reinstalled.highWater)
+        // Lower, substituted identity, still-active and ineligible all refuse.
+        assertNull(LocalPackActivationPolicy.activate(detached, revision(1), revision(2)) { true })
+        assertNull(LocalPackActivationPolicy.activate(detached,
+            revision(2).copy(revisionId = "substituted"), revision(2)) { true })
+        assertNull(LocalPackActivationPolicy.activate(detached,
+            revision(2).copy(payloadSha256 = "b".repeat(64)), revision(2)) { true })
+        assertNull(LocalPackActivationPolicy.activate(installed, revision(2), revision(2)) { true })
+        assertNull(LocalPackActivationPolicy.activate(detached, revision(2), revision(2)) { false })
+        assertNull(LocalPackActivationPolicy.activate(detached, revision(2)) { true })
+    }
+
     @Test fun neverRetainsAnIneligiblePreviousOrAcceptsMalformedState() {
         val current = install(empty, 1)
         val updated = requireNotNull(LocalPackActivationPolicy.activate(current, revision(2)) {

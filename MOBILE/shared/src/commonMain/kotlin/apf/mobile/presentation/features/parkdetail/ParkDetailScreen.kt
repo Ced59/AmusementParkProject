@@ -3,11 +3,14 @@ package apf.mobile.presentation.features.parkdetail
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import apf.mobile.application.CatalogResult
 import apf.mobile.application.Environment
+import apf.mobile.application.OfflineDownloads
+import apf.mobile.presentation.features.downloads.PilotDownloadPanel
+import apf.mobile.presentation.features.downloads.PilotDownloadStateHolder
 import apf.mobile.presentation.designsystem.components.*
 import apf.mobile.presentation.designsystem.theme.apfColors
 import apf.mobile.presentation.features.catalog.components.*
@@ -18,9 +21,17 @@ import org.jetbrains.compose.resources.stringResource
 internal fun ParkDetailScreen(
     environment: Environment, version: String, uiState: ParkDetailUiState,
     listState: LazyListState, onBack: () -> Unit, onRetry: () -> Unit,
+    pilot: OfflineDownloads? = null,
 ) {
     val detail = uiState.detail
     val busy = uiState.busy
+    // Route owns the transfer even when its LazyColumn item is not composed.
+    val eligible = pilot?.takeIf { environment == Environment.DEV && it.parkId == uiState.parkId }
+    val scope = rememberCoroutineScope()
+    val downloadHolder = remember(eligible, uiState.parkId, scope) {
+        eligible?.let { PilotDownloadStateHolder(it, scope) }
+    }
+    DisposableEffect(downloadHolder) { onDispose { downloadHolder?.close() } }
     CatalogFrame(environment, version, listState) {
         item { ApfAction(stringResource(Res.string.back), true, onBack, primary = false, modifier = Modifier.testTag("catalog:back")) }
         if (busy) item { ApfLoading(stringResource(Res.string.loading)) }
@@ -41,6 +52,8 @@ internal fun ParkDetailScreen(
                             ApfStatus(stringResource(Res.string.no_stats))
                     }
                 }
+                if (downloadHolder != null && eligible?.parkId == park.park.id)
+                    item { PilotDownloadPanel(downloadHolder) }
                 item { Text(stringResource(Res.string.source), style = MaterialTheme.typography.labelMedium, color = apfColors.muted) }
             }
             null -> Unit

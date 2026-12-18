@@ -12,6 +12,7 @@ import apf.mobile.application.Environment
 import apf.mobile.application.LocalDiagnostics
 import apf.mobile.application.LocalPreferences
 import apf.mobile.application.PackRecipeProbe
+import apf.mobile.application.OfflineDownloads
 import apf.mobile.application.ensureAnonymousIdentity
 import apf.mobile.presentation.designsystem.components.ApfScaffold
 import apf.mobile.presentation.designsystem.theme.ApfTheme
@@ -29,6 +30,7 @@ internal fun ApfShell(
     systemBack: @Composable (Boolean, () -> Unit) -> Unit = { _, _ -> },
     diagnostics: LocalDiagnostics? = null,
     packRecipeProbe: PackRecipeProbe? = null,
+    offlineDownloads: OfflineDownloads? = null,
 ) {
     var appearance by remember(preferences) { mutableStateOf(Appearance.fromStored(preferences.readAppearance())) }
     var onboarding by remember(preferences) { mutableStateOf(!preferences.onboardingDismissed()) }
@@ -38,6 +40,7 @@ internal fun ApfShell(
     val listState = rememberLazyListState(navigation.listIndex, navigation.listOffset)
     val detailState = rememberLazyListState(navigation.detailIndex, navigation.detailOffset)
     val session = remember(browse) { CatalogStateHolder(browse) }
+    val pilot = if (environment == Environment.DEV) offlineDownloads else null
 
     fun save(next: NavigationSnapshot) {
         val normalized = next.normalized()
@@ -114,8 +117,8 @@ internal fun ApfShell(
                             session.exploreState(navigation.query, navigation.submitted, navigation.page),
                             session.detailState(navigation.parkId), listState, detailState,
                             { save(navigation.copy(query = it.take(80))) }, ::load, ::open, ::goBack,
-                            { session.refresh(navigation.parkId.isNotBlank()) })
-                        Destination.ME -> AppearanceScreen(appearance, if (environment == Environment.DEV) diagnostics else null, version, if (environment == Environment.DEV) packRecipeProbe else null) { next ->
+                            { session.refresh(navigation.parkId.isNotBlank()) }, pilot)
+                        Destination.ME -> AppearanceScreen(appearance, if (environment == Environment.DEV) diagnostics else null, version, if (environment == Environment.DEV) packRecipeProbe else null, pilot) { next ->
                             preferences.writeAppearance(next.name)
                             appearance = next
                         }
