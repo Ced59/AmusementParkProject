@@ -1,6 +1,20 @@
 {
-  "version": "6.0.89",
+  "version": "6.0.90",
   "history": [
+    {
+      "version": "6.0.90",
+      "releasedAt": "2026-12-18",
+      "labels": {
+        "fr": "Accueil plus respirant et photo mieux cadrée sur mobile",
+        "en": "Roomier home page and better-framed photo on mobile",
+        "de": "Luftigere Startseite und besser gerahmtes Foto auf dem Handy",
+        "nl": "Ruimere homepage en beter gekaderde foto op mobiel",
+        "it": "Home più ariosa e foto meglio inquadrata su mobile",
+        "es": "Inicio más despejado y foto mejor encuadrada en móvil",
+        "pl": "Bardziej przestronna strona główna i lepiej wykadrowane zdjęcie na telefonie",
+        "pt": "Página inicial mais espaçosa e foto melhor enquadrada no telemóvel"
+      }
+    },
     {
       "version": "6.0.89",
       "releasedAt": "2026-12-18",

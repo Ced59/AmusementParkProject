@@ -11,7 +11,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: 14px 0 36px;
+  padding: 26px 0 42px;
   border-bottom: 3px solid var(--app-heading);
 }
 
@@ -44,7 +44,7 @@
 }
 
 .home-hero__search {
-  margin-top: 22px;
+  margin-top: 26px;
   min-width: 0;
 }
 
@@ -58,6 +58,7 @@
   width: 100%;
   max-width: var(--content-max-width, 1160px);
   margin: 0 auto;
+  padding-inline: clamp(22px, 3vw, 40px);
 }
 
 .home-hero__content {
@@ -65,7 +66,7 @@
   flex-direction: column;
   gap: 0;
   min-width: 0;
-  padding-top: 15px;
+  padding-top: 10px;
 }
 
 .home-hero__kicker {
@@ -90,7 +91,7 @@
 .home-hero__title {
   width: 100%;
   max-width: none;
-  margin: 10px 0 20px;
+  margin: 12px 0 22px;
   color: var(--app-heading);
   font-family: var(--font-heading);
   font-size: clamp(39px, 5.3vw, 74px);
@@ -128,7 +129,7 @@
   flex-wrap: wrap;
   gap: 10px;
   align-items: center;
-  margin: 25px 0;
+  margin: 28px 0;
 }
 
 .home-hero__actions .app-button {
@@ -146,7 +147,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   max-width: 100%;
-  margin-top: 28px;
+  margin-top: 32px;
   border-top: 3px solid var(--app-heading);
   border-bottom: 1px solid var(--app-line);
 }
@@ -186,7 +187,7 @@
 
 .home-hero__spotlight {
   min-width: 0;
-  padding-left: 20px;
+  padding-left: 26px;
   border-left: 3px solid var(--app-heading);
 }
 
@@ -208,7 +209,7 @@
   gap: 0.75rem;
   align-items: center;
   min-width: 0;
-  padding: 0.85rem 0.35rem;
+  padding: 1rem 0.35rem;
   border-bottom: 1px solid var(--app-line-weak);
   color: var(--app-text);
   background: transparent;
@@ -264,6 +265,21 @@
   overflow: hidden;
   border-bottom: 1px solid var(--app-line);
   background: var(--app-logo-surface);
+}
+
+/* Photo spotlight en plein cadre ; le logo de repli reste contenu avec
+   une marge, sur sa plaque. */
+:host ::ng-deep .home-hero-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+:host ::ng-deep .home-hero-card__logo {
+  width: 100%;
+  height: 100%;
+  padding: 28px;
+  object-fit: contain;
 }
 
 .home-hero-card__icon {
@@ -450,6 +466,24 @@ app-pagination {
 }
 
 @media (max-width: 960px) {
+  /* Recadrage mobile/tablette : la photo est bornée au premier écran au
+     lieu de couvrir tout le hero (spotlight inclus). Sans cela, une photo
+     paysage est zoomée sur sa hauteur totale et le premier écran ne montre
+     que le ciel. Fondu bas vers le fond du hero, sujet lisible. */
+  .home-hero__photo {
+    height: min(88svh, 820px);
+    mask-image: linear-gradient(to bottom, black 82%, transparent 100%);
+  }
+
+  :host ::ng-deep .home-hero__photo-img,
+  .home-hero__photo-placeholder {
+    object-position: center 42%;
+  }
+
+  .home-hero--has-photo::after {
+    background: linear-gradient(to top, rgb(10 14 11 / 94%) 0%, rgb(10 14 11 / 66%) 42%, rgb(10 14 11 / 38%) 100%);
+  }
+
   .home-hero__inner {
     grid-template-columns: 1fr;
     gap: 2rem;
@@ -481,6 +515,7 @@ app-pagination {
 
   .home-hero__inner {
     gap: 27px;
+    padding-inline: 20px;
   }
 
   .home-hero__content {
@@ -837,16 +872,16 @@ app-pagination {
    (compactMobile) ; champ, catégorie et bouton restent fonctionnels. */
 @media (max-width: 680px) {
   .home-hero {
-    padding-bottom: 18px;
+    padding: 14px 0 22px;
   }
 
   .home-hero__content {
-    padding-top: 8px;
+    padding-top: 6px;
   }
 
   .home-hero__title {
-    margin: 6px 0 10px;
-    font-size: clamp(32px, 8.8vw, 42px);
+    margin: 8px 0 12px;
+    font-size: clamp(31px, 8.4vw, 40px);
     line-height: 1.05;
   }
 
@@ -856,15 +891,15 @@ app-pagination {
   }
 
   .home-hero__search {
-    margin-top: 14px;
+    margin-top: 16px;
   }
 
   .home-hero__actions {
-    margin: 14px 0 0;
+    margin: 16px 0 0;
   }
 
   .home-hero__stats {
-    margin-top: 14px;
+    margin-top: 16px;
   }
 
   .home-hero-stat {
