@@ -142,6 +142,10 @@ internal class PilotOfflineDownloads(
             items = catalogue.items.map { item ->
                 OfflineLocalItem(item.id, item.name, item.zoneId?.let(zoneNames::get),
                     item.category, item.type, item.id in positioned)
+            },
+            points = catalogue.points.filter { it.entityKind == "item" }.map { point ->
+                OfflineLocalPoint(point.entityId, point.kind,
+                    point.latitudeE6 / 1_000_000.0, point.longitudeE6 / 1_000_000.0)
             }))
     }
 

@@ -29,7 +29,13 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)
         }
-        androidMain.dependencies { implementation(libs.ktor.client.okhttp) }
+        androidMain.dependencies {
+            implementation(libs.ktor.client.okhttp)
+            // IMP-023 offline marker map: MapLibre Native qualified by the
+            // IMP-005 spike; local style only, no tiles or network.
+            implementation(libs.maplibre.android)
+            implementation(libs.androidx.lifecycle.runtime.compose)
+        }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
             implementation(libs.androidx.sqlite.framework)

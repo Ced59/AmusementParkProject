@@ -18,23 +18,28 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun PilotLocalCatalog(summary: OfflineParkSummary) {
     var state by remember(summary.parkId, summary.expiresAtUtc) { mutableStateOf(PilotLocalCatalogState()) }
+    // IMP-023: offline marker map joined from the signed position points;
+    // items without one stay in the list only. The list remains the
+    // accessible equivalent and the fallback when the map cannot run.
+    val markers = remember(summary.items, summary.points) {
+        PilotLocalMapState.markers(summary.items, summary.points)
+    }
+    var mapMode by remember(summary.parkId, summary.expiresAtUtc) { mutableStateOf(markers.isNotEmpty()) }
+    var mapUnavailable by remember(summary.parkId, summary.expiresAtUtc) { mutableStateOf(false) }
     val categories = remember(summary.items) { state.categories(summary.items) }
     val visible = state.visible(summary.items)
     val selected = state.selected(summary.items)
     Column(Modifier.testTag("pilot:local-catalog"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ApfField(state.query, { state = state.copy(query = it) }, stringResource(Res.string.pilot_local_search), enabled = true,
-            modifier = Modifier.testTag("pilot:local-search"))
-        if (categories.size > 1) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ApfChoiceChip(stringResource(Res.string.pilot_local_all), state.category == null, enabled = true) {
-                    state = state.copy(category = null)
-                }
-                categories.forEach { value ->
-                    ApfChoiceChip(pilotKindLabel(value), state.category == value, enabled = true) {
-                        state = state.toggleCategory(value)
-                    }
-                }
-            }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ApfChoiceChip(stringResource(Res.string.pilot_map), mapMode, enabled = true,
+                modifier = Modifier.testTag("pilot:local-mode-map")) { mapMode = true }
+            ApfChoiceChip(stringResource(Res.string.pilot_list), !mapMode, enabled = true,
+                modifier = Modifier.testTag("pilot:local-mode-list")) { mapMode = false }
+        }
+        if (mapMode) {
+            PilotOfflineMap(markers,
+                onMarkerSelected = { state = state.copy(selectedId = it) },
+                onUnavailable = { mapUnavailable = true })
         }
         selected?.let { item ->
             AlertDialog(
@@ -56,14 +61,31 @@ internal fun PilotLocalCatalog(summary: OfflineParkSummary) {
                         primary = false, modifier = Modifier.testTag("pilot:local-close"))
                 })
         }
-        if (visible.isEmpty()) {
-            ApfStatus(stringResource(Res.string.pilot_local_empty))
-        } else {
+        val showList = !mapMode || mapUnavailable || markers.isEmpty()
+        if (showList) {
+        ApfField(state.query, { state = state.copy(query = it) }, stringResource(Res.string.pilot_local_search), enabled = true,
+            modifier = Modifier.testTag("pilot:local-search"))
+        if (categories.size > 1) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ApfChoiceChip(stringResource(Res.string.pilot_local_all), state.category == null, enabled = true) {
+                    state = state.copy(category = null)
+                }
+                categories.forEach { value ->
+                    ApfChoiceChip(pilotKindLabel(value), state.category == value, enabled = true) {
+                        state = state.toggleCategory(value)
+                    }
+                }
+            }
+        }
+            if (visible.isEmpty()) {
+                ApfStatus(stringResource(Res.string.pilot_local_empty))
+            } else {
             visible.forEach { item ->
                 ApfListEntry(item.name,
                     listOfNotNull(pilotKindLabel(item.category), item.zoneName).joinToString(" · "),
                     enabled = true,
                     modifier = Modifier.testTag("pilot:local-entry-${item.id}")) { state = state.copy(selectedId = item.id) }
+            }
             }
         }
     }

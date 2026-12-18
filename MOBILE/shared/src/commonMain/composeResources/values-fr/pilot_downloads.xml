@@ -77,4 +77,12 @@
     <string name="pilot_kind_station">Gare</string>
     <string name="pilot_kind_cinema">Cinéma</string>
     <string name="pilot_kind_drop_tower">Tour de chute</string>
+    <string name="pilot_map">Carte</string>
+    <string name="pilot_list">Liste</string>
+    <string name="pilot_map_recenter">Recentrer sur les marqueurs</string>
+    <string name="pilot_map_hint">Touche un marqueur pour ouvrir sa fiche. Glisse pour déplacer, pince pour zoomer.</string>
+    <string name="pilot_map_unavailable">Carte indisponible sur cet appareil. La liste ci-dessous contient les mêmes lieux.</string>
+    <string name="pilot_map_no_markers">Aucune position documentée dans ce catalogue pour le moment : utilise la liste.</string>
+    <string name="pilot_map_markers_count">Marqueurs sur la carte : %1$d</string>
+    <string name="pilot_map_attribution">Données Amusement Parks Fan</string>
 </resources>

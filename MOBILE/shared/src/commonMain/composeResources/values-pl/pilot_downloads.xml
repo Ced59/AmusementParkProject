@@ -77,4 +77,12 @@
     <string name="pilot_kind_station">Stacja</string>
     <string name="pilot_kind_cinema">Kino</string>
     <string name="pilot_kind_drop_tower">Wieża swobodnego spadania</string>
+    <string name="pilot_map">Mapa</string>
+    <string name="pilot_list">Lista</string>
+    <string name="pilot_map_recenter">Wyśrodkuj na znacznikach</string>
+    <string name="pilot_map_hint">Dotknij znacznika, aby otworzyć jego kartę. Przeciągnij, aby przesunąć, uszczypnij, aby powiększyć.</string>
+    <string name="pilot_map_unavailable">Mapa niedostępna na tym urządzeniu. Lista poniżej zawiera te same miejsca.</string>
+    <string name="pilot_map_no_markers">Brak udokumentowanej pozycji w tym katalogu: użyj listy.</string>
+    <string name="pilot_map_markers_count">Znaczniki na mapie: %1$d</string>
+    <string name="pilot_map_attribution">Données Amusement Parks Fan</string>
 </resources>
