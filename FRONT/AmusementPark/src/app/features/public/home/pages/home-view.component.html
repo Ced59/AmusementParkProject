@@ -1,6 +1,6 @@
 <section class="public-page home-page">
-  <section class="home-hero" [class.home-hero--has-photo]="heroPhotoPark">
-    @if (heroPhotoPark; as photoPark) {
+  <section class="home-hero" [class.home-hero--has-photo]="heroPhotoPark()">
+    @if (heroPhotoPark(); as photoPark) {
       <div class="home-hero__photo" aria-hidden="true">
         <app-image-display
           [imageId]="photoPark.photoImageId ?? null"
@@ -49,7 +49,7 @@
         clearActionLabelKey="parks.search.clear"
         [searchTerm]="searchTerm()"
         [filters]="searchFilters()"
-        [compactMobile]="hasActiveSearch"
+        [compactMobile]="true"
         [showSearchAction]="true"
         [searchInProgress]="searchState().kind === 'loading'"
         (searchTermChange)="onSearchInput($event)"

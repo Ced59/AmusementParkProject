@@ -1,6 +1,20 @@
 {
-  "version": "6.0.88",
+  "version": "6.0.89",
   "history": [
+    {
+      "version": "6.0.89",
+      "releasedAt": "2026-12-18",
+      "labels": {
+        "fr": "Photo du parc mis en avant sur l’accueil et recherche mobile compacte",
+        "en": "Featured park photo on the home page and compact mobile search",
+        "de": "Foto des vorgestellten Parks auf der Startseite und kompakte mobile Suche",
+        "nl": "Foto van het uitgelichte park op de homepage en compacte mobiele zoekfunctie",
+        "it": "Foto del parco in evidenza nella home e ricerca mobile compatta",
+        "es": "Foto del parque destacado en el inicio y búsqueda móvil compacta",
+        "pl": "Zdjęcie wyróżnionego parku na stronie głównej i kompaktowe wyszukiwanie mobilne",
+        "pt": "Foto do parque em destaque na página inicial e pesquisa móvel compacta"
+      }
+    },
     {
       "version": "6.0.88",
       "releasedAt": "2026-12-18",

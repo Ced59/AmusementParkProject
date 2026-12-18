@@ -72,6 +72,7 @@ export class HomeViewComponent {
   @Input() featuredState!: Signal<ScreenState<unknown, string>>;
   @Input() featuredParks!: Signal<HomeFeaturedParkCardModel[]>;
   @Input() heroFeaturedParks!: Signal<ParkCardModel[]>;
+  @Input() heroPhotoPark!: Signal<HomeFeaturedParkCardModel | null>;
   @Input() searchState!: Signal<ScreenState<unknown, string>>;
   @Input() results!: Signal<SearchResultItem[]>;
   @Input() pagination!: Signal<PaginationContract | null>;
@@ -89,10 +90,6 @@ export class HomeViewComponent {
 
   protected get searchSuggestions(): SearchResultItem[] {
     return this.results().slice(0, 5);
-  }
-
-  protected get heroPhotoPark(): ParkCardModel | null {
-    return this.heroFeaturedParks().find((park: ParkCardModel) => !!park.photoImageId?.trim()) ?? null;
   }
 
   protected get hasActiveSearch(): boolean {

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { HomeFeaturedParkModel } from '@app/models/home/home-featured-park.model';
 import { HomeStatsModel } from '@app/models/home/home-stats.model';
@@ -34,7 +34,7 @@ function createPark(id: string): Park {
   };
 }
 
-function createFeaturedPark(id: string): HomeFeaturedParkModel {
+function createFeaturedPark(id: string, photoImageId: string | null = null): HomeFeaturedParkModel {
   return {
     id,
     name: id,
@@ -45,6 +45,7 @@ function createFeaturedPark(id: string): HomeFeaturedParkModel {
     descriptions: [{ languageCode: 'en', value: '<p>Featured park.</p>' }],
     city: 'Paris',
     currentLogoImageId: null,
+    photoImageId,
     isManualFeatured: true,
     isSponsoredFeatured: false,
     countsByCategory: [],
@@ -117,15 +118,40 @@ describe('HomeStateFacade', () => {
     expect(facade.statsState().kind).toBe('ready');
   });
 
-  it('loads hero parks and then featured parks with hero ids excluded', () => {
+  it('loads hero parks and featured parks in parallel', () => {
+    const heroResponse = new Subject<Park[]>();
+    const featuredResponse = new Subject<HomeFeaturedParkModel[]>();
+    parksPort.response$ = heroResponse.asObservable();
+    homePort.featuredResponse$ = featuredResponse.asObservable();
+
     facade.loadFeaturedParks('en');
 
+    // Les deux demandes partent avant toute réponse : aucun enchaînement.
     expect(parksPort.calls).toEqual([4]);
-    expect(facade.heroParks().map((park) => park.id)).toEqual(['park-1']);
-    expect(homePort.featuredCalls).toEqual([
-      { excludedParkIds: ['park-1'], limit: 3 },
-    ]);
+    expect(homePort.featuredCalls).toEqual([{ excludedParkIds: [], limit: 3 }]);
+
+    featuredResponse.next([createFeaturedPark('park-2')]);
+    featuredResponse.complete();
     expect(facade.featuredParks().map((park) => park.id)).toEqual(['park-2']);
+
+    heroResponse.next([createPark('park-1')]);
+    heroResponse.complete();
+    expect(facade.heroParks().map((park) => park.id)).toEqual(['park-1']);
+  });
+
+  it('excludes spotlight parks from the featured list once both are loaded', () => {
+    homePort.featuredResponse$ = of([
+      createFeaturedPark('park-1', 'photo-1'),
+      createFeaturedPark('park-2'),
+    ]);
+
+    facade.loadFeaturedParks('en');
+
+    expect(facade.heroParks().map((park) => park.id)).toEqual(['park-1']);
+    expect(facade.featuredParks().map((park) => park.id)).toEqual(['park-2']);
+    // La photo du hero reste celle du parc mis en avant, même dédupliqué.
+    expect(facade.heroPhotoPark()?.id).toBe('park-1');
+    expect(facade.heroPhotoPark()?.photoImageId).toBe('photo-1');
   });
 
   it('still loads featured parks when hero loading fails', () => {

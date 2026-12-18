@@ -59,7 +59,7 @@ describe('HomeStateFacade hydration', () => {
 
     browser.facade.loadFeaturedParks('en');
     expect(browser.parksPort.calls).toEqual([4]);
-    expect(browser.homePort.featuredCalls).toEqual([{ excludedParkIds: ['park-1'], limit: 3 }]);
+    expect(browser.homePort.featuredCalls).toEqual([{ excludedParkIds: [], limit: 3 }]);
   });
 
   it('serializes only the mapped localized cards rather than multilingual descriptions', () => {
@@ -103,11 +103,11 @@ describe('HomeStateFacade hydration', () => {
     browser.facade.loadFeaturedParks('fr');
 
     expect(browser.parksPort.calls).toEqual([4]);
-    expect(browser.homePort.featuredCalls).toEqual([{ excludedParkIds: ['park-1'], limit: 3 }]);
+    expect(browser.homePort.featuredCalls).toEqual([{ excludedParkIds: [], limit: 3 }]);
     expect(browser.facade.featuredParks()[0].detailLink?.[1]).toBe('fr');
   });
 
-  it('retries a failed hero request and does not reuse featured cards with different exclusions', () => {
+  it('retries a failed hero request and reuses the transferred featured cards', () => {
     const server = createHydrationContext('server');
     server.parksPort.response$ = throwError(() => new Error('network'));
     server.facade.loadFeaturedParks('en');
@@ -115,7 +115,8 @@ describe('HomeStateFacade hydration', () => {
     browser.facade.loadFeaturedParks('en');
 
     expect(browser.parksPort.calls).toEqual([4]);
-    expect(browser.homePort.featuredCalls).toEqual([{ excludedParkIds: ['park-1'], limit: 3 }]);
+    expect(browser.homePort.featuredCalls).toEqual([]);
     expect(browser.facade.heroParksState().kind).toBe('ready');
+    expect(browser.facade.featuredState().kind).toBe('ready');
   });
 });

@@ -44,6 +44,7 @@ export class HomeComponent implements OnInit {
   protected readonly featuredState = this.stateFacade.featuredState;
   protected readonly featuredParks = this.stateFacade.featuredParks;
   protected readonly heroFeaturedParks = computed<ParkCardModel[]>(() => this.stateFacade.heroParks().slice(0, 4));
+  protected readonly heroPhotoPark = this.stateFacade.heroPhotoPark;
   protected readonly searchState = this.stateFacade.searchState;
   protected readonly results = this.stateFacade.searchResults;
   protected readonly pagination = this.stateFacade.searchPagination;

@@ -56,6 +56,29 @@ describe('HomeComponent', () => {
     expect(styles).not.toMatch(/animation\s*:/);
   });
 
+  it('keeps the compact mobile hero search composition without overflow', () => {
+    const styles: string = (
+      HomeViewComponent as unknown as { ɵcmp: { styles: string[] } }
+    ).ɵcmp.styles.join('\n');
+    const compactBlock: string = styles.slice(styles.lastIndexOf('@media (max-width: 680px)'));
+
+    // Mobile ≤ 680 px : titre resserré, en-tête du panneau masqué, catégorie
+    // et bouton compacts, marges réduites pour le premier écran.
+    expect(compactBlock).toMatch(/\.home-hero__title[^{]*\{[^}]*font-size: clamp\(32px, 8\.8vw, 42px\)/);
+    expect(compactBlock).toMatch(/\.app-search-panel__header[^{]*\{[^}]*display: none/);
+    expect(compactBlock).toMatch(/\.app-search-panel__select-field[^{]*\{[^}]*display: flex[^}]*align-items: center/);
+    expect(compactBlock).toMatch(/\.app-search-panel__submit \.app-button[^{]*\{[^}]*min-height: 44px/);
+    expect(compactBlock).toMatch(/\.home-hero__search[^{]*\{[^}]*margin-top: 14px/);
+    expect(compactBlock).toMatch(/\.home-hero__actions[^{]*\{[^}]*margin: 14px 0 0/);
+    expect(compactBlock).toMatch(/\.home-hero__stats[^{]*\{[^}]*margin-top: 14px/);
+    // Libellés longs : les colonnes peuvent rétrécir et le texte se replie.
+    expect(styles).toMatch(/\.home-hero__stats[^{]*\{[^}]*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+    expect(compactBlock).toMatch(/\.home-hero-stat[^{]*span[^{]*\{[^}]*overflow-wrap: anywhere/);
+    // Tablette et desktop : composition deux colonnes puis une colonne à 960 px.
+    expect(styles).toMatch(/@media \(max-width: 960px\)[\s\S]*\.home-hero__inner[\s\S]*grid-template-columns: 1fr/);
+    expect(styles).toMatch(/\.home-hero__inner[^{]*\{[^}]*grid-template-columns: minmax\(0, 1\.08fr\) minmax\(0, 0\.92fr\)/);
+  });
+
   it('runs an explicit search immediately without keeping the pending live search', () => {
     vi.useFakeTimers();
 

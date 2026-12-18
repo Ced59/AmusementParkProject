@@ -63,7 +63,27 @@ export class HomeStateFacade {
   public readonly heroParks: Signal<ParkCardModel[]> = computed(() => this.heroParksStateStore.data()?.parks ?? []);
 
   public readonly featuredState = this.featuredStateStore.state;
-  public readonly featuredParks: Signal<HomeFeaturedParkCardModel[]> = computed(() => this.featuredStateStore.data()?.parks ?? []);
+  // Spotlight et featured partent en parallèle : l'exclusion des doublons est
+  // appliquée ici, dès que les deux listes sont connues.
+  public readonly featuredParks: Signal<HomeFeaturedParkCardModel[]> = computed(() => {
+    const parks: HomeFeaturedParkCardModel[] = this.featuredStateStore.data()?.parks ?? [];
+    const heroParkIds: ReadonlySet<string> = new Set(
+      this.heroParksStateStore.data()?.parks
+        .map((park: ParkCardModel) => park.id)
+        .filter((parkId: string | null): parkId is string => !!parkId) ?? []
+    );
+    if (heroParkIds.size === 0) {
+      return parks;
+    }
+
+    return parks.filter((park: HomeFeaturedParkCardModel) => !park.id || !heroParkIds.has(park.id));
+  });
+
+  // Photo du hero : premier parc mis en avant avec photo publiée, choisi sur
+  // la réponse featured brute, avant exclusion des doublons du spotlight.
+  public readonly heroPhotoPark: Signal<HomeFeaturedParkCardModel | null> = computed(() =>
+    this.featuredStateStore.data()?.parks.find(
+      (park: HomeFeaturedParkCardModel) => !!park.photoImageId?.trim()) ?? null);
 
   public readonly statsState = this.statsStateStore.state;
   public readonly homeStats: Signal<HomeStatsModel | null> = computed(() => this.statsStateStore.data()?.stats ?? null);
@@ -107,19 +127,22 @@ export class HomeStateFacade {
   }
 
   loadFeaturedParks(currentLanguage: string): void {
+    // Spotlight (random-visible) et parcs mis en avant (home-featured, source
+    // de la photo du hero) sont demandés en parallèle, sans attendre l'autre.
+    this.loadHeroParks(currentLanguage);
+    this.loadHomeFeaturedParks(currentLanguage);
+  }
+
+  private loadHeroParks(currentLanguage: string): void {
     const transferKey: string = `home.hero.v1:${currentLanguage}`;
     const transferred: HomeHeroParksViewModel | undefined = this.publicViewTransferState.consume<HomeHeroParksViewModel>(transferKey);
     if (transferred !== undefined) {
       this.setHeroParks(transferred.parks);
-      this.loadHomeFeaturedParks(currentLanguage, transferred.parks.map((park: ParkCardModel) => park.id).filter((parkId: string | null): parkId is string => !!parkId));
       return;
     }
 
     const previousHeroData: HomeHeroParksViewModel | undefined = this.heroParksStateStore.data();
-    const previousFeaturedData: HomeFeaturedViewModel | undefined = this.featuredStateStore.data();
-
     this.heroParksStateStore.setLoading(previousHeroData);
-    this.featuredStateStore.setLoading(previousFeaturedData);
 
     this.parksApiService.getRandomVisibleParks(4, { ...anonymousHttpOptions(), transferCache: false, cardView: true }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (response: Park[]) => {
@@ -127,12 +150,10 @@ export class HomeStateFacade {
           mapParkToCardModel(park, currentLanguage, this.countryDisplayService, this.textTruncator));
         this.publicViewTransferState.store<HomeHeroParksViewModel>(transferKey, { parks: heroParks });
         this.setHeroParks(heroParks);
-        this.loadHomeFeaturedParks(currentLanguage, heroParks.map((park: ParkCardModel) => park.id).filter((parkId: string | null): parkId is string => !!parkId));
       },
       error: (error: unknown) => {
         console.error('Error loading hero parks', error);
         this.heroParksStateStore.setError('home.heroCards.errorMessage', previousHeroData);
-        this.loadHomeFeaturedParks(currentLanguage, []);
       }
     });
   }
@@ -200,8 +221,8 @@ export class HomeStateFacade {
     this.heroParksStateStore.setReady(viewModel);
   }
 
-  private loadHomeFeaturedParks(currentLanguage: string, excludedParkIds: readonly string[]): void {
-    const transferKey: string = `home.featured.v1:${currentLanguage}:${excludedParkIds.join(',')}`;
+  private loadHomeFeaturedParks(currentLanguage: string): void {
+    const transferKey: string = `home.featured.v1:${currentLanguage}:`;
     const transferred: HomeFeaturedViewModel | undefined = this.publicViewTransferState.consume<HomeFeaturedViewModel>(transferKey);
     if (transferred !== undefined) {
       this.setFeaturedParks(transferred.parks);
@@ -209,8 +230,9 @@ export class HomeStateFacade {
     }
 
     const previousData: HomeFeaturedViewModel | undefined = this.featuredStateStore.data();
+    this.featuredStateStore.setLoading(previousData);
 
-    this.homeApiService.getFeaturedParks(excludedParkIds, 3, { ...anonymousHttpOptions(), transferCache: false, cardView: true }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.homeApiService.getFeaturedParks([], 3, { ...anonymousHttpOptions(), transferCache: false, cardView: true }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (response: HomeFeaturedParkModel[]) => {
         const parks: HomeFeaturedParkCardModel[] = response.map((park: HomeFeaturedParkModel, index: number) =>
           mapHomeFeaturedParkToCardModel(park, currentLanguage, this.textTruncator, index, this.countryDisplayService));
