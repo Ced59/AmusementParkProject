@@ -1,6 +1,5 @@
 package apf.mobile.presentation.features.downloads
 
-import apf.mobile.application.OfflineLocalItem
 import apf.mobile.application.OfflineParkSummary
 import apf.mobile.presentation.designsystem.components.*
 import apf.mobile.resources.*
@@ -18,33 +17,28 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PilotLocalCatalog(summary: OfflineParkSummary) {
-    var query by remember(summary.parkId, summary.expiresAtUtc) { mutableStateOf("") }
-    var category by remember(summary.parkId, summary.expiresAtUtc) { mutableStateOf<String?>(null) }
-    var selected by remember(summary.parkId, summary.expiresAtUtc) { mutableStateOf<OfflineLocalItem?>(null) }
-    val categories = remember(summary.items) { summary.items.map { it.category }.distinct().sorted() }
-    val visible = summary.items.filter { item ->
-        (category == null || item.category == category) &&
-            (query.isBlank() || item.name.contains(query.trim(), ignoreCase = true) ||
-                item.zoneName?.contains(query.trim(), ignoreCase = true) == true)
-    }
+    var state by remember(summary.parkId, summary.expiresAtUtc) { mutableStateOf(PilotLocalCatalogState()) }
+    val categories = remember(summary.items) { state.categories(summary.items) }
+    val visible = state.visible(summary.items)
+    val selected = state.selected(summary.items)
     Column(Modifier.testTag("pilot:local-catalog"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ApfField(query, { query = it }, stringResource(Res.string.pilot_local_search), enabled = true,
+        ApfField(state.query, { state = state.copy(query = it) }, stringResource(Res.string.pilot_local_search), enabled = true,
             modifier = Modifier.testTag("pilot:local-search"))
         if (categories.size > 1) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ApfChoiceChip(stringResource(Res.string.pilot_local_all), category == null, enabled = true) {
-                    category = null
+                ApfChoiceChip(stringResource(Res.string.pilot_local_all), state.category == null, enabled = true) {
+                    state = state.copy(category = null)
                 }
                 categories.forEach { value ->
-                    ApfChoiceChip(pilotKindLabel(value), category == value, enabled = true) {
-                        category = if (category == value) null else value
+                    ApfChoiceChip(pilotKindLabel(value), state.category == value, enabled = true) {
+                        state = state.toggleCategory(value)
                     }
                 }
             }
         }
         selected?.let { item ->
             AlertDialog(
-                onDismissRequest = { selected = null },
+                onDismissRequest = { state = state.copy(selectedId = null) },
                 modifier = Modifier.testTag("pilot:local-item"),
                 title = { Text(item.name) },
                 text = {
@@ -58,7 +52,7 @@ internal fun PilotLocalCatalog(summary: OfflineParkSummary) {
                     }
                 },
                 confirmButton = {
-                    ApfAction(stringResource(Res.string.pilot_local_close), true, { selected = null },
+                    ApfAction(stringResource(Res.string.pilot_local_close), true, { state = state.copy(selectedId = null) },
                         primary = false, modifier = Modifier.testTag("pilot:local-close"))
                 })
         }
@@ -69,7 +63,7 @@ internal fun PilotLocalCatalog(summary: OfflineParkSummary) {
                 ApfListEntry(item.name,
                     listOfNotNull(pilotKindLabel(item.category), item.zoneName).joinToString(" · "),
                     enabled = true,
-                    modifier = Modifier.testTag("pilot:local-entry-${item.id}")) { selected = item }
+                    modifier = Modifier.testTag("pilot:local-entry-${item.id}")) { state = state.copy(selectedId = item.id) }
             }
         }
     }
