@@ -35,6 +35,8 @@ kotlin {
             // IMP-005 spike; local style only, no tiles or network.
             implementation(libs.maplibre.android)
             implementation(libs.androidx.lifecycle.runtime.compose)
+            // IMP-024: runtime permission launcher for foreground GPS.
+            implementation(libs.androidx.activity.compose)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)

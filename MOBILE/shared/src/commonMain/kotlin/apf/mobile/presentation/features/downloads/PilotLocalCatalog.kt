@@ -25,6 +25,15 @@ internal fun PilotLocalCatalog(summary: OfflineParkSummary) {
         PilotLocalMapState.markers(summary.items, summary.points)
     }
     var mapMode by remember(summary.parkId, summary.expiresAtUtc) { mutableStateOf(markers.isNotEmpty()) }
+    // IMP-024: foreground GPS state lives here so the item sheet can show
+    // the straight-line distance; it is memory-only and forgotten as soon
+    // as the map is hidden (updates stop with the map surface).
+    var locationState by remember(summary.parkId, summary.expiresAtUtc) {
+        mutableStateOf(PilotLocationUiState())
+    }
+    LaunchedEffect(mapMode) {
+        if (!mapMode) locationState = PilotLocalLocationState.onStopped()
+    }
     var mapUnavailable by remember(summary.parkId, summary.expiresAtUtc) { mutableStateOf(false) }
     val categories = remember(summary.items) { state.categories(summary.items) }
     val visible = state.visible(summary.items)
@@ -38,6 +47,8 @@ internal fun PilotLocalCatalog(summary: OfflineParkSummary) {
         }
         if (mapMode) {
             PilotOfflineMap(markers,
+                locationState = locationState,
+                onLocationState = { locationState = it },
                 onMarkerSelected = { state = state.copy(selectedId = it) },
                 onUnavailable = { mapUnavailable = true })
         }
@@ -54,6 +65,24 @@ internal fun PilotLocalCatalog(summary: OfflineParkSummary) {
                         Text(stringResource(
                             if (item.hasPosition) Res.string.pilot_local_position_known
                             else Res.string.pilot_local_position_unknown))
+                        // IMP-024: straight-line distance and cardinal
+                        // direction from the foreground position when both
+                        // are known; explicitly not a route.
+                        val position = locationState.position
+                        val marker = markers.firstOrNull { it.itemId == item.id }
+                        if (position != null && marker != null) {
+                            Text(stringResource(
+                                Res.string.pilot_location_item_distance,
+                                pilotStraightLineDistance(
+                                    PilotLocalLocationState.distanceMetres(
+                                        position.latitude, position.longitude,
+                                        marker.latitude, marker.longitude)),
+                                pilotCardinalLabel(
+                                    PilotLocalLocationState.bearingDegrees(
+                                        position.latitude, position.longitude,
+                                        marker.latitude, marker.longitude))),
+                                modifier = Modifier.testTag("pilot:local-item-distance"))
+                        }
                     }
                 },
                 confirmButton = {
