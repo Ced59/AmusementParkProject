@@ -117,7 +117,9 @@ internal class PilotForegroundLocation(
     }
 
     /** Start or resume tracking. Any previous position is invalidated
-     * first, so a stale fix is never presented as current. */
+     * first, so a stale fix is never presented as current. Permission is
+     * checked at the top; the suppression covers the provider calls. */
+    @SuppressLint("MissingPermission")
     fun start() {
         if (!hasPermission()) {
             // Permission revoked (or never granted): stop honestly.
