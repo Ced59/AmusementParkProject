@@ -22,6 +22,6 @@ internal actual fun PilotOfflineMapSurface(
 ) {
     LaunchedEffect(Unit) { onUnavailable() }
     LaunchedEffect(locationHolder.locateRequests) {
-        if (locationHolder.locateRequests > 0) locationHolder.onUnavailable()
+        if (locationHolder.consumeLocateRequest()) locationHolder.onUnavailable()
     }
 }

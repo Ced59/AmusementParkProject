@@ -29,6 +29,31 @@ internal class PilotLocationStateHolder {
     var stopRequests by mutableStateOf(0)
         private set
 
+    // Requests already handled by a surface: recreating the map (list ->
+    // map) must never replay an old locate, stop or centre action, and
+    // never relaunch a permission request without a fresh tap.
+    private var handledLocateRequests = 0
+    private var handledCenterRequests = 0
+    private var handledStopRequests = 0
+
+    fun consumeLocateRequest(): Boolean {
+        if (locateRequests <= handledLocateRequests) return false
+        handledLocateRequests = locateRequests
+        return true
+    }
+
+    fun consumeCenterRequest(): Boolean {
+        if (centerRequests <= handledCenterRequests) return false
+        handledCenterRequests = centerRequests
+        return true
+    }
+
+    fun consumeStopRequest(): Boolean {
+        if (stopRequests <= handledStopRequests) return false
+        handledStopRequests = stopRequests
+        return true
+    }
+
     fun requestLocate() {
         desired = true
         locateRequests++

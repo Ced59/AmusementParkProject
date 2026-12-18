@@ -118,5 +118,15 @@ class PilotLocalLocationStateTest {
         // Centre requests are counted for the surface to consume.
         holder.requestCenter()
         assertEquals(1, holder.centerRequests)
+        // Each request is consumed once: recreating the surface after a
+        // list/map toggle must not replay locate, stop or centre.
+        assertTrue(holder.consumeLocateRequest())
+        assertFalse(holder.consumeLocateRequest())
+        assertTrue(holder.consumeStopRequest())
+        assertFalse(holder.consumeStopRequest())
+        assertTrue(holder.consumeCenterRequest())
+        assertFalse(holder.consumeCenterRequest())
+        holder.requestLocate()
+        assertTrue(holder.consumeLocateRequest())
     }
 }

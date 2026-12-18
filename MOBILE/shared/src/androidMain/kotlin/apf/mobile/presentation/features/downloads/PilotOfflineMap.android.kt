@@ -59,7 +59,7 @@ import kotlin.math.roundToInt
  * text layers would require a glyph source. Pan, zoom and rotation are
  * the native gestures; tapping a marker opens its local sheet.
  *
- * IMP-024 foreground GPS: the platform [LocationManager] only (no extra
+ * IMP-024 foreground GPS: the platform LocationManager only (no extra
  * SDK, no Google services), permission requested solely on the explicit
  * "locate me" tap, updates at a bounded rate only while this surface is
  * composed and the app is in the foreground, and the position kept in
@@ -103,7 +103,7 @@ internal actual fun PilotOfflineMapSurface(
     ) { grants -> location.onPermissionResult(grants) }
 
     LaunchedEffect(locationHolder.locateRequests) {
-        if (locationHolder.locateRequests > 0) {
+        if (locationHolder.consumeLocateRequest()) {
             location.requestLocate {
                 // Permission is asked here and only here: on the explicit
                 // tap, never at launch or when the map appears.
@@ -127,11 +127,11 @@ internal actual fun PilotOfflineMapSurface(
     }
 
     LaunchedEffect(locationHolder.stopRequests) {
-        if (locationHolder.stopRequests > 0) location.stop()
+        if (locationHolder.consumeStopRequest()) location.stop()
     }
 
     LaunchedEffect(locationHolder.centerRequests) {
-        if (locationHolder.centerRequests > 0) {
+        if (locationHolder.consumeCenterRequest()) {
             locationHolder.state.position?.let { position ->
                 mapRef.value?.let { nativeMap ->
                     val zoom = maxOf(nativeMap.cameraPosition.zoom, 17.0)
