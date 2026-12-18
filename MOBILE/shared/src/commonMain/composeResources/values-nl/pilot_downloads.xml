@@ -38,4 +38,11 @@
     <string name="pilot_copy_withdrawn">Deze catalogus is ingetrokken.</string>
     <string name="pilot_copy_reconnect">Maak één keer opnieuw verbinding om offline lezen opnieuw te activeren.</string>
     <string name="pilot_copy_clock">De apparaattijd lijkt onjuist. Controleer deze en maak dan opnieuw verbinding.</string>
+    <string name="pilot_local_search">Zoeken in dit park</string>
+    <string name="pilot_local_all">Alles</string>
+    <string name="pilot_local_empty">Geen resultaat in de gedownloade catalogus.</string>
+    <string name="pilot_local_zone_unknown">Zone niet gedocumenteerd</string>
+    <string name="pilot_local_position_known">Positie in de gedownloade catalogus</string>
+    <string name="pilot_local_position_unknown">Positie niet gedocumenteerd</string>
+    <string name="pilot_local_close">Sluiten</string>
 </resources>

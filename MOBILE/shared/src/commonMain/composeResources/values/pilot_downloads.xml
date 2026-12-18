@@ -38,4 +38,11 @@
     <string name="pilot_copy_withdrawn">This catalogue has been withdrawn.</string>
     <string name="pilot_copy_reconnect">Reconnect once to reactivate offline reading.</string>
     <string name="pilot_copy_clock">The device time looks incorrect. Check it, then reconnect.</string>
+    <string name="pilot_local_search">Search in this park</string>
+    <string name="pilot_local_all">All</string>
+    <string name="pilot_local_empty">No result in the downloaded catalogue.</string>
+    <string name="pilot_local_zone_unknown">Zone not documented</string>
+    <string name="pilot_local_position_known">Position in the downloaded catalogue</string>
+    <string name="pilot_local_position_unknown">Position not documented</string>
+    <string name="pilot_local_close">Close</string>
 </resources>

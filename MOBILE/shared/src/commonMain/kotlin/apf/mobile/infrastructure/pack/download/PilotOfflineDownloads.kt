@@ -134,8 +134,15 @@ internal class PilotOfflineDownloads(
         if (!restoreTrustedTime()) return@exclusive CatalogResult.InvalidResponse
         val catalogue = store.readActiveFor(accepted.second) ?: return@exclusive CatalogResult.InvalidResponse
         if (catalogue.parkId != parkId || identity.parkId != parkId) return@exclusive CatalogResult.InvalidResponse
+        val zoneNames = catalogue.zones.associate { it.id to it.name }
+        val positioned = catalogue.points.filter { it.entityKind == "item" }.map { it.entityId }.toSet()
         CatalogResult.Data(OfflineParkSummary(catalogue.parkId, catalogue.name,
-            identity.locale, identity.expiresUtc, catalogue.zones.size, catalogue.items.size))
+            identity.locale, identity.expiresUtc, catalogue.zones.size, catalogue.items.size,
+            zones = catalogue.zones.sortedBy { it.sortOrder }.map { it.name },
+            items = catalogue.items.map { item ->
+                OfflineLocalItem(item.id, item.name, item.zoneId?.let(zoneNames::get),
+                    item.category, item.type, item.id in positioned)
+            }))
     }
 
     override suspend fun remove(confirmed: OfflineInstalledCopy): CatalogResult<Boolean> = exclusive {

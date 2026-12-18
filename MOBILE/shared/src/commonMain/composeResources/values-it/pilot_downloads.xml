@@ -38,4 +38,11 @@
     <string name="pilot_copy_withdrawn">Questo catalogo è stato ritirato.</string>
     <string name="pilot_copy_reconnect">Riconnettiti una volta per riattivare la lettura offline.</string>
     <string name="pilot_copy_clock">L’ora del dispositivo sembra errata. Controllala, poi riconnettiti.</string>
+    <string name="pilot_local_search">Cerca in questo parco</string>
+    <string name="pilot_local_all">Tutto</string>
+    <string name="pilot_local_empty">Nessun risultato nel catalogo scaricato.</string>
+    <string name="pilot_local_zone_unknown">Zona non documentata</string>
+    <string name="pilot_local_position_known">Posizione nel catalogo scaricato</string>
+    <string name="pilot_local_position_unknown">Posizione non documentata</string>
+    <string name="pilot_local_close">Chiudi</string>
 </resources>

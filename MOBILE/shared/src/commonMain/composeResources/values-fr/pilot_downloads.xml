@@ -38,4 +38,11 @@
     <string name="pilot_copy_withdrawn">Ce catalogue a été retiré.</string>
     <string name="pilot_copy_reconnect">Reconnecte-toi une fois pour réactiver la lecture hors connexion.</string>
     <string name="pilot_copy_clock">L’heure de l’appareil semble incorrecte. Vérifie-la, puis reconnecte-toi.</string>
+    <string name="pilot_local_search">Rechercher dans ce parc</string>
+    <string name="pilot_local_all">Tout</string>
+    <string name="pilot_local_empty">Aucun résultat dans le catalogue téléchargé.</string>
+    <string name="pilot_local_zone_unknown">Zone non renseignée</string>
+    <string name="pilot_local_position_known">Position présente dans le catalogue téléchargé</string>
+    <string name="pilot_local_position_unknown">Position non renseignée</string>
+    <string name="pilot_local_close">Fermer</string>
 </resources>

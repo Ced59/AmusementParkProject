@@ -495,6 +495,8 @@ class OfflinePackPilotRepositoryTest {
             assertEquals("fixture-park", opened.parkId)
             assertEquals("fr", opened.language)
             assertEquals(0, opened.itemCount)
+            assertEquals(emptyList(), opened.items)
+            assertEquals(emptyList(), opened.zones)
             assertEquals(beforeOpenRequests, requests)
             assertEquals(CatalogResult.InvalidResponse, port.openInstalled(selected))
             // Unproven withdrawal history: inspection stays available, the

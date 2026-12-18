@@ -38,4 +38,11 @@
     <string name="pilot_copy_withdrawn">Este catálogo foi retirado.</string>
     <string name="pilot_copy_reconnect">Volta a ligar-te uma vez para reativar a leitura offline.</string>
     <string name="pilot_copy_clock">A hora do dispositivo parece incorreta. Verifica-a e volta a ligar-te.</string>
+    <string name="pilot_local_search">Pesquisar neste parque</string>
+    <string name="pilot_local_all">Tudo</string>
+    <string name="pilot_local_empty">Sem resultados no catálogo transferido.</string>
+    <string name="pilot_local_zone_unknown">Zona não documentada</string>
+    <string name="pilot_local_position_known">Posição no catálogo transferido</string>
+    <string name="pilot_local_position_unknown">Posição não documentada</string>
+    <string name="pilot_local_close">Fechar</string>
 </resources>

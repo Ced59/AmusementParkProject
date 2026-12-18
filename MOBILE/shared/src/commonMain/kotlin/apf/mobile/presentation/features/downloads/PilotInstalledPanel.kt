@@ -26,6 +26,7 @@ internal fun PilotInstalledPanel(holder: PilotInstalledStateHolder) {
                 Text(stringResource(Res.string.pilot_language))
                 Text(stringResource(Res.string.pilot_expiry, verified.expiresAtUtc))
                 Text(stringResource(Res.string.pilot_summary_counts, verified.zoneCount, verified.itemCount))
+                if (verified.items.isNotEmpty()) PilotLocalCatalog(verified)
             }
         }
         state.installed?.let { copy ->

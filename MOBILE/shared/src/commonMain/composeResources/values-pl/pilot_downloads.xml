@@ -38,4 +38,11 @@
     <string name="pilot_copy_withdrawn">Ten katalog został wycofany.</string>
     <string name="pilot_copy_reconnect">Połącz się raz ponownie, aby ponownie włączyć czytanie offline.</string>
     <string name="pilot_copy_clock">Godzina urządzenia wydaje się nieprawidłowa. Sprawdź ją i połącz się ponownie.</string>
+    <string name="pilot_local_search">Szukaj w tym parku</string>
+    <string name="pilot_local_all">Wszystkie</string>
+    <string name="pilot_local_empty">Brak wyników w pobranym katalogu.</string>
+    <string name="pilot_local_zone_unknown">Strefa nieudokumentowana</string>
+    <string name="pilot_local_position_known">Pozycja w pobranym katalogu</string>
+    <string name="pilot_local_position_unknown">Pozycja nieudokumentowana</string>
+    <string name="pilot_local_close">Zamknij</string>
 </resources>
