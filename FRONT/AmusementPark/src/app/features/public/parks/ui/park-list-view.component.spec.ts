@@ -14,4 +14,17 @@ describe('Park list pagination layout', () => {
     expect(pagination).toContain('max-width: 680px');
     expect(pagination).toContain('max-width: 100%');
   });
+
+  it('places filters in a sticky sidebar and compacts park cards on wide desktop', () => {
+    const styles = (ParkListViewComponent as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles.join('\n');
+    expect(styles).toContain('.parks-layout');
+    expect(styles).toContain('@media (min-width: 1180px)');
+    expect(styles).toContain('grid-template-columns: 19rem minmax(0, 1fr)');
+    expect(styles).toContain('"filters map"');
+    expect(styles).toContain('"filters results"');
+    expect(styles).toContain('position: sticky');
+    expect(styles).toContain('.ui-park-card__visual');
+    expect(styles).toContain('min-height: 9.5rem');
+    expect(styles).toContain('-webkit-line-clamp: 3');
+  });
 });

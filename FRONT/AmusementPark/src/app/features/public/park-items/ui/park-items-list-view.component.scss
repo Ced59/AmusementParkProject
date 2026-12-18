@@ -202,6 +202,45 @@ app-pagination {
   .items-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  /* Desktop density: filters become a sticky sidebar, content keeps the
+     remaining width. */
+  .results-workbench {
+    grid-template-columns: 19rem minmax(0, 1fr);
+    column-gap: 1.25rem;
+    /* Required so the sticky filters sidebar can actually stick. */
+    overflow: visible;
+  }
+
+  .results-workbench__header {
+    grid-column: 1 / -1;
+  }
+
+  app-park-items-filters {
+    grid-column: 1;
+    grid-row: 2 / span 12;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--topbar-height, 134px) + 1rem);
+    min-width: 0;
+  }
+
+  .items-map-panel,
+  .items-grid,
+  .compact-empty-state,
+  app-pagination {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  :host ::ng-deep .results-workbench .app-search-panel__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :host ::ng-deep .results-workbench .app-search-panel__search-field,
+  :host ::ng-deep .results-workbench .app-search-panel__search {
+    grid-column: auto;
+  }
 }
 
 @media (max-width: 960px) {

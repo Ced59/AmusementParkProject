@@ -1,6 +1,20 @@
 {
-  "version": "6.0.95",
+  "version": "6.0.96",
   "history": [
+    {
+      "version": "6.0.96",
+      "releasedAt": "2026-12-18",
+      "labels": {
+        "fr": "Listes plus denses sur grand écran, carte des parcs plus haute",
+        "en": "Denser lists on large screens, taller park map",
+        "de": "Kompaktere Listen auf großen Bildschirmen, höhere Parkkarte",
+        "nl": "Compactere lijsten op grote schermen, hogere parkenkaart",
+        "it": "Elenchi più densi su schermi grandi, mappa dei parchi più alta",
+        "es": "Listas más densas en pantallas grandes, mapa de parques más alto",
+        "pl": "Gęstsze listy na dużych ekranach, wyższa mapa parków",
+        "pt": "Listas mais densas em ecrãs grandes, mapa de parques mais alto"
+      }
+    },
     {
       "version": "6.0.95",
       "releasedAt": "2026-12-18",

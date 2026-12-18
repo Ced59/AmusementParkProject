@@ -13,4 +13,16 @@ describe('ParkItemsListViewComponent', () => {
     expect(styles).toContain('white-space: normal');
     expect(styles).toContain('overflow-wrap: anywhere');
   });
+
+  it('places filters in a sticky sidebar on wide desktop', () => {
+    const styles: string = (
+      ParkItemsListViewComponent as unknown as { ɵcmp: { styles: string[] } }
+    ).ɵcmp.styles.join('\n');
+
+    expect(styles).toContain('@media (min-width: 1180px)');
+    expect(styles).toContain('grid-template-columns: 19rem minmax(0, 1fr)');
+    expect(styles).toContain('app-park-items-filters');
+    expect(styles).toContain('position: sticky');
+    expect(styles).toContain('overflow: visible');
+  });
 });
