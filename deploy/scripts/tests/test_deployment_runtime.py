@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from deployment_runtime import DeploymentError, DockerRuntime
@@ -65,7 +65,7 @@ class DockerRuntimeWaitHealthyTests(unittest.TestCase):
         self.assertIn("oom_killed=False", message)
         self.assertIn("Private pack maintenance is unavailable.", message)
         self.runtime.run.assert_called_once_with(
-            "docker", "logs", "--tail", "100", "c" * 64, timeout=30)
+            "docker", "logs", "--tail", "100", "c" * 64, timeout=30, merge_stderr=True)
 
     def test_health_timeout_is_distinguished_from_exit(self):
         self.runtime.health_timeout = 0
@@ -76,3 +76,17 @@ class DockerRuntimeWaitHealthyTests(unittest.TestCase):
         with self.assertRaises(DeploymentError) as raised:
             self.runtime.wait_healthy(self.reference)
         self.assertIn("did not become healthy before the health timeout", str(raised.exception))
+
+
+class DockerRuntimeRunTests(unittest.TestCase):
+    def test_merge_stderr_captures_stderr_only_diagnostics(self):
+        runtime = DockerRuntime.__new__(DockerRuntime)
+        runtime.directory = Path(".")
+        runtime.environment = {}
+        runtime.command_timeout = 30
+        completed = Mock(returncode=0, stdout="", stderr="startup exception on stderr")
+        with patch("deployment_runtime.subprocess.run", return_value=completed):
+            self.assertEqual(
+                runtime.run("docker", "logs", "--tail", "100", "c" * 64, merge_stderr=True),
+                "startup exception on stderr")
+            self.assertEqual(runtime.run("docker", "logs", "--tail", "100", "c" * 64), "")

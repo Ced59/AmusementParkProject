@@ -52,13 +52,13 @@ class DockerRuntime:
         self.config = json.loads(self.compose("config", "--format", "json"))
         self.fingerprint = hashlib.sha256(json.dumps(self.config, sort_keys=True).encode()).hexdigest()
 
-    def run(self, *arguments: str, environment=None, timeout=None) -> str:
+    def run(self, *arguments: str, environment=None, timeout=None, merge_stderr=False) -> str:
         result = subprocess.run(arguments, cwd=self.directory, env=environment or self.environment,
                                 capture_output=True, text=True, timeout=timeout or self.command_timeout)
         if result.returncode:
             # Do not include rendered Compose config or environment in diagnostics.
             raise DeploymentError(f"Command {arguments[0]} {arguments[1]} failed ({result.returncode}): {result.stderr[-2000:]}")
-        return result.stdout.strip()
+        return (result.stdout + result.stderr).strip() if merge_stderr else result.stdout.strip()
 
     def compose(self, *arguments: str, generation=None) -> str:
         environment = dict(self.environment)
@@ -210,7 +210,7 @@ class DockerRuntime:
         health_log = health.get("Log") or []
         last_health = health_log[-1].get("Output", "")[-500:] if health_log else ""
         try:
-            logs = self.run("docker", "logs", "--tail", "100", reference["id"], timeout=30)
+            logs = self.run("docker", "logs", "--tail", "100", reference["id"], timeout=30, merge_stderr=True)
         except Exception:
             logs = "(container logs unavailable)"
         return (f"Container {reference['name']} {reason}: status={state.get('Status')} "
