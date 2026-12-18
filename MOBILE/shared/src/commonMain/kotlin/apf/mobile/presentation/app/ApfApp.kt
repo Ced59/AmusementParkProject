@@ -19,6 +19,9 @@ fun ApfApp(
     diagnosticProbe: DiagnosticDeviceProbe? = null,
     packRecipeProbe: PackRecipeProbe? = null,
     offlineDownloads: OfflineDownloads? = null,
+    deepLinkUrl: String? = null,
+    onDeepLinkConsumed: () -> Unit = {},
+    onOpenWebUrl: ((String) -> Unit)? = null,
     systemBack: @Composable (Boolean, () -> Unit) -> Unit = { _, _ -> },
 ) {
     val environment = remember(environmentName) { Environment.fromName(environmentName) }
@@ -29,5 +32,6 @@ fun ApfApp(
     DisposableEffect(graph) { onDispose { graph.close() } }
     ApfShell(environment, version, preferences, graph.browse, onAppearanceChanged, systemBack, graph.diagnostics,
         if (environment == Environment.DEV) packRecipeProbe else null,
-        if (environment == Environment.DEV) offlineDownloads else null)
+        if (environment == Environment.DEV) offlineDownloads else null,
+        deepLinkUrl, onDeepLinkConsumed, onOpenWebUrl)
 }

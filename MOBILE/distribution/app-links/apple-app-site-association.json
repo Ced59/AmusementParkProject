@@ -1,0 +1,18 @@
+{
+  "_comment": "TEMPLATE ONLY - not published. Replace TEAMID with the Apple Developer team ID before any publication at https://amusement-parks.fun/.well-known/apple-app-site-association (separate Web lot).",
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "TEAMID.fun.amusementparks"
+        ],
+        "components": [
+          {
+            "/": "/*/park/*",
+            "comment": "Public park pages in the eight supported languages only."
+          }
+        ]
+      }
+    ]
+  }
+}

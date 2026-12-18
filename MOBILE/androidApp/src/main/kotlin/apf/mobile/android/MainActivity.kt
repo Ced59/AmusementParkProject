@@ -1,11 +1,16 @@
 package apf.mobile.android
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.view.WindowCompat
 import apf.mobile.presentation.app.ApfApp
 import apf.mobile.presentation.app.rememberAndroidPilotDownloads
@@ -16,9 +21,20 @@ import apf.mobile.infrastructure.AndroidDiagnosticProbe
 import java.util.UUID
 
 class MainActivity : ComponentActivity() {
+    // IMP-026: the latest VIEW intent URL awaiting consumption by the shell
+    // (cold start via onCreate, warm start via onNewIntent with singleTop).
+    private var pendingDeepLink by mutableStateOf<String?>(null)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.action == Intent.ACTION_VIEW) pendingDeepLink = intent.dataString
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (intent?.action == Intent.ACTION_VIEW) pendingDeepLink = intent.dataString
         val store = getSharedPreferences("apf_local_settings_" + BuildConfig.APF_ENVIRONMENT, MODE_PRIVATE)
         val preferences = object : LocalPreferences {
             override fun readAppearance(): String? = store.getString("appearance", null)
@@ -46,7 +62,10 @@ class MainActivity : ComponentActivity() {
                     isAppearanceLightStatusBars = !dark
                     isAppearanceLightNavigationBars = !dark
                 }
-            }, diagnosticContext = diagnosticContext, diagnosticProbe = diagnosticProbe, packRecipeProbe = packRecipeProbe, offlineDownloads = pilot) { enabled, onBack ->
+            }, diagnosticContext = diagnosticContext, diagnosticProbe = diagnosticProbe, packRecipeProbe = packRecipeProbe, offlineDownloads = pilot,
+                deepLinkUrl = pendingDeepLink,
+                onDeepLinkConsumed = { pendingDeepLink = null },
+                onOpenWebUrl = { url -> startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }) { enabled, onBack ->
                 BackHandler(enabled, onBack)
             }
         }

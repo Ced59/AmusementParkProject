@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "fun.amusementparks.dev",
+      "sha256_cert_fingerprints": [
+        "4D:81:8F:30:D8:C2:68:F5:62:10:C0:B6:E0:D8:09:E6:42:CC:43:0D:42:AE:05:EF:14:D8:63:81:DF:47:85:BA"
+      ]
+    }
+  }
+]

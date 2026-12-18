@@ -134,6 +134,7 @@ Chemins relatifs à [presentation/](shared/src/commonMain/kotlin/apf/mobile/pres
 | Session et coordination catalogue | features/catalog/CatalogStateHolder.kt, CatalogRoute.kt | CatalogStateHolder, CatalogRoute |
 | Composition des dépendances | app/AppGraph.kt | AppGraph |
 | Destinations / restauration | navigation/Destination.kt, NavigationSnapshot.kt | Destination, NavigationSnapshot |
+| Liens profonds parc / état dédié | navigation/ParkDeepLink.kt, ParkDeepLinkPanel.kt | Analyse bornée des liens parc publics (hôte exact amusement-parks.fun, 8 langues, type `park` seul, ID borné), ouverture de la fiche publique via le catalogue, état dédié sans divulgation et repli Web (IMP-026, MOB-APP-08) ; association de domaine préparée dans distribution/app-links/, non publiée |
 | Composants / thème | designsystem/components/, designsystem/theme/ | Composants et palette APF |
 | Diagnostic Dev | diagnostics/DiagnosticsPanel.kt | DiagnosticsPanel |
 | Recette des packs Dev | diagnostics/PackRecipePanel.kt | PackRecipePanel |

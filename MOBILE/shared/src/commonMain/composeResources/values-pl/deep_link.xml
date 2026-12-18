@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="deep_link_unavailable_title">Link niedostępny</string>
+    <string name="deep_link_unavailable_message">Tego linku nie można otworzyć w aplikacji. Park może być niedostępny lub link może być nieprawidłowy. Żadne szczegóły nie są wyświetlane.</string>
+    <string name="deep_link_open_web">Otwórz w sieci</string>
+    <string name="deep_link_dismiss">Zamknij</string>
+</resources>

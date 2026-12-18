@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="deep_link_unavailable_title">Link niet beschikbaar</string>
+    <string name="deep_link_unavailable_message">Deze link kan niet in de app worden geopend. Het park is mogelijk niet beschikbaar of de link is onjuist. Er worden geen details getoond.</string>
+    <string name="deep_link_open_web">Openen op het web</string>
+    <string name="deep_link_dismiss">Sluiten</string>
+</resources>

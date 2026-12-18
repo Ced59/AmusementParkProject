@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- IMP-026: Universal Links preparation only. This entitlement declares
+     the exact public host, but no apple-app-site-association file is
+     published on the domain yet and no Apple publication is made here;
+     wiring this file into the Xcode signing configuration and publishing
+     the AASA file are separate, owner-approved steps. -->
+<plist version="1.0">
+<dict>
+    <key>com.apple.developer.associated-domains</key>
+    <array>
+        <string>applinks:amusement-parks.fun</string>
+    </array>
+</dict>
+</plist>

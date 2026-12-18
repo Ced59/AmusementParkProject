@@ -31,6 +31,9 @@ internal fun ApfShell(
     diagnostics: LocalDiagnostics? = null,
     packRecipeProbe: PackRecipeProbe? = null,
     offlineDownloads: OfflineDownloads? = null,
+    deepLinkUrl: String? = null,
+    onDeepLinkConsumed: () -> Unit = {},
+    onOpenWebUrl: ((String) -> Unit)? = null,
 ) {
     var appearance by remember(preferences) { mutableStateOf(Appearance.fromStored(preferences.readAppearance())) }
     var onboarding by remember(preferences) { mutableStateOf(!preferences.onboardingDismissed()) }
@@ -41,6 +44,46 @@ internal fun ApfShell(
     val detailState = rememberLazyListState(navigation.detailIndex, navigation.detailOffset)
     val session = remember(browse) { CatalogStateHolder(browse) }
     val pilot = if (environment == Environment.DEV) offlineDownloads else null
+
+    // IMP-026 deep links: a platform-delivered URL is consumed exactly once.
+    // A valid park link opens the public park page; anything else, and a
+    // valid link whose park yields no public detail (unknown, non-visible,
+    // forbidden or unreachable), lands on the dedicated no-disclosure state.
+    var deepLinkNoticeUrl by remember { mutableStateOf<String?>(null) }
+    var deepLinkNoticeVisible by remember { mutableStateOf(false) }
+    var pendingDeepLinkPark by remember { mutableStateOf<Pair<String, String>?>(null) }
+    LaunchedEffect(deepLinkUrl) {
+        val raw = deepLinkUrl ?: return@LaunchedEffect
+        when (val result = ParkDeepLink.parse(raw)) {
+            is ParkDeepLinkResult.OpenPark -> {
+                deepLinkNoticeVisible = false
+                pendingDeepLinkPark = result.parkId to result.language
+                session.resetDetail()
+                detailState.requestScrollToItem(0)
+                save(navigation.copy(
+                    route = Destination.EXPLORE.name, parkId = result.parkId,
+                    page = if (navigation.page > 0) navigation.page else 1,
+                    detailIndex = 0, detailOffset = 0,
+                ))
+                session.requestReload()
+            }
+            ParkDeepLinkResult.Unavailable -> {
+                deepLinkNoticeUrl = raw.takeIf { ParkDeepLink.isPublicHostUrl(it) }
+                deepLinkNoticeVisible = true
+            }
+        }
+        onDeepLinkConsumed()
+    }
+    LaunchedEffect(session.detail, pendingDeepLinkPark) {
+        val pending = pendingDeepLinkPark ?: return@LaunchedEffect
+        val loaded = session.detail ?: return@LaunchedEffect
+        pendingDeepLinkPark = null
+        if (loaded !is CatalogResult.Data) {
+            deepLinkNoticeUrl = ParkDeepLink.webUrl(pending.first, pending.second)
+            deepLinkNoticeVisible = true
+            save(navigation.copy(parkId = "", detailIndex = 0, detailOffset = 0))
+        }
+    }
 
     fun save(next: NavigationSnapshot) {
         val normalized = next.normalized()
@@ -108,7 +151,9 @@ internal fun ApfShell(
         ApfScaffold {
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
-                    when (destination) {
+                    if (deepLinkNoticeVisible) {
+                        ParkDeepLinkPanel(deepLinkNoticeUrl, onOpenWebUrl) { deepLinkNoticeVisible = false }
+                    } else when (destination) {
                         Destination.HOME -> HomeScreen(environment, version, onboarding, {
                             preferences.dismissOnboarding()
                             onboarding = false
