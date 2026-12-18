@@ -27,7 +27,7 @@
           placeholderClass="ui-featured-park-card__photo">
         </app-image-display>
       } @else {
-        <div class="ui-featured-park-card__logo-frame">
+        <div class="ui-featured-park-card__logo-frame" appLogoMatte>
           <app-image-display
             [imageId]="currentPark.logoImageId"
             [alt]="currentPark.name"

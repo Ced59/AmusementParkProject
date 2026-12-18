@@ -6,7 +6,6 @@ import { HomeStatsModel } from '@app/models/home/home-stats.model';
 import { SearchResultItem } from '@app/models/search/search-result-item';
 import { PageStateComponent } from '@shared/components/page-state/page-state.component';
 import { PaginationComponent } from '@shared/components/pagination/pagination.component';
-import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { PaginationContract } from '@shared/models/contracts';
 import { ScreenState } from '@shared/models/contracts/screen-state.model';
 import { ParkCardModel } from '@shared/models/parks/park-card.model';
@@ -28,6 +27,7 @@ import { resolveLocalizedPlural } from '@shared/utils/localization/localized-plu
 import { getParkStatusPresentation, ParkStatusPresentation } from '@shared/utils/parks/park-status.presentation';
 import { HomeLatestContentComponent } from './home-latest-content.component';
 import { ImageDisplayComponent } from '@shared/components/image-display/image-display.component';
+import { LogoMatteDirective } from '@shared/directives/logo-matte/logo-matte.directive';
 
 @Component({
   selector: 'app-home-view',
@@ -38,7 +38,6 @@ import { ImageDisplayComponent } from '@shared/components/image-display/image-di
     RouterLink,
     PageStateComponent,
     PaginationComponent,
-    EmptyStateComponent,
     UiSearchResultCardComponent,
     TranslateModule,
     UiFeaturedParkCardComponent,
@@ -48,7 +47,8 @@ import { ImageDisplayComponent } from '@shared/components/image-display/image-di
     UiSurfaceDirective,
     PublicSharePanelComponent,
     HomeLatestContentComponent,
-    ImageDisplayComponent
+    ImageDisplayComponent,
+    LogoMatteDirective
   ]
 })
 export class HomeViewComponent {
@@ -89,6 +89,10 @@ export class HomeViewComponent {
 
   protected get searchSuggestions(): SearchResultItem[] {
     return this.results().slice(0, 5);
+  }
+
+  protected get heroPhotoPark(): ParkCardModel | null {
+    return this.heroFeaturedParks().find((park: ParkCardModel) => !!park.photoImageId?.trim()) ?? null;
   }
 
   protected get hasActiveSearch(): boolean {

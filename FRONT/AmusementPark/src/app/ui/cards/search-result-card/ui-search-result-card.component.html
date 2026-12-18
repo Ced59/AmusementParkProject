@@ -1,6 +1,6 @@
 @if (card; as currentCard) {
   <article [class]="'ui-search-result-card ' + toneClass" [attr.aria-label]="currentCard.title">
-    <div class="ui-search-result-card__visual" aria-hidden="true">
+    <div class="ui-search-result-card__visual" appLogoMatte aria-hidden="true">
       @if (hasLogoImage) {
         <app-image-display
           [imageId]="currentCard.logoImageId"

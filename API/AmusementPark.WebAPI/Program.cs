@@ -1,4 +1,5 @@
 using AmusementPark.Infrastructure.Services.OfflinePacks;
+using AmusementPark.Infrastructure.Configuration.BackgroundJobs;
 using AmusementPark.Infrastructure.DependencyInjection;
 using AmusementPark.WebAPI.DependencyInjection;
 using Microsoft.AspNetCore.Builder;
@@ -35,7 +36,9 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplicationModules(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddOfflinePackPilotServing(builder.Configuration, builder.Environment.IsStaging(), builder.Environment.IsProduction());
+builder.Services.AddOfflinePackPilotServing(builder.Configuration, builder.Environment.IsStaging(),
+    builder.Environment.IsProduction(),
+    DurableBackgroundJobWorkerSettings.Bind(builder.Configuration).Enabled);
 builder.Services.AddPilotAuthorities(builder.Configuration, builder.Environment.IsProduction());
 builder.Services.AddSingleton<AmusementPark.WebAPI.Controllers.OfflinePackDeviceAccess>();
 builder.Services.AddMongoInitialization();

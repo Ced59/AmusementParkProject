@@ -1,6 +1,6 @@
 @if (park; as currentPark) {
   <article class="ui-park-card" [class.ui-park-card--compact]="compact" [attr.aria-label]="currentPark.name">
-    <div class="ui-park-card__visual" [class.ui-park-card__visual--placeholder]="!hasImageId">
+    <div class="ui-park-card__visual" appLogoMatte [class.ui-park-card__visual--placeholder]="!hasImageId">
       <div class="ui-park-card__badges">
         @if (hasSecondaryLocation) {
           <app-ui-chip tone="sky" iconClass="pi pi-building">

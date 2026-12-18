@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { ImageDisplayComponent } from '@shared/components/image-display/image-display.component';
+import { LogoMatteDirective } from '@shared/directives/logo-matte/logo-matte.directive';
 import { ParkCardModel } from '@shared/models/parks/park-card.model';
 import { SafeExternalUrlPipe } from '@shared/pipes';
 import { UiButtonDirective, UiChipComponent } from '@ui/primitives';
@@ -11,7 +12,7 @@ import { UiButtonDirective, UiChipComponent } from '@ui/primitives';
   selector: 'app-ui-park-card',
   templateUrl: './ui-park-card.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ImageDisplayComponent, RouterLink, TranslateModule, SafeExternalUrlPipe, UiButtonDirective, UiChipComponent]
+  imports: [ImageDisplayComponent, LogoMatteDirective, RouterLink, TranslateModule, SafeExternalUrlPipe, UiButtonDirective, UiChipComponent]
 })
 export class UiParkCardComponent {
   readonly logoResponsiveWidths: readonly number[] = [128, 192, 320];

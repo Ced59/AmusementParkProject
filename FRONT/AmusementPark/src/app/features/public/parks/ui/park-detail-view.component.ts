@@ -9,6 +9,7 @@ import {
 } from '@features/public/contextual-editing/models/public-contextual-block-marker.model';
 import { PublicContextualBlockDirective } from '@features/public/contextual-editing/ui/public-contextual-block.directive';
 import { ImageDisplayComponent } from '@shared/components/image-display/image-display.component';
+import { LogoMatteDirective } from '@shared/directives/logo-matte/logo-matte.directive';
 import { PageStateComponent } from '@shared/components/page-state/page-state.component';
 import { ScreenState } from '@shared/models/contracts/screen-state.model';
 import { ParkOpeningHoursCalendar } from '@app/models/parks/park-opening-hours';
@@ -40,6 +41,7 @@ import { PARK_DETAIL_HERO_IMAGE_SIZES, PARK_DETAIL_HERO_IMAGE_WIDTH, PARK_DETAIL
   imports: [
     PageStateComponent,
     ImageDisplayComponent,
+    LogoMatteDirective,
     ParkContentSummaryComponent,
     ParkDetailGlanceComponent,
     ParkLocationSectionComponent,

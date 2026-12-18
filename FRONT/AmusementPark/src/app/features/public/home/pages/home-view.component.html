@@ -1,5 +1,21 @@
 <section class="public-page home-page">
-  <section class="home-hero">
+  <section class="home-hero" [class.home-hero--has-photo]="heroPhotoPark">
+    @if (heroPhotoPark; as photoPark) {
+      <div class="home-hero__photo" aria-hidden="true">
+        <app-image-display
+          [imageId]="photoPark.photoImageId ?? null"
+          [alt]="photoPark.name"
+          loading="eager"
+          fetchPriority="high"
+          sizes="100vw"
+          [srcWidth]="1280"
+          [responsiveWidths]="[640, 960, 1280, 1600, 1920]"
+          imgClass="home-hero__photo-img"
+          placeholderClass="home-hero__photo-placeholder"
+          placeholderKind="photo">
+        </app-image-display>
+      </div>
+    }
     <div class="home-hero__inner">
       <div class="home-hero__content">
         <div class="home-hero__kicker">
@@ -17,6 +33,49 @@
           <p class="home-hero__lead">
             {{ 'home.heroSubtitle' | translate }}
           </p>
+        </div>
+
+        <div class="home-hero__search">
+      <app-ui-search-panel
+        id="home-search-panel"
+        class="home-command-center"
+        panelId="home-search-results"
+        searchInputId="home-search-input"
+        kickerIconClass="pi pi-search"
+        kickerLabelKey="home.search.kicker"
+        titleKey="home.search.commandTitle"
+        searchLabelKey="home.placeholder_search"
+        searchPlaceholderKey="home.placeholder_search"
+        clearActionLabelKey="parks.search.clear"
+        [searchTerm]="searchTerm()"
+        [filters]="searchFilters()"
+        [compactMobile]="hasActiveSearch"
+        [showSearchAction]="true"
+        [searchInProgress]="searchState().kind === 'loading'"
+        (searchTermChange)="onSearchInput($event)"
+        (searchKeyDown)="onSearchKeyDown($event)"
+        (searchClicked)="onSearchSubmit()"
+        (filterChanged)="onFilterChanged($event)"
+        (clearClicked)="onClearSearch()">
+        <p filters-subtitle class="home-command-center__subtitle">
+          {{ 'home.search.commandSubtitle' | translate }}
+        </p>
+
+        <div
+          uiSearchPanelAutocomplete
+          class="home-search-autocomplete-list"
+          [hidden]="parkAutocompleteSuggestions.length === 0">
+          @for (autocompleteSuggestion of parkAutocompleteSuggestions; track autocompleteSuggestion) {
+            <button
+              class="home-search-autocomplete"
+              type="button"
+              (click)="onAutocompleteSelected(autocompleteSuggestion)">
+              <span class="home-search-autocomplete__label">{{ 'home.search.autocompleteLabel' | translate }}</span>
+              <strong>{{ autocompleteSuggestion }}</strong>
+            </button>
+          }
+        </div>
+      </app-ui-search-panel>
         </div>
 
         <div class="home-hero__actions">
@@ -57,9 +116,9 @@
                 <a
                   [class]="getHeroCardClass(index)"
                   [routerLink]="parkLink">
-                  <span class="home-hero-card__media" aria-hidden="true">
+                  <span class="home-hero-card__media" appLogoMatte aria-hidden="true">
                     <app-image-display
-                      [imageId]="park.logoImageId"
+                      [imageId]="park.photoImageId || park.logoImageId || null"
                       [alt]="park.name"
                       imgClass="home-hero-card__image"
                       placeholderClass="home-hero-card__image-placeholder"
@@ -140,46 +199,7 @@
   </section>
 
   <div class="home-command-center-shell">
-    <app-ui-search-panel
-      id="home-search-panel"
-      class="home-command-center"
-      panelId="home-search-results"
-      searchInputId="home-search-input"
-      kickerIconClass="pi pi-search"
-      kickerLabelKey="home.search.kicker"
-      titleKey="home.search.commandTitle"
-      searchLabelKey="home.placeholder_search"
-      searchPlaceholderKey="home.placeholder_search"
-      clearActionLabelKey="parks.search.clear"
-      [searchTerm]="searchTerm()"
-      [filters]="searchFilters()"
-      [compactMobile]="hasActiveSearch"
-      [showSearchAction]="true"
-      [searchInProgress]="searchState().kind === 'loading'"
-      (searchTermChange)="onSearchInput($event)"
-      (searchKeyDown)="onSearchKeyDown($event)"
-      (searchClicked)="onSearchSubmit()"
-      (filterChanged)="onFilterChanged($event)"
-      (clearClicked)="onClearSearch()">
-      <p filters-subtitle class="home-command-center__subtitle">
-        {{ 'home.search.commandSubtitle' | translate }}
-      </p>
 
-      <div
-        uiSearchPanelAutocomplete
-        class="home-search-autocomplete-list"
-        [hidden]="parkAutocompleteSuggestions.length === 0">
-        @for (autocompleteSuggestion of parkAutocompleteSuggestions; track autocompleteSuggestion) {
-          <button
-            class="home-search-autocomplete"
-            type="button"
-            (click)="onAutocompleteSelected(autocompleteSuggestion)">
-            <span class="home-search-autocomplete__label">{{ 'home.search.autocompleteLabel' | translate }}</span>
-            <strong>{{ autocompleteSuggestion }}</strong>
-          </button>
-        }
-      </div>
-    </app-ui-search-panel>
 
     @if (hasPerformedSearch() && searchState().kind === 'ready' && searchSuggestions.length > 0) {
       <section class="home-search-suggestions" aria-labelledby="home-search-suggestions-title">
@@ -245,15 +265,6 @@
     }
   </div>
 
-  @if (!hasPerformedSearch()) {
-    <app-empty-state
-      class="home-hint-state"
-      variant="public"
-      iconClass="pi pi-search"
-      titleKey="home.search.hintTitle"
-      messageKey="home.search.hintMessage">
-    </app-empty-state>
-  }
 
   @if (hasPerformedSearch()) {
     <section class="public-panel home-results" appUiSurface="panel" appUiSurfacePadding="regular" data-pagination-scroll-target>
