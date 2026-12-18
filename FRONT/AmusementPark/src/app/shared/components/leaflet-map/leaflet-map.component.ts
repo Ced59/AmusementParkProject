@@ -457,6 +457,7 @@ export class LeafletMapComponent implements AfterViewInit, OnChanges, OnDestroy 
       }
 
       this.map.invalidateSize({ pan: false, debounceMoveend: true });
+      this.refreshSingleWorldMinZoom();
 
       if (options.updateViewport === true) {
         this.applyMarkerViewport();

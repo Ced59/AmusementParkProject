@@ -573,6 +573,36 @@ describe('LeafletMapComponent', () => {
     expect(internals.buildTileLayerOptions()['noWrap']).toBe(true);
   });
 
+  it('refreshes the single-world minimum zoom on container resize', () => {
+    const internals: LeafletMapComponentInternals =
+      component as unknown as LeafletMapComponentInternals;
+    const container = document.createElement('div');
+    Object.defineProperty(container, 'clientWidth', { value: 1336 });
+    component.mapContainer = new ElementRef(container);
+    component.singleWorld = true;
+    const map = {
+      fitBounds: vi.fn(),
+      getZoom: vi.fn(),
+      invalidateSize: vi.fn(),
+      setView: vi.fn(),
+      setZoom: vi.fn(),
+      setMinZoom: vi.fn(),
+      remove: vi.fn(),
+    };
+    internals.map = map as unknown as LeafletTestMap;
+
+    vi.useFakeTimers();
+    try {
+      component.refreshMapSize();
+      vi.advanceTimersByTime(50);
+    } finally {
+      vi.useRealTimers();
+    }
+
+    expect(map.invalidateSize).toHaveBeenCalledWith({ pan: false, debounceMoveend: true });
+    expect(map.setMinZoom).toHaveBeenCalledWith(2.5);
+  });
+
   it('keeps default Leaflet behaviour for local maps', () => {
     const internals: LeafletMapComponentInternals =
       component as unknown as LeafletMapComponentInternals;
