@@ -37,7 +37,9 @@ data class OfflineInstalledCopy(
 
 enum class OfflineInstalledRefusal { EXPIRED, WITHDRAWN, RECONNECT, CLOCK, UNAVAILABLE }
 
-/** Verified summary under a fresh proof or a valid visit lease; never presented as up to date. */
+/** Verified local catalogue under a fresh proof or a valid visit lease;
+ * never presented as up to date. Content comes only from the signed pack:
+ * unknown values stay unknown, no external photo or request per row. */
 data class OfflineParkSummary(
     val parkId: String,
     val name: String,
@@ -45,6 +47,19 @@ data class OfflineParkSummary(
     val expiresAtUtc: String,
     val zoneCount: Int,
     val itemCount: Int,
+    val zones: List<String> = emptyList(),
+    val items: List<OfflineLocalItem> = emptyList(),
+)
+
+/** One local sheet entry. [zoneName] is null when the pack has no zone for
+ * it; [hasPosition] only says a signed point exists, never invents one. */
+data class OfflineLocalItem(
+    val id: String,
+    val name: String,
+    val zoneName: String?,
+    val category: String,
+    val type: String,
+    val hasPosition: Boolean,
 )
 
 sealed interface OfflineDownloadProgress {

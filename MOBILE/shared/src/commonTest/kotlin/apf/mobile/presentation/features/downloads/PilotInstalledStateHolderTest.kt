@@ -79,7 +79,11 @@ class PilotInstalledStateHolderTest {
         override val parkId = "fixture"
         override val parkName = "Fixture"
         val initial = OfflineInstalledCopy("fr", "2027-01-01T00:00:00Z", true)
-        val summary = OfflineParkSummary(parkId, parkName, "fr", initial.expiresAtUtc, 1, 2)
+        val summary = OfflineParkSummary(parkId, parkName, "fr", initial.expiresAtUtc, 1, 2,
+            zones = listOf("Zone A"),
+            items = listOf(
+                OfflineLocalItem("i1", "Coaster", "Zone A", "attraction", "coaster", true),
+                OfflineLocalItem("i2", "Snack", null, "restaurant", "snack", false)))
         var opens = 0
         var removals = 0
         var failRead = false
