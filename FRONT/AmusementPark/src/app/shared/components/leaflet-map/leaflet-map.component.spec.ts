@@ -33,6 +33,8 @@ type LeafletMapComponentInternals = {
   focusSelectedMarker: () => boolean;
   openPendingSelectedMarkerPopup: () => void;
   buildTileLayerOptions: () => Record<string, unknown>;
+  buildMapOptions: () => Record<string, unknown>;
+  resolveSingleWorldMinZoom: (containerWidthPx: number) => number;
   scheduleMarkerRefresh: (delayMs?: number) => void;
   scheduleViewportUpdate: () => void;
   scheduleMapSizeStabilization: () => void;
@@ -527,6 +529,88 @@ describe('LeafletMapComponent', () => {
     expect(options['tileSize']).toBeUndefined();
     expect(options['zoomOffset']).toBeUndefined();
     expect(options['keepBuffer']).toBe(0);
+  });
+
+  it('derives the single-world minimum zoom from the container width', () => {
+    const internals: LeafletMapComponentInternals =
+      component as unknown as LeafletMapComponentInternals;
+
+    // 1336px map inside the 1400px container: zoom 2 would show a 1024px
+    // world repeated sideways, 2.5 shows one 1448px world covering it.
+    expect(internals.resolveSingleWorldMinZoom(1336)).toBe(2.5);
+    expect(internals.resolveSingleWorldMinZoom(1024)).toBe(2);
+    expect(internals.resolveSingleWorldMinZoom(350)).toBe(0.5);
+    expect(internals.resolveSingleWorldMinZoom(256)).toBe(0);
+    expect(internals.resolveSingleWorldMinZoom(0)).toBe(0);
+  });
+
+  it('bounds single-world maps to one world copy without repeating tiles', () => {
+    const internals: LeafletMapComponentInternals =
+      component as unknown as LeafletMapComponentInternals;
+    const container = document.createElement('div');
+    Object.defineProperty(container, 'clientWidth', { value: 1336 });
+    component.mapContainer = new ElementRef(container);
+    component.center = [20, 10];
+    component.zoom = 2;
+    component.singleWorld = true;
+
+    const mapOptions: Record<string, unknown> = internals.buildMapOptions();
+
+    expect(mapOptions).toEqual(
+      expect.objectContaining({
+        center: [20, 10],
+        zoom: 2.5,
+        minZoom: 2.5,
+        zoomSnap: 0.25,
+        maxBoundsViscosity: 1,
+        worldCopyJump: false,
+      }),
+    );
+    expect(mapOptions['maxBounds']).toEqual([
+      [-85.05112878, -180],
+      [85.05112878, 180],
+    ]);
+    expect(internals.buildTileLayerOptions()['noWrap']).toBe(true);
+  });
+
+  it('refreshes the single-world minimum zoom on container resize', () => {
+    const internals: LeafletMapComponentInternals =
+      component as unknown as LeafletMapComponentInternals;
+    const container = document.createElement('div');
+    Object.defineProperty(container, 'clientWidth', { value: 1336 });
+    component.mapContainer = new ElementRef(container);
+    component.singleWorld = true;
+    const map = {
+      fitBounds: vi.fn(),
+      getZoom: vi.fn(),
+      invalidateSize: vi.fn(),
+      setView: vi.fn(),
+      setZoom: vi.fn(),
+      setMinZoom: vi.fn(),
+      remove: vi.fn(),
+    };
+    internals.map = map as unknown as LeafletTestMap;
+
+    vi.useFakeTimers();
+    try {
+      component.refreshMapSize();
+      vi.advanceTimersByTime(50);
+    } finally {
+      vi.useRealTimers();
+    }
+
+    expect(map.invalidateSize).toHaveBeenCalledWith({ pan: false, debounceMoveend: true });
+    expect(map.setMinZoom).toHaveBeenCalledWith(2.5);
+  });
+
+  it('keeps default Leaflet behaviour for local maps', () => {
+    const internals: LeafletMapComponentInternals =
+      component as unknown as LeafletMapComponentInternals;
+    component.center = [48.85, 2.35];
+    component.zoom = 14;
+
+    expect(internals.buildMapOptions()).toEqual({ center: [48.85, 2.35], zoom: 14 });
+    expect(internals.buildTileLayerOptions()['noWrap']).toBeUndefined();
   });
 
   it('clears stale markers and defers marker refresh until viewport update for stabilized fit-bounds maps', () => {
