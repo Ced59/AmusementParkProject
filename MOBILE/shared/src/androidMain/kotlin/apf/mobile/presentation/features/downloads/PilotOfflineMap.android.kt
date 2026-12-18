@@ -117,6 +117,17 @@ internal actual fun PilotOfflineMapSurface(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { grants -> location.onPermissionResult(grants) }
 
+    // Tracking cleanup belongs to the surface, not to the MapView: a
+    // theme change recreates the view while the map stays displayed and
+    // must preserve tracking; only leaving composition (list toggle,
+    // screen exit) ends intent and stops updates.
+    DisposableEffect(location) {
+        onDispose {
+            locationHolder.onSurfaceHidden()
+            location.stop()
+        }
+    }
+
     LaunchedEffect(locationHolder.locateRequests) {
         if (locationHolder.consumeLocateRequest()) {
             location.requestLocate {
@@ -266,9 +277,6 @@ internal actual fun PilotOfflineMapSurface(
             }
         }
         onDispose {
-            // Map hidden or screen left: updates stop, nothing is kept.
-            locationHolder.onSurfaceHidden()
-            location.stop()
             owner.lifecycle.removeObserver(observer)
             if (!destroyed) view.removeOnDidFailLoadingMapListener(failListener)
             destroy()

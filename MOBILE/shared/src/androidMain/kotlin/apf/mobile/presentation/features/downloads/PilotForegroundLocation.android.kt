@@ -11,8 +11,11 @@ import android.hardware.SensorManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Looper
+import android.view.Surface
+import android.view.WindowManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -84,8 +87,23 @@ internal class PilotForegroundLocation(
             if (event.sensor.type != Sensor.TYPE_ROTATION_VECTOR) return
             val matrix = FloatArray(9)
             SensorManager.getRotationMatrixFromVector(matrix, event.values)
+            // Sensor axes are physical and do not rotate with the
+            // display: remap to the current display rotation so the
+            // azimuth is relative to the top of the screen in
+            // landscape as well as portrait.
+            val remapped = FloatArray(9)
+            val (axisX, axisY) = when (displayRotation()) {
+                Surface.ROTATION_90 ->
+                    SensorManager.AXIS_Y to SensorManager.AXIS_MINUS_X
+                Surface.ROTATION_180 ->
+                    SensorManager.AXIS_MINUS_X to SensorManager.AXIS_MINUS_Y
+                Surface.ROTATION_270 ->
+                    SensorManager.AXIS_MINUS_Y to SensorManager.AXIS_X
+                else -> SensorManager.AXIS_X to SensorManager.AXIS_Y
+            }
+            SensorManager.remapCoordinateSystem(matrix, axisX, axisY, remapped)
             val orientation = FloatArray(3)
-            SensorManager.getOrientation(matrix, orientation)
+            SensorManager.getOrientation(remapped, orientation)
             headingDegrees = (Math.toDegrees(orientation[0].toDouble()) + 360.0) % 360.0
         }
 
@@ -132,6 +150,10 @@ internal class PilotForegroundLocation(
             holder.onProviderOff()
             return
         }
+        // Already tracking (for example the lifecycle observer replayed
+        // on a theme-change MapView recreation): keep the live fix and
+        // subscriptions instead of restarting the search.
+        if (listening) return
         stop()
         holder.beginSearch()
         try {
@@ -173,6 +195,15 @@ internal class PilotForegroundLocation(
             runCatching { sensorManager.unregisterListener(headingListener) }
         }
     }
+
+    @Suppress("DEPRECATION")
+    private fun displayRotation(): Int =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            context.display?.rotation ?: Surface.ROTATION_0
+        } else {
+            (context.getSystemService(Context.WINDOW_SERVICE) as WindowManager)
+                .defaultDisplay.rotation
+        }
 
     private fun enabledProviders(): List<String> = listOf(
         LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER,
