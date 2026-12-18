@@ -49,7 +49,7 @@
         clearActionLabelKey="parks.search.clear"
         [searchTerm]="searchTerm()"
         [filters]="searchFilters()"
-        [compactMobile]="hasActiveSearch"
+        [compactMobile]="true"
         [showSearchAction]="true"
         [searchInProgress]="searchState().kind === 'loading'"
         (searchTermChange)="onSearchInput($event)"

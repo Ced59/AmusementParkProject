@@ -5,6 +5,7 @@ import { By } from '@angular/platform-browser';
 import { SearchResultItem } from '@app/models/search/search-result-item';
 import { ScreenState } from '@shared/models/contracts/screen-state.model';
 import { ParkCardModel } from '@shared/models/parks/park-card.model';
+import { HomeFeaturedParkCardModel } from '@app/models/home/home-featured-park-card.model';
 import {
   COMMON_TEST_IMPORTS,
   provideCommonTestDependencies,
@@ -245,16 +246,20 @@ describe('HomeViewComponent', () => {
   });
   it('shows the featured park photo in the hero with the search integrated and no empty hint', () => {
     const fixture: ComponentFixture<HomeViewComponent> = createComponent([]);
-    const park: ParkCardModel = {
-      id: 'park-1', name: 'Example Park', countryCode: 'FR', city: 'Paris',
+    // Le spotlight n'a aucune photo : la photo du hero vient du parc mis en avant.
+    const spotlightPark: ParkCardModel = {
+      id: 'park-spotlight', name: 'Spotlight Park', countryCode: 'FR', city: 'Paris',
       status: 'Operating', statusLabelKey: null, statusIconClass: null,
-      statusTone: 'lime', latitude: null, longitude: null, logoImageId: 'logo-1',
-      photoImageId: 'photo-1',
+      statusTone: 'lime', latitude: null, longitude: null, logoImageId: 'logo-spotlight',
+      photoImageId: null,
       websiteUrl: null, locationLine: 'Paris · France', addressLine: null,
       coordinatesLine: null, shortDescription: null,
       isClosedDefinitively: false, isOpenToVisitors: true,
     };
-    fixture.componentInstance.heroFeaturedParks = signal<ParkCardModel[]>([park]).asReadonly();
+    fixture.componentInstance.heroFeaturedParks = signal<ParkCardModel[]>([spotlightPark]).asReadonly();
+    fixture.componentInstance.featuredParks = signal<HomeFeaturedParkCardModel[]>([
+      createFeaturedParkCard('park-featured', 'Featured Park', 'photo-featured'),
+    ]).asReadonly();
     fixture.componentInstance.hasPerformedSearch = signal(false).asReadonly();
 
     fixture.detectChanges();
@@ -264,6 +269,32 @@ describe('HomeViewComponent', () => {
     expect(hero.querySelector('.home-hero__photo')).not.toBeNull();
     expect(hero.querySelector('.home-hero__search #home-search-input')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('.home-hint-state')).toBeNull();
+    const searchPanel: HTMLElement = fixture.nativeElement.querySelector('.app-search-panel');
+    expect(searchPanel.classList.contains('app-search-panel--compact-mobile')).toBe(true);
+  });
+
+  it('falls back to the plain hero background when no featured park has a photo', () => {
+    const fixture: ComponentFixture<HomeViewComponent> = createComponent([]);
+    const spotlightPark: ParkCardModel = {
+      id: 'park-spotlight', name: 'Spotlight Park', countryCode: 'FR', city: 'Paris',
+      status: 'Operating', statusLabelKey: null, statusIconClass: null,
+      statusTone: 'lime', latitude: null, longitude: null, logoImageId: 'logo-spotlight',
+      photoImageId: 'photo-spotlight',
+      websiteUrl: null, locationLine: 'Paris · France', addressLine: null,
+      coordinatesLine: null, shortDescription: null,
+      isClosedDefinitively: false, isOpenToVisitors: true,
+    };
+    fixture.componentInstance.heroFeaturedParks = signal<ParkCardModel[]>([spotlightPark]).asReadonly();
+    fixture.componentInstance.featuredParks = signal<HomeFeaturedParkCardModel[]>([
+      createFeaturedParkCard('park-featured', 'Featured Park', null),
+    ]).asReadonly();
+    fixture.componentInstance.hasPerformedSearch = signal(false).asReadonly();
+
+    fixture.detectChanges();
+
+    const hero: HTMLElement = fixture.nativeElement.querySelector('.home-hero');
+    expect(hero.classList.contains('home-hero--has-photo')).toBe(false);
+    expect(hero.querySelector('.home-hero__photo')).toBeNull();
   });
 });
 
@@ -316,5 +347,19 @@ function createSearchResult(
     city: 'Paris',
     countryCode: 'FR',
     ...overrides,
+  };
+}
+
+function createFeaturedParkCard(
+  id: string,
+  name: string,
+  photoImageId: string | null,
+): HomeFeaturedParkCardModel {
+  return {
+    id, name, type: null, typeLabelKey: '', city: 'Paris', countryCode: 'FR',
+    countryName: 'France', locationLine: 'Paris · France',
+    logoImageId: 'logo-featured', photoImageId, description: null,
+    metrics: [], isManualFeatured: true, isSponsoredFeatured: false,
+    detailLink: ['/', 'en', 'park', id, 'featured-park'], tone: 'primary',
   };
 }

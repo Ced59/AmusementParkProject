@@ -831,3 +831,102 @@ app-pagination {
 .home-hero--has-photo .home-hero-card__tag {
   color: #ffb59d;
 }
+
+/* Hero accueil compact mobile : titre, recherche, CTA et stats dans le
+   premier écran. Le panneau de recherche masque kicker/titre/sous-titre
+   (compactMobile) ; champ, catégorie et bouton restent fonctionnels. */
+@media (max-width: 680px) {
+  .home-hero {
+    padding-bottom: 18px;
+  }
+
+  .home-hero__content {
+    padding-top: 8px;
+  }
+
+  .home-hero__title {
+    margin: 6px 0 10px;
+    font-size: clamp(32px, 8.8vw, 42px);
+    line-height: 1.05;
+  }
+
+  .home-hero__lead {
+    font-size: 15px;
+    line-height: 1.42;
+  }
+
+  .home-hero__search {
+    margin-top: 14px;
+  }
+
+  .home-hero__actions {
+    margin: 14px 0 0;
+  }
+
+  .home-hero__stats {
+    margin-top: 14px;
+  }
+
+  .home-hero-stat {
+    padding: 9px 8px 8px 0;
+  }
+
+  .home-hero-stat + .home-hero-stat {
+    padding-left: 9px;
+  }
+
+  .home-hero-stat strong {
+    font-size: clamp(22px, 6vw, 28px);
+    line-height: 1.1;
+  }
+
+  :host ::ng-deep .home-hero__search .app-search-panel {
+    gap: 0;
+  }
+
+  :host ::ng-deep .home-hero__search .app-search-panel__header {
+    display: none;
+  }
+
+  :host ::ng-deep .home-hero__search .app-search-panel__search-field {
+    padding: 7px 12px;
+  }
+
+  /* Libellé du champ masqué visuellement : l'input garde son aria-label. */
+  :host ::ng-deep .home-hero__search .app-search-panel__search .app-field__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  :host ::ng-deep .home-hero__search .app-search-panel__select-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+  }
+
+  :host ::ng-deep .home-hero__search .app-search-panel__select-field .app-field__label {
+    flex: 0 0 auto;
+    font-size: 9px;
+  }
+
+  :host ::ng-deep .home-hero__search .app-search-panel__select-field .app-select {
+    min-height: 34px;
+    padding-block: 2px;
+    font-size: 14px;
+  }
+
+  :host ::ng-deep .home-hero__search .app-search-panel__submit .app-button {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+
+  :host ::ng-deep .home-hero__search .app-search-panel__clear {
+    min-height: 40px;
+    margin-top: 4px;
+  }
+}

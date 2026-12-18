@@ -53,7 +53,7 @@ public sealed class ParksController : ControllerBase
     private readonly IQueryHandler<CalculateParkDistancesQuery, ApplicationResult<ParkDistanceResult>> calculateParkDistancesQueryHandler;
     private readonly IQueryHandler<GetNearestParksQuery, ApplicationResult<ParkDistanceResult>> getNearestParksQueryHandler;
     private readonly IQueryHandler<GetVisibleParkMapPointsQuery, ApplicationResult<IReadOnlyCollection<Park>>> getVisibleParkMapPointsQueryHandler;
-    private readonly IQueryHandler<GetRandomVisibleParksQuery, ApplicationResult<IReadOnlyCollection<Park>>> getRandomVisibleParksQueryHandler;
+    private readonly IQueryHandler<GetRandomVisibleParksQuery, ApplicationResult<IReadOnlyCollection<ParkListResult>>> getRandomVisibleParksQueryHandler;
     private readonly IQueryHandler<GetHomeFeaturedParksQuery, ApplicationResult<IReadOnlyCollection<HomeFeaturedParkResult>>> getHomeFeaturedParksQueryHandler;
     private readonly IQueryHandler<GetLatestHomeParksQuery, ApplicationResult<IReadOnlyCollection<HomeFeaturedParkResult>>> getLatestHomeParksQueryHandler;
     private readonly IQueryHandler<GetParkDataCompletenessScoreQuery, ApplicationResult<DataCompletenessScore>> getParkDataCompletenessScoreQueryHandler;
@@ -73,7 +73,7 @@ public sealed class ParksController : ControllerBase
         IQueryHandler<CalculateParkDistancesQuery, ApplicationResult<ParkDistanceResult>> calculateParkDistancesQueryHandler,
         IQueryHandler<GetNearestParksQuery, ApplicationResult<ParkDistanceResult>> getNearestParksQueryHandler,
         IQueryHandler<GetVisibleParkMapPointsQuery, ApplicationResult<IReadOnlyCollection<Park>>> getVisibleParkMapPointsQueryHandler,
-        IQueryHandler<GetRandomVisibleParksQuery, ApplicationResult<IReadOnlyCollection<Park>>> getRandomVisibleParksQueryHandler,
+        IQueryHandler<GetRandomVisibleParksQuery, ApplicationResult<IReadOnlyCollection<ParkListResult>>> getRandomVisibleParksQueryHandler,
         IQueryHandler<GetHomeFeaturedParksQuery, ApplicationResult<IReadOnlyCollection<HomeFeaturedParkResult>>> getHomeFeaturedParksQueryHandler,
         IQueryHandler<GetLatestHomeParksQuery, ApplicationResult<IReadOnlyCollection<HomeFeaturedParkResult>>> getLatestHomeParksQueryHandler,
         IQueryHandler<GetParkDataCompletenessScoreQuery, ApplicationResult<DataCompletenessScore>> getParkDataCompletenessScoreQueryHandler,
@@ -121,7 +121,7 @@ public sealed class ParksController : ControllerBase
     [ProducesResponseType(typeof(IReadOnlyCollection<ParkDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetRandomVisibleParksAsync([FromQuery] int limit = 4, CancellationToken cancellationToken = default, [FromQuery] bool cardView = false)
     {
-        ApplicationResult<IReadOnlyCollection<Park>> result = await this.getRandomVisibleParksQueryHandler.HandleAsync(
+        ApplicationResult<IReadOnlyCollection<ParkListResult>> result = await this.getRandomVisibleParksQueryHandler.HandleAsync(
             new GetRandomVisibleParksQuery(limit, ClosedEntityFilter.OpenOnly),
             cancellationToken);
 
