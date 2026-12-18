@@ -17,6 +17,14 @@ export const MINIMUM_INDEXABLE_COLLECTION_ENTRIES: number = 2;
 export const MINIMUM_INDEXABLE_PARK_ITEM_DESCRIPTION_LENGTH: number = 300;
 
 /**
+ * Nombre minimal de jours de prevision meteo disponibles pour qu'une page
+ * meteo de parc soit indexable. L'API applique le meme predicat au nombre
+ * de jours de prevision stockes : sans prevision reelle, la page est en
+ * noindex et hors sitemap.
+ */
+export const MINIMUM_WEATHER_FORECAST_DAYS: number = 1;
+
+/**
  * Categories d'elements a experience nommee, seules indexables. Les
  * restaurants, boutiques, services, transports, hotels et autres elements
  * restent accessibles et mailles, mais en noindex et hors sitemap.
@@ -119,6 +127,50 @@ export function isImageGalleryIndexable(entryCount: number): boolean {
 
 export function isCollectionIndexable(entryCount: number): boolean {
   return entryCount >= MINIMUM_INDEXABLE_COLLECTION_ENTRIES;
+}
+
+/**
+ * Les galeries d'images de parc dupliquent la fiche parente : jamais
+ * indexables, quel que soit le nombre d'images publiees. Les pages restent
+ * accessibles et maillees, en noindex, hors sitemap et hors IndexNow.
+ */
+export function isParkImageGalleryPageIndexable(): boolean {
+  return false;
+}
+
+/**
+ * Meme regle que la galerie de parc, pour les galeries d'images d'elements
+ * de parc : jamais indexables, en noindex, hors sitemap et hors IndexNow.
+ */
+export function isParkItemImageGalleryPageIndexable(): boolean {
+  return false;
+}
+
+/**
+ * La page carte d'un parc est une page-outil sans intention de recherche
+ * autonome : jamais indexable, en noindex, hors sitemap et hors IndexNow,
+ * qu'elle affiche des reperes interactifs ou des plans officiels.
+ */
+export function isParkMapPageIndexable(): boolean {
+  return false;
+}
+
+/**
+ * La liste des elements d'un parc duplique la fiche parc et les zones :
+ * jamais indexable, en noindex, hors sitemap et hors IndexNow, quel que
+ * soit le nombre d'elements publics.
+ */
+export function isParkItemListPageIndexable(): boolean {
+  return false;
+}
+
+/**
+ * Une page meteo de parc n'est indexable que si une prevision est
+ * reellement disponible, c'est-a-dire si l'endpoint de prevision retourne
+ * au moins un jour. Meme predicat cote API.
+ */
+export function isWeatherForecastIndexable(forecastDayCount: number): boolean {
+  return forecastDayCount >= MINIMUM_WEATHER_FORECAST_DAYS;
 }
 
 export function isHistoryTimelineIndexable(entryCount: number, url: string): boolean {

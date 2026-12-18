@@ -60,7 +60,7 @@ public sealed class ParkItemImagesSitemapSectionProvider : ISitemapSectionProvid
         {
             if (!visibleParkById.TryGetValue(item.ParkId, out Park? parentPark) ||
                 !itemImageSummaries.TryGetValue(item.Id!, out PublishedImageOwnerSummary? imageSummary) ||
-                !SeoPageValuePolicy.IsImageGalleryIndexable(imageSummary.Count))
+                !SeoPageValuePolicy.IsParkItemImageGalleryPageIndexable())
             {
                 continue;
             }
