@@ -1,3 +1,4 @@
+using AmusementPark.Application.Features.Seo.Services;
 using AmusementPark.Core.Domain.Parks;
 using AmusementPark.Core.Domain.Images;
 using AmusementPark.Core.Domain.Videos;
@@ -17,7 +18,11 @@ public sealed record PublicSeoParkItemSnapshot(
     DateTime? ClosingDate = null,
     bool HasPosition = false,
     string? OpeningDateText = null,
-    string? ClosingDateText = null)
+    string? ClosingDateText = null,
+    ParkItemCategory Category = ParkItemCategory.Other,
+    bool IsPublishable = false,
+    bool HasTechnicalCharacteristics = false,
+    IReadOnlyDictionary<string, int>? DescriptionLengthByLanguage = null)
 {
     public static PublicSeoParkItemSnapshot? FromParkItem(ParkItem? item)
     {
@@ -40,7 +45,11 @@ public sealed record PublicSeoParkItemSnapshot(
             item.Position is not null
                 && !(Math.Abs(item.Position.Latitude) < double.Epsilon && Math.Abs(item.Position.Longitude) < double.Epsilon),
             item.AttractionDetails?.OpeningDateText,
-            item.AttractionDetails?.ClosingDateText);
+            item.AttractionDetails?.ClosingDateText,
+            item.Category,
+            item.EvaluateContentQuality().IsPublishable,
+            SeoPageValuePolicy.HasParkItemTechnicalCharacteristics(item.AttractionDetails),
+            SeoPageValuePolicy.MeasureParkItemDescriptionLengths(item.Descriptions));
     }
 
     public static IReadOnlyCollection<PublicSeoParkItemSnapshot> FromParkItems(IEnumerable<ParkItem?> items)

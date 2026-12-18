@@ -1,5 +1,6 @@
 using AmusementPark.Core.Domain.Parks;
 using AmusementPark.Core.Geo;
+using AmusementPark.Core.Localization;
 using AmusementPark.WebAPI.Contracts.Common;
 using AmusementPark.WebAPI.Contracts.ParkItems;
 using AmusementPark.WebAPI.Mappers;
@@ -159,5 +160,31 @@ public sealed class ParkItemsHttpMappersTests
         Assert.Equal("Rangée arrière", condition.ScopeDetail);
         Assert.Equal(new DateOnly(2026, 4, 1), condition.EffectiveFrom);
         Assert.Equal(new DateOnly(2026, 11, 2), condition.EffectiveTo);
+    }
+
+    [Theory]
+    [InlineData(ParkItemType.RollerCoaster, true, true)]
+    [InlineData(ParkItemType.Attraction, true, false)]
+    [InlineData(ParkItemType.RollerCoaster, false, false)]
+    public void ToHttp_ShouldExposeDomainPublishableEligibility(ParkItemType type, bool hasDescription, bool expected)
+    {
+        ParkItem parkItem = new ParkItem
+        {
+            Id = "item-1",
+            ParkId = "park-1",
+            Name = "Big Coaster",
+            Category = ParkItemCategory.Attraction,
+            Type = type,
+            IsVisible = true,
+            AdminReviewStatus = AdminReviewStatus.Validated,
+            Descriptions = hasDescription
+                ? new List<LocalizedText> { new LocalizedText("fr", "Description") }
+                : new List<LocalizedText>(),
+        };
+
+        ParkItemDto result = parkItem.ToHttp();
+
+        Assert.Equal(expected, result.IsPublishable);
+        Assert.Equal(parkItem.EvaluateContentQuality().IsPublishable, result.IsPublishable);
     }
 }

@@ -108,8 +108,9 @@ public sealed class PublicSeoUrlResolver
 
             IReadOnlyCollection<PublicSeoParkZoneSnapshot> parentZones = PublicSeoUrlResolver.MergeZoneSnapshots(parentZonesByParkId.GetValueOrDefault(item.ParkId) ?? Array.Empty<PublicSeoParkZoneSnapshot>(), update.PreviousParkZones.Where(zone => string.Equals(zone.ParkId, item.ParkId, StringComparison.OrdinalIgnoreCase)), update.CurrentParkZones.Where(zone => string.Equals(zone.ParkId, item.ParkId, StringComparison.OrdinalIgnoreCase)));
             PublicSeoUrlResolverRoutesExtensions.AddZoneImpactUrls(relativePaths, languages, parentPark, new[] { item }, parentZones);
-            PublicSeoUrlResolverRoutesExtensions.AddParkItemDetailUrls(relativePaths, languages, parentPark, item);
-            bool itemHasImages = SeoPageValuePolicy.IsImageGalleryIndexable(await this.GetPublishedImageCountAsync(ImageOwnerType.ParkItem, ImageCategory.ParkItem, item.Id, imageCountByKey, cancellationToken));
+            int itemImageCount = await this.GetPublishedImageCountAsync(ImageOwnerType.ParkItem, ImageCategory.ParkItem, item.Id, imageCountByKey, cancellationToken);
+            PublicSeoUrlResolverRoutesExtensions.AddParkItemDetailUrls(relativePaths, PublicSeoUrlResolver.ResolveIndexableItemLanguages(item, languages, itemImageCount > 0), parentPark, item);
+            bool itemHasImages = SeoPageValuePolicy.IsImageGalleryIndexable(itemImageCount);
             if (itemHasImages)
             {
                 PublicSeoUrlResolverRoutesExtensions.AddParkImageUrls(relativePaths, languages, parentPark);
@@ -118,9 +119,9 @@ public sealed class PublicSeoUrlResolver
         }
 
         IReadOnlyCollection<PublicSeoVideoSnapshot> videoSnapshots = PublicSeoUrlResolver.MergeVideoSnapshots(update.PreviousVideos, update.CurrentVideos);
-        await this.AddVideoImpactUrlsAsync(relativePaths, languages, videoSnapshots, update, cancellationToken);
+        await this.AddVideoImpactUrlsAsync(relativePaths, languages, videoSnapshots, update, imageCountByKey, cancellationToken);
         IReadOnlyCollection<PublicSeoImageSnapshot> imageSnapshots = PublicSeoUrlResolverImagesExtensions.MergeImageSnapshots(update.PreviousImages, update.CurrentImages);
-        await this.AddImageImpactUrlsAsync(relativePaths, languages, imageSnapshots, update, cancellationToken);
+        await this.AddImageImpactUrlsAsync(relativePaths, languages, imageSnapshots, update, imageCountByKey, cancellationToken);
         return relativePaths.OrderBy(static path => path, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
@@ -150,8 +151,8 @@ public sealed class PublicSeoUrlResolver
         PublicSeoUrlResolverRoutesExtensions.AddZoneImpactUrls(relativePaths, languages, park, currentPublicItems, zones);
         foreach (PublicSeoParkItemSnapshot item in currentPublicItems)
         {
-            PublicSeoUrlResolverRoutesExtensions.AddParkItemDetailUrls(relativePaths, languages, park, item);
             int itemImageCount = await this.GetPublishedImageCountAsync(ImageOwnerType.ParkItem, ImageCategory.ParkItem, item.Id, imageCountByKey, cancellationToken);
+            PublicSeoUrlResolverRoutesExtensions.AddParkItemDetailUrls(relativePaths, PublicSeoUrlResolver.ResolveIndexableItemLanguages(item, languages, itemImageCount > 0), park, item);
             if (SeoPageValuePolicy.IsImageGalleryIndexable(itemImageCount))
             {
                 PublicSeoUrlResolverRoutesExtensions.AddParkItemImageUrls(relativePaths, languages, park, item);
@@ -208,7 +209,7 @@ public sealed class PublicSeoUrlResolver
         parkItems.Add(snapshot);
     }
 
-    internal async Task AddVideoImpactUrlsAsync(HashSet<string> relativePaths, IReadOnlyCollection<string> languages, IReadOnlyCollection<PublicSeoVideoSnapshot> videoSnapshots, PublicSeoUpdate update, CancellationToken cancellationToken)
+    internal async Task AddVideoImpactUrlsAsync(HashSet<string> relativePaths, IReadOnlyCollection<string> languages, IReadOnlyCollection<PublicSeoVideoSnapshot> videoSnapshots, PublicSeoUpdate update, Dictionary<string, int> imageCountByKey, CancellationToken cancellationToken)
     {
         IReadOnlyCollection<PublicSeoVideoSnapshot> publicVideos = videoSnapshots.Where(PublicSeoUrlResolver.IsPublicVideo).ToList();
         if (publicVideos.Count == 0)
@@ -250,7 +251,8 @@ public sealed class PublicSeoUrlResolver
             }
 
             PublicSeoUrlResolverRoutesExtensions.AddParkDetailUrls(relativePaths, languages, park);
-            PublicSeoUrlResolverRoutesExtensions.AddParkItemDetailUrls(relativePaths, languages, park, item);
+            int itemImageCount = await this.GetPublishedImageCountAsync(ImageOwnerType.ParkItem, ImageCategory.ParkItem, item.Id, imageCountByKey, cancellationToken);
+            PublicSeoUrlResolverRoutesExtensions.AddParkItemDetailUrls(relativePaths, PublicSeoUrlResolver.ResolveIndexableItemLanguages(item, languages, itemImageCount > 0), park, item);
             IReadOnlyCollection<string> videoLanguages = PublicSeoUrlResolver.ResolveVisibleLanguages(video, languages);
             PublicSeoUrlResolverRoutesExtensions.AddParkItemVideoUrls(relativePaths, videoLanguages, park, item);
             PublicSeoUrlResolverRoutesExtensions.AddParkItemVideoDetailUrls(relativePaths, videoLanguages, park, item, video);
@@ -401,7 +403,31 @@ public sealed class PublicSeoUrlResolver
 
     internal static string BuildItemRouteKey(PublicSeoParkItemSnapshot item)
     {
-        return $"{item.ParkId}:{item.Id}:{item.ZoneId}:{SeoSlugService.ToSlug(item.Name, "item")}:{item.IsVisible}:{item.Status}:{item.AdminReviewStatus}:{item.OpeningDate?.Ticks}:{item.ClosingDate?.Ticks}:{item.OpeningDateText}:{item.ClosingDateText}:{item.HasPosition}";
+        string descriptionLengths = item.DescriptionLengthByLanguage is null
+            ? string.Empty
+            : string.Join(";", item.DescriptionLengthByLanguage.OrderBy(static pair => pair.Key, StringComparer.Ordinal).Select(static pair => $"{pair.Key}={pair.Value}"));
+        return $"{item.ParkId}:{item.Id}:{item.ZoneId}:{SeoSlugService.ToSlug(item.Name, "item")}:{item.IsVisible}:{item.Status}:{item.AdminReviewStatus}:{item.OpeningDate?.Ticks}:{item.ClosingDate?.Ticks}:{item.OpeningDateText}:{item.ClosingDateText}:{item.HasPosition}:{item.Category}:{item.IsPublishable}:{item.HasTechnicalCharacteristics}:{descriptionLengths}";
+    }
+
+    /// <summary>
+    /// Langues dans lesquelles la fiche element passe le seuil de valeur :
+    /// seules ces URL sont soumises a IndexNow, comme seules elles figurent
+    /// au sitemap et sont indexables cote front. Un element qui sort du seuil
+    /// voit donc son ancienne URL soumise une fois via son snapshot precedent,
+    /// sans resoumission de masse des retraits.
+    /// </summary>
+    internal static IReadOnlyCollection<string> ResolveIndexableItemLanguages(PublicSeoParkItemSnapshot item, IReadOnlyCollection<string> languages, bool hasPhoto)
+    {
+        return languages
+            .Where(language => SeoPageValuePolicy.IsParkItemIndexable(
+                item.Category,
+                item.IsPublishable,
+                hasPhoto,
+                item.HasTechnicalCharacteristics,
+                item.DescriptionLengthByLanguage?.GetValueOrDefault(language, 0) ?? 0,
+                item.Status,
+                item.AdminReviewStatus))
+            .ToList();
     }
 
     internal static string BuildVideoRouteKey(PublicSeoVideoSnapshot video)

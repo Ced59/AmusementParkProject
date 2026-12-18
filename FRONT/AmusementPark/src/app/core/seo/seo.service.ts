@@ -25,12 +25,14 @@ import { HreflangService } from './hreflang.service';
 import { JsonLdService } from './json-ld.service';
 import { buildCanonicalVideoRouteRedirectPath } from './legacy-video-route.helpers';
 import { SeoAlternateLink, SeoRouteData } from './models/seo-route-data.model';
-import { SEO_DEFAULT_LANGUAGE } from './seo-languages';
+import { SEO_DEFAULT_LANGUAGE, SEO_LANGUAGES, SeoLanguageDefinition } from './seo-languages';
 import {
   MINIMUM_INDEXABLE_COLLECTION_ENTRIES,
+  ParkItemSeoValueSignals,
   isCollectionIndexable,
   isHistoryTimelineIndexable,
-  isImageGalleryIndexable
+  isImageGalleryIndexable,
+  resolveIndexableParkItemLanguages
 } from './seo-page-value-policy';
 import { SeoRoutePolicyService } from './seo-route-policy.service';
 import { normalizeSeoDescription, normalizeSeoText, truncateSeoText } from './seo-text.utils';
@@ -2757,16 +2759,31 @@ export class SeoService {
     const descriptionFallback: string = specSummary
       ? this.buildParkItemSpecDescription(normalizedLanguage, detail.name, parkLabel, specSummary)
       : copy.description(detail.name, parkLabel, specSummary);
+    const indexableLanguages: string[] = detail.seoSignals
+      ? resolveIndexableParkItemLanguages(
+        {
+          category: detail.category,
+          isPublishable: detail.seoSignals.isPublishable,
+          hasPhoto: detail.seoSignals.hasPhoto,
+          hasTechnicalCharacteristics: detail.seoSignals.hasTechnicalCharacteristics,
+          descriptionLengthByLanguage: detail.seoSignals.descriptionLengthByLanguage,
+          status: detail.seoSignals.status,
+          adminReviewStatus: detail.seoSignals.adminReviewStatus
+        } satisfies ParkItemSeoValueSignals,
+        SEO_LANGUAGES.map((language: SeoLanguageDefinition): string => language.language)
+      )
+      : [];
+    const isIndexable: boolean = !this.hasQueryString(url) && indexableLanguages.includes(normalizedLanguage);
 
     this.apply({
       title,
       description: truncateSeoText(normalizeSeoDescription(detail.description, descriptionFallback), 160),
       canonicalUrl: this.canonicalUrlService.buildCanonicalFromCurrentUrl(seoUrl),
-      robots: 'index,follow',
-      alternates: this.hreflangService.buildAlternates(seoUrl),
+      robots: isIndexable ? 'index,follow' : 'noindex,follow',
+      alternates: isIndexable ? this.hreflangService.buildAlternates(seoUrl, indexableLanguages) : [],
       imageUrl: this.resolveImageIdAbsoluteUrl(detail.heroPhoto?.imageId) ?? undefined,
       imageAlt: detail.name,
-      jsonLd: this.buildParkItemDetailJsonLd(detail, seoUrl)
+      jsonLd: isIndexable ? this.buildParkItemDetailJsonLd(detail, seoUrl) : []
     });
   }
 
