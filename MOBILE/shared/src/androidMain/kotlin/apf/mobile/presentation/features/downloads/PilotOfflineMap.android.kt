@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
@@ -227,7 +228,9 @@ internal actual fun PilotOfflineMapSurface(
                     fontSize = 10.5.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier
+                        .widthIn(max = 150.dp)
                         .offset { IntOffset(placement.x.roundToInt(), placement.y.roundToInt()) }
                         .background(labelBackground, RoundedCornerShape(4.dp))
                         .padding(horizontal = 4.dp, vertical = 1.dp),

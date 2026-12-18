@@ -95,6 +95,7 @@ class PilotLocalMapStateTest {
             assertFalse(style.contains("raster"), style)
         }
         assertTrue(style.contains(PILOT_MAP_GRID_LAYER))
+            assertTrue(style.contains("[\"zoom\"]"), style)
         assertTrue(style.contains(PILOT_MAP_EXTENT_LINE_LAYER))
         assertTrue(pilotLocalMapStyle(markers, dark = false).contains("#E9EFE2"))
         assertTrue(pilotLocalMapStyle(markers, dark = true).contains("#151A17"))

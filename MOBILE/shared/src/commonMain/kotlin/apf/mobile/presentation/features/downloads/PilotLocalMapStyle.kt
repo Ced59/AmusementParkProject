@@ -153,7 +153,7 @@ internal fun pilotLocalMapStyle(markers: List<PilotMapMarker>, dark: Boolean): S
                     }
                     putJsonArray("circle-radius") {
                         add("interpolate"); add(kotlinx.serialization.json.buildJsonArray { add("linear") })
-                        add("zoom"); add(14); add(4); add(17); add(6); add(19); add(8)
+                        add(kotlinx.serialization.json.buildJsonArray { add("zoom") }); add(14); add(4); add(17); add(6); add(19); add(8)
                     }
                     put("circle-stroke-color", if (dark) "#151A17" else "#FFFFFF")
                     put("circle-stroke-width", 1.5)
