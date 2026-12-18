@@ -257,9 +257,9 @@ describe('HomeViewComponent', () => {
       isClosedDefinitively: false, isOpenToVisitors: true,
     };
     fixture.componentInstance.heroFeaturedParks = signal<ParkCardModel[]>([spotlightPark]).asReadonly();
-    fixture.componentInstance.featuredParks = signal<HomeFeaturedParkCardModel[]>([
+    fixture.componentInstance.heroPhotoPark = signal<HomeFeaturedParkCardModel | null>(
       createFeaturedParkCard('park-featured', 'Featured Park', 'photo-featured'),
-    ]).asReadonly();
+    ).asReadonly();
     fixture.componentInstance.hasPerformedSearch = signal(false).asReadonly();
 
     fixture.detectChanges();
@@ -285,9 +285,7 @@ describe('HomeViewComponent', () => {
       isClosedDefinitively: false, isOpenToVisitors: true,
     };
     fixture.componentInstance.heroFeaturedParks = signal<ParkCardModel[]>([spotlightPark]).asReadonly();
-    fixture.componentInstance.featuredParks = signal<HomeFeaturedParkCardModel[]>([
-      createFeaturedParkCard('park-featured', 'Featured Park', null),
-    ]).asReadonly();
+    fixture.componentInstance.heroPhotoPark = signal<HomeFeaturedParkCardModel | null>(null).asReadonly();
     fixture.componentInstance.hasPerformedSearch = signal(false).asReadonly();
 
     fixture.detectChanges();
@@ -317,6 +315,7 @@ function createComponent(
   component.featuredState = readyState;
   component.featuredParks = signal([]).asReadonly();
   component.heroFeaturedParks = signal([]).asReadonly();
+  component.heroPhotoPark = signal<HomeFeaturedParkCardModel | null>(null).asReadonly();
   component.searchState = readyState;
   component.results = signal(results).asReadonly();
   component.pagination = signal(null).asReadonly();

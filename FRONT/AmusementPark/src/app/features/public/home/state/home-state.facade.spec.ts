@@ -34,7 +34,7 @@ function createPark(id: string): Park {
   };
 }
 
-function createFeaturedPark(id: string): HomeFeaturedParkModel {
+function createFeaturedPark(id: string, photoImageId: string | null = null): HomeFeaturedParkModel {
   return {
     id,
     name: id,
@@ -45,6 +45,7 @@ function createFeaturedPark(id: string): HomeFeaturedParkModel {
     descriptions: [{ languageCode: 'en', value: '<p>Featured park.</p>' }],
     city: 'Paris',
     currentLogoImageId: null,
+    photoImageId,
     isManualFeatured: true,
     isSponsoredFeatured: false,
     countsByCategory: [],
@@ -140,7 +141,7 @@ describe('HomeStateFacade', () => {
 
   it('excludes spotlight parks from the featured list once both are loaded', () => {
     homePort.featuredResponse$ = of([
-      createFeaturedPark('park-1'),
+      createFeaturedPark('park-1', 'photo-1'),
       createFeaturedPark('park-2'),
     ]);
 
@@ -148,6 +149,9 @@ describe('HomeStateFacade', () => {
 
     expect(facade.heroParks().map((park) => park.id)).toEqual(['park-1']);
     expect(facade.featuredParks().map((park) => park.id)).toEqual(['park-2']);
+    // La photo du hero reste celle du parc mis en avant, même dédupliqué.
+    expect(facade.heroPhotoPark()?.id).toBe('park-1');
+    expect(facade.heroPhotoPark()?.photoImageId).toBe('photo-1');
   });
 
   it('still loads featured parks when hero loading fails', () => {

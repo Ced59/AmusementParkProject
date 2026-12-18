@@ -72,6 +72,7 @@ export class HomeViewComponent {
   @Input() featuredState!: Signal<ScreenState<unknown, string>>;
   @Input() featuredParks!: Signal<HomeFeaturedParkCardModel[]>;
   @Input() heroFeaturedParks!: Signal<ParkCardModel[]>;
+  @Input() heroPhotoPark!: Signal<HomeFeaturedParkCardModel | null>;
   @Input() searchState!: Signal<ScreenState<unknown, string>>;
   @Input() results!: Signal<SearchResultItem[]>;
   @Input() pagination!: Signal<PaginationContract | null>;
@@ -89,13 +90,6 @@ export class HomeViewComponent {
 
   protected get searchSuggestions(): SearchResultItem[] {
     return this.results().slice(0, 5);
-  }
-
-  // Photo du hero : premier parc mis en avant (home-featured) disposant d'une
-  // photo publiée de catégorie Park. Le tirage spotlight ne sert jamais de
-  // source (ni logo ni image générée) ; sans photo featured, fond uni actuel.
-  protected get heroPhotoPark(): HomeFeaturedParkCardModel | null {
-    return this.featuredParks().find((park: HomeFeaturedParkCardModel) => !!park.photoImageId?.trim()) ?? null;
   }
 
   protected get hasActiveSearch(): boolean {

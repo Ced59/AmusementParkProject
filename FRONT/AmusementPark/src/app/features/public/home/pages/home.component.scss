@@ -880,6 +880,10 @@ app-pagination {
     line-height: 1.1;
   }
 
+  .home-hero-stat span {
+    overflow-wrap: anywhere;
+  }
+
   :host ::ng-deep .home-hero__search .app-search-panel {
     gap: 0;
   }

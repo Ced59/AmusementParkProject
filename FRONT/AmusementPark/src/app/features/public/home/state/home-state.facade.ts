@@ -79,6 +79,12 @@ export class HomeStateFacade {
     return parks.filter((park: HomeFeaturedParkCardModel) => !park.id || !heroParkIds.has(park.id));
   });
 
+  // Photo du hero : premier parc mis en avant avec photo publiée, choisi sur
+  // la réponse featured brute, avant exclusion des doublons du spotlight.
+  public readonly heroPhotoPark: Signal<HomeFeaturedParkCardModel | null> = computed(() =>
+    this.featuredStateStore.data()?.parks.find(
+      (park: HomeFeaturedParkCardModel) => !!park.photoImageId?.trim()) ?? null);
+
   public readonly statsState = this.statsStateStore.state;
   public readonly homeStats: Signal<HomeStatsModel | null> = computed(() => this.statsStateStore.data()?.stats ?? null);
 
