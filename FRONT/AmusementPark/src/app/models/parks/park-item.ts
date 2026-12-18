@@ -20,6 +20,13 @@ export interface ParkItem {
   attractionDetails?: AttractionDetails | null;
   attractionLocations?: AttractionLocations | null;
   isVisible?: boolean;
+  /**
+   * Éligibilité de publication calculée par le domaine côté API
+   * (`ParkItem.EvaluateContentQuality().IsPublishable`), fournie dans le
+   * contrat public. Le front ne la recalcule jamais : champ absent ou
+   * `false` = non éligible (noindex, hors sitemap).
+   */
+  isPublishable?: boolean;
   adminReviewStatus?: AdminReviewStatus;
   rating?: RatingSummary | null;
   mainImageId?: string | null;

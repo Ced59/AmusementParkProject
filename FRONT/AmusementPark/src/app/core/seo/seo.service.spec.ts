@@ -4,7 +4,10 @@ import { TestBed } from '@angular/core/testing';
 import { SeoService } from './seo.service';
 import { ParkDetailViewModel } from '@features/public/parks/models/park-detail-view.model';
 import { ParkReferenceDetailViewModel } from '@features/public/parks/models/park-reference-detail-view.model';
-import { ParkItemDetailViewModel } from '@features/public/park-items/models/park-item-detail-view.model';
+import {
+  ParkItemDetailSeoSignalsViewModel,
+  ParkItemDetailViewModel
+} from '@features/public/park-items/models/park-item-detail-view.model';
 import {
   HistoryArticlePageViewModel,
   HistoryTimelinePageViewModel,
@@ -444,9 +447,9 @@ describe('SeoService', () => {
     expect(readJsonLdScripts().find(value => value['name'] === 'Starfish')?.['description']).toBe('Starfish était un manège circulaire.');
   });
 
-  it.each(['Planned', 'UnderConstruction', 'Cancelled'] as const)('keeps a %s park item generic even when its category describes a business', parkStatus => {
+  it.each(['Planned', 'UnderConstruction', 'Cancelled'] as const)('keeps a %s park item generic', parkStatus => {
     const detail: ParkItemDetailViewModel = buildParkItemDetail({
-      category: 'Hotel',
+      category: 'Attraction',
       parkName: 'Future Park',
       parkStatus,
       parkLink: ['/fr/park/park-1/future-park'],
@@ -477,7 +480,7 @@ describe('SeoService', () => {
   it.each([
     ['fr', 'fr_FR'], ['en', 'en_US'], ['de', 'de_DE'], ['nl', 'nl_NL'],
     ['it', 'it_IT'], ['es', 'es_ES'], ['pl', 'pl_PL'], ['pt', 'pt_PT']
-  ])('describes a service as a place while preserving localized SEO in %s', (language, locale) => {
+  ])('keeps a service noindex without alternates or JSON-LD while preserving localized SEO in %s', (language, locale) => {
     const path = `/${language}/park/park-1/beech-bend/item/item-1/lost-found`;
     const detail = buildParkItemDetail({
       category: 'Service', name: 'Lost & Found', parkName: 'Beech Bend',
@@ -487,50 +490,96 @@ describe('SeoService', () => {
 
     service.applyParkItemDetailSeo(detail, language, path);
 
-    expect(readJsonLdScripts().find(value => value['name'] === detail.name)).toMatchObject({
-      '@type': 'Place', name: 'Lost & Found', description: detail.description,
-      containedInPlace: { '@type': 'AmusementPark', name: 'Beech Bend' }
-    });
-    expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
+    expect(readJsonLdScripts()).toEqual([]);
+    expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
     expect(readMetaContent('meta[name="description"]')).toBe(detail.description);
     expect(readMetaContent('meta[property="og:locale"]')).toBe(locale);
     expect(readMetaContent('meta[property="og:url"]')).toBe(`http://localhost:4200${path}`);
     expect(readCanonicalHref()).toBe(`http://localhost:4200${path}`);
-    expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(9);
-    const breadcrumb = readJsonLdScripts().find(value => value['@type'] === 'BreadcrumbList');
-    expect(breadcrumb?.['itemListElement']).toContainEqual(expect.objectContaining({ name: 'Beech Bend' }));
+    expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
     if (language === 'en') {
       expect(documentRef.title).toBe('Guide to Lost & Found at Beech Bend — Amusement Parks');
     }
   });
 
   it.each([
-    ['Attraction', 'TouristAttraction'], ['Restaurant', 'FoodEstablishment'],
-    ['Hotel', 'LodgingBusiness'], ['Shop', 'Store']
-  ] as const)('uses the supplied %s category in entity JSON-LD', (category, schemaType) => {
+    ['Attraction', 'TouristAttraction'], ['Animal', 'Thing'], ['Show', 'Thing']
+  ] as const)('uses the supplied %s category in entity JSON-LD for indexable items', (category, schemaType) => {
     service.applyParkItemDetailSeo(buildParkItemDetail({ category, manufacturerName: 'Recorded manufacturer' }), 'en', '/en/park/park-1/demo/item/item-1/demo');
     const itemJsonLd = readJsonLdScripts().find(value => value['name'] === 'Demo Item');
     expect(itemJsonLd).toMatchObject({ '@type': schemaType });
     expect(itemJsonLd).not.toHaveProperty('manufacturer');
+    expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
+    expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(9);
   });
 
-  it.each(['Animal', 'Show', 'Transport', 'Other'] as const)('keeps ambiguous %s metadata generic without inventing place or product properties', category => {
-    service.applyParkItemDetailSeo(buildParkItemDetail({
-      category, parkName: 'Old Park', parkStatus: 'ClosedDefinitively', manufacturerName: 'Recorded name', description: null
-    }), 'en', '/en/park/park-1/old/item/item-1/demo');
+  it.each(['Restaurant', 'Hotel', 'Shop', 'Service', 'Transport', 'Other'] as const)(
+    'keeps a rich %s item noindex without alternates or JSON-LD',
+    category => {
+      service.applyParkItemDetailSeo(buildParkItemDetail({
+        category, parkName: 'Old Park', parkStatus: 'ClosedDefinitively', manufacturerName: 'Recorded name', description: null
+      }), 'en', '/en/park/park-1/old/item/item-1/demo');
 
-    expect(readJsonLdScripts().find(value => value['name'] === 'Demo Item')).toEqual({
-      '@context': 'https://schema.org', '@type': 'Thing', name: 'Demo Item',
-      url: 'http://localhost:4200/en/park/park-1/old/item/item-1/demo'
+      expect(readJsonLdScripts()).toEqual([]);
+      expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
+      expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
+      expect(readCanonicalHref()).toBe('http://localhost:4200/en/park/park-1/old/item/item-1/demo');
+    }
+  );
+
+  it('limits alternates to indexable languages and noindexes the other languages', () => {
+    const detail: ParkItemDetailViewModel = buildParkItemDetail({
+      seoSignals: buildParkItemSeoSignals({
+        descriptionLengthByLanguage: { fr: 320, en: 120 }
+      })
     });
+
+    service.applyParkItemDetailSeo(detail, 'fr', '/fr/park/park-1/demo/item/item-1/demo');
+
+    expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
+    const alternates: HTMLLinkElement[] = Array.from(
+      documentRef.head.querySelectorAll<HTMLLinkElement>('link[rel="alternate"]')
+    );
+    expect(alternates.map((link: HTMLLinkElement): string | null => link.getAttribute('hreflang')))
+      .toEqual(['fr', 'x-default']);
+    expect(alternates[1].href).toBe('http://localhost:4200/fr/park/park-1/demo/item/item-1/demo');
+
+    service.applyParkItemDetailSeo(detail, 'en', '/en/park/park-1/demo/item/item-1/demo');
+
+    expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
+    expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
+    expect(readJsonLdScripts()).toEqual([]);
+  });
+
+  it.each([
+    ['query string', buildParkItemSeoSignals(), '/fr/park/park-1/demo/item/item-1/demo?from=search'],
+    ['not publishable', buildParkItemSeoSignals({ isPublishable: false }), '/fr/park/park-1/demo/item/item-1/demo'],
+    ['no photo and no technical characteristics', buildParkItemSeoSignals({ hasPhoto: false, hasTechnicalCharacteristics: false }), '/fr/park/park-1/demo/item/item-1/demo'],
+    ['closed definitively', buildParkItemSeoSignals({ status: 'ClosedDefinitively' }), '/fr/park/park-1/demo/item/item-1/demo'],
+    ['not relevant', buildParkItemSeoSignals({ adminReviewStatus: 'NotRelevant' }), '/fr/park/park-1/demo/item/item-1/demo']
+  ])('noindexes an attraction below the value threshold (%s)', (_label, seoSignals, url) => {
+    service.applyParkItemDetailSeo(buildParkItemDetail({ seoSignals }), 'fr', url);
+
+    expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
+    expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
+    expect(readJsonLdScripts()).toEqual([]);
+  });
+
+  it('keeps a removed attraction indexable like the sitemap', () => {
+    service.applyParkItemDetailSeo(
+      buildParkItemDetail({ seoSignals: buildParkItemSeoSignals({ status: 'Removed' }) }),
+      'fr',
+      '/fr/park/park-1/demo/item/item-1/demo'
+    );
+
     expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
   });
 
-  it('preserves the lifecycle context of an established closed service', () => {
-    service.applyParkItemDetailSeo(buildParkItemDetail({ category: 'Service', parkName: 'Old Park', parkStatus: 'ClosedDefinitively' }),
+  it('preserves the lifecycle context of an established closed attraction', () => {
+    service.applyParkItemDetailSeo(buildParkItemDetail({ category: 'Attraction', parkName: 'Old Park', parkStatus: 'ClosedDefinitively' }),
       'en', '/en/park/park-1/old/item/item-1/demo');
     expect(readJsonLdScripts().find(value => value['name'] === 'Demo Item')).toMatchObject({
-      '@type': 'Place', containedInPlace: { '@type': 'AmusementPark', name: 'Old Park' },
+      '@type': 'TouristAttraction', containedInPlace: { '@type': 'AmusementPark', name: 'Old Park' },
       additionalProperty: { '@type': 'PropertyValue', name: 'parentParkLifecycleStatus', value: 'ClosedDefinitively' }
     });
   });
@@ -2528,6 +2577,23 @@ function buildParkDetail(
   } as ParkDetailViewModel;
 }
 
+function buildParkItemSeoSignals(
+  overrides: Partial<ParkItemDetailSeoSignalsViewModel> = {},
+): ParkItemDetailSeoSignalsViewModel {
+  return {
+    type: 'FlatRide',
+    isPublishable: true,
+    hasPhoto: true,
+    hasTechnicalCharacteristics: true,
+    descriptionLengthByLanguage: {
+      en: 320, fr: 320, es: 320, de: 320, it: 320, pl: 320, nl: 320, pt: 320
+    },
+    status: 'Operating',
+    adminReviewStatus: 'Validated',
+    ...overrides,
+  };
+}
+
 function buildParkItemDetail(
   overrides: Partial<ParkItemDetailViewModel> = {},
 ): ParkItemDetailViewModel {
@@ -2540,6 +2606,7 @@ function buildParkItemDetail(
     parkLink: null,
     manufacturerName: null,
     heroPhoto: null,
+    seoSignals: buildParkItemSeoSignals(),
     ...overrides,
   } as ParkItemDetailViewModel;
 }

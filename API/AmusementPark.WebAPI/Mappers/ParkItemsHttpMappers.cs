@@ -129,6 +129,7 @@ internal static class ParkItemsHttpMappers
             AttractionDetails = value.AttractionDetails?.ToHttp(),
             AttractionLocations = value.AttractionLocations?.ToHttp(),
             IsVisible = value.IsVisible,
+            IsPublishable = value.EvaluateContentQuality().IsPublishable,
             AdminReviewStatus = value.AdminReviewStatus.ToHttp(),
             Rating = rating?.ToHttp(),
         };

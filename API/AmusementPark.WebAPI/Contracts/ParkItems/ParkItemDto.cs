@@ -35,6 +35,13 @@ public sealed class ParkItemDto
 
     public bool IsVisible { get; set; } = true;
 
+    /// <summary>
+    /// Éligibilité de publication calculée par le domaine
+    /// (<c>ParkItem.EvaluateContentQuality().IsPublishable</c>). Le front
+    /// consomme ce signal pour le seuil SEO sans recalculer la règle métier.
+    /// </summary>
+    public bool IsPublishable { get; set; }
+
     public AdminReviewStatusDto AdminReviewStatus { get; set; } = AdminReviewStatusDto.Validated;
 
     public RatingSummaryDto? Rating { get; set; }
