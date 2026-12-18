@@ -109,4 +109,9 @@
     <string name="pilot_direction_south_west">południowy zachód</string>
     <string name="pilot_direction_west">zachód</string>
     <string name="pilot_direction_north_west">północny zachód</string>
+    <string name="pilot_plan">Plan</string>
+    <string name="pilot_plan_title">Oficjalny plan</string>
+    <string name="pilot_plan_rights_absent">Brak autoryzowanego oficjalnego planu w tym pobraniu.</string>
+    <string name="pilot_plan_fallback">Oficjalny plan nie należy do praw metadanych Essential, więc nic tu nie jest pobierane ani pokazywane. Użyj mapy znaczników lub listy z tymi samymi miejscami.</string>
+    <string name="pilot_plan_no_gps">Pozycja GPS nigdy nie jest rysowana na planie niezwalidowanym jako georeferencyjny.</string>
 </resources>

@@ -109,4 +109,9 @@
     <string name="pilot_direction_south_west">sud-ovest</string>
     <string name="pilot_direction_west">ovest</string>
     <string name="pilot_direction_north_west">nord-ovest</string>
+    <string name="pilot_plan">Mappa</string>
+    <string name="pilot_plan_title">Mappa ufficiale</string>
+    <string name="pilot_plan_rights_absent">Nessuna mappa ufficiale autorizzata in questo download.</string>
+    <string name="pilot_plan_fallback">La mappa ufficiale non fa parte dei diritti sui metadati Essential, quindi qui non viene scaricato né mostrato nulla. Usa la mappa dei marcatori o l'elenco, con gli stessi luoghi.</string>
+    <string name="pilot_plan_no_gps">Nessuna posizione GPS viene mai disegnata su una mappa non convalidata come georeferenziata.</string>
 </resources>

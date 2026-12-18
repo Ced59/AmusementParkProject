@@ -128,6 +128,7 @@ Chemins relatifs à [presentation/](shared/src/commonMain/kotlin/apf/mobile/pres
 | Gestion locale | features/downloads/PilotInstalledUiState.kt, PilotInstalledStateHolder.kt | StateFlow, ouverture, retrait et nettoyage, cycle de vie Moi |
 | Catalogue local / fiches élément | features/downloads/PilotLocalCatalog.kt | Recherche, filtre catégorie et fiche élément depuis le pack vérifié, hors connexion |
 | Carte locale / marqueurs offline | features/downloads/PilotOfflineMap.kt (+ actual Android MapLibre / iOS indisponible), PilotLocalMapState.kt, PilotLocalMapStyle.kt | Bascule Carte/Liste, marqueurs des points « position » du pack vérifié sur fond uni local (aucune tuile ni réseau, droits DEC-019), tap marqueur vers la fiche, liste équivalente, GPS premier plan IMP-024 et repli si carte indisponible |
+| Plan officiel / lecteur borné droits | features/downloads/PilotOfficialPlanPanel.kt, PilotOfficialPlanState.kt | Mode Plan du catalogue local : fallback explicite droits absents (plan hors DEC-019, aucun plan réel téléchargé ni affiché), porte droits/format/taille/millésime/source et zoom pour un futur plan autorisé, aucun GPS sur plan non géoréférencé, repli carte/liste équivalents |
 | Menu inférieur | navigation/ApfNavigation.kt | ApfNavigation |
 | Racine / shell | app/ApfApp.kt, app/ApfShell.kt | ApfApp, ApfShell |
 | Session et coordination catalogue | features/catalog/CatalogStateHolder.kt, CatalogRoute.kt | CatalogStateHolder, CatalogRoute |

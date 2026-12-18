@@ -109,4 +109,9 @@
     <string name="pilot_direction_south_west">suroeste</string>
     <string name="pilot_direction_west">oeste</string>
     <string name="pilot_direction_north_west">noroeste</string>
+    <string name="pilot_plan">Plano</string>
+    <string name="pilot_plan_title">Plano oficial</string>
+    <string name="pilot_plan_rights_absent">Ningún plano oficial autorizado en esta descarga.</string>
+    <string name="pilot_plan_fallback">El plano oficial no forma parte de los derechos de metadatos Essential, así que aquí no se descarga ni se muestra nada. Usa el mapa de marcadores o la lista, con los mismos lugares.</string>
+    <string name="pilot_plan_no_gps">Nunca se dibuja una posición GPS sobre un plano no validado como georreferenciado.</string>
 </resources>

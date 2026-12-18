@@ -24,7 +24,12 @@ internal fun PilotLocalCatalog(summary: OfflineParkSummary) {
     val markers = remember(summary.items, summary.points) {
         PilotLocalMapState.markers(summary.items, summary.points)
     }
-    var mapMode by remember(summary.parkId, summary.expiresAtUtc) { mutableStateOf(markers.isNotEmpty()) }
+    // IMP-025: three local modes; the official plan stays a rights-gated
+    // fallback until an authorized plan exists (none in Essential).
+    var mode by remember(summary.parkId, summary.expiresAtUtc) {
+        mutableStateOf(if (markers.isNotEmpty()) "map" else "list")
+    }
+    val mapMode = mode == "map"
     // IMP-024: foreground GPS state lives here so the item sheet can show
     // the straight-line distance; it is memory-only and forgotten as soon
     // as the map is hidden (updates stop with the map surface).
@@ -40,10 +45,15 @@ internal fun PilotLocalCatalog(summary: OfflineParkSummary) {
     val selected = state.selected(summary.items)
     Column(Modifier.testTag("pilot:local-catalog"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ApfChoiceChip(stringResource(Res.string.pilot_map), mapMode, enabled = true,
-                modifier = Modifier.testTag("pilot:local-mode-map")) { mapMode = true }
-            ApfChoiceChip(stringResource(Res.string.pilot_list), !mapMode, enabled = true,
-                modifier = Modifier.testTag("pilot:local-mode-list")) { mapMode = false }
+            ApfChoiceChip(stringResource(Res.string.pilot_map), mode == "map", enabled = true,
+                modifier = Modifier.testTag("pilot:local-mode-map")) { mode = "map" }
+            ApfChoiceChip(stringResource(Res.string.pilot_list), mode == "list", enabled = true,
+                modifier = Modifier.testTag("pilot:local-mode-list")) { mode = "list" }
+            ApfChoiceChip(stringResource(Res.string.pilot_plan), mode == "plan", enabled = true,
+                modifier = Modifier.testTag("pilot:local-mode-plan")) { mode = "plan" }
+        }
+        if (mode == "plan") {
+            PilotOfficialPlanPanel(onShowMap = { mode = "map" }, onShowList = { mode = "list" })
         }
         if (mapMode) {
             PilotOfflineMap(markers,
@@ -89,7 +99,7 @@ internal fun PilotLocalCatalog(summary: OfflineParkSummary) {
                         primary = false, modifier = Modifier.testTag("pilot:local-close"))
                 })
         }
-        val showList = !mapMode || mapUnavailable || markers.isEmpty()
+        val showList = mode == "list" || (mapMode && (mapUnavailable || markers.isEmpty()))
         if (showList) {
         ApfField(state.query, { state = state.copy(query = it) }, stringResource(Res.string.pilot_local_search), enabled = true,
             modifier = Modifier.testTag("pilot:local-search"))
