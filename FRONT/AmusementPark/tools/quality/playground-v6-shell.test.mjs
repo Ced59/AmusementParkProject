@@ -149,7 +149,7 @@ test('the mobile navigation keeps every public entry and its conditional admin a
 });
 
 test('the Playground shell uses editorial width, flat navigation and safe mobile insets', () => {
-  assert.match(publicLayoutStyles, /--content-max-width:\s*clamp\(1160px, calc\(100vw - 96px\), 1400px\)/);
+  assert.match(publicLayoutStyles, /--content-max-width:\s*clamp\(1160px, calc\(100vw - 48px\), 1400px\)/);
   assert.match(publicLayoutStyles, /--content-wide-max-width:\s*1480px/);
   assert.match(navigationStyles, /grid-template-areas:\s*"brand actions"\s*"links links"/);
   assert.match(navigationStyles, /grid-template-rows:\s*minmax\(85px, auto\) auto/);
