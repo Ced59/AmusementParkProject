@@ -1,18 +1,6 @@
 package apf.mobile.presentation.features.downloads
 
 import android.Manifest
-import android.annotation.SuppressLint
-import android.content.Context
-import android.content.pm.PackageManager
-import android.hardware.Sensor
-import android.hardware.SensorEvent
-import android.hardware.SensorEventListener
-import android.hardware.SensorManager
-import android.location.Location
-import android.location.LocationListener
-import android.location.LocationManager
-import android.os.Bundle
-import android.os.Looper
 import android.view.MotionEvent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -61,7 +49,6 @@ import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import kotlin.math.roundToInt
-import kotlinx.coroutines.delay
 
 /** Android offline marker map (IMP-023) on MapLibre Native 13.0.2, the
  * version qualified by the IMP-005 spike, following its MapView lifecycle
@@ -79,17 +66,12 @@ import kotlinx.coroutines.delay
  * memory — never stored, never sent, no background location. The user
  * dot carries its accuracy radius; the compass heading is shown only
  * while the rotation sensor reports a reliable accuracy. */
-@SuppressLint("MissingPermission")
 @Composable
 internal actual fun PilotOfflineMapSurface(
     markers: List<PilotMapMarker>,
     dark: Boolean,
     recenterRequests: Int,
-    locationState: PilotLocationUiState,
-    locateRequests: Int,
-    centerOnUserRequests: Int,
-    stopLocationRequests: Int,
-    onLocationState: (PilotLocationUiState) -> Unit,
+    locationHolder: PilotLocationStateHolder,
     onMarkerSelected: (String) -> Unit,
     onUnavailable: () -> Unit,
     modifier: Modifier,
@@ -103,167 +85,26 @@ internal actual fun PilotOfflineMapSurface(
     var cameraTick by remember(markers, dark) { mutableStateOf(0) }
     var tappedId by remember(markers, dark) { mutableStateOf<String?>(null) }
 
-    // --- IMP-024 foreground location adapter ---------------------------
-    val reportLocation by rememberUpdatedState(onLocationState)
-    val currentLocationState by rememberUpdatedState(locationState)
+    // --- IMP-024 foreground location: holder owns intent and state,
+    // the injected Android adapter owns providers and sensors. The
+    // composable only binds lifecycle and the permission launcher.
     val mapRef = remember { mutableStateOf<MapLibreMap?>(null) }
-    val desiredRef = remember { mutableStateOf(false) }
-    val listeningRef = remember { mutableStateOf(false) }
-    val centerOnNextFixRef = remember { mutableStateOf(false) }
-    var headingDegrees by remember { mutableStateOf<Double?>(null) }
-    var headingReliable by remember { mutableStateOf(false) }
-    val locationManager = remember(context) {
-        context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-    }
-    val sensorManager = remember(context) {
-        context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
-    }
-
-    fun fineGranted(): Boolean =
-        context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED
-
-    fun coarseGranted(): Boolean =
-        context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED
-
-    fun centerOnUser(animate: Boolean) {
-        val position = currentLocationState.position ?: return
-        val nativeMap = mapRef.value ?: return
-        val zoom = maxOf(nativeMap.cameraPosition.zoom, 17.0)
-        val update = CameraUpdateFactory.newLatLngZoom(
-            LatLng(position.latitude, position.longitude), zoom)
-        if (animate) nativeMap.animateCamera(update) else nativeMap.moveCamera(update)
-    }
-
-    val locationListener = remember {
-        object : LocationListener {
-            override fun onLocationChanged(location: Location) {
-                val accuracy = if (location.hasAccuracy()) location.accuracy.toDouble() else null
-                if (!PilotLocalLocationState.isUsable(
-                        location.latitude, location.longitude, accuracy)) return
-                reportLocation(
-                    PilotLocalLocationState.onFix(
-                        PilotUserPosition(
-                            location.latitude, location.longitude, accuracy,
-                            approximate = !fineGranted(),
-                        ),
-                    ),
-                )
-                if (centerOnNextFixRef.value) {
-                    centerOnNextFixRef.value = false
-                    // Centre on the fresh fix directly: the reported state
-                    // has not recomposed yet.
-                    mapRef.value?.let { nativeMap ->
-                        val zoom = maxOf(nativeMap.cameraPosition.zoom, 17.0)
-                        nativeMap.animateCamera(
-                            CameraUpdateFactory.newLatLngZoom(
-                                LatLng(location.latitude, location.longitude), zoom))
-                    }
-                }
-            }
-
-            override fun onProviderDisabled(provider: String) {
-                val anyEnabled = listOf(
-                    LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER,
-                ).any { runCatching { locationManager.isProviderEnabled(it) }.getOrDefault(false) }
-                if (!anyEnabled && desiredRef.value) {
-                    reportLocation(PilotLocalLocationState.onProviderOff())
-                }
-            }
-
-            override fun onProviderEnabled(provider: String) = Unit
-
-            @Deprecated("Legacy provider callback")
-            override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) = Unit
-        }
-    }
-
-    val headingListener = remember {
-        object : SensorEventListener {
-            override fun onSensorChanged(event: SensorEvent) {
-                if (event.sensor.type != Sensor.TYPE_ROTATION_VECTOR) return
-                val matrix = FloatArray(9)
-                SensorManager.getRotationMatrixFromVector(matrix, event.values)
-                val orientation = FloatArray(3)
-                SensorManager.getOrientation(matrix, orientation)
-                headingDegrees =
-                    (Math.toDegrees(orientation[0].toDouble()) + 360.0) % 360.0
-            }
-
-            override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) {
-                // Compass only when the sensor says it is reliable enough.
-                headingReliable = accuracy >= SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM
+    val location = remember(context, locationHolder) {
+        PilotForegroundLocation(context, locationHolder) { latitude, longitude ->
+            mapRef.value?.let { nativeMap ->
+                val zoom = maxOf(nativeMap.cameraPosition.zoom, 17.0)
+                nativeMap.animateCamera(
+                    CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), zoom))
             }
         }
     }
-
-    fun stopUpdates() {
-        if (listeningRef.value) {
-            listeningRef.value = false
-            runCatching { locationManager.removeUpdates(locationListener) }
-            runCatching { sensorManager.unregisterListener(headingListener) }
-        }
-    }
-
-    fun startUpdates() {
-        if (!fineGranted() && !coarseGranted()) {
-            // Permission revoked (or never granted): stop honestly.
-            desiredRef.value = false
-            stopUpdates()
-            reportLocation(PilotLocalLocationState.onDenied())
-            return
-        }
-        val providers = listOf(
-            LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER,
-        ).filter { runCatching { locationManager.isProviderEnabled(it) }.getOrDefault(false) }
-        if (providers.isEmpty()) {
-            reportLocation(PilotLocalLocationState.onProviderOff())
-            return
-        }
-        stopUpdates()
-        try {
-            providers.forEach { provider ->
-                locationManager.requestLocationUpdates(
-                    provider, 2_000L, 3f, locationListener, Looper.getMainLooper())
-            }
-        } catch (_: SecurityException) {
-            desiredRef.value = false
-            reportLocation(PilotLocalLocationState.onDenied())
-            return
-        } catch (_: IllegalArgumentException) {
-            reportLocation(PilotLocalLocationState.onProviderOff())
-            return
-        }
-        listeningRef.value = true
-        sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)?.let { sensor ->
-            sensorManager.registerListener(
-                headingListener, sensor, SensorManager.SENSOR_DELAY_UI)
-        }
-        if (currentLocationState.status != PilotLocationStatus.Active) {
-            reportLocation(PilotLocationUiState(PilotLocationStatus.Locating))
-        }
-    }
-
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
-    ) { grants ->
-        if (grants.values.any { it }) {
-            startUpdates()
-        } else {
-            desiredRef.value = false
-            reportLocation(PilotLocalLocationState.onDenied())
-        }
-    }
+    ) { grants -> location.onPermissionResult(grants) }
 
-    LaunchedEffect(locateRequests) {
-        if (locateRequests > 0) {
-            desiredRef.value = true
-            centerOnNextFixRef.value = true
-            if (fineGranted() || coarseGranted()) {
-                startUpdates()
-                centerOnUser(animate = true)
-            } else {
+    LaunchedEffect(locationHolder.locateRequests) {
+        if (locationHolder.locateRequests > 0) {
+            location.requestLocate {
                 // Permission is asked here and only here: on the explicit
                 // tap, never at launch or when the map appears.
                 permissionLauncher.launch(
@@ -273,47 +114,33 @@ internal actual fun PilotOfflineMapSurface(
                     ),
                 )
             }
-        }
-    }
-
-    LaunchedEffect(stopLocationRequests) {
-        if (stopLocationRequests > 0) {
-            desiredRef.value = false
-            centerOnNextFixRef.value = false
-            stopUpdates()
-        }
-    }
-
-    LaunchedEffect(centerOnUserRequests) {
-        if (centerOnUserRequests > 0) centerOnUser(animate = true)
-    }
-
-    // No fix within a bounded wait is stated, while updates keep running
-    // for as long as the map stays visible in the foreground.
-    LaunchedEffect(locationState.status) {
-        if (locationState.status == PilotLocationStatus.Locating) {
-            delay(25_000)
-            if (desiredRef.value &&
-                currentLocationState.status == PilotLocationStatus.Locating) {
-                reportLocation(
-                    PilotLocalLocationState.onNoFix(currentLocationState))
+            // Already active: centre immediately on the known position.
+            locationHolder.state.position?.let { position ->
+                mapRef.value?.let { nativeMap ->
+                    val zoom = maxOf(nativeMap.cameraPosition.zoom, 17.0)
+                    nativeMap.animateCamera(
+                        CameraUpdateFactory.newLatLngZoom(
+                            LatLng(position.latitude, position.longitude), zoom))
+                }
             }
         }
     }
 
-    fun frame(nativeMap: MapLibreMap, animate: Boolean) {
-        val target = bounds ?: return
-        val update = if (target.isDegenerate) {
-            CameraUpdateFactory.newLatLngZoom(
-                LatLng(target.centerLatitude, target.centerLongitude), 17.0)
-        } else {
-            val box = LatLngBounds.Builder()
-                .include(LatLng(target.minLatitude, target.minLongitude))
-                .include(LatLng(target.maxLatitude, target.maxLongitude))
-                .build()
-            CameraUpdateFactory.newLatLngBounds(box, 56)
+    LaunchedEffect(locationHolder.stopRequests) {
+        if (locationHolder.stopRequests > 0) location.stop()
+    }
+
+    LaunchedEffect(locationHolder.centerRequests) {
+        if (locationHolder.centerRequests > 0) {
+            locationHolder.state.position?.let { position ->
+                mapRef.value?.let { nativeMap ->
+                    val zoom = maxOf(nativeMap.cameraPosition.zoom, 17.0)
+                    nativeMap.animateCamera(
+                        CameraUpdateFactory.newLatLngZoom(
+                            LatLng(position.latitude, position.longitude), zoom))
+                }
+            }
         }
-        if (animate) nativeMap.animateCamera(update) else nativeMap.moveCamera(update)
     }
 
     val view = remember(context, markers, dark) {
@@ -370,9 +197,9 @@ internal actual fun PilotOfflineMapSurface(
                     view.onResume(); resumed = true
                     // Foreground again: resume only if the user had asked
                     // for location; permission is rechecked inside.
-                    if (desiredRef.value) startUpdates()
+                    if (locationHolder.desired) location.start()
                 }
-                Lifecycle.Event.ON_PAUSE -> { stopUpdates(); pause() }
+                Lifecycle.Event.ON_PAUSE -> { location.stop(); pause() }
                 Lifecycle.Event.ON_STOP -> stop()
                 Lifecycle.Event.ON_DESTROY -> destroy()
                 else -> Unit
@@ -425,8 +252,8 @@ internal actual fun PilotOfflineMapSurface(
         }
         onDispose {
             // Map hidden or screen left: updates stop, nothing is kept.
-            desiredRef.value = false
-            stopUpdates()
+            locationHolder.onSurfaceHidden()
+            location.stop()
             owner.lifecycle.removeObserver(observer)
             if (!destroyed) view.removeOnDidFailLoadingMapListener(failListener)
             destroy()
@@ -493,14 +320,18 @@ internal actual fun PilotOfflineMapSurface(
             // IMP-024 user dot with its accuracy radius, projected like
             // the labels. No line towards any marker: distance stays a
             // labelled straight line in text, never a drawn route.
-            locationState.position?.let { position ->
+            locationHolder.state.position?.let { position ->
                 val point = nativeMap.projection.toScreenLocation(
                     LatLng(position.latitude, position.longitude))
                 val accuracy = position.accuracyMetres
                 if (accuracy != null && accuracy > 0.0) {
                     val north = nativeMap.projection.toScreenLocation(
                         LatLng(position.latitude + accuracy / 111_320.0, position.longitude))
-                    val radiusPx = kotlin.math.abs(point.y - north.y)
+                    // Euclidean screen distance: correct at any map
+                    // rotation, unlike a single projected component.
+                    val dx = point.x - north.x
+                    val dy = point.y - north.y
+                    val radiusPx = kotlin.math.sqrt(dx * dx + dy * dy)
                         .coerceAtMost(maxOf(view.width, view.height).toFloat())
                     if (radiusPx >= 6f) {
                         Box(
@@ -529,8 +360,8 @@ internal actual fun PilotOfflineMapSurface(
                         .background(Color(0xFF2E7CD6), CircleShape)
                         .border(2.5.dp, Color.White, CircleShape),
                 )
-                val heading = headingDegrees
-                if (headingReliable && heading != null) {
+                val heading = location.headingDegrees
+                if (location.headingReliable && heading != null) {
                     Text(
                         "➤",
                         color = Color(0xFF2E7CD6),

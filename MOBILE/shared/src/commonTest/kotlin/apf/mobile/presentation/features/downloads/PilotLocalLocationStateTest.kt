@@ -86,4 +86,37 @@ class PilotLocalLocationStateTest {
         )
         assertEquals(active, PilotLocalLocationState.onNoFix(active))
     }
+
+    @Test fun holderOwnsIntentAndForgetsStalePositions() {
+        val holder = PilotLocationStateHolder()
+        assertEquals(PilotLocationStatus.Idle, holder.state.status)
+        assertFalse(holder.desired)
+        holder.requestLocate()
+        assertTrue(holder.desired)
+        assertEquals(1, holder.locateRequests)
+        holder.beginSearch()
+        assertEquals(PilotLocationStatus.Locating, holder.state.status)
+        holder.onFix(PilotUserPosition(50.0, 3.0, 8.0, approximate = false))
+        assertEquals(PilotLocationStatus.Active, holder.state.status)
+        // Resume after a background pause invalidates the stale fix first.
+        holder.beginSearch()
+        assertEquals(PilotLocationStatus.Locating, holder.state.status)
+        assertNull(holder.state.position)
+        // No fix, then refusal: intent ends, nothing stale is presented.
+        holder.onNoFix()
+        assertEquals(PilotLocationStatus.NoFix, holder.state.status)
+        holder.onDenied()
+        assertFalse(holder.desired)
+        assertNull(holder.state.position)
+        // Stop forgets everything and tells the adapter to cease.
+        holder.requestLocate()
+        holder.onFix(PilotUserPosition(50.0, 3.0, 8.0, approximate = true))
+        holder.stop()
+        assertFalse(holder.desired)
+        assertEquals(1, holder.stopRequests)
+        assertEquals(PilotLocationUiState(), holder.state)
+        // Centre requests are counted for the surface to consume.
+        holder.requestCenter()
+        assertEquals(1, holder.centerRequests)
+    }
 }

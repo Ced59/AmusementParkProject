@@ -15,19 +15,13 @@ internal actual fun PilotOfflineMapSurface(
     markers: List<PilotMapMarker>,
     dark: Boolean,
     recenterRequests: Int,
-    locationState: PilotLocationUiState,
-    locateRequests: Int,
-    centerOnUserRequests: Int,
-    stopLocationRequests: Int,
-    onLocationState: (PilotLocationUiState) -> Unit,
+    locationHolder: PilotLocationStateHolder,
     onMarkerSelected: (String) -> Unit,
     onUnavailable: () -> Unit,
     modifier: Modifier,
 ) {
     LaunchedEffect(Unit) { onUnavailable() }
-    LaunchedEffect(locateRequests) {
-        if (locateRequests > 0) {
-            onLocationState(PilotLocationUiState(PilotLocationStatus.Unavailable))
-        }
+    LaunchedEffect(locationHolder.locateRequests) {
+        if (locationHolder.locateRequests > 0) locationHolder.onUnavailable()
     }
 }

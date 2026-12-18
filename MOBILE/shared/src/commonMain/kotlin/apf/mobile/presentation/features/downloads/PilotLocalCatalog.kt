@@ -28,11 +28,11 @@ internal fun PilotLocalCatalog(summary: OfflineParkSummary) {
     // IMP-024: foreground GPS state lives here so the item sheet can show
     // the straight-line distance; it is memory-only and forgotten as soon
     // as the map is hidden (updates stop with the map surface).
-    var locationState by remember(summary.parkId, summary.expiresAtUtc) {
-        mutableStateOf(PilotLocationUiState())
+    val locationHolder = remember(summary.parkId, summary.expiresAtUtc) {
+        PilotLocationStateHolder()
     }
     LaunchedEffect(mapMode) {
-        if (!mapMode) locationState = PilotLocalLocationState.onStopped()
+        if (!mapMode) locationHolder.stop()
     }
     var mapUnavailable by remember(summary.parkId, summary.expiresAtUtc) { mutableStateOf(false) }
     val categories = remember(summary.items) { state.categories(summary.items) }
@@ -47,8 +47,7 @@ internal fun PilotLocalCatalog(summary: OfflineParkSummary) {
         }
         if (mapMode) {
             PilotOfflineMap(markers,
-                locationState = locationState,
-                onLocationState = { locationState = it },
+                locationHolder = locationHolder,
                 onMarkerSelected = { state = state.copy(selectedId = it) },
                 onUnavailable = { mapUnavailable = true })
         }
@@ -68,7 +67,7 @@ internal fun PilotLocalCatalog(summary: OfflineParkSummary) {
                         // IMP-024: straight-line distance and cardinal
                         // direction from the foreground position when both
                         // are known; explicitly not a route.
-                        val position = locationState.position
+                        val position = locationHolder.state.position
                         val marker = markers.firstOrNull { it.itemId == item.id }
                         if (position != null && marker != null) {
                             Text(stringResource(

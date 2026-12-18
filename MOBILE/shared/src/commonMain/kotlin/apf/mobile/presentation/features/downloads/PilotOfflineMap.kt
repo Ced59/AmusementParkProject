@@ -41,17 +41,14 @@ import kotlin.math.roundToInt
 @Composable
 internal fun PilotOfflineMap(
     markers: List<PilotMapMarker>,
-    locationState: PilotLocationUiState,
-    onLocationState: (PilotLocationUiState) -> Unit,
+    locationHolder: PilotLocationStateHolder,
     onMarkerSelected: (String) -> Unit,
     onUnavailable: () -> Unit = {},
 ) {
+    val locationState = locationHolder.state
     val dark = apfColors.paper.luminance() < 0.5f
     var failed by remember(markers) { mutableStateOf(false) }
     var recenterRequests by remember(markers) { mutableStateOf(0) }
-    var locateRequests by remember(markers) { mutableStateOf(0) }
-    var centerOnUserRequests by remember(markers) { mutableStateOf(0) }
-    var stopLocationRequests by remember(markers) { mutableStateOf(0) }
     // The parent keeps the equivalent list visible when the map cannot run.
     LaunchedEffect(failed) { if (failed) onUnavailable() }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -59,6 +56,10 @@ internal fun PilotOfflineMap(
             ApfStatus(stringResource(Res.string.pilot_map_no_markers))
         } else if (failed) {
             ApfStatus(stringResource(Res.string.pilot_map_unavailable))
+            // The location controls leave with the surface: state the GPS
+            // fallback explicitly too, without waiting for a tap that can
+            // no longer happen (iOS equivalent-list case).
+            ApfStatus(stringResource(Res.string.pilot_location_unavailable))
         } else {
             // Consume nested scroll at the map so the parent list cannot
             // steal pan/pinch gestures from the native surface.
@@ -72,11 +73,7 @@ internal fun PilotOfflineMap(
                 markers = markers,
                 dark = dark,
                 recenterRequests = recenterRequests,
-                locationState = locationState,
-                locateRequests = locateRequests,
-                centerOnUserRequests = centerOnUserRequests,
-                stopLocationRequests = stopLocationRequests,
-                onLocationState = onLocationState,
+                locationHolder = locationHolder,
                 onMarkerSelected = onMarkerSelected,
                 onUnavailable = { failed = true },
                 modifier = Modifier.fillMaxWidth().height(520.dp).nestedScroll(mapScroll).testTag("pilot:local-map"),
@@ -94,16 +91,13 @@ internal fun PilotOfflineMap(
                 if (locating) {
                     ApfAction(
                         stringResource(Res.string.pilot_location_stop), true,
-                        {
-                            stopLocationRequests++
-                            onLocationState(PilotLocalLocationState.onStopped())
-                        }, primary = false,
+                        { locationHolder.stop() }, primary = false,
                         modifier = Modifier.testTag("pilot:local-location-stop"),
                     )
                 } else {
                     ApfAction(
                         stringResource(Res.string.pilot_location_locate), true,
-                        { locateRequests++ }, primary = false,
+                        { locationHolder.requestLocate() }, primary = false,
                         modifier = Modifier.testTag("pilot:local-location-locate"),
                     )
                 }
@@ -111,7 +105,7 @@ internal fun PilotOfflineMap(
             if (locationState.status == PilotLocationStatus.Active) {
                 ApfAction(
                     stringResource(Res.string.pilot_location_center), true,
-                    { centerOnUserRequests++ }, primary = false,
+                    { locationHolder.requestCenter() }, primary = false,
                     modifier = Modifier.testTag("pilot:local-location-center"),
                 )
             }
@@ -223,11 +217,7 @@ internal expect fun PilotOfflineMapSurface(
     markers: List<PilotMapMarker>,
     dark: Boolean,
     recenterRequests: Int,
-    locationState: PilotLocationUiState,
-    locateRequests: Int,
-    centerOnUserRequests: Int,
-    stopLocationRequests: Int,
-    onLocationState: (PilotLocationUiState) -> Unit,
+    locationHolder: PilotLocationStateHolder,
     onMarkerSelected: (String) -> Unit,
     onUnavailable: () -> Unit,
     modifier: Modifier,
