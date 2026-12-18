@@ -86,7 +86,7 @@ public sealed class OfflinePackServingCompositionTests
         using MountedOfflinePackFixture fixture = new();
         ServiceCollection services = new();
         services.AddOfflinePackPilotServing(fixture.Configuration, isolatedStaging: false,
-            production: true, workerEnabled: false, mountedDirectory: fixture.Directory);
+            production: true, workerEnabled: false, mountedDirectory: fixture.MountedDirectory);
         Assert.Contains(services, descriptor =>
             descriptor.ServiceType == typeof(IOfflinePackReadService)
             && descriptor.ImplementationType == typeof(DisabledOfflinePackReadService));
@@ -104,7 +104,7 @@ public sealed class OfflinePackServingCompositionTests
         ServiceCollection services = new();
         InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() =>
             services.AddOfflinePackPilotServing(fixture.Configuration, isolatedStaging: false,
-                production: true, workerEnabled: true, mountedDirectory: fixture.Directory));
+                production: true, workerEnabled: true, mountedDirectory: fixture.MountedDirectory));
         Assert.Equal("Private pack maintenance is unavailable.", exception.Message);
     }
 
@@ -115,7 +115,7 @@ public sealed class OfflinePackServingCompositionTests
         ServiceCollection services = new();
         Assert.Throws<InvalidOperationException>(() =>
             services.AddOfflinePackPilotServing(fixture.Configuration, isolatedStaging: false,
-                production: true, workerEnabled: false, mountedDirectory: fixture.Directory));
+                production: true, workerEnabled: false, mountedDirectory: fixture.MountedDirectory));
         Assert.Empty(services);
     }
 }

@@ -14,6 +14,8 @@ public sealed class MountedOfflinePackFixture : IDisposable
         using ECDsa key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         string spki = Convert.ToBase64String(key.ExportSubjectPublicKeyInfo());
         DateTimeOffset start = DateTimeOffset.UtcNow;
+        string validFrom = start.ToString("O");
+        string expiresAt = start.AddHours(1).ToString("O");
         string generation = $$"""
             {"Enabled":true,"CleanupEnabled":{{(cleanupEnabled ? "true" : "false")}},
             "CleanupAccessKey":"cleanup","CleanupSecretKey":"cleanup-secret",
@@ -26,12 +28,12 @@ public sealed class MountedOfflinePackFixture : IDisposable
         string serving = $$"""
             {"Enabled":true,"OperationalPrerequisitesVerified":true,"PilotParkIds":["fixture"],
             "ReadAccessKey":"read","ReadSecretKey":"read-secret","AndroidDeviceSpki":"{{spki}}",
-            "DeviceValidFromUtc":"{{start:O}}","DeviceExpiresAtUtc":"{{start.AddHours(1):O}}"}
+            "DeviceValidFromUtc":"{{validFrom}}","DeviceExpiresAtUtc":"{{expiresAt}}"}
             """;
-        File.WriteAllText(Path.Combine(this.Directory, "generation.json"), generation);
-        File.WriteAllText(Path.Combine(this.Directory, "serving.json"), serving);
-        File.WriteAllText(Path.Combine(this.Directory, "signing.der"), "fixture");
-        File.WriteAllText(Path.Combine(this.Directory, "trust.json"), "{}");
+        File.WriteAllText(Path.Combine(this.MountedDirectory, "generation.json"), generation);
+        File.WriteAllText(Path.Combine(this.MountedDirectory, "serving.json"), serving);
+        File.WriteAllText(Path.Combine(this.MountedDirectory, "signing.der"), "fixture");
+        File.WriteAllText(Path.Combine(this.MountedDirectory, "trust.json"), "{}");
         this.Configuration = new ConfigurationBuilder().AddInMemoryCollection(
             new Dictionary<string, string?>
             {
@@ -42,7 +44,7 @@ public sealed class MountedOfflinePackFixture : IDisposable
             }).Build();
     }
 
-    public string Directory => this.directory.FullName;
+    public string MountedDirectory => this.directory.FullName;
 
     public IConfigurationRoot Configuration { get; }
 
