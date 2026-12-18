@@ -85,6 +85,13 @@ describe('HomeComponent', () => {
     // Tablette et desktop : composition deux colonnes puis une colonne à 960 px.
     expect(styles).toMatch(/@media \(max-width: 960px\)[\s\S]*\.home-hero__inner[\s\S]*grid-template-columns: 1fr/);
     expect(styles).toMatch(/\.home-hero__inner[^{]*\{[^}]*grid-template-columns: minmax\(0, 1\.08fr\) minmax\(0, 0\.92fr\)/);
+    // Desktop : recherche étendue à la largeur utile des deux colonnes
+    // (colonne de gauche = 54 % hors gouttière), à hauteur inchangée.
+    expect(styles).toMatch(/@media \(min-width: 1101px\)[\s\S]*?\.home-hero__search[^{]*\{[^}]*width: calc\(\(100% \+ 0\.54 \* var\(--home-hero-column-gap\)\) \/ 0\.54\)/);
+    // Mobile : libellé catégorie en lecture d'écran seulement, select
+    // élargi pour un libellé complet dans les 8 langues.
+    expect(compactBlock).toMatch(/\.app-search-panel__select-field \.app-field__label[^{]*\{[^}]*clip-path: inset\(50%\)/);
+    expect(compactBlock).toMatch(/\.app-search-panel__select-field \.app-select[^{]*\{[^}]*min-width: min\(9rem, 100%\)/);
   });
 
   it('runs an explicit search immediately without keeping the pending live search', () => {
