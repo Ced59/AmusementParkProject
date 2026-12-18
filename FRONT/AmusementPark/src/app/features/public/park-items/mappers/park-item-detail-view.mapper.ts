@@ -37,6 +37,11 @@ import {
 import { buildPhotos } from './park-item-detail-photos.mapper';
 import { resolveParkItemTypeIconClass, resolveParkItemTypeTone } from './park-item-detail-presentation.mapper';
 import { resolveParkItemRatingContextHintKey } from '@features/public/ratings/utils/rating-lifecycle.helpers';
+import {
+  hasParkItemTechnicalCharacteristics,
+  measureParkItemDescriptionLengths
+} from '@core/seo/seo-page-value-policy';
+import { ParkItemDetailSeoSignalsViewModel } from '../models/park-item-detail-view.model';
 import { buildRelatedItems } from './park-item-detail-related.mapper';
 import { canLogParkItemRide } from './park-item-passport-ride.mapper';
 import {
@@ -143,8 +148,37 @@ export function mapParkItemToDetailViewModel(
       textTruncator,
       measurementSystem,
       measurementConversionService
-    )
+    ),
+    seoSignals: buildSeoSignals(item, galleryPhotos.length > 0)
   };
+}
+
+function buildSeoSignals(item: ParkItem, hasPhoto: boolean): ParkItemDetailSeoSignalsViewModel {
+  return {
+    type: item.type,
+    isPublishable: isParkItemPublishable(item),
+    hasPhoto,
+    hasTechnicalCharacteristics: hasParkItemTechnicalCharacteristics(item.attractionDetails),
+    descriptionLengthByLanguage: measureParkItemDescriptionLengths(item.descriptions),
+    status: trimOrNull(item.attractionDetails?.status),
+    adminReviewStatus: item.adminReviewStatus ?? null
+  };
+}
+
+/**
+ * Replique exacte de `ParkItem.EvaluateContentQuality().IsPublishable` cote
+ * API : structure complete (parc, nom, categorie precise), au moins une
+ * description et un type precis.
+ */
+function isParkItemPublishable(item: ParkItem): boolean {
+  const structureComplete: boolean = !!item.parkId?.trim()
+    && !!item.name?.trim()
+    && item.category !== 'Other';
+  const hasAnyDescription: boolean = (item.descriptions ?? []).some(
+    (description): boolean => !!description.languageCode?.trim() && !!description.value?.trim()
+  );
+  const hasPreciseType: boolean = item.type !== 'Other' && item.type !== 'Attraction';
+  return structureComplete && hasAnyDescription && hasPreciseType;
 }
 
 function buildNoGeolocationSpecGroup(): ParkItemDetailSpecGroupViewModel {

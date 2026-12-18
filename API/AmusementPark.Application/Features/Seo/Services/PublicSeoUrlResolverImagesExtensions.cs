@@ -13,7 +13,7 @@ using AmusementPark.Core.Domain.Videos;
 namespace AmusementPark.Application.Features.Seo.Services;
 internal static class PublicSeoUrlResolverImagesExtensions
 {
-    internal static async Task AddImageImpactUrlsAsync(this PublicSeoUrlResolver processorContext, HashSet<string> relativePaths, IReadOnlyCollection<string> languages, IReadOnlyCollection<PublicSeoImageSnapshot> imageSnapshots, PublicSeoUpdate update, CancellationToken cancellationToken)
+    internal static async Task AddImageImpactUrlsAsync(this PublicSeoUrlResolver processorContext, HashSet<string> relativePaths, IReadOnlyCollection<string> languages, IReadOnlyCollection<PublicSeoImageSnapshot> imageSnapshots, PublicSeoUpdate update, Dictionary<string, int> imageCountByKey, CancellationToken cancellationToken)
     {
         IReadOnlyCollection<PublicSeoImageSnapshot> publicImages = imageSnapshots.Where(static image => image.IsPublished).ToList();
         if (publicImages.Count == 0)
@@ -52,7 +52,8 @@ internal static class PublicSeoUrlResolverImagesExtensions
 
             PublicSeoUrlResolverRoutesExtensions.AddParkDetailUrls(relativePaths, languages, park);
             PublicSeoUrlResolverRoutesExtensions.AddParkImageUrls(relativePaths, languages, park);
-            PublicSeoUrlResolverRoutesExtensions.AddParkItemDetailUrls(relativePaths, languages, park, item);
+            int itemImageCount = await processorContext.GetPublishedImageCountAsync(ImageOwnerType.ParkItem, ImageCategory.ParkItem, item.Id, imageCountByKey, cancellationToken);
+            PublicSeoUrlResolverRoutesExtensions.AddParkItemDetailUrls(relativePaths, PublicSeoUrlResolver.ResolveIndexableItemLanguages(item, languages, itemImageCount > 0), park, item);
             PublicSeoUrlResolverRoutesExtensions.AddParkItemImageUrls(relativePaths, languages, park, item);
         }
     }

@@ -11,18 +11,38 @@ export class HreflangService {
   constructor(private readonly canonicalUrlService: CanonicalUrlService) {
   }
 
-  buildAlternates(currentUrl: string): SeoAlternateLink[] {
-    const alternates: SeoAlternateLink[] = SEO_LANGUAGES.map((language: SeoLanguageDefinition): SeoAlternateLink => ({
+  /**
+   * Sans `languages`, toutes les langues SEO sont declarees. Avec une liste,
+   * seuls les alternates des langues fournies (indexables) sont emis, et
+   * x-default pointe vers l'anglais s'il en fait partie, sinon vers la
+   * premiere langue fournie dans l'ordre SEO. Une liste vide n'emet rien.
+   */
+  buildAlternates(currentUrl: string, languages?: readonly string[]): SeoAlternateLink[] {
+    const includedLanguages: SeoLanguageDefinition[] = languages === undefined
+      ? [...SEO_LANGUAGES]
+      : SEO_LANGUAGES.filter((language: SeoLanguageDefinition): boolean =>
+        languages.some((candidate: string): boolean => candidate.trim().toLowerCase() === language.language));
+
+    if (includedLanguages.length === 0) {
+      return [];
+    }
+
+    const alternates: SeoAlternateLink[] = includedLanguages.map((language: SeoLanguageDefinition): SeoAlternateLink => ({
       hreflang: language.hreflang,
       href: this.canonicalUrlService.buildAbsoluteUrl(this.canonicalUrlService.replaceLanguage(currentUrl, language.language))
     }));
 
+    const defaultLanguage: string = includedLanguages.some(
+      (language: SeoLanguageDefinition): boolean => language.language === SEO_DEFAULT_LANGUAGE)
+      ? SEO_DEFAULT_LANGUAGE
+      : includedLanguages[0].language;
+
     alternates.push({
       hreflang: 'x-default',
       href: this.canonicalUrlService.buildAbsoluteUrl(
-        this.isHomeClusterUrl(currentUrl)
+        languages === undefined && this.isHomeClusterUrl(currentUrl)
           ? '/'
-          : this.canonicalUrlService.replaceLanguage(currentUrl, SEO_DEFAULT_LANGUAGE)
+          : this.canonicalUrlService.replaceLanguage(currentUrl, defaultLanguage)
       )
     });
 

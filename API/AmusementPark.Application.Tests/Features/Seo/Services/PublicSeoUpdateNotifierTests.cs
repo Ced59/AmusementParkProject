@@ -10,6 +10,7 @@ using AmusementPark.Application.Features.Seo.Services;
 using AmusementPark.Core.Domain.Images;
 using AmusementPark.Core.Domain.Parks;
 using AmusementPark.Core.Domain.Videos;
+using AmusementPark.Core.Localization;
 using Moq;
 using Xunit;
 
@@ -54,11 +55,11 @@ public sealed class PublicSeoUpdateNotifierTests
             {
                 PreviousParkItems = new[]
                 {
-                    new PublicSeoParkItemSnapshot("item-1", "park-1", null, "Old Name", true, AdminReviewStatus.Validated, null),
+                    CreateIndexableSnapshot("item-1", "park-1", "Old Name"),
                 },
                 CurrentParkItems = new[]
                 {
-                    new PublicSeoParkItemSnapshot("item-1", "park-1", null, "New Name", true, AdminReviewStatus.Validated, null),
+                    CreateIndexableSnapshot("item-1", "park-1", "New Name"),
                 },
             },
             new[] { "fr" },
@@ -116,7 +117,7 @@ public sealed class PublicSeoUpdateNotifierTests
             {
                 CurrentParkItems = new[]
                 {
-                    new PublicSeoParkItemSnapshot("item-1", "park-1", null, "New Name", true, AdminReviewStatus.Validated, null),
+                    CreateIndexableSnapshot("item-1", "park-1", "New Name"),
                 },
             },
             new[] { "fr" },
@@ -416,7 +417,7 @@ public sealed class PublicSeoUpdateNotifierTests
             {
                 CurrentParkItems = new[]
                 {
-                    new PublicSeoParkItemSnapshot("item-1", "park-1", null, "New Name", true, AdminReviewStatus.Validated, null),
+                    CreateIndexableSnapshot("item-1", "park-1", "New Name"),
                 },
             },
             CancellationToken.None);
@@ -498,7 +499,7 @@ public sealed class PublicSeoUpdateNotifierTests
             {
                 CurrentParkItems = new[]
                 {
-                    new PublicSeoParkItemSnapshot("item-1", "park-1", null, "New Name", true, AdminReviewStatus.Validated, null),
+                    CreateIndexableSnapshot("item-1", "park-1", "New Name"),
                 },
                 SuppressSitemapRefresh = true,
             },
@@ -733,7 +734,7 @@ public sealed class PublicSeoUpdateNotifierTests
         Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
         Mock<IParkItemRepository> parkItemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
         Mock<IParkZoneRepository> parkZoneRepository = new Mock<IParkZoneRepository>(MockBehavior.Strict);
-        Mock<IImageRepository> imageRepository = new Mock<IImageRepository>(MockBehavior.Strict);
+        Mock<IImageRepository> imageRepository = CreateEmptyImageRepository();
 
         parkItemRepository
             .Setup(repository => repository.GetByIdsAsync(
@@ -746,8 +747,12 @@ public sealed class PublicSeoUpdateNotifierTests
                     Id = "item-1",
                     ParkId = "park-1",
                     Name = "Big Coaster",
+                    Category = ParkItemCategory.Attraction,
+                    Type = ParkItemType.RollerCoaster,
                     IsVisible = true,
                     AdminReviewStatus = AdminReviewStatus.Validated,
+                    Descriptions = new List<LocalizedText> { new LocalizedText("fr", new string('a', 320)) },
+                    AttractionDetails = new AttractionDetails { HeightInMeters = 30d },
                 },
             });
         parkRepository
@@ -789,7 +794,7 @@ public sealed class PublicSeoUpdateNotifierTests
         parkRepository.VerifyAll();
         parkItemRepository.VerifyAll();
         parkZoneRepository.VerifyNoOtherCalls();
-        imageRepository.VerifyNoOtherCalls();
+        imageRepository.VerifyAll();
     }
 
     [Fact]
@@ -798,7 +803,7 @@ public sealed class PublicSeoUpdateNotifierTests
         Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
         Mock<IParkItemRepository> parkItemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
         Mock<IParkZoneRepository> parkZoneRepository = new Mock<IParkZoneRepository>(MockBehavior.Strict);
-        Mock<IImageRepository> imageRepository = new Mock<IImageRepository>(MockBehavior.Strict);
+        Mock<IImageRepository> imageRepository = CreateEmptyImageRepository();
 
         parkItemRepository
             .Setup(repository => repository.GetByIdsAsync(
@@ -811,8 +816,12 @@ public sealed class PublicSeoUpdateNotifierTests
                     Id = "item-1",
                     ParkId = "park-1",
                     Name = "Big Coaster",
+                    Category = ParkItemCategory.Attraction,
+                    Type = ParkItemType.RollerCoaster,
                     IsVisible = true,
                     AdminReviewStatus = AdminReviewStatus.Validated,
+                    Descriptions = new List<LocalizedText> { new LocalizedText("fr", new string('a', 320)) },
+                    AttractionDetails = new AttractionDetails { HeightInMeters = 30d },
                 },
             });
         parkRepository
@@ -857,7 +866,7 @@ public sealed class PublicSeoUpdateNotifierTests
         parkRepository.VerifyAll();
         parkItemRepository.VerifyAll();
         parkZoneRepository.VerifyNoOtherCalls();
-        imageRepository.VerifyNoOtherCalls();
+        imageRepository.VerifyAll();
     }
 
     [Fact]
@@ -910,6 +919,129 @@ public sealed class PublicSeoUpdateNotifierTests
         parkItemRepository.VerifyNoOtherCalls();
         parkZoneRepository.VerifyNoOtherCalls();
         imageRepository.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task ResolveAsync_WhenItemIsBelowValueThreshold_ShouldNotReturnItemDetailUrl()
+    {
+        Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> parkItemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        Mock<IParkZoneRepository> parkZoneRepository = new Mock<IParkZoneRepository>(MockBehavior.Strict);
+        Mock<IImageRepository> imageRepository = CreateEmptyImageRepository();
+        parkRepository
+            .Setup(repository => repository.GetByIdsAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new Park { Id = "park-1", Name = "Magic Park", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            });
+        parkZoneRepository
+            .Setup(repository => repository.GetByParkIdAsync("park-1", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<ParkZone>());
+        PublicSeoUrlResolver resolver = new PublicSeoUrlResolver(
+            parkItemRepository.Object,
+            parkRepository.Object,
+            parkZoneRepository.Object,
+            imageRepository.Object);
+
+        IReadOnlyCollection<string> urls = await resolver.ResolveAsync(
+            new PublicSeoUpdate
+            {
+                CurrentParkItems = new[]
+                {
+                    CreateIndexableSnapshot("item-1", "park-1", "Main Restaurant", ParkItemCategory.Restaurant),
+                },
+            },
+            new[] { "fr", "en" },
+            CancellationToken.None);
+
+        Assert.Contains("/fr/park/park-1/magic-park", urls);
+        Assert.Contains("/fr/park/park-1/magic-park/items", urls);
+        Assert.DoesNotContain(urls, static url => url.Contains("/item/item-1/", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task ResolveAsync_WhenItemDescriptionIsLongEnoughInOneLanguageOnly_ShouldReturnOnlyThatLanguageDetailUrl()
+    {
+        Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> parkItemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        Mock<IParkZoneRepository> parkZoneRepository = new Mock<IParkZoneRepository>(MockBehavior.Strict);
+        Mock<IImageRepository> imageRepository = CreateEmptyImageRepository();
+        parkRepository
+            .Setup(repository => repository.GetByIdsAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new Park { Id = "park-1", Name = "Magic Park", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            });
+        parkZoneRepository
+            .Setup(repository => repository.GetByParkIdAsync("park-1", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<ParkZone>());
+        PublicSeoUrlResolver resolver = new PublicSeoUrlResolver(
+            parkItemRepository.Object,
+            parkRepository.Object,
+            parkZoneRepository.Object,
+            imageRepository.Object);
+        PublicSeoParkItemSnapshot snapshot = CreateIndexableSnapshot("item-1", "park-1", "Big Coaster") with
+        {
+            DescriptionLengthByLanguage = new Dictionary<string, int> { ["fr"] = 320, ["en"] = 120 },
+        };
+
+        IReadOnlyCollection<string> urls = await resolver.ResolveAsync(
+            new PublicSeoUpdate { CurrentParkItems = new[] { snapshot } },
+            new[] { "fr", "en" },
+            CancellationToken.None);
+
+        Assert.Contains("/fr/park/park-1/magic-park/item/item-1/big-coaster", urls);
+        Assert.DoesNotContain("/en/park/park-1/magic-park/item/item-1/big-coaster", urls);
+    }
+
+    [Fact]
+    public void FromParkItem_ShouldCaptureValueSignals()
+    {
+        ParkItem item = new ParkItem
+        {
+            Id = "item-1",
+            ParkId = "park-1",
+            Name = "Big Coaster",
+            Category = ParkItemCategory.Attraction,
+            Type = ParkItemType.RollerCoaster,
+            IsVisible = true,
+            AdminReviewStatus = AdminReviewStatus.Validated,
+            Descriptions = new List<LocalizedText>
+            {
+                new LocalizedText("fr", "<p>" + new string('a', 320) + "</p>"),
+                new LocalizedText("en", "short"),
+            },
+            AttractionDetails = new AttractionDetails { SpeedInKmH = 90d },
+        };
+
+        PublicSeoParkItemSnapshot? snapshot = PublicSeoParkItemSnapshot.FromParkItem(item);
+
+        Assert.NotNull(snapshot);
+        Assert.Equal(ParkItemCategory.Attraction, snapshot!.Category);
+        Assert.True(snapshot.IsPublishable);
+        Assert.True(snapshot.HasTechnicalCharacteristics);
+        Assert.Equal(320, snapshot.DescriptionLengthByLanguage!["fr"]);
+        Assert.Equal(5, snapshot.DescriptionLengthByLanguage["en"]);
+    }
+
+    private static PublicSeoParkItemSnapshot CreateIndexableSnapshot(
+        string id,
+        string parkId,
+        string name,
+        ParkItemCategory category = ParkItemCategory.Attraction)
+    {
+        return new PublicSeoParkItemSnapshot(
+            id,
+            parkId,
+            null,
+            name,
+            true,
+            AdminReviewStatus.Validated,
+            null,
+            Category: category,
+            IsPublishable: true,
+            HasTechnicalCharacteristics: true,
+            DescriptionLengthByLanguage: new Dictionary<string, int> { ["fr"] = 320, ["en"] = 320 });
     }
 
     private static Mock<IImageRepository> CreateEmptyImageRepository()
