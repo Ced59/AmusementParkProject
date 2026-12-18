@@ -69,9 +69,22 @@ public sealed class SeoPageValuePolicyTests
             PropertyInfo? property = typeof(AttractionDetails).GetProperty(propertyName);
             Assert.NotNull(property);
             Type propertyType = Nullable.GetUnderlyingType(property!.PropertyType) ?? property.PropertyType;
-            object value = propertyType == typeof(string)
-                ? "value"
-                : propertyType == typeof(double) ? 1.5d : 1;
+            // Branches explicites : un ternaire `double ? 1.5d : 1` boxe
+            // toujours un Double, rejeté par SetValue sur les champs int?.
+            object value;
+            if (propertyType == typeof(string))
+            {
+                value = "value";
+            }
+            else if (propertyType == typeof(double))
+            {
+                value = 1.5d;
+            }
+            else
+            {
+                value = 1;
+            }
+
             property.SetValue(details, value);
 
             Assert.True(

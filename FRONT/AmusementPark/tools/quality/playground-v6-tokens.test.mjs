@@ -574,7 +574,7 @@ test('Playground V6 accent button labels meet AA at rest and on hover in both th
 });
 
 test('Playground V6 uses the editorial width, restrained geometry and flat page surfaces', () => {
-  assert.match(designTokens, /--content-max-width:\s*1160px/);
+  assert.match(designTokens, /--content-max-width:\s*clamp\(1160px, calc\(100vw - 48px\), 1400px\)/);
   for (const radius of ['xs', 'sm', 'md', 'lg', 'xl', '2xl']) {
     assert.match(designTokens, new RegExp(`--radius-${radius}:\\s*0\\.125rem`));
   }

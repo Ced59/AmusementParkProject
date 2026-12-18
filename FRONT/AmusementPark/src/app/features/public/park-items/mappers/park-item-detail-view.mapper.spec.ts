@@ -51,13 +51,19 @@ describe('park item detail view mapper SEO signals', () => {
     expect(detail?.seoSignals.descriptionLengthByLanguage).toEqual({ fr: 120 });
   });
 
-  it.each([
-    ['generic attraction type', { type: 'Attraction' }],
-    ['other category', { category: 'Other', type: 'Other' }],
-    ['no description', { descriptions: [] }],
-    ['blank name', { name: '  ' }]
-  ] as const)('replicates the API publishable rule (%s)', (_label, overrides) => {
-    const item: ParkItem = { ...buildItem(), ...overrides };
+  it('consumes the API-provided publishable eligibility without recomputing it', () => {
+    const item: ParkItem = buildItem();
+    item.type = 'Attraction';
+    item.descriptions = [];
+
+    const detail: ParkItemDetailViewModel | null = mapParkItemToDetailViewModel(item, null, null, null, 'fr');
+
+    expect(detail?.seoSignals.isPublishable).toBe(true);
+  });
+
+  it.each([false, undefined])('treats a %s API publishable flag as not eligible', (isPublishable: boolean | undefined) => {
+    const item: ParkItem = buildItem();
+    item.isPublishable = isPublishable;
 
     const detail: ParkItemDetailViewModel | null = mapParkItemToDetailViewModel(item, null, null, null, 'fr');
 
@@ -85,6 +91,7 @@ function buildItem(): ParkItem {
       accessConditions: []
     },
     isVisible: true,
+    isPublishable: true,
     adminReviewStatus: 'Validated'
   };
 }

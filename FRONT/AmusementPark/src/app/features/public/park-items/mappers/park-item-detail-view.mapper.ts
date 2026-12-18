@@ -156,29 +156,15 @@ export function mapParkItemToDetailViewModel(
 function buildSeoSignals(item: ParkItem, hasPhoto: boolean): ParkItemDetailSeoSignalsViewModel {
   return {
     type: item.type,
-    isPublishable: isParkItemPublishable(item),
+    // Éligibilité domaine fournie par l'API (`isPublishable`), jamais
+    // recalculée côté front ; absente = non éligible.
+    isPublishable: item.isPublishable === true,
     hasPhoto,
     hasTechnicalCharacteristics: hasParkItemTechnicalCharacteristics(item.attractionDetails),
     descriptionLengthByLanguage: measureParkItemDescriptionLengths(item.descriptions),
     status: trimOrNull(item.attractionDetails?.status),
     adminReviewStatus: item.adminReviewStatus ?? null
   };
-}
-
-/**
- * Replique exacte de `ParkItem.EvaluateContentQuality().IsPublishable` cote
- * API : structure complete (parc, nom, categorie precise), au moins une
- * description et un type precis.
- */
-function isParkItemPublishable(item: ParkItem): boolean {
-  const structureComplete: boolean = !!item.parkId?.trim()
-    && !!item.name?.trim()
-    && item.category !== 'Other';
-  const hasAnyDescription: boolean = (item.descriptions ?? []).some(
-    (description): boolean => !!description.languageCode?.trim() && !!description.value?.trim()
-  );
-  const hasPreciseType: boolean = item.type !== 'Other' && item.type !== 'Attraction';
-  return structureComplete && hasAnyDescription && hasPreciseType;
 }
 
 function buildNoGeolocationSpecGroup(): ParkItemDetailSpecGroupViewModel {

@@ -87,6 +87,7 @@ export interface ParkItemAccessConditionViewModel {
  */
 export interface ParkItemDetailSeoSignalsViewModel {
   type: ParkItemType;
+  /** Éligibilité domaine fournie par l'API (`ParkItem.isPublishable`). */
   isPublishable: boolean;
   hasPhoto: boolean;
   hasTechnicalCharacteristics: boolean;

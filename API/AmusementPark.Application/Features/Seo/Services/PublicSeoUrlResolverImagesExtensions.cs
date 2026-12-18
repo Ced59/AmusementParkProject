@@ -53,7 +53,17 @@ internal static class PublicSeoUrlResolverImagesExtensions
             PublicSeoUrlResolverRoutesExtensions.AddParkDetailUrls(relativePaths, languages, park);
             PublicSeoUrlResolverRoutesExtensions.AddParkImageUrls(relativePaths, languages, park);
             int itemImageCount = await processorContext.GetPublishedImageCountAsync(ImageOwnerType.ParkItem, ImageCategory.ParkItem, item.Id, imageCountByKey, cancellationToken);
-            PublicSeoUrlResolverRoutesExtensions.AddParkItemDetailUrls(relativePaths, PublicSeoUrlResolver.ResolveIndexableItemLanguages(item, languages, itemImageCount > 0), park, item);
+            // Suppression ou dépublication de la dernière photo d'un élément
+            // sans caractéristique technique : l'ancienne fiche passait le
+            // seuil grâce à cette photo, son URL doit être soumise une fois
+            // à IndexNow pour que le noindex soit recrawlé, même si le
+            // comptage courant est retombé à zéro.
+            bool hadPublishedPhoto = update.PreviousImages.Any(previousImage =>
+                previousImage.IsPublished
+                && previousImage.OwnerType == ImageOwnerType.ParkItem
+                && previousImage.Category == ImageCategory.ParkItem
+                && string.Equals(previousImage.OwnerId, item.Id, StringComparison.OrdinalIgnoreCase));
+            PublicSeoUrlResolverRoutesExtensions.AddParkItemDetailUrls(relativePaths, PublicSeoUrlResolver.ResolveIndexableItemLanguages(item, languages, itemImageCount > 0 || hadPublishedPhoto), park, item);
             PublicSeoUrlResolverRoutesExtensions.AddParkItemImageUrls(relativePaths, languages, park, item);
         }
     }

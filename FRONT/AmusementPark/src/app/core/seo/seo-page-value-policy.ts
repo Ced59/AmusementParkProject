@@ -83,6 +83,7 @@ export interface ParkItemTechnicalCharacteristicsSource {
 
 export interface ParkItemSeoValueSignals {
   category: string;
+  /** Éligibilité domaine fournie par l'API, jamais recalculée côté front. */
   isPublishable: boolean;
   hasPhoto: boolean;
   hasTechnicalCharacteristics: boolean;
