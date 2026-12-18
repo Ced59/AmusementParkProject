@@ -27,7 +27,7 @@ Une route est indexable uniquement si elle expose du contenu public utile a un m
 | `/:lang/park/:id/:slug/pricing` | `index,follow` | Tarifs publics quand au moins une offre est disponible. |
 | `/:lang/park/:id/:slug/comments` | `index,follow` | Discussion publique quand au moins un commentaire est visible. |
 | `/:lang/park/:id/:slug/items` | `index,follow` | Exploration publique à partir de deux éléments visibles, sans filtres de query string. |
-| `/:lang/park/:id/:slug/item/:itemId/:itemSlug` | `index,follow` | Detail public d'un element visible. |
+| `/:lang/park/:id/:slug/item/:itemId/:itemSlug` | `index,follow` sous seuil de valeur, sinon `noindex,follow` | Detail public d'un element visible. Indexable uniquement si la categorie est `Attraction`, `Show` ou `Animal`, si l'element est publiable (`IsPublishable`), si sa description dans la langue exacte de la page atteint 300 caracteres apres normalisation (entites HTML decodees, balises retirees, espaces collapses) et s'il a une photo publiee ou des caracteristiques techniques structurees (fabricant, modele, materiau, assise, lancement, retenue, duree, capacite, hauteur, longueur, vitesse, chute, inversions, trains, vehicules, places). Un element ferme definitivement ou `NotRelevant` est exclu ; un element retire (`Removed`) reste eligible. Hors seuil : `noindex,follow`, hors sitemap, sans alternates hreflang ni JSON-LD, canonical sur elle-meme, jamais 404. Les alternates d'une fiche indexable sont limites aux langues indexables, `x-default` sur l'anglais s'il est indexable, sinon sur la premiere langue indexable. |
 | `/:lang/park/:id/:slug/item/:itemId/:itemSlug/images` | `index,follow` | Galerie publique d'un élément visible à partir de trois images publiées. |
 | `/:lang/park/:id/:slug/item/:itemId/:itemSlug/videos` | `index,follow` | Galerie vidéo publique d'un élément visible à partir de deux vidéos publiées. |
 | `/:lang/park/:id/:slug/item/:itemId/:itemSlug/videos/:videoId/:videoSlug` | `index,follow` | Detail public d'une video publiee d'element visible. |
@@ -45,7 +45,7 @@ Langues servies : `en`, `fr`, `es`, `de`, `it`, `pl`, `nl`, `pt`.
 |---|---|
 | Pages statiques | Une URL par langue supportee pour `home`, `parks`, `rankings`, `about`, `contact`, `versions` et `privacy`. |
 | Parcs | Le parc doit avoir un `id`, un nom, `IsVisible = true` et un statut admin different de `NotRelevant`. |
-| Park items | L'element doit avoir un `id`, un `parkId`, un nom, `IsVisible = true`, un statut admin different de `NotRelevant`, et son parc parent doit respecter les regles publiques des parcs. |
+| Park items | L'element doit avoir un `id`, un `parkId`, un nom, `IsVisible = true`, un statut admin different de `NotRelevant`, et son parc parent doit respecter les regles publiques des parcs. En plus, par langue emise, il doit passer le seuil de valeur de la fiche element ci-dessus (categorie experience, publiable, description de la langue >= 300 caracteres normalises, photo publiee ou caracteristiques techniques). Le meme predicat gouverne le sitemap, les balises robots/hreflang du front et les soumissions IndexNow des URL de fiche element : aucune resoumission de masse des URL retirees, seule l'ancienne URL d'un element qui sort du seuil est soumise une fois lors de son edition. Compteurs attendus a la premiere regeneration apres deploiement : environ 13 550 URL par langue avant, environ 5 678 par langue apres (mesure du 18 decembre 2026 : 5 613 en polonais a 5 768 en francais, 45 421 au total). |
 | Listes d'éléments | La page `items` d'un parc est incluse seulement si le parc public contient au moins deux park items publics. |
 | Cartes | La page `map` est incluse seulement si au moins deux park items publics possèdent un repère exploitable. |
 | Zones | La page `zones` exige au moins deux zones publiques ; chaque détail de zone exige au moins un park item public. |
@@ -72,6 +72,7 @@ Langues servies : `en`, `fr`, `es`, `de`, `it`, `pl`, `nl`, `pt`.
 | `/:lang/park/:id/:slug/item/:itemId/:itemSlug/videos?*` | `noindex,follow` | Combinaisons de filtres videos non validees comme pages SEO autonomes. |
 | Routes publiques `history` avec moins de deux evenements ou une query string | `noindex,follow` | Chronologie trop legere ou variante parametree sans valeur SEO autonome. |
 | Collections sous leur seuil de valeur | `noindex,follow` | Moins de trois images, ou moins de deux vidéos, éléments, zones ou repères de carte. |
+| Fiche element hors seuil de valeur | `noindex,follow` | Categorie restaurant, boutique, service, transport, hotel ou autre, element non publiable, description de la langue sous 300 caracteres normalises, ni photo ni caracteristiques techniques, element ferme definitivement ou `NotRelevant`, ou query string. La page reste accessible et maillee, sans alternates hreflang ni JSON-LD. |
 | Météo, horaires ou tarifs sans donnée publique | `noindex,follow` | Sous-page utile à la navigation mais sans contenu autonome exploitable. |
 | `/:lang/not-found` | `noindex,follow` | Page 404 publique. |
 | route wildcard publique | `noindex,follow` | Affiche la vraie page 404 publique. |
@@ -98,3 +99,7 @@ Langues servies : `en`, `fr`, `es`, `de`, `it`, `pl`, `nl`, `pt`.
 - Les pages privees recoivent `robots=noindex,nofollow`.
 - La page 404 publique recoit `robots=noindex,follow`.
 - `robots.txt` reference `/sitemap.xml`, autorise `/api/images/` et exclut le reste de `/api/`, admin et compte/auth.
+
+## Deploiement du seuil de valeur des fiches elements
+
+Apres le deploiement du front et de l'API, le snapshot statique du sitemap doit etre regenere manuellement (`POST admin/seo/sitemaps/generate`) pour aligner le sitemap sur les nouvelles balises robots ; entre le deploiement et cette regeneration, une courte fenetre de divergence subsiste pendant laquelle l'ancien snapshot liste encore des fiches passees en `noindex`. Verifier apres regeneration les compteurs par section et par langue (park-items : environ 13 550 avant, environ 5 678 apres par langue). Cas residuel connu : si le parc parent d'une fiche n'est pas decouvrable publiquement, la fiche est absente du sitemap mais le front peut encore l'emettre en `index,follow` si elle passe le seuil ; ce cas n'est pas corrige par ce lot.

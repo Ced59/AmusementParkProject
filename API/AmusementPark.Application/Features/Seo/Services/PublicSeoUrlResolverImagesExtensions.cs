@@ -13,7 +13,7 @@ using AmusementPark.Core.Domain.Videos;
 namespace AmusementPark.Application.Features.Seo.Services;
 internal static class PublicSeoUrlResolverImagesExtensions
 {
-    internal static async Task AddImageImpactUrlsAsync(this PublicSeoUrlResolver processorContext, HashSet<string> relativePaths, IReadOnlyCollection<string> languages, IReadOnlyCollection<PublicSeoImageSnapshot> imageSnapshots, PublicSeoUpdate update, CancellationToken cancellationToken)
+    internal static async Task AddImageImpactUrlsAsync(this PublicSeoUrlResolver processorContext, HashSet<string> relativePaths, IReadOnlyCollection<string> languages, IReadOnlyCollection<PublicSeoImageSnapshot> imageSnapshots, PublicSeoUpdate update, Dictionary<string, int> imageCountByKey, CancellationToken cancellationToken)
     {
         IReadOnlyCollection<PublicSeoImageSnapshot> publicImages = imageSnapshots.Where(static image => image.IsPublished).ToList();
         if (publicImages.Count == 0)
@@ -52,7 +52,18 @@ internal static class PublicSeoUrlResolverImagesExtensions
 
             PublicSeoUrlResolverRoutesExtensions.AddParkDetailUrls(relativePaths, languages, park);
             PublicSeoUrlResolverRoutesExtensions.AddParkImageUrls(relativePaths, languages, park);
-            PublicSeoUrlResolverRoutesExtensions.AddParkItemDetailUrls(relativePaths, languages, park, item);
+            int itemImageCount = await processorContext.GetPublishedImageCountAsync(ImageOwnerType.ParkItem, ImageCategory.ParkItem, item.Id, imageCountByKey, cancellationToken);
+            // Suppression ou dépublication de la dernière photo d'un élément
+            // sans caractéristique technique : l'ancienne fiche passait le
+            // seuil grâce à cette photo, son URL doit être soumise une fois
+            // à IndexNow pour que le noindex soit recrawlé, même si le
+            // comptage courant est retombé à zéro.
+            bool hadPublishedPhoto = update.PreviousImages.Any(previousImage =>
+                previousImage.IsPublished
+                && previousImage.OwnerType == ImageOwnerType.ParkItem
+                && previousImage.Category == ImageCategory.ParkItem
+                && string.Equals(previousImage.OwnerId, item.Id, StringComparison.OrdinalIgnoreCase));
+            PublicSeoUrlResolverRoutesExtensions.AddParkItemDetailUrls(relativePaths, PublicSeoUrlResolver.ResolveIndexableItemLanguages(item, languages, itemImageCount > 0 || hadPublishedPhoto), park, item);
             PublicSeoUrlResolverRoutesExtensions.AddParkItemImageUrls(relativePaths, languages, park, item);
         }
     }
