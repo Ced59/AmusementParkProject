@@ -49,7 +49,9 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
-  --content-max-width: 1160px;
+  /* Fluid editorial container: 1160px floor, grows with the viewport
+     (48px gutters) up to 1400px on large desktop screens. */
+  --content-max-width: clamp(1160px, calc(100vw - 96px), 1400px);
   --content-wide-max-width: 1480px;
   --topbar-height: 76px;
   --bottom-nav-height: 72px;

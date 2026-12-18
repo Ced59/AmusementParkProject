@@ -86,7 +86,7 @@ describe('PublicAppLayoutComponent', () => {
       PublicAppLayoutComponent as unknown as { ɵcmp: { styles: string[] } }
     ).ɵcmp.styles.join('\n');
 
-    expect(styles).toContain('--content-max-width: 1160px');
+    expect(styles).toContain('--content-max-width: clamp(1160px, calc(100vw - 96px), 1400px)');
     expect(styles).toContain('--content-wide-max-width: 1480px');
     expect(styles).toContain('width: min(100% - 48px, var(--content-max-width))');
     expect(styles).toContain('width: min(100% - 30px, var(--content-max-width))');
