@@ -23,7 +23,7 @@
             </intent-filter>
             <!-- IMP-026 Android App Links: only canonical public park pages
                  on the exact apex host are claimed. Verification needs the
-                 assetlinks.json prepared in MOBILE/distribution/app-links/
+                 assetlinks.json prepared in MOBILE/contracts/app-links/
                  to be published at https://amusement-parks.fun/.well-known/
                  (separate Web lot); until then Android falls back to the
                  browser chooser and the app still validates every URL. -->
