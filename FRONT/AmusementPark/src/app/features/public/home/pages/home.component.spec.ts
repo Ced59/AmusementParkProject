@@ -91,7 +91,7 @@ describe('HomeComponent', () => {
     // Mobile : libellé catégorie en lecture d'écran seulement, select
     // élargi pour un libellé complet dans les 8 langues.
     expect(compactBlock).toMatch(/\.app-search-panel__select-field \.app-field__label[^{]*\{[^}]*clip-path: inset\(50%\)/);
-    expect(compactBlock).toMatch(/\.app-search-panel__select-field \.app-select[^{]*\{[^}]*min-width: 9rem/);
+    expect(compactBlock).toMatch(/\.app-search-panel__select-field \.app-select[^{]*\{[^}]*min-width: min\(9rem, 100%\)/);
   });
 
   it('runs an explicit search immediately without keeping the pending live search', () => {

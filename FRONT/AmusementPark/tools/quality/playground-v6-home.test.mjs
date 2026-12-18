@@ -193,7 +193,7 @@ test('the home search bar uses the supplied desktop and mobile control compositi
   assert.match(styles, /@media \(min-width:\s*1101px\)\s*\{[\s\S]*?\.home-hero__search\s*\{[^}]*width:\s*calc\(\(100% \+ 0\.54 \* var\(--home-hero-column-gap\)\) \/ 0\.54\)/);
   // Mobile : libellé catégorie en lecture d'écran seulement, select élargi.
   assert.match(styles, /\.app-search-panel__select-field \.app-field__label\s*\{[^}]*clip-path:\s*inset\(50%\)/);
-  assert.match(styles, /\.app-search-panel__select-field \.app-select\s*\{[^}]*min-width:\s*9rem/);
+  assert.match(styles, /\.app-search-panel__select-field \.app-select\s*\{[^}]*min-width:\s*min\(9rem, 100%\)/);
 });
 
 test('hero CTA typography follows the V6 reference while retaining 44px targets and both real destinations', () => {

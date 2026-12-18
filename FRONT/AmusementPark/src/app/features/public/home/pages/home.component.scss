@@ -983,8 +983,11 @@ app-pagination {
   }
 
   :host ::ng-deep .home-hero__search .app-search-panel__select-field .app-select {
-    flex: 1 1 auto;
-    min-width: 9rem;
+    flex: 1 1 9rem;
+    /* Jamais plus large que le champ : sur écran très étroit ou bouton
+       en chargement (« Recherche en cours… »), le select rétrécit au
+       lieu de déborder sur le bouton. */
+    min-width: min(9rem, 100%);
     min-height: 34px;
     padding-block: 2px;
     font-size: 14px;
