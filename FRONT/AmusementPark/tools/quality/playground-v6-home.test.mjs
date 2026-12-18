@@ -207,7 +207,9 @@ test('the home hero keeps API statistics, two CTAs and four dynamic park slots',
   assert.match(template, /home\.ctaLearnMore/);
   assert.match(template, /@for \(park of heroFeaturedParks\(\)/);
   assert.match(template, /getHeroCardClass\(index\)/);
-  assert.match(template, /\[imageId\]="park\.photoImageId \|\| park\.logoImageId \|\| null"/);
+  assert.match(template, /@if \(park\.photoImageId\)/);
+  assert.match(template, /\[imageId\]="park\.photoImageId"/);
+  assert.match(template, /\[imageId\]="park\.logoImageId \|\| null"/);
   assert.match(template, /\[loading\]="index === 0 \? 'eager' : 'lazy'"/);
   assert.match(template, /\[fetchPriority\]="index === 0 \? 'high' : 'low'"/);
   assert.doesNotMatch(template, /Le Fleury|Pendolino|38 lieux/i);
@@ -247,7 +249,7 @@ test('the Playground home uses the editorial split without decorative effects', 
   assert.match(styles, /\.home-hero-card--1[\s\S]*?border-top:\s*5px solid var\(--c-orange\)/);
   assert.match(styles, /@media \(max-width:\s*960px\)[\s\S]*?grid-template-columns:\s*1fr/);
   assert.match(styles, /@media \(max-width:\s*680px\)/);
-  assert.equal(styles.match(/linear-gradient\(/g)?.length, 1, 'only the hero photo readability gradient');
+  assert.equal(styles.match(/linear-gradient\(/g)?.length, 3, 'hero photo readability gradients and the mobile photo fade mask');
   assert.match(styles, /\.home-hero--has-photo::after\s*\{[^}]*linear-gradient\(/);
   assert.doesNotMatch(styles, /(?:radial|conic)-gradient\(/);
   assert.doesNotMatch(styles, /animation\s*:/);

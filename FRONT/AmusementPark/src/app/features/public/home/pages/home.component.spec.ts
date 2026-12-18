@@ -51,7 +51,7 @@ describe('HomeComponent', () => {
     expect(styles).toMatch(/@media \(max-width: 680px\)[\s\S]*\.home-featured__grid[\s\S]*display: flex[\s\S]*overflow-x: auto/);
     expect(styles).toMatch(/\.home-featured[^{]*>\s*app-page-state[^{]*\{[^}]*min-width: 0;[^}]*width: 100%/);
     expect(styles).toContain('scroll-snap-type: x mandatory');
-    expect(styles.match(/linear-gradient\(/g)?.length).toBe(1);
+    expect(styles.match(/linear-gradient\(/g)?.length).toBe(4); // + préfixe -webkit- du masque compilé
     expect(styles).not.toMatch(/(?:radial|conic)-gradient\(/);
     expect(styles).not.toMatch(/animation\s*:/);
   });
@@ -64,15 +64,23 @@ describe('HomeComponent', () => {
 
     // Mobile ≤ 680 px : titre resserré, en-tête du panneau masqué, catégorie
     // et bouton compacts, marges réduites pour le premier écran.
-    expect(compactBlock).toMatch(/\.home-hero__title[^{]*\{[^}]*font-size: clamp\(32px, 8\.8vw, 42px\)/);
+    expect(compactBlock).toMatch(/\.home-hero__title[^{]*\{[^}]*font-size: clamp\(31px, 8\.4vw, 40px\)/);
     expect(compactBlock).toMatch(/\.app-search-panel__header[^{]*\{[^}]*display: none/);
     expect(compactBlock).toMatch(/\.app-search-panel__select-field[^{]*\{[^}]*display: flex[^}]*align-items: center/);
     expect(compactBlock).toMatch(/\.app-search-panel__submit \.app-button[^{]*\{[^}]*min-height: 44px/);
-    expect(compactBlock).toMatch(/\.home-hero__search[^{]*\{[^}]*margin-top: 14px/);
-    expect(compactBlock).toMatch(/\.home-hero__actions[^{]*\{[^}]*margin: 14px 0 0/);
-    expect(compactBlock).toMatch(/\.home-hero__stats[^{]*\{[^}]*margin-top: 14px/);
+    expect(compactBlock).toMatch(/\.home-hero__search[^{]*\{[^}]*margin-top: 16px/);
+    expect(compactBlock).toMatch(/\.home-hero__actions[^{]*\{[^}]*margin: 16px 0 0/);
+    expect(compactBlock).toMatch(/\.home-hero__stats[^{]*\{[^}]*margin-top: 16px/);
     // Libellés longs : les colonnes peuvent rétrécir et le texte se replie.
     expect(styles).toMatch(/\.home-hero__stats[^{]*\{[^}]*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+    // Recadrage mobile : photo bornée au premier écran avec fondu bas,
+    // marges internes du hero desktop et mobile, photo spotlight pleine.
+    expect(styles).toContain('88svh');
+    expect(styles).toContain('mask-image');
+    expect(styles).toMatch(/padding-inline: clamp\(22px,\s*3vw,\s*40px\)/);
+    expect(styles).toContain('padding-inline: 20px');
+    expect(styles).toMatch(/home-hero-card__image[\s\S]*?object-fit: cover/);
+    expect(styles).toMatch(/home-hero-card__logo[\s\S]*?object-fit: contain/);
     expect(compactBlock).toMatch(/\.home-hero-stat[^{]*span[^{]*\{[^}]*overflow-wrap: anywhere/);
     // Tablette et desktop : composition deux colonnes puis une colonne à 960 px.
     expect(styles).toMatch(/@media \(max-width: 960px\)[\s\S]*\.home-hero__inner[\s\S]*grid-template-columns: 1fr/);
