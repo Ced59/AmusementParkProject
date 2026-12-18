@@ -1,6 +1,20 @@
 {
-  "version": "6.0.91",
+  "version": "6.0.92",
   "history": [
+    {
+      "version": "6.0.92",
+      "releasedAt": "2026-12-18",
+      "labels": {
+        "fr": "Affichage plus large et aéré sur grand écran",
+        "en": "Wider, roomier layout on large screens",
+        "de": "Breitere, luftigere Darstellung auf großen Bildschirmen",
+        "nl": "Bredere, ruimere weergave op grote schermen",
+        "it": "Layout più ampio e arioso sui grandi schermi",
+        "es": "Diseño más amplio y espacioso en pantallas grandes",
+        "pl": "Szerszy, bardziej przestronny układ na dużych ekranach",
+        "pt": "Layout mais amplo e espaçoso em ecrãs grandes"
+      }
+    },
     {
       "version": "6.0.91",
       "releasedAt": "2026-12-18",
