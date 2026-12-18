@@ -41,13 +41,13 @@ describe('Playground Leaflet marker presentation', () => {
     expect(leaflet.divIcon.mock.calls[0][0].className).toContain('app-leaflet-marker--park');
   });
 
-  it('keeps cluster counts, size thresholds and center anchor unchanged', () => {
+  it('keeps cluster counts and thresholds with small circular sizes and center anchor', () => {
     const leaflet = stubLeaflet();
-    for (const [count, displayed, size] of [[1, 2, 'small'], [20, 20, 'medium'], [100, 100, 'large']] as const) {
+    for (const [count, displayed, size, px] of [[1, 2, 'small', 40], [20, 20, 'medium', 48], [100, 100, 'large', 56]] as const) {
       createLeafletMarkerClusterIcon(leaflet.namespace, count);
       const options = leaflet.divIcon.mock.calls.at(-1)![0];
-      expect(options.iconSize).toEqual([52, 52]);
-      expect(options.iconAnchor).toEqual([26, 26]);
+      expect(options.iconSize).toEqual([px, px]);
+      expect(options.iconAnchor).toEqual([px / 2, px / 2]);
       expect(options.className).toContain(`cluster--${size}`);
       expect(options.html).toContain(`>${displayed}</span>`);
     }

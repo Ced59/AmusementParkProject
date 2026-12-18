@@ -1,6 +1,20 @@
 {
-  "version": "6.0.94",
+  "version": "6.0.95",
   "history": [
+    {
+      "version": "6.0.95",
+      "releasedAt": "2026-12-18",
+      "labels": {
+        "fr": "Carte des parcs affichée dès l’arrivée, regroupements plus légers",
+        "en": "Park map shown on arrival, lighter clusters",
+        "de": "Parkkarte sofort sichtbar, leichtere Gruppierungen",
+        "nl": "Parkenkaart meteen zichtbaar, lichtere clusters",
+        "it": "Mappa dei parchi visibile subito, raggruppamenti più leggeri",
+        "es": "Mapa de parques visible al llegar, agrupaciones más ligeras",
+        "pl": "Mapa parków widoczna od razu, lżejsze skupiska",
+        "pt": "Mapa de parques visível à chegada, agrupamentos mais leves"
+      }
+    },
     {
       "version": "6.0.94",
       "releasedAt": "2026-12-18",

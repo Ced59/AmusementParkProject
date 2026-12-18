@@ -513,12 +513,13 @@
   font-size: 1.4rem;
 }
 
+/* Clusters stay small circles at every zoom: the square 52px badge masked
+   the world map after a zoom cycle refreshed the markers. */
 .app-leaflet-marker-cluster {
   display: grid;
   place-items: center;
-  border: 2px solid var(--app-heading);
-  border-top: 4px solid var(--c-sky);
-  border-radius: var(--radius-sm);
+  border: 3px solid var(--c-sky);
+  border-radius: 50%;
   background: var(--app-field);
   box-shadow: 0 0 0 1px var(--app-field);
   color: var(--app-heading);
@@ -528,20 +529,10 @@
 
 .app-leaflet-marker-cluster__count {
   display: grid;
-  min-width: 2rem;
-  min-height: 2rem;
   place-items: center;
   background: transparent;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   line-height: 1;
-}
-
-.app-leaflet-marker-cluster--medium {
-  transform: scale(1.08);
-}
-
-.app-leaflet-marker-cluster--large {
-  transform: scale(1.16);
 }
 
 /* M10 responsive hardening for map-heavy pages. */
