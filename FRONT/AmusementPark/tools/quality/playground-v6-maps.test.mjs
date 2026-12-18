@@ -101,7 +101,11 @@ test('actual Leaflet pins and clusters use flat themed Playground markers, not r
   const styles = read('src/styles/_maps.scss').split('/* Centralized Leaflet marker design. */')[1].split('/* M10 responsive hardening')[0];
   assert.match(styles, /\.app-leaflet-marker__head\s*\{[^}]*background:\s*var\(--app-field\)/);
   assert.match(styles, /\.app-leaflet-marker__symbol\s*\{[^}]*color:\s*var\(--app-heading\)/);
-  assert.doesNotMatch(styles, /gradient\(|drop-shadow\(|text-shadow:|border-radius:\s*(?:50%|1[468]px)/);
+  assert.doesNotMatch(styles, /gradient\(|drop-shadow\(|text-shadow:/);
+  // Pins keep the square Playground shape; only clusters are circles, so a
+  // zoom cycle cannot turn them into large squares masking the map.
+  assert.match(styles, /\.app-leaflet-marker-cluster\s*\{[^}]*border-radius:\s*50%/);
+  assert.doesNotMatch(styles.split('.app-leaflet-marker-cluster {')[0], /border-radius:\s*(?:50%|1[468]px)/);
   const factory = read('src/app/ui/maps/leaflet/leaflet-marker-icon.factory.ts');
   assert.equal((factory.match(/color: 'var\(/g) ?? []).length, 36);
   assert.doesNotMatch(factory, /color: '#|logo-amusementpark-marker|<img/);

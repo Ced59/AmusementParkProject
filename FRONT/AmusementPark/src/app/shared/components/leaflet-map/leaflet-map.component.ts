@@ -409,7 +409,22 @@ export class LeafletMapComponent implements AfterViewInit, OnChanges, OnDestroy 
       return;
     }
 
-    this.tileLayer?.redraw();
+    this.redrawTiles();
+  }
+
+  /**
+   * Leaflet's GridLayer.redraw() adopts the raw map zoom as tile zoom, so at
+   * a fractional zoom (single-world minimum, e.g. 2.5) it requests invalid
+   * tiles such as /2.5/x/y.png and the background stays grey. The normal
+   * viewreset/moveend path rounds the tile zoom correctly, so skipping the
+   * redraw at fractional zooms keeps the valid tiles already loaded.
+   */
+  private redrawTiles(): void {
+    if (!this.map || !this.tileLayer || !Number.isInteger(this.map.getZoom())) {
+      return;
+    }
+
+    this.tileLayer.redraw();
   }
 
   private clearViewportUpdateTimers(): void {
@@ -465,7 +480,7 @@ export class LeafletMapComponent implements AfterViewInit, OnChanges, OnDestroy 
       }
 
       if (options.redrawTiles === true) {
-        this.tileLayer?.redraw();
+        this.redrawTiles();
       }
 
       this.refreshOpenPopupLayout();

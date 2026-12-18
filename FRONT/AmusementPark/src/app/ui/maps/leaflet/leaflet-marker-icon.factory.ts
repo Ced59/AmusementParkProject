@@ -234,8 +234,11 @@ const LocationPopupAnchor: import('leaflet').PointExpression = [0, -54];
 const ItemMarkerSize: import('leaflet').PointExpression = [42, 52];
 const ItemMarkerAnchor: import('leaflet').PointExpression = [21, 52];
 const ItemPopupAnchor: import('leaflet').PointExpression = [0, -48];
-const ClusterMarkerSize: import('leaflet').PointExpression = [52, 52];
-const ClusterMarkerAnchor: import('leaflet').PointExpression = [26, 26];
+const ClusterMarkerSizes: Record<'small' | 'medium' | 'large', number> = {
+  small: 40,
+  medium: 48,
+  large: 56
+};
 
 export function createLeafletMarkerIcon(
   leaflet: LeafletNamespace,
@@ -259,17 +262,18 @@ export function createLeafletMarkerClusterIcon(
   count: number
 ): import('leaflet').DivIcon {
   const normalizedCount: number = Math.max(2, count);
-  const sizeClass: string = normalizedCount >= 100
+  const sizeClass: 'small' | 'medium' | 'large' = normalizedCount >= 100
     ? 'large'
     : normalizedCount >= 20
       ? 'medium'
       : 'small';
+  const size: number = ClusterMarkerSizes[sizeClass];
 
   return leaflet.divIcon({
     className: `app-leaflet-marker-cluster app-leaflet-marker-cluster--${sizeClass}`,
     html: `<span class="app-leaflet-marker-cluster__count">${normalizedCount}</span>`,
-    iconSize: ClusterMarkerSize,
-    iconAnchor: ClusterMarkerAnchor
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2]
   });
 }
 

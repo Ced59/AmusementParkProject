@@ -38,6 +38,7 @@ type LeafletMapComponentInternals = {
   scheduleMarkerRefresh: (delayMs?: number) => void;
   scheduleViewportUpdate: () => void;
   scheduleMapSizeStabilization: () => void;
+  redrawTiles: () => void;
   applyDefaultViewport: () => void;
   initMap: () => void;
   disposeMap: (() => void) | null;
@@ -601,6 +602,32 @@ describe('LeafletMapComponent', () => {
 
     expect(map.invalidateSize).toHaveBeenCalledWith({ pan: false, debounceMoveend: true });
     expect(map.setMinZoom).toHaveBeenCalledWith(2.5);
+  });
+
+  it('never redraws tiles at a fractional single-world zoom', () => {
+    const internals: LeafletMapComponentInternals =
+      component as unknown as LeafletMapComponentInternals;
+    const map = {
+      fitBounds: vi.fn(),
+      getZoom: vi.fn().mockReturnValue(2.5),
+      invalidateSize: vi.fn(),
+      setView: vi.fn(),
+      setZoom: vi.fn(),
+      remove: vi.fn(),
+    };
+    const tileLayer = { redraw: vi.fn() };
+    component.singleWorld = true;
+    internals.map = map as unknown as LeafletTestMap;
+    internals.tileLayer = tileLayer;
+
+    // Leaflet redraw() would request invalid /2.5/x/y.png tiles and leave
+    // the grey background seen on arrival; valid rounded-zoom tiles stay.
+    internals.redrawTiles();
+    expect(tileLayer.redraw).not.toHaveBeenCalled();
+
+    map.getZoom.mockReturnValue(3);
+    internals.redrawTiles();
+    expect(tileLayer.redraw).toHaveBeenCalledOnce();
   });
 
   it('keeps default Leaflet behaviour for local maps', () => {
