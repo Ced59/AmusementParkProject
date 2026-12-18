@@ -1,6 +1,13 @@
 .app-public-layout {
-  --content-max-width: clamp(1160px, calc(100vw - 48px), 1400px);
-  --content-wide-max-width: 1480px;
+  --content-max-width: clamp(1160px, calc(100vw - 48px), 1760px);
+  --content-wide-max-width: 1840px;
+}
+
+@media (min-width: 2560px) {
+  .app-public-layout {
+    --content-max-width: min(92vw, 2400px);
+    --content-wide-max-width: min(94vw, 2480px);
+  }
 }
 
 .app-public-layout__main {

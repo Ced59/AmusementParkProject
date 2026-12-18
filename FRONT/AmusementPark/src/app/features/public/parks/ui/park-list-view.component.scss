@@ -46,14 +46,15 @@
   min-width: 0;
 }
 
-/* Desktop density: filters become a sticky sidebar next to the map and the
+/* Desktop density: the world map spans the full container width above the
+   filters/results pair, filters become a sticky sidebar next to the
    results, and park cards are compacted so at least six parks stay
    comparable on one screen. */
 @media (min-width: 1180px) {
   .parks-layout {
     grid-template-columns: 19rem minmax(0, 1fr);
     grid-template-areas:
-      "filters map"
+      "map map"
       "filters results";
     column-gap: 1.25rem;
     align-items: start;
@@ -120,5 +121,20 @@
 
   :host ::ng-deep .parks-results .ui-park-card__footer {
     padding: 0 0.9rem 0.9rem;
+  }
+}
+
+/* Ultra-wide tier: filters, map and results sit side by side in one row so
+   the extra width becomes composition, not margins. The map sticks next to
+   the filters while the results column scrolls. */
+@media (min-width: 2560px) {
+  .parks-layout {
+    grid-template-columns: 19rem minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas: "filters map results";
+  }
+
+  app-park-list-map {
+    position: sticky;
+    top: calc(var(--topbar-height, 134px) + 1rem);
   }
 }
