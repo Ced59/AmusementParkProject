@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -162,7 +163,8 @@ internal actual fun PilotOfflineMapSurface(
         if (recenterRequests > 0) map?.let { frame(it, animate = true) }
     }
 
-    Box(modifier) {
+    // Clip projected labels to the map surface at the edges.
+    Box(modifier.clipToBounds()) {
         key(view) { AndroidView(factory = { view }, modifier = Modifier.matchParentSize()) }
         // Native name labels, reprojected on every camera move. They carry
         // no click handler, so gestures and marker taps reach the map.
