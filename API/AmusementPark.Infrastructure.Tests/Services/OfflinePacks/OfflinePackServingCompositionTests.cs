@@ -4,7 +4,10 @@ using AmusementPark.Infrastructure.Configuration.Mongo;
 using AmusementPark.Infrastructure.Configuration.OfflinePacks;
 using AmusementPark.Application.Features.OfflinePacks.Ports;
 using AmusementPark.Application.Features.OfflinePacks.Services;
+using AmusementPark.Application.Features.OfflinePacks.Models;
 using AmusementPark.Infrastructure.DependencyInjection;
+using AmusementPark.Infrastructure.Services.OfflinePacks;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -74,6 +77,45 @@ public sealed class OfflinePackServingCompositionTests
         }).Build();
         ServiceCollection services = new();
         Assert.Throws<InvalidOperationException>(() => services.AddOfflinePackPilotServing(settings, isolatedStaging));
+        Assert.Empty(services);
+    }
+
+    [Fact]
+    public void MountedServingIsDormantOnWorkerlessDeploymentCandidate()
+    {
+        using MountedOfflinePackFixture fixture = new();
+        ServiceCollection services = new();
+        services.AddOfflinePackPilotServing(fixture.Configuration, isolatedStaging: false,
+            production: true, workerEnabled: false, mountedDirectory: fixture.Directory);
+        Assert.Contains(services, descriptor =>
+            descriptor.ServiceType == typeof(IOfflinePackReadService)
+            && descriptor.ImplementationType == typeof(DisabledOfflinePackReadService));
+        Assert.Contains(services, descriptor =>
+            descriptor.ServiceType == typeof(IHostedService)
+            && descriptor.ImplementationType == typeof(OfflinePackServingDormantWarningService));
+        Assert.DoesNotContain(services, descriptor =>
+            descriptor.ServiceType == typeof(OfflinePackDeviceGrant));
+    }
+
+    [Fact]
+    public void MountedServingWithWorkerStillRequiresMaintenance()
+    {
+        using MountedOfflinePackFixture fixture = new();
+        ServiceCollection services = new();
+        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() =>
+            services.AddOfflinePackPilotServing(fixture.Configuration, isolatedStaging: false,
+                production: true, workerEnabled: true, mountedDirectory: fixture.Directory));
+        Assert.Equal("Private pack maintenance is unavailable.", exception.Message);
+    }
+
+    [Fact]
+    public void MountedServingValidationStillFailsClosedOnWorkerlessCandidate()
+    {
+        using MountedOfflinePackFixture fixture = new(cleanupEnabled: false);
+        ServiceCollection services = new();
+        Assert.Throws<InvalidOperationException>(() =>
+            services.AddOfflinePackPilotServing(fixture.Configuration, isolatedStaging: false,
+                production: true, workerEnabled: false, mountedDirectory: fixture.Directory));
         Assert.Empty(services);
     }
 }

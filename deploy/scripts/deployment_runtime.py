@@ -196,9 +196,27 @@ class DockerRuntime:
             state = container["State"]
             if state.get("Health", {}).get("Status") == "healthy":
                 return
-            if state["Status"] in ("exited", "dead") or time.monotonic() >= deadline:
-                raise DeploymentError(f"Container {reference['name']} did not become healthy")
+            if state["Status"] in ("exited", "dead"):
+                raise DeploymentError(self.unhealthy_diagnostic(reference, state, "exited before becoming healthy"))
+            if time.monotonic() >= deadline:
+                raise DeploymentError(self.unhealthy_diagnostic(reference, state, "did not become healthy before the health timeout"))
             time.sleep(2)
+
+    def unhealthy_diagnostic(self, reference, state, reason):
+        # Bounded candidate diagnostics, captured before any stop/remove so a
+        # startup refusal is visible in the deployment log instead of a bare
+        # "did not become healthy". Never include environment or rendered config.
+        health = state.get("Health") or {}
+        health_log = health.get("Log") or []
+        last_health = health_log[-1].get("Output", "")[-500:] if health_log else ""
+        try:
+            logs = self.run("docker", "logs", "--tail", "100", reference["id"], timeout=30)
+        except Exception:
+            logs = "(container logs unavailable)"
+        return (f"Container {reference['name']} {reason}: status={state.get('Status')} "
+                f"exit_code={state.get('ExitCode')} oom_killed={state.get('OOMKilled')} "
+                f"health={health.get('Status')} last_health_output={last_health!r}\n"
+                f"Last container logs:\n{logs[-4000:]}")
 
     def start_candidate(self, service: str, name: str, generation: str, api_name: str):
         existing = self.find(name, generation)

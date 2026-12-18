@@ -43,3 +43,36 @@ class DockerRuntimeInspectTests(unittest.TestCase):
         self.runtime.run.side_effect = ["", "b" * 64, json.dumps([container])]
 
         self.assertEqual(self.runtime.inspect(identifier), container)
+
+
+class DockerRuntimeWaitHealthyTests(unittest.TestCase):
+    def setUp(self):
+        self.runtime = DockerRuntime.__new__(DockerRuntime)
+        self.runtime.health_timeout = 180
+        self.runtime.run = Mock(return_value="Private pack maintenance is unavailable.")
+        self.reference = {"id": "c" * 64, "name": "test-api-candidate"}
+
+    def test_exited_candidate_reports_logs_and_exit_code(self):
+        self.runtime.inspect = Mock(return_value={
+            "Name": "/test-api-candidate",
+            "State": {"Status": "exited", "ExitCode": 139, "OOMKilled": False,
+                      "Health": {"Status": "unhealthy", "Log": [{"Output": "connection refused"}]}}})
+        with self.assertRaises(DeploymentError) as raised:
+            self.runtime.wait_healthy(self.reference)
+        message = str(raised.exception)
+        self.assertIn("exited before becoming healthy", message)
+        self.assertIn("exit_code=139", message)
+        self.assertIn("oom_killed=False", message)
+        self.assertIn("Private pack maintenance is unavailable.", message)
+        self.runtime.run.assert_called_once_with(
+            "docker", "logs", "--tail", "100", "c" * 64, timeout=30)
+
+    def test_health_timeout_is_distinguished_from_exit(self):
+        self.runtime.health_timeout = 0
+        self.runtime.inspect = Mock(return_value={
+            "Name": "/test-api-candidate",
+            "State": {"Status": "running", "ExitCode": 0, "OOMKilled": False,
+                      "Health": {"Status": "starting", "Log": []}}})
+        with self.assertRaises(DeploymentError) as raised:
+            self.runtime.wait_healthy(self.reference)
+        self.assertIn("did not become healthy before the health timeout", str(raised.exception))

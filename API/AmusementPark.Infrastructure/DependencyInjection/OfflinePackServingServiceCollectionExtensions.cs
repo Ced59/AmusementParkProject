@@ -19,11 +19,12 @@ namespace AmusementPark.Infrastructure.DependencyInjection;
 public static class OfflinePackServingServiceCollectionExtensions
 {
     public static IServiceCollection AddOfflinePackPilotServing(this IServiceCollection services,
-        IConfiguration configuration, bool isolatedStaging, bool production = false)
+        IConfiguration configuration, bool isolatedStaging, bool production = false,
+        bool workerEnabled = true, string mountedDirectory = "/run/apf-offline")
     {
         bool mounted = production && configuration.GetValue<bool>("OfflinePacks:UseMountedGeneration");
         OfflinePackServingSettings serving = mounted
-            ? OfflinePackGenerationConfiguration.ReadServing(configuration)
+            ? OfflinePackGenerationConfiguration.ReadServing(configuration, mountedDirectory)
             : configuration.GetSection(OfflinePackServingSettings.SectionName)
             .Get<OfflinePackServingSettings>() ?? new OfflinePackServingSettings();
         if (!serving.Enabled)
@@ -32,11 +33,24 @@ public static class OfflinePackServingServiceCollectionExtensions
             return services;
         }
 
-        OfflinePackGenerationSettings generation = OfflinePackGenerationConfiguration.Read(configuration);
+        OfflinePackGenerationSettings generation = OfflinePackGenerationConfiguration.Read(configuration, mountedDirectory);
         MongoDbSettings mongo = MongoDbSettings.Bind(configuration);
         MinioImageStorageSettings images = configuration.GetSection(MinioImageStorageSettings.SectionName)
             .Get<MinioImageStorageSettings>() ?? new MinioImageStorageSettings();
         serving.Validate(isolatedStaging, generation, mongo, images, mounted);
+        if (mounted && !workerEnabled)
+        {
+            // Deployment candidate instances deliberately run without the durable
+            // worker so they never compete with the canonical API. Generation is
+            // dormant there (no maintenance fence or cleanup), so pack serving
+            // must be dormant too instead of refusing to start: the mounted
+            // configuration above is still validated fail-closed, but no device
+            // grant is issued and downloads stay unavailable until the canonical
+            // worker instance takes over after the deployment switch.
+            services.AddSingleton<IOfflinePackReadService, DisabledOfflinePackReadService>();
+            services.AddHostedService<OfflinePackServingDormantWarningService>();
+            return services;
+        }
         if (mounted)
         {
             // The admission timer alone does not provide reader exclusion or object cleanup.
