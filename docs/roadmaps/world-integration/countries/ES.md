@@ -10,11 +10,12 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 - Couverture : Pistes sourcées ; compléments locaux requis. Un pays sans ligne n’est jamais déclaré terminé.
 - Revue standalone du 22 octobre : 8 observations supplémentaires d’installations, avant dédoublonnage. Le constructeur ou RCDB ne prouve pas l’autonomie par rapport à un parc.
 - Recherche externe dédiée aux absences : 2 observations d’opérateurs et d’Aerophile, y compris références historiques. Comparer avec les fiches masquées ; qualifier le cycle de vie avant création.
+- Veille ferroviaire et miniatures du 2026-12-11 : 1 nouveaux candidats, 0 dossiers existants enrichis. Voir RAILWAY-MINIATURE-PARKS-20261211.md ; vérifier la présence PDE et le périmètre avant création.
 
 | État éditorial | Nombre |
 | --- | ---: |
 | À intégrer | 41 |
-| À qualifier | 97 |
+| À qualifier | 98 |
 | En cours | 0 |
 | Bloqué | 0 |
 | Intégration achevée | 7 |
@@ -22,11 +23,11 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 | Hors périmètre enregistré | 88 |
 | Doublon conservé | 0 |
 
-Couverture : **Pistes sourcées ; compléments locaux requis**. Observations externes : **170**. Sources : AZA, Aerophile — références constructeur, AmusementForce, Découverte complémentaire — site officiel, EAZA, RCDB, RCDB — Mountain Coaster, WAZA, Wiegand — références constructeur, Wikipédia (découverte).
+Couverture : **Pistes sourcées ; compléments locaux requis**. Observations externes : **171**. Sources : AZA, Aerophile — références constructeur, AmusementForce, Découverte complémentaire — site officiel, EAZA, RCDB, RCDB — Mountain Coaster, WAZA, Wiegand — références constructeur, Wikipédia (découverte), Découverte complémentaire — site officiel / tourisme.
 
 Pays proposé par rapprochement pour **0** fiches du site sans code pays au relevé ; **0** code(s) déjà renseigné(s) corrigé(s) sur source. Confirmation à effectuer avant modification de production.
 
-Parcs : **1 publiés**, **41 masqués à intégrer**, **89 masqués NotRelevant à réexaminer**, **90 candidats sans fiche**.
+Parcs : **1 publiés**, **41 masqués à intégrer**, **89 masqués NotRelevant à réexaminer**, **91 candidats sans fiche**.
 
 Standalone : **7 publiées**, **0 masquées**, **0 candidates sans fiche**. Autres dossiers : **0 types à décider**, **6 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
 
@@ -124,6 +125,7 @@ Chaque candidat passe par une qualification avant création. Le type proposé ne
 | ES-park-b0046746-2bb8-491a-a1b9-565df3cdb5d2 | Borges | — | Park | Hidden | Hors périmètre enregistré | Inconnue — non inventée | — | Classement NotRelevant hérité ; vérifier une preuve de lieu fixe avant toute réouverture. Les exploitants forains ne sont pas des parcs. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) |
 | ES-candidate-88fd66fefe9756 | Cabarceno Natural Park | — | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_zoos_by_country#Spain) |
 | ES-park-e9da4ce0-b76e-475d-9dc0-5f481d94d0cd | Casino de la Arrabassada | — | Park | Hidden | À intégrer | Inconnue — non inventée | — | Intégration éditoriale complète : la fiche masquée est une coquille, pas une intégration achevée. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) · [RCDB](https://rcdb.com/12957.htm) |
+| ES-candidate-railway-catalunya-en-miniatura-20261211 | Catalunya en Miniatura | Torrelles de Llobregat, Barcelona | Park | NotFound | À qualifier | Inconnue — non inventée | — | Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication. Signal source : Maquettes ferroviaires et train à passagers. [Découverte ferroviaire / miniatures — Catalunya en Miniatura](https://www.catalunya.com/es/continguts/equipament-turistics/catalunya-en-miniatura-17-19002-5) |
 | ES-park-032aa00c-3fd3-451c-a09a-9b6f06bbcb31 | Christopher & Martin Diego | — | Park | Hidden | Hors périmètre enregistré | Inconnue — non inventée | — | Classement NotRelevant hérité ; vérifier une preuve de lieu fixe avant toute réouverture. Les exploitants forains ne sont pas des parcs. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) |
 | ES-candidate-c082b4a886ec24 | Conservation Centre of Córdoba Zoo | — | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [EAZA](https://www.eaza.net/membership/) · [Site officiel référencé](https://zoo.cordoba.es) |
 | ES-candidate-8ff695753b85eb | Cosmocaixa | Barcelona | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_aquaria#Spain) |

@@ -10,11 +10,12 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 - Couverture : Pistes sourcées ; compléments locaux requis. Un pays sans ligne n’est jamais déclaré terminé.
 - Revue standalone du 22 octobre : 5 observations supplémentaires d’installations, avant dédoublonnage. Le constructeur ou RCDB ne prouve pas l’autonomie par rapport à un parc.
 - Recherche externe dédiée aux absences : 4 observations d’opérateurs et d’Aerophile, y compris références historiques. Comparer avec les fiches masquées ; qualifier le cycle de vie avant création.
+- Veille ferroviaire et miniatures du 2026-12-11 : 1 nouveaux candidats, 0 dossiers existants enrichis. Voir RAILWAY-MINIATURE-PARKS-20261211.md ; vérifier la présence PDE et le périmètre avant création.
 
 | État éditorial | Nombre |
 | --- | ---: |
 | À intégrer | 6 |
-| À qualifier | 95 |
+| À qualifier | 96 |
 | En cours | 0 |
 | Bloqué | 0 |
 | Intégration achevée | 7 |
@@ -22,11 +23,11 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 | Hors périmètre enregistré | 1 |
 | Doublon conservé | 0 |
 
-Couverture : **Pistes sourcées ; compléments locaux requis**. Observations externes : **139**. Sources : AZA, Aerophile — références constructeur, AmusementForce, RCDB, RCDB — Mountain Coaster, WAZA, Wiegand — références constructeur, Wikipédia (découverte), ZipRider — référence constructeur.
+Couverture : **Pistes sourcées ; compléments locaux requis**. Observations externes : **140**. Sources : AZA, Aerophile — références constructeur, AmusementForce, RCDB, RCDB — Mountain Coaster, WAZA, Wiegand — références constructeur, Wikipédia (découverte), ZipRider — référence constructeur, Découverte complémentaire — site officiel / tourisme, Découverte complémentaire — presse.
 
 Pays proposé par rapprochement pour **0** fiches du site sans code pays au relevé ; **0** code(s) déjà renseigné(s) corrigé(s) sur source. Confirmation à effectuer avant modification de production.
 
-Parcs : **2 publiés**, **6 masqués à intégrer**, **1 masqués NotRelevant à réexaminer**, **87 candidats sans fiche**.
+Parcs : **2 publiés**, **6 masqués à intégrer**, **1 masqués NotRelevant à réexaminer**, **88 candidats sans fiche**.
 
 Standalone : **7 publiées**, **0 masquées**, **1 candidates sans fiche**. Autres dossiers : **0 types à décider**, **7 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
 
@@ -112,6 +113,7 @@ Chaque candidat passe par une qualification avant création. Le type proposé ne
 | MX-candidate-2d5f7a1a55fb25 | Parque Morelos | Tijuana , Baja California | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. Signal source : Operating. [RCDB](https://rcdb.com/24503.htm) |
 | MX-candidate-8922587ca99eba | Parque Plaza Sésamo | — | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_amusement_parks_in_the_Americas#Mexico) |
 | MX-candidate-a74ac7c95d81a6 | Parque Rehilete Alcalde | Guadalajara , Jalisco | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [RCDB](https://rcdb.com/6097.htm) |
+| MX-candidate-railway-parque-tematico-mini-mundos-20261211 | Parque Temático Mini Mundos | Tlalnepantla de Baz, Estado de México | Park | NotFound | À qualifier | Inconnue — non inventée | — | Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication. Signal source : Maquettes, train et mini-téléphérique attestés en 2024 ; vérifier exploitation actuelle. [Découverte ferroviaire / miniatures — Parque Temático Mini Mundos](https://www.eluniversal.com.mx/edomex/dia-del-nino-el-parque-tematico-mini-mundos-una-excelente-opcion-para-celebrar/) |
 | MX-candidate-1bf9d730c3b89f | Parque Xochipilli | Celaya , Guanajuato | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. Signal source : Operating. [RCDB](https://rcdb.com/12924.htm) · [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_amusement_parks_in_the_Americas#Mexico) |
 | MX-candidate-discovery-paseo-teleferico-durango-20261127 | Paseo Teleférico Durango | Cerro del Calvario – Cerro de los Remedios, Durango | StandaloneAttraction | Published | Intégration achevée | 2026-11-27T22:38:15.967Z | — | Revérifier les horaires et tarifs du tourisme de Durango après mars 2027 et actualiser la fiche sans retirer cette ligne. Qualification standalone : AlreadyStandalone. Trajet à billet propre entre deux collines avec stations dédiées, distinct des miradors et du centre historique. Signal source : Tourisme de l’État de Durango publie horaires du mardi au dimanche et tarifs aller simple / aller-retour.. [Secretaría de Turismo de Durango — stations, horaires et tarifs](https://durangodepelicula.com/inicio/lugares-turisticos/miradores-y-vistas-panoramicas/) · [Secretaría de Cultura de México — longueur et trajet historique](https://sic.gob.mx/ficha.php?table=ea&table_id=63) · [Carte liée par le tourisme de Durango — station Calvario](https://maps.app.goo.gl/yznwgkMG37jASE2t6) · [Wikimedia Commons — photo 1, Noé González-Gallegos / Wikimedia Commons (CC BY-SA 4.0)](https://commons.wikimedia.org/wiki/File%3ATelef%C3%A9rico_de_Durango.JPG) · [Wikimedia Commons — photo 2, EduardoOlivares / Wikimedia Commons (CC BY-SA 3.0)](https://commons.wikimedia.org/wiki/File%3ACerro_del_Calvario.JPG) |
 | MX-candidate-f13014e5a52b08 | Pensé | — | Park | NotFound | À qualifier | Inconnue — non inventée | — | Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_amusement_parks_in_the_Americas#Mexico) |

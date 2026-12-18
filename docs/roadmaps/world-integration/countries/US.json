@@ -6,7 +6,7 @@
   "geographicScope": "Amérique du Nord, centrale et Caraïbes — périmètre national/territorial des sources",
   "geographicGroup": "Amérique du Nord, centrale et Caraïbes",
   "coverageStatus": "Pistes sourcées ; compléments locaux requis",
-  "sourceObservationCount": 2626,
+  "sourceObservationCount": 2633,
   "sourceFamilies": [
     "ADG — Project Book",
     "AZA",
@@ -20,7 +20,9 @@
     "WAZA",
     "Wiegand — références constructeur",
     "Wikipédia (découverte)",
-    "ZipRider — référence constructeur"
+    "ZipRider — référence constructeur",
+    "Découverte complémentaire — site officiel / tourisme",
+    "Découverte complémentaire — presse"
   ],
   "rcdbCountryDirectory": "https://rcdb.com/r.htm?ot=3&ol=59",
   "notes": [
@@ -39,7 +41,8 @@
     "Skydeck Chicago : belvédère à billet propre créé et publié le 25 novembre 2026 avec trois photos libres exactes, huit descriptions et publication Facebook. Tarifs dynamiques et horaires d’hiver suivis dans le backlog permanent.",
     "SUMMIT One Vanderbilt : observatoire immersif new-yorkais créé et publié le 25 novembre 2026 avec trois photos libres exactes, huit descriptions et publication Facebook. Prix variables et horaires datés suivis dans le backlog permanent.",
     "Edge NYC : observatoire immersif new-yorkais créé et publié le 25 novembre 2026 avec trois photos libres exactes, huit descriptions et publication Facebook. Prix variables et horaires datés suivis dans le backlog permanent.",
-    "Gateway Arch — Tram Ride to the Top : fiche autonome publiée le 27 novembre 2026 avec quatre photos exactes, calendrier de fin d’année, tarifs variables, accessibilité et publication Facebook ; prochaine vérification des données saisonnières."
+    "Gateway Arch — Tram Ride to the Top : fiche autonome publiée le 27 novembre 2026 avec quatre photos exactes, calendrier de fin d’année, tarifs variables, accessibilité et publication Facebook ; prochaine vérification des données saisonnières.",
+    "Veille ferroviaire et miniatures du 2026-12-11 : 5 nouveaux candidats, 2 dossiers existants enrichis. Voir RAILWAY-MINIATURE-PARKS-20261211.md ; vérifier la présence PDE et le périmètre avant création."
   ],
   "entries": [
     {
@@ -61685,7 +61688,7 @@
       "assignedTo": null,
       "lastDataIntegrationAt": null,
       "integrationHistory": [],
-      "nextAction": "Intégration éditoriale complète : la fiche masquée est une coquille, pas une intégration achevée.",
+      "nextAction": "Intégration éditoriale complète : la fiche masquée est une coquille, pas une intégration achevée. Veille 2026-12-11 : Train à échelle réduite, village miniature, animaux et six attractions. Confirmer l'offre et le périmètre avant intégration.",
       "sources": [
         {
           "label": "Relevé du site — méthode",
@@ -61701,6 +61704,11 @@
           "label": "Wikipédia (découverte)",
           "url": "https://en.wikipedia.org/wiki/List_of_amusement_parks_in_the_Americas#United_States",
           "accessedAt": "2026-10-22"
+        },
+        {
+          "label": "Découverte ferroviaire / miniatures — Sonoma TrainTown Railroad",
+          "url": "https://www.traintown.com/",
+          "accessedAt": "2026-12-11"
         }
       ],
       "countryCodeAtInventory": "US",
@@ -68381,7 +68389,7 @@
       "assignedTo": null,
       "lastDataIntegrationAt": null,
       "integrationHistory": [],
-      "nextAction": "Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création.",
+      "nextAction": "Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. Veille 2026-12-11 : Parc western construit autour d'un train vapeur avec spectacle et manèges. Confirmer l'offre et le périmètre avant intégration.",
       "sources": [
         {
           "label": "RCDB",
@@ -68392,6 +68400,11 @@
           "label": "Wikipédia (découverte)",
           "url": "https://en.wikipedia.org/wiki/List_of_amusement_parks_in_the_Americas#United_States",
           "accessedAt": "2026-10-22"
+        },
+        {
+          "label": "Découverte ferroviaire / miniatures — Tweetsie Railroad",
+          "url": "https://tweetsie.com/press-room",
+          "accessedAt": "2026-12-11"
         }
       ]
     },
@@ -81786,6 +81799,165 @@
           "externalPostId": "1285475681307050_122129316189424431"
         }
       }
+    },
+    {
+      "entryId": "US-candidate-railway-mccormick-stillman-railroad-park-20261211",
+      "name": "McCormick-Stillman Railroad Park",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Scottsdale, Arizona",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Parc ferroviaire municipal spécialisé, trains, carrousel et maquettes",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "McCormick Railroad Park"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — McCormick-Stillman Railroad Park",
+          "url": "https://www.therailroadpark.com/rides-and-attractions/rides/",
+          "accessedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entryId": "US-candidate-railway-tiny-town-railroad-20261211",
+      "name": "Tiny Town & Railroad",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Morrison, Colorado",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Village miniature taille enfant et train à passagers, exploitation saisonnière confirmée en septembre 2026",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "Tiny Town and Railroad",
+        "Tiny Town"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Tiny Town & Railroad",
+          "url": "https://www.cbsnews.com/colorado/news/volunteers-reopen-colorado-tiny-town-park-little-boy-make-a-wish/",
+          "accessedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entryId": "US-candidate-railway-northlandz-20261211",
+      "name": "Northlandz",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Flemington, New Jersey",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Maquettes et train extérieur à passagers",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "Northlandz Miniature Wonderland"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Northlandz",
+          "url": "https://northlandz.com/",
+          "accessedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entryId": "US-candidate-railway-hesston-steam-museum-20261211",
+      "name": "Hesston Steam Museum",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Hesston, Indiana",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Trois réseaux ferroviaires à passagers de différentes échelles",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Hesston Steam Museum",
+          "url": "https://hesston.org/things-to-do",
+          "accessedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entryId": "US-candidate-railway-traintastic-20261211",
+      "name": "TrainTastic",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Gulfport, Mississippi",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Complexe indoor de trains et expériences ride-on, jeux",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "Mississippi Coast Model Railroad Museum"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — TrainTastic",
+          "url": "https://traintastic.com/worlds-largest-model-railroad-museum/",
+          "accessedAt": "2026-12-11"
+        }
+      ]
     }
   ]
 }
