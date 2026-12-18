@@ -1,6 +1,20 @@
 {
-  "version": "6.0.96",
+  "version": "6.0.97",
   "history": [
+    {
+      "version": "6.0.97",
+      "releasedAt": "2026-12-18",
+      "labels": {
+        "fr": "Pages de parcs mieux ciblées dans les moteurs de recherche",
+        "en": "Park pages better targeted in search engines",
+        "de": "Parkseiten in Suchmaschinen besser ausgerichtet",
+        "nl": "Parkpagina's beter gericht in zoekmachines",
+        "it": "Pagine dei parchi meglio mirate nei motori di ricerca",
+        "es": "Páginas de parques mejor orientadas en los buscadores",
+        "pl": "Strony parków lepiej ukierunkowane w wyszukiwarkach",
+        "pt": "Páginas de parques melhor direcionadas nos motores de busca"
+      }
+    },
     {
       "version": "6.0.96",
       "releasedAt": "2026-12-18",

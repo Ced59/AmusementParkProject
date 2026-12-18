@@ -31,7 +31,10 @@ internal static class PublicSeoUrlResolverImagesExtensions
             }
 
             PublicSeoUrlResolverRoutesExtensions.AddParkDetailUrls(relativePaths, languages, park);
-            PublicSeoUrlResolverRoutesExtensions.AddParkImageUrls(relativePaths, languages, park);
+            if (SeoPageValuePolicy.IsParkImageGalleryPageIndexable())
+            {
+                PublicSeoUrlResolverRoutesExtensions.AddParkImageUrls(relativePaths, languages, park);
+            }
         }
 
         IReadOnlyCollection<string> itemOwnerIds = publicImages.Where(static image => image.OwnerType == ImageOwnerType.ParkItem).Select(static image => image.OwnerId).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
@@ -51,7 +54,11 @@ internal static class PublicSeoUrlResolverImagesExtensions
             }
 
             PublicSeoUrlResolverRoutesExtensions.AddParkDetailUrls(relativePaths, languages, park);
-            PublicSeoUrlResolverRoutesExtensions.AddParkImageUrls(relativePaths, languages, park);
+            if (SeoPageValuePolicy.IsParkImageGalleryPageIndexable())
+            {
+                PublicSeoUrlResolverRoutesExtensions.AddParkImageUrls(relativePaths, languages, park);
+            }
+
             int itemImageCount = await processorContext.GetPublishedImageCountAsync(ImageOwnerType.ParkItem, ImageCategory.ParkItem, item.Id, imageCountByKey, cancellationToken);
             // Suppression ou dépublication de la dernière photo d'un élément
             // sans caractéristique technique : l'ancienne fiche passait le
@@ -64,7 +71,10 @@ internal static class PublicSeoUrlResolverImagesExtensions
                 && previousImage.Category == ImageCategory.ParkItem
                 && string.Equals(previousImage.OwnerId, item.Id, StringComparison.OrdinalIgnoreCase));
             PublicSeoUrlResolverRoutesExtensions.AddParkItemDetailUrls(relativePaths, PublicSeoUrlResolver.ResolveIndexableItemLanguages(item, languages, itemImageCount > 0 || hadPublishedPhoto), park, item);
-            PublicSeoUrlResolverRoutesExtensions.AddParkItemImageUrls(relativePaths, languages, park, item);
+            if (SeoPageValuePolicy.IsParkItemImageGalleryPageIndexable())
+            {
+                PublicSeoUrlResolverRoutesExtensions.AddParkItemImageUrls(relativePaths, languages, park, item);
+            }
         }
     }
 

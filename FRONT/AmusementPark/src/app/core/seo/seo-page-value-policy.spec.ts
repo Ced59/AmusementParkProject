@@ -3,13 +3,19 @@ import {
   MINIMUM_INDEXABLE_COLLECTION_ENTRIES,
   MINIMUM_INDEXABLE_IMAGE_GALLERY_ENTRIES,
   MINIMUM_INDEXABLE_PARK_ITEM_DESCRIPTION_LENGTH,
+  MINIMUM_WEATHER_FORECAST_DAYS,
   PARK_ITEM_TECHNICAL_CHARACTERISTIC_FIELDS,
   ParkItemSeoValueSignals,
   ParkItemTechnicalCharacteristicsSource,
   hasParkItemTechnicalCharacteristics,
+  isParkImageGalleryPageIndexable,
   isParkItemCategoryIndexable,
   isParkItemClosedDefinitively,
+  isParkItemImageGalleryPageIndexable,
   isParkItemIndexable,
+  isParkItemListPageIndexable,
+  isParkMapPageIndexable,
+  isWeatherForecastIndexable,
   measureNormalizedDescriptionLength,
   measureParkItemDescriptionLengths,
   resolveIndexableParkItemLanguages
@@ -20,7 +26,23 @@ describe('seo-page-value-policy', () => {
     expect(MINIMUM_INDEXABLE_IMAGE_GALLERY_ENTRIES).toBe(3);
     expect(MINIMUM_INDEXABLE_COLLECTION_ENTRIES).toBe(2);
     expect(MINIMUM_INDEXABLE_PARK_ITEM_DESCRIPTION_LENGTH).toBe(300);
+    expect(MINIMUM_WEATHER_FORECAST_DAYS).toBe(1);
     expect(INDEXABLE_PARK_ITEM_CATEGORIES).toEqual(['Attraction', 'Show', 'Animal']);
+  });
+
+  it('never indexes park image galleries, item image galleries, park maps or park item lists', () => {
+    expect(isParkImageGalleryPageIndexable()).toBe(false);
+    expect(isParkItemImageGalleryPageIndexable()).toBe(false);
+    expect(isParkMapPageIndexable()).toBe(false);
+    expect(isParkItemListPageIndexable()).toBe(false);
+  });
+
+  it.each([
+    [0, false],
+    [1, true],
+    [7, true]
+  ])('indexes a weather page only when a forecast is available (%s days)', (forecastDayCount: number, expected: boolean) => {
+    expect(isWeatherForecastIndexable(forecastDayCount)).toBe(expected);
   });
 
   it.each([

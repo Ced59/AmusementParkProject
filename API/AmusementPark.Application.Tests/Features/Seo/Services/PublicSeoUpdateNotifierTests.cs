@@ -66,7 +66,7 @@ public sealed class PublicSeoUpdateNotifierTests
             CancellationToken.None);
 
         Assert.Contains("/fr/park/park-1/magic-park", urls);
-        Assert.Contains("/fr/park/park-1/magic-park/items", urls);
+        Assert.DoesNotContain("/fr/park/park-1/magic-park/items", urls);
         Assert.Contains("/fr/park/park-1/magic-park/item/item-1/old-name", urls);
         Assert.Contains("/fr/park/park-1/magic-park/item/item-1/new-name", urls);
         Assert.DoesNotContain(urls, static url => url.EndsWith("/images", StringComparison.OrdinalIgnoreCase));
@@ -78,7 +78,7 @@ public sealed class PublicSeoUpdateNotifierTests
     }
 
     [Fact]
-    public async Task ResolveAsync_WhenPublicItemHasPublishedImage_ShouldReturnParentParkAndItemImageUrls()
+    public async Task ResolveAsync_WhenPublicItemHasPublishedImage_ShouldNotReturnGalleryUrls()
     {
         Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
         Mock<IParkItemRepository> parkItemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
@@ -123,8 +123,10 @@ public sealed class PublicSeoUpdateNotifierTests
             new[] { "fr" },
             CancellationToken.None);
 
-        Assert.Contains("/fr/park/park-1/magic-park/images", urls);
-        Assert.Contains("/fr/park/park-1/magic-park/item/item-1/new-name/images", urls);
+        Assert.Contains("/fr/park/park-1/magic-park", urls);
+        Assert.Contains("/fr/park/park-1/magic-park/item/item-1/new-name", urls);
+        Assert.DoesNotContain("/fr/park/park-1/magic-park/images", urls);
+        Assert.DoesNotContain("/fr/park/park-1/magic-park/item/item-1/new-name/images", urls);
         parkRepository.VerifyAll();
         parkZoneRepository.VerifyAll();
         imageRepository.VerifyAll();
@@ -395,10 +397,10 @@ public sealed class PublicSeoUpdateNotifierTests
                 "https://example.com",
                 It.Is<IReadOnlyCollection<string>>(urls =>
                     urls.Contains("https://example.com/fr/park/park-1/magic-park") &&
-                    urls.Contains("https://example.com/fr/park/park-1/magic-park/items") &&
+                    !urls.Contains("https://example.com/fr/park/park-1/magic-park/items") &&
                     urls.Contains("https://example.com/fr/park/park-1/magic-park/item/item-1/new-name")),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new IndexNowSubmissionResult { WasRequested = true, IsEnabled = true, IsSuccess = true, SubmittedUrlCount = 3 });
+            .ReturnsAsync(new IndexNowSubmissionResult { WasRequested = true, IsEnabled = true, IsSuccess = true, SubmittedUrlCount = 2 });
 
         PublicSeoUrlResolver resolver = new PublicSeoUrlResolver(
             parkItemRepository.Object,
@@ -477,10 +479,10 @@ public sealed class PublicSeoUpdateNotifierTests
                 "https://example.com",
                 It.Is<IReadOnlyCollection<string>>(urls =>
                     urls.Contains("https://example.com/fr/park/park-1/magic-park") &&
-                    urls.Contains("https://example.com/fr/park/park-1/magic-park/items") &&
+                    !urls.Contains("https://example.com/fr/park/park-1/magic-park/items") &&
                     urls.Contains("https://example.com/fr/park/park-1/magic-park/item/item-1/new-name")),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new IndexNowSubmissionResult { WasRequested = true, IsEnabled = true, IsSuccess = true, SubmittedUrlCount = 3 });
+            .ReturnsAsync(new IndexNowSubmissionResult { WasRequested = true, IsEnabled = true, IsSuccess = true, SubmittedUrlCount = 2 });
 
         PublicSeoUrlResolver resolver = new PublicSeoUrlResolver(
             parkItemRepository.Object,
@@ -870,7 +872,7 @@ public sealed class PublicSeoUpdateNotifierTests
     }
 
     [Fact]
-    public async Task ResolveAsync_WhenPublishedParkImageChanges_ShouldReturnParkAndGalleryUrls()
+    public async Task ResolveAsync_WhenPublishedParkImageChanges_ShouldReturnParkUrlWithoutGalleryUrl()
     {
         Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
         Mock<IParkItemRepository> parkItemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
@@ -914,7 +916,7 @@ public sealed class PublicSeoUpdateNotifierTests
             CancellationToken.None);
 
         Assert.Contains("/fr/park/park-1/magic-park", urls);
-        Assert.Contains("/fr/park/park-1/magic-park/images", urls);
+        Assert.DoesNotContain("/fr/park/park-1/magic-park/images", urls);
         parkRepository.VerifyAll();
         parkItemRepository.VerifyNoOtherCalls();
         parkZoneRepository.VerifyNoOtherCalls();
@@ -955,7 +957,7 @@ public sealed class PublicSeoUpdateNotifierTests
             CancellationToken.None);
 
         Assert.Contains("/fr/park/park-1/magic-park", urls);
-        Assert.Contains("/fr/park/park-1/magic-park/items", urls);
+        Assert.DoesNotContain("/fr/park/park-1/magic-park/items", urls);
         Assert.DoesNotContain(urls, static url => url.Contains("/item/item-1/", StringComparison.Ordinal));
     }
 

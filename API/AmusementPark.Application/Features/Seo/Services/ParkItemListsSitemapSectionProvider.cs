@@ -41,7 +41,7 @@ public sealed class ParkItemListsSitemapSectionProvider : ISitemapSectionProvide
         IReadOnlyCollection<ParkItem> publicItems = await LoadPublicItemsAsync(this.parkItemRepository, cancellationToken);
         IReadOnlyDictionary<string, List<ParkItem>> publicItemsByParkId = GroupItemsByParkId(publicItems);
         IReadOnlyCollection<string> parentParkIds = publicItemsByParkId
-            .Where(static pair => SeoPageValuePolicy.IsCollectionIndexable(pair.Value.Count))
+            .Where(static pair => SeoPageValuePolicy.IsParkItemListPageIndexable())
             .Select(static pair => pair.Key)
             .ToList();
 
@@ -53,7 +53,7 @@ public sealed class ParkItemListsSitemapSectionProvider : ISitemapSectionProvide
         Dictionary<string, DateTime?> lastModifiedByParkId = new Dictionary<string, DateTime?>(StringComparer.OrdinalIgnoreCase);
         foreach (KeyValuePair<string, List<ParkItem>> parkItems in publicItemsByParkId)
         {
-            if (!visibleParkById.ContainsKey(parkItems.Key) || !SeoPageValuePolicy.IsCollectionIndexable(parkItems.Value.Count))
+            if (!visibleParkById.ContainsKey(parkItems.Key) || !SeoPageValuePolicy.IsParkItemListPageIndexable())
             {
                 continue;
             }

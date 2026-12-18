@@ -29,6 +29,14 @@ public static class SeoPageValuePolicy
     public const int MinimumParkItemDescriptionLength = 300;
 
     /// <summary>
+    /// Nombre minimal de jours de prevision meteo disponibles pour qu'une
+    /// page meteo de parc soit indexable. Le front applique le meme predicat
+    /// au nombre de jours retournes par l'endpoint de prevision : sans
+    /// prevision reelle, la page est en noindex et hors sitemap.
+    /// </summary>
+    public const int MinimumWeatherForecastDays = 1;
+
+    /// <summary>
     /// Categories d'elements a experience nommee, seules indexables. Les
     /// restaurants, boutiques, services, transports, hotels et autres elements
     /// restent accessibles et mailles, mais en noindex et hors sitemap.
@@ -96,6 +104,59 @@ public static class SeoPageValuePolicy
     public static bool IsCollectionIndexable(int entryCount)
     {
         return entryCount >= MinimumCollectionEntries;
+    }
+
+    /// <summary>
+    /// Les galeries d'images de parc dupliquent la fiche parente : elles ne
+    /// sont jamais indexables, quel que soit le nombre d'images publiees.
+    /// Les pages restent accessibles et maillees, en noindex, hors sitemap
+    /// et hors soumissions IndexNow ; les images elles-memes restent
+    /// decouvrables via la fiche parente.
+    /// </summary>
+    public static bool IsParkImageGalleryPageIndexable()
+    {
+        return false;
+    }
+
+    /// <summary>
+    /// Meme regle que la galerie de parc, pour les galeries d'images
+    /// d'elements de parc : jamais indexables, en noindex, hors sitemap et
+    /// hors soumissions IndexNow.
+    /// </summary>
+    public static bool IsParkItemImageGalleryPageIndexable()
+    {
+        return false;
+    }
+
+    /// <summary>
+    /// La page carte d'un parc est une page-outil sans intention de recherche
+    /// autonome : jamais indexable, en noindex, hors sitemap et hors
+    /// soumissions IndexNow, qu'elle affiche des reperes interactifs ou des
+    /// plans officiels. La carte reste presente sur la fiche parc.
+    /// </summary>
+    public static bool IsParkMapPageIndexable()
+    {
+        return false;
+    }
+
+    /// <summary>
+    /// La liste des elements d'un parc duplique la fiche parc et les zones :
+    /// jamais indexable, en noindex, hors sitemap et hors soumissions
+    /// IndexNow, quel que soit le nombre d'elements publics.
+    /// </summary>
+    public static bool IsParkItemListPageIndexable()
+    {
+        return false;
+    }
+
+    /// <summary>
+    /// Une page meteo de parc n'est indexable que si une prevision est
+    /// reellement disponible, c'est-a-dire si l'endpoint de prevision
+    /// retourne au moins un jour. Meme predicat cote front.
+    /// </summary>
+    public static bool IsWeatherForecastIndexable(int forecastDayCount)
+    {
+        return forecastDayCount >= MinimumWeatherForecastDays;
     }
 
     public static bool IsParkItemCategoryIndexable(ParkItemCategory category)

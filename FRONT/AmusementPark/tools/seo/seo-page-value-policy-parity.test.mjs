@@ -38,15 +38,29 @@ test('the SEO page value policy stays identical between the API and the frontend
   const backendConstants = [
     extractConstant(backend, /MinimumImageGalleryEntries\s*=\s*(\d+)\s*;/, 'constante galerie API'),
     extractConstant(backend, /MinimumCollectionEntries\s*=\s*(\d+)\s*;/, 'constante collection API'),
-    extractConstant(backend, /MinimumParkItemDescriptionLength\s*=\s*(\d+)\s*;/, 'constante description API')
+    extractConstant(backend, /MinimumParkItemDescriptionLength\s*=\s*(\d+)\s*;/, 'constante description API'),
+    extractConstant(backend, /MinimumWeatherForecastDays\s*=\s*(\d+)\s*;/, 'constante météo API')
   ];
   const frontendConstants = [
     extractConstant(frontend, /MINIMUM_INDEXABLE_IMAGE_GALLERY_ENTRIES(?::\s*number)?\s*=\s*(\d+)\s*;/, 'constante galerie front'),
     extractConstant(frontend, /MINIMUM_INDEXABLE_COLLECTION_ENTRIES(?::\s*number)?\s*=\s*(\d+)\s*;/, 'constante collection front'),
-    extractConstant(frontend, /MINIMUM_INDEXABLE_PARK_ITEM_DESCRIPTION_LENGTH(?::\s*number)?\s*=\s*(\d+)\s*;/, 'constante description front')
+    extractConstant(frontend, /MINIMUM_INDEXABLE_PARK_ITEM_DESCRIPTION_LENGTH(?::\s*number)?\s*=\s*(\d+)\s*;/, 'constante description front'),
+    extractConstant(frontend, /MINIMUM_WEATHER_FORECAST_DAYS(?::\s*number)?\s*=\s*(\d+)\s*;/, 'constante météo front')
   ];
   assert.deepEqual(frontendConstants, backendConstants);
-  assert.deepEqual(backendConstants, [3, 2, 300]);
+  assert.deepEqual(backendConstants, [3, 2, 300, 1]);
+
+  const familyPredicates = [
+    ['IsParkImageGalleryPageIndexable', 'isParkImageGalleryPageIndexable'],
+    ['IsParkItemImageGalleryPageIndexable', 'isParkItemImageGalleryPageIndexable'],
+    ['IsParkMapPageIndexable', 'isParkMapPageIndexable'],
+    ['IsParkItemListPageIndexable', 'isParkItemListPageIndexable'],
+    ['IsWeatherForecastIndexable', 'isWeatherForecastIndexable']
+  ];
+  for (const [backendName, frontendName] of familyPredicates) {
+    extractRequired(backend, new RegExp(`public static bool ${backendName}\\(`), `prédicat ${backendName} API`);
+    extractRequired(frontend, new RegExp(`export function ${frontendName}\\(`), `prédicat ${frontendName} front`);
+  }
 
   const backendCategories = extractList(
     backend,

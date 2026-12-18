@@ -29,6 +29,39 @@ public sealed class SeoPageValuePolicyTests
         Assert.Equal(expected, SeoPageValuePolicy.IsCollectionIndexable(entryCount));
     }
 
+    [Fact]
+    public void ParkImageGalleryPage_ShouldNeverBeIndexable()
+    {
+        Assert.False(SeoPageValuePolicy.IsParkImageGalleryPageIndexable());
+    }
+
+    [Fact]
+    public void ParkItemImageGalleryPage_ShouldNeverBeIndexable()
+    {
+        Assert.False(SeoPageValuePolicy.IsParkItemImageGalleryPageIndexable());
+    }
+
+    [Fact]
+    public void ParkMapPage_ShouldNeverBeIndexable()
+    {
+        Assert.False(SeoPageValuePolicy.IsParkMapPageIndexable());
+    }
+
+    [Fact]
+    public void ParkItemListPage_ShouldNeverBeIndexable()
+    {
+        Assert.False(SeoPageValuePolicy.IsParkItemListPageIndexable());
+    }
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(1, true)]
+    [InlineData(7, true)]
+    public void IsWeatherForecastIndexable_ShouldRequireAtLeastOneForecastDay(int forecastDayCount, bool expected)
+    {
+        Assert.Equal(expected, SeoPageValuePolicy.IsWeatherForecastIndexable(forecastDayCount));
+    }
+
     [Theory]
     [InlineData(ParkItemCategory.Attraction, true)]
     [InlineData(ParkItemCategory.Show, true)]
