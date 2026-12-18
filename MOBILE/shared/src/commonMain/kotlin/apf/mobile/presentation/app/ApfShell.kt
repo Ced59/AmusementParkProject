@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import apf.mobile.application.Appearance
 import apf.mobile.application.BrowseParks
@@ -23,11 +24,6 @@ import apf.mobile.presentation.features.deeplink.ParkDeepLinkScreen
 import apf.mobile.presentation.features.home.HomeScreen
 import apf.mobile.presentation.features.settings.AppearanceScreen
 import kotlinx.coroutines.flow.collect
-
-/** A validated deep link whose park detail is still loading. The original
- * URL is retained verbatim so the Web fallback keeps its slug: the public
- * Web route is `/{lang}/park/{id}/{slug}` and has no slugless variant. */
-private data class PendingDeepLink(val parkId: String, val language: String, val rawUrl: String)
 
 @Composable
 internal fun ApfShell(
@@ -62,15 +58,13 @@ internal fun ApfShell(
     // A valid park link opens the public park page; anything else, and a
     // valid link whose park yields no public detail (unknown, non-visible,
     // forbidden or unreachable), lands on the dedicated no-disclosure state.
-    var deepLinkNoticeUrl by remember { mutableStateOf<String?>(null) }
-    var deepLinkNoticeVisible by remember { mutableStateOf(false) }
-    var pendingDeepLinkPark by remember { mutableStateOf<PendingDeepLink?>(null) }
+    // The coordinator is saveable so a recreation restores the notice and
+    // the pending metadata without replaying the consumed intent.
+    val deepLinks = rememberSaveable(saver = ParkDeepLinkCoordinator.Saver) { ParkDeepLinkCoordinator() }
     LaunchedEffect(deepLinkUrl) {
         val raw = deepLinkUrl ?: return@LaunchedEffect
-        when (val result = ParkDeepLink.parse(raw)) {
+        when (val result = deepLinks.consume(raw)) {
             is ParkDeepLinkResult.OpenPark -> {
-                deepLinkNoticeVisible = false
-                pendingDeepLinkPark = PendingDeepLink(result.parkId, result.language, raw)
                 session.resetDetail()
                 detailState.requestScrollToItem(0)
                 save(navigation.copy(
@@ -80,35 +74,25 @@ internal fun ApfShell(
                 ))
                 session.requestReload()
             }
-            ParkDeepLinkResult.Unavailable -> {
-                deepLinkNoticeUrl = raw.takeIf { ParkDeepLink.isPublicHostUrl(it) }
-                deepLinkNoticeVisible = true
-            }
+            ParkDeepLinkResult.Unavailable -> Unit
         }
         onDeepLinkConsumed()
     }
-    // Leaving the linked park (back, or opening another park) abandons the
-    // pending deep link: a later detail result must never be attributed to it.
-    LaunchedEffect(navigation.parkId, pendingDeepLinkPark) {
-        val pending = pendingDeepLinkPark ?: return@LaunchedEffect
-        if (navigation.parkId != pending.parkId) pendingDeepLinkPark = null
+    LaunchedEffect(navigation.parkId, deepLinks.pendingParkId) {
+        deepLinks.onNavigationParkChanged(navigation.parkId)
     }
-    LaunchedEffect(session.detail, pendingDeepLinkPark) {
-        val pending = pendingDeepLinkPark ?: return@LaunchedEffect
+    LaunchedEffect(session.detail, deepLinks.pendingParkId) {
         val loaded = session.detail ?: return@LaunchedEffect
-        // A successful detail for another park is not this link's outcome.
-        if (loaded is CatalogResult.Data && loaded.value.park.id != pending.parkId) return@LaunchedEffect
-        pendingDeepLinkPark = null
-        if (loaded !is CatalogResult.Data) {
-            deepLinkNoticeUrl = pending.rawUrl
-            deepLinkNoticeVisible = true
-            save(navigation.copy(parkId = "", detailIndex = 0, detailOffset = 0))
-        }
+        val raiseNotice = deepLinks.onDetailResult(
+            isData = loaded is CatalogResult.Data,
+            loadedParkId = (loaded as? CatalogResult.Data)?.value?.park?.id,
+        )
+        if (raiseNotice) save(navigation.copy(parkId = "", detailIndex = 0, detailOffset = 0))
     }
 
     fun navigate(next: Destination) {
         // Navigating away always leaves the dedicated deep-link state.
-        deepLinkNoticeVisible = false
+        deepLinks.dismissNotice()
         save(navigation.navigate(next))
     }
     fun goBack() { save(navigation.back()) }
@@ -165,8 +149,8 @@ internal fun ApfShell(
 
     // System back first dismisses the dedicated deep-link state when it is
     // shown; only then does it navigate back underneath.
-    systemBack(deepLinkNoticeVisible || destination != Destination.HOME) {
-        if (deepLinkNoticeVisible) deepLinkNoticeVisible = false else goBack()
+    systemBack(deepLinks.noticeVisible || destination != Destination.HOME) {
+        if (deepLinks.noticeVisible) deepLinks.dismissNotice() else goBack()
     }
     val dark = appearance.isDark(isSystemInDarkTheme())
     SideEffect { onAppearanceChanged(dark) }
@@ -174,8 +158,8 @@ internal fun ApfShell(
         ApfScaffold {
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
-                    if (deepLinkNoticeVisible) {
-                        ParkDeepLinkScreen(deepLinkNoticeUrl, onOpenWebUrl) { deepLinkNoticeVisible = false }
+                    if (deepLinks.noticeVisible) {
+                        ParkDeepLinkScreen(deepLinks.noticeUrl, onOpenWebUrl) { deepLinks.dismissNotice() }
                     } else when (destination) {
                         Destination.HOME -> HomeScreen(environment, version, onboarding, {
                             preferences.dismissOnboarding()
