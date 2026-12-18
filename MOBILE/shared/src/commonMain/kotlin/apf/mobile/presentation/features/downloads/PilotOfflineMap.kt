@@ -8,6 +8,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,13 +48,21 @@ internal fun PilotOfflineMap(
         } else if (failed) {
             ApfStatus(stringResource(Res.string.pilot_map_unavailable))
         } else {
+            // Consume nested scroll at the map so the parent list cannot
+            // steal pan/pinch gestures from the native surface.
+            val mapScroll = remember {
+                object : NestedScrollConnection {
+                    override fun onPreScroll(available: Offset, source: NestedScrollSource) = available
+                    override suspend fun onPreFling(available: Velocity) = available
+                }
+            }
             PilotOfflineMapSurface(
                 markers = markers,
                 dark = dark,
                 recenterRequests = recenterRequests,
                 onMarkerSelected = onMarkerSelected,
                 onUnavailable = { failed = true },
-                modifier = Modifier.fillMaxWidth().height(520.dp).testTag("pilot:local-map"),
+                modifier = Modifier.fillMaxWidth().height(520.dp).nestedScroll(mapScroll).testTag("pilot:local-map"),
             )
             Text(stringResource(Res.string.pilot_map_hint))
             ApfAction(
