@@ -535,6 +535,22 @@
   line-height: 1;
 }
 
+/* Desktop world map: taller viewport so the single world stays readable at
+   the wider container width. Mobile and tablet heights are unchanged. */
+@media (min-width: 1181px) {
+  .parks-map .app-map-slot,
+  .parks-map app-leaflet-map,
+  .parks-map .leaflet-map-container,
+  .parks-map__state {
+    min-height: 34rem;
+  }
+
+  .parks-map app-leaflet-map,
+  .parks-map .leaflet-map-container {
+    height: 34rem;
+  }
+}
+
 /* M10 responsive hardening for map-heavy pages. */
 @media (min-width: 681px) and (max-width: 1180px) {
   .app-map-shell__body,

@@ -35,3 +35,90 @@
     justify-content: center;
   }
 }
+
+.parks-layout {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.parks-layout > * {
+  min-width: 0;
+}
+
+/* Desktop density: filters become a sticky sidebar next to the map and the
+   results, and park cards are compacted so at least six parks stay
+   comparable on one screen. */
+@media (min-width: 1180px) {
+  .parks-layout {
+    grid-template-columns: 19rem minmax(0, 1fr);
+    grid-template-areas:
+      "filters map"
+      "filters results";
+    column-gap: 1.25rem;
+    align-items: start;
+  }
+
+  .parks-toolbar {
+    grid-area: filters;
+    position: sticky;
+    top: calc(var(--topbar-height, 134px) + 1rem);
+  }
+
+  :host ::ng-deep .parks-toolbar .app-search-panel__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :host ::ng-deep .parks-toolbar .app-search-panel__search-field,
+  :host ::ng-deep .parks-toolbar .app-search-panel__submit,
+  :host ::ng-deep .parks-toolbar .app-search-panel__clear,
+  :host ::ng-deep .parks-toolbar .app-search-panel__submit .app-button,
+  :host ::ng-deep .parks-toolbar .app-search-panel__clear .app-button {
+    grid-column: auto;
+    width: 100%;
+  }
+
+  app-park-list-map {
+    grid-area: map;
+    min-width: 0;
+  }
+
+  :host ::ng-deep .parks-layout .parks-map {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+
+  .parks-results {
+    grid-area: results;
+    min-width: 0;
+  }
+
+  :host ::ng-deep .parks-results .ui-park-card__visual {
+    min-height: 9.5rem;
+  }
+
+  :host ::ng-deep .parks-results .ui-park-card__body {
+    gap: 0.6rem;
+    padding: 0.9rem;
+  }
+
+  :host ::ng-deep .parks-results .ui-park-card__description {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  :host ::ng-deep .parks-results .ui-park-card__details {
+    gap: 0.45rem;
+  }
+
+  :host ::ng-deep .parks-results .ui-park-card__detail {
+    padding: 0.5rem 0.6rem;
+  }
+
+  :host ::ng-deep .parks-results .ui-park-card__footer {
+    padding: 0 0.9rem 0.9rem;
+  }
+}
