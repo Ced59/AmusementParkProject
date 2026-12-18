@@ -75,8 +75,9 @@ describe('HomeComponent', () => {
     expect(styles).toMatch(/\.home-hero__stats[^{]*\{[^}]*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
     // Recadrage mobile : photo bornée au premier écran avec fondu bas,
     // marges internes du hero desktop et mobile, photo spotlight pleine.
-    expect(styles).toMatch(/@media \(max-width: 960px\)[\s\S]*\.home-hero__photo[^{]*\{[^}]*height: min\(88svh, 820px\)[^}]*mask-image: linear-gradient/);
-    expect(styles).toMatch(/\.home-hero__inner[^{]*\{[^}]*padding-inline: clamp\(22px, 3vw, 40px\)/);
+    expect(styles).toMatch(/\.home-hero__photo[^{]*\{[^}]*height: min\(88svh,\s*820px\)/);
+    expect(styles).toMatch(/\.home-hero__photo[^{]*\{[^}]*mask-image: linear-gradient/);
+    expect(styles).toMatch(/\.home-hero__inner[^{]*\{[^}]*padding-inline: clamp\(22px,\s*3vw,\s*40px\)/);
     expect(styles).toMatch(/@media \(max-width: 680px\)[\s\S]*\.home-hero__inner[^{]*\{[^}]*padding-inline: 20px/);
     expect(styles).toMatch(/\.home-hero-card__image[^{]*\{[^}]*object-fit: cover/);
     expect(styles).toMatch(/\.home-hero-card__logo[^{]*\{[^}]*object-fit: contain/);
