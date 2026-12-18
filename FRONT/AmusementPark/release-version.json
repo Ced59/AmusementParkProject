@@ -1,6 +1,20 @@
 {
-  "version": "6.0.87",
+  "version": "6.0.88",
   "history": [
+    {
+      "version": "6.0.88",
+      "releasedAt": "2026-12-18",
+      "labels": {
+        "fr": "Accueil immersif et déploiements plus fiables",
+        "en": "Immersive home page and more reliable deployments",
+        "de": "Immersive Startseite und zuverlässigere Bereitstellungen",
+        "nl": "Immersieve homepage en betrouwbaardere deployments",
+        "it": "Home immersiva e distribuzioni più affidabili",
+        "es": "Inicio inmersivo y despliegues más fiables",
+        "pl": "Immersyjna strona główna i bardziej niezawodne wdrożenia",
+        "pt": "Página inicial imersiva e implementações mais fiáveis"
+      }
+    },
     {
       "version": "6.0.87",
       "releasedAt": "2026-12-17",
