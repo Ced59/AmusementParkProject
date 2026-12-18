@@ -45,6 +45,13 @@ internal fun ApfShell(
     val session = remember(browse) { CatalogStateHolder(browse) }
     val pilot = if (environment == Environment.DEV) offlineDownloads else null
 
+    fun save(next: NavigationSnapshot) {
+        val normalized = next.normalized()
+        if (navigation == normalized) return
+        navigation = normalized
+        preferences.writeNavigation(NavigationSnapshot.encode(normalized))
+    }
+
     // IMP-026 deep links: a platform-delivered URL is consumed exactly once.
     // A valid park link opens the public park page; anything else, and a
     // valid link whose park yields no public detail (unknown, non-visible,
@@ -85,12 +92,6 @@ internal fun ApfShell(
         }
     }
 
-    fun save(next: NavigationSnapshot) {
-        val normalized = next.normalized()
-        if (navigation == normalized) return
-        navigation = normalized
-        preferences.writeNavigation(NavigationSnapshot.encode(normalized))
-    }
     fun navigate(next: Destination) { save(navigation.navigate(next)) }
     fun goBack() { save(navigation.back()) }
     fun load(text: String, page: Int) {
