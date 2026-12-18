@@ -100,8 +100,12 @@ public sealed class PublicSeoUrlResolver
             }
 
             PublicSeoUrlResolverRoutesExtensions.AddParkDetailUrls(relativePaths, languages, parentPark);
-            PublicSeoUrlResolverRoutesExtensions.AddParkItemListUrls(relativePaths, languages, parentPark);
-            if (PublicSeoUrlResolver.HasPublicMapMarker(item))
+            if (SeoPageValuePolicy.IsParkItemListPageIndexable())
+            {
+                PublicSeoUrlResolverRoutesExtensions.AddParkItemListUrls(relativePaths, languages, parentPark);
+            }
+
+            if (PublicSeoUrlResolver.HasPublicMapMarker(item) && SeoPageValuePolicy.IsParkMapPageIndexable())
             {
                 PublicSeoUrlResolverRoutesExtensions.AddParkMapUrls(relativePaths, languages, parentPark);
             }
@@ -111,9 +115,13 @@ public sealed class PublicSeoUrlResolver
             int itemImageCount = await this.GetPublishedImageCountAsync(ImageOwnerType.ParkItem, ImageCategory.ParkItem, item.Id, imageCountByKey, cancellationToken);
             PublicSeoUrlResolverRoutesExtensions.AddParkItemDetailUrls(relativePaths, PublicSeoUrlResolver.ResolveIndexableItemLanguages(item, languages, itemImageCount > 0), parentPark, item);
             bool itemHasImages = SeoPageValuePolicy.IsImageGalleryIndexable(itemImageCount);
-            if (itemHasImages)
+            if (itemHasImages && SeoPageValuePolicy.IsParkImageGalleryPageIndexable())
             {
                 PublicSeoUrlResolverRoutesExtensions.AddParkImageUrls(relativePaths, languages, parentPark);
+            }
+
+            if (itemHasImages && SeoPageValuePolicy.IsParkItemImageGalleryPageIndexable())
+            {
                 PublicSeoUrlResolverRoutesExtensions.AddParkItemImageUrls(relativePaths, languages, parentPark, item);
             }
         }
@@ -128,7 +136,8 @@ public sealed class PublicSeoUrlResolver
     internal async Task AddParkImpactUrlsAsync(HashSet<string> relativePaths, IReadOnlyCollection<string> languages, PublicSeoParkSnapshot park, IReadOnlyCollection<PublicSeoParkItemSnapshot> currentPublicItems, IReadOnlyCollection<PublicSeoParkItemSnapshot> currentHistoryItems, IReadOnlyCollection<PublicSeoParkZoneSnapshot> zones, Dictionary<string, int> imageCountByKey, CancellationToken cancellationToken)
     {
         PublicSeoUrlResolverRoutesExtensions.AddParkDetailUrls(relativePaths, languages, park);
-        if (park.HasPublicOfficialMaps || SeoPageValuePolicy.IsCollectionIndexable(currentPublicItems.Count(PublicSeoUrlResolver.HasPublicMapMarker)))
+        if ((park.HasPublicOfficialMaps || SeoPageValuePolicy.IsCollectionIndexable(currentPublicItems.Count(PublicSeoUrlResolver.HasPublicMapMarker)))
+            && SeoPageValuePolicy.IsParkMapPageIndexable())
         {
             PublicSeoUrlResolverRoutesExtensions.AddParkMapUrls(relativePaths, languages, park);
         }
@@ -138,12 +147,13 @@ public sealed class PublicSeoUrlResolver
             PublicSeoUrlResolverRoutesExtensions.AddParkHistoryUrls(relativePaths, languages, park);
         }
 
-        if (await this.HasMinimumPublishedParkOrItemImagesAsync(park.Id, currentPublicItems, imageCountByKey, cancellationToken))
+        if (await this.HasMinimumPublishedParkOrItemImagesAsync(park.Id, currentPublicItems, imageCountByKey, cancellationToken)
+            && SeoPageValuePolicy.IsParkImageGalleryPageIndexable())
         {
             PublicSeoUrlResolverRoutesExtensions.AddParkImageUrls(relativePaths, languages, park);
         }
 
-        if (SeoPageValuePolicy.IsCollectionIndexable(currentPublicItems.Count))
+        if (SeoPageValuePolicy.IsCollectionIndexable(currentPublicItems.Count) && SeoPageValuePolicy.IsParkItemListPageIndexable())
         {
             PublicSeoUrlResolverRoutesExtensions.AddParkItemListUrls(relativePaths, languages, park);
         }
@@ -153,7 +163,7 @@ public sealed class PublicSeoUrlResolver
         {
             int itemImageCount = await this.GetPublishedImageCountAsync(ImageOwnerType.ParkItem, ImageCategory.ParkItem, item.Id, imageCountByKey, cancellationToken);
             PublicSeoUrlResolverRoutesExtensions.AddParkItemDetailUrls(relativePaths, PublicSeoUrlResolver.ResolveIndexableItemLanguages(item, languages, itemImageCount > 0), park, item);
-            if (SeoPageValuePolicy.IsImageGalleryIndexable(itemImageCount))
+            if (SeoPageValuePolicy.IsImageGalleryIndexable(itemImageCount) && SeoPageValuePolicy.IsParkItemImageGalleryPageIndexable())
             {
                 PublicSeoUrlResolverRoutesExtensions.AddParkItemImageUrls(relativePaths, languages, park, item);
             }

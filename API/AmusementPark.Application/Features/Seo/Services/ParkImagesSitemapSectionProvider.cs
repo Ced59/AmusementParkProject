@@ -67,8 +67,7 @@ public sealed class ParkImagesSitemapSectionProvider : ISitemapSectionProvider
             PublishedImageOwnerSummary? parkImages = parkImageSummaries.GetValueOrDefault(park.Id!);
             PublishedImageOwnerSummary? parkLogos = parkLogoSummaries.GetValueOrDefault(park.Id!);
             PublishedImageOwnerSummary? itemImages = itemImageSummariesByParkId.GetValueOrDefault(park.Id!);
-            int totalImageCount = (parkImages?.Count ?? 0) + (parkLogos?.Count ?? 0) + (itemImages?.Count ?? 0);
-            if (!SeoPageValuePolicy.IsImageGalleryIndexable(totalImageCount))
+            if (!SeoPageValuePolicy.IsParkImageGalleryPageIndexable())
             {
                 continue;
             }

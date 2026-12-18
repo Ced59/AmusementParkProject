@@ -2210,7 +2210,7 @@ describe('SeoService', () => {
     expect(readJsonLdScripts()).toEqual([]);
   });
 
-  it('applies indexable map metadata to public park map pages', () => {
+  it('applies noindex map metadata to public park map pages', () => {
     service.applyParkMapSeo(
       buildPark({ name: 'Parc Demo' }),
       'fr',
@@ -2223,10 +2223,12 @@ describe('SeoService', () => {
     expect(readMetaContent('meta[name="description"]')).toBe(
       'Carte interactive de Parc Demo.',
     );
-    expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
+    expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
     expect(readCanonicalHref()).toBe(
       'http://localhost:4200/fr/park/park-1/parc-demo/map',
     );
+    expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
+    expect(documentRef.head.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(0);
   });
 
   it('keeps public park map pages noindex when no map marker is available', () => {
@@ -2245,7 +2247,7 @@ describe('SeoService', () => {
 
   });
 
-  it('keeps a park map page indexable when one official map is available', () => {
+  it('keeps a park map page noindex even when one official map is available', () => {
     service.applyParkMapSeo(
       buildPark({ name: 'Parc Demo' }),
       'fr',
@@ -2256,12 +2258,13 @@ describe('SeoService', () => {
       true,
     );
 
-    expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
+    expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
     expect(documentRef.title).toBe('Plans officiels de Parc Demo — Amusement Parks');
     expect(readMetaContent('meta[name="description"]')).toBe(
       'Consulte les plans officiels de Parc Demo, classés par année.',
     );
-    expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).not.toHaveLength(0);
+    expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
+    expect(documentRef.head.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(0);
   });
 
   it('describes both interactive places and official maps when both are available', () => {
@@ -2408,8 +2411,8 @@ describe('SeoService', () => {
       3,
     );
 
-    expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
-    expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).not.toHaveLength(0);
+    expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
+    expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
 
     service.applyParkVideosSeo(
       buildPark({ name: 'Parc Demo' }),
@@ -2428,6 +2431,33 @@ describe('SeoService', () => {
     );
 
     expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
+  });
+
+  it('keeps park item galleries and park item lists noindex whatever their size', () => {
+    service.applyParkItemImagesSeo(
+      buildParkItem({ name: 'Demo Item' }),
+      buildPark({ name: 'Parc Demo' }),
+      'fr',
+      '/fr/park/park-1/parc-demo/item/item-1/demo-item/images',
+      12,
+    );
+
+    expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
+    expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
+    expect(documentRef.head.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(0);
+
+    service.applyParkItemsSeo(
+      'Parc Demo',
+      'fr',
+      '/fr/park/park-1/parc-demo/items',
+      null,
+      null,
+      42,
+    );
+
+    expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
+    expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
+    expect(documentRef.head.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(0);
   });
 
   it('keeps shared user rankings out of search while exposing their social preview', () => {

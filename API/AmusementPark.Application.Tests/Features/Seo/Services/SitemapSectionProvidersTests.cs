@@ -10,6 +10,8 @@ using AmusementPark.Application.Features.ParkItems.Ports;
 using AmusementPark.Application.Features.Parks.Contracts;
 using AmusementPark.Application.Features.ParkOperators.Ports;
 using AmusementPark.Application.Features.Parks.Ports;
+using AmusementPark.Application.Features.ParkWeather.Ports;
+using AmusementPark.Application.Features.ParkWeather.Services;
 using AmusementPark.Application.Features.ParkZones.Ports;
 using AmusementPark.Application.Features.Seo.Models;
 using AmusementPark.Application.Features.Seo.Services;
@@ -20,6 +22,7 @@ using AmusementPark.Core.Domain.History;
 using AmusementPark.Core.Domain.Images;
 using AmusementPark.Core.Domain.Parks;
 using AmusementPark.Core.Domain.Videos;
+using AmusementPark.Core.Domain.Weather;
 using AmusementPark.Core.Localization;
 using Moq;
 using Xunit;
@@ -166,7 +169,7 @@ public sealed class SitemapSectionProvidersTests
         Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
         SetupPublicSitemapParks(repository, parks);
         SetupPublicSitemapItems(itemRepository, Array.Empty<ParkItem>());
-        ParksSitemapSectionProvider provider = new ParksSitemapSectionProvider(repository.Object, itemRepository.Object);
+        ParksSitemapSectionProvider provider = new ParksSitemapSectionProvider(repository.Object, itemRepository.Object, CreateWeatherRepository(7).Object, new ParkWeatherLocalDateResolver());
         SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr" } };
 
         IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, cancellationToken);
@@ -203,7 +206,7 @@ public sealed class SitemapSectionProvidersTests
         Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
         SetupPublicSitemapParks(repository, new[] { parkWithoutCoordinates, parkWithZeroCoordinates });
         SetupPublicSitemapItems(itemRepository, Array.Empty<ParkItem>());
-        ParksSitemapSectionProvider provider = new ParksSitemapSectionProvider(repository.Object, itemRepository.Object);
+        ParksSitemapSectionProvider provider = new ParksSitemapSectionProvider(repository.Object, itemRepository.Object, CreateWeatherRepository(0).Object, new ParkWeatherLocalDateResolver());
         SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr" } };
 
         IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
@@ -216,7 +219,7 @@ public sealed class SitemapSectionProvidersTests
     }
 
     [Fact]
-    public async Task ParksProvider_WhenPublicParkHasInteractiveOrOfficialMap_ShouldReturnMapUrl()
+    public async Task ParksProvider_WhenPublicParkHasInteractiveOrOfficialMap_ShouldNotReturnMapUrl()
     {
         Park parkWithMapMarker = new Park
         {
@@ -274,20 +277,42 @@ public sealed class SitemapSectionProvidersTests
         Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
         SetupPublicSitemapParks(repository, new[] { parkWithMapMarker, parkWithoutMapMarker, parkWithOfficialMap });
         SetupPublicSitemapItems(itemRepository, new[] { locatedItem, secondLocatedItem });
-        ParksSitemapSectionProvider provider = new ParksSitemapSectionProvider(repository.Object, itemRepository.Object);
+        ParksSitemapSectionProvider provider = new ParksSitemapSectionProvider(repository.Object, itemRepository.Object, CreateWeatherRepository(0).Object, new ParkWeatherLocalDateResolver());
         SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr" } };
 
         IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
 
-        Assert.Contains(urls, static url => url.RelativePath == "/fr/park/park-1/visible-park/map" && url.Priority == 0.78m);
-        Assert.DoesNotContain(urls, static url => url.RelativePath == "/fr/park/park-2/no-map-park/map");
-        Assert.Contains(urls, static url => url.RelativePath == "/fr/park/park-3/official-map-park/map" && url.Priority == 0.78m);
+        Assert.Contains(urls, static url => url.RelativePath == "/fr/park/park-1/visible-park");
+        Assert.DoesNotContain(urls, static url => url.RelativePath.EndsWith("/map", StringComparison.OrdinalIgnoreCase));
         repository.VerifyAll();
         itemRepository.VerifyAll();
     }
 
     [Fact]
-    public async Task ParkImagesProvider_WhenPublicParkHasPublishedImages_ShouldReturnImageUrlsOnly()
+    public async Task ParksProvider_WhenLocatedParkHasNoForecastAvailable_ShouldNotReturnWeatherUrl()
+    {
+        Park[] parks = new[]
+        {
+            CreateLocatedPark("park-1", "Parc Astérix", new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)),
+        };
+        Mock<IParkRepository> repository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        SetupPublicSitemapParks(repository, parks);
+        SetupPublicSitemapItems(itemRepository, Array.Empty<ParkItem>());
+        ParksSitemapSectionProvider provider = new ParksSitemapSectionProvider(repository.Object, itemRepository.Object, CreateWeatherRepository(0).Object, new ParkWeatherLocalDateResolver());
+        SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr" } };
+
+        IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
+
+        Assert.Single(urls);
+        Assert.Contains(urls, static url => url.RelativePath == "/fr/park/park-1/parc-asterix");
+        Assert.DoesNotContain(urls, static url => url.RelativePath.EndsWith("/weather", StringComparison.OrdinalIgnoreCase));
+        repository.VerifyAll();
+        itemRepository.VerifyAll();
+    }
+
+    [Fact]
+    public async Task ParkImagesProvider_WhenPublicParkHasPublishedImages_ShouldReturnNoUrl()
     {
         CancellationToken cancellationToken = new CancellationTokenSource().Token;
         Park[] parks = new[]
@@ -309,18 +334,14 @@ public sealed class SitemapSectionProvidersTests
 
         IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, cancellationToken);
 
-        Assert.Equal(2, urls.Count);
-        Assert.Contains(urls, static url => url.RelativePath == "/fr/park/park-1/parc-asterix/images" && url.LastModifiedUtc == new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
-        Assert.Contains(urls, static url => url.RelativePath == "/en/park/park-1/parc-asterix/images");
-        Assert.DoesNotContain(urls, static url => url.RelativePath.Contains("park-2", StringComparison.OrdinalIgnoreCase));
-        Assert.DoesNotContain(urls, static url => url.RelativePath.Contains("hidden", StringComparison.OrdinalIgnoreCase));
+        Assert.Empty(urls);
         parkRepository.VerifyAll();
         itemRepository.VerifyAll();
         imageRepository.VerifyAll();
     }
 
     [Fact]
-    public async Task ParkImagesProvider_WhenPublicParkItemHasPublishedImages_ShouldReturnParentParkImagesUrl()
+    public async Task ParkImagesProvider_WhenPublicParkItemHasPublishedImages_ShouldReturnNoUrl()
     {
         CancellationToken cancellationToken = new CancellationTokenSource().Token;
         Park[] parks = new[]
@@ -344,15 +365,14 @@ public sealed class SitemapSectionProvidersTests
 
         IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, cancellationToken);
 
-        Assert.Single(urls);
-        Assert.Contains(urls, static url => url.RelativePath == "/fr/park/park-1/visible-park/images" && url.LastModifiedUtc == new DateTime(2026, 2, 3, 0, 0, 0, DateTimeKind.Utc));
+        Assert.Empty(urls);
         parkRepository.VerifyAll();
         itemRepository.VerifyAll();
         imageRepository.VerifyAll();
     }
 
     [Fact]
-    public async Task ParkItemListsProvider_WhenPublicItemsExist_ShouldReturnParkItemsPageForEachLanguage()
+    public async Task ParkItemListsProvider_WhenPublicItemsExist_ShouldReturnNoUrl()
     {
         ParkItem[] itemCandidates = new[]
         {
@@ -362,16 +382,14 @@ public sealed class SitemapSectionProvidersTests
         Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
         Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
         SetupPublicSitemapItems(itemRepository, itemCandidates);
-        parkRepository.Setup(item => item.GetByIdsAsync(It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(new[] { "park-1" })), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[] { new Park { Id = "park-1", Name = "Visible Park", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated, UpdatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) } });
+        parkRepository.Setup(item => item.GetByIdsAsync(It.Is<IEnumerable<string>>(ids => !ids.Any()), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<Park>());
         ParkItemListsSitemapSectionProvider provider = new ParkItemListsSitemapSectionProvider(parkRepository.Object, itemRepository.Object);
         SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr", "en" } };
 
         IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
 
-        Assert.Equal(2, urls.Count);
-        Assert.Contains(urls, static url => url.RelativePath == "/fr/park/park-1/visible-park/items" && url.LastModifiedUtc == new DateTime(2026, 2, 4, 0, 0, 0, DateTimeKind.Utc));
-        Assert.Contains(urls, static url => url.RelativePath == "/en/park/park-1/visible-park/items");
+        Assert.Empty(urls);
         parkRepository.VerifyAll();
         itemRepository.VerifyAll();
     }
@@ -443,7 +461,7 @@ public sealed class SitemapSectionProvidersTests
     }
 
     [Fact]
-    public async Task ParkItemImagesProvider_WhenVisibleItemHasPublishedImages_ShouldReturnImageUrlsOnly()
+    public async Task ParkItemImagesProvider_WhenVisibleItemHasPublishedImages_ShouldReturnNoUrl()
     {
         ParkItem[] itemCandidates = new[]
         {
@@ -464,10 +482,7 @@ public sealed class SitemapSectionProvidersTests
 
         IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
 
-        Assert.Equal(2, urls.Count);
-        Assert.Contains(urls, static url => url.RelativePath == "/fr/park/park-1/visible-park/item/item-1/attraction-familiale/images" && url.LastModifiedUtc == new DateTime(2026, 2, 3, 0, 0, 0, DateTimeKind.Utc));
-        Assert.Contains(urls, static url => url.RelativePath == "/en/park/park-1/visible-park/item/item-1/attraction-familiale/images");
-        Assert.DoesNotContain(urls, static url => url.RelativePath.Contains("item-2", StringComparison.OrdinalIgnoreCase));
+        Assert.Empty(urls);
         parkRepository.VerifyAll();
         itemRepository.VerifyAll();
         imageRepository.VerifyAll();
@@ -1266,6 +1281,27 @@ public sealed class SitemapSectionProvidersTests
         };
         park.SetPosition(48.86, 2.35);
         return park;
+    }
+
+    private static Mock<IParkWeatherRepository> CreateWeatherRepository(int forecastDayCount)
+    {
+        Mock<IParkWeatherRepository> weatherRepository = new Mock<IParkWeatherRepository>(MockBehavior.Strict);
+        ParkWeatherDailySnapshot? latestSnapshot = forecastDayCount > 0
+            ? new ParkWeatherDailySnapshot
+            {
+                ParkId = "park-1",
+                DataKind = ParkWeatherDataKind.Forecast,
+                LocalDate = DateOnly.FromDateTime(DateTime.UtcNow),
+                FetchedAtUtc = DateTime.UtcNow,
+            }
+            : null;
+        weatherRepository
+            .Setup(repository => repository.GetLatestForecastSnapshotAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(latestSnapshot);
+        weatherRepository
+            .Setup(repository => repository.GetForecastAsync(It.IsAny<string>(), It.IsAny<DateOnly>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Enumerable.Range(0, forecastDayCount).Select(static _ => new ParkWeatherDailySnapshot()).ToList());
+        return weatherRepository;
     }
 
     private static void SetupPublicHistorySitemapParks(Mock<IParkRepository> repository, IReadOnlyCollection<Park> parks)

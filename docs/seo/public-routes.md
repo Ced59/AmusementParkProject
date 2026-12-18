@@ -16,19 +16,19 @@ Une route est indexable uniquement si elle expose du contenu public utile a un m
 | `/:lang/versions` | `index,follow` | Historique public des versions. |
 | `/:lang/privacy` | `index,follow` | Page legale publique utile et accessible. |
 | `/:lang/park/:id/:slug` | `index,follow` | Detail d'un parc public visible. |
-| `/:lang/park/:id/:slug/images` | `index,follow` | Galerie publique du parc à partir de trois images publiées. |
+| `/:lang/park/:id/:slug/images` | `noindex,follow` | Galerie publique du parc, toujours en noindex : elle duplique la fiche parc. Les images restent decouvrables via la fiche ; la page reste accessible et maillee, hors sitemap, sans alternates hreflang ni JSON-LD, canonical sur elle-meme, jamais 404. |
 | `/:lang/park/:id/:slug/videos` | `index,follow` | Galerie vidéo publique du parc à partir de deux vidéos publiées. |
 | `/:lang/park/:id/:slug/videos/:videoId/:videoSlug` | `index,follow` | Detail public d'une video publiee de parc. |
-| `/:lang/park/:id/:slug/map` | `index,follow` | Carte publique quand au moins deux repères d'éléments publics sont disponibles. |
+| `/:lang/park/:id/:slug/map` | `noindex,follow` | Carte publique du parc, toujours en noindex : page-outil sans intention de recherche autonome, qu'elle affiche des reperes interactifs ou des plans officiels. La carte reste presente sur la fiche parc ; la page reste accessible, hors sitemap, sans alternates hreflang ni JSON-LD, jamais 404. |
 | `/:lang/park/:id/:slug/zones` | `index,follow` | Vue publique à partir de deux zones visibles contenant des éléments publics. |
 | `/:lang/park/:id/:slug/zone/:zoneId/:zoneSlug` | `index,follow` | Detail public d'une zone visible qui contient des elements publics. |
-| `/:lang/park/:id/:slug/weather` | `index,follow` | Meteo publique du parc quand des previsions sont disponibles. |
+| `/:lang/park/:id/:slug/weather` | `index,follow` | Meteo publique du parc quand au moins un jour de prevision est reellement disponible. Meme predicat des deux cotes : le front indexe si l'endpoint de prevision retourne au moins un jour, le sitemap inclut la page si le meme calcul (dernier snapshot de prevision, date locale du parc, fenetre de sept jours) retourne au moins un jour. Sans prevision : `noindex,follow`, hors sitemap, sans alternates hreflang ni JSON-LD, jamais 404. |
 | `/:lang/park/:id/:slug/opening-hours` | `index,follow` | Horaires publics quand des jours d'ouverture sont disponibles. |
 | `/:lang/park/:id/:slug/pricing` | `index,follow` | Tarifs publics quand au moins une offre est disponible. |
 | `/:lang/park/:id/:slug/comments` | `index,follow` | Discussion publique quand au moins un commentaire est visible. |
-| `/:lang/park/:id/:slug/items` | `index,follow` | Exploration publique à partir de deux éléments visibles, sans filtres de query string. |
+| `/:lang/park/:id/:slug/items` | `noindex,follow` | Exploration publique des elements du parc, toujours en noindex : elle duplique la fiche parc et les zones. La page reste accessible et maillee, hors sitemap, sans alternates hreflang ni JSON-LD, jamais 404. |
 | `/:lang/park/:id/:slug/item/:itemId/:itemSlug` | `index,follow` sous seuil de valeur, sinon `noindex,follow` | Detail public d'un element visible. Indexable uniquement si la categorie est `Attraction`, `Show` ou `Animal`, si l'element est publiable (`IsPublishable`), si sa description dans la langue exacte de la page atteint 300 caracteres apres normalisation (entites HTML decodees, balises retirees, espaces collapses) et s'il a une photo publiee ou des caracteristiques techniques structurees (fabricant, modele, materiau, assise, lancement, retenue, duree, capacite, hauteur, longueur, vitesse, chute, inversions, trains, vehicules, places). Un element ferme definitivement ou `NotRelevant` est exclu ; un element retire (`Removed`) reste eligible. Hors seuil : `noindex,follow`, hors sitemap, sans alternates hreflang ni JSON-LD, canonical sur elle-meme, jamais 404. Les alternates d'une fiche indexable sont limites aux langues indexables, `x-default` sur l'anglais s'il est indexable, sinon sur la premiere langue indexable. |
-| `/:lang/park/:id/:slug/item/:itemId/:itemSlug/images` | `index,follow` | Galerie publique d'un élément visible à partir de trois images publiées. |
+| `/:lang/park/:id/:slug/item/:itemId/:itemSlug/images` | `noindex,follow` | Galerie publique d'un élément visible, toujours en noindex : elle duplique la fiche element. Les images restent decouvrables via la fiche ; la page reste accessible, hors sitemap, sans alternates hreflang ni JSON-LD, jamais 404. |
 | `/:lang/park/:id/:slug/item/:itemId/:itemSlug/videos` | `index,follow` | Galerie vidéo publique d'un élément visible à partir de deux vidéos publiées. |
 | `/:lang/park/:id/:slug/item/:itemId/:itemSlug/videos/:videoId/:videoSlug` | `index,follow` | Detail public d'une video publiee d'element visible. |
 | `/:lang/park/:id/:slug/item/:itemId/:itemSlug/comments` | `index,follow` | Discussion publique quand au moins un commentaire est visible. |
@@ -46,10 +46,11 @@ Langues servies : `en`, `fr`, `es`, `de`, `it`, `pl`, `nl`, `pt`.
 | Pages statiques | Une URL par langue supportee pour `home`, `parks`, `rankings`, `about`, `contact`, `versions` et `privacy`. |
 | Parcs | Le parc doit avoir un `id`, un nom, `IsVisible = true` et un statut admin different de `NotRelevant`. |
 | Park items | L'element doit avoir un `id`, un `parkId`, un nom, `IsVisible = true`, un statut admin different de `NotRelevant`, et son parc parent doit respecter les regles publiques des parcs. En plus, par langue emise, il doit passer le seuil de valeur de la fiche element ci-dessus (categorie experience, publiable, description de la langue >= 300 caracteres normalises, photo publiee ou caracteristiques techniques). Le meme predicat gouverne le sitemap, les balises robots/hreflang du front et les soumissions IndexNow des URL de fiche element : aucune resoumission de masse des URL retirees, seule l'ancienne URL d'un element qui sort du seuil est soumise une fois lors de son edition. Compteurs attendus a la premiere regeneration apres deploiement : environ 13 550 URL par langue avant, environ 5 678 par langue apres (mesure du 18 decembre 2026 : 5 613 en polonais a 5 768 en francais, 45 421 au total). |
-| Listes d'éléments | La page `items` d'un parc est incluse seulement si le parc public contient au moins deux park items publics. |
-| Cartes | La page `map` est incluse seulement si au moins deux park items publics possèdent un repère exploitable. |
+| Listes d'éléments | Jamais incluse : la page `items` est en noindex complet (voir plus haut). |
+| Cartes | Jamais incluse : la page `map` est en noindex complet (voir plus haut). |
 | Zones | La page `zones` exige au moins deux zones publiques ; chaque détail de zone exige au moins un park item public. |
-| Images | Les galeries sont incluses à partir de trois images publiées pour le parc ou le park item public. |
+| Images | Jamais incluses : les galeries de parc et d'element sont en noindex complet (voir plus haut). |
+| Météo | La page `weather` d'un parc n'est incluse que si le parc est ouvert aux visiteurs, possede des coordonnees exploitables et dispose d'au moins un jour de prevision reel, calcule comme le handler public de prevision (dernier snapshot de prevision, date locale du parc, fenetre de sept jours). Meme predicat cote front, sur les jours retournes par l'endpoint de prevision. |
 | Vidéos | Les galeries sont incluses à partir de deux vidéos publiées ; les détails restent filtrés par langue quand une vidéo déclare des langues. |
 | Historiques | Une chronologie est incluse seulement si sa vue canonique expose au moins deux evenements publics. |
 | References | Les exploitants et constructeurs `NotRelevant` sont exclus ; les fondateurs publics avec `id` et nom sont inclus. |
@@ -71,7 +72,7 @@ Langues servies : `en`, `fr`, `es`, `de`, `it`, `pl`, `nl`, `pt`.
 | `/:lang/park/:id/:slug/item/:itemId/:itemSlug/images?*` | `noindex,follow` | Combinaisons de filtres images non validees comme pages SEO autonomes. |
 | `/:lang/park/:id/:slug/item/:itemId/:itemSlug/videos?*` | `noindex,follow` | Combinaisons de filtres videos non validees comme pages SEO autonomes. |
 | Routes publiques `history` avec moins de deux evenements ou une query string | `noindex,follow` | Chronologie trop legere ou variante parametree sans valeur SEO autonome. |
-| Collections sous leur seuil de valeur | `noindex,follow` | Moins de trois images, ou moins de deux vidéos, éléments, zones ou repères de carte. |
+| Collections sous leur seuil de valeur | `noindex,follow` | Moins de deux vidéos ou zones. Les galeries d'images, la carte et la liste d'éléments sont en noindex complet, sans condition de seuil. |
 | Fiche element hors seuil de valeur | `noindex,follow` | Categorie restaurant, boutique, service, transport, hotel ou autre, element non publiable, description de la langue sous 300 caracteres normalises, ni photo ni caracteristiques techniques, element ferme definitivement ou `NotRelevant`, ou query string. La page reste accessible et maillee, sans alternates hreflang ni JSON-LD. |
 | Météo, horaires ou tarifs sans donnée publique | `noindex,follow` | Sous-page utile à la navigation mais sans contenu autonome exploitable. |
 | `/:lang/not-found` | `noindex,follow` | Page 404 publique. |
@@ -99,6 +100,23 @@ Langues servies : `en`, `fr`, `es`, `de`, `it`, `pl`, `nl`, `pt`.
 - Les pages privees recoivent `robots=noindex,nofollow`.
 - La page 404 publique recoit `robots=noindex,follow`.
 - `robots.txt` reference `/sitemap.xml`, autorise `/api/images/` et exclut le reste de `/api/`, admin et compte/auth.
+
+## Deploiement du lot collections et meteo
+
+Apres le deploiement du front et de l'API, le snapshot statique du sitemap doit etre regenere manuellement (`POST admin/seo/sitemaps/generate`), comme pour le lot precedent ; entre le deploiement et cette regeneration, l'ancien snapshot liste encore les galeries, cartes et listes passees en `noindex`. Aucune resoumission IndexNow de masse des URL retirees : les moteurs recrawleront et constateront le `noindex`, et le resolver IndexNow n'emet plus ces URL lors des editions.
+
+Compteurs attendus a la regeneration, calcules depuis la mesure du 18 decembre 2026 et l'etat reel apres le lot fiches elements (104 078 URL au total, 184 sections) :
+
+| Famille | Avant (par langue) | Apres (par langue) |
+|---|---|---|
+| Images de parcs | 321 | 0 |
+| Images d'elements | 1 307 | 0 |
+| Cartes de parcs | 208 | 0 |
+| Listes d'elements | 321 | 0 |
+| Meteo | 287 | environ 287 (parcs avec prevision reelle au moment de la generation ; mesure : 60/60 echantillonnes avec prevision, borne basse environ 270) |
+| Total general | 104 078 (8 langues) | environ 86 800 (8 langues), selon la meteo conservee |
+
+Cas residuel connu, deja present au lot precedent et non corrige ici : le handler `GetPublicSitemapSeedQueryHandler`, sans consommateur identifie, construit encore ses URL selon les anciennes regles (galeries, carte, meteo sans condition de prevision).
 
 ## Deploiement du seuil de valeur des fiches elements
 
