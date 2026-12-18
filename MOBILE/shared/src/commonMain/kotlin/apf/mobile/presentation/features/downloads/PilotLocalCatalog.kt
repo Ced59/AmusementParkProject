@@ -36,30 +36,38 @@ internal fun PilotLocalCatalog(summary: OfflineParkSummary) {
                     category = null
                 }
                 categories.forEach { value ->
-                    ApfChoiceChip(value, category == value, enabled = true) {
+                    ApfChoiceChip(pilotKindLabel(value), category == value, enabled = true) {
                         category = if (category == value) null else value
                     }
                 }
             }
         }
         selected?.let { item ->
-            Column(Modifier.testTag("pilot:local-item"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(item.name, style = MaterialTheme.typography.titleMedium)
-                Text(listOf(item.category, item.type).filter { it.isNotBlank() }.joinToString(" · "))
-                Text(item.zoneName ?: stringResource(Res.string.pilot_local_zone_unknown))
-                Text(stringResource(
-                    if (item.hasPosition) Res.string.pilot_local_position_known
-                    else Res.string.pilot_local_position_unknown))
-                ApfAction(stringResource(Res.string.pilot_local_close), true, { selected = null },
-                    primary = false, modifier = Modifier.testTag("pilot:local-close"))
-            }
+            AlertDialog(
+                onDismissRequest = { selected = null },
+                modifier = Modifier.testTag("pilot:local-item"),
+                title = { Text(item.name) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(listOf(pilotKindLabel(item.category), pilotKindLabel(item.type))
+                            .distinct().joinToString(" · "))
+                        Text(item.zoneName ?: stringResource(Res.string.pilot_local_zone_unknown))
+                        Text(stringResource(
+                            if (item.hasPosition) Res.string.pilot_local_position_known
+                            else Res.string.pilot_local_position_unknown))
+                    }
+                },
+                confirmButton = {
+                    ApfAction(stringResource(Res.string.pilot_local_close), true, { selected = null },
+                        primary = false, modifier = Modifier.testTag("pilot:local-close"))
+                })
         }
         if (visible.isEmpty()) {
             ApfStatus(stringResource(Res.string.pilot_local_empty))
         } else {
             visible.forEach { item ->
                 ApfListEntry(item.name,
-                    listOfNotNull(item.category.takeIf { it.isNotBlank() }, item.zoneName).joinToString(" · "),
+                    listOfNotNull(pilotKindLabel(item.category), item.zoneName).joinToString(" · "),
                     enabled = true,
                     modifier = Modifier.testTag("pilot:local-entry-${item.id}")) { selected = item }
             }
