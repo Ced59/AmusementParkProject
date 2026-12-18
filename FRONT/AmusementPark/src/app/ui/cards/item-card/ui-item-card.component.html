@@ -24,8 +24,11 @@
         }
         <app-ui-chip tone="primary">{{ currentCard.categoryLabelKey | translate }}</app-ui-chip>
         <app-ui-chip tone="soft">{{ currentCard.typeLabelKey | translate }}</app-ui-chip>
-        @if (currentCard.zoneName) {
+        @if (showZoneChip) {
           <app-ui-chip tone="soft">{{ currentCard.zoneName }}</app-ui-chip>
+        }
+        @if (hiddenChipCount > 0) {
+          <app-ui-chip tone="soft">+{{ hiddenChipCount }}</app-ui-chip>
         }
       </div>
     </div>

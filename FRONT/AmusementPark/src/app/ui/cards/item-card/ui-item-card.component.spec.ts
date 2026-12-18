@@ -70,4 +70,66 @@ describe('UiItemCardComponent', () => {
     expect(marker?.textContent).toContain('Supprimé / démonté');
     expect(marker?.querySelector('.pi-ban')).not.toBeNull();
   });
+
+  it('caps visible chips at three and summarizes the rest with a counter', () => {
+    const card: ParkItemCardViewModel = {
+      id: 'item-2',
+      name: 'Big Thunder Mountain',
+      subtitle: null,
+      description: null,
+      categoryLabelKey: 'parkExplorer.categories.attraction',
+      typeLabelKey: 'parkExplorer.types.rollerCoaster',
+      typeIconClass: 'pi pi-bolt',
+      zoneName: 'Frontierland',
+      imageUrl: null,
+      imageSrcSet: null,
+      lifecycleStatus: {
+        labelKey: 'parkItems.statuses.removed',
+        label: null,
+        tone: 'rose',
+        iconClass: 'pi pi-ban',
+      },
+      highlights: [],
+      itemLink: null,
+    };
+
+    fixture.componentInstance.card = card;
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    const chips: NodeListOf<HTMLElement> = host.querySelectorAll('.ui-item-card__chips app-ui-chip');
+
+    // Three content chips plus the counter chip that summarizes the hidden one.
+    expect(chips.length).toBe(4);
+    expect(host.querySelector('.ui-item-card__chips')?.textContent).not.toContain('Frontierland');
+    expect(host.querySelector('.ui-item-card__chips')?.textContent).toContain('+1');
+  });
+
+  it('shows every chip when there are three or fewer', () => {
+    const card: ParkItemCardViewModel = {
+      id: 'item-3',
+      name: 'Pirates of the Caribbean',
+      subtitle: null,
+      description: null,
+      categoryLabelKey: 'parkExplorer.categories.attraction',
+      typeLabelKey: 'parkExplorer.types.rollerCoaster',
+      typeIconClass: 'pi pi-bolt',
+      zoneName: 'Adventureland',
+      imageUrl: null,
+      imageSrcSet: null,
+      lifecycleStatus: null,
+      highlights: [],
+      itemLink: null,
+    };
+
+    fixture.componentInstance.card = card;
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    const chips: NodeListOf<HTMLElement> = host.querySelectorAll('.ui-item-card__chips app-ui-chip');
+
+    expect(chips.length).toBe(3);
+    expect(host.querySelector('.ui-item-card__chips')?.textContent).toContain('Adventureland');
+    expect(host.querySelector('.ui-item-card__chips')?.textContent).not.toContain('+1');
+  });
 });
