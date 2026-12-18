@@ -49,6 +49,18 @@ data class OfflineParkSummary(
     val itemCount: Int,
     val zones: List<String> = emptyList(),
     val items: List<OfflineLocalItem> = emptyList(),
+    /** Signed item points from the verified pack (APF coordinates only). */
+    val points: List<OfflineLocalPoint> = emptyList(),
+)
+
+/** One signed point of an item. [kind] is the pack point kind ("position",
+ * "entrance", ...); coordinates are decimal degrees from the pack, never
+ * invented or fetched. Items without a point simply have none here. */
+data class OfflineLocalPoint(
+    val itemId: String,
+    val kind: String,
+    val latitude: Double,
+    val longitude: Double,
 )
 
 /** One local sheet entry. [zoneName] is null when the pack has no zone for

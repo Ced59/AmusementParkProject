@@ -77,4 +77,12 @@
     <string name="pilot_kind_station">Estação</string>
     <string name="pilot_kind_cinema">Cinema</string>
     <string name="pilot_kind_drop_tower">Torre de queda</string>
+    <string name="pilot_map">Mapa</string>
+    <string name="pilot_list">Lista</string>
+    <string name="pilot_map_recenter">Centrar nos marcadores</string>
+    <string name="pilot_map_hint">Toca num marcador para abrir a sua ficha. Arrasta para mover, belisca para ampliar.</string>
+    <string name="pilot_map_unavailable">Mapa indisponível neste dispositivo. A lista abaixo contém os mesmos lugares.</string>
+    <string name="pilot_map_no_markers">Ainda não há nenhuma posição documentada neste catálogo: usa a lista.</string>
+    <string name="pilot_map_markers_count">Marcadores no mapa: %1$d</string>
+    <string name="pilot_map_attribution">Données Amusement Parks Fan</string>
 </resources>

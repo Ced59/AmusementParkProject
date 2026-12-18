@@ -77,4 +77,12 @@
     <string name="pilot_kind_station">Station</string>
     <string name="pilot_kind_cinema">Bioscoop</string>
     <string name="pilot_kind_drop_tower">Valtoren</string>
+    <string name="pilot_map">Kaart</string>
+    <string name="pilot_list">Lijst</string>
+    <string name="pilot_map_recenter">Centreren op markeringen</string>
+    <string name="pilot_map_hint">Tik op een markering om de fiche te openen. Sleep om te verplaatsen, knijp om te zoomen.</string>
+    <string name="pilot_map_unavailable">Kaart niet beschikbaar op dit apparaat. De lijst hieronder bevat dezelfde plaatsen.</string>
+    <string name="pilot_map_no_markers">Nog geen gedocumenteerde positie in deze catalogus: gebruik de lijst.</string>
+    <string name="pilot_map_markers_count">Markeringen op de kaart: %1$d</string>
+    <string name="pilot_map_attribution">Données Amusement Parks Fan</string>
 </resources>

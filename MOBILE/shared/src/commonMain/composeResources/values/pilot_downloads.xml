@@ -77,4 +77,12 @@
     <string name="pilot_kind_station">Station</string>
     <string name="pilot_kind_cinema">Cinema</string>
     <string name="pilot_kind_drop_tower">Drop tower</string>
+    <string name="pilot_map">Map</string>
+    <string name="pilot_list">List</string>
+    <string name="pilot_map_recenter">Recentre on markers</string>
+    <string name="pilot_map_hint">Tap a marker to open its sheet. Drag to move, pinch to zoom.</string>
+    <string name="pilot_map_unavailable">Map unavailable on this device. The list below has the same places.</string>
+    <string name="pilot_map_no_markers">No documented position in this catalogue yet: use the list.</string>
+    <string name="pilot_map_markers_count">Markers on the map: %1$d</string>
+    <string name="pilot_map_attribution">Données Amusement Parks Fan</string>
 </resources>

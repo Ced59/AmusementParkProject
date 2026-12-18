@@ -77,4 +77,12 @@
     <string name="pilot_kind_station">Station</string>
     <string name="pilot_kind_cinema">Kino</string>
     <string name="pilot_kind_drop_tower">Freetower</string>
+    <string name="pilot_map">Karte</string>
+    <string name="pilot_list">Liste</string>
+    <string name="pilot_map_recenter">Auf Marker zentrieren</string>
+    <string name="pilot_map_hint">Tippe auf einen Marker, um seine Karte zu öffnen. Ziehen zum Verschieben, Zoomen mit zwei Fingern.</string>
+    <string name="pilot_map_unavailable">Karte auf diesem Gerät nicht verfügbar. Die Liste unten enthält dieselben Orte.</string>
+    <string name="pilot_map_no_markers">Noch keine dokumentierte Position in diesem Katalog: Nutze die Liste.</string>
+    <string name="pilot_map_markers_count">Marker auf der Karte: %1$d</string>
+    <string name="pilot_map_attribution">Données Amusement Parks Fan</string>
 </resources>

@@ -77,4 +77,12 @@
     <string name="pilot_kind_station">Stazione</string>
     <string name="pilot_kind_cinema">Cinema</string>
     <string name="pilot_kind_drop_tower">Torre di caduta</string>
+    <string name="pilot_map">Mappa</string>
+    <string name="pilot_list">Elenco</string>
+    <string name="pilot_map_recenter">Centra sui segnaposto</string>
+    <string name="pilot_map_hint">Tocca un segnaposto per aprire la sua scheda. Trascina per spostare, pizzica per zoomare.</string>
+    <string name="pilot_map_unavailable">Mappa non disponibile su questo dispositivo. L\'elenco qui sotto contiene gli stessi luoghi.</string>
+    <string name="pilot_map_no_markers">Nessuna posizione documentata in questo catalogo per ora: usa l'elenco.</string>
+    <string name="pilot_map_markers_count">Segnaposto sulla mappa: %1$d</string>
+    <string name="pilot_map_attribution">Données Amusement Parks Fan</string>
 </resources>
