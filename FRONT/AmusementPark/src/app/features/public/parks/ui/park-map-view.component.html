@@ -10,7 +10,7 @@
   }">
   @if (currentPark) {
     <section class="park-map-page public-page">
-      <header class="park-subpage-hero" appUiSurface="hero" appUiSurfacePadding="spacious">
+      <app-park-subpage-hero [imageId]="heroImageId" [imageAlt]="currentPark.name ?? ''">
         <div class="park-subpage-hero__content">
           <div class="park-subpage-hero__meta">
             <app-ui-kicker tone="sky" iconClass="pi pi-map-marker">
@@ -57,7 +57,7 @@
             }
           </div>
         </div>
-      </header>
+      </app-park-subpage-hero>
 
       <app-park-lifecycle-notice [status]="currentPark.status" [parkName]="currentPark.name"></app-park-lifecycle-notice>
 

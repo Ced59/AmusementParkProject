@@ -1,6 +1,20 @@
 {
-  "version": "6.0.104",
+  "version": "6.0.105",
   "history": [
+    {
+      "version": "6.0.105",
+      "releasedAt": "2026-12-19",
+      "labels": {
+        "fr": "Toutes les pages d'un parc partagent sa photo en en-tête et l'étiquette Autre événement est traduite",
+        "en": "Every park page shares the park photo header and the Other event label is translated",
+        "de": "Alle Parkseiten teilen das Parkfoto im Kopfbereich und die Bezeichnung Anderes Ereignis ist übersetzt",
+        "nl": "Elke parkpagina deelt de parkfoto in de kop en het label Ander evenement is vertaald",
+        "it": "Ogni pagina del parco condivide la foto del parco nell'intestazione e l'etichetta Altro evento è tradotta",
+        "es": "Cada página del parque comparte su foto en el encabezado y la etiqueta Otro evento está traducida",
+        "pl": "Każda strona parku współdzieli jego zdjęcie w nagłówku, a etykieta Inne wydarzenie jest przetłumaczona",
+        "pt": "Cada página do parque partilha a sua foto no cabeçalho e a etiqueta Outro evento está traduzida"
+      }
+    },
     {
       "version": "6.0.104",
       "releasedAt": "2026-12-19",

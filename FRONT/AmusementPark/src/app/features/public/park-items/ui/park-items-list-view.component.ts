@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, Signal, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, Signal, inject, signal } from '@angular/core';
 import { NgFor, NgIf } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -22,6 +22,7 @@ import { UiButtonDirective, UiChipComponent, UiKickerComponent, UiSurfaceDirecti
 import { PublicSharePanelComponent } from '@ui/sharing/public-share-panel/public-share-panel.component';
 import { LocalizedPluralPipe } from '@shared/pipes';
 import { ParkLifecycleNoticeComponent } from '@features/public/parks/ui/park-lifecycle-notice.component';
+import { ParkSubpageHeroComponent } from '@features/public/parks/ui/park-subpage-hero.component';
 
 @Component({
   selector: 'app-park-items-list-view',
@@ -47,11 +48,13 @@ import { ParkLifecycleNoticeComponent } from '@features/public/parks/ui/park-lif
     PublicSharePanelComponent,
     UnlocatedItemsPanelComponent,
     LocalizedPluralPipe,
-    ParkLifecycleNoticeComponent
+    ParkLifecycleNoticeComponent,
+    ParkSubpageHeroComponent
   ]
 })
 export class ParkItemsListViewComponent {
   @Input({ required: true }) state!: Signal<ScreenState<unknown, string>>;
+  @Input() heroImageId: Signal<string | null> = signal<string | null>(null);
   @Input({ required: true }) pageView!: Signal<ParkItemsPageViewModel | null>;
   @Input({ required: true }) zoneCards!: Signal<ParkItemZoneCardViewModel[]>;
   @Input({ required: true }) zoneFocus!: Signal<ParkItemsZoneFocusViewModel | null>;

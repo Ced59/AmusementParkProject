@@ -13,6 +13,7 @@ internal static class PublicParkHistoryHttpMappers
         {
             ParkId = result.Park.Id,
             ParkName = result.Park.Name ?? string.Empty,
+            MainImageId = result.MainImageId,
             HasDecisionSnapshots = result.HasDecisionSnapshots,
             SummaryLengthsByLanguage = result.SummaryLengthsByLanguage ?? new Dictionary<string, int>(),
             Events = result.Page.Items.Select(entry => entry.ToHttp(result.ZoneNames)).ToArray(),

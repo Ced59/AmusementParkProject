@@ -35,6 +35,7 @@ import {
 import { UiButtonDirective } from '@ui/primitives';
 import { PublicSharePanelComponent } from '@ui/sharing/public-share-panel/public-share-panel.component';
 import { ParkLifecycleNoticeComponent } from '../ui/park-lifecycle-notice.component';
+import { ParkSubpageHeroComponent } from '../ui/park-subpage-hero.component';
 import { resolveWeatherConditionKey, resolveWeatherIconClass } from '../ui/park-weather-card.component';
 
 interface ParkWeatherPageData {
@@ -56,7 +57,7 @@ const CHART_BOTTOM: number = 216;
   templateUrl: './park-weather-page.component.html',
   styleUrls: ['./park-weather-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageStateComponent, ParkLifecycleNoticeComponent, PublicSharePanelComponent, RouterLink, TranslateModule, UiButtonDirective]
+  imports: [PageStateComponent, ParkLifecycleNoticeComponent, ParkSubpageHeroComponent, PublicSharePanelComponent, RouterLink, TranslateModule, UiButtonDirective]
 })
 export class ParkWeatherPageComponent implements OnInit {
   private readonly stateStore = new SignalScreenStateStore<ParkWeatherPageData>();
@@ -68,7 +69,7 @@ export class ParkWeatherPageComponent implements OnInit {
   protected readonly currentLanguage = signal<string>('en');
   protected readonly detailLink = signal<string[] | null>(null);
   protected readonly unavailablePark = signal<Park | null>(null);
-  private readonly unavailableParkImageId = signal<string | null>(null);
+  protected readonly unavailableParkImageId = signal<string | null>(null);
 
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
   private currentParkId: string | null = null;

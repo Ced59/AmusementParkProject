@@ -26,6 +26,7 @@ import { ParkImagesViewComponent } from '../ui/park-images-view.component';
 export class ParkImagesPageComponent implements OnInit {
   protected readonly state = this.stateFacade.state;
   protected readonly park = this.stateFacade.park;
+  protected readonly parkImageId = this.stateFacade.parkImageId;
   protected readonly photos = this.stateFacade.photos;
   protected readonly categories = this.stateFacade.categories;
   protected readonly activeTab = this.stateFacade.activeTab;

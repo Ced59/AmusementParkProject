@@ -1,6 +1,7 @@
 @if (unavailablePark(); as park) {
   <section class="park-weather-page public-page">
-    <header class="park-weather-hero">
+    <app-park-subpage-hero [imageId]="unavailableParkImageId()" [imageAlt]="park.name">
+      <header class="park-weather-hero">
       <p class="park-weather-hero__kicker">{{ 'parkWeather.page.kicker' | translate }}</p>
       <h1>{{ 'parkWeather.page.unavailableTitle' | translate:{ name: park.name } }}</h1>
       <p>{{ 'parkWeather.page.unavailableMessage' | translate }}</p>
@@ -14,6 +15,7 @@
         </a>
       }
     </header>
+    </app-park-subpage-hero>
   </section>
 } @else {
 <app-page-state
@@ -28,7 +30,8 @@
   }">
   @if (state().data; as data) {
     <section class="park-weather-page public-page">
-      <header class="park-weather-hero">
+      <app-park-subpage-hero [imageId]="data.parkImageId" [imageAlt]="data.park.name">
+        <header class="park-weather-hero">
         <p class="park-weather-hero__kicker">{{ 'parkWeather.page.kicker' | translate }}</p>
         <h1>{{ 'parkWeather.page.title' | translate:{ name: data.park.name } }}</h1>
         <p>{{ 'parkWeather.page.lead' | translate:{ name: data.park.name } }}</p>
@@ -40,6 +43,7 @@
           </a>
         }
       </header>
+      </app-park-subpage-hero>
 
       <section
         class="park-weather-board"

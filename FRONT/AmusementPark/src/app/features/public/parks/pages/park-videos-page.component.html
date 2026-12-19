@@ -4,6 +4,8 @@
 
 <app-public-video-list-view
   [state]="state()"
+  [heroImageId]="parkImageId()"
+  [heroImageAlt]="park()?.name ?? ''"
   [videos]="videos()"
   [totalVideos]="totalVideos()"
   [canLoadMore]="canLoadMore()"

@@ -7,7 +7,8 @@
     errorMessageKey: errorMessageKey
   }">
   <section class="public-video-list public-page">
-    <header class="public-video-list__hero" appUiSurface="hero" appUiSurfacePadding="spacious">
+    <app-park-subpage-hero [imageId]="heroImageId" [imageAlt]="heroImageAlt">
+    <header class="public-video-list__hero">
       <div class="public-video-list__hero-content">
         <div class="public-video-list__meta">
           <app-ui-kicker tone="sky" iconClass="pi pi-video">
@@ -35,6 +36,7 @@
         }
       </div>
     </header>
+    </app-park-subpage-hero>
 
     @if (tabs.length > 0) {
       <div class="public-video-list__tabs" role="tablist" [attr.aria-label]="'parks.videosPage.tabs.label' | translate">
