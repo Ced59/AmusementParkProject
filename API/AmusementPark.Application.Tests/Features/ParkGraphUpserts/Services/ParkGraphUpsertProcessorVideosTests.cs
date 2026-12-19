@@ -319,7 +319,7 @@ public sealed class ParkGraphUpsertProcessorVideosTests
     {
         Park park = ParkGraphUpsertProcessorVideosTests.CreatePark();
         Video existing = ParkGraphUpsertProcessorVideosTests.CreateExistingVideo();
-        ParkGraphVideosTestContext context = ParkGraphUpsertProcessorVideosTests.CreateContext(park, apply: false, items: Array.Empty<ParkItem>());
+        ParkGraphVideosTestContext context = ParkGraphUpsertProcessorVideosTests.CreateContext(park, apply: false);
         context.VideoRepository
             .Setup(repository => repository.GetByIdAsync("video-1", It.IsAny<CancellationToken>()))
             .ReturnsAsync(existing);
@@ -353,7 +353,7 @@ public sealed class ParkGraphUpsertProcessorVideosTests
         Video existing = ParkGraphUpsertProcessorVideosTests.CreateExistingVideo();
         existing.OwnerType = VideoOwnerType.ParkItem;
         existing.OwnerId = "item-1";
-        ParkGraphVideosTestContext context = ParkGraphUpsertProcessorVideosTests.CreateContext(park, apply: true, items: new[] { item });
+        ParkGraphVideosTestContext context = ParkGraphUpsertProcessorVideosTests.CreateContext(park, apply: true);
         context.VideoRepository
             .Setup(repository => repository.GetByIdAsync("video-1", It.IsAny<CancellationToken>()))
             .ReturnsAsync(existing);
@@ -562,6 +562,11 @@ public sealed class ParkGraphUpsertProcessorVideosTests
                 .Returns(Task.CompletedTask);
         }
 
+        Mock<IParkPricingRepository> parkPricingRepository = new Mock<IParkPricingRepository>(MockBehavior.Strict);
+        parkPricingRepository
+            .Setup(repository => repository.GetByParkIdAsync("park-1", It.IsAny<CancellationToken>()))
+            .ReturnsAsync((global::AmusementPark.Core.Domain.Parks.ParkPricing?)null);
+
         Mock<IParkGraphUpsertHistoryRepository> historyRepository = new Mock<IParkGraphUpsertHistoryRepository>(MockBehavior.Strict);
         historyRepository
             .Setup(repository => repository.SaveAsync(It.IsAny<ParkGraphUpsertHistoryEntry>(), It.IsAny<CancellationToken>()))
@@ -580,7 +585,7 @@ public sealed class ParkGraphUpsertProcessorVideosTests
             historyRepository.Object,
             publicSeoUpdateNotifier.Object,
             MeasurementConversionService.Instance,
-            Mock.Of<IParkPricingRepository>(MockBehavior.Strict),
+            parkPricingRepository.Object,
             Mock.Of<IImageBinaryStorage>(MockBehavior.Strict),
             commentRepository: commentRepository.Object,
             videoRepository: videoRepository.Object,
