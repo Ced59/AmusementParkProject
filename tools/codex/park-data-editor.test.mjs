@@ -317,7 +317,7 @@ test('park export follows the job, downloads ranges and verifies identity', asyn
       const body = JSON.parse(call.init.body);
       assert.equal(body.selectionMode, 'explicit');
       assert.deepEqual(body.parkIds, ['park-1']);
-      assert.equal(body.sections.length, 14);
+      assert.equal(body.sections.length, 15);
       return jsonResponse({ jobId: 'job-1', status: 'Queued' });
     }
     if (call.url.endsWith('/bulk/export-jobs/job-1')) {

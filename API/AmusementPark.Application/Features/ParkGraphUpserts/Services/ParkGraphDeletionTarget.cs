@@ -36,6 +36,7 @@ using System.Text;
 using AmusementPark.Application.Features.ParkPricing.Ports;
 using AmusementPark.Application.Features.ParkPricing.Services;
 using AmusementPark.Core.Domain.SocialPublishing;
+using AmusementPark.Core.Domain.Videos;
 
 namespace AmusementPark.Application.Features.ParkGraphUpserts.Services;
 
@@ -52,6 +53,8 @@ internal sealed class ParkGraphDeletionTarget
     public ParkItem? ParkItem { get; init; }
 
     public ParkZone? ParkZone { get; init; }
+
+    public Video? Video { get; init; }
 
     public Park? Park { get; init; }
 }

@@ -186,6 +186,17 @@ Exemples :
 
 `ImageCategory.Attraction` existe comme alias legacy de `ParkItem`, mais les nouveaux JSON doivent utiliser `ParkItem`.
 
+## Champs vidéos
+
+| Champ JSON | Enum | Valeurs à utiliser dans le Park Graph Upsert |
+| --- | --- | --- |
+| `videos[].ownerType` | `VideoOwnerType` | `Park`, `ParkItem` |
+| `videos[].type` | `VideoType` | `Other`, `OnRide`, `OffRide`, `Walkthrough`, `Advertisement`, `Documentary`, `Review`, `News`, `Event`, `Interview` |
+
+`VideoOwnerType.None` et l’alias legacy `Attraction` (valeur `ParkItem`) existent côté domaine, mais ne doivent pas être utilisés dans les nouveaux JSON. Il n’existe pas de propriétaire vidéo `StandaloneAttraction`. Les champs dérivés de l’hébergeur (`hostingProvider`, `canonicalUrl`, `embedUrl`, `externalId`, `thumbnailImageId`, `externalMetadata`) sont exportés en lecture seule et ignorés à l’upsert. `videos[].durationSeconds` est un nombre entier de secondes et `videos[].publishedAtUtc` une date ISO complète.
+
+`videos[].languageCodes` suit la sémantique du domaine : liste vide = la vidéo vaut pour toutes les langues (cas normal d’une vidéo sans parole : onride, offride, ambiance) ; liste non vide = la vidéo n’est exposée que dans ces langues. Une vidéo avec parole ou commentaire se déclare donc explicitement dans la ou les langues parlées, jamais en liste vide, avec `titles`/`descriptions` dans ces langues ; aucune des huit langues n’est exigée pour une vidéo donnée.
+
 ## Horaires
 
 | Champ JSON | Enum | Valeurs |

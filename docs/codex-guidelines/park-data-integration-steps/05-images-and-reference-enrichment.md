@@ -416,6 +416,10 @@ Appliquer la même règle avec `operator:<key>` et `references.operators`, ou `f
 
 Pour récupérer les IDs d’images avant de les référencer dans l’histoire, utiliser les IDs retournés par les imports et conservés dans le registre consolidé ; demander un export ciblé de la section `Images` seulement si la réponse ne fournit pas l’identifiant indispensable. Aucun export complet intermédiaire n’est nécessaire.
 
+## Vidéos du parc et de ses éléments
+
+Les vidéos rattachées au parc ou à ses éléments se gèrent dans le même graphe, via la section d’export `Videos` et le tableau `videos` des documents d’upsert (voir la section « Vidéos dans le graphe parc » du workflow API). Les descriptions localisées des vidéos (`descriptions`) se rédigent comme les autres textes localisés de l’étape 4 : uniquement depuis des faits établis (attraction, type de vue, parc), jamais inventées. La résolution des métadonnées de l’hébergeur et l’import de la miniature ont lieu à l’Apply, par les handlers vidéo existants. Une vidéo ne passe en `isPublished: true` que lorsque ses descriptions localisées dans ses langues déclarées (`languageCodes` ; toutes langues si la liste est vide, ce qui ne vaut que pour une vidéo sans parole), sa durée, sa date de publication et sa miniature sont établies ; sinon elle reste non publiée et la lacune est consignée dans le registre.
+
 Calculer provisoirement la couverture depuis le registre consolidé, puis confirmer les valeurs avec l’export complet frais précédant l’étape 9 :
 
 - logo officiel : présent et courant / absent ;

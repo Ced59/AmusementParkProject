@@ -37,7 +37,7 @@ export const EXPECTED_IMAGE_LANGUAGES = ['de', 'en', 'es', 'fr', 'it', 'nl', 'pl
 export const EXPORT_SECTIONS = [
   'ParkBasics', 'ParkAudience', 'ParkLocation', 'ParkAdministration',
   'ParkDescriptions', 'ParkHomeFeature', 'OfficialMaps', 'References',
-  'Zones', 'Items', 'Images', 'OpeningHours', 'Pricing', 'History'
+  'Zones', 'Items', 'Images', 'OpeningHours', 'Pricing', 'History', 'Videos'
 ];
 export const EXCLUDED_ACTIONS = [
   'SaveAccountCredential', 'ClearAccountCredential', 'RegisterAccount',

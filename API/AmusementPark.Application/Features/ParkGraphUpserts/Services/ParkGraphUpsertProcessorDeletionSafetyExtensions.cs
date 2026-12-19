@@ -4,6 +4,7 @@ using AmusementPark.Core.Domain.Comments;
 using AmusementPark.Core.Domain.History;
 using AmusementPark.Core.Domain.Images;
 using AmusementPark.Core.Domain.Parks;
+using AmusementPark.Core.Domain.Videos;
 using AmusementPark.Application.Features.ParkOpeningHours.Models;
 using ParkPricingEntity = AmusementPark.Core.Domain.Parks.ParkPricing;
 
@@ -61,6 +62,13 @@ internal static class ParkGraphUpsertProcessorDeletionSafetyExtensions
         IReadOnlyCollection<ParkItem> items = await processorContext.parkItemRepository.GetByParkIdAsync(park.Id, true, cancellationToken);
         IReadOnlyCollection<ParkZone> zones = await processorContext.parkZoneRepository.GetByParkIdAsync(park.Id, cancellationToken);
         IReadOnlyCollection<Image> images = await processorContext.imageRepository.GetByOwnersAsync(ImageOwnerType.Park, new[] { park.Id }, null, cancellationToken);
+        List<string> videoOwnerIds = new List<string> { park.Id };
+        foreach (ParkItem item in items)
+        {
+            videoOwnerIds.Add(item.Id);
+        }
+
+        List<Video> videos = await processorContext.LoadVideosForOwnersAsync(videoOwnerIds, cancellationToken);
         ParkOpeningHoursSchedule? openingHours = processorContext.parkOpeningHoursRepository is null
             ? null
             : await processorContext.parkOpeningHoursRepository.GetByParkIdAsync(park.Id, cancellationToken);
@@ -88,6 +96,11 @@ internal static class ParkGraphUpsertProcessorDeletionSafetyExtensions
         if (images.Count > 0)
         {
             dependencies.Add($"{images.Count} image(s) de parc");
+        }
+
+        if (videos.Count > 0)
+        {
+            dependencies.Add($"{videos.Count} vidéo(s)");
         }
 
         if (park.OfficialMaps.Count > 0)

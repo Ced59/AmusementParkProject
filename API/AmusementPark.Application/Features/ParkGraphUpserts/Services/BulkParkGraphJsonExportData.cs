@@ -11,6 +11,7 @@ using AmusementPark.Application.Features.ParkZones.Ports;
 using AmusementPark.Core.Domain.History;
 using AmusementPark.Core.Domain.Images;
 using AmusementPark.Core.Domain.Parks;
+using AmusementPark.Core.Domain.Videos;
 using ParkPricingEntity = AmusementPark.Core.Domain.Parks.ParkPricing;
 
 namespace AmusementPark.Application.Features.ParkGraphUpserts.Services;
@@ -28,6 +29,9 @@ public sealed class BulkParkGraphJsonExportData
 
     public IReadOnlyDictionary<string, IReadOnlyCollection<Image>> ImagesByParkId { get; init; } =
         new Dictionary<string, IReadOnlyCollection<Image>>(StringComparer.Ordinal);
+
+    public IReadOnlyDictionary<string, IReadOnlyCollection<Video>> VideosByParkId { get; init; } =
+        new Dictionary<string, IReadOnlyCollection<Video>>(StringComparer.Ordinal);
 
     public IReadOnlyDictionary<string, ParkOpeningHoursSchedule?> OpeningHoursByParkId { get; init; } =
         new Dictionary<string, ParkOpeningHoursSchedule?>(StringComparer.Ordinal);

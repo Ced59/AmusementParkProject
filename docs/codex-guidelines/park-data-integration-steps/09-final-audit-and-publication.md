@@ -42,6 +42,7 @@ Produire les numérateurs, dénominateurs et identifiants manquants pour :
 - parkItems importants disposant d’au moins 3 photographies distinctes : nombre / total, avec le nombre d’images de chaque identifiant ;
 - jalons historiques avec sources et image contextualisée ;
 - articles avec sources joignables, localisations attendues et image contextualisée ;
+- vidéos rattachées au parc ou à ses éléments : total, puis nombre avec titres et descriptions localisés dans les langues déclarées (`languageCodes`, ou toutes langues si la liste est vide et la vidéo sans parole), durée, date de publication et miniature résolus ;
 - attractions définitivement fermées avec statut, période, description, image et jalon applicables ;
 - conditions d’accès recherchées pour chaque attraction concernée ;
 - tarifs actuels : devise, billets d’entrée, pass annuels et offres de parking, ou non-applicabilité/lacune sourcée ;
@@ -137,7 +138,7 @@ Avant `Preview`, reparsir le fichier JSON en UTF-8 et comparer des chaînes sent
 
 ### Audit transversal anti-gabarit
 
-Auditer ensemble, dans chacune des huit langues : descriptions du parc, zones, parkItems, titres et résumés d’histoire, titres, sous-titres, résumés et paragraphes d’articles, descriptions d’images, textes alternatifs et légendes.
+Auditer ensemble, dans chacune des huit langues : descriptions du parc, zones, parkItems, titres et résumés d’histoire, titres, sous-titres, résumés et paragraphes d’articles, descriptions d’images, textes alternatifs, légendes, titres et descriptions de vidéos.
 
 - normaliser le HTML et comparer les corps après retrait des titres, noms d’entités et balises de mise en forme ;
 - signaler les paragraphes identiques et les familles de phrases quasi identiques, même lorsque le `<h2>` ou le nom injecté diffère ;
@@ -229,6 +230,18 @@ Vérifier :
 - chaque jalon et article illustré par une image contextualisée quand elle est trouvable ;
 - aucune image secondaire ou historique n’a remplacé par défaut une meilleure image courante.
 - toutes les images importées pendant la commande de complétude restent en `isPublished: false` avant l’autorisation explicite.
+
+## Audit vidéos
+
+Vérifier :
+
+- chaque vidéo est rattachée au parc ou à l’élément qu’elle filme réellement ; aucun propriétaire deviné ni rattachement par défaut ;
+- le type déclaré est cohérent avec le contenu (vue embarquée, vue externe, visite, documentaire…) et avec le titre localisé ;
+- titres et descriptions sont localisés dans les langues déclarées, naturels et spécifiques à chaque vidéo ; aucune description copiée ou paraphrasée du seul titre, aucun gabarit répété entre vidéos ;
+- le périmètre linguistique est cohérent avec le contenu : vidéo sans parole en toutes langues (`languageCodes` vide), vidéo avec parole ou commentaire déclarée dans la ou les langues réellement parlées, jamais en toutes langues par défaut ;
+- les descriptions ne contiennent que des faits établis (attraction ou lieu, type de vue, parc, format) ; aucune caractéristique technique, sensation ou élément non vérifié ;
+- chaque vidéo publiée a ses descriptions localisées complètes dans ses langues déclarées, sa durée, sa date de publication et sa miniature résolues ; une vidéo incomplète reste en `isPublished: false`, avec la lacune consignée ;
+- les champs dérivés de l’hébergeur (URL canonique, identifiant externe, miniature importée) correspondent à `originalUrl`.
 
 ## Audit cartes officielles
 

@@ -39,7 +39,7 @@ param(
 
     [string]$OutputPath,
 
-    [ValidateSet('ParkBasics', 'ParkAudience', 'ParkLocation', 'ParkAdministration', 'ParkDescriptions', 'ParkHomeFeature', 'OfficialMaps', 'References', 'Zones', 'Items', 'Images', 'OpeningHours', 'Pricing', 'History')]
+    [ValidateSet('ParkBasics', 'ParkAudience', 'ParkLocation', 'ParkAdministration', 'ParkDescriptions', 'ParkHomeFeature', 'OfficialMaps', 'References', 'Zones', 'Items', 'Images', 'OpeningHours', 'Pricing', 'History', 'Videos')]
     [string[]]$Sections = @(),
 
     [ValidateRange(30, 900)]
@@ -722,7 +722,8 @@ function New-ParkGraphExportRequest {
             'Images',
             'OpeningHours',
             'Pricing',
-            'History'
+            'History',
+            'Videos'
         )
     }
 

@@ -4,6 +4,7 @@ using AmusementPark.Application.Features.ParkGraphUpserts.Results;
 using AmusementPark.Core.Domain.History;
 using AmusementPark.Core.Domain.Images;
 using AmusementPark.Core.Domain.Parks;
+using AmusementPark.Core.Domain.Videos;
 using AmusementPark.Core.Localization;
 using ParkPricingEntity = AmusementPark.Core.Domain.Parks.ParkPricing;
 
@@ -64,6 +65,16 @@ internal static class ParkGraphJsonExportDocumentFactory
                 .ThenBy(static image => image.OwnerId, StringComparer.Ordinal)
                 .ThenBy(static image => image.OriginalFileName, StringComparer.OrdinalIgnoreCase)
                 .Select(image => MapImage(image, park.Id))
+                .ToList();
+        }
+
+        if (sections.Contains(ParkGraphExportSection.Videos))
+        {
+            document["videos"] = data.Videos
+                .OrderBy(static video => video.OwnerType.ToString(), StringComparer.Ordinal)
+                .ThenBy(static video => video.OwnerId, StringComparer.Ordinal)
+                .ThenBy(static video => video.Title, StringComparer.OrdinalIgnoreCase)
+                .Select(video => MapVideo(video, park.Id))
                 .ToList();
         }
 
@@ -312,6 +323,47 @@ internal static class ParkGraphJsonExportDocumentFactory
         };
     }
 
+    private static ParkGraphExportVideo MapVideo(Video video, string parkId)
+    {
+        return new ParkGraphExportVideo
+        {
+            VideoId = video.Id,
+            Id = video.Id,
+            OwnerType = video.OwnerType.ToString(),
+            OwnerId = video.OwnerId ?? string.Empty,
+            OwnerKey = BuildVideoOwnerKey(video, parkId),
+            Type = video.Type.ToString(),
+            HostingProvider = video.HostingProvider.ToString(),
+            OriginalUrl = video.OriginalUrl,
+            CanonicalUrl = video.CanonicalUrl,
+            EmbedUrl = video.EmbedUrl,
+            ExternalId = video.ExternalId,
+            Title = video.Title,
+            Description = video.Description,
+            Titles = CopyLocalizedTexts(video.Titles),
+            Descriptions = CopyLocalizedTexts(video.Descriptions),
+            CreatorName = video.CreatorName,
+            CreatorUrl = video.CreatorUrl,
+            ThumbnailUrl = video.ThumbnailUrl,
+            ThumbnailImageId = video.ThumbnailImageId,
+            DurationSeconds = video.Duration.HasValue ? (long)video.Duration.Value.TotalSeconds : null,
+            PublishedAtUtc = video.PublishedAtUtc,
+            LanguageCodes = video.LanguageCodes.ToList(),
+            TagIds = video.TagIds.ToList(),
+            IsPublished = video.IsPublished,
+            ExternalMetadata = new ParkGraphExportVideoExternalMetadata
+            {
+                Source = video.ExternalMetadata.Source,
+                FetchedAtUtc = video.ExternalMetadata.FetchedAtUtc,
+                ProviderTitle = video.ExternalMetadata.ProviderTitle,
+                ProviderDescription = video.ExternalMetadata.ProviderDescription,
+                ProviderChannelId = video.ExternalMetadata.ProviderChannelId,
+                ProviderChannelUrl = video.ExternalMetadata.ProviderChannelUrl,
+                ProviderViewCount = video.ExternalMetadata.ProviderViewCount,
+            },
+        };
+    }
+
     private static ParkGraphExportOpeningHours MapOpeningHours(ParkOpeningHoursSchedule schedule)
     {
         return new ParkGraphExportOpeningHours
@@ -557,6 +609,16 @@ internal static class ParkGraphJsonExportDocumentFactory
         }
 
         return image.OwnerId;
+    }
+
+    private static string? BuildVideoOwnerKey(Video video, string parkId)
+    {
+        if (video.OwnerType == VideoOwnerType.Park && string.Equals(video.OwnerId, parkId, StringComparison.Ordinal))
+        {
+            return "park";
+        }
+
+        return video.OwnerId;
     }
 
     private static string BuildInternalImageUrl(string imageId)
