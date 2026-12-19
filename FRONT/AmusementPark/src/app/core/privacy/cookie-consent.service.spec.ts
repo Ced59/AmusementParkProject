@@ -142,4 +142,42 @@ describe('CookieConsentService', () => {
     expect(service.decision()).toBeNull();
     expect(window.localStorage.getItem(storageKey)).not.toBeNull();
   });
+
+  it('seeds the server decision from the consent cookie so SSR hides the banner for returning visitors', () => {
+    const request = {
+      headers: new Headers({ cookie: `other=1; ${consentCookieName}=refused` }),
+    } as unknown as Request;
+
+    const service = new CookieConsentService('server' as unknown as object, request);
+
+    expect(service.decision()).toBe('refused');
+    expect(service.isBannerVisible()).toBe(false);
+  });
+
+  it('seeds an accepted server decision from the consent cookie', () => {
+    const request = {
+      headers: new Headers({ cookie: `${consentCookieName}=accepted` }),
+    } as unknown as Request;
+
+    const service = new CookieConsentService('server' as unknown as object, request);
+
+    expect(service.decision()).toBe('accepted');
+    expect(service.hasAcceptedOptionalCookies()).toBe(true);
+    expect(service.isBannerVisible()).toBe(false);
+  });
+
+  it('keeps the server decision empty without a valid consent cookie', () => {
+    const invalidRequest = {
+      headers: new Headers({ cookie: `${consentCookieName}=maybe` }),
+    } as unknown as Request;
+    const noCookieRequest = {
+      headers: new Headers(),
+    } as unknown as Request;
+
+    expect(new CookieConsentService('server' as unknown as object, invalidRequest).decision()).toBeNull();
+    expect(new CookieConsentService('server' as unknown as object, noCookieRequest).decision()).toBeNull();
+    expect(new CookieConsentService('server' as unknown as object).decision()).toBeNull();
+    // A first-time visitor still gets the banner in the server render.
+    expect(new CookieConsentService('server' as unknown as object, noCookieRequest).isBannerVisible()).toBe(true);
+  });
 });

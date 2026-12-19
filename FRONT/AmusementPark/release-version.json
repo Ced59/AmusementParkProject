@@ -1,6 +1,20 @@
 {
-  "version": "6.0.105",
+  "version": "6.0.106",
   "history": [
+    {
+      "version": "6.0.106",
+      "releasedAt": "2026-12-19",
+      "labels": {
+        "fr": "Bouton de thème cohérent, bannière cookies sans clignotement et fin du titre Page introuvable pendant les chargements",
+        "en": "Consistent theme button, no cookie banner flash and no more Page not found title while pages load",
+        "de": "Einheitlicher Theme-Button, kein Aufblitzen des Cookie-Banners und kein Seite-nicht-gefunden-Titel mehr beim Laden",
+        "nl": "Consistente themaknop, geen flitsende cookiebanner en geen titel Pagina niet gevonden meer tijdens het laden",
+        "it": "Pulsante del tema coerente, banner dei cookie senza lampeggio e niente più titolo Pagina non trovata durante i caricamenti",
+        "es": "Botón de tema coherente, banner de cookies sin parpadeo y fin del título Página no encontrada durante las cargas",
+        "pl": "Spójny przycisk motywu, brak migotania banera plików cookie i koniec tytułu Nie znaleziono strony podczas ładowania",
+        "pt": "Botão de tema coerente, banner de cookies sem piscar e fim do título Página não encontrada durante os carregamentos"
+      }
+    },
     {
       "version": "6.0.105",
       "releasedAt": "2026-12-19",

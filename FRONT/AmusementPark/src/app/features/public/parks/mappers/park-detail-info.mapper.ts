@@ -91,7 +91,10 @@ export function buildPracticalRows(
   if (websiteUrl) {
     rows.push({
       labelKey: 'parks.fields.website',
-      value: websiteUrl,
+      // The sidebar is narrow: show the host instead of the raw URL, which
+      // wrapped mid-word (orphan fragments) under overflow-wrap: anywhere.
+      // The link target keeps the complete URL.
+      value: resolveWebsiteDisplayHost(websiteUrl),
       externalUrl: websiteUrl,
       iconClass: 'pi pi-external-link'
     });
@@ -245,4 +248,14 @@ export function buildStats(
 export function normalizeOptionalString(value: string | null | undefined): string | null {
   const trimmedValue: string = value?.trim() ?? '';
   return trimmedValue.length > 0 ? trimmedValue : null;
+}
+
+export function resolveWebsiteDisplayHost(websiteUrl: string): string {
+  const trimmedUrl: string = websiteUrl.trim();
+  try {
+    const host: string = new URL(trimmedUrl).hostname;
+    return host.length > 0 ? host : trimmedUrl;
+  } catch {
+    return trimmedUrl.replace(/^https?:\/\//i, '').split('/')[0] || trimmedUrl;
+  }
 }

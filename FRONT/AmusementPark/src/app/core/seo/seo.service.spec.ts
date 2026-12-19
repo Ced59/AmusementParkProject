@@ -1530,7 +1530,11 @@ describe('SeoService', () => {
       '/fr/park/00000000-0000-0000-0000-000000000000/parc-manquant',
     );
 
-    expect(documentRef.title).toBe('Page introuvable — Amusement Parks');
+    // While the park page resolves its entity, the transient state stays
+    // noindex without canonical or social metadata, but no longer claims
+    // "page not found": the page applies the not-found SEO itself only when
+    // the park is genuinely missing.
+    expect(documentRef.title).toBe('Amusement Parks');
     expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
     expect(readMetaContent('meta[name="googlebot"]')).toBe('noindex,follow');
     expect(readCanonicalHref()).toBeNull();
@@ -1538,6 +1542,33 @@ describe('SeoService', () => {
     expect(readMetaContent('meta[property="og:image"]')).toBeNull();
     expect(readMetaContent('meta[name="twitter:title"]')).toBeNull();
     expect(readOpenGraphLocaleAlternates()).toEqual([]);
+  });
+
+  it('keeps the not-found title for unknown public route shapes', () => {
+    service.applyRouteDefaults('/fr/section-inconnue/quelque-chose');
+
+    expect(documentRef.title).toBe('Page introuvable — Amusement Parks');
+    expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
+  });
+
+  it('uses the neutral transient title for every dynamic public detail route family', () => {
+    const dynamicPaths: readonly string[] = [
+      '/fr/park/park-1/demo-park',
+      '/fr/park/park-1/demo-park/opening-hours',
+      '/fr/park/park-1/demo-park/item/item-1/demo-item',
+      '/fr/attraction/attraction-1/demo-attraction',
+      '/fr/park-operator/operator-1/demo-operator',
+      '/fr/park-founder/founder-1/demo-founder',
+      '/fr/park-manufacturer/manufacturer-1/demo-manufacturer',
+      '/fr/history/lineages/park-1/park/park-1/demo-park',
+      '/fr/park-fit/results',
+    ];
+
+    for (const path of dynamicPaths) {
+      service.applyRouteDefaults(path);
+      expect(documentRef.title, path).toBe('Amusement Parks');
+      expect(readMetaContent('meta[name="robots"]'), path).toBe('noindex,follow');
+    }
   });
 
   it('keeps static route titles and descriptions distinct across public languages', () => {
