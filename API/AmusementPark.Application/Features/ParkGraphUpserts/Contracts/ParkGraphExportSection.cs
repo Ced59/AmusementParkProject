@@ -16,4 +16,5 @@ public enum ParkGraphExportSection
     OpeningHours,
     Pricing,
     History,
+    Videos,
 }

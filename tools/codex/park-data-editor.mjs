@@ -37,7 +37,7 @@ export const EXPECTED_IMAGE_LANGUAGES = ['de', 'en', 'es', 'fr', 'it', 'nl', 'pl
 export const EXPORT_SECTIONS = [
   'ParkBasics', 'ParkAudience', 'ParkLocation', 'ParkAdministration',
   'ParkDescriptions', 'ParkHomeFeature', 'OfficialMaps', 'References',
-  'Zones', 'Items', 'Images', 'OpeningHours', 'Pricing', 'History'
+  'Zones', 'Items', 'Images', 'OpeningHours', 'Pricing', 'History', 'Videos'
 ];
 export const EXCLUDED_ACTIONS = [
   'SaveAccountCredential', 'ClearAccountCredential', 'RegisterAccount',
@@ -607,11 +607,11 @@ export function assertDeletionRequest(request, targetParkId) {
   if (document.suppr.length !== 1) {
     fail('A controlled deletion must contain exactly one explicit suppr entry so a failure cannot partially apply a multi-target lot.');
   }
-  const allowedTypes = new Set(['Image', 'ParkItem', 'ParkZone', 'Park']);
+  const allowedTypes = new Set(['Image', 'Video', 'ParkItem', 'ParkZone', 'Park']);
   const entry = document.suppr[0];
   const keys = entry && typeof entry === 'object' ? Object.keys(entry) : [];
   if (keys.length !== 2 || !allowedTypes.has(entry.entityType) || isBlank(entry.id)) {
-    fail('Every controlled deletion entry must contain only a supported entityType (Image, ParkItem, ParkZone or Park) and a non-empty id.');
+    fail('Every controlled deletion entry must contain only a supported entityType (Image, Video, ParkItem, ParkZone or Park) and a non-empty id.');
   }
   if (entry.entityType === 'Park' && String(entry.id).trim() !== target) {
     fail('A controlled Park deletion must target the exact ParkId announced to the client.');

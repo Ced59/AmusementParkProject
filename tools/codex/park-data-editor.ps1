@@ -39,7 +39,7 @@ param(
 
     [string]$OutputPath,
 
-    [ValidateSet('ParkBasics', 'ParkAudience', 'ParkLocation', 'ParkAdministration', 'ParkDescriptions', 'ParkHomeFeature', 'OfficialMaps', 'References', 'Zones', 'Items', 'Images', 'OpeningHours', 'Pricing', 'History')]
+    [ValidateSet('ParkBasics', 'ParkAudience', 'ParkLocation', 'ParkAdministration', 'ParkDescriptions', 'ParkHomeFeature', 'OfficialMaps', 'References', 'Zones', 'Items', 'Images', 'OpeningHours', 'Pricing', 'History', 'Videos')]
     [string[]]$Sections = @(),
 
     [ValidateRange(30, 900)]
@@ -474,7 +474,7 @@ function Assert-ParkDataDeletionRequest {
     }
 
     $allowedEntityTypes = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-    foreach ($entityType in @('Image', 'ParkItem', 'ParkZone', 'Park')) {
+    foreach ($entityType in @('Image', 'Video', 'ParkItem', 'ParkZone', 'Park')) {
         $allowedEntityTypes.Add($entityType) | Out-Null
     }
     $seenTargets = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
@@ -489,7 +489,7 @@ function Assert-ParkDataDeletionRequest {
         if ($entryProperties.Count -ne 2 -or $null -eq $entityTypeProperty -or $null -eq $idProperty -or
             -not $allowedEntityTypes.Contains([string]$entityTypeProperty.Value) -or
             [string]::IsNullOrWhiteSpace([string]$idProperty.Value)) {
-            throw 'Every controlled deletion entry must contain only a supported entityType (Image, ParkItem, ParkZone or Park) and a non-empty id.'
+            throw 'Every controlled deletion entry must contain only a supported entityType (Image, Video, ParkItem, ParkZone or Park) and a non-empty id.'
         }
 
         if ([string]::Equals([string]$entityTypeProperty.Value, 'Park', [StringComparison]::Ordinal) -and
@@ -722,7 +722,8 @@ function New-ParkGraphExportRequest {
             'Images',
             'OpeningHours',
             'Pricing',
-            'History'
+            'History',
+            'Videos'
         )
     }
 

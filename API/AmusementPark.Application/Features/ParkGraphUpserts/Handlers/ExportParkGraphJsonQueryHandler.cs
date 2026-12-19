@@ -25,6 +25,8 @@ using AmusementPark.Application.Features.ParkZones.Ports;
 using AmusementPark.Application.Features.StandaloneAttractions.Ports;
 using AmusementPark.Core.Domain.History;
 using AmusementPark.Application.Common.Results;
+using AmusementPark.Application.Features.Videos.Ports;
+using AmusementPark.Core.Domain.Videos;
 
 namespace AmusementPark.Application.Features.ParkGraphUpserts.Handlers;
 public sealed class ExportParkGraphJsonQueryHandler : IQueryHandler<ExportParkGraphJsonQuery, ApplicationResult<ParkGraphJsonExportResult>>, IQueryHandler<ExportStandaloneAttractionGraphJsonQuery, ApplicationResult<ParkGraphJsonExportResult>>
@@ -46,7 +48,8 @@ public sealed class ExportParkGraphJsonQueryHandler : IQueryHandler<ExportParkGr
     internal readonly IParkPricingRepository? pricingRepository;
     internal readonly IStandaloneAttractionOpeningHoursRepository? standaloneOpeningHoursRepository;
     internal readonly IStandaloneAttractionPricingRepository? standalonePricingRepository;
-    public ExportParkGraphJsonQueryHandler(IParkRepository parkRepository, IParkZoneRepository parkZoneRepository, IParkItemRepository parkItemRepository, IParkFounderRepository parkFounderRepository, IParkOperatorRepository parkOperatorRepository, IAttractionManufacturerRepository attractionManufacturerRepository, IImageRepository imageRepository, IParkOpeningHoursRepository? openingHoursRepository = null, IHistoryEventRepository? historyEventRepository = null, IStandaloneAttractionRepository? standaloneAttractionRepository = null, IParkPricingRepository? pricingRepository = null, IStandaloneAttractionOpeningHoursRepository? standaloneOpeningHoursRepository = null, IStandaloneAttractionPricingRepository? standalonePricingRepository = null)
+    internal readonly IVideoRepository? videoRepository;
+    public ExportParkGraphJsonQueryHandler(IParkRepository parkRepository, IParkZoneRepository parkZoneRepository, IParkItemRepository parkItemRepository, IParkFounderRepository parkFounderRepository, IParkOperatorRepository parkOperatorRepository, IAttractionManufacturerRepository attractionManufacturerRepository, IImageRepository imageRepository, IParkOpeningHoursRepository? openingHoursRepository = null, IHistoryEventRepository? historyEventRepository = null, IStandaloneAttractionRepository? standaloneAttractionRepository = null, IParkPricingRepository? pricingRepository = null, IStandaloneAttractionOpeningHoursRepository? standaloneOpeningHoursRepository = null, IStandaloneAttractionPricingRepository? standalonePricingRepository = null, IVideoRepository? videoRepository = null)
     {
         this.parkRepository = parkRepository;
         this.parkZoneRepository = parkZoneRepository;
@@ -61,6 +64,7 @@ public sealed class ExportParkGraphJsonQueryHandler : IQueryHandler<ExportParkGr
         this.pricingRepository = pricingRepository;
         this.standaloneOpeningHoursRepository = standaloneOpeningHoursRepository;
         this.standalonePricingRepository = standalonePricingRepository;
+        this.videoRepository = videoRepository;
     }
 
     public async Task<ApplicationResult<ParkGraphJsonExportResult>> HandleAsync(ExportParkGraphJsonQuery query, CancellationToken cancellationToken = default)
@@ -87,10 +91,11 @@ public sealed class ExportParkGraphJsonQueryHandler : IQueryHandler<ExportParkGr
         bool includeItems = sections.Contains(ParkGraphExportSection.Items);
         bool includeReferences = sections.Contains(ParkGraphExportSection.References);
         bool includeImages = sections.Contains(ParkGraphExportSection.Images);
+        bool includeVideos = sections.Contains(ParkGraphExportSection.Videos);
         bool includeOpeningHours = sections.Contains(ParkGraphExportSection.OpeningHours);
         bool includePricing = sections.Contains(ParkGraphExportSection.Pricing);
         bool includeHistory = sections.Contains(ParkGraphExportSection.History);
-        bool needsItems = includeItems || includeReferences || includeHistory;
+        bool needsItems = includeItems || includeReferences || includeHistory || includeVideos;
         Task<IReadOnlyCollection<ParkZone>> zonesTask = includeZones ? this.parkZoneRepository.GetByParkIdAsync(park.Id, cancellationToken) : Task.FromResult<IReadOnlyCollection<ParkZone>>(Array.Empty<ParkZone>());
         Task<IReadOnlyCollection<ParkItem>> itemsTask = needsItems ? this.parkItemRepository.GetByParkIdAsync(park.Id, true, cancellationToken) : Task.FromResult<IReadOnlyCollection<ParkItem>>(Array.Empty<ParkItem>());
         await Task.WhenAll(zonesTask, itemsTask);
@@ -110,8 +115,13 @@ public sealed class ExportParkGraphJsonQueryHandler : IQueryHandler<ExportParkGr
         Task<IReadOnlyCollection<HistoryEvent>> historyEventsTask = !includeHistory || this.historyEventRepository is null
             ? Task.FromResult<IReadOnlyCollection<HistoryEvent>>(Array.Empty<HistoryEvent>())
             : ParkGraphHistoryExportLoader.LoadAsync(this.historyEventRepository, park.Id, itemIds, cancellationToken);
+        List<string> videoOwnerIds = new List<string> { park.Id };
+        videoOwnerIds.AddRange(itemIds);
+        Task<List<Video>> videosTask = includeVideos
+            ? ParkGraphVideoExportLoader.LoadAsync(this.videoRepository, videoOwnerIds, cancellationToken)
+            : Task.FromResult(new List<Video>());
         Task<ParkGraphExportReferences?> referencesTask = includeReferences ? this.MapOptionalReferencesAsync(park, manufacturerIds, cancellationToken) : Task.FromResult<ParkGraphExportReferences?>(null);
-        await Task.WhenAll(parkImagesTask, itemImagesTask, founderImagesTask, operatorImagesTask, manufacturerImagesTask, openingHoursTask, pricingTask, historyEventsTask, referencesTask);
+        await Task.WhenAll(parkImagesTask, itemImagesTask, founderImagesTask, operatorImagesTask, manufacturerImagesTask, openingHoursTask, pricingTask, historyEventsTask, videosTask, referencesTask);
         IReadOnlyCollection<Image> parkImages = await parkImagesTask;
         IReadOnlyCollection<Image> itemImages = await itemImagesTask;
         IReadOnlyCollection<Image> founderImages = await founderImagesTask;
@@ -120,6 +130,7 @@ public sealed class ExportParkGraphJsonQueryHandler : IQueryHandler<ExportParkGr
         ParkOpeningHoursSchedule? openingHours = await openingHoursTask;
         ParkPricingEntity? pricing = await pricingTask;
         IReadOnlyCollection<HistoryEvent> historyEvents = await historyEventsTask;
+        List<Video> videos = await videosTask;
         ParkGraphExportReferences? references = await referencesTask;
         DateTime exportedAtUtc = DateTime.UtcNow;
         Dictionary<string, object?> document = new Dictionary<string, object?>
@@ -153,6 +164,11 @@ public sealed class ExportParkGraphJsonQueryHandler : IQueryHandler<ExportParkGr
         if (includeImages)
         {
             document["images"] = parkImages.Concat(itemImages).Concat(operatorImages).Concat(founderImages).Concat(manufacturerImages).OrderBy(static image => image.OwnerType.ToString(), StringComparer.Ordinal).ThenBy(static image => image.OwnerId, StringComparer.Ordinal).ThenBy(static image => image.OriginalFileName, StringComparer.OrdinalIgnoreCase).Select(image => ExportParkGraphJsonQueryHandler.MapImage(image, park.Id)).ToList();
+        }
+
+        if (includeVideos)
+        {
+            document["videos"] = videos.OrderBy(static video => video.OwnerType.ToString(), StringComparer.Ordinal).ThenBy(static video => video.OwnerId, StringComparer.Ordinal).ThenBy(static video => video.Title, StringComparer.OrdinalIgnoreCase).Select(video => ExportParkGraphJsonQueryHandler.MapVideo(video, park.Id)).ToList();
         }
 
         if (includeOpeningHours)
@@ -412,6 +428,47 @@ public sealed class ExportParkGraphJsonQueryHandler : IQueryHandler<ExportParkGr
             Width = image.Width,
             Height = image.Height,
             SizeInBytes = image.SizeInBytes,
+        };
+    }
+
+    internal static ParkGraphExportVideo MapVideo(Video video, string parkId)
+    {
+        return new ParkGraphExportVideo
+        {
+            VideoId = video.Id,
+            Id = video.Id,
+            OwnerType = video.OwnerType.ToString(),
+            OwnerId = video.OwnerId ?? string.Empty,
+            OwnerKey = ExportParkGraphJsonQueryHandlerMappingExtensions.BuildVideoOwnerKey(video, parkId),
+            Type = video.Type.ToString(),
+            HostingProvider = video.HostingProvider.ToString(),
+            OriginalUrl = video.OriginalUrl,
+            CanonicalUrl = video.CanonicalUrl,
+            EmbedUrl = video.EmbedUrl,
+            ExternalId = video.ExternalId,
+            Title = video.Title,
+            Description = video.Description,
+            Titles = ExportParkGraphJsonQueryHandlerMappingExtensions.CopyLocalizedTexts(video.Titles),
+            Descriptions = ExportParkGraphJsonQueryHandlerMappingExtensions.CopyLocalizedTexts(video.Descriptions),
+            CreatorName = video.CreatorName,
+            CreatorUrl = video.CreatorUrl,
+            ThumbnailUrl = video.ThumbnailUrl,
+            ThumbnailImageId = video.ThumbnailImageId,
+            DurationSeconds = video.Duration.HasValue ? (long)video.Duration.Value.TotalSeconds : null,
+            PublishedAtUtc = video.PublishedAtUtc,
+            LanguageCodes = video.LanguageCodes.ToList(),
+            TagIds = video.TagIds.ToList(),
+            IsPublished = video.IsPublished,
+            ExternalMetadata = new ParkGraphExportVideoExternalMetadata
+            {
+                Source = video.ExternalMetadata.Source,
+                FetchedAtUtc = video.ExternalMetadata.FetchedAtUtc,
+                ProviderTitle = video.ExternalMetadata.ProviderTitle,
+                ProviderDescription = video.ExternalMetadata.ProviderDescription,
+                ProviderChannelId = video.ExternalMetadata.ProviderChannelId,
+                ProviderChannelUrl = video.ExternalMetadata.ProviderChannelUrl,
+                ProviderViewCount = video.ExternalMetadata.ProviderViewCount,
+            },
         };
     }
 

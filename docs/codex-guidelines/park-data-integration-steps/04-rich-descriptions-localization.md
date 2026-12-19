@@ -79,6 +79,14 @@ Le format observé sur une fiche de référence riche fournit un seuil de vigila
 
 Ces nombres sont des signaux d’audit. Atteindre 120 mots avec des généralités, répéter une idée ou étirer une phrase reste un échec éditorial. À l’inverse, une exception sourcée et précisément justifiée vaut mieux qu’un texte artificiel.
 
+### Titres et descriptions de vidéos
+
+Les titres et descriptions de vidéos sont des textes publics au même titre que les descriptions : même responsabilité de traduction assumée par l’opérateur, même encodage Unicode. Contrairement aux descriptions du parc et de ses éléments, une vidéo n’a pas à couvrir les huit langues : sans parole (onride, offride, ambiance), elle vaut pour toutes les langues avec `languageCodes` vide ; avec parole ou commentaire, elle se déclare dans la ou les langues réellement parlées, avec des textes dans ces langues. La charte s’applique à chaque langue déclarée, sans exiger les autres (voir la règle complète dans le workflow API, section « Vidéos dans le graphe parc »). Ce sont des champs de texte brut : la règle « zéro entité HTML » s’y applique intégralement.
+
+La description d’une vidéo est courte mais spécifique : elle dit ce que la vidéo montre réellement — l’attraction ou le lieu filmé, le type de vue (embarquée, externe, visite du lieu), le parc, et le format lorsqu’il est établi. Elle n’est jamais inventée, jamais dérivée mécaniquement du titre et jamais un gabarit répété d’une vidéo à l’autre en ne changeant que le nom de l’attraction. Aucune caractéristique non établie — tracé, sensations détaillées, durée du parcours, élément non visible — ne doit y être affirmée ; les données techniques restent dans les champs structurés de la vidéo.
+
+Le titre localisé, le type déclaré (`OnRide`, `OffRide`, `Walkthrough`, …) et le rattachement (le parc ou l’élément filmé) doivent décrire la même vidéo ; toute incohérence entre ces trois signaux bloque le lot jusqu’à correction.
+
 ### Architecture éditoriale attendue
 
 La structure visuelle peut rester cohérente d’une fiche à l’autre, mais chaque contenu développe des angles propres :
@@ -114,7 +122,7 @@ Priorités en cas de doute :
 
 Le style attendu est naturel, éditorial, spécifique au lieu, agréable à lire, orienté visiteur, non mécanique, non cloné d’un parc à l’autre et sans remplissage.
 
-Cette charte s’applique à tout texte public produit dans les étapes suivantes, notamment titres, résumés, articles, textes alternatifs et légendes d’images. Aucun de ces textes ne doit ressembler à un champ rempli automatiquement, à une fiche technique, à une note de contrôle ou à une explication du processus d’intégration.
+Cette charte s’applique à tout texte public produit dans les étapes suivantes, notamment titres, résumés, articles, textes alternatifs, légendes d’images et titres et descriptions de vidéos. Aucun de ces textes ne doit ressembler à un champ rempli automatiquement, à une fiche technique, à une note de contrôle ou à une explication du processus d’intégration.
 
 La règle porte sur chaque contenu, pas seulement sur les familles de doublons. Des phrases comme « appartient à l'univers de … et à l'identité du parc », « prolonge l'atmosphère de … par son architecture et son offre » ou leurs équivalents traduits ne décrivent pas la scène ni l'expérience : elles sont mécaniques même si elles n'apparaissent qu'une fois. Retirer le nom de l'entité et du land doit laisser une observation concrète, singulière et vérifiable ; sinon le texte est à réécrire.
 

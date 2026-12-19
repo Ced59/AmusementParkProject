@@ -33,8 +33,8 @@ if ($singleSectionJson -notmatch '"sections":\["Images"\]') {
 $defaultRequest = New-ParkGraphExportRequest `
     -TargetParkId 'park-1' `
     -RequestedSections @()
-if (@($defaultRequest.sections).Count -ne 14) {
-    throw "The default export must retain all 14 sections. Actual count: $(@($defaultRequest.sections).Count)"
+if (@($defaultRequest.sections).Count -ne 15) {
+    throw "The default export must retain all 15 sections. Actual count: $(@($defaultRequest.sections).Count)"
 }
 
 Write-Output 'Park data editor client serialization tests passed.'

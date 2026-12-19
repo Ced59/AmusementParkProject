@@ -1,6 +1,20 @@
 {
-  "version": "6.0.106",
+  "version": "6.0.107",
   "history": [
+    {
+      "version": "6.0.107",
+      "releasedAt": "2026-12-19",
+      "labels": {
+        "fr": "Améliorations des outils d'administration des données",
+        "en": "Data administration tooling improvements",
+        "de": "Verbesserungen an den Werkzeugen zur Datenverwaltung",
+        "nl": "Verbeteringen aan de hulpmiddelen voor gegevensbeheer",
+        "it": "Miglioramenti agli strumenti di amministrazione dei dati",
+        "es": "Mejoras en las herramientas de administración de datos",
+        "pl": "Ulepszenia narzędzi do administrowania danymi",
+        "pt": "Melhorias nas ferramentas de administração de dados"
+      }
+    },
     {
       "version": "6.0.106",
       "releasedAt": "2026-12-19",
