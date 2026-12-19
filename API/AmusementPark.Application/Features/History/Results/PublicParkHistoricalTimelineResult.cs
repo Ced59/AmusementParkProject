@@ -8,4 +8,7 @@ public sealed record PublicParkHistoricalTimelineResult(
     PagedResult<PublicHistoricalTimelineEntryResult> Page,
     IReadOnlyDictionary<string, string> ZoneNames,
     bool HasDecisionSnapshots,
-    IReadOnlyDictionary<string, int>? SummaryLengthsByLanguage = null);
+    IReadOnlyDictionary<string, int>? SummaryLengthsByLanguage = null)
+{
+    public string? MainImageId { get; init; }
+}

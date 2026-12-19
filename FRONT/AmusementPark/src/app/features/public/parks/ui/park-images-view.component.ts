@@ -12,6 +12,7 @@ import { UiPhotoCarouselCategoryOption, UiPhotoCarouselComponent, UiPhotoCarouse
 import { PublicSharePanelComponent } from '@ui/sharing/public-share-panel/public-share-panel.component';
 import { ParkImagesGalleryTab } from '../models/park-images-view.model';
 import { ParkLifecycleNoticeComponent } from './park-lifecycle-notice.component';
+import { ParkSubpageHeroComponent } from './park-subpage-hero.component';
 
 @Component({
   selector: 'app-park-images-view',
@@ -30,7 +31,8 @@ import { ParkLifecycleNoticeComponent } from './park-lifecycle-notice.component'
     UiPhotoCarouselComponent,
     PublicSharePanelComponent,
     PublicContextualBlockDirective,
-    ParkLifecycleNoticeComponent
+    ParkLifecycleNoticeComponent,
+    ParkSubpageHeroComponent
   ]
 })
 export class ParkImagesViewComponent {
@@ -40,6 +42,7 @@ export class ParkImagesViewComponent {
   ];
   @Input() state: ScreenState<unknown, string> | null = null;
   @Input() park: Park | null = null;
+  @Input() heroImageId: string | null = null;
   @Input() photos: UiPhotoCarouselImage[] = [];
   @Input() categories: UiPhotoCarouselCategoryOption[] = [];
   @Input() activeTab: ParkImagesGalleryTab = 'park';

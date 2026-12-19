@@ -1,0 +1,65 @@
+.park-subpage-hero-banner {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-top: 4px solid var(--c-orange);
+}
+
+.park-subpage-hero-banner--has-photo {
+  background: #151a17;
+  color: #f5f5ec;
+}
+
+.park-subpage-hero-banner--has-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to top, rgb(10 14 11 / 88%) 0%, rgb(10 14 11 / 55%) 42%, rgb(10 14 11 / 0%) 78%);
+  pointer-events: none;
+}
+
+.park-subpage-hero-banner__photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #151a17;
+  pointer-events: none;
+}
+
+:host ::ng-deep .park-subpage-hero-banner__photo-img,
+.park-subpage-hero-banner__photo-placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.park-subpage-hero-banner__photo-placeholder {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--c-orange) 18%, #151a17);
+}
+
+.park-subpage-hero-banner__content {
+  position: relative;
+  z-index: 2;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content {
+  display: flex;
+  min-height: clamp(220px, 24vw, 320px);
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+:host ::ng-deep .park-subpage-hero-banner.park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content :is(h1, h2, .public-section-header__title) {
+  color: #f5f5ec;
+}
+
+:host ::ng-deep .park-subpage-hero-banner.park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content :is(p, .public-section-header__subtitle) {
+  color: rgb(245 245 236 / 88%);
+}

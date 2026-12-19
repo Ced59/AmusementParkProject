@@ -22,6 +22,7 @@ import { ClosedEntityFilter, DEFAULT_CLOSED_ENTITY_FILTER } from '@app/models/sh
 })
 export class ParkItemsPageComponent implements OnInit {
   protected readonly state = this.stateFacade.state;
+  protected readonly parkImageId = this.stateFacade.parkImageId;
   protected readonly pageView = this.stateFacade.pageView;
   protected readonly zoneCards = this.stateFacade.zoneCards;
   protected readonly zoneFocus = this.stateFacade.zoneFocus;

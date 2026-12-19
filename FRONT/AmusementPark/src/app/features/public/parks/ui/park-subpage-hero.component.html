@@ -1,0 +1,26 @@
+<section
+  class="park-subpage-hero-banner"
+  [class.park-subpage-hero-banner--has-photo]="!!imageId"
+  appUiSurface="hero"
+  appUiSurfacePadding="none">
+  @if (imageId) {
+    <div class="park-subpage-hero-banner__photo" aria-hidden="true">
+      <app-image-display
+        [imageId]="imageId"
+        [alt]="resolvedImageAlt"
+        loading="eager"
+        fetchPriority="high"
+        [sizes]="heroImageSizes"
+        [srcWidth]="heroImageSrcWidth"
+        [responsiveWidths]="heroImageResponsiveWidths"
+        imgClass="park-subpage-hero-banner__photo-img"
+        placeholderClass="park-subpage-hero-banner__photo-placeholder"
+        placeholderKind="photo">
+      </app-image-display>
+    </div>
+  }
+
+  <div class="park-subpage-hero-banner__content">
+    <ng-content></ng-content>
+  </div>
+</section>

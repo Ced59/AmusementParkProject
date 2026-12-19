@@ -3,6 +3,7 @@ import {
   HISTORY_EVENT_TYPE_KEYS,
   HISTORY_EVENT_TYPE_LABELS,
   isHistoryEventTypeOther,
+  resolveHistoryEventTypeDisplayLabel,
   resolveHistoryEventTypeLabel,
 } from './history-event-labels';
 
@@ -49,6 +50,28 @@ describe('history event labels', () => {
     expect(isHistoryEventTypeOther('Other')).toBe(true);
     expect(isHistoryEventTypeOther('Opening')).toBe(false);
     expect(isHistoryEventTypeOther(null)).toBe(false);
+  });
+
+  it('translates a stored generic other label instead of leaking it raw', () => {
+    for (const language of HISTORY_EVENT_LABEL_LANGUAGES) {
+      const expected: string = HISTORY_EVENT_TYPE_LABELS[language]['Other'];
+      expect(resolveHistoryEventTypeDisplayLabel('Other', 'Other', language), language).toBe(expected);
+      expect(resolveHistoryEventTypeDisplayLabel('Other', 'OTHER', language), language).toBe(expected);
+      expect(resolveHistoryEventTypeDisplayLabel('OTHER', 'other', language), language).toBe(expected);
+      expect(resolveHistoryEventTypeDisplayLabel('Other', null, language), language).toBe(expected);
+    }
+    expect(resolveHistoryEventTypeDisplayLabel('Other', 'Other', 'fr')).toBe('Autre événement');
+    expect(resolveHistoryEventTypeDisplayLabel('Other', 'Autre événement', 'en')).toBe('Other event');
+    expect(resolveHistoryEventTypeDisplayLabel('Other', 'Anderes Ereignis', 'fr')).toBe('Autre événement');
+  });
+
+  it('keeps a genuine custom other label and ignores free labels on typed events', () => {
+    expect(resolveHistoryEventTypeDisplayLabel('Other', 'Fête du village', 'fr')).toBe('Fête du village');
+    expect(resolveHistoryEventTypeDisplayLabel('Other', '  Fête du village  ', 'en')).toBe('Fête du village');
+    expect(resolveHistoryEventTypeDisplayLabel('ATTRACTION_OPENING', 'Other', 'fr'))
+      .toBe(HISTORY_EVENT_TYPE_LABELS['fr']['AttractionOpening']);
+    expect(resolveHistoryEventTypeDisplayLabel('AttractionOpening', null, 'fr'))
+      .toBe(HISTORY_EVENT_TYPE_LABELS['fr']['AttractionOpening']);
   });
 
   it('does not disguise distinct canonical facts as legacy event types', () => {
