@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, Signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, Signal, computed, signal } from '@angular/core';
 import { NgFor, NgIf } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -9,7 +9,7 @@ import { SafeRichHtmlPipe } from '@shared/pipes';
 import { ScreenState } from '@shared/models/contracts/screen-state.model';
 import { UiButtonDirective, UiChipComponent, UiKickerComponent, UiSurfaceDirective } from '@ui/primitives';
 import { PublicSharePanelComponent } from '@ui/sharing/public-share-panel/public-share-panel.component';
-import { ParkZonesPageViewModel } from '../models/park-zone-page.model';
+import { ParkZoneOverviewCardViewModel, ParkZonesPageViewModel } from '../models/park-zone-page.model';
 import { resolveLocalizedPlural } from '@shared/utils/localization/localized-plural.helpers';
 import { ParkLifecycleNoticeComponent } from './park-lifecycle-notice.component';
 
@@ -39,7 +39,35 @@ export class ParkZonesViewComponent {
   @Input({ required: true }) page!: Signal<ParkZonesPageViewModel | null>;
   @Output() backClicked: EventEmitter<void> = new EventEmitter<void>();
 
+  protected readonly searchQuery = signal<string>('');
+  protected readonly hasActiveSearch = computed<boolean>(() => this.searchQuery().trim().length > 0);
+  protected readonly filteredZones = computed<ParkZoneOverviewCardViewModel[]>(() => {
+    const zones: ParkZoneOverviewCardViewModel[] = this.page()?.zones ?? [];
+    const query: string = this.searchQuery().trim().toLocaleLowerCase();
+
+    if (query.length === 0) {
+      return zones;
+    }
+
+    return zones.filter((zone: ParkZoneOverviewCardViewModel) => {
+      if (zone.name.toLocaleLowerCase().includes(query)) {
+        return true;
+      }
+
+      const descriptionText: string = (zone.description ?? '').replace(/<[^>]*>/g, ' ').toLocaleLowerCase();
+      return descriptionText.includes(query);
+    });
+  });
+
   constructor(private readonly translateService: TranslateService) {
+  }
+
+  onSearchInput(event: Event): void {
+    this.searchQuery.set((event.target as HTMLInputElement).value);
+  }
+
+  onSearchCleared(): void {
+    this.searchQuery.set('');
   }
 
   protected zoneSummary(zoneCount: number, totalItems: number): string {

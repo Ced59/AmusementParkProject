@@ -23,8 +23,8 @@ describe('Park list pagination layout', () => {
     expect(styles).toContain('"filters results"');
     expect(styles).toContain('position: sticky');
     expect(styles).toContain('.ui-park-card__visual');
-    expect(styles).toContain('min-height: 9.5rem');
-    expect(styles).toContain('-webkit-line-clamp: 3');
+    expect(styles).toContain('min-height: 8.5rem');
+    expect(styles).toContain('-webkit-line-clamp: 2');
   });
 
   it('spans the world map across the full container above filters and results', () => {

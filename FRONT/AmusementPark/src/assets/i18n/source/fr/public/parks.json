@@ -352,7 +352,13 @@
       "emptyMessage": "Aucune zone publique n’est actuellement disponible pour ce parc.",
       "noDescription": "Aucune description n’est encore disponible pour cette zone.",
       "openZone": "Ouvrir la zone",
-      "backToZones": "Retour aux zones"
+      "backToZones": "Retour aux zones",
+      "searchLabel": "Rechercher une zone",
+      "searchPlaceholder": "Nom de la zone…",
+      "searchClear": "Effacer",
+      "searchResults": "{{count}} zone(s) affichée(s) sur {{total}}",
+      "noResultsTitle": "Aucune zone trouvée",
+      "noResultsMessage": "Aucune zone ne correspond à ta recherche. Essaie un autre nom ou efface la recherche."
     },
     "zone": {
       "badge": "Zone de {{park}}",

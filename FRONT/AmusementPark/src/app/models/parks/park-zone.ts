@@ -11,4 +11,5 @@ export interface ParkZone {
   longitude?: number | null;
   isVisible?: boolean;
   sortOrder?: number;
+  photoImageId?: string | null;
 }
