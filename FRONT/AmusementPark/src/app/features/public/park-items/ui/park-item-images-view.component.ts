@@ -12,6 +12,7 @@ import { UiPhotoCarouselCategoryOption, UiPhotoCarouselComponent, UiPhotoCarouse
 import { UiButtonDirective, UiChipComponent, UiKickerComponent, UiSurfaceDirective } from '@ui/primitives';
 import { PublicSharePanelComponent } from '@ui/sharing/public-share-panel/public-share-panel.component';
 import { ParkLifecycleNoticeComponent } from '@features/public/parks/ui/park-lifecycle-notice.component';
+import { ParkSubpageHeroComponent } from '@features/public/parks/ui/park-subpage-hero.component';
 
 @Component({
   selector: 'app-park-item-images-view',
@@ -29,7 +30,8 @@ import { ParkLifecycleNoticeComponent } from '@features/public/parks/ui/park-lif
     UiPhotoCarouselComponent,
     PublicSharePanelComponent,
     PublicContextualBlockDirective,
-    ParkLifecycleNoticeComponent
+    ParkLifecycleNoticeComponent,
+    ParkSubpageHeroComponent
   ]
 })
 export class ParkItemImagesViewComponent {
@@ -37,6 +39,7 @@ export class ParkItemImagesViewComponent {
   @Input() item: ParkItem | null = null;
   @Input() park: Park | null = null;
   @Input() photos: UiPhotoCarouselImage[] = [];
+  @Input() heroImageId: string | null = null;
   @Input() categories: UiPhotoCarouselCategoryOption[] = [];
   @Input() totalImages: number = 0;
   @Input() canLoadMore: boolean = false;

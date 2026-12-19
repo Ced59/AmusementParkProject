@@ -1,6 +1,20 @@
 {
-  "version": "6.0.108",
+  "version": "6.0.109",
   "history": [
+    {
+      "version": "6.0.109",
+      "releasedAt": "2026-12-19",
+      "labels": {
+        "fr": "Photos en grand bandeau sur les pages photos, vidéos, histoire et commentaires",
+        "en": "Large photo banners on the photo, video, history and comment pages",
+        "de": "Große Fotobanner auf den Foto-, Video-, Geschichts- und Kommentarseiten",
+        "nl": "Grote fotobanners op de foto-, video-, geschiedenis- en reactiepagina's",
+        "it": "Grandi banner fotografici sulle pagine foto, video, storia e commenti",
+        "es": "Grandes banners fotográficos en las páginas de fotos, vídeos, historia y comentarios",
+        "pl": "Duże banery zdjęciowe na stronach zdjęć, filmów, historii i komentarzy",
+        "pt": "Grandes banners fotográficos nas páginas de fotos, vídeos, história e comentários"
+      }
+    },
     {
       "version": "6.0.108",
       "releasedAt": "2026-12-19",

@@ -162,6 +162,14 @@ describe('ParkItemImagesStateFacade', () => {
     ]);
   });
 
+  it('exposes the current published photo as the hero image', () => {
+    const context = configureFacade();
+
+    context.facade.loadItemImages('item-1');
+
+    expect(context.facade.heroImageId()).toBe('image-1');
+  });
+
   it('appends the next image page', () => {
     const context = configureFacade();
 

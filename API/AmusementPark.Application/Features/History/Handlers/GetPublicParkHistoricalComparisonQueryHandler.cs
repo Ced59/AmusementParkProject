@@ -2,7 +2,9 @@ using AmusementPark.Application.Abstractions;
 using AmusementPark.Application.Errors;
 using AmusementPark.Application.Features.History.Queries;
 using AmusementPark.Application.Features.History.Results;
+using AmusementPark.Application.Features.Images.Ports;
 using AmusementPark.Core.Domain.History;
+using AmusementPark.Core.Domain.Images;
 using AmusementPark.Core.Domain.Parks;
 
 namespace AmusementPark.Application.Features.History.Handlers;
@@ -13,15 +15,18 @@ public sealed class GetPublicParkHistoricalComparisonQueryHandler :
     private readonly PublicParkHistoricalDataLoader dataLoader;
     private readonly IParkHistoricalSnapshotBuilder snapshotBuilder;
     private readonly IParkHistoricalComparisonBuilder comparisonBuilder;
+    private readonly IImageRepository? imageRepository;
 
     public GetPublicParkHistoricalComparisonQueryHandler(
         PublicParkHistoricalDataLoader dataLoader,
         IParkHistoricalSnapshotBuilder snapshotBuilder,
-        IParkHistoricalComparisonBuilder comparisonBuilder)
+        IParkHistoricalComparisonBuilder comparisonBuilder,
+        IImageRepository? imageRepository = null)
     {
         this.dataLoader = dataLoader;
         this.snapshotBuilder = snapshotBuilder;
         this.comparisonBuilder = comparisonBuilder;
+        this.imageRepository = imageRepository;
     }
 
     public async Task<ApplicationResult<PublicParkHistoricalComparisonResult>> HandleAsync(
@@ -59,12 +64,27 @@ public sealed class GetPublicParkHistoricalComparisonQueryHandler :
             data.Subjects,
             data.Facts);
         ParkHistoricalComparison comparison = this.comparisonBuilder.Build(fromSnapshot, toSnapshot);
+        string? mainImageId = null;
+        if (this.imageRepository is not null)
+        {
+            IReadOnlyDictionary<string, string> mainImageIds = await this.imageRepository.GetMainImageIdsByOwnersAsync(
+                ImageOwnerType.Park,
+                new[] { data.Park.Id },
+                ImageCategory.Park,
+                publishedOnly: true,
+                cancellationToken);
+            mainImageId = mainImageIds.GetValueOrDefault(data.Park.Id);
+        }
+
         return ApplicationResult<PublicParkHistoricalComparisonResult>.Success(
             new PublicParkHistoricalComparisonResult(
                 data.Park,
                 comparison,
                 data.Facts,
-                data.ZoneNames));
+                data.ZoneNames)
+            {
+                MainImageId = mainImageId
+            });
     }
 
     private static bool TryBuildInstants(

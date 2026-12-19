@@ -64,6 +64,12 @@ export class ParkItemImagesStateFacade {
     return buildPhotos(currentData.images, currentData.imageTags, this.currentLanguageSignal());
   });
   public readonly photos: Signal<UiPhotoCarouselImage[]> = computed(() => this.galleryPhotos());
+  public readonly heroImageId: Signal<string | null> = computed(() => {
+    const currentPhotos: ParkItemPhotoViewModel[] = this.galleryPhotos();
+    const heroPhoto: ParkItemPhotoViewModel | undefined =
+      currentPhotos.find((photo: ParkItemPhotoViewModel) => photo.isCurrent) ?? currentPhotos[0];
+    return heroPhoto?.imageId ?? null;
+  });
   public readonly categories: Signal<UiPhotoCarouselCategoryOption[]> = computed(() => buildPhotoCategories(this.galleryPhotos()));
 
   constructor(

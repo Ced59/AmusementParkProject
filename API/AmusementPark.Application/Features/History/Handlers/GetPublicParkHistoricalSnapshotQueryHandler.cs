@@ -2,7 +2,9 @@ using AmusementPark.Application.Abstractions;
 using AmusementPark.Application.Errors;
 using AmusementPark.Application.Features.History.Queries;
 using AmusementPark.Application.Features.History.Results;
+using AmusementPark.Application.Features.Images.Ports;
 using AmusementPark.Core.Domain.History;
+using AmusementPark.Core.Domain.Images;
 using AmusementPark.Core.Domain.Parks;
 
 namespace AmusementPark.Application.Features.History.Handlers;
@@ -12,13 +14,16 @@ public sealed class GetPublicParkHistoricalSnapshotQueryHandler :
 {
     private readonly PublicParkHistoricalDataLoader dataLoader;
     private readonly IParkHistoricalSnapshotBuilder snapshotBuilder;
+    private readonly IImageRepository? imageRepository;
 
     public GetPublicParkHistoricalSnapshotQueryHandler(
         PublicParkHistoricalDataLoader dataLoader,
-        IParkHistoricalSnapshotBuilder snapshotBuilder)
+        IParkHistoricalSnapshotBuilder snapshotBuilder,
+        IImageRepository? imageRepository = null)
     {
         this.dataLoader = dataLoader;
         this.snapshotBuilder = snapshotBuilder;
+        this.imageRepository = imageRepository;
     }
 
     public async Task<ApplicationResult<PublicParkHistoricalSnapshotResult>> HandleAsync(
@@ -51,6 +56,18 @@ public sealed class GetPublicParkHistoricalSnapshotQueryHandler :
             instant,
             data.Subjects,
             data.Facts);
+        string? mainImageId = null;
+        if (this.imageRepository is not null)
+        {
+            IReadOnlyDictionary<string, string> mainImageIds = await this.imageRepository.GetMainImageIdsByOwnersAsync(
+                ImageOwnerType.Park,
+                new[] { data.Park.Id },
+                ImageCategory.Park,
+                publishedOnly: true,
+                cancellationToken);
+            mainImageId = mainImageIds.GetValueOrDefault(data.Park.Id);
+        }
+
         return ApplicationResult<PublicParkHistoricalSnapshotResult>.Success(
             new PublicParkHistoricalSnapshotResult(
                 data.Park,
@@ -59,7 +76,10 @@ public sealed class GetPublicParkHistoricalSnapshotQueryHandler :
                 data.ZoneNames,
                 HistoricalSnapshotSeoEligibilityEvaluator.IsIndexableKeyYear(
                     snapshot,
-                    data.Facts)));
+                    data.Facts))
+            {
+                MainImageId = mainImageId
+            });
     }
 
     private static HistoricalInstant? BuildInstant(int year, int? month, int? day)

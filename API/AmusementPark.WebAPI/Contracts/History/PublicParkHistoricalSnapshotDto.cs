@@ -6,6 +6,8 @@ public sealed class PublicParkHistoricalSnapshotDto
 
     public string ParkName { get; set; } = string.Empty;
 
+    public string? MainImageId { get; set; }
+
     public PublicHistoricalDateDto RequestedInstant { get; set; } = new PublicHistoricalDateDto();
 
     public IReadOnlyCollection<PublicHistoricalSubjectSnapshotDto> Subjects { get; set; } =

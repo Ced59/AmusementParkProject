@@ -43,6 +43,7 @@ internal static class PublicParkHistoryHttpMappers
         {
             ParkId = result.Park.Id,
             ParkName = result.Park.Name ?? string.Empty,
+            MainImageId = result.MainImageId,
             RequestedInstant = result.Snapshot.RequestedInstant.ToHttp(),
             Subjects = subjects,
             Coverage = result.Snapshot.Coverage.ToHttp(),
@@ -76,6 +77,7 @@ internal static class PublicParkHistoryHttpMappers
         {
             ParkId = result.Park.Id,
             ParkName = result.Park.Name ?? string.Empty,
+            MainImageId = result.MainImageId,
             FromInstant = result.Comparison.From.RequestedInstant.ToHttp(),
             ToInstant = result.Comparison.To.RequestedInstant.ToHttp(),
             Subjects = subjects,
