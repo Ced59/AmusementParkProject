@@ -29,6 +29,7 @@ export class ParkItemImagesPageComponent implements OnInit {
   protected readonly item = this.stateFacade.item;
   protected readonly park = this.stateFacade.park;
   protected readonly photos = this.stateFacade.photos;
+  protected readonly heroImageId = this.stateFacade.heroImageId;
   protected readonly categories = this.stateFacade.categories;
   protected readonly totalImages = this.stateFacade.totalImages;
   protected readonly canLoadMore = this.stateFacade.canLoadMore;

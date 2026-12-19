@@ -27,7 +27,8 @@
         <span>{{ 'comments.breadcrumb.comments' | translate }}</span>
       </nav>
 
-      <section class="comments-hero" appUiSurface="hero" appUiSurfacePadding="spacious">
+      <app-park-subpage-hero [imageId]="currentThread.targetImageId ?? null" [imageAlt]="currentThread.targetName">
+      <section class="comments-hero">
         <div>
           <app-ui-kicker tone="lime" iconClass="pi pi-comments">
             {{ 'comments.kicker' | translate }}
@@ -53,6 +54,7 @@
           <span>{{ 'comments.backToTarget' | translate:{ name: currentThread.targetName } }}</span>
         </a>
       </section>
+      </app-park-subpage-hero>
 
       @if (canWrite() || isEditing()) {
         <form

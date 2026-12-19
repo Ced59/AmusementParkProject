@@ -184,6 +184,88 @@ public sealed class PublicParkHistoryHttpMappersTests
     }
 
     [Fact]
+    public void SnapshotMapping_ExposesParkMainImageId()
+    {
+        Park park = new()
+        {
+            Id = "park-1",
+            Name = "Parc test",
+            IsVisible = true,
+        };
+        HistoricalCoverage coverage = new(
+            0,
+            0,
+            0,
+            0,
+            new HistoricalFieldCoverage(0, 0),
+            new HistoricalFieldCoverage(0, 0),
+            null,
+            HistoricalCoverageStatus.Partial);
+        ParkHistoricalSnapshot snapshot = new(
+            "park-1",
+            HistoricalInstant.ForYear(1998),
+            Array.Empty<HistoricalSubjectSnapshot>(),
+            coverage,
+            Array.Empty<HistoricalAmbiguity>(),
+            ParkHistoricalSnapshotBuilder.CurrentMethodologyVersion);
+        PublicParkHistoricalSnapshotResult result = new(
+            park,
+            snapshot,
+            Array.Empty<HistoricalFact>(),
+            new Dictionary<string, string>(),
+            false)
+        {
+            MainImageId = "image-park-main",
+        };
+
+        PublicParkHistoricalSnapshotDto dto = result.ToHttp();
+
+        Assert.Equal("image-park-main", dto.MainImageId);
+    }
+
+    [Fact]
+    public void ComparisonMapping_ExposesParkMainImageId()
+    {
+        HistoricalSubject zone = new(
+            HistoricalSubjectType.ParkZone,
+            "zone-technical",
+            "Zone actuelle",
+            HistoricalSubjectPublicationPolicy.FollowCurrentSubject,
+            "park-1");
+        HistoricalSubject item = new(
+            HistoricalSubjectType.ParkItem,
+            "item-technical",
+            "Attraction actuelle",
+            HistoricalSubjectPublicationPolicy.FollowCurrentSubject,
+            "park-1");
+        ParkHistoricalSnapshot from = CreateComparisonSnapshot(
+            1998,
+            zone,
+            item,
+            "Ancienne zone",
+            "Ancien nom");
+        ParkHistoricalSnapshot to = CreateComparisonSnapshot(
+            2026,
+            zone,
+            item,
+            "Nouvelle zone",
+            "Nouveau nom");
+        ParkHistoricalComparison comparison = new ParkHistoricalComparisonBuilder().Build(from, to);
+        PublicParkHistoricalComparisonResult result = new(
+            new Park { Id = "park-1", Name = "Parc témoin", IsVisible = true },
+            comparison,
+            Array.Empty<HistoricalFact>(),
+            new Dictionary<string, string>())
+        {
+            MainImageId = "image-park-main",
+        };
+
+        PublicParkHistoricalComparisonDto dto = result.ToHttp();
+
+        Assert.Equal("image-park-main", dto.MainImageId);
+    }
+
+    [Fact]
     public void SnapshotMapping_DoesNotExposeAmbiguityFactIds()
     {
         Guid internalFactId = Guid.NewGuid();

@@ -6,6 +6,8 @@ public sealed record PublicParkHistoricalComparisonDto
 
     public string ParkName { get; init; } = string.Empty;
 
+    public string? MainImageId { get; init; }
+
     public PublicHistoricalDateDto FromInstant { get; init; } = new();
 
     public PublicHistoricalDateDto ToInstant { get; init; } = new();

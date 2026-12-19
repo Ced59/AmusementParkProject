@@ -90,6 +90,7 @@ internal static class CommentsHttpMappers
             TargetName = value.TargetName,
             ParkId = value.ParkId,
             ParkName = value.ParkName,
+            TargetImageId = value.TargetImageId,
             Comments = value.Comments
                 .Select(comment => comment.ToHttp(actorUserId, canManageAll))
                 .ToList(),

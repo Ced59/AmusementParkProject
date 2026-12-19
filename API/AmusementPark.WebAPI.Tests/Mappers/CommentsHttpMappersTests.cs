@@ -43,6 +43,27 @@ public sealed class CommentsHttpMappersTests
     }
 
     [Fact]
+    public void ThreadToHttp_ShouldExposeTargetImageId()
+    {
+        CommentThreadResult result = new CommentThreadResult(
+            CommentTargetType.ParkItem,
+            "item-1",
+            "Attraction témoin",
+            "park-1",
+            "Parc témoin",
+            Array.Empty<CommentResult>())
+        {
+            TargetImageId = "image-item-main",
+        };
+
+        CommentThreadDto dto = result.ToHttp();
+
+        Assert.Equal("image-item-main", dto.TargetImageId);
+        Assert.Equal("ParkItem", dto.TargetType);
+        Assert.Equal("item-1", dto.TargetId);
+    }
+
+    [Fact]
     public void ToApplication_ShouldMapExpectedRevision()
     {
         UpdateCommentRequestDto request = new UpdateCommentRequestDto

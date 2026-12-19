@@ -34,6 +34,7 @@ export interface CommentThread {
   targetName: string;
   parkId: string;
   parkName: string | null;
+  targetImageId?: string | null;
   comments: PublicComment[];
 }
 

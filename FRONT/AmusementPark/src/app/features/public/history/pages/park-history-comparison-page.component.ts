@@ -12,6 +12,7 @@ import {
 import { TranslationService } from '@app/services/translation.service';
 import { SeoService } from '@core/seo/seo.service';
 import { PageStateComponent } from '@shared/components/page-state/page-state.component';
+import { ParkSubpageHeroComponent } from '@features/public/parks/ui/park-subpage-hero.component';
 import { getParkItemCategoryTranslationKey } from '@shared/utils/display/display-label.helpers';
 import {
   buildPublicParkHistoryRouteCommands,
@@ -32,7 +33,7 @@ import {
   styleUrls: ['./park-history-explorer.shared.scss', './park-history-comparison-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ParkHistoryComparisonStateFacade],
-  imports: [FormsModule, PageStateComponent, RouterLink, TranslateModule]
+  imports: [FormsModule, PageStateComponent, ParkSubpageHeroComponent, RouterLink, TranslateModule]
 })
 export class ParkHistoryComparisonPageComponent implements OnInit {
   protected readonly state = this.stateFacade.state;
