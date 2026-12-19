@@ -8573,7 +8573,13 @@
       "emptyMessage": "No public zone is currently available for this park.",
       "noDescription": "No description is available for this zone yet.",
       "openZone": "Open zone",
-      "backToZones": "Back to zones"
+      "backToZones": "Back to zones",
+      "searchLabel": "Search a zone",
+      "searchPlaceholder": "Zone name…",
+      "searchClear": "Clear",
+      "searchResults": "{{count}} of {{total}} zones shown",
+      "noResultsTitle": "No zone found",
+      "noResultsMessage": "No zone matches your search. Try another name or clear the search."
     },
     "zone": {
       "badge": "{{park}} zone",

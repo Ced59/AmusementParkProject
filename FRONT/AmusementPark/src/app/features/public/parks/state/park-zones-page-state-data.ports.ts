@@ -1,7 +1,16 @@
 import { inject, InjectionToken } from '@angular/core';
+import { ImagesApiService } from '@data-access/images/images-api.service';
 import { ParkItemsApiService } from '@data-access/park-items/park-items-api.service';
 import { ParkZonesApiService } from '@data-access/parks/park-zones-api.service';
 import { ParksApiService } from '@data-access/parks/parks-api.service';
+
+export interface ParkZonesPageStateImagesApiServicePort extends Pick<ImagesApiService, 'buildImageUrl' | 'buildImageSrcSet'> {
+}
+
+export const PARK_ZONES_PAGE_STATE_IMAGES_API_SERVICE_PORT = new InjectionToken<ParkZonesPageStateImagesApiServicePort>('PARK_ZONES_PAGE_STATE_IMAGES_API_SERVICE_PORT', {
+  providedIn: 'root',
+  factory: () => inject(ImagesApiService)
+});
 
 export interface ParkZonesPageStateParksApiServicePort extends Pick<ParksApiService, 'getParkDetailSummary' | 'getParkExplorer' | 'getParkMapItems'> {
 }

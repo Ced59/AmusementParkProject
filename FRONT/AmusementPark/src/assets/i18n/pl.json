@@ -8573,7 +8573,13 @@
       "emptyMessage": "Dla tego parku nie ma obecnie dostępnej publicznej strefy.",
       "noDescription": "Dla tej strefy nie ma jeszcze opisu.",
       "openZone": "Otwórz strefę",
-      "backToZones": "Wróć do stref"
+      "backToZones": "Wróć do stref",
+      "searchLabel": "Szukaj strefy",
+      "searchPlaceholder": "Nazwa strefy…",
+      "searchClear": "Wyczyść",
+      "searchResults": "Wyświetlono {{count}} z {{total}} stref",
+      "noResultsTitle": "Nie znaleziono strefy",
+      "noResultsMessage": "Żadna strefa nie pasuje do wyszukiwania. Spróbuj innej nazwy lub wyczyść wyszukiwanie."
     },
     "zone": {
       "badge": "Strefa {{park}}",

@@ -376,6 +376,15 @@ internal static class ParksHttpMappers
         };
     }
 
+    public static ParkZoneDto ToHttp(this ParkZoneListResult value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+
+        ParkZoneDto dto = value.Zone.ToHttp();
+        dto.PhotoImageId = value.PhotoImageId;
+        return dto;
+    }
+
     public static ParkExplorerDto ToHttp(this ParkExplorerResult value)
     {
         ArgumentNullException.ThrowIfNull(value);

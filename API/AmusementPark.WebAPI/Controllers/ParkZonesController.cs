@@ -35,7 +35,7 @@ namespace AmusementPark.WebAPI.Controllers;
 [InvalidatesPublicCache(PublicCacheScope.Data)]
 public sealed class ParkZonesController : ControllerBase
 {
-    private readonly IQueryHandler<GetParkZonesByParkIdQuery, ApplicationResult<IReadOnlyCollection<ParkZone>>> getParkZonesByParkIdQueryHandler;
+    private readonly IQueryHandler<GetParkZonesByParkIdQuery, ApplicationResult<IReadOnlyCollection<ParkZoneListResult>>> getParkZonesByParkIdQueryHandler;
     private readonly IQueryHandler<GetParkZoneByIdQuery, ApplicationResult<ParkZone>> getParkZoneByIdQueryHandler;
     private readonly IQueryHandler<GetParkExplorerQuery, ApplicationResult<ParkExplorerResult>> getParkExplorerQueryHandler;
     private readonly ICommandHandler<CreateParkZoneCommand, ApplicationResult<ParkZone>> createParkZoneCommandHandler;
@@ -43,7 +43,7 @@ public sealed class ParkZonesController : ControllerBase
     private readonly ICommandHandler<DeleteParkZoneCommand, ApplicationResult> deleteParkZoneCommandHandler;
 
     public ParkZonesController(
-        IQueryHandler<GetParkZonesByParkIdQuery, ApplicationResult<IReadOnlyCollection<ParkZone>>> getParkZonesByParkIdQueryHandler,
+        IQueryHandler<GetParkZonesByParkIdQuery, ApplicationResult<IReadOnlyCollection<ParkZoneListResult>>> getParkZonesByParkIdQueryHandler,
         IQueryHandler<GetParkZoneByIdQuery, ApplicationResult<ParkZone>> getParkZoneByIdQueryHandler,
         IQueryHandler<GetParkExplorerQuery, ApplicationResult<ParkExplorerResult>> getParkExplorerQueryHandler,
         ICommandHandler<CreateParkZoneCommand, ApplicationResult<ParkZone>> createParkZoneCommandHandler,
@@ -64,18 +64,18 @@ public sealed class ParkZonesController : ControllerBase
     [ProducesResponseType(typeof(PagedResponseDto<ParkZoneDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetByParkIdAsync([FromRoute] string parkId, [FromQuery] PaginationRequestDto pagination, CancellationToken cancellationToken = default)
     {
-        ApplicationResult<IReadOnlyCollection<ParkZone>> result = await this.getParkZonesByParkIdQueryHandler.HandleAsync(new GetParkZonesByParkIdQuery(parkId, this.UserCanSeeNonVisible()), cancellationToken);
+        ApplicationResult<IReadOnlyCollection<ParkZoneListResult>> result = await this.getParkZonesByParkIdQueryHandler.HandleAsync(new GetParkZonesByParkIdQuery(parkId, this.UserCanSeeNonVisible()), cancellationToken);
         if (!result.IsSuccess || result.Value is null)
         {
             return this.ToActionResult(result);
         }
 
-        IReadOnlyCollection<ParkZone> orderedZones = result.Value
-            .OrderBy(static zone => zone.SortOrder)
-            .ThenBy(static zone => zone.Name, StringComparer.OrdinalIgnoreCase)
+        IReadOnlyCollection<ParkZoneListResult> orderedZones = result.Value
+            .OrderBy(static result => result.Zone.SortOrder)
+            .ThenBy(static result => result.Zone.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        PagedResponseDto<ParkZoneDto> response = pagination.ToPagedResponse(orderedZones, static zone => zone.ToHttp());
+        PagedResponseDto<ParkZoneDto> response = pagination.ToPagedResponse(orderedZones, static result => result.ToHttp());
         return this.Ok(response);
     }
 

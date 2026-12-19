@@ -1,6 +1,20 @@
 {
-  "version": "6.0.99",
+  "version": "6.0.101",
   "history": [
+    {
+      "version": "6.0.101",
+      "releasedAt": "2026-12-19",
+      "labels": {
+        "fr": "Les zones des parcs s’explorent en photos, avec recherche de zone",
+        "en": "Park zones are now explorable with photos and a zone search",
+        "de": "Die Zonen der Parks lassen sich jetzt mit Fotos und Zonensuche entdecken",
+        "nl": "De zones van parken zijn nu te ontdekken met foto’s en een zonezoekfunctie",
+        "it": "Le zone dei parchi si esplorano con foto e ricerca della zona",
+        "es": "Las zonas de los parques se exploran con fotos y búsqueda de zonas",
+        "pl": "Strefy parków można teraz odkrywać ze zdjęciami i wyszukiwarką stref",
+        "pt": "As zonas dos parques exploram-se agora com fotos e pesquisa de zona"
+      }
+    },
     {
       "version": "6.0.99",
       "releasedAt": "2026-12-19",

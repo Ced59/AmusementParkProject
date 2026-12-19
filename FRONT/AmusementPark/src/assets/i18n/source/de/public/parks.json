@@ -352,7 +352,13 @@
       "emptyMessage": "Für diesen Park ist derzeit kein öffentlicher Bereich verfügbar.",
       "noDescription": "Für diesen Bereich ist noch keine Beschreibung verfügbar.",
       "openZone": "Bereich öffnen",
-      "backToZones": "Zurück zu den Bereichen"
+      "backToZones": "Zurück zu den Bereichen",
+      "searchLabel": "Eine Zone suchen",
+      "searchPlaceholder": "Name der Zone…",
+      "searchClear": "Zurücksetzen",
+      "searchResults": "{{count}} von {{total}} Zonen angezeigt",
+      "noResultsTitle": "Keine Zone gefunden",
+      "noResultsMessage": "Keine Zone entspricht deiner Suche. Versuche einen anderen Namen oder setze die Suche zurück."
     },
     "zone": {
       "badge": "Bereich von {{park}}",

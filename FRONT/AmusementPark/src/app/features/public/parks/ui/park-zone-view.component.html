@@ -12,6 +12,14 @@
     <app-park-lifecycle-notice [status]="currentPage.parkStatus" [parkName]="currentPage.parkName"></app-park-lifecycle-notice>
 
     <section class="zone-hero" appUiSurface="panel" appUiSurfacePadding="regular">
+      <div class="zone-hero__media" *ngIf="currentPage.zoneImageUrl">
+        <img
+          [src]="currentPage.zoneImageUrl"
+          [attr.srcset]="currentPage.zoneImageSrcSet"
+          sizes="(min-width: 1180px) 60vw, 100vw"
+          [alt]="currentPage.zoneName">
+      </div>
+
       <div class="zone-hero__content">
         <app-ui-kicker iconClass="pi pi-map-marker">{{ 'parks.zone.badge' | translate:{ park: currentPage.parkName } }}</app-ui-kicker>
         <h1>{{ currentPage.zoneName }}</h1>

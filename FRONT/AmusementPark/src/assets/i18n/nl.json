@@ -8573,7 +8573,13 @@
       "emptyMessage": "Er is momenteel geen openbare zone beschikbaar voor dit park.",
       "noDescription": "Er is nog geen beschrijving beschikbaar voor deze zone.",
       "openZone": "Zone openen",
-      "backToZones": "Terug naar zones"
+      "backToZones": "Terug naar zones",
+      "searchLabel": "Zoek een zone",
+      "searchPlaceholder": "Naam van de zone…",
+      "searchClear": "Wissen",
+      "searchResults": "{{count}} van {{total}} zones weergegeven",
+      "noResultsTitle": "Geen zone gevonden",
+      "noResultsMessage": "Geen zone komt overeen met je zoekopdracht. Probeer een andere naam of wis de zoekopdracht."
     },
     "zone": {
       "badge": "Zone van {{park}}",

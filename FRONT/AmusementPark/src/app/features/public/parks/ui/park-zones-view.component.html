@@ -31,8 +31,37 @@
       </div>
     </section>
 
+    <section class="zones-search" *ngIf="currentPage.zones.length > 1">
+      <label class="zones-search__label" for="park-zones-search">{{ 'parks.zones.searchLabel' | translate }}</label>
+      <div class="zones-search__field">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        <input
+          id="park-zones-search"
+          type="search"
+          autocomplete="off"
+          [placeholder]="'parks.zones.searchPlaceholder' | translate"
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)">
+        <button *ngIf="hasActiveSearch()" appUiButton="ghost" type="button" (click)="onSearchCleared()">
+          <span>{{ 'parks.zones.searchClear' | translate }}</span>
+        </button>
+      </div>
+      <p class="zones-search__count" *ngIf="hasActiveSearch()">
+        {{ 'parks.zones.searchResults' | translate:{ count: filteredZones().length, total: currentPage.zones.length } }}
+      </p>
+    </section>
+
     <section class="zones-grid" *ngIf="currentPage.zones.length > 0; else emptyZones">
-      <article class="zone-card" appUiSurface="panel" appUiSurfacePadding="regular" *ngFor="let zone of currentPage.zones">
+      <article class="zone-card" appUiSurface="panel" appUiSurfacePadding="regular" *ngFor="let zone of filteredZones()">
+        <div class="zone-card__media" *ngIf="zone.imageUrl">
+          <img
+            [src]="zone.imageUrl"
+            [attr.srcset]="zone.imageSrcSet"
+            sizes="(min-width: 2560px) 20vw, (min-width: 1600px) 25vw, (min-width: 1180px) 33vw, (min-width: 760px) 50vw, 100vw"
+            [alt]="zone.name"
+            loading="lazy">
+        </div>
+
         <div class="zone-card__header">
           <app-ui-chip tone="lime" iconClass="pi pi-map-marker">{{ zone.totalItems }}</app-ui-chip>
           <h2>{{ zone.name }}</h2>
@@ -66,6 +95,14 @@
         messageKey="parks.zones.emptyMessage">
       </app-empty-state>
     </ng-template>
+
+    <app-empty-state
+      *ngIf="currentPage.zones.length > 0 && filteredZones().length === 0"
+      variant="public"
+      iconClass="pi pi-search"
+      titleKey="parks.zones.noResultsTitle"
+      messageKey="parks.zones.noResultsMessage">
+    </app-empty-state>
 
     <app-public-share-panel
       targetType="Page"
