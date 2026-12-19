@@ -7,4 +7,5 @@ public sealed record PublicParkHistoricalTimelineResult(
     Park Park,
     PagedResult<PublicHistoricalTimelineEntryResult> Page,
     IReadOnlyDictionary<string, string> ZoneNames,
-    bool HasDecisionSnapshots);
+    bool HasDecisionSnapshots,
+    IReadOnlyDictionary<string, int>? SummaryLengthsByLanguage = null);

@@ -260,21 +260,33 @@ public sealed class PublicSeoUrlResolver
 
     internal static IReadOnlyCollection<PublicSeoParkItemSnapshot> BuildZoneEligibilityItems(IReadOnlyCollection<PublicSeoParkItemSnapshot> currentPublicItems, IEnumerable<PublicSeoParkItemSnapshot> changedItems)
     {
-        Dictionary<string, PublicSeoParkItemSnapshot> itemsById = new Dictionary<string, PublicSeoParkItemSnapshot>(StringComparer.OrdinalIgnoreCase);
+        // L'appartenance se compare par (élément, zone) et non par élément
+        // seul : un élément déplacé de la zone A vers la zone B figure déjà
+        // dans l'inventaire courant sous B, mais son snapshot sous A doit
+        // tout de même compter pour l'éligibilité de A, qui vient peut-être
+        // de repasser sous le seuil et doit être soumise une dernière fois,
+        // exactement comme pour une suppression.
+        Dictionary<string, PublicSeoParkItemSnapshot> itemsByMembership = new Dictionary<string, PublicSeoParkItemSnapshot>(StringComparer.OrdinalIgnoreCase);
         foreach (PublicSeoParkItemSnapshot item in currentPublicItems)
         {
-            itemsById[item.Id] = item;
+            itemsByMembership[PublicSeoUrlResolver.ZoneMembershipKey(item)] = item;
         }
 
         foreach (PublicSeoParkItemSnapshot item in changedItems)
         {
-            if (PublicSeoUrlResolver.IsPublicItem(item) && !itemsById.ContainsKey(item.Id))
+            string membershipKey = PublicSeoUrlResolver.ZoneMembershipKey(item);
+            if (PublicSeoUrlResolver.IsPublicItem(item) && !itemsByMembership.ContainsKey(membershipKey))
             {
-                itemsById[item.Id] = item;
+                itemsByMembership[membershipKey] = item;
             }
         }
 
-        return itemsById.Values.ToList();
+        return itemsByMembership.Values.ToList();
+    }
+
+    private static string ZoneMembershipKey(PublicSeoParkItemSnapshot item)
+    {
+        return string.Concat(item.Id, "|", item.ZoneId ?? string.Empty);
     }
 
     internal static void AddItemSnapshot(IDictionary<string, List<PublicSeoParkItemSnapshot>> itemsByParkId, PublicSeoParkItemSnapshot snapshot)

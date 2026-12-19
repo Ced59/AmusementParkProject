@@ -871,6 +871,84 @@ public sealed class PublicSeoUpdateNotifierTests
     }
 
     [Fact]
+    public async Task ResolveAsync_WhenItemMovesBetweenZones_ShouldReturnPreviousAndCurrentZoneUrls()
+    {
+        Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> parkItemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        Mock<IParkZoneRepository> parkZoneRepository = new Mock<IParkZoneRepository>(MockBehavior.Strict);
+        Mock<IImageRepository> imageRepository = CreateEmptyImageRepository();
+
+        parkRepository
+            .Setup(repository => repository.GetByIdsAsync(
+                It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(new[] { "park-1" })),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new Park
+                {
+                    Id = "park-1",
+                    Name = "Magic Park",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
+            });
+        parkItemRepository
+            .Setup(repository => repository.GetByParkIdAsync("park-1", true, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                CreatePublicZoneItem("item-1", "park-1", "zone-1", "Big Coaster"),
+                CreatePublicZoneItem("item-2", "park-1", "zone-1", "Water Ride"),
+                CreatePublicZoneItem("item-3", "park-1", "zone-1", "Drop Tower"),
+                CreatePublicZoneItem("item-4", "park-1", "zone-1", "Haunted House"),
+                CreatePublicZoneItem("item-5", "park-1", "zone-2", "Ferris Wheel"),
+                CreatePublicZoneItem("item-6", "park-1", "zone-2", "Bumper Cars"),
+                CreatePublicZoneItem("item-7", "park-1", "zone-2", "Carousel"),
+                CreatePublicZoneItem("item-8", "park-1", "zone-2", "Train Ride"),
+                CreatePublicZoneItem("item-9", "park-1", "zone-2", "Pirate Ship"),
+            });
+        parkZoneRepository
+            .Setup(repository => repository.GetByParkIdAsync("park-1", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                CreatePublicZone("zone-1", "park-1", "Adventure Zone"),
+                CreatePublicZone("zone-2", "park-1", "Water Zone"),
+            });
+
+        PublicSeoUrlResolver resolver = new PublicSeoUrlResolver(
+            parkItemRepository.Object,
+            parkRepository.Object,
+            parkZoneRepository.Object,
+            imageRepository.Object);
+
+        IReadOnlyCollection<string> urls = await resolver.ResolveAsync(
+            new PublicSeoUpdate
+            {
+                PreviousParkItems = new[]
+                {
+                    CreateIndexableSnapshot("item-5", "park-1", "Ferris Wheel") with { ZoneId = "zone-1" },
+                },
+                CurrentParkItems = new[]
+                {
+                    CreateIndexableSnapshot("item-5", "park-1", "Ferris Wheel") with { ZoneId = "zone-2" },
+                },
+            },
+            new[] { "fr" },
+            CancellationToken.None);
+
+        // L'element deplace figure deja dans l'inventaire courant sous la
+        // zone 2, mais son appartenance precedente a la zone 1 doit compter
+        // pour l'eligibilite de la zone 1 (cinq elements avec le snapshot) :
+        // les deux zones touchees et la liste sont soumises.
+        Assert.Contains("/fr/park/park-1/magic-park/zone/zone-1/adventure-zone", urls);
+        Assert.Contains("/fr/park/park-1/magic-park/zone/zone-2/water-zone", urls);
+        Assert.Contains("/fr/park/park-1/magic-park/zones", urls);
+        parkRepository.VerifyAll();
+        parkItemRepository.VerifyAll();
+        parkZoneRepository.VerifyAll();
+        imageRepository.VerifyAll();
+    }
+
+    [Fact]
     public async Task ResolveAsync_WhenSingleItemChangesInZoneBelowThreshold_ShouldNotReturnZoneUrls()
     {
         Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);

@@ -10,6 +10,7 @@ using AmusementPark.Application.Features.Parks.Ports;
 using AmusementPark.Application.Features.ParkZones.Ports;
 using AmusementPark.Core.Domain.History;
 using AmusementPark.Core.Domain.Parks;
+using AmusementPark.Core.Localization;
 using Moq;
 using Xunit;
 
@@ -347,6 +348,37 @@ public sealed class PublicParkHistoricalHandlersTests
                         && eventIds.Contains(removedNarrative.Id)),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { visibleNarrative, removedNarrative });
+        historyEventRepository
+            .Setup(repository => repository.GetParkTimelineSummaryAsync(
+                "park-1",
+                false,
+                true,
+                It.IsAny<IReadOnlyCollection<string>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new HistoryEvent
+                {
+                    Id = "event-summary-1",
+                    EntityType = HistoryEntityType.Park,
+                    OwnerId = "park-1",
+                    Summaries = new List<LocalizedText>
+                    {
+                        new LocalizedText("fr", new string('a', 200)),
+                        new LocalizedText("en", new string('b', 120)),
+                    },
+                },
+                new HistoryEvent
+                {
+                    Id = "event-summary-2",
+                    EntityType = HistoryEntityType.ParkItem,
+                    OwnerId = visibleItem.Id,
+                    Summaries = new List<LocalizedText>
+                    {
+                        new LocalizedText("fr", new string('c', 150)),
+                    },
+                },
+            });
         relationRepository
             .Setup(repository => repository.GetLatestDecisionEligibleRevisionsTouchingEachSubjectAsync(
                 It.Is<IReadOnlyCollection<HistoricalSubjectKey>>(keys => keys.Count == 2),
@@ -391,6 +423,9 @@ public sealed class PublicParkHistoricalHandlersTests
         Assert.Equal(4, timeline.Page.TotalItems);
         Assert.Equal(2, timeline.Page.Items.Count);
         Assert.False(timeline.HasDecisionSnapshots);
+        Assert.NotNull(timeline.SummaryLengthsByLanguage);
+        Assert.Equal(350, timeline.SummaryLengthsByLanguage!["fr"]);
+        Assert.Equal(120, timeline.SummaryLengthsByLanguage!["en"]);
         PublicHistoricalTimelineEntryResult visibleEntry = Assert.Single(
             timeline.Page.Items,
             entry => entry.Fact.Id == visibleFact.Id);
@@ -557,6 +592,15 @@ public sealed class PublicParkHistoricalHandlersTests
                 It.IsAny<IReadOnlyCollection<HistoricalSubject>>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { parkFact });
+        Mock<IHistoryEventRepository> historyEventRepository = new(MockBehavior.Strict);
+        historyEventRepository
+            .Setup(repository => repository.GetParkTimelineSummaryAsync(
+                "park-1",
+                false,
+                true,
+                It.IsAny<IReadOnlyCollection<string>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<HistoryEvent>());
         PublicParkHistoricalDataLoader loader = CreateLoader(
             parkRepository,
             parkItemRepository,
@@ -565,7 +609,7 @@ public sealed class PublicParkHistoricalHandlersTests
         GetPublicParkHistoricalTimelineQueryHandler handler = new(
             loader,
             sourceRepository.Object,
-            new Mock<IHistoryEventRepository>(MockBehavior.Strict).Object);
+            historyEventRepository.Object);
 
         ApplicationResult<PublicParkHistoricalTimelineResult> result = await handler.HandleAsync(
             new GetPublicParkHistoricalTimelineQuery("park-1", int.MaxValue, 50));

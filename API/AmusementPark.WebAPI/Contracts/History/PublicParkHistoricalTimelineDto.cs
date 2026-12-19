@@ -10,6 +10,9 @@ public sealed class PublicParkHistoricalTimelineDto
 
     public bool HasDecisionSnapshots { get; set; }
 
+    public IReadOnlyDictionary<string, int> SummaryLengthsByLanguage { get; set; } =
+        new Dictionary<string, int>();
+
     public IReadOnlyCollection<PublicHistoricalTimelineEntryDto> Events { get; set; } =
         Array.Empty<PublicHistoricalTimelineEntryDto>();
 

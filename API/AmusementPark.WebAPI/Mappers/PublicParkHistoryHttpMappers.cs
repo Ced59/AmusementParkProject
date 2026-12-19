@@ -14,6 +14,7 @@ internal static class PublicParkHistoryHttpMappers
             ParkId = result.Park.Id,
             ParkName = result.Park.Name ?? string.Empty,
             HasDecisionSnapshots = result.HasDecisionSnapshots,
+            SummaryLengthsByLanguage = result.SummaryLengthsByLanguage ?? new Dictionary<string, int>(),
             Events = result.Page.Items.Select(entry => entry.ToHttp(result.ZoneNames)).ToArray(),
             Pagination = new PaginationDto
             {
