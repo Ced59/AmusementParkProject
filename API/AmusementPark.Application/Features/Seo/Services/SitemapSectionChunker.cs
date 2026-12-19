@@ -11,6 +11,8 @@ public static class SitemapSectionChunker
 
     private static readonly XNamespace SitemapNamespace = "http://www.sitemaps.org/schemas/sitemap/0.9";
 
+    private static readonly XNamespace ImageNamespace = "http://www.google.com/schemas/sitemap-image/1.1";
+
     public static IReadOnlyCollection<SitemapSectionStats> ExpandSections(IReadOnlyCollection<SitemapSectionStats> sections)
     {
         List<SitemapSectionStats> expandedSections = new List<SitemapSectionStats>();
@@ -98,9 +100,18 @@ public static class SitemapSectionChunker
             .Select(static element => new XElement(element))
             .ToList();
 
+        XElement chunkRoot = new XElement(SitemapNamespace + "urlset", urlElements);
+        if (urlElements.Any(static element => element.Descendants(ImageNamespace + "image").Any()))
+        {
+            // La déclaration du namespace image vit sur le urlset d'origine :
+            // la recopier sur la racine du morceau pour conserver le préfixe
+            // et un XML valide après re-découpage.
+            chunkRoot.Add(new XAttribute(XNamespace.Xmlns + "image", ImageNamespace));
+        }
+
         XDocument chunkDocument = new XDocument(
             new XDeclaration("1.0", "utf-8", null),
-            new XElement(SitemapNamespace + "urlset", urlElements));
+            chunkRoot);
 
         string body = chunkDocument.ToString(SaveOptions.DisableFormatting);
         return chunkDocument.Declaration is null
