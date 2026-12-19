@@ -1,6 +1,34 @@
 {
-  "version": "6.0.97",
+  "version": "6.0.99",
   "history": [
+    {
+      "version": "6.0.99",
+      "releasedAt": "2026-12-19",
+      "labels": {
+        "fr": "Les photos des parcs et attractions mieux présentées aux moteurs de recherche d’images",
+        "en": "Park and attraction photos better presented to image search engines",
+        "de": "Fotos der Parks und Attraktionen für Bildersuchmaschinen besser aufbereitet",
+        "nl": "Foto's van parken en attracties beter aangeboden aan beeldzoekmachines",
+        "it": "Le foto di parchi e attrazioni meglio presentate ai motori di ricerca per immagini",
+        "es": "Las fotos de parques y atracciones mejor presentadas en los buscadores de imágenes",
+        "pl": "Zdjęcia parków i atrakcji lepiej prezentowane wyszukiwarkom obrazów",
+        "pt": "As fotos de parques e atrações melhor apresentadas aos motores de busca de imagens"
+      }
+    },
+    {
+      "version": "6.0.98",
+      "releasedAt": "2026-12-19",
+      "labels": {
+        "fr": "Écrans larges et très larges mieux exploités, carte des parcs pleine largeur",
+        "en": "Wide and ultra-wide screens put to better use, full-width park map",
+        "de": "Breite und sehr breite Bildschirme besser genutzt, Parkkarte in voller Breite",
+        "nl": "Brede en zeer brede schermen beter benut, parkenkaart over de volle breedte",
+        "it": "Schermi larghi e molto larghi sfruttati meglio, mappa dei parchi a tutta larghezza",
+        "es": "Pantallas anchas y muy anchas mejor aprovechadas, mapa de parques a todo lo ancho",
+        "pl": "Szerokie i bardzo szerokie ekrany lepiej wykorzystane, mapa parków na całą szerokość",
+        "pt": "Ecrãs largos e muito largos melhor aproveitados, mapa de parques em toda a largura"
+      }
+    },
     {
       "version": "6.0.97",
       "releasedAt": "2026-12-18",

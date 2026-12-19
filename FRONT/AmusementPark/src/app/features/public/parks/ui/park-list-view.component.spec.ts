@@ -20,11 +20,23 @@ describe('Park list pagination layout', () => {
     expect(styles).toContain('.parks-layout');
     expect(styles).toContain('@media (min-width: 1180px)');
     expect(styles).toContain('grid-template-columns: 19rem minmax(0, 1fr)');
-    expect(styles).toContain('"filters map"');
     expect(styles).toContain('"filters results"');
     expect(styles).toContain('position: sticky');
     expect(styles).toContain('.ui-park-card__visual');
     expect(styles).toContain('min-height: 9.5rem');
     expect(styles).toContain('-webkit-line-clamp: 3');
+  });
+
+  it('spans the world map across the full container above filters and results', () => {
+    const styles = (ParkListViewComponent as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles.join('\n');
+    expect(styles).toContain('"map map"');
+    expect(styles).not.toContain('"filters map"');
+  });
+
+  it('composes filters, map and results side by side on ultra-wide screens', () => {
+    const styles = (ParkListViewComponent as unknown as { ɵcmp: { styles: string[] } }).ɵcmp.styles.join('\n');
+    expect(styles).toContain('@media (min-width: 2560px)');
+    expect(styles).toContain('grid-template-columns: 19rem minmax(0, 5fr) minmax(0, 7fr)');
+    expect(styles).toContain('"filters map results"');
   });
 });

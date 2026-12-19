@@ -551,6 +551,38 @@
   }
 }
 
+/* Very large screens: the world map now spans the full container width, so
+   its height grows one step to keep a readable world ratio. */
+@media (min-width: 1600px) {
+  .parks-map .app-map-slot,
+  .parks-map app-leaflet-map,
+  .parks-map .leaflet-map-container,
+  .parks-map__state {
+    min-height: 36rem;
+  }
+
+  .parks-map app-leaflet-map,
+  .parks-map .leaflet-map-container {
+    height: 36rem;
+  }
+}
+
+/* Ultra-wide: the map sits in its own column next to the results, so it can
+   grow taller and stay useful while the results column scrolls. */
+@media (min-width: 2560px) {
+  .parks-map .app-map-slot,
+  .parks-map app-leaflet-map,
+  .parks-map .leaflet-map-container,
+  .parks-map__state {
+    min-height: 40rem;
+  }
+
+  .parks-map app-leaflet-map,
+  .parks-map .leaflet-map-container {
+    height: 40rem;
+  }
+}
+
 /* M10 responsive hardening for map-heavy pages. */
 @media (min-width: 681px) and (max-width: 1180px) {
   .app-map-shell__body,

@@ -99,6 +99,21 @@
   }
 }
 
+/* Very large screens: a fourth column keeps zone cards at a sane width
+   instead of stretching them with the wider container. */
+@media (min-width: 1600px) {
+  .zones-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Ultra-wide: a fifth column absorbs the extra container width. */
+@media (min-width: 2560px) {
+  .zones-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 860px) {
   .zones-hero {
     display: grid;

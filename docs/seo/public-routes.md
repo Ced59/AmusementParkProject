@@ -121,3 +121,35 @@ Cas residuel connu, deja present au lot precedent et non corrige ici : le handle
 ## Deploiement du seuil de valeur des fiches elements
 
 Apres le deploiement du front et de l'API, le snapshot statique du sitemap doit etre regenere manuellement (`POST admin/seo/sitemaps/generate`) pour aligner le sitemap sur les nouvelles balises robots ; entre le deploiement et cette regeneration, une courte fenetre de divergence subsiste pendant laquelle l'ancien snapshot liste encore des fiches passees en `noindex`. Verifier apres regeneration les compteurs par section et par langue (park-items : environ 13 550 avant, environ 5 678 apres par langue). Cas residuel connu : si le parc parent d'une fiche n'est pas decouvrable publiquement, la fiche est absente du sitemap mais le front peut encore l'emettre en `index,follow` si elle passe le seuil ; ce cas n'est pas corrige par ce lot.
+
+## Extensions image et video des sitemaps
+
+Les pages galeries restent en `noindex` et hors sitemap (voir plus haut) : ce sont les fiches elles-memes qui portent leurs images vers Google Images et Bing Images, via l'extension image du protocole sitemap (`image:image`, namespace `http://www.google.com/schemas/sitemap-image/1.1`, declare sur le `urlset` uniquement quand au moins une URL du fichier porte des images).
+
+| Page porteuse | Images rattachees |
+|---|---|
+| Fiche parc (`/:lang/park/:id/:slug`) | Images publiees du parc, categories `Park` et `Logo`, proprietaire `Park`. |
+| Fiche element indexable (meme predicat de valeur que l'inclusion de l'URL) | Images publiees de l'element, categorie `ParkItem`, proprietaire `ParkItem`. |
+
+Aucune extension n'est emise sur une URL hors sitemap ou sur une sous-page (meteo, horaires, tarifs, listes, galeries). Regles de contenu, sans aucun remplissage invente :
+
+- `image:loc` : URL publique stable du binaire, `/api/images/binary/{id}` (deja autorisee par `robots.txt`).
+- `image:caption` : legende localisee de l'image dans la langue exacte de la page ; a defaut, texte alternatif localise. Jamais le nom de fichier ni la description technique de l'image.
+- `image:title` : texte alternatif localise, seulement s'il differe de la legende retenue.
+- `image:geo_location` : point GPS reel de l'image, sauf le point sentinelle (0, 0).
+
+Le decoupage en fichiers de 1 000 URL est inchange ; le re-decoupage a la volee conserve la declaration du namespace image. Limites protocole (50 000 URL et 50 Mio par fichier) tres loin d'etre atteintes : mesure du 19 decembre 2026, un fichier `park-items` de 1 000 URL pese 277 Kio avant extension et environ 450 Kio apres.
+
+Extension video : **non emise a ce stade**. Les videos publiques existent (9 videos publiees, pages de lecture dediees deja au sitemap) avec titres localises dans les 8 langues, miniatures et URL d'integration, mais **aucune description** (ni simple ni localisee), alors que `video:description` est un champ requis de l'extension video Google. Conception prete a activer des que les descriptions reelles sont saisies : `video:video` sur l'URL de la page de lecture, `video:player_loc` = URL d'integration, `video:thumbnail_loc` = miniature (ou binaire public de l'image miniature), `video:title` et `video:description` localises dans la langue de la page, `video:duration` et `video:publication_date` quand ils existent. Aucune description ne doit etre generee depuis le titre.
+
+## Deploiement du lot extensions medias des sitemaps
+
+Apres le deploiement de l'API, le snapshot statique du sitemap doit etre regenere manuellement (`POST admin/seo/sitemaps/generate`) ; entre le deploiement et cette regeneration, l'ancien snapshot ne porte aucune extension image. Aucun compteur d'URL ne change : seules les fiches deja presentes gagnent des entrees `image:image`.
+
+Compteurs attendus a la regeneration, mesures le 19 decembre 2026 sur l'API publique (echantillons : 40 parcs, 60 fiches elements) :
+
+| Famille | Images par fiche (mesure) | Entrees image estimees |
+|---|---|---|
+| Fiches parcs | moyenne 4,6 photos (mediane 5, max 10), plus le logo quand il existe, soit environ 5,5 par fiche | environ 14 000 (326 fiches x 8 langues) |
+| Fiches elements indexables | moyenne 1,22 (mediane 1, max 4, 20 % sans image) | environ 55 000 (44 830 URL) |
+| Total | | environ 69 000 entrees `image:image`, soit environ +10 Mio sur l'ensemble du snapshot |

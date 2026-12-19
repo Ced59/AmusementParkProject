@@ -58,7 +58,7 @@ test('item photo sizes and its existing preload follow the same V6 envelope at a
       advertised = value.split(' - ').map(part => part.endsWith('vw') ? Number.parseFloat(part) * width / 100 : Number.parseFloat(part)).reduce((total, part) => total - part);
       break;
     }
-    const shell = Math.min(1400, width - (width <= 480 ? 28 : width <= 680 ? 30 : 48));
+    const shell = Math.min(1760, width - (width <= 480 ? 28 : width <= 680 ? 30 : 48));
     const expected = (width <= 960 ? shell : (shell - 22) * 1.55 / 2.4) - 2;
     assert.ok(Math.abs(advertised - expected) < 1, `item hero at ${width}px`);
   }
@@ -140,8 +140,10 @@ test('park image sizes follow the V6 shell gutters and existing detail columns a
     }
     throw new Error('Missing image size fallback');
   }
-  for (const width of [320, 360, 390, 414, 480, 680, 768, 960, 1024, 1180, 1366, 1440, 1920]) {
-    const shell = Math.min(1400, width - (width <= 480 ? 28 : width <= 680 ? 30 : 48));
+  for (const width of [320, 360, 390, 414, 480, 680, 768, 960, 1024, 1180, 1366, 1440, 1920, 2560, 3440, 3840]) {
+    const shell = width >= 2560
+      ? Math.min(2400, 0.92 * width)
+      : Math.min(1760, width - (width <= 480 ? 28 : width <= 680 ? 30 : 48));
     const heroWidth = shell;
     const photoWidth = width <= 680 ? shell - 32 : width <= 959 ? shell - 24 : width <= 1119 ? shell - 40 : shell - 40 - 22.4 - 410;
     assert.ok(Math.abs(advertisedWidth(hero, width) - heroWidth) <= 1, `hero at ${width}px`);
