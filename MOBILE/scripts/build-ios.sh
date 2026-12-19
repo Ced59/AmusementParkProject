@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 case "$(uname -m)" in
   arm64) task=IosSimulatorArm64; target=iosSimulatorArm64; arch=arm64 ;;
-  x86_64) task=IosX64; target=iosX64; arch=x86_64 ;;
+  x86_64) echo "Intel (iosX64) is no longer supported: androidx.sqlite 2.7+ publishes no iosX64 artifact (IMP-027)." >&2; exit 1 ;;
   *) echo "Unsupported macOS architecture" >&2; exit 1 ;;
 esac
 ./gradlew --no-daemon ":shared:linkDebugFramework${task}" ":shared:${target}Test"
