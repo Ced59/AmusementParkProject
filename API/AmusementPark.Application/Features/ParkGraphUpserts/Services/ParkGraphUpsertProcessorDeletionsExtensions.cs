@@ -31,6 +31,8 @@ using AmusementPark.Application.Features.SocialPublishing.Ports;
 using AmusementPark.Application.Features.StandaloneAttractions.Ports;
 using AmusementPark.Core.Domain.SocialPublishing;
 using AmusementPark.Application.Features.Parks.Contracts;
+using AmusementPark.Application.Features.Videos.Commands;
+using AmusementPark.Core.Domain.Videos;
 
 namespace AmusementPark.Application.Features.ParkGraphUpserts.Services;
 internal static class ParkGraphUpsertProcessorDeletionsExtensions
@@ -174,6 +176,30 @@ internal static class ParkGraphUpsertProcessorDeletionsExtensions
             };
         }
 
+        if (string.Equals(normalizedEntityType, "Video", StringComparison.Ordinal))
+        {
+            if (processorContext.videoRepository is null)
+            {
+                processorContext.AddSkippedDeletionChange(result, "Video", id, $"Suppression Video '{id}' impossible : le support des vidéos n'est pas disponible dans ce contexte de traitement.");
+                return null;
+            }
+
+            Video? video = await processorContext.videoRepository.GetByIdAsync(id, cancellationToken);
+            if (video is null)
+            {
+                processorContext.AddSkippedDeletionChange(result, "Video", id, $"Suppression Video '{id}' impossible : vidéo introuvable.");
+                return null;
+            }
+
+            return new ParkGraphDeletionTarget
+            {
+                EntityType = "Video",
+                Id = video.Id,
+                DisplayName = video.Title,
+                Video = video,
+            };
+        }
+
         if (string.Equals(normalizedEntityType, "Park", StringComparison.Ordinal))
         {
             Park? park = await processorContext.parkRepository.GetByIdAsync(id, true, cancellationToken);
@@ -245,12 +271,38 @@ internal static class ParkGraphUpsertProcessorDeletionsExtensions
             };
         }
 
+        if (processorContext.videoRepository is not null)
+        {
+            Video? video = await processorContext.videoRepository.GetByIdAsync(id, cancellationToken);
+            if (video is not null)
+            {
+                return new ParkGraphDeletionTarget
+                {
+                    EntityType = "Video",
+                    Id = video.Id,
+                    DisplayName = video.Title,
+                    Video = video,
+                };
+            }
+        }
+
         processorContext.AddSkippedDeletionChange(result, "Unknown", id, $"Suppression '{id}' impossible : aucun élément compatible trouvé.");
         return null;
     }
 
     internal static async Task<bool> DeleteTargetAsync(this ParkGraphUpsertProcessor processorContext, ParkGraphDeletionTarget target, Park targetPark, ParkGraphUpsertItemSeoChanges seoChanges, CancellationToken cancellationToken)
     {
+        if (target.Video is not null)
+        {
+            if (processorContext.deleteVideoCommandHandler is null)
+            {
+                return false;
+            }
+
+            ApplicationResult deleteResult = await processorContext.deleteVideoCommandHandler.HandleAsync(new DeleteVideoCommand(target.Video.Id), cancellationToken);
+            return deleteResult.IsSuccess;
+        }
+
         if (target.Image is not null)
         {
             if (!string.IsNullOrWhiteSpace(target.Image.Path))
@@ -329,6 +381,11 @@ internal static class ParkGraphUpsertProcessorDeletionsExtensions
         if (target.Image is not null)
         {
             return await processorContext.IsImageDeletionTargetInTargetParkAsync(target.Image, targetPark, cancellationToken);
+        }
+
+        if (target.Video is not null)
+        {
+            return await processorContext.VideoBelongsToParkAsync(target.Video, targetPark, cancellationToken);
         }
 
         if (target.Park is not null)
@@ -430,6 +487,8 @@ internal static class ParkGraphUpsertProcessorDeletionsExtensions
             ParkGraphUpsertProcessorDeletionsExtensions.AddDeletionRequestsFromArray(suppr, "zoneIds", "ParkZone", requests, result);
             ParkGraphUpsertProcessorDeletionsExtensions.AddDeletionRequestsFromArray(suppr, "parkZones", "ParkZone", requests, result);
             ParkGraphUpsertProcessorDeletionsExtensions.AddDeletionRequestsFromArray(suppr, "parkZoneIds", "ParkZone", requests, result);
+            ParkGraphUpsertProcessorDeletionsExtensions.AddDeletionRequestsFromArray(suppr, "videos", "Video", requests, result);
+            ParkGraphUpsertProcessorDeletionsExtensions.AddDeletionRequestsFromArray(suppr, "videoIds", "Video", requests, result);
             return requests;
         }
 
@@ -509,6 +568,16 @@ internal static class ParkGraphUpsertProcessorDeletionsExtensions
             }
         }
 
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            id = ParkGraphUpsertProcessorJsonReadingExtensions.ReadString(item, "videoId");
+            if (!string.IsNullOrWhiteSpace(id))
+            {
+                entityType ??= "Video";
+                matchedBy = "suppr.videoId";
+            }
+        }
+
         if (string.IsNullOrWhiteSpace(id) && string.IsNullOrWhiteSpace(entityType))
         {
             return;
@@ -534,6 +603,11 @@ internal static class ParkGraphUpsertProcessorDeletionsExtensions
             return ParkGraphUpsertProcessorJsonReadingExtensions.ReadString(item, "parkZoneId") ?? ParkGraphUpsertProcessorJsonReadingExtensions.ReadString(item, "zoneId");
         }
 
+        if (string.Equals(entityType, "Video", StringComparison.Ordinal))
+        {
+            return ParkGraphUpsertProcessorJsonReadingExtensions.ReadString(item, "videoId");
+        }
+
         return null;
     }
 
@@ -550,6 +624,7 @@ internal static class ParkGraphUpsertProcessorDeletionsExtensions
             "image" or "images" => "Image",
             "parkitem" or "parkitems" or "item" or "items" or "attraction" or "attractions" => "ParkItem",
             "parkzone" or "parkzones" or "zone" or "zones" => "ParkZone",
+            "video" or "videos" => "Video",
             "park" or "parks" or "parc" or "parcs" => "Park",
             _ => entityType.Trim(),
         };

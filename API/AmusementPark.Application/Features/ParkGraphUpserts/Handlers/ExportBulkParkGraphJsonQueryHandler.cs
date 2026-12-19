@@ -98,6 +98,7 @@ public sealed class ExportBulkParkGraphJsonQueryHandler : IQueryHandler<ExportBu
                             Zones = ResolveCollection(graphData.ZonesByParkId, parkId),
                             Items = ResolveCollection(graphData.ItemsByParkId, parkId),
                             Images = ResolveCollection(graphData.ImagesByParkId, parkId),
+                            Videos = ResolveCollection(graphData.VideosByParkId, parkId),
                             OpeningHours = ResolveValue(graphData.OpeningHoursByParkId, parkId),
                             Pricing = ResolveValue(graphData.PricingByParkId, parkId),
                             HistoryEvents = ResolveCollection(graphData.HistoryEventsByParkId, parkId),

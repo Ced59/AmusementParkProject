@@ -304,6 +304,42 @@ test('controlled deletion keeps full request and result parity', async () => {
   }
 });
 
+test('controlled deletion accepts a video target', async () => {
+  const directory = mkdtempSync(join(tmpdir(), 'pde-test-'));
+  const jsonPath = join(directory, 'deletion-video.json');
+  const request = {
+    targetParkId: 'park-1',
+    createIfMissing: false,
+    replaceCollections: false,
+    document: {
+      mode: 'merge',
+      identity: { parkId: 'park-1' },
+      suppr: [{ entityType: 'Video', id: 'video-1' }]
+    }
+  };
+  writeFileSync(jsonPath, JSON.stringify(request));
+  const result = (isApplied) => ({
+    canApply: true, isApplied, errors: [], warnings: [],
+    counts: { deleted: 1 },
+    changes: [{ changeType: 'Deleted', entityType: 'Video', entityId: 'video-1' }]
+  });
+  let applied = false;
+  const { client, cleanup } = makeClient((call) => {
+    if (call.url.endsWith('/operations/status')) return jsonResponse(idleStatus);
+    if (call.url.endsWith('/preview')) return jsonResponse(result(false));
+    if (call.url.endsWith('/apply')) { applied = true; return jsonResponse(result(true)); }
+    throw new Error(`unexpected ${call.url}`);
+  });
+  try {
+    const previewed = await previewDeletion(client, { parkId: 'park-1', jsonPath });
+    await applyDeletion(client, { parkId: 'park-1', jsonPath, receiptPath: previewed.receiptPath });
+    assert.equal(applied, true);
+  } finally {
+    cleanup();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test('park export follows the job, downloads ranges and verifies identity', async () => {
   const directory = mkdtempSync(join(tmpdir(), 'pde-test-'));
   const outputPath = join(directory, 'export.json');
@@ -317,7 +353,7 @@ test('park export follows the job, downloads ranges and verifies identity', asyn
       const body = JSON.parse(call.init.body);
       assert.equal(body.selectionMode, 'explicit');
       assert.deepEqual(body.parkIds, ['park-1']);
-      assert.equal(body.sections.length, 14);
+      assert.equal(body.sections.length, 15);
       return jsonResponse({ jobId: 'job-1', status: 'Queued' });
     }
     if (call.url.endsWith('/bulk/export-jobs/job-1')) {
