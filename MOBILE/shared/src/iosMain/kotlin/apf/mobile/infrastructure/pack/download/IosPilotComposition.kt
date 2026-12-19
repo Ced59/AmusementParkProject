@@ -4,6 +4,9 @@ import apf.mobile.application.OfflineDownloads
 import apf.mobile.infrastructure.contract.pack.*
 import apf.mobile.infrastructure.createPlatformClient
 import apf.mobile.infrastructure.pack.local.*
+import apf.mobile.application.VisitSessionFeature
+import apf.mobile.infrastructure.visit.IosVisitSessions
+import apf.mobile.infrastructure.visit.SqliteVisitSessions
 import io.ktor.client.HttpClient
 import kotlinx.cinterop.*
 import platform.Foundation.NSBundle
@@ -17,9 +20,11 @@ internal class IosPilotComposition private constructor(
     private val clock: PilotUtcSession,
     private val withdrawals: PilotWithdrawalSession,
     private val admission: IosPilotAdmission,
+    private val visitSessions: SqliteVisitSessions?,
     val downloads: OfflineDownloads,
 ) {
     fun close() {
+        visitSessions?.close()
         withdrawals.close()
         clock.close()
         try { admission.close() } finally {
@@ -76,9 +81,11 @@ internal class IosPilotComposition private constructor(
                         val enrollment = PilotEnrollment(pilotFirstInstallEnrollment(
                             receipts::readAuthenticated, receipts::initializeNewInstallation, store,
                         ) { withdrawals.knownSnapshot() != null })
-                        return IosPilotComposition(http, clockHttp, clock, withdrawals, admission,
+                        val visits = if (VisitSessionFeature.ENABLED_FOR_PILOT_DEV)
+                            IosVisitSessions.create(parkId) else null
+                        return IosPilotComposition(http, clockHttp, clock, withdrawals, admission, visits,
                             PilotOfflineDownloads(parkId, parkName, repository, coordinator, store, admission::sample,
-                                deviceEnrollment = enrollment,
+                                deviceEnrollment = enrollment, visitSessions = visits,
                                 refreshTrustedTime = { clock.refresh() && withdrawals.refresh() },
                                 // Local restore only; lease path needs no freshness.
                                 // iOS persists no UTC receipt, so the anchor restore

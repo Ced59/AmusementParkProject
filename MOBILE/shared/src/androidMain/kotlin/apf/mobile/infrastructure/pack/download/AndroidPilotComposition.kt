@@ -5,6 +5,9 @@ import apf.mobile.application.OfflineDownloads
 import apf.mobile.infrastructure.contract.pack.*
 import apf.mobile.infrastructure.createPlatformClient
 import apf.mobile.infrastructure.pack.local.*
+import apf.mobile.application.VisitSessionFeature
+import apf.mobile.infrastructure.visit.AndroidVisitSessions
+import apf.mobile.infrastructure.visit.SqliteVisitSessions
 import io.ktor.client.HttpClient
 import java.security.SecureRandom
 
@@ -14,9 +17,11 @@ internal class AndroidPilotComposition private constructor(
     private val clockHttp: HttpClient,
     private val clock: PilotUtcSession,
     private val withdrawals: PilotWithdrawalSession,
+    private val visitSessions: SqliteVisitSessions?,
     val downloads: OfflineDownloads,
 ) {
     fun close() {
+        visitSessions?.close()
         withdrawals.close()
         clock.close()
         try { clockHttp.close() } finally { http.close() }
@@ -75,9 +80,11 @@ internal class AndroidPilotComposition private constructor(
                     val enrollment = PilotEnrollment(pilotFirstInstallEnrollment(
                         receipts::readAuthenticated, receipts::initializeNewInstallation, store,
                     ) { withdrawals.knownSnapshot() != null }, AndroidPilotDeviceKey::publicKeyForRegistration)
-                    return AndroidPilotComposition(http, clockHttp, clock, withdrawals, PilotOfflineDownloads(parkId, parkName,
+                    val visits = if (VisitSessionFeature.ENABLED_FOR_PILOT_DEV)
+                        AndroidVisitSessions.create(app, parkId) else null
+                    return AndroidPilotComposition(http, clockHttp, clock, withdrawals, visits, PilotOfflineDownloads(parkId, parkName,
                         repository, coordinator, store, admission::sample,
-                        deviceEnrollment = enrollment,
+                        deviceEnrollment = enrollment, visitSessions = visits,
                         refreshTrustedTime = { clock.refresh() && withdrawals.refresh() },
                         // Local restore only: same-boot UTC anchor first, then
                         // known restrictions; never a freshness requirement or

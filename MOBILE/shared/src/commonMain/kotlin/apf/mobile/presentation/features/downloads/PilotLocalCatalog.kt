@@ -1,6 +1,8 @@
 package apf.mobile.presentation.features.downloads
 
 import apf.mobile.application.OfflineParkSummary
+import apf.mobile.presentation.features.visit.VisitSessionPanel
+import apf.mobile.presentation.features.visit.VisitSessionStateHolder
 import apf.mobile.presentation.designsystem.components.*
 import apf.mobile.resources.*
 import androidx.compose.foundation.layout.*
@@ -16,7 +18,7 @@ import org.jetbrains.compose.resources.stringResource
  * position stays explicitly unknown; no external photo, no request per row. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun PilotLocalCatalog(summary: OfflineParkSummary) {
+internal fun PilotLocalCatalog(summary: OfflineParkSummary, visitHolder: VisitSessionStateHolder? = null) {
     var state by remember(summary.parkId, summary.expiresAtUtc) { mutableStateOf(PilotLocalCatalogState()) }
     // IMP-023: offline marker map joined from the signed position points;
     // items without one stay in the list only. The list remains the
@@ -44,6 +46,9 @@ internal fun PilotLocalCatalog(summary: OfflineParkSummary) {
     val visible = state.visible(summary.items)
     val selected = state.selected(summary.items)
     Column(Modifier.testTag("pilot:local-catalog"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // IMP-027: local visit session panel for this exact verified park,
+        // when the pilot composition supplies the port.
+        if (visitHolder != null) VisitSessionPanel(visitHolder, summary.name)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ApfChoiceChip(stringResource(Res.string.pilot_map), mode == "map", enabled = true,
                 modifier = Modifier.testTag("pilot:local-mode-map")) { mode = "map" }

@@ -9,7 +9,10 @@ plugins {
 }
 kotlin {
     androidTarget { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
-    iosX64()
+    // No iosX64 target: androidx.sqlite 2.7+ publishes no iosX64 artifact, so
+    // the KMP partially-resolved dependencies checker fails every iOS build
+    // (IMP-027). Intel Macs are no longer supported as iOS build/simulation
+    // hosts; Apple Silicon simulator and arm64 devices remain.
     iosArm64()
     iosSimulatorArm64()
     targets.withType<org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget>().configureEach {
@@ -78,7 +81,7 @@ val verifyArchitecture by tasks.registering {
         }
     }
 }
-tasks.matching { it.name == "testDebugUnitTest" || it.name == "iosSimulatorArm64Test" || it.name == "iosX64Test" }.configureEach {
+tasks.matching { it.name == "testDebugUnitTest" || it.name == "iosSimulatorArm64Test" }.configureEach {
     dependsOn(verifyArchitecture)
 }
 

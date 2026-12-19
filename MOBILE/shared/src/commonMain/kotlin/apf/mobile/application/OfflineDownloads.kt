@@ -6,6 +6,9 @@ package apf.mobile.application
  */
 interface OfflineDownloads {
     val deviceEnrollment: PilotDeviceEnrollment? get() = null
+    /** Local visit sessions (IMP-027), pilot composition only; the session
+     * target is bound to this port's verified park. Null elsewhere. */
+    val visitSessions: VisitSessions? get() = null
     val parkId: String
     val parkName: String
     suspend fun inspect(): CatalogResult<OfflineDownloadOffer?>

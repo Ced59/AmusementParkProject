@@ -114,4 +114,15 @@
     <string name="pilot_plan_rights_absent">Kein autorisierter offizieller Plan in diesem Download.</string>
     <string name="pilot_plan_fallback">Der offizielle Plan gehört nicht zu den Essential-Metadatenrechten, daher wird hier nichts heruntergeladen oder gezeigt. Nutze die Markerkarte oder die Liste mit denselben Orten.</string>
     <string name="pilot_plan_no_gps">Auf einem nicht als georeferenziert validierten Plan wird nie eine GPS-Position gezeichnet.</string>
+    <string name="visit_title">Lokaler Besuch</string>
+    <string name="visit_start">Besuch starten</string>
+    <string name="visit_pause">Pausieren</string>
+    <string name="visit_resume">Besuch fortsetzen</string>
+    <string name="visit_finish">Besuch beenden</string>
+    <string name="visit_state_draft">Entwurf — noch nicht gestartet</string>
+    <string name="visit_state_active">Besuch läuft</string>
+    <string name="visit_state_paused">Besuch pausiert</string>
+    <string name="visit_state_finished">Besuch beendet</string>
+    <string name="visit_date">Lokales Datum: %1$s</string>
+    <string name="visit_failed">Die Besuchssitzung konnte nicht aktualisiert werden. Deine gespeicherte Sitzung ist unverändert; versuche es erneut.</string>
 </resources>

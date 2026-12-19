@@ -114,4 +114,15 @@
     <string name="pilot_plan_rights_absent">Geen geautoriseerd officieel plan in deze download.</string>
     <string name="pilot_plan_fallback">Het officiële plan valt niet onder de Essential-metadatarechten, dus hier wordt niets gedownload of getoond. Gebruik de markeerkaart of de lijst met dezelfde plaatsen.</string>
     <string name="pilot_plan_no_gps">Er wordt nooit een GPS-positie getekend op een plan dat niet als gegeorefereerd is gevalideerd.</string>
+    <string name="visit_title">Lokaal bezoek</string>
+    <string name="visit_start">Start het bezoek</string>
+    <string name="visit_pause">Pauzeer</string>
+    <string name="visit_resume">Hervat het bezoek</string>
+    <string name="visit_finish">Beëindig het bezoek</string>
+    <string name="visit_state_draft">Concept — nog niet gestart</string>
+    <string name="visit_state_active">Bezoek bezig</string>
+    <string name="visit_state_paused">Bezoek gepauzeerd</string>
+    <string name="visit_state_finished">Bezoek beëindigd</string>
+    <string name="visit_date">Lokale datum: %1$s</string>
+    <string name="visit_failed">De bezoekssessie kon niet worden bijgewerkt. Je opgeslagen sessie is ongewijzigd; probeer het opnieuw.</string>
 </resources>

@@ -114,4 +114,15 @@
     <string name="pilot_plan_rights_absent">No authorized official plan in this download.</string>
     <string name="pilot_plan_fallback">The official plan is not part of the Essential metadata rights, so nothing is downloaded or shown here. Use the marker map or the list, which contain the same places.</string>
     <string name="pilot_plan_no_gps">No GPS position is ever drawn on a plan that is not validated as georeferenced.</string>
+    <string name="visit_title">Local visit</string>
+    <string name="visit_start">Start the visit</string>
+    <string name="visit_pause">Pause</string>
+    <string name="visit_resume">Resume the visit</string>
+    <string name="visit_finish">End the visit</string>
+    <string name="visit_state_draft">Draft — not started yet</string>
+    <string name="visit_state_active">Visit in progress</string>
+    <string name="visit_state_paused">Visit paused</string>
+    <string name="visit_state_finished">Visit ended</string>
+    <string name="visit_date">Local date: %1$s</string>
+    <string name="visit_failed">The visit session could not be updated. Your saved session is unchanged; try again.</string>
 </resources>

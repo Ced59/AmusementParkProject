@@ -1,0 +1,107 @@
+package apf.mobile.presentation.features.visit
+
+import apf.mobile.application.CatalogResult
+import apf.mobile.application.VisitSessions
+import apf.mobile.domain.VisitSessionState
+import apf.mobile.domain.VisitTarget
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+/**
+ * State holder for the local visit session panel (IMP-027). Explicit taps
+ * only: nothing here creates a session on load — [load] is a local read
+ * that recovers the session persisted before a kill, without pack or
+ * network. A second start tap while one is running, or while a session is
+ * already shown, is ignored here and refused again by the port/store, so a
+ * double tap cannot create two sessions (MOB-VIS-01).
+ */
+internal class VisitSessionStateHolder(
+    private val sessions: VisitSessions,
+    private val target: VisitTarget,
+    private val scope: CoroutineScope,
+) {
+    private val mutable = MutableStateFlow(VisitSessionUiState())
+    val state = mutable.asStateFlow()
+    private var job: Job? = null
+    private var closed = false
+
+    private fun available() = !closed && scope.isActive && !state.value.busy
+
+    fun load() {
+        if (!available() || state.value.loaded) return
+        mutable.update { it.copy(busy = true, failed = false) }
+        execute {
+            when (val result = sessions.current()) {
+                is CatalogResult.Data -> mutable.update {
+                    it.copy(session = result.value, loaded = true, failed = false)
+                }
+                else -> mutable.update { it.copy(loaded = true, failed = true) }
+            }
+        }
+    }
+
+    fun start() {
+        // Double-tap guard: an active/paused session is already shown, or a
+        // start is already running; the port would return the same session
+        // anyway. A recovered draft is the one case start must still serve:
+        // the tap explicitly activates that exact draft, never a new one.
+        val shown = state.value.session
+        if (!available() || (shown != null && shown.state != VisitSessionState.DRAFT)) return
+        mutable.update { it.copy(busy = true, failed = false) }
+        execute {
+            when (val result = sessions.start(target)) {
+                is CatalogResult.Data -> mutable.update {
+                    it.copy(session = result.value, loaded = true, failed = false)
+                }
+                else -> mutable.update { it.copy(failed = true) }
+            }
+        }
+    }
+
+    fun pause() = act(VisitSessionState.ACTIVE) { id -> sessions.pause(id) }
+    fun resume() = act(VisitSessionState.PAUSED) { id -> sessions.resume(id) }
+    fun finish() = act(VisitSessionState.PAUSED, VisitSessionState.ACTIVE) { id -> sessions.finish(id) }
+
+    private fun act(vararg from: VisitSessionState,
+                    action: suspend (String) -> CatalogResult<apf.mobile.domain.VisitSession>) {
+        val current = state.value.session ?: return
+        if (!available() || current.state !in from) return
+        mutable.update { it.copy(busy = true, failed = false) }
+        execute {
+            when (val result = action(current.id)) {
+                is CatalogResult.Data -> mutable.update {
+                    it.copy(session = if (result.value.state == VisitSessionState.FINISHED) null else result.value,
+                        failed = false)
+                }
+                else -> mutable.update { it.copy(failed = true) }
+            }
+        }
+    }
+
+    private fun execute(block: suspend () -> Unit) {
+        job = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                block()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (!closed) mutable.update { it.copy(failed = true) }
+            } finally {
+                if (!closed) mutable.update { it.copy(busy = false) }
+            }
+        }
+    }
+
+    fun close() {
+        closed = true
+        job?.cancel()
+        mutable.value = VisitSessionUiState()
+    }
+}
