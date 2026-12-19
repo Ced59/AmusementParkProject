@@ -114,6 +114,10 @@
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
+  .zone-hero__media {
+    grid-column: 1 / -1;
+  }
+
   .zone-items__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
