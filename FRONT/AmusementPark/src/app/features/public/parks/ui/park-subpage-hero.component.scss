@@ -56,10 +56,10 @@
   justify-content: flex-end;
 }
 
-:host ::ng-deep .park-subpage-hero-banner--has-photo :where(h1, h2, .public-section-header__title) {
+:host ::ng-deep .park-subpage-hero-banner.park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content :is(h1, h2, .public-section-header__title) {
   color: #f5f5ec;
 }
 
-:host ::ng-deep .park-subpage-hero-banner--has-photo :where(p, .public-section-header__subtitle) {
+:host ::ng-deep .park-subpage-hero-banner.park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content :is(p, .public-section-header__subtitle) {
   color: rgb(245 245 236 / 88%);
 }
