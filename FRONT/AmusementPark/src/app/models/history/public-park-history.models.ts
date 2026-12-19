@@ -60,6 +60,7 @@ export interface PublicHistoricalTimelineEntry {
 export interface PublicParkHistoricalTimeline {
   parkId: string;
   parkName: string;
+  mainImageId?: string | null;
   hasDecisionSnapshots: boolean;
   events: PublicHistoricalTimelineEntry[];
   pagination: PaginationContract;

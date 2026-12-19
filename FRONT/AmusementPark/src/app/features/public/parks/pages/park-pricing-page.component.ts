@@ -42,6 +42,7 @@ import {
   resolvePricingLocalizedText
 } from '../models/park-pricing.presentation';
 import { ParkLifecycleNoticeComponent } from '../ui/park-lifecycle-notice.component';
+import { ParkSubpageHeroComponent } from '../ui/park-subpage-hero.component';
 
 interface ParkPricingPageData {
   park: Park;
@@ -63,7 +64,7 @@ interface ParkPricingEvolution {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     PageStateComponent,
-    ParkLifecycleNoticeComponent,
+    ParkLifecycleNoticeComponent, ParkSubpageHeroComponent,
     RouterLink,
     SafeExternalUrlPipe,
     TranslateModule,
@@ -83,7 +84,7 @@ export class ParkPricingPageComponent implements OnInit {
       ? buildParkPricingHistorySeries(pricing, this.currentLanguage(), new Date().getUTCFullYear(), 5)
       : [];
   });
-  private readonly unavailableParkImageId = signal<string | null>(null);
+  protected readonly unavailableParkImageId = signal<string | null>(null);
 
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
 

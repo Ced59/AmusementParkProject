@@ -11,25 +11,27 @@
   <section class="park-zones-page public-page page-shell" *ngIf="page() as currentPage">
     <app-park-lifecycle-notice [status]="currentPage.parkStatus" [parkName]="currentPage.parkName"></app-park-lifecycle-notice>
 
-    <section class="zones-hero" appUiSurface="panel" appUiSurfacePadding="regular">
-      <div>
-        <app-ui-kicker iconClass="pi pi-th-large">{{ 'parks.zones.badge' | translate }}</app-ui-kicker>
-        <h1>{{ 'parks.zones.title' | translate:{ park: currentPage.parkName } }}</h1>
-        <p>{{ zoneSummary(currentPage.zoneCount, currentPage.totalItems) }}</p>
-      </div>
+    <app-park-subpage-hero [imageId]="heroImageId()" [imageAlt]="currentPage.parkName">
+      <section class="zones-hero">
+        <div>
+          <app-ui-kicker iconClass="pi pi-th-large">{{ 'parks.zones.badge' | translate }}</app-ui-kicker>
+          <h1>{{ 'parks.zones.title' | translate:{ park: currentPage.parkName } }}</h1>
+          <p>{{ zoneSummary(currentPage.zoneCount, currentPage.totalItems) }}</p>
+        </div>
 
-      <div class="zones-hero__actions">
-        <button appUiButton="ghost" type="button" (click)="onBackClicked()">
-          <i class="pi pi-arrow-left" aria-hidden="true"></i>
-          <span>{{ 'parkItems.actions.backToPark' | translate }}</span>
-        </button>
+        <div class="zones-hero__actions">
+          <button appUiButton="ghost" type="button" (click)="onBackClicked()">
+            <i class="pi pi-arrow-left" aria-hidden="true"></i>
+            <span>{{ 'parkItems.actions.backToPark' | translate }}</span>
+          </button>
 
-        <a *ngIf="currentPage.itemsLink" appUiButton="primary" [routerLink]="currentPage.itemsLink">
-          <i class="pi pi-sitemap" aria-hidden="true"></i>
-          <span>{{ 'parkVisitor.summary.viewAllItems' | translate }}</span>
-        </a>
-      </div>
-    </section>
+          <a *ngIf="currentPage.itemsLink" appUiButton="primary" [routerLink]="currentPage.itemsLink">
+            <i class="pi pi-sitemap" aria-hidden="true"></i>
+            <span>{{ 'parkVisitor.summary.viewAllItems' | translate }}</span>
+          </a>
+        </div>
+      </section>
+    </app-park-subpage-hero>
 
     <section class="zones-search" *ngIf="currentPage.zones.length > 1">
       <label class="zones-search__label" for="park-zones-search">{{ 'parks.zones.searchLabel' | translate }}</label>

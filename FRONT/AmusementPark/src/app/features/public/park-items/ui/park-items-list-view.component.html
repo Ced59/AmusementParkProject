@@ -12,6 +12,7 @@
     <app-park-lifecycle-notice [status]="currentView.parkStatus" [parkName]="currentView.parkName"></app-park-lifecycle-notice>
 
     <section class="results-workbench" appUiSurface="panel" appUiSurfacePadding="regular" data-pagination-scroll-target>
+      <app-park-subpage-hero [imageId]="heroImageId()" [imageAlt]="currentView.parkName">
       <div class="results-workbench__header">
         <div>
           @if (currentView.backLink) {
@@ -38,6 +39,7 @@
           }
         </div>
       </div>
+      </app-park-subpage-hero>
 
       <app-park-items-filters
         [searchTerm]="searchTerm"

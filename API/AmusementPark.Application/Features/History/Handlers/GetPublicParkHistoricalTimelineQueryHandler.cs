@@ -4,7 +4,9 @@ using AmusementPark.Application.Errors;
 using AmusementPark.Application.Features.History.Ports;
 using AmusementPark.Application.Features.History.Queries;
 using AmusementPark.Application.Features.History.Results;
+using AmusementPark.Application.Features.Images.Ports;
 using AmusementPark.Core.Domain.History;
+using AmusementPark.Core.Domain.Images;
 using AmusementPark.Core.Domain.Parks;
 
 namespace AmusementPark.Application.Features.History.Handlers;
@@ -20,19 +22,22 @@ public sealed class GetPublicParkHistoricalTimelineQueryHandler :
     private readonly IHistoryEventRepository historyEventRepository;
     private readonly IHistoricalRelationRepository? historicalRelationRepository;
     private readonly IHistoricalSubjectPublicationStateReader? subjectPublicationStateReader;
+    private readonly IImageRepository? imageRepository;
 
     public GetPublicParkHistoricalTimelineQueryHandler(
         PublicParkHistoricalDataLoader dataLoader,
         IHistoricalSourceRepository historicalSourceRepository,
         IHistoryEventRepository historyEventRepository,
         IHistoricalRelationRepository? historicalRelationRepository = null,
-        IHistoricalSubjectPublicationStateReader? subjectPublicationStateReader = null)
+        IHistoricalSubjectPublicationStateReader? subjectPublicationStateReader = null,
+        IImageRepository? imageRepository = null)
     {
         this.dataLoader = dataLoader;
         this.historicalSourceRepository = historicalSourceRepository;
         this.historyEventRepository = historyEventRepository;
         this.historicalRelationRepository = historicalRelationRepository;
         this.subjectPublicationStateReader = subjectPublicationStateReader;
+        this.imageRepository = imageRepository;
     }
 
     public async Task<ApplicationResult<PublicParkHistoricalTimelineResult>> HandleAsync(
@@ -129,12 +134,27 @@ public sealed class GetPublicParkHistoricalTimelineQueryHandler :
             query.Page,
             query.PageSize,
             factPage.TotalItems);
+        string? mainImageId = null;
+        if (this.imageRepository is not null)
+        {
+            IReadOnlyDictionary<string, string> mainImageIds = await this.imageRepository.GetMainImageIdsByOwnersAsync(
+                ImageOwnerType.Park,
+                new[] { data.Park.Id },
+                ImageCategory.Park,
+                publishedOnly: true,
+                cancellationToken);
+            mainImageId = mainImageIds.GetValueOrDefault(data.Park.Id);
+        }
+
         return ApplicationResult<PublicParkHistoricalTimelineResult>.Success(
             new PublicParkHistoricalTimelineResult(
                 data.Park,
                 page,
                 data.ZoneNames,
-                rolloutGate.IsOpen));
+                rolloutGate.IsOpen)
+            {
+                MainImageId = mainImageId
+            });
     }
 
     private async Task<HashSet<HistoricalSubjectKey>> LoadSubjectsWithLineageAsync(

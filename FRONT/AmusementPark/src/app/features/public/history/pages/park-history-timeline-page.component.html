@@ -20,26 +20,28 @@
         <span aria-current="page">{{ 'history.explorer.history' | translate }}</span>
       </nav>
 
-      <header class="park-history-hero">
-        <div class="park-history-hero__copy">
-          <p class="park-history-kicker"><i class="pi pi-history" aria-hidden="true"></i>{{ 'history.explorer.kicker' | translate }}</p>
-          <h1>{{ 'history.explorer.timelineTitle' | translate: { park: currentTimeline.parkName } }}</h1>
-          <p>{{ 'history.explorer.timelineDescription' | translate }}</p>
-        </div>
+      <app-park-subpage-hero [imageId]="currentTimeline.mainImageId ?? null" [imageAlt]="currentTimeline.parkName">
+        <header class="park-history-hero">
+          <div class="park-history-hero__copy">
+            <p class="park-history-kicker"><i class="pi pi-history" aria-hidden="true"></i>{{ 'history.explorer.kicker' | translate }}</p>
+            <h1>{{ 'history.explorer.timelineTitle' | translate: { park: currentTimeline.parkName } }}</h1>
+            <p>{{ 'history.explorer.timelineDescription' | translate }}</p>
+          </div>
 
-        @if (currentTimeline.hasDecisionSnapshots) {
-          <form class="park-history-date-picker" (ngSubmit)="openYear()">
-            <label for="history-year">{{ 'history.explorer.chooseYear' | translate }}</label>
-            <div>
-              <input id="history-year" name="historyYear" type="number" min="1000" max="9999" inputmode="numeric" [(ngModel)]="requestedYear" required>
-              <button class="app-button app-button--primary" type="submit">
-                <i class="pi pi-calendar" aria-hidden="true"></i>
-                <span>{{ 'history.explorer.exploreYear' | translate }}</span>
-              </button>
-            </div>
-          </form>
-        }
-      </header>
+          @if (currentTimeline.hasDecisionSnapshots) {
+            <form class="park-history-date-picker" (ngSubmit)="openYear()">
+              <label for="history-year">{{ 'history.explorer.chooseYear' | translate }}</label>
+              <div>
+                <input id="history-year" name="historyYear" type="number" min="1000" max="9999" inputmode="numeric" [(ngModel)]="requestedYear" required>
+                <button class="app-button app-button--primary" type="submit">
+                  <i class="pi pi-calendar" aria-hidden="true"></i>
+                  <span>{{ 'history.explorer.exploreYear' | translate }}</span>
+                </button>
+              </div>
+            </form>
+          }
+        </header>
+      </app-park-subpage-hero>
 
       @if (currentTimeline.hasDecisionSnapshots) {
         <a class="history-comparison-callout" [routerLink]="comparisonLink(currentTimeline)">

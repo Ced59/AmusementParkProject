@@ -12,6 +12,7 @@ import { PublicSharePanelComponent } from '@ui/sharing/public-share-panel/public
 import { ParkZoneOverviewCardViewModel, ParkZonesPageViewModel } from '../models/park-zone-page.model';
 import { resolveLocalizedPlural } from '@shared/utils/localization/localized-plural.helpers';
 import { ParkLifecycleNoticeComponent } from './park-lifecycle-notice.component';
+import { ParkSubpageHeroComponent } from './park-subpage-hero.component';
 
 @Component({
   selector: 'app-park-zones-view',
@@ -31,12 +32,14 @@ import { ParkLifecycleNoticeComponent } from './park-lifecycle-notice.component'
     UiKickerComponent,
     PublicSharePanelComponent,
     UiSurfaceDirective,
-    ParkLifecycleNoticeComponent
+    ParkLifecycleNoticeComponent,
+    ParkSubpageHeroComponent
   ]
 })
 export class ParkZonesViewComponent {
   @Input({ required: true }) state!: Signal<ScreenState<unknown, string>>;
   @Input({ required: true }) page!: Signal<ParkZonesPageViewModel | null>;
+  @Input() heroImageId: Signal<string | null> = signal<string | null>(null);
   @Output() backClicked: EventEmitter<void> = new EventEmitter<void>();
 
   protected readonly searchQuery = signal<string>('');

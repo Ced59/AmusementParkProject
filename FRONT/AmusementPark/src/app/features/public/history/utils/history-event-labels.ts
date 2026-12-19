@@ -898,6 +898,36 @@ export function isHistoryEventTypeOther(eventType: string | null | undefined): b
   return buildHistoryEventTypeCandidateKeys(eventType?.trim() ?? '').includes('Other');
 }
 
+const GENERIC_OTHER_FREE_LABELS: ReadonlySet<string> = new Set<string>([
+  'other',
+  ...HISTORY_EVENT_LABEL_LANGUAGES.map(
+    (language: string): string => normalizeHistoryFreeLabel(HISTORY_EVENT_TYPE_LABELS[language]['Other'] ?? '')
+  )
+]);
+
+export function resolveHistoryEventTypeDisplayLabel(
+  eventType: string | null | undefined,
+  otherTypeLabel: string | null | undefined,
+  language: string
+): string {
+  if (isHistoryEventTypeOther(eventType)) {
+    const freeLabel: string = otherTypeLabel?.trim() ?? '';
+    if (freeLabel && !GENERIC_OTHER_FREE_LABELS.has(normalizeHistoryFreeLabel(freeLabel))) {
+      return freeLabel;
+    }
+  }
+  return resolveHistoryEventTypeLabel(eventType, language);
+}
+
+function normalizeHistoryFreeLabel(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
 function buildHistoryEventTypeCandidateKeys(rawType: string): string[] {
   if (!rawType) {
     return [];

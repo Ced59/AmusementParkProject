@@ -21,10 +21,11 @@ import {
 } from '@shared/utils/routing/public-detail-route.helpers';
 import { resolveLanguageFromActivatedRoute } from '@shared/utils/routing/route-language.utils';
 import { PublicSharePanelComponent } from '@ui/sharing/public-share-panel/public-share-panel.component';
+import { ParkSubpageHeroComponent } from '../../parks/ui/park-subpage-hero.component';
 import { HistoryTimelineEventViewModel, HistoryTimelinePageRangeViewModel, HistoryTimelinePageViewModel } from '../models/history-view.model';
 import { ParkHistoryBreadcrumbSeoService } from '../state/park-history-breadcrumb-seo.service';
 import { ParkHistoryExplorerStateFacade } from '../state/park-history-explorer-state.facade';
-import { isHistoryEventTypeOther, resolveHistoryEventTypeLabel } from '../utils/history-event-labels';
+import { resolveHistoryEventTypeDisplayLabel } from '../utils/history-event-labels';
 import {
   HistoryDecadeAnchor,
   buildHistoryDecadeAnchors,
@@ -47,7 +48,7 @@ import {
   styleUrls: ['./park-history-explorer.shared.scss', './park-history-timeline-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ParkHistoryExplorerStateFacade],
-  imports: [FormsModule, PageStateComponent, PublicSharePanelComponent, RouterLink, TranslateModule]
+  imports: [FormsModule, PageStateComponent, ParkSubpageHeroComponent, PublicSharePanelComponent, RouterLink, TranslateModule]
 })
 export class ParkHistoryTimelinePageComponent implements OnInit {
   protected readonly state = this.stateFacade.timelineState;
@@ -200,9 +201,7 @@ export class ParkHistoryTimelinePageComponent implements OnInit {
   }
 
   protected factTypeLabel(entry: PublicHistoricalTimelineEntry): string {
-    return isHistoryEventTypeOther(entry.factType) && entry.otherTypeLabel
-      ? entry.otherTypeLabel
-      : resolveHistoryEventTypeLabel(entry.factType, this.currentLanguage());
+    return resolveHistoryEventTypeDisplayLabel(entry.factType, entry.otherTypeLabel, this.currentLanguage());
   }
 
   protected decadeAnchors(timeline: PublicParkHistoricalTimeline): HistoryDecadeAnchor[] {

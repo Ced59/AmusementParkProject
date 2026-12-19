@@ -154,6 +154,33 @@ public sealed class PublicParkHistoryHttpMappersTests
     }
 
     [Fact]
+    public void TimelineMapping_ExposesParkMainImageId()
+    {
+        Park park = new()
+        {
+            Id = "park-1",
+            Name = "Parc test",
+            IsVisible = true,
+        };
+        PublicParkHistoricalTimelineResult result = new(
+            park,
+            new PagedResult<PublicHistoricalTimelineEntryResult>(
+                Array.Empty<PublicHistoricalTimelineEntryResult>(),
+                1,
+                25,
+                0),
+            new Dictionary<string, string>(),
+            false)
+        {
+            MainImageId = "image-park-main",
+        };
+
+        PublicParkHistoricalTimelineDto dto = result.ToHttp();
+
+        Assert.Equal("image-park-main", dto.MainImageId);
+    }
+
+    [Fact]
     public void SnapshotMapping_DoesNotExposeAmbiguityFactIds()
     {
         Guid internalFactId = Guid.NewGuid();

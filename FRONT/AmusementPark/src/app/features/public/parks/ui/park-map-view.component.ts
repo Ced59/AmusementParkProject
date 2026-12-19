@@ -13,6 +13,7 @@ import { ParkItemsMapSectionComponent } from './park-items-map-section.component
 import { ParkLifecycleNoticeComponent } from './park-lifecycle-notice.component';
 import { ParkOfficialMapViewModel, ParkMapPageTab } from '../models/park-official-map-view.model';
 import { ParkOfficialMapsSectionComponent } from './park-official-maps-section.component';
+import { ParkSubpageHeroComponent } from './park-subpage-hero.component';
 
 @Component({
   selector: 'app-park-map-view',
@@ -31,12 +32,14 @@ import { ParkOfficialMapsSectionComponent } from './park-official-maps-section.c
     PublicSharePanelComponent,
     ParkItemsMapSectionComponent,
     ParkLifecycleNoticeComponent,
-    ParkOfficialMapsSectionComponent
+    ParkOfficialMapsSectionComponent,
+    ParkSubpageHeroComponent
   ]
 })
 export class ParkMapViewComponent {
   @Input() state: ScreenState<unknown, string> | null = null;
   @Input() park: Park | null = null;
+  @Input() heroImageId: string | null = null;
   @Input() map: ParkItemsMapViewModel | null = null;
   @Input() officialMaps: readonly ParkOfficialMapViewModel[] = [];
   @Input() officialMapCount: number = 0;

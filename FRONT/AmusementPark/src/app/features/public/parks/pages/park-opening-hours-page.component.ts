@@ -29,6 +29,7 @@ import { UiButtonDirective } from '@ui/primitives';
 import { PublicSharePanelComponent } from '@ui/sharing/public-share-panel/public-share-panel.component';
 import { ParkOpeningHoursCardComponent } from '../ui/park-opening-hours-card.component';
 import { ParkLifecycleNoticeComponent } from '../ui/park-lifecycle-notice.component';
+import { ParkSubpageHeroComponent } from '../ui/park-subpage-hero.component';
 
 interface ParkOpeningHoursPageData {
   park: Park;
@@ -73,7 +74,7 @@ type ParkOpeningHoursDayTone = 'empty' | 'closed' | 'short' | 'standard' | 'long
   templateUrl: './park-opening-hours-page.component.html',
   styleUrls: ['./park-opening-hours-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ParkOpeningHoursCardComponent, PageStateComponent, ParkLifecycleNoticeComponent, PublicSharePanelComponent, RouterLink, TranslateModule, SafeExternalUrlPipe, UiButtonDirective, LocalizedPluralPipe]
+  imports: [ParkOpeningHoursCardComponent, PageStateComponent, ParkLifecycleNoticeComponent, ParkSubpageHeroComponent, PublicSharePanelComponent, RouterLink, TranslateModule, SafeExternalUrlPipe, UiButtonDirective, LocalizedPluralPipe]
 })
 export class ParkOpeningHoursPageComponent implements OnInit {
   private readonly stateStore = new SignalScreenStateStore<ParkOpeningHoursPageData>();
@@ -82,7 +83,7 @@ export class ParkOpeningHoursPageComponent implements OnInit {
   protected readonly currentLanguage = signal<string>('en');
   protected readonly detailLink = signal<string[] | null>(null);
   protected readonly unavailablePark = signal<Park | null>(null);
-  private readonly unavailableParkImageId = signal<string | null>(null);
+  protected readonly unavailableParkImageId = signal<string | null>(null);
   protected readonly weekDayLabels = signal<string[]>([]);
   protected readonly selectedMonthKey = signal<string>(this.resolveCurrentMonthKey(null));
   protected readonly selectedDayLocalDate = signal<string | null>(null);
