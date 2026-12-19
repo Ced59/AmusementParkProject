@@ -243,6 +243,21 @@ app-pagination {
   }
 }
 
+/* Very large screens: a fourth column keeps item cards at a sane width
+   instead of stretching them with the wider container. */
+@media (min-width: 1600px) {
+  .items-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Ultra-wide: a fifth column absorbs the extra container width. */
+@media (min-width: 2560px) {
+  .items-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 960px) {
   .results-workbench__header {
     display: grid;

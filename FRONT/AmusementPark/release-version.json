@@ -1,6 +1,20 @@
 {
-  "version": "6.0.97",
+  "version": "6.0.98",
   "history": [
+    {
+      "version": "6.0.98",
+      "releasedAt": "2026-12-19",
+      "labels": {
+        "fr": "Écrans larges et très larges mieux exploités, carte des parcs pleine largeur",
+        "en": "Wide and ultra-wide screens put to better use, full-width park map",
+        "de": "Breite und sehr breite Bildschirme besser genutzt, Parkkarte in voller Breite",
+        "nl": "Brede en zeer brede schermen beter benut, parkenkaart over de volle breedte",
+        "it": "Schermi larghi e molto larghi sfruttati meglio, mappa dei parchi a tutta larghezza",
+        "es": "Pantallas anchas y muy anchas mejor aprovechadas, mapa de parques a todo lo ancho",
+        "pl": "Szerokie i bardzo szerokie ekrany lepiej wykorzystane, mapa parków na całą szerokość",
+        "pt": "Ecrãs largos e muito largos melhor aproveitados, mapa de parques em toda a largura"
+      }
+    },
     {
       "version": "6.0.97",
       "releasedAt": "2026-12-18",
