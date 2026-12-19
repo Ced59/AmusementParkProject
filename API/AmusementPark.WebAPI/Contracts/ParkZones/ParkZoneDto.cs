@@ -24,4 +24,6 @@ public sealed class ParkZoneDto
     public bool IsVisible { get; set; } = true;
 
     public int SortOrder { get; set; }
+
+    public string? PhotoImageId { get; set; }
 }

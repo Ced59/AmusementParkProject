@@ -41,9 +41,11 @@ import {
   ParkZonesPageViewModel
 } from '../models/park-zone-page.model';
 import {
+  PARK_ZONES_PAGE_STATE_IMAGES_API_SERVICE_PORT,
   PARK_ZONES_PAGE_STATE_PARK_ITEMS_API_SERVICE_PORT,
   PARK_ZONES_PAGE_STATE_PARK_ZONES_API_SERVICE_PORT,
   PARK_ZONES_PAGE_STATE_PARKS_API_SERVICE_PORT,
+  ParkZonesPageStateImagesApiServicePort,
   ParkZonesPageStateParkItemsApiServicePort,
   ParkZonesPageStateParkZonesApiServicePort,
   ParkZonesPageStateParksApiServicePort
@@ -119,6 +121,8 @@ export class ParkZonesPageStateFacade {
       allItemsQueryParams: zone.id ? { zone: zone.id } : null,
       zoneName,
       zoneDescription: this.resolveZoneDescription(zone),
+      zoneImageUrl: this.resolveImageUrl(zone.photoImageId),
+      zoneImageSrcSet: this.resolveImageSrcSet(zone.photoImageId),
       totalItems: zoneBucket?.totalItems ?? zoneMapItems.length,
       typeHighlights: this.buildTypeHighlightsFromCounts(zoneBucket?.countsByType ?? [], 5),
       map: this.buildMap(park, zoneMapItems),
@@ -130,7 +134,9 @@ export class ParkZonesPageStateFacade {
         zoneName,
         this.textTruncator,
         this.measurementPreferenceService.preferredSystem(),
-        this.measurementConversionService
+        this.measurementConversionService,
+        this.resolveImageUrl(item.mainImageId),
+        this.resolveImageSrcSet(item.mainImageId)
       ))
     };
   });
@@ -172,6 +178,7 @@ export class ParkZonesPageStateFacade {
     @Inject(PARK_ZONES_PAGE_STATE_PARKS_API_SERVICE_PORT) private readonly parksApiService: ParkZonesPageStateParksApiServicePort,
     @Inject(PARK_ZONES_PAGE_STATE_PARK_ZONES_API_SERVICE_PORT) private readonly parkZonesApiService: ParkZonesPageStateParkZonesApiServicePort,
     @Inject(PARK_ZONES_PAGE_STATE_PARK_ITEMS_API_SERVICE_PORT) private readonly parkItemsApiService: ParkZonesPageStateParkItemsApiServicePort,
+    @Inject(PARK_ZONES_PAGE_STATE_IMAGES_API_SERVICE_PORT) private readonly imagesApiService: ParkZonesPageStateImagesApiServicePort,
     private readonly textTruncator: NaturalTextTruncatorService,
     private readonly measurementPreferenceService: MeasurementPreferenceService,
     private readonly measurementConversionService: MeasurementConversionService,
@@ -291,6 +298,8 @@ export class ParkZonesPageStateFacade {
       name: zoneName,
       slug: zone.slug ?? zoneName,
       description: this.resolveZoneDescription(zone),
+      imageUrl: this.resolveImageUrl(zone.photoImageId),
+      imageSrcSet: this.resolveImageSrcSet(zone.photoImageId),
       totalItems: bucket?.totalItems ?? 0,
       typeHighlights: this.buildTypeHighlightsFromCounts(bucket?.countsByType ?? [], 3),
       zoneLink: buildPublicParkZoneRouteCommands({
@@ -303,6 +312,18 @@ export class ParkZonesPageStateFacade {
       itemsLink: buildPublicParkItemsRouteCommands({ language: this.currentLanguageSignal(), parkId: park.id, parkName: park.name }),
       itemsQueryParams: zone.id ? { zone: zone.id } : null
     };
+  }
+
+  private resolveImageUrl(imageId: string | null | undefined): string | null {
+    const normalizedImageId: string | null = this.normalizeOptionalString(imageId);
+
+    return normalizedImageId ? this.imagesApiService.buildImageUrl(normalizedImageId, { width: 640 }) : null;
+  }
+
+  private resolveImageSrcSet(imageId: string | null | undefined): string | null {
+    const normalizedImageId: string | null = this.normalizeOptionalString(imageId);
+
+    return normalizedImageId ? this.imagesApiService.buildImageSrcSet(normalizedImageId, [320, 480, 640, 800]) : null;
   }
 
   private resolveZoneBucket(explorer: ParkExplorer, zoneId: string | null): ParkExplorerBucket | null {

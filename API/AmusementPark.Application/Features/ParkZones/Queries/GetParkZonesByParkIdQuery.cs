@@ -1,6 +1,6 @@
 using AmusementPark.Application.Abstractions;
 using AmusementPark.Application.Errors;
-using AmusementPark.Core.Domain.Parks;
+using AmusementPark.Application.Features.ParkZones.Results;
 
 namespace AmusementPark.Application.Features.ParkZones.Queries;
 
@@ -9,4 +9,4 @@ namespace AmusementPark.Application.Features.ParkZones.Queries;
 /// </summary>
 /// <param name="ParkId">Identifiant du parc.</param>
 /// <param name="IncludeHidden">Indique si les zones d'un parc non visible peuvent être retournées.</param>
-public sealed record GetParkZonesByParkIdQuery(string ParkId, bool IncludeHidden = false) : IQuery<ApplicationResult<IReadOnlyCollection<ParkZone>>>;
+public sealed record GetParkZonesByParkIdQuery(string ParkId, bool IncludeHidden = false) : IQuery<ApplicationResult<IReadOnlyCollection<ParkZoneListResult>>>;
