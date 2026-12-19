@@ -5,6 +5,7 @@ using AmusementPark.Application.Abstractions;
 using AmusementPark.Application.Errors;
 using AmusementPark.Application.Features.ParkOperators.Commands;
 using AmusementPark.Application.Features.ParkOperators.Queries;
+using AmusementPark.Application.Features.ParkOperators.Results;
 using AmusementPark.Core.Domain.Parks;
 using AmusementPark.WebAPI.Contracts.Common;
 using AmusementPark.WebAPI.Contracts.ParkOperators;
@@ -32,7 +33,7 @@ namespace AmusementPark.WebAPI.Controllers;
 public sealed class ParkOperatorsController : ControllerBase
 {
     private readonly IQueryHandler<GetParkOperatorsQuery, ApplicationResult<IReadOnlyCollection<ParkOperator>>> getParkOperatorsQueryHandler;
-    private readonly IQueryHandler<GetParkOperatorByIdQuery, ApplicationResult<ParkOperator>> getParkOperatorByIdQueryHandler;
+    private readonly IQueryHandler<GetParkOperatorByIdQuery, ApplicationResult<ParkOperatorResult>> getParkOperatorByIdQueryHandler;
     private readonly ICommandHandler<CreateParkOperatorCommand, ApplicationResult<ParkOperator>> createParkOperatorCommandHandler;
     private readonly ICommandHandler<UpdateParkOperatorCommand, ApplicationResult<ParkOperator>> updateParkOperatorCommandHandler;
     private readonly ICommandHandler<UpdateParkOperatorsBulkReviewStatusCommand, ApplicationResult<BulkAdministrationUpdateResult>> updateParkOperatorsBulkReviewStatusCommandHandler;
@@ -42,7 +43,7 @@ public sealed class ParkOperatorsController : ControllerBase
     /// </summary>
     public ParkOperatorsController(
         IQueryHandler<GetParkOperatorsQuery, ApplicationResult<IReadOnlyCollection<ParkOperator>>> getParkOperatorsQueryHandler,
-        IQueryHandler<GetParkOperatorByIdQuery, ApplicationResult<ParkOperator>> getParkOperatorByIdQueryHandler,
+        IQueryHandler<GetParkOperatorByIdQuery, ApplicationResult<ParkOperatorResult>> getParkOperatorByIdQueryHandler,
         ICommandHandler<CreateParkOperatorCommand, ApplicationResult<ParkOperator>> createParkOperatorCommandHandler,
         ICommandHandler<UpdateParkOperatorCommand, ApplicationResult<ParkOperator>> updateParkOperatorCommandHandler,
         ICommandHandler<UpdateParkOperatorsBulkReviewStatusCommand, ApplicationResult<BulkAdministrationUpdateResult>> updateParkOperatorsBulkReviewStatusCommandHandler)
@@ -98,7 +99,7 @@ public sealed class ParkOperatorsController : ControllerBase
     [ProducesResponseType(typeof(ParkOperatorDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetByIdAsync([FromRoute] string id, CancellationToken cancellationToken = default)
     {
-        ApplicationResult<ParkOperator> result = await this.getParkOperatorByIdQueryHandler.HandleAsync(new GetParkOperatorByIdQuery(id), cancellationToken);
+        ApplicationResult<ParkOperatorResult> result = await this.getParkOperatorByIdQueryHandler.HandleAsync(new GetParkOperatorByIdQuery(id), cancellationToken);
         if (!result.IsSuccess || result.Value is null)
         {
             return this.ToActionResult(result);

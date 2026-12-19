@@ -11,4 +11,5 @@ export interface ParkOperator {
   contactDetails?: ParkReferenceContactDetails | null;
   description?: LocalizedItem<string>[];
   adminReviewStatus?: AdminReviewStatus;
+  parkCount?: number;
 }

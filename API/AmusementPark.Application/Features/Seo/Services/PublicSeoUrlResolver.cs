@@ -74,6 +74,7 @@ public sealed class PublicSeoUrlResolver
         IReadOnlyCollection<string> parentParkIds = itemSnapshots.Where(static item => PublicSeoUrlResolver.IsPublicItem(item) || PublicSeoUrlResolver.IsPublicHistoryItem(item)).Select(static item => item.ParkId).Where(static parkId => !string.IsNullOrWhiteSpace(parkId)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         IReadOnlyDictionary<string, PublicSeoParkSnapshot> parentParkById = await this.LoadParentParksAsync(parentParkIds, update, cancellationToken);
         IReadOnlyDictionary<string, IReadOnlyCollection<PublicSeoParkZoneSnapshot>> parentZonesByParkId = await this.LoadZonesByParkIdAsync(parentParkIds, cancellationToken);
+        IReadOnlyDictionary<string, IReadOnlyCollection<PublicSeoParkItemSnapshot>> zoneEligibilityItemsByParkId = await this.LoadZoneEligibilityItemsByParkIdAsync(itemSnapshots, currentItemsByParkId, cancellationToken);
         foreach (PublicSeoParkItemSnapshot item in itemSnapshots)
         {
             if (!parentParkById.TryGetValue(item.ParkId, out PublicSeoParkSnapshot? parentPark) || !PublicSeoUrlResolver.IsPublicHistoryPark(parentPark))
@@ -111,7 +112,8 @@ public sealed class PublicSeoUrlResolver
             }
 
             IReadOnlyCollection<PublicSeoParkZoneSnapshot> parentZones = PublicSeoUrlResolver.MergeZoneSnapshots(parentZonesByParkId.GetValueOrDefault(item.ParkId) ?? Array.Empty<PublicSeoParkZoneSnapshot>(), update.PreviousParkZones.Where(zone => string.Equals(zone.ParkId, item.ParkId, StringComparison.OrdinalIgnoreCase)), update.CurrentParkZones.Where(zone => string.Equals(zone.ParkId, item.ParkId, StringComparison.OrdinalIgnoreCase)));
-            PublicSeoUrlResolverRoutesExtensions.AddZoneImpactUrls(relativePaths, languages, parentPark, new[] { item }, parentZones);
+            IReadOnlyCollection<PublicSeoParkItemSnapshot> zoneEligibilityItems = zoneEligibilityItemsByParkId.GetValueOrDefault(item.ParkId) ?? new[] { item };
+            PublicSeoUrlResolverRoutesExtensions.AddZoneImpactUrls(relativePaths, languages, parentPark, new[] { item }, zoneEligibilityItems, parentZones);
             int itemImageCount = await this.GetPublishedImageCountAsync(ImageOwnerType.ParkItem, ImageCategory.ParkItem, item.Id, imageCountByKey, cancellationToken);
             PublicSeoUrlResolverRoutesExtensions.AddParkItemDetailUrls(relativePaths, PublicSeoUrlResolver.ResolveIndexableItemLanguages(item, languages, itemImageCount > 0), parentPark, item);
             bool itemHasImages = SeoPageValuePolicy.IsImageGalleryIndexable(itemImageCount);
@@ -158,7 +160,7 @@ public sealed class PublicSeoUrlResolver
             PublicSeoUrlResolverRoutesExtensions.AddParkItemListUrls(relativePaths, languages, park);
         }
 
-        PublicSeoUrlResolverRoutesExtensions.AddZoneImpactUrls(relativePaths, languages, park, currentPublicItems, zones);
+        PublicSeoUrlResolverRoutesExtensions.AddZoneImpactUrls(relativePaths, languages, park, currentPublicItems, currentPublicItems, zones);
         foreach (PublicSeoParkItemSnapshot item in currentPublicItems)
         {
             int itemImageCount = await this.GetPublishedImageCountAsync(ImageOwnerType.ParkItem, ImageCategory.ParkItem, item.Id, imageCountByKey, cancellationToken);
@@ -206,6 +208,73 @@ public sealed class PublicSeoUrlResolver
         }
 
         return new PublicSeoParkItemsByParkId(publicItemsByParkId, historyItemsByParkId);
+    }
+
+    /// <summary>
+    /// Inventaire servant a calculer l'eligibilite des zones touchees par
+    /// une modification d'element : l'inventaire public complet du parc
+    /// (charge depuis le depot quand le parc n'a pas deja ete charge pour
+    /// ses propres modifications), complete des snapshots modifies absents
+    /// de l'inventaire — element supprime ou retire de la publication —
+    /// pour que l'URL d'une zone qui sort du seuil soit tout de meme
+    /// soumise une fois, comme pour les fiches elements.
+    /// </summary>
+    internal async Task<IReadOnlyDictionary<string, IReadOnlyCollection<PublicSeoParkItemSnapshot>>> LoadZoneEligibilityItemsByParkIdAsync(IReadOnlyCollection<PublicSeoParkItemSnapshot> itemSnapshots, PublicSeoParkItemsByParkId currentItemsByParkId, CancellationToken cancellationToken)
+    {
+        IReadOnlyCollection<string> zoneParkIds = itemSnapshots
+            .Where(static item => PublicSeoUrlResolver.IsPublicItem(item) && !string.IsNullOrWhiteSpace(item.ZoneId))
+            .Select(static item => item.ParkId)
+            .Where(static parkId => !string.IsNullOrWhiteSpace(parkId))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        Dictionary<string, IReadOnlyCollection<PublicSeoParkItemSnapshot>> eligibilityItemsByParkId = new Dictionary<string, IReadOnlyCollection<PublicSeoParkItemSnapshot>>(StringComparer.OrdinalIgnoreCase);
+        if (zoneParkIds.Count == 0)
+        {
+            return eligibilityItemsByParkId;
+        }
+
+        Dictionary<string, IReadOnlyCollection<PublicSeoParkItemSnapshot>> inventoryByParkId = new Dictionary<string, IReadOnlyCollection<PublicSeoParkItemSnapshot>>(StringComparer.OrdinalIgnoreCase);
+        foreach (KeyValuePair<string, List<PublicSeoParkItemSnapshot>> pair in currentItemsByParkId.PublicItemsByParkId)
+        {
+            inventoryByParkId[pair.Key] = pair.Value;
+        }
+
+        IReadOnlyCollection<string> missingParkIds = zoneParkIds.Where(parkId => !inventoryByParkId.ContainsKey(parkId)).ToList();
+        if (missingParkIds.Count > 0)
+        {
+            PublicSeoParkItemsByParkId loadedItemsByParkId = await this.LoadCurrentItemsByParkIdAsync(missingParkIds, cancellationToken);
+            foreach (KeyValuePair<string, List<PublicSeoParkItemSnapshot>> pair in loadedItemsByParkId.PublicItemsByParkId)
+            {
+                inventoryByParkId[pair.Key] = pair.Value;
+            }
+        }
+
+        foreach (string parkId in zoneParkIds)
+        {
+            IReadOnlyCollection<PublicSeoParkItemSnapshot> inventory = inventoryByParkId.GetValueOrDefault(parkId) ?? new List<PublicSeoParkItemSnapshot>();
+            eligibilityItemsByParkId[parkId] = PublicSeoUrlResolver.BuildZoneEligibilityItems(inventory, itemSnapshots.Where(item => string.Equals(item.ParkId, parkId, StringComparison.OrdinalIgnoreCase)));
+        }
+
+        return eligibilityItemsByParkId;
+    }
+
+    internal static IReadOnlyCollection<PublicSeoParkItemSnapshot> BuildZoneEligibilityItems(IReadOnlyCollection<PublicSeoParkItemSnapshot> currentPublicItems, IEnumerable<PublicSeoParkItemSnapshot> changedItems)
+    {
+        Dictionary<string, PublicSeoParkItemSnapshot> itemsById = new Dictionary<string, PublicSeoParkItemSnapshot>(StringComparer.OrdinalIgnoreCase);
+        foreach (PublicSeoParkItemSnapshot item in currentPublicItems)
+        {
+            itemsById[item.Id] = item;
+        }
+
+        foreach (PublicSeoParkItemSnapshot item in changedItems)
+        {
+            if (PublicSeoUrlResolver.IsPublicItem(item) && !itemsById.ContainsKey(item.Id))
+            {
+                itemsById[item.Id] = item;
+            }
+        }
+
+        return itemsById.Values.ToList();
     }
 
     internal static void AddItemSnapshot(IDictionary<string, List<PublicSeoParkItemSnapshot>> itemsByParkId, PublicSeoParkItemSnapshot snapshot)

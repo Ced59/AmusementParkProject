@@ -59,4 +59,9 @@ public sealed class ParkFounderDto
     /// Biographie localisée.
     /// </summary>
     public List<LocalizedTextDto> Biography { get; set; } = new();
+
+    /// <summary>
+    /// Nombre de parcs publiquement découvrables rattachés (lecture par identifiant uniquement).
+    /// </summary>
+    public int ParkCount { get; set; }
 }

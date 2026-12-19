@@ -97,10 +97,11 @@ public sealed class HistoryTimelinesSitemapSectionProvider : ISitemapSectionProv
         {
             if (historyEvent.EntityType == HistoryEntityType.Park)
             {
-                if (indexability.ParkIds.Contains(historyEvent.OwnerId)
+                IReadOnlyCollection<string> parkLanguages = indexability.ResolveParkLanguages(historyEvent.OwnerId);
+                if (parkLanguages.Count > 0
                     && rolloutOpenParkIds.Contains(historyEvent.OwnerId))
                 {
-                    AddParkTimelineUrls(urlsByPath, resolvedData, historyEvent);
+                    AddParkTimelineUrls(urlsByPath, resolvedData, historyEvent, parkLanguages);
                 }
 
                 continue;
@@ -108,9 +109,10 @@ public sealed class HistoryTimelinesSitemapSectionProvider : ISitemapSectionProv
 
             if (historyEvent.EntityType == HistoryEntityType.StandaloneAttraction)
             {
-                if (indexability.StandaloneAttractionIds.Contains(historyEvent.OwnerId))
+                IReadOnlyCollection<string> standaloneLanguages = indexability.ResolveStandaloneAttractionLanguages(historyEvent.OwnerId);
+                if (standaloneLanguages.Count > 0)
                 {
-                    AddStandaloneAttractionTimelineUrls(urlsByPath, resolvedData, historyEvent);
+                    AddStandaloneAttractionTimelineUrls(urlsByPath, resolvedData, historyEvent, standaloneLanguages);
                 }
 
                 continue;
@@ -118,15 +120,19 @@ public sealed class HistoryTimelinesSitemapSectionProvider : ISitemapSectionProv
 
             string? parentParkId = HistoryTimelineIndexabilityResolver.ResolveParentParkId(resolvedData, historyEvent);
             if (parentParkId is not null
-                && indexability.ParkIds.Contains(parentParkId)
                 && rolloutOpenParkIds.Contains(parentParkId))
             {
-                AddParentParkTimelineUrls(urlsByPath, resolvedData, historyEvent);
+                IReadOnlyCollection<string> parentParkLanguages = indexability.ResolveParkLanguages(parentParkId);
+                if (parentParkLanguages.Count > 0)
+                {
+                    AddParentParkTimelineUrls(urlsByPath, resolvedData, historyEvent, parentParkLanguages);
+                }
             }
 
-            if (indexability.ParkItemIds.Contains(historyEvent.OwnerId))
+            IReadOnlyCollection<string> parkItemLanguages = indexability.ResolveParkItemLanguages(historyEvent.OwnerId);
+            if (parkItemLanguages.Count > 0)
             {
-                AddParkItemTimelineUrls(urlsByPath, resolvedData, historyEvent);
+                AddParkItemTimelineUrls(urlsByPath, resolvedData, historyEvent, parkItemLanguages);
             }
         }
 
@@ -276,7 +282,8 @@ public sealed class HistoryTimelinesSitemapSectionProvider : ISitemapSectionProv
     private static void AddParkTimelineUrls(
         Dictionary<string, SitemapUrlEntry> urlsByPath,
         HistorySitemapResolvedData resolvedData,
-        HistoryEvent historyEvent)
+        HistoryEvent historyEvent,
+        IReadOnlyCollection<string> languages)
     {
         if (!resolvedData.PublicParkById.TryGetValue(historyEvent.OwnerId, out Park? park))
         {
@@ -285,7 +292,7 @@ public sealed class HistoryTimelinesSitemapSectionProvider : ISitemapSectionProv
 
         string parkSlug = SeoSlugService.ToSlug(park.Name, "park");
         string pathWithoutLanguage = $"park/{park.Id}/{parkSlug}/history";
-        foreach (string language in resolvedData.Languages)
+        foreach (string language in languages)
         {
             HistorySitemapCandidateResolver.AddOrRefreshUrl(
                 urlsByPath,
@@ -299,7 +306,8 @@ public sealed class HistoryTimelinesSitemapSectionProvider : ISitemapSectionProv
     private static void AddStandaloneAttractionTimelineUrls(
         Dictionary<string, SitemapUrlEntry> urlsByPath,
         HistorySitemapResolvedData resolvedData,
-        HistoryEvent historyEvent)
+        HistoryEvent historyEvent,
+        IReadOnlyCollection<string> languages)
     {
         if (!resolvedData.PublicStandaloneAttractionById.TryGetValue(historyEvent.OwnerId, out StandaloneAttraction? attraction))
         {
@@ -308,7 +316,7 @@ public sealed class HistoryTimelinesSitemapSectionProvider : ISitemapSectionProv
 
         string attractionSlug = SeoSlugService.ToSlug(attraction.Name, "attraction");
         string pathWithoutLanguage = $"attraction/{attraction.Id}/{attractionSlug}/history";
-        foreach (string language in resolvedData.Languages)
+        foreach (string language in languages)
         {
             HistorySitemapCandidateResolver.AddOrRefreshUrl(
                 urlsByPath,
@@ -322,7 +330,8 @@ public sealed class HistoryTimelinesSitemapSectionProvider : ISitemapSectionProv
     private static void AddParkItemTimelineUrls(
         Dictionary<string, SitemapUrlEntry> urlsByPath,
         HistorySitemapResolvedData resolvedData,
-        HistoryEvent historyEvent)
+        HistoryEvent historyEvent,
+        IReadOnlyCollection<string> languages)
     {
         if (!resolvedData.PublicItemById.TryGetValue(historyEvent.OwnerId, out ParkItem? item))
         {
@@ -337,7 +346,7 @@ public sealed class HistoryTimelinesSitemapSectionProvider : ISitemapSectionProv
         string parkSlug = SeoSlugService.ToSlug(itemPark.Name, "park");
         string itemSlug = SeoSlugService.ToSlug(item.Name, "item");
         string pathWithoutLanguage = $"park/{itemPark.Id}/{parkSlug}/item/{item.Id}/{itemSlug}/history";
-        foreach (string language in resolvedData.Languages)
+        foreach (string language in languages)
         {
             HistorySitemapCandidateResolver.AddOrRefreshUrl(
                 urlsByPath,
@@ -351,7 +360,8 @@ public sealed class HistoryTimelinesSitemapSectionProvider : ISitemapSectionProv
     private static void AddParentParkTimelineUrls(
         Dictionary<string, SitemapUrlEntry> urlsByPath,
         HistorySitemapResolvedData resolvedData,
-        HistoryEvent historyEvent)
+        HistoryEvent historyEvent,
+        IReadOnlyCollection<string> languages)
     {
         if (!resolvedData.PublicItemById.TryGetValue(historyEvent.OwnerId, out ParkItem? item))
         {
@@ -369,7 +379,7 @@ public sealed class HistoryTimelinesSitemapSectionProvider : ISitemapSectionProv
 
         string parkSlug = SeoSlugService.ToSlug(park.Name, "park");
         string pathWithoutLanguage = $"park/{park.Id}/{parkSlug}/history";
-        foreach (string language in resolvedData.Languages)
+        foreach (string language in languages)
         {
             HistorySitemapCandidateResolver.AddOrRefreshUrl(
                 urlsByPath,

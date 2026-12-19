@@ -25,6 +25,49 @@ export const MINIMUM_INDEXABLE_PARK_ITEM_DESCRIPTION_LENGTH: number = 300;
 export const MINIMUM_WEATHER_FORECAST_DAYS: number = 1;
 
 /**
+ * Nombre minimal d'elements publics rattaches a une zone pour que sa page
+ * detail soit indexable.
+ */
+export const MINIMUM_PARK_ZONE_ITEM_COUNT: number = 5;
+
+/**
+ * Longueur minimale normalisee de la description d'une zone indexable,
+ * dans la langue exacte de la page. Meme plancher de paragraphe reel que
+ * les fiches elements (300 caracteres).
+ */
+export const MINIMUM_PARK_ZONE_DESCRIPTION_LENGTH: number = 300;
+
+/**
+ * Nombre minimal de liens publics (attractions pour un constructeur,
+ * parcs pour un exploitant ou un fondateur) pour qu'une page de reference
+ * soit indexable.
+ */
+export const MINIMUM_REFERENCE_LINK_COUNT: number = 3;
+
+/**
+ * Longueur minimale normalisee de la description ou biographie d'une
+ * reference indexable, dans la langue exacte de la page.
+ */
+export const MINIMUM_REFERENCE_DESCRIPTION_LENGTH: number = 300;
+
+/**
+ * Nombre minimal de commentaires visibles pour qu'une page de discussion
+ * soit indexable.
+ */
+export const MINIMUM_COMMENT_COUNT: number = 3;
+
+/**
+ * Longueur minimale normalisee cumulee des resumes des evenements d'une
+ * chronologie, dans la langue exacte de la page. Arbitrage du 19 decembre
+ * 2026 : aucun seuil sur le nombre d'evenements, la qualification porte
+ * sur la substance ecrite ; plancher de 300 caracteres cumules, aligne
+ * sur le plancher de paragraphe reel des descriptions. Les longueurs sont
+ * calculees par l'API sur l'ensemble des evenements et exposees dans le
+ * contrat de la chronologie ; le front ne fait que les consommer.
+ */
+export const MINIMUM_HISTORY_TIMELINE_SUMMARY_LENGTH: number = 300;
+
+/**
  * Categories d'elements a experience nommee, seules indexables. Les
  * restaurants, boutiques, services, transports, hotels et autres elements
  * restent accessibles et mailles, mais en noindex et hors sitemap.
@@ -173,8 +216,55 @@ export function isWeatherForecastIndexable(forecastDayCount: number): boolean {
   return forecastDayCount >= MINIMUM_WEATHER_FORECAST_DAYS;
 }
 
-export function isHistoryTimelineIndexable(entryCount: number, url: string): boolean {
-  return !url.includes('?') && isCollectionIndexable(entryCount);
+export function isHistoryTimelineIndexable(entryCount: number, summaryLength: number, url: string): boolean {
+  return !url.includes('?')
+    && isCollectionIndexable(entryCount)
+    && summaryLength >= MINIMUM_HISTORY_TIMELINE_SUMMARY_LENGTH;
+}
+
+/**
+ * Une page horaires n'est indexable que si le parc a des donnees
+ * d'horaires publiees. Arbitrage du 19 decembre 2026 : aucune fenetre de
+ * jours futurs, pour eviter le yo-yo saisonnier ; seule l'existence de
+ * donnees compte, comme cote API.
+ */
+export function isParkOpeningHoursIndexable(hasScheduleData: boolean): boolean {
+  return hasScheduleData;
+}
+
+/**
+ * Une zone n'est indexable que si elle regroupe au moins cinq elements
+ * publics et porte une description reelle dans la langue de la page.
+ */
+export function isParkZoneIndexable(publicItemCount: number, descriptionLength: number): boolean {
+  return publicItemCount >= MINIMUM_PARK_ZONE_ITEM_COUNT
+    && descriptionLength >= MINIMUM_PARK_ZONE_DESCRIPTION_LENGTH;
+}
+
+/**
+ * La liste des zones d'un parc n'est indexable que si le parc compte au
+ * moins deux zones elles-memes indexables dans la langue de la page.
+ */
+export function isParkZoneListIndexable(indexableZoneCount: number): boolean {
+  return isCollectionIndexable(indexableZoneCount);
+}
+
+/**
+ * Une reference (constructeur, exploitant, fondateur) n'est indexable que
+ * si elle est reliee a au moins trois entites publiques et porte une
+ * description reelle dans la langue de la page.
+ */
+export function isReferenceIndexable(linkCount: number, descriptionLength: number): boolean {
+  return linkCount >= MINIMUM_REFERENCE_LINK_COUNT
+    && descriptionLength >= MINIMUM_REFERENCE_DESCRIPTION_LENGTH;
+}
+
+/**
+ * Une page de discussion n'est indexable qu'a partir de trois
+ * commentaires visibles.
+ */
+export function isCommentThreadIndexable(commentCount: number): boolean {
+  return commentCount >= MINIMUM_COMMENT_COUNT;
 }
 
 export function isParkItemCategoryIndexable(category: string): boolean {
@@ -251,10 +341,72 @@ export function resolveIndexableParkItemLanguages(
 }
 
 /**
+ * Langues dans lesquelles le detail d'une zone passe le seuil de valeur :
+ * seuls les alternates hreflang de ces langues sont emis, comme pour les
+ * fiches elements, pour que le cluster declare coincide avec les pages
+ * reellement indexables dans chaque langue.
+ */
+export function resolveIndexableParkZoneLanguages(
+  publicItemCount: number,
+  descriptionLengthByLanguage: Readonly<Record<string, number>>,
+  languages: readonly string[]
+): string[] {
+  return languages.filter((language: string): boolean =>
+    isParkZoneIndexable(publicItemCount, descriptionLengthByLanguage[language.trim().toLowerCase()] ?? 0));
+}
+
+/**
+ * Langues dans lesquelles la liste des zones d'un parc passe le seuil de
+ * valeur, a partir du nombre de zones indexables calcule par langue.
+ */
+export function resolveIndexableParkZoneListLanguages(
+  indexableZoneCountByLanguage: Readonly<Record<string, number>>,
+  languages: readonly string[]
+): string[] {
+  return languages.filter((language: string): boolean =>
+    isParkZoneListIndexable(indexableZoneCountByLanguage[language.trim().toLowerCase()] ?? 0));
+}
+
+/**
+ * Langues dans lesquelles une page de reference passe le seuil de valeur.
+ */
+export function resolveIndexableReferenceLanguages(
+  linkCount: number,
+  descriptionLengthByLanguage: Readonly<Record<string, number>>,
+  languages: readonly string[]
+): string[] {
+  return languages.filter((language: string): boolean =>
+    isReferenceIndexable(linkCount, descriptionLengthByLanguage[language.trim().toLowerCase()] ?? 0));
+}
+
+/**
+ * Langues dans lesquelles une chronologie passe le seuil de substance.
+ */
+export function resolveIndexableHistoryTimelineLanguages(
+  entryCount: number,
+  summaryLengthByLanguage: Readonly<Record<string, number>>,
+  url: string,
+  languages: readonly string[]
+): string[] {
+  return languages.filter((language: string): boolean =>
+    isHistoryTimelineIndexable(entryCount, summaryLengthByLanguage[language.trim().toLowerCase()] ?? 0, url));
+}
+
+/**
  * Longueurs normalisees des descriptions par langue exacte, sans fallback.
  * Codes langue trim + minuscules ; en cas de doublon de langue, seule la
  * premiere occurrence compte.
  */
+/**
+ * Meme mesure que `measureParkItemDescriptionLengths`, sous un nom neutre
+ * pour les autres entites localisees (zones, references).
+ */
+export function measureLocalizedDescriptionLengths(
+  descriptions: readonly ParkItemLocalizedDescription[] | null | undefined
+): Record<string, number> {
+  return measureParkItemDescriptionLengths(descriptions);
+}
+
 export function measureParkItemDescriptionLengths(
   descriptions: readonly ParkItemLocalizedDescription[] | null | undefined
 ): Record<string, number> {

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using AmusementPark.Core.Domain.History;
 using AmusementPark.Core.Domain.Parks;
 using AmusementPark.Core.Localization;
 
@@ -35,6 +36,57 @@ public static class SeoPageValuePolicy
     /// prevision reelle, la page est en noindex et hors sitemap.
     /// </summary>
     public const int MinimumWeatherForecastDays = 1;
+
+    /// <summary>
+    /// Nombre minimal d'elements publics rattaches a une zone pour que sa
+    /// page detail soit indexable. Une zone presque vide est une coquille de
+    /// navigation, pas une page de recherche.
+    /// </summary>
+    public const int MinimumParkZoneItemCount = 5;
+
+    /// <summary>
+    /// Longueur minimale normalisee (meme normalisation que la description
+    /// d'element) de la description d'une zone indexable, dans la langue
+    /// exacte de la page. Le plancher de 300 caracteres est celui d'un
+    /// paragraphe reel, deja retenu pour les fiches elements.
+    /// </summary>
+    public const int MinimumParkZoneDescriptionLength = 300;
+
+    /// <summary>
+    /// Nombre minimal de liens publics (attractions pour un constructeur,
+    /// parcs pour un exploitant ou un fondateur) pour qu'une page de
+    /// reference soit indexable.
+    /// </summary>
+    public const int MinimumReferenceLinkCount = 3;
+
+    /// <summary>
+    /// Longueur minimale normalisee de la description ou biographie d'une
+    /// reference indexable, dans la langue exacte de la page. Meme plancher
+    /// de paragraphe reel que les zones et les fiches elements.
+    /// </summary>
+    public const int MinimumReferenceDescriptionLength = 300;
+
+    /// <summary>
+    /// Nombre minimal de commentaires visibles pour qu'une page de
+    /// discussion soit indexable. Les discussions n'ont ni sitemap ni
+    /// soumission IndexNow : le predicat ne gouverne que les balises robots
+    /// et hreflang du front, il est reproduit ici pour la parite.
+    /// </summary>
+    public const int MinimumCommentCount = 3;
+
+    /// <summary>
+    /// Longueur minimale normalisee cumulee des resumes des evenements
+    /// d'une chronologie, dans la langue exacte de la page, pour qu'elle
+    /// soit indexable. Arbitrage du 19 decembre 2026 : aucun seuil sur le
+    /// nombre d'evenements (la mediane est de deux, un seuil a cinq aurait
+    /// vide la famille) ; la qualification porte sur la substance ecrite.
+    /// Le plancher de 300 caracteres cumules reprend le plancher de
+    /// paragraphe reel des descriptions (fiches elements, zones,
+    /// references) : une chronologie dont les evenements portent au moins
+    /// un paragraphe de recit localise passe, une simple liste de dates et
+    /// de titres generes automatiquement (resumes vides) reste en noindex.
+    /// </summary>
+    public const int MinimumHistoryTimelineSummaryLength = 300;
 
     /// <summary>
     /// Categories d'elements a experience nommee, seules indexables. Les
@@ -159,6 +211,71 @@ public static class SeoPageValuePolicy
         return forecastDayCount >= MinimumWeatherForecastDays;
     }
 
+    /// <summary>
+    /// Une page horaires n'est indexable que si le parc a des donnees
+    /// d'horaires publiees. Arbitrage du 19 decembre 2026 : aucune fenetre
+    /// de jours futurs, pour eviter le yo-yo saisonnier (noindex hivernal
+    /// puis reindexation printaniere) ; seule l'existence de donnees compte,
+    /// comme le resume de couverture utilise par le sitemap.
+    /// </summary>
+    public static bool IsParkOpeningHoursIndexable(bool hasScheduleData)
+    {
+        return hasScheduleData;
+    }
+
+    /// <summary>
+    /// Une zone n'est indexable que si elle regroupe au moins cinq elements
+    /// publics et porte une description reelle dans la langue de la page.
+    /// Hors seuil : noindex, hors sitemap, sans hreflang, jamais 404.
+    /// </summary>
+    public static bool IsParkZoneIndexable(int publicItemCount, int descriptionLength)
+    {
+        return publicItemCount >= MinimumParkZoneItemCount
+            && descriptionLength >= MinimumParkZoneDescriptionLength;
+    }
+
+    /// <summary>
+    /// La liste des zones d'un parc suit la regle des collections : elle
+    /// n'est indexable que si le parc compte au moins deux zones elles-memes
+    /// indexables dans la langue de la page.
+    /// </summary>
+    public static bool IsParkZoneListIndexable(int indexableZoneCount)
+    {
+        return IsCollectionIndexable(indexableZoneCount);
+    }
+
+    /// <summary>
+    /// Une reference (constructeur, exploitant, fondateur) n'est indexable
+    /// que si elle est reliee a au moins trois entites publiques (attractions
+    /// ou parcs) et porte une description reelle dans la langue de la page.
+    /// </summary>
+    public static bool IsReferenceIndexable(int linkCount, int descriptionLength)
+    {
+        return linkCount >= MinimumReferenceLinkCount
+            && descriptionLength >= MinimumReferenceDescriptionLength;
+    }
+
+    /// <summary>
+    /// Une page de discussion n'est indexable qu'a partir de trois
+    /// commentaires visibles.
+    /// </summary>
+    public static bool IsCommentThreadIndexable(int commentCount)
+    {
+        return commentCount >= MinimumCommentCount;
+    }
+
+    /// <summary>
+    /// Une chronologie n'est indexable que si elle expose au moins deux
+    /// evenements (plancher de collection historique, inchange) et que les
+    /// resumes de ses evenements atteignent le plancher de substance dans
+    /// la langue de la page. Le nombre d'evenements seul ne qualifie plus.
+    /// </summary>
+    public static bool IsHistoryTimelineIndexable(int eventCount, int summaryLength)
+    {
+        return IsCollectionIndexable(eventCount)
+            && summaryLength >= MinimumHistoryTimelineSummaryLength;
+    }
+
     public static bool IsParkItemCategoryIndexable(ParkItemCategory category)
     {
         return IndexableParkItemCategories.Contains(category);
@@ -223,6 +340,15 @@ public static class SeoPageValuePolicy
     /// </summary>
     public static IReadOnlyDictionary<string, int> MeasureParkItemDescriptionLengths(IEnumerable<LocalizedText>? descriptions)
     {
+        return MeasureLocalizedDescriptionLengths(descriptions);
+    }
+
+    /// <summary>
+    /// Meme mesure que <see cref="MeasureParkItemDescriptionLengths"/>, sous
+    /// un nom neutre pour les autres entites localisees (zones, references).
+    /// </summary>
+    public static IReadOnlyDictionary<string, int> MeasureLocalizedDescriptionLengths(IEnumerable<LocalizedText>? descriptions)
+    {
         Dictionary<string, int> lengthsByLanguage = new Dictionary<string, int>(StringComparer.Ordinal);
         if (descriptions is null)
         {
@@ -238,6 +364,31 @@ public static class SeoPageValuePolicy
             }
 
             lengthsByLanguage[languageCode] = MeasureNormalizedDescriptionLength(description.Value);
+        }
+
+        return lengthsByLanguage;
+    }
+
+    /// <summary>
+    /// Longueurs normalisees cumulees des resumes d'evenements par langue
+    /// exacte, sans fallback : la substance ecrite d'une chronologie dans
+    /// chaque langue. Les evenements automatiques de cycle de vie, sans
+    /// resume, ne contribuent pas.
+    /// </summary>
+    public static IReadOnlyDictionary<string, int> MeasureHistoryTimelineSummaryLengths(IEnumerable<HistoryEvent>? events)
+    {
+        Dictionary<string, int> lengthsByLanguage = new Dictionary<string, int>(StringComparer.Ordinal);
+        if (events is null)
+        {
+            return lengthsByLanguage;
+        }
+
+        foreach (HistoryEvent historyEvent in events)
+        {
+            foreach (KeyValuePair<string, int> lengthByLanguage in MeasureLocalizedDescriptionLengths(historyEvent.Summaries))
+            {
+                lengthsByLanguage[lengthByLanguage.Key] = lengthsByLanguage.GetValueOrDefault(lengthByLanguage.Key) + lengthByLanguage.Value;
+            }
         }
 
         return lengthsByLanguage;

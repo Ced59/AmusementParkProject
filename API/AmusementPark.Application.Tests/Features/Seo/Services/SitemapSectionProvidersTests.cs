@@ -403,13 +403,21 @@ public sealed class SitemapSectionProvidersTests
             new ParkItem { Id = "item-2", ParkId = "park-1", ZoneId = "zone-hidden", Name = "Hidden zone item", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
             new ParkItem { Id = "item-3", ParkId = "park-1", Name = "No zone item", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
             new ParkItem { Id = "item-4", ParkId = "park-1", ZoneId = "zone-2", Name = "Second zone attraction", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated, UpdatedAtUtc = new DateTime(2026, 2, 4, 0, 0, 0, DateTimeKind.Utc) },
+            new ParkItem { Id = "item-5", ParkId = "park-1", ZoneId = "zone-1", UpdatedAtUtc = new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc), Name = "Manège enfants", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            new ParkItem { Id = "item-6", ParkId = "park-1", ZoneId = "zone-1", UpdatedAtUtc = new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc), Name = "Petit train", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            new ParkItem { Id = "item-7", ParkId = "park-1", ZoneId = "zone-1", UpdatedAtUtc = new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc), Name = "Carrousel", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            new ParkItem { Id = "item-8", ParkId = "park-1", ZoneId = "zone-1", UpdatedAtUtc = new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc), Name = "Bateaux tamponneurs", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            new ParkItem { Id = "item-9", ParkId = "park-1", ZoneId = "zone-2", UpdatedAtUtc = new DateTime(2026, 2, 2, 0, 0, 0, DateTimeKind.Utc), Name = "Grande roue", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            new ParkItem { Id = "item-10", ParkId = "park-1", ZoneId = "zone-2", UpdatedAtUtc = new DateTime(2026, 2, 2, 0, 0, 0, DateTimeKind.Utc), Name = "Montagnes russes", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            new ParkItem { Id = "item-11", ParkId = "park-1", ZoneId = "zone-2", UpdatedAtUtc = new DateTime(2026, 2, 2, 0, 0, 0, DateTimeKind.Utc), Name = "Rivière rapide", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            new ParkItem { Id = "item-12", ParkId = "park-1", ZoneId = "zone-2", UpdatedAtUtc = new DateTime(2026, 2, 2, 0, 0, 0, DateTimeKind.Utc), Name = "Tour de chute", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
         };
         ParkZone[] zones = new[]
         {
-            new ParkZone { Id = "zone-1", ParkId = "park-1", Name = "Zone enfants", IsVisible = true, SortOrder = 1, UpdatedAtUtc = new DateTime(2026, 2, 2, 0, 0, 0, DateTimeKind.Utc) },
+            new ParkZone { Id = "zone-1", ParkId = "park-1", Name = "Zone enfants", IsVisible = true, SortOrder = 1, UpdatedAtUtc = new DateTime(2026, 2, 2, 0, 0, 0, DateTimeKind.Utc), Descriptions = new List<LocalizedText> { new LocalizedText("fr", new string('a', 320)) } },
             new ParkZone { Id = "zone-hidden", ParkId = "park-1", Name = "Zone cachee", IsVisible = false, SortOrder = 2 },
             new ParkZone { Id = "zone-empty", ParkId = "park-1", Name = "Zone vide", IsVisible = true, SortOrder = 3 },
-            new ParkZone { Id = "zone-2", ParkId = "park-1", Name = "Deuxieme zone", IsVisible = true, SortOrder = 4 },
+            new ParkZone { Id = "zone-2", ParkId = "park-1", Name = "Deuxieme zone", IsVisible = true, SortOrder = 4, Descriptions = new List<LocalizedText> { new LocalizedText("fr", new string('b', 320)) } },
         };
         Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
         Mock<IParkZoneRepository> zoneRepository = new Mock<IParkZoneRepository>(MockBehavior.Strict);
@@ -429,6 +437,50 @@ public sealed class SitemapSectionProvidersTests
         Assert.Contains(urls, static url => url.RelativePath == "/fr/park/park-1/visible-park/zone/zone-2/deuxieme-zone");
         Assert.DoesNotContain(urls, static url => url.RelativePath.Contains("zone-hidden", StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotContain(urls, static url => url.RelativePath.Contains("zone-empty", StringComparison.OrdinalIgnoreCase));
+        parkRepository.VerifyAll();
+        zoneRepository.VerifyAll();
+        itemRepository.VerifyAll();
+    }
+
+    [Fact]
+    public async Task ParkZonesProvider_WhenZoneDescriptionIsTooShort_ShouldSkipZoneAndOverviewUrls()
+    {
+        ParkItem[] itemCandidates = new[]
+        {
+            new ParkItem { Id = "item-1", ParkId = "park-1", ZoneId = "zone-1", Name = "Attraction familiale", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            new ParkItem { Id = "item-2", ParkId = "park-1", ZoneId = "zone-1", Name = "Manège enfants", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            new ParkItem { Id = "item-3", ParkId = "park-1", ZoneId = "zone-1", Name = "Petit train", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            new ParkItem { Id = "item-4", ParkId = "park-1", ZoneId = "zone-1", Name = "Carrousel", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            new ParkItem { Id = "item-5", ParkId = "park-1", ZoneId = "zone-1", UpdatedAtUtc = new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc), Name = "Bateaux tamponneurs", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            new ParkItem { Id = "item-6", ParkId = "park-1", ZoneId = "zone-2", Name = "Grande roue", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            new ParkItem { Id = "item-7", ParkId = "park-1", ZoneId = "zone-2", Name = "Montagnes russes", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            new ParkItem { Id = "item-8", ParkId = "park-1", ZoneId = "zone-2", Name = "Rivière rapide", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            new ParkItem { Id = "item-9", ParkId = "park-1", ZoneId = "zone-2", UpdatedAtUtc = new DateTime(2026, 2, 2, 0, 0, 0, DateTimeKind.Utc), Name = "Tour de chute", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            new ParkItem { Id = "item-10", ParkId = "park-1", ZoneId = "zone-2", UpdatedAtUtc = new DateTime(2026, 2, 2, 0, 0, 0, DateTimeKind.Utc), Name = "Toboggan aquatique", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+        };
+        ParkZone[] zones = new[]
+        {
+            new ParkZone { Id = "zone-1", ParkId = "park-1", Name = "Zone enfants", IsVisible = true, SortOrder = 1, Descriptions = new List<LocalizedText> { new LocalizedText("fr", new string('a', 320)) } },
+            new ParkZone { Id = "zone-2", ParkId = "park-1", Name = "Zone aquatique", IsVisible = true, SortOrder = 2, Descriptions = new List<LocalizedText> { new LocalizedText("fr", new string('b', 120)) } },
+        };
+        Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkZoneRepository> zoneRepository = new Mock<IParkZoneRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        SetupPublicSitemapItems(itemRepository, itemCandidates);
+        parkRepository.Setup(item => item.GetByIdsAsync(It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(new[] { "park-1" })), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new Park { Id = "park-1", Name = "Visible Park", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated } });
+        zoneRepository.Setup(item => item.GetByParkIdAsync("park-1", It.IsAny<CancellationToken>())).ReturnsAsync(zones);
+        ParkZonesSitemapSectionProvider provider = new ParkZonesSitemapSectionProvider(parkRepository.Object, zoneRepository.Object, itemRepository.Object);
+        SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr" } };
+
+        IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
+
+        // Une seule zone indexable : son URL détail est émise, mais la liste
+        // exige au moins deux zones indexables et la zone courte est exclue.
+        Assert.Single(urls);
+        Assert.Contains(urls, static url => url.RelativePath == "/fr/park/park-1/visible-park/zone/zone-1/zone-enfants");
+        Assert.DoesNotContain(urls, static url => url.RelativePath == "/fr/park/park-1/visible-park/zones");
+        Assert.DoesNotContain(urls, static url => url.RelativePath.Contains("zone-2", StringComparison.OrdinalIgnoreCase));
         parkRepository.VerifyAll();
         zoneRepository.VerifyAll();
         itemRepository.VerifyAll();
@@ -1042,13 +1094,24 @@ public sealed class SitemapSectionProvidersTests
             .Setup(repository => repository.GetAllAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
-                new AttractionManufacturer { Id = "manufacturer-visible", Name = "Visible Maker", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+                new AttractionManufacturer { Id = "manufacturer-visible", Name = "Visible Maker", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated, Biography = new List<LocalizedText> { new LocalizedText("fr", new string('a', 320)) } },
                 new AttractionManufacturer { Id = "manufacturer-hidden", Name = "Hidden Maker", IsVisible = false, AdminReviewStatus = AdminReviewStatus.Validated },
             });
+        Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> parkItemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        SetupPublicSitemapParks(parkRepository, Array.Empty<Park>());
+        parkItemRepository
+            .Setup(repository => repository.GetAttractionCountsByManufacturerIdsAsync(
+                It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(new[] { "manufacturer-visible" })),
+                It.IsAny<CancellationToken>(),
+                false))
+            .ReturnsAsync(new Dictionary<string, int> { ["manufacturer-visible"] = 3 });
         ReferencesSitemapSectionProvider provider = new ReferencesSitemapSectionProvider(
             operatorRepository.Object,
             founderRepository.Object,
-            manufacturerRepository.Object);
+            manufacturerRepository.Object,
+            parkRepository.Object,
+            parkItemRepository.Object);
         SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr" } };
 
         IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
@@ -1058,6 +1121,58 @@ public sealed class SitemapSectionProvidersTests
         operatorRepository.VerifyAll();
         founderRepository.VerifyAll();
         manufacturerRepository.VerifyAll();
+        parkRepository.VerifyAll();
+        parkItemRepository.VerifyAll();
+    }
+
+    [Fact]
+    public async Task ReferencesProvider_WhenReferenceHasTooFewLinks_ShouldSkipReferenceUrl()
+    {
+        Mock<IParkOperatorRepository> operatorRepository = new Mock<IParkOperatorRepository>(MockBehavior.Strict);
+        Mock<IParkFounderRepository> founderRepository = new Mock<IParkFounderRepository>(MockBehavior.Strict);
+        Mock<IAttractionManufacturerRepository> manufacturerRepository = new Mock<IAttractionManufacturerRepository>(MockBehavior.Strict);
+        operatorRepository
+            .Setup(repository => repository.GetAllAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new ParkOperator { Id = "operator-1", Name = "Big Operator", AdminReviewStatus = AdminReviewStatus.Validated, Description = new List<LocalizedText> { new LocalizedText("fr", new string('a', 320)) } },
+            });
+        founderRepository
+            .Setup(repository => repository.GetAllAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new ParkFounder { Id = "founder-1", Name = "Jane Founder", Biography = new List<LocalizedText> { new LocalizedText("fr", new string('b', 320)) } },
+            });
+        manufacturerRepository
+            .Setup(repository => repository.GetAllAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<AttractionManufacturer>());
+        Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> parkItemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        SetupPublicSitemapParks(parkRepository, new[]
+        {
+            new Park { Id = "park-1", Name = "Park One", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated, OperatorId = "operator-1", FounderId = "founder-1" },
+            new Park { Id = "park-2", Name = "Park Two", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated, OperatorId = "operator-1", FounderId = "founder-1" },
+            new Park { Id = "park-3", Name = "Park Three", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated, OperatorId = "operator-1" },
+        });
+        ReferencesSitemapSectionProvider provider = new ReferencesSitemapSectionProvider(
+            operatorRepository.Object,
+            founderRepository.Object,
+            manufacturerRepository.Object,
+            parkRepository.Object,
+            parkItemRepository.Object);
+        SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr" } };
+
+        IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
+
+        // Exploitant : 3 parcs publics et description réelle -> indexable.
+        // Fondateur : seulement 2 parcs publics -> exclu malgré la biographie.
+        Assert.Contains(urls, static url => url.RelativePath == "/fr/park-operator/operator-1/big-operator");
+        Assert.DoesNotContain(urls, static url => url.RelativePath.Contains("founder-1", StringComparison.OrdinalIgnoreCase));
+        operatorRepository.VerifyAll();
+        founderRepository.VerifyAll();
+        manufacturerRepository.VerifyAll();
+        parkRepository.VerifyAll();
+        parkItemRepository.VerifyAll();
     }
 
     [Fact]
@@ -1194,7 +1309,7 @@ public sealed class SitemapSectionProvidersTests
     }
 
     [Fact]
-    public async Task HistoryTimelinesProvider_WhenOnlyItemLifecycleDatesExist_ShouldKeepItemTimelineWithoutParkExplorer()
+    public async Task HistoryTimelinesProvider_WhenOnlyItemLifecycleDatesExist_ShouldSkipItemTimelineWithoutSubstance()
     {
         DateTime updatedAtUtc = new DateTime(2026, 4, 6, 0, 0, 0, DateTimeKind.Utc);
         Park[] parks = new[]
@@ -1242,9 +1357,86 @@ public sealed class SitemapSectionProvidersTests
 
         IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
 
+        // Les événements automatiques de cycle de vie n'ont aucun résumé :
+        // sans substance rédactionnelle, la chronologie sort du sitemap.
+        Assert.Empty(urls);
+        historyRepository.VerifyAll();
+        parkRepository.VerifyAll();
+        itemRepository.VerifyAll();
+    }
+
+    [Fact]
+    public async Task HistoryTimelinesProvider_WhenItemEventsHaveSummaries_ShouldReturnItemTimelineOnlyInSubstantiveLanguages()
+    {
+        DateTime updatedAtUtc = new DateTime(2026, 4, 7, 0, 0, 0, DateTimeKind.Utc);
+        HistoryEvent[] events = new[]
+        {
+            new HistoryEvent
+            {
+                Id = "item-opening",
+                Key = "item-opening",
+                EntityType = HistoryEntityType.ParkItem,
+                OwnerId = "item-1",
+                ParkId = "park-1",
+                ParkItemId = "item-1",
+                ContextParkId = "park-1",
+                Year = 1987,
+                EventType = ParkItemHistoryEventType.Opening.ToString(),
+                IsVisible = true,
+                UpdatedAtUtc = updatedAtUtc,
+                Summaries = new List<LocalizedText> { new LocalizedText("fr", new string('a', 200)) },
+            },
+            new HistoryEvent
+            {
+                Id = "item-refurbishment",
+                Key = "item-refurbishment",
+                EntityType = HistoryEntityType.ParkItem,
+                OwnerId = "item-1",
+                ParkId = "park-1",
+                ParkItemId = "item-1",
+                ContextParkId = "park-1",
+                Year = 1990,
+                EventType = ParkItemHistoryEventType.Refurbishment.ToString(),
+                IsVisible = true,
+                UpdatedAtUtc = updatedAtUtc,
+                Summaries = new List<LocalizedText> { new LocalizedText("fr", new string('b', 200)) },
+            },
+        };
+        Park[] parks = new[]
+        {
+            new Park { Id = "park-1", Name = "Mirapolis", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+        };
+        ParkItem[] items = new[]
+        {
+            new ParkItem { Id = "item-1", ParkId = "park-1", Name = "Mira Looping", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+        };
+        Mock<IHistoryEventRepository> historyRepository = new Mock<IHistoryEventRepository>(MockBehavior.Strict);
+        Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        historyRepository
+            .Setup(repository => repository.GetPublicVisibleEventsAsync(50000, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(events);
+        itemRepository
+            .Setup(repository => repository.GetByIdsAsync(It.Is<IReadOnlyCollection<string>>(ids => ids.SequenceEqual(new[] { "item-1" })), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(items);
+        parkRepository
+            .Setup(repository => repository.GetByIdsAsync(It.Is<IEnumerable<string>>(ids => ids.OrderBy(id => id).SequenceEqual(new[] { "park-1" })), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(parks);
+        SetupPublicHistorySitemapParks(parkRepository, parks);
+        SetupPublicSitemapItems(itemRepository, items);
+        HistoryTimelinesSitemapSectionProvider provider = new HistoryTimelinesSitemapSectionProvider(
+            historyRepository.Object,
+            parkRepository.Object,
+            itemRepository.Object);
+        SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr", "en" } };
+
+        IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
+
+        // Substance cumulée FR : 400 caractères >= 300 -> chronologie émise en
+        // FR uniquement ; aucun résumé EN -> pas d'URL EN.
         Assert.Single(urls);
-        Assert.DoesNotContain(urls, static url => url.RelativePath == "/fr/park/park-1/mirapolis/history");
-        Assert.Contains(urls, url => url.RelativePath == "/fr/park/park-1/mirapolis/item/item-1/mira-looping/history" && url.LastModifiedUtc == updatedAtUtc);
+        Assert.Contains(urls, static url => url.RelativePath == "/fr/park/park-1/mirapolis/item/item-1/mira-looping/history");
+        Assert.DoesNotContain(urls, static url => url.RelativePath.Contains("/en/", StringComparison.OrdinalIgnoreCase));
         historyRepository.VerifyAll();
         parkRepository.VerifyAll();
         itemRepository.VerifyAll();

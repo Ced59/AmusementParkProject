@@ -14,4 +14,11 @@ public sealed class StandaloneAttractionHistoryTimelineResult
     public HistoryTimelinePaginationResult? Pagination { get; init; }
 
     public IReadOnlyCollection<HistoryTimelinePageRangeResult> PageRanges { get; init; } = Array.Empty<HistoryTimelinePageRangeResult>();
+
+    /// <summary>
+    /// Longueurs normalisees cumulees des resumes de tous les evenements de
+    /// la chronologie (avant pagination), par langue exacte. Consomme par le
+    /// front pour appliquer le predicat de substance SEO partage.
+    /// </summary>
+    public IReadOnlyDictionary<string, int> SummaryLengthsByLanguage { get; init; } = new Dictionary<string, int>();
 }

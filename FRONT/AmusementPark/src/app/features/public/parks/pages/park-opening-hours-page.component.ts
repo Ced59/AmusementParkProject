@@ -149,7 +149,8 @@ export class ParkOpeningHoursPageComponent implements OnInit {
         this.router.url,
         currentData.calendar.days.length,
         currentData.parkImageId,
-        buildPublicRoutePath(buildPublicParkOpeningHoursRouteCommands(routeTarget)));
+        buildPublicRoutePath(buildPublicParkOpeningHoursRouteCommands(routeTarget)),
+        currentData.calendar.firstDate != null || (currentData.calendar.weeklyRules?.length ?? 0) > 0);
     });
   }
 

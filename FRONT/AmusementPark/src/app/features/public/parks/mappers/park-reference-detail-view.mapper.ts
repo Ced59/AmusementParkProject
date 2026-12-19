@@ -4,6 +4,7 @@ import { ParkFounder } from '@app/models/parks/park-founder';
 import { ParkItemAdminRow } from '@app/models/parks/park-item-admin-row';
 import { ParkOperator } from '@app/models/parks/park-operator';
 import { ParkReferenceContactDetails } from '@app/models/parks/park-reference-contact-details';
+import { measureLocalizedDescriptionLengths } from '@core/seo/seo-page-value-policy';
 import { PaginationContract } from '@shared/models/contracts';
 import { getParkItemTypeTranslationKey } from '@shared/utils/display/display-label.helpers';
 import { resolveLocalizedValue } from '@shared/utils/localization';
@@ -48,6 +49,8 @@ export function mapParkFounderToReferenceDetailViewModel(
     name: founder.name?.trim() ?? '',
     legalName: null,
     richDescription: normalizeOptionalString(resolveLocalizedValue(founder.biography, currentLanguage) ?? null),
+    linkCount: founder.parkCount ?? 0,
+    descriptionLengthByLanguage: measureLocalizedDescriptionLengths(founder.biography),
     badgeKey: 'parks.reference.founder.badge',
     titleKey: 'parks.reference.founder.title',
     descriptionTitleKey: 'parks.reference.founder.descriptionTitle',
@@ -79,6 +82,8 @@ export function mapParkOperatorToReferenceDetailViewModel(
     name: operator.name?.trim() ?? '',
     legalName: normalizeOptionalString(operator.legalName),
     richDescription: normalizeOptionalString(resolveLocalizedValue(operator.description, currentLanguage) ?? null),
+    linkCount: operator.parkCount ?? 0,
+    descriptionLengthByLanguage: measureLocalizedDescriptionLengths(operator.description),
     badgeKey: 'parks.reference.operator.badge',
     titleKey: 'parks.reference.operator.title',
     descriptionTitleKey: 'parks.reference.operator.descriptionTitle',
@@ -118,6 +123,8 @@ export function mapAttractionManufacturerToReferenceDetailViewModel(
     name: manufacturer.name?.trim() ?? '',
     legalName: normalizeOptionalString(manufacturer.legalName),
     richDescription: normalizeOptionalString(resolveLocalizedValue(manufacturer.biography, currentLanguage) ?? null),
+    linkCount: manufacturer.attractionCount ?? attractionsPagination?.totalItems ?? 0,
+    descriptionLengthByLanguage: measureLocalizedDescriptionLengths(manufacturer.biography),
     badgeKey: 'parks.reference.manufacturer.badge',
     titleKey: 'parks.reference.manufacturer.title',
     descriptionTitleKey: 'parks.reference.manufacturer.descriptionTitle',

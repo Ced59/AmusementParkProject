@@ -1,3 +1,4 @@
+using AmusementPark.Application.Features.Seo.Services;
 using AmusementPark.Core.Domain.Parks;
 using AmusementPark.Core.Domain.Images;
 using AmusementPark.Core.Domain.Videos;
@@ -8,7 +9,8 @@ public sealed record PublicSeoParkZoneSnapshot(
     string Id,
     string ParkId,
     string Name,
-    bool IsVisible)
+    bool IsVisible,
+    IReadOnlyDictionary<string, int>? DescriptionLengthByLanguage = null)
 {
     public static PublicSeoParkZoneSnapshot? FromParkZone(ParkZone? zone)
     {
@@ -21,7 +23,8 @@ public sealed record PublicSeoParkZoneSnapshot(
             zone.Id.Trim(),
             zone.ParkId.Trim(),
             zone.Name ?? string.Empty,
-            zone.IsVisible);
+            zone.IsVisible,
+            SeoPageValuePolicy.MeasureLocalizedDescriptionLengths(zone.Descriptions));
     }
 
     public static IReadOnlyCollection<PublicSeoParkZoneSnapshot> FromParkZones(IEnumerable<ParkZone?> zones)
