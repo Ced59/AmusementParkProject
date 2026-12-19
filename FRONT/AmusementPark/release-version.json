@@ -1,6 +1,20 @@
 {
-  "version": "6.0.107",
+  "version": "6.0.108",
   "history": [
+    {
+      "version": "6.0.108",
+      "releasedAt": "2026-12-19",
+      "labels": {
+        "fr": "Le bouton de thème affiche le bon état dès le premier affichage, sans clignotement",
+        "en": "The theme button shows the right state from the first paint, with no flicker",
+        "de": "Der Theme-Button zeigt von Anfang an den richtigen Zustand, ganz ohne Flackern",
+        "nl": "De themaknop toont meteen de juiste stand, zonder flikkering",
+        "it": "Il pulsante del tema mostra subito lo stato giusto, senza sfarfallio",
+        "es": "El botón de tema muestra el estado correcto desde el primer momento, sin parpadeo",
+        "pl": "Przycisk motywu od razu pokazuje właściwy stan, bez migotania",
+        "pt": "O botão de tema mostra o estado certo desde o primeiro instante, sem piscar"
+      }
+    },
     {
       "version": "6.0.107",
       "releasedAt": "2026-12-19",
