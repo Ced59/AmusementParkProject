@@ -46,7 +46,7 @@ public sealed class ParkOpeningHoursSitemapSectionProvider : ISitemapSectionProv
             if (!park.Status.CanHaveCurrentOpeningHours()
                 || string.IsNullOrWhiteSpace(park.Id)
                 || !summaries.TryGetValue(park.Id, out ParkOpeningHoursScheduleSummary? summary)
-                || !summary.HasScheduleData)
+                || !SeoPageValuePolicy.IsParkOpeningHoursIndexable(summary.HasScheduleData))
             {
                 continue;
             }

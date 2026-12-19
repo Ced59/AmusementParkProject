@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 
 import { CanonicalUrlService } from '@core/seo/canonical-url.service';
 import { JsonLdService } from '@core/seo/json-ld.service';
-import { isHistoryTimelineIndexable } from '@core/seo/seo-page-value-policy';
+import { isCollectionIndexable, isHistoryTimelineIndexable } from '@core/seo/seo-page-value-policy';
 import { buildPublicRoutePath, buildPublicStandaloneAttractionRouteCommands } from '@shared/utils/routing/public-detail-route.helpers';
 import { HistoryTimelinePageViewModel } from '../models/history-view.model';
 
@@ -33,7 +33,10 @@ export class HistoryStandaloneBreadcrumbSeoService {
   apply(timeline: HistoryTimelinePageViewModel, language: string, url: string, canonicalPath: string | null): void {
     const attraction = timeline.standaloneAttraction;
     const totalEvents: number = timeline.pagination?.totalItems ?? timeline.events.length;
-    if (!isHistoryTimelineIndexable(totalEvents, url) || !attraction?.id || !attraction.name || !canonicalPath) {
+    const isIndexable: boolean = timeline.summaryLengthsByLanguage
+      ? isHistoryTimelineIndexable(totalEvents, timeline.summaryLengthsByLanguage[language] ?? 0, url)
+      : !url.includes('?') && isCollectionIndexable(totalEvents);
+    if (!isIndexable || !attraction?.id || !attraction.name || !canonicalPath) {
       return;
     }
 

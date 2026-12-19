@@ -54,7 +54,9 @@ export class ParkZonePageComponent implements OnInit {
           parkName: currentPage.parkName,
           zoneId: this.currentZoneId,
           zoneName: currentPage.zoneName
-        }))
+        })),
+        currentPage.zoneDescriptionLength,
+        currentPage.zoneDescriptionLengthByLanguage
       );
     });
   }

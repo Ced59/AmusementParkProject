@@ -30,6 +30,8 @@ function createComponent(zones: ParkZoneOverviewCardViewModel[]): ParkZonesViewC
     parkLink: null,
     itemsLink: null,
     zoneCount: zones.length,
+    indexableZoneCount: zones.length,
+    indexableZoneCountByLanguage: {},
     totalItems: zones.length * 4,
     zones
   };

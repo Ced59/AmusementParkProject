@@ -1,6 +1,20 @@
 {
-  "version": "6.0.101",
+  "version": "6.0.102",
   "history": [
+    {
+      "version": "6.0.102",
+      "releasedAt": "2026-12-19",
+      "labels": {
+        "fr": "Zones, histoires et références de parcs mieux ciblées dans les moteurs de recherche",
+        "en": "Park zones, histories and references better targeted in search engines",
+        "de": "Parkbereiche, Geschichten und Referenzen in Suchmaschinen besser ausgerichtet",
+        "nl": "Parkzones, geschiedenissen en referenties beter gericht in zoekmachines",
+        "it": "Zone, storie e riferimenti dei parchi meglio mirati nei motori di ricerca",
+        "es": "Zonas, historias y referencias de parques mejor orientadas en los buscadores",
+        "pl": "Strefy, historie i referencje parków lepiej ukierunkowane w wyszukiwarkach",
+        "pt": "Zonas, histórias e referências de parques melhor direcionadas nos motores de busca"
+      }
+    },
     {
       "version": "6.0.101",
       "releasedAt": "2026-12-19",

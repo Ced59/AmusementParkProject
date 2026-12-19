@@ -10,6 +10,7 @@ using AmusementPark.Application.Features.Seo.Services;
 using AmusementPark.Application.Features.StandaloneAttractions.Ports;
 using AmusementPark.Core.Domain.History;
 using AmusementPark.Core.Domain.Parks;
+using AmusementPark.Core.Localization;
 using Moq;
 using Xunit;
 
@@ -41,8 +42,8 @@ public sealed class StandaloneAttractionHistorySitemapSectionProviderTests
 
     [Theory]
     [InlineData(null, 0)]
-    [InlineData("2015", 2)]
-    public async Task GetUrlsAsync_ShouldRequireTwoStandaloneAttractionHistoryEvents(
+    [InlineData("2015", 0)]
+    public async Task GetUrlsAsync_WhenStandaloneAttractionHasOnlyLifecycleDates_ShouldReturnNoUrl(
         string? closingDateText,
         int expectedUrlCount)
     {
@@ -109,6 +110,109 @@ public sealed class StandaloneAttractionHistorySitemapSectionProviderTests
                 url.Priority == 0.70m);
             Assert.Contains(urls, static url => url.RelativePath == "/en/attraction/standalone-1/pendolino/history");
         }
+        historyRepository.VerifyAll();
+        parkRepository.VerifyAll();
+        itemRepository.VerifyAll();
+        standaloneAttractionRepository.VerifyAll();
+    }
+
+    [Fact]
+    public async Task GetUrlsAsync_WhenStandaloneAttractionEventsHaveSummaries_ShouldReturnTimelineInSubstantiveLanguages()
+    {
+        DateTime updatedAtUtc = new DateTime(2026, 8, 20, 0, 0, 0, DateTimeKind.Utc);
+        StandaloneAttraction attraction = new StandaloneAttraction
+        {
+            Id = "standalone-1",
+            Name = "Pendolino",
+            Type = ParkItemType.RollerCoaster,
+            IsVisible = true,
+            AdminReviewStatus = AdminReviewStatus.Validated,
+            UpdatedAtUtc = updatedAtUtc,
+            AttractionDetails = new AttractionDetails
+            {
+                OpeningDateText = "2007",
+                ClosingDateText = "2015",
+            },
+        };
+        HistoryEvent[] events = new[]
+        {
+            new HistoryEvent
+            {
+                Id = "standalone-opening",
+                Key = "standalone-opening",
+                EntityType = HistoryEntityType.StandaloneAttraction,
+                OwnerId = "standalone-1",
+                Year = 2007,
+                IsVisible = true,
+                UpdatedAtUtc = updatedAtUtc,
+                Summaries = new List<LocalizedText>
+                {
+                    new LocalizedText("fr", new string('a', 200)),
+                    new LocalizedText("en", new string('a', 200)),
+                },
+            },
+            new HistoryEvent
+            {
+                Id = "standalone-closing",
+                Key = "standalone-closing",
+                EntityType = HistoryEntityType.StandaloneAttraction,
+                OwnerId = "standalone-1",
+                Year = 2015,
+                IsVisible = true,
+                UpdatedAtUtc = updatedAtUtc,
+                Summaries = new List<LocalizedText>
+                {
+                    new LocalizedText("fr", new string('b', 200)),
+                    new LocalizedText("en", new string('b', 200)),
+                },
+            },
+        };
+
+        Mock<IHistoryEventRepository> historyRepository = new Mock<IHistoryEventRepository>(MockBehavior.Strict);
+        Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        Mock<IStandaloneAttractionRepository> standaloneAttractionRepository = new Mock<IStandaloneAttractionRepository>(MockBehavior.Strict);
+
+        historyRepository
+            .Setup(repository => repository.GetPublicVisibleEventsAsync(50000, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(events);
+        SetupEmptyPublicHistoryParks(parkRepository);
+        SetupEmptyPublicHistoryItems(itemRepository);
+        standaloneAttractionRepository
+            .Setup(repository => repository.GetPublicSitemapCandidatesAsync(50000, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { attraction });
+        itemRepository
+            .Setup(repository => repository.GetByIdsAsync(
+                It.Is<IReadOnlyCollection<string>>(ids => ids.Count == 0),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<ParkItem>());
+        standaloneAttractionRepository
+            .Setup(repository => repository.GetByIdsAsync(
+                It.Is<IReadOnlyCollection<string>>(ids => ids.SequenceEqual(new[] { "standalone-1" })),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { attraction });
+        parkRepository
+            .Setup(repository => repository.GetByIdsAsync(
+                It.Is<IEnumerable<string>>(ids => !ids.Any()),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<Park>());
+
+        HistoryTimelinesSitemapSectionProvider provider = new HistoryTimelinesSitemapSectionProvider(
+            historyRepository.Object,
+            parkRepository.Object,
+            itemRepository.Object,
+            standaloneAttractionRepository.Object);
+
+        IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(
+            new SitemapGenerationContext { SupportedLanguages = new[] { "fr", "en" } },
+            CancellationToken.None);
+
+        Assert.Equal(2, urls.Count);
+        Assert.Contains(urls, static url =>
+            url.RelativePath == "/fr/attraction/standalone-1/pendolino/history" &&
+            url.ChangeFrequency == "monthly" &&
+            url.Priority == 0.70m);
+        Assert.Contains(urls, static url => url.RelativePath == "/en/attraction/standalone-1/pendolino/history");
         historyRepository.VerifyAll();
         parkRepository.VerifyAll();
         itemRepository.VerifyAll();

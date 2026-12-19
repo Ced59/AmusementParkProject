@@ -7,10 +7,10 @@ internal static class HistoryTimelineIndexabilityResolver
 {
     public static HistoryTimelineIndexability Resolve(HistorySitemapResolvedData resolvedData)
     {
-        Dictionary<string, int> parkEventCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        Dictionary<string, int> parentParkItemEventCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        Dictionary<string, int> parkItemEventCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        Dictionary<string, int> standaloneAttractionEventCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, List<HistoryEvent>> parkEvents = new Dictionary<string, List<HistoryEvent>>(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, List<HistoryEvent>> parentParkItemEvents = new Dictionary<string, List<HistoryEvent>>(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, List<HistoryEvent>> parkItemEvents = new Dictionary<string, List<HistoryEvent>>(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, List<HistoryEvent>> standaloneAttractionEvents = new Dictionary<string, List<HistoryEvent>>(StringComparer.OrdinalIgnoreCase);
 
         foreach (HistoryEvent historyEvent in resolvedData.Events)
         {
@@ -18,7 +18,7 @@ internal static class HistoryTimelineIndexabilityResolver
             {
                 if (resolvedData.PublicParkById.ContainsKey(historyEvent.OwnerId))
                 {
-                    IncrementCount(parkEventCounts, historyEvent.OwnerId);
+                    AddEvent(parkEvents, historyEvent.OwnerId, historyEvent);
                 }
 
                 continue;
@@ -28,7 +28,7 @@ internal static class HistoryTimelineIndexabilityResolver
             {
                 if (resolvedData.PublicStandaloneAttractionById.ContainsKey(historyEvent.OwnerId))
                 {
-                    IncrementCount(standaloneAttractionEventCounts, historyEvent.OwnerId);
+                    AddEvent(standaloneAttractionEvents, historyEvent.OwnerId, historyEvent);
                 }
 
                 continue;
@@ -37,33 +37,35 @@ internal static class HistoryTimelineIndexabilityResolver
             if (resolvedData.PublicItemById.TryGetValue(historyEvent.OwnerId, out ParkItem? item) &&
                 resolvedData.PublicParkById.ContainsKey(item.ParkId))
             {
-                IncrementCount(parkItemEventCounts, historyEvent.OwnerId);
+                AddEvent(parkItemEvents, historyEvent.OwnerId, historyEvent);
             }
 
             string? parentParkId = ResolveParentParkId(resolvedData, historyEvent);
             if (parentParkId is not null)
             {
-                IncrementCount(parentParkItemEventCounts, parentParkId);
+                AddEvent(parentParkItemEvents, parentParkId, historyEvent);
             }
         }
 
-        HashSet<string> indexableParkIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (string parkId in parkEventCounts.Keys.Concat(parentParkItemEventCounts.Keys).Distinct(StringComparer.OrdinalIgnoreCase))
+        Dictionary<string, IReadOnlyCollection<string>> parkLanguagesById = new Dictionary<string, IReadOnlyCollection<string>>(StringComparer.OrdinalIgnoreCase);
+        foreach (string parkId in parkEvents.Keys.Concat(parentParkItemEvents.Keys).Distinct(StringComparer.OrdinalIgnoreCase))
         {
-            int ownEventCount = parkEventCounts.GetValueOrDefault(parkId);
-            int visibleEventCount = ownEventCount > 0
-                ? ownEventCount
-                : parentParkItemEventCounts.GetValueOrDefault(parkId);
-            if (SeoPageValuePolicy.IsCollectionIndexable(visibleEventCount))
+            // Groupe retenu pour le parc, comme le comptage historique : ses
+            // propres evenements s'il en a, sinon ceux de ses elements.
+            IReadOnlyCollection<HistoryEvent> visibleEvents = parkEvents.TryGetValue(parkId, out List<HistoryEvent>? ownEvents) && ownEvents.Count > 0
+                ? ownEvents
+                : parentParkItemEvents.GetValueOrDefault(parkId) ?? new List<HistoryEvent>();
+            IReadOnlyCollection<string> indexableLanguages = ResolveIndexableLanguages(resolvedData.Languages, visibleEvents);
+            if (indexableLanguages.Count > 0)
             {
-                indexableParkIds.Add(parkId);
+                parkLanguagesById[parkId] = indexableLanguages;
             }
         }
 
         return new HistoryTimelineIndexability(
-            indexableParkIds,
-            ResolveIndexableOwnerIds(parkItemEventCounts),
-            ResolveIndexableOwnerIds(standaloneAttractionEventCounts));
+            parkLanguagesById,
+            ResolveIndexableLanguagesByOwner(resolvedData.Languages, parkItemEvents),
+            ResolveIndexableLanguagesByOwner(resolvedData.Languages, standaloneAttractionEvents));
     }
 
     public static string? ResolveParentParkId(HistorySitemapResolvedData resolvedData, HistoryEvent historyEvent)
@@ -80,16 +82,41 @@ internal static class HistoryTimelineIndexabilityResolver
         return parkId is not null && resolvedData.PublicParkById.ContainsKey(parkId) ? parkId : null;
     }
 
-    private static HashSet<string> ResolveIndexableOwnerIds(IReadOnlyDictionary<string, int> eventCounts)
+    private static Dictionary<string, IReadOnlyCollection<string>> ResolveIndexableLanguagesByOwner(
+        IReadOnlyCollection<string> languages,
+        Dictionary<string, List<HistoryEvent>> eventsByOwnerId)
     {
-        return eventCounts
-            .Where(static pair => SeoPageValuePolicy.IsCollectionIndexable(pair.Value))
-            .Select(static pair => pair.Key)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, IReadOnlyCollection<string>> languagesById = new Dictionary<string, IReadOnlyCollection<string>>(StringComparer.OrdinalIgnoreCase);
+        foreach (KeyValuePair<string, List<HistoryEvent>> ownerEvents in eventsByOwnerId)
+        {
+            IReadOnlyCollection<string> indexableLanguages = ResolveIndexableLanguages(languages, ownerEvents.Value);
+            if (indexableLanguages.Count > 0)
+            {
+                languagesById[ownerEvents.Key] = indexableLanguages;
+            }
+        }
+
+        return languagesById;
     }
 
-    private static void IncrementCount(Dictionary<string, int> counts, string id)
+    private static IReadOnlyCollection<string> ResolveIndexableLanguages(IReadOnlyCollection<string> languages, IReadOnlyCollection<HistoryEvent> events)
     {
-        counts[id] = counts.GetValueOrDefault(id) + 1;
+        IReadOnlyDictionary<string, int> summaryLengths = SeoPageValuePolicy.MeasureHistoryTimelineSummaryLengths(events);
+        return languages
+            .Where(language => SeoPageValuePolicy.IsHistoryTimelineIndexable(
+                events.Count,
+                summaryLengths.GetValueOrDefault(language, 0)))
+            .ToList();
+    }
+
+    private static void AddEvent(Dictionary<string, List<HistoryEvent>> eventsByOwnerId, string ownerId, HistoryEvent historyEvent)
+    {
+        if (!eventsByOwnerId.TryGetValue(ownerId, out List<HistoryEvent>? ownerEvents))
+        {
+            ownerEvents = new List<HistoryEvent>();
+            eventsByOwnerId[ownerId] = ownerEvents;
+        }
+
+        ownerEvents.Add(historyEvent);
     }
 }
