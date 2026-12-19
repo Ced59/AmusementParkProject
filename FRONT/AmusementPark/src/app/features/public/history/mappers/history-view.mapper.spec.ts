@@ -29,6 +29,44 @@ describe('history-view.mapper', () => {
     });
   }
 
+  it('deduplicates article sources shared by the article content and its event', () => {
+    const article = createStandaloneArticle();
+    article.event.sources = [
+      { label: 'Official site', url: 'https://example.com/history' },
+      { label: 'Press archive', url: 'https://example.com/press' }
+    ];
+    article.event.article!.sources = [
+      { label: 'Official site (duplicate)', url: 'https://example.com/history/' },
+      { label: 'Book', url: 'https://example.com/book' }
+    ];
+
+    const view = mapHistoryArticleToViewModel(article, 'en')!;
+
+    expect(view.sources.map((source) => source.url)).toEqual([
+      'https://example.com/history/',
+      'https://example.com/book',
+      'https://example.com/press'
+    ]);
+  });
+
+  it('keeps article sources that differ only by URL fragment', () => {
+    const article = createStandaloneArticle();
+    article.event.sources = [
+      { label: 'History section', url: 'https://example.com/#/history' },
+      { label: 'Archives section', url: 'https://example.com/#/archives' }
+    ];
+    article.event.article!.sources = [
+      { label: 'History section (duplicate)', url: 'https://example.com/#/history' }
+    ];
+
+    const view = mapHistoryArticleToViewModel(article, 'en')!;
+
+    expect(view.sources.map((source) => source.url)).toEqual([
+      'https://example.com/#/history',
+      'https://example.com/#/archives'
+    ]);
+  });
+
   it('does not manufacture a standalone article route without a resolved owner name', () => {
     const article = createStandaloneArticle();
     article.standaloneAttraction = null;

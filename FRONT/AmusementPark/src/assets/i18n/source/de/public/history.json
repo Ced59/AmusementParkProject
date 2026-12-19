@@ -10,7 +10,7 @@
       "datePeriod": "Von {{start}} bis {{end}}", "dateFrom": "Seit {{date}}", "dateUntil": "Bis {{date}}",
       "dateQualifiers": { "Early": "Anfang {{date}}", "Mid": "Mitte {{date}}", "Late": "Ende {{date}}", "Before": "Vor {{date}}", "After": "Nach {{date}}", "Circa": "Um {{date}}" },
       "dateConfidence": { "Estimated": "{{date}} (geschätzt)", "Disputed": "{{date}} (umstritten)" }, "readNarrative": "Die ganze Geschichte lesen", "currentNameFallback": "Der heutige Name wird angezeigt, da kein historischer Name belegt ist.",
-      "timelineSummary": "Zusammenfassung der Zeitleiste", "documentedEvents": "belegte Ereignisse", "page": "Seite", "visibleOnPage": "hier angezeigt", "timelineAria": "Historische Zeitleiste des Parks",
+      "timelineSummary": "Zusammenfassung der Zeitleiste", "documentedEvents": "belegte Ereignisse", "page": "Seite", "visibleOnPage": "hier angezeigt", "timelineAria": "Historische Zeitleiste des Parks", "decadeNavigation": "Navigation nach Jahrzehnten", "decadeLabel": "{{decade}}er Jahre",
       "change": "Belegte Veränderung", "unknownValue": "Unbekannter Wert", "sourcesCount": "{{count}} Quelle(n)", "noEventsTitle": "Keine Ereignisse auf dieser Seite", "noEventsMessage": "Die Geschichte des Parks wächst, sobald neue Belege geprüft sind.",
       "paginationAria": "Seitennavigation der Zeitleiste", "previous": "Zurück", "next": "Weiter", "pageOf": "Seite {{current}} von {{total}}",
       "snapshotKicker": "Zeitreise", "snapshotTitle": "{{park}} im Jahr {{year}}", "snapshotDescription": "Eine vorsichtige Rekonstruktion dessen, was {{year}} geöffnet und bekannt war – ausschließlich anhand verfügbarer Belege.",

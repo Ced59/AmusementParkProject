@@ -1,6 +1,20 @@
 {
-  "version": "6.0.101",
+  "version": "6.0.103",
   "history": [
+    {
+      "version": "6.0.103",
+      "releasedAt": "2026-12-19",
+      "labels": {
+        "fr": "La frise historique se parcourt par décennie et ses étiquettes sont traduites",
+        "en": "The history timeline can be browsed by decade with translated labels",
+        "de": "Die Geschichts-Zeitleiste lässt sich nach Jahrzehnten durchsuchen, mit übersetzten Bezeichnungen",
+        "nl": "De geschiedenislijn blader je per decennium, met vertaalde labels",
+        "it": "La linea del tempo storica si esplora per decennio, con etichette tradotte",
+        "es": "La línea de tiempo histórica se recorre por décadas, con etiquetas traducidas",
+        "pl": "Oś czasu historii przeglądasz według dekad, z przetłumaczonymi etykietami",
+        "pt": "A linha do tempo histórica explora-se por década, com etiquetas traduzidas"
+      }
+    },
     {
       "version": "6.0.101",
       "releasedAt": "2026-12-19",

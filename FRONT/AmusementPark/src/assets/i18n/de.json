@@ -6783,6 +6783,8 @@
       "page": "Seite",
       "visibleOnPage": "hier angezeigt",
       "timelineAria": "Historische Zeitleiste des Parks",
+      "decadeNavigation": "Navigation nach Jahrzehnten",
+      "decadeLabel": "{{decade}}er Jahre",
       "change": "Belegte Veränderung",
       "unknownValue": "Unbekannter Wert",
       "sourcesCount": "{{count}} Quelle(n)",

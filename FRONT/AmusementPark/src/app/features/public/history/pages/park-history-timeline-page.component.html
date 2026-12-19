@@ -74,10 +74,20 @@
         </article>
       </section>
 
+      @if (decadeAnchors(currentTimeline).length > 1) {
+        <nav class="history-decade-nav" [attr.aria-label]="'history.explorer.decadeNavigation' | translate">
+          @for (anchor of decadeAnchors(currentTimeline); track anchor.decade) {
+            <button type="button" class="history-decade-nav__chip" (click)="scrollToDecade(anchor)">
+              {{ 'history.explorer.decadeLabel' | translate: { decade: anchor.decade } }}
+            </button>
+          }
+        </nav>
+      }
+
       @if (currentTimeline.events.length > 0) {
         <ol class="canonical-history-timeline" [attr.aria-label]="'history.explorer.timelineAria' | translate">
           @for (event of currentTimeline.events; track eventKey(event, $index)) {
-            <li class="canonical-history-event" [class.canonical-history-event--major]="event.importance === 'Major'">
+            <li class="canonical-history-event" [class.canonical-history-event--major]="event.importance === 'Major'" [attr.id]="eventDecadeAnchorId(currentTimeline, $index)">
               <div class="canonical-history-event__rail" aria-hidden="true"><span></span></div>
               <article>
                 <header class="canonical-history-event__header">
