@@ -1,0 +1,147 @@
+package apf.mobile.infrastructure.visit
+
+import apf.mobile.application.CatalogResult
+import apf.mobile.application.VisitClock
+import apf.mobile.domain.VisitSessionState
+import apf.mobile.domain.VisitTarget
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Instant
+
+class SqliteVisitSessionsTest {
+    private class FakeClock(
+        var instant: Instant = Instant.parse("2026-12-19T09:00:00Z"),
+        var zone: String = "Europe/Paris",
+        var offsetMinutes: Int = 60,
+    ) : VisitClock {
+        override fun now(): Instant = instant
+        override fun timeZoneId(): String = zone
+        override fun utcOffsetMinutesAt(instant: Instant): Int = offsetMinutes
+    }
+
+    private var sequence = 0
+    private fun newId(): String = "11111111-2222-3333-4444-" + (++sequence).toString().padStart(12, '0')
+
+    private fun port(db: FakeVisitSqliteConnection, clock: FakeClock, park: String = "le-fleury") =
+        SqliteVisitSessions(SqliteVisitSessionStore(db), clock, ::newId, park)
+
+    @Test fun migrationFromEmptyV0CreatesV1Schema() = runTest {
+        val db = FakeVisitSqliteConnection()
+        assertEquals(0, db.userVersion)
+        val sessions = port(db, FakeClock())
+        assertEquals(1, db.userVersion)
+        assertEquals(SqliteVisitSessionStore.APPLICATION_ID, db.applicationId)
+        assertNull((sessions.current() as CatalogResult.Data).value)
+        // Reopening an already migrated database is a no-op.
+        port(db, FakeClock())
+        assertEquals(1, db.userVersion)
+    }
+
+    @Test fun doubleStartCreatesExactlyOneSession() = runTest {
+        val db = FakeVisitSqliteConnection()
+        val sessions = port(db, FakeClock())
+        val target = VisitTarget.park("le-fleury")
+        val first = (sessions.start(target) as CatalogResult.Data).value
+        assertEquals(VisitSessionState.ACTIVE, first.state)
+        assertEquals("2026-12-19", first.localDate)
+        assertEquals("Europe/Paris", first.timeZoneId)
+        // Double tap / retry: same session returned, still one stored row.
+        val second = (sessions.start(target) as CatalogResult.Data).value
+        assertEquals(first.id, second.id)
+        assertEquals(1, SqliteVisitSessionStore(db).count())
+        // A draft left by a crash between creation and activation is
+        // recovered and activated by the next explicit start, not duplicated.
+        val db2 = FakeVisitSqliteConnection()
+        val store2 = SqliteVisitSessionStore(db2)
+        val draft = first.copy(state = VisitSessionState.DRAFT, startedAtUtc = null)
+        store2.insert(draft)
+        val recovered = (port(db2, FakeClock()).start(target) as CatalogResult.Data).value
+        assertEquals(draft.id, recovered.id)
+        assertEquals(VisitSessionState.ACTIVE, recovered.state)
+        assertEquals(1, store2.count())
+    }
+
+    @Test fun unsupportedTargetCreatesNothing() = runTest {
+        val db = FakeVisitSqliteConnection()
+        val sessions = port(db, FakeClock())
+        // Another park than the verified pack park.
+        assertEquals(CatalogResult.InvalidResponse, sessions.start(VisitTarget.park("other-park")))
+        // A non-park target kind, even with the right ID.
+        assertEquals(CatalogResult.InvalidResponse, sessions.start(VisitTarget("item", "le-fleury")))
+        assertEquals(0, SqliteVisitSessionStore(db).count())
+        // A second, different target while one session is open is refused too.
+        sessions.start(VisitTarget.park("le-fleury"))
+        assertEquals(CatalogResult.InvalidResponse, sessions.start(VisitTarget.park("other-park")))
+        assertEquals(1, SqliteVisitSessionStore(db).count())
+    }
+
+    @Test fun killAndRecoveryWithoutPackOrNetwork() = runTest {
+        val db = FakeVisitSqliteConnection()
+        val clock = FakeClock()
+        val started = (port(db, clock).start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
+        // "Kill": a brand new port/store instance over the same database
+        // file content recovers the exact persisted session by local read.
+        val recovered = (port(db, clock).current() as CatalogResult.Data).value
+        assertEquals(started, recovered)
+        val paused = (port(db, clock).pause(started.id) as CatalogResult.Data).value
+        assertEquals(VisitSessionState.PAUSED, paused.state)
+        assertEquals(paused, (port(db, clock).current() as CatalogResult.Data).value)
+    }
+
+    @Test fun transitionsArePersistedAndInvalidOnesRefused() = runTest {
+        val db = FakeVisitSqliteConnection()
+        val clock = FakeClock()
+        val sessions = port(db, clock)
+        val started = (sessions.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
+        // Resume an already active session and pause a draft-id are refused.
+        assertEquals(CatalogResult.InvalidResponse, sessions.resume(started.id))
+        assertEquals(CatalogResult.InvalidResponse, sessions.pause("11111111-2222-3333-4444-999999999999"))
+        clock.instant = Instant.parse("2026-12-19T10:00:00Z")
+        val paused = (sessions.pause(started.id) as CatalogResult.Data).value
+        assertEquals(started.id, paused.id)
+        clock.instant = Instant.parse("2026-12-19T11:00:00Z")
+        val resumed = (sessions.resume(started.id) as CatalogResult.Data).value
+        assertEquals(started.startedAtUtc, resumed.startedAtUtc)
+        clock.instant = Instant.parse("2026-12-19T12:00:00Z")
+        val finished = (sessions.finish(started.id) as CatalogResult.Data).value
+        assertEquals(VisitSessionState.FINISHED, finished.state)
+        assertNull((sessions.current() as CatalogResult.Data).value)
+        // A finished session cannot move again; a new explicit start creates
+        // a new session with a new stable ID.
+        assertEquals(CatalogResult.InvalidResponse, sessions.pause(started.id))
+        val next = (sessions.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
+        assertNotEquals(started.id, next.id)
+        assertEquals(2, SqliteVisitSessionStore(db).count())
+    }
+
+    @Test fun dayAndTimeZoneChangeSnapshotAtCreation() = runTest {
+        val db = FakeVisitSqliteConnection()
+        // 23:30 UTC at +01:00 is already 20 December locally.
+        val clock = FakeClock(Instant.parse("2026-12-19T23:30:00Z"), "Europe/Paris", 60)
+        val sessions = port(db, clock)
+        val started = (sessions.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
+        assertEquals("2026-12-20", started.localDate)
+        assertEquals("Europe/Paris", started.timeZoneId)
+        // Travelling west afterwards changes neither the stored date nor the
+        // stored zone of the running session (snapshot, no silent rewrite,
+        // and no automatic finish on a date change).
+        clock.zone = "America/New_York"
+        clock.offsetMinutes = -300
+        clock.instant = Instant.parse("2026-12-20T05:00:00Z")
+        val current = (sessions.current() as CatalogResult.Data).value
+        assertEquals("2026-12-20", current?.localDate)
+        assertEquals("Europe/Paris", current?.timeZoneId)
+        assertEquals(VisitSessionState.ACTIVE, current?.state)
+        // After an explicit finish, a new session snapshots the new zone/day:
+        // 05:00 UTC at -05:00 is still 20 December locally.
+        sessions.finish(started.id)
+        val next = (sessions.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
+        assertEquals("America/New_York", next.timeZoneId)
+        assertEquals("2026-12-20", next.localDate)
+        assertTrue(next.id != started.id)
+    }
+}

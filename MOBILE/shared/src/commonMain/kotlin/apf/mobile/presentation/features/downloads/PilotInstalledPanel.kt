@@ -1,6 +1,8 @@
 package apf.mobile.presentation.features.downloads
 
 import apf.mobile.application.OfflineInstalledRefusal
+import apf.mobile.domain.VisitTarget
+import apf.mobile.presentation.features.visit.VisitSessionStateHolder
 import apf.mobile.presentation.designsystem.components.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -14,6 +16,14 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun PilotInstalledPanel(holder: PilotInstalledStateHolder) {
     val state by holder.state.collectAsState()
+    // IMP-027: local visit session for the exact verified park, when the
+    // pilot composition supplies the port. Created here, owned by this
+    // panel's scope; the catalogue below only renders it.
+    val visitScope = rememberCoroutineScope()
+    val visitHolder = remember(holder, visitScope) {
+        holder.visitSessions?.let { VisitSessionStateHolder(it, VisitTarget.park(holder.parkId), visitScope) }
+    }
+    DisposableEffect(visitHolder) { onDispose { visitHolder?.close() } }
 
     ApfPanel(Modifier.testTag("pilot:installed")) {
         ApfHeading(stringResource(Res.string.pilot_my_downloads))
@@ -26,7 +36,7 @@ internal fun PilotInstalledPanel(holder: PilotInstalledStateHolder) {
                 Text(stringResource(Res.string.pilot_language))
                 Text(stringResource(Res.string.pilot_expiry, verified.expiresAtUtc))
                 Text(stringResource(Res.string.pilot_summary_counts, verified.zoneCount, verified.itemCount))
-                if (verified.items.isNotEmpty()) PilotLocalCatalog(verified)
+                if (verified.items.isNotEmpty()) PilotLocalCatalog(verified, visitHolder)
             }
         }
         state.installed?.let { copy ->

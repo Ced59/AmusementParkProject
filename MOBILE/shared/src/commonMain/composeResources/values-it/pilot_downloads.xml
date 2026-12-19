@@ -114,4 +114,15 @@
     <string name="pilot_plan_rights_absent">Nessuna mappa ufficiale autorizzata in questo download.</string>
     <string name="pilot_plan_fallback">La mappa ufficiale non fa parte dei diritti sui metadati Essential, quindi qui non viene scaricato né mostrato nulla. Usa la mappa dei marcatori o l'elenco, con gli stessi luoghi.</string>
     <string name="pilot_plan_no_gps">Nessuna posizione GPS viene mai disegnata su una mappa non convalidata come georeferenziata.</string>
+    <string name="visit_title">Visita locale</string>
+    <string name="visit_start">Avvia la visita</string>
+    <string name="visit_pause">Metti in pausa</string>
+    <string name="visit_resume">Riprendi la visita</string>
+    <string name="visit_finish">Termina la visita</string>
+    <string name="visit_state_draft">Bozza: non ancora avviata</string>
+    <string name="visit_state_active">Visita in corso</string>
+    <string name="visit_state_paused">Visita in pausa</string>
+    <string name="visit_state_finished">Visita terminata</string>
+    <string name="visit_date">Data locale: %1$s</string>
+    <string name="visit_failed">Impossibile aggiornare la sessione di visita. La sessione salvata è invariata; riprova.</string>
 </resources>

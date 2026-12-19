@@ -1,0 +1,65 @@
+package apf.mobile.presentation.features.visit
+
+import apf.mobile.domain.VisitSessionState
+import apf.mobile.presentation.designsystem.components.*
+import apf.mobile.resources.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * Local visit session panel (IMP-027), shown inside the verified local
+ * catalogue. No session: one explicit « start » tap only, nothing is ever
+ * created automatically. A session recovered at load (for example after a
+ * process kill) is shown with its park, local date and state, with the
+ * bounded actions of this lot: pause, resume, finish. GPS is never used
+ * here: it is not proof of a visit.
+ */
+@Composable
+internal fun VisitSessionPanel(holder: VisitSessionStateHolder, parkName: String) {
+    val state by holder.state.collectAsState()
+    LaunchedEffect(holder) { holder.load() }
+    ApfPanel(Modifier.testTag("visit:panel")) {
+        ApfHeading(stringResource(Res.string.visit_title))
+        Text(parkName, style = MaterialTheme.typography.titleMedium)
+        val session = state.session
+        if (session == null) {
+            if (state.loaded && !state.busy) {
+                ApfAction(stringResource(Res.string.visit_start), true, holder::start,
+                    modifier = Modifier.fillMaxWidth().testTag("visit:start"))
+            }
+        } else {
+            Text(stringResource(Res.string.visit_date, session.localDate),
+                modifier = Modifier.testTag("visit:date"))
+            ApfStatus(stringResource(when (session.state) {
+                VisitSessionState.DRAFT -> Res.string.visit_state_draft
+                VisitSessionState.ACTIVE -> Res.string.visit_state_active
+                VisitSessionState.PAUSED -> Res.string.visit_state_paused
+                VisitSessionState.FINISHED -> Res.string.visit_state_finished
+            }))
+            when (session.state) {
+                VisitSessionState.DRAFT -> ApfAction(stringResource(Res.string.visit_start),
+                    !state.busy, holder::start, modifier = Modifier.testTag("visit:start"))
+                VisitSessionState.ACTIVE -> {
+                    ApfAction(stringResource(Res.string.visit_pause), !state.busy, holder::pause,
+                        primary = false, modifier = Modifier.testTag("visit:pause"))
+                    ApfAction(stringResource(Res.string.visit_finish), !state.busy, holder::finish,
+                        primary = false, modifier = Modifier.testTag("visit:finish"))
+                }
+                VisitSessionState.PAUSED -> {
+                    ApfAction(stringResource(Res.string.visit_resume), !state.busy, holder::resume,
+                        modifier = Modifier.testTag("visit:resume"))
+                    ApfAction(stringResource(Res.string.visit_finish), !state.busy, holder::finish,
+                        primary = false, modifier = Modifier.testTag("visit:finish"))
+                }
+                VisitSessionState.FINISHED -> Unit
+            }
+        }
+        if (state.busy) ApfLoading(stringResource(Res.string.loading))
+        if (state.failed) ApfStatus(stringResource(Res.string.visit_failed))
+    }
+}

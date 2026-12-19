@@ -114,4 +114,15 @@
     <string name="pilot_plan_rights_absent">Brak autoryzowanego oficjalnego planu w tym pobraniu.</string>
     <string name="pilot_plan_fallback">Oficjalny plan nie należy do praw metadanych Essential, więc nic tu nie jest pobierane ani pokazywane. Użyj mapy znaczników lub listy z tymi samymi miejscami.</string>
     <string name="pilot_plan_no_gps">Pozycja GPS nigdy nie jest rysowana na planie niezwalidowanym jako georeferencyjny.</string>
+    <string name="visit_title">Wizyta lokalna</string>
+    <string name="visit_start">Rozpocznij wizytę</string>
+    <string name="visit_pause">Wstrzymaj</string>
+    <string name="visit_resume">Wznów wizytę</string>
+    <string name="visit_finish">Zakończ wizytę</string>
+    <string name="visit_state_draft">Szkic — jeszcze nierozpoczęta</string>
+    <string name="visit_state_active">Wizyta w toku</string>
+    <string name="visit_state_paused">Wizyta wstrzymana</string>
+    <string name="visit_state_finished">Wizyta zakończona</string>
+    <string name="visit_date">Data lokalna: %1$s</string>
+    <string name="visit_failed">Nie udało się zaktualizować sesji wizyty. Zapisana sesja jest bez zmian; spróbuj ponownie.</string>
 </resources>

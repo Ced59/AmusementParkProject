@@ -17,6 +17,8 @@ internal class PilotInstalledStateHolder(
     private val mutable = MutableStateFlow(PilotInstalledUiState())
     val state = mutable.asStateFlow()
     val parkName: String get() = downloads.parkName
+    val parkId: String get() = downloads.parkId
+    val visitSessions: VisitSessions? get() = downloads.visitSessions
     private var job: Job? = null
     private var closed = false
 
