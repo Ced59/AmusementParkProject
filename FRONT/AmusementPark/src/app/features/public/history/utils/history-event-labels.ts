@@ -882,11 +882,39 @@ export const HISTORY_EVENT_TYPE_KEYS: readonly string[] = Object.freeze(Object.k
 
 export function resolveHistoryEventTypeLabel(eventType: string | null | undefined, language: string): string {
   const normalizedType: string = eventType?.trim() ?? '';
-  return CANONICAL_FACT_TYPE_LABELS[language]?.[normalizedType]
-    ?? CANONICAL_FACT_TYPE_LABELS['en']?.[normalizedType]
-    ?? HISTORY_EVENT_TYPE_LABELS[language]?.[normalizedType]
-    ?? HISTORY_EVENT_TYPE_LABELS['en'][normalizedType]
-    ?? splitPascalCase(normalizedType || 'Event');
+  for (const candidateKey of buildHistoryEventTypeCandidateKeys(normalizedType)) {
+    const label: string | undefined = CANONICAL_FACT_TYPE_LABELS[language]?.[candidateKey]
+      ?? CANONICAL_FACT_TYPE_LABELS['en']?.[candidateKey]
+      ?? HISTORY_EVENT_TYPE_LABELS[language]?.[candidateKey]
+      ?? HISTORY_EVENT_TYPE_LABELS['en'][candidateKey];
+    if (label) {
+      return label;
+    }
+  }
+  return splitPascalCase(normalizedType || 'Event');
+}
+
+export function isHistoryEventTypeOther(eventType: string | null | undefined): boolean {
+  return buildHistoryEventTypeCandidateKeys(eventType?.trim() ?? '').includes('Other');
+}
+
+function buildHistoryEventTypeCandidateKeys(rawType: string): string[] {
+  if (!rawType) {
+    return [];
+  }
+
+  const candidates: string[] = [rawType];
+  const segments: string[] = rawType.split(/[_\-\s]+/).filter((segment: string): boolean => segment.length > 0);
+  const isUniformCase: boolean = rawType === rawType.toUpperCase() || rawType === rawType.toLowerCase();
+  if (segments.length > 1 || isUniformCase) {
+    const pascalCase: string = segments
+      .map((segment: string): string => segment.charAt(0).toUpperCase() + segment.slice(1).toLowerCase())
+      .join('');
+    if (pascalCase && !candidates.includes(pascalCase)) {
+      candidates.push(pascalCase);
+    }
+  }
+  return candidates;
 }
 
 function splitPascalCase(value: string): string {

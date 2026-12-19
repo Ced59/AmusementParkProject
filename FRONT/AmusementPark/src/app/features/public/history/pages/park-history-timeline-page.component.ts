@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, Signal, effect, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, Signal, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Data, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -23,7 +24,14 @@ import { PublicSharePanelComponent } from '@ui/sharing/public-share-panel/public
 import { HistoryTimelineEventViewModel, HistoryTimelinePageRangeViewModel, HistoryTimelinePageViewModel } from '../models/history-view.model';
 import { ParkHistoryBreadcrumbSeoService } from '../state/park-history-breadcrumb-seo.service';
 import { ParkHistoryExplorerStateFacade } from '../state/park-history-explorer-state.facade';
-import { resolveHistoryEventTypeLabel } from '../utils/history-event-labels';
+import { isHistoryEventTypeOther, resolveHistoryEventTypeLabel } from '../utils/history-event-labels';
+import {
+  HistoryDecadeAnchor,
+  buildHistoryDecadeAnchors,
+  historyDecadeAnchorId,
+  historyDecadeOfYear,
+  isFirstEventOfDecade
+} from '../utils/history-decade-navigation';
 import { resolveHistoricalExplorerDefaultYear } from '../utils/historical-explorer-default-year';
 import { formatPublicHistoricalPeriod } from '../utils/historical-period-label';
 import { resolveDisplayedHistoryPageCount } from '../utils/history-pagination-display';
@@ -46,6 +54,8 @@ export class ParkHistoryTimelinePageComponent implements OnInit {
   protected readonly timeline: Signal<PublicParkHistoricalTimeline | undefined> = this.stateFacade.timeline;
   protected readonly currentLanguage = signal<string>('en');
   protected requestedYear: number | null = null;
+
+  private readonly document: Document = inject(DOCUMENT);
 
   private readonly currentPage = signal<number>(1);
   constructor(
@@ -190,9 +200,39 @@ export class ParkHistoryTimelinePageComponent implements OnInit {
   }
 
   protected factTypeLabel(entry: PublicHistoricalTimelineEntry): string {
-    return entry.factType === 'Other' && entry.otherTypeLabel
+    return isHistoryEventTypeOther(entry.factType) && entry.otherTypeLabel
       ? entry.otherTypeLabel
       : resolveHistoryEventTypeLabel(entry.factType, this.currentLanguage());
+  }
+
+  protected decadeAnchors(timeline: PublicParkHistoricalTimeline): HistoryDecadeAnchor[] {
+    return buildHistoryDecadeAnchors(
+      timeline.events.map(
+        (entry: PublicHistoricalTimelineEntry): number => entry.period.start?.year ?? entry.period.end?.year ?? 0
+      )
+    );
+  }
+
+  protected eventDecadeAnchorId(
+    timeline: PublicParkHistoricalTimeline,
+    index: number
+  ): string | null {
+    const years: { year: number | null | undefined }[] = timeline.events.map(
+      (entry: PublicHistoricalTimelineEntry): { year: number | null | undefined } => ({
+        year: entry.period.start?.year ?? entry.period.end?.year
+      })
+    );
+    if (!isFirstEventOfDecade(years, index)) {
+      return null;
+    }
+
+    const year: number | null | undefined = years[index]?.year;
+    return year ? historyDecadeAnchorId(historyDecadeOfYear(year)) : null;
+  }
+
+  protected scrollToDecade(anchor: HistoryDecadeAnchor): void {
+    const target: HTMLElement | null = this.document.getElementById(anchor.anchorId);
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   protected evidenceLabel(entry: PublicHistoricalTimelineEntry): string {

@@ -6783,6 +6783,8 @@
       "page": "strona",
       "visibleOnPage": "widoczne tutaj",
       "timelineAria": "Historyczna oś czasu parku",
+      "decadeNavigation": "Nawigacja po dekadach",
+      "decadeLabel": "Lata {{decade}}.",
       "change": "Udokumentowana zmiana",
       "unknownValue": "Wartość nieznana",
       "sourcesCount": "Liczba źródeł: {{count}}",
