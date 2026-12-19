@@ -41,4 +41,37 @@ describe('ThemeService', () => {
     expect(document.documentElement.classList.contains('light-mode')).toBe(true);
     expect(document.body.classList.contains('dark-mode')).toBe(false);
   });
+
+  it('persists the applied theme in a cookie so SSR can seed the next render', () => {
+    service.changeTheme('light');
+    expect(document.cookie).toContain('amusementpark_theme=light');
+
+    service.changeTheme('dark');
+    expect(document.cookie).toContain('amusementpark_theme=dark');
+  });
+
+  it('seeds the server theme from the theme cookie so SSR renders the matching switcher state', () => {
+    const lightRequest = {
+      headers: new Headers({ cookie: 'other=1; amusementpark_theme=light' }),
+    } as unknown as Request;
+    const darkRequest = {
+      headers: new Headers({ cookie: 'amusementpark_theme=dark' }),
+    } as unknown as Request;
+
+    expect(new ThemeService('server' as unknown as object, lightRequest).getCurrentTheme()).toBe('light');
+    expect(new ThemeService('server' as unknown as object, darkRequest).getCurrentTheme()).toBe('dark');
+  });
+
+  it('keeps the dark server default without a valid theme cookie', () => {
+    const invalidRequest = {
+      headers: new Headers({ cookie: 'amusementpark_theme=blue' }),
+    } as unknown as Request;
+    const noCookieRequest = {
+      headers: new Headers(),
+    } as unknown as Request;
+
+    expect(new ThemeService('server' as unknown as object, invalidRequest).getCurrentTheme()).toBe('dark');
+    expect(new ThemeService('server' as unknown as object, noCookieRequest).getCurrentTheme()).toBe('dark');
+    expect(new ThemeService('server' as unknown as object).getCurrentTheme()).toBe('dark');
+  });
 });

@@ -1,5 +1,5 @@
-import { isPlatformBrowser, NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { NgClass } from '@angular/common';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { ThemeService } from '@app/services/themes/theme.service';
@@ -11,19 +11,15 @@ import { ThemeService } from '@app/services/themes/theme.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgClass, TranslateModule]
 })
-export class ThemeSwitcherComponent implements OnInit {
-  currentTheme: 'light' | 'dark' = 'dark';
+export class ThemeSwitcherComponent {
+  currentTheme: 'light' | 'dark';
 
-  constructor(
-    private readonly themeService: ThemeService,
-    @Inject(PLATFORM_ID) private readonly platformId: object
-  ) {
-  }
-
-  ngOnInit(): void {
-    if (isPlatformBrowser(this.platformId)) {
-      this.currentTheme = this.themeService.getCurrentTheme();
-    }
+  constructor(private readonly themeService: ThemeService) {
+    // Resolve the theme at construction time, not in ngOnInit: on the server
+    // the service seeds it from the theme cookie, and in the browser the
+    // initial theme is already applied, so the first render (SSR included)
+    // shows the icon and label matching the active theme.
+    this.currentTheme = this.themeService.getCurrentTheme();
   }
 
   toggleTheme(): void {

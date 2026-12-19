@@ -22,6 +22,12 @@
   let theme;
   try { theme = localStorage.getItem('amusement-park-theme'); } catch {}
   if (theme !== 'light' && theme !== 'dark') {
+    try {
+      const cookieMatch = /(?:^|;\s*)amusementpark_theme=(light|dark)(?:;|$)/.exec(document.cookie || '');
+      if (cookieMatch) { theme = cookieMatch[1]; }
+    } catch {}
+  }
+  if (theme !== 'light' && theme !== 'dark') {
     theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
   for (const element of [document.documentElement, document.body]) {
