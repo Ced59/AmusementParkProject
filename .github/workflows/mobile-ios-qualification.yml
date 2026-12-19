@@ -126,7 +126,7 @@ jobs:
         shell: bash
         run: |
           export APF_MAPLIBRE_CACHE_DIR="$HOME/.cache/apf-maplibre"
-          ./scripts/build-ios.sh
+          bash scripts/build-ios.sh
       - name: Verify and smoke-test iOS simulator app launch
         working-directory: ${{ steps.project.outputs.root }}
         shell: bash
