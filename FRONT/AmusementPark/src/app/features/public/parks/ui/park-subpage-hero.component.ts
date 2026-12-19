@@ -16,7 +16,11 @@ import {
 })
 export class ParkSubpageHeroComponent {
   @Input() imageId: string | null = null;
-  @Input() imageAlt: string = '';
+  @Input() imageAlt: string | null | undefined = '';
+
+  protected get resolvedImageAlt(): string {
+    return this.imageAlt ?? '';
+  }
 
   protected readonly heroImageSizes: string = PARK_DETAIL_HERO_IMAGE_SIZES;
   protected readonly heroImageSrcWidth: number = PARK_DETAIL_HERO_IMAGE_WIDTH;
