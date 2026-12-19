@@ -271,7 +271,7 @@ function normalizeSourceUrl(url: string | null | undefined): string {
   try {
     const parsed: URL = new URL(trimmed);
     const path: string = parsed.pathname.replace(/\/+$/, '');
-    return `${parsed.protocol.toLowerCase()}//${parsed.host.toLowerCase()}${path}${parsed.search}`;
+    return `${parsed.protocol.toLowerCase()}//${parsed.host.toLowerCase()}${path}${parsed.search}${parsed.hash}`;
   } catch {
     return trimmed.toLowerCase();
   }
