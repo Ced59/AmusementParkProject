@@ -28,9 +28,20 @@ internal static class ParkGraphUpsertProcessorVideosExtensions
 
         IReadOnlyCollection<ParkItem> parkItems = await processorContext.parkItemRepository.GetByParkIdAsync(park.Id, true, cancellationToken);
         HashSet<string> parkItemIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, string> videoItemKeys = new Dictionary<string, string>(itemKeys, StringComparer.OrdinalIgnoreCase);
         foreach (ParkItem parkItem in parkItems)
         {
             parkItemIds.Add(parkItem.Id);
+            if (!videoItemKeys.ContainsKey(parkItem.Id))
+            {
+                videoItemKeys[parkItem.Id] = parkItem.Id;
+            }
+
+            string? itemNameKey = ParkGraphUpsertProcessorImagesExtensions.BuildItemNameKey(parkItem.Name);
+            if (itemNameKey is not null && !videoItemKeys.ContainsKey(itemNameKey))
+            {
+                videoItemKeys[itemNameKey] = parkItem.Id;
+            }
         }
 
         foreach (string itemId in itemKeys.Values)
@@ -47,7 +58,7 @@ internal static class ParkGraphUpsertProcessorVideosExtensions
                 continue;
             }
 
-            await processorContext.ProcessVideoPatchAsync(patch, park, itemKeys, parkItemIds, processedVideoIds, result, apply, cancellationToken);
+            await processorContext.ProcessVideoPatchAsync(patch, park, videoItemKeys, parkItemIds, processedVideoIds, result, apply, cancellationToken);
         }
     }
 

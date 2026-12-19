@@ -120,6 +120,46 @@ public sealed class ParkGraphUpsertProcessorVideosTests
     }
 
     [Fact]
+    public async Task ApplyAsync_WhenCreatingVideoWithExistingItemIdAsOwnerKeyWithoutItemsPatch_ShouldResolveOwner()
+    {
+        Park park = ParkGraphUpsertProcessorVideosTests.CreatePark();
+        ParkItem item = ParkGraphUpsertProcessorVideosTests.CreateItem();
+        ParkGraphVideosTestContext context = ParkGraphUpsertProcessorVideosTests.CreateContext(park, apply: true, items: new[] { item });
+        CreateVideoCommand? capturedCommand = null;
+        context.CreateVideoHandler
+            .Setup(handler => handler.HandleAsync(It.IsAny<CreateVideoCommand>(), It.IsAny<CancellationToken>()))
+            .Callback<CreateVideoCommand, CancellationToken>((command, _) => capturedCommand = command)
+            .ReturnsAsync((CreateVideoCommand command, CancellationToken _) => ApplicationResult<Video>.Success(new Video { Id = "video-new", OriginalUrl = command.Video.OriginalUrl, OwnerType = command.Video.OwnerType, OwnerId = command.Video.OwnerId }));
+
+        ApplicationResult<ParkGraphUpsertResult> result = await context.Processor.ApplyAsync(
+            ParkGraphUpsertProcessorVideosTests.CreateRequest("""
+            {
+              "identity": { "parkId": "park-1" },
+              "videos": [
+                {
+                  "ownerKey": "item-1",
+                  "type": "OnRide",
+                  "originalUrl": "https://www.youtube.com/watch?v=exported",
+                  "title": "Big Coaster onride"
+                }
+              ]
+            }
+            """),
+            "user-1",
+            CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.NotNull(result.Value);
+        Assert.Empty(result.Value.Errors);
+        ParkGraphUpsertChange change = Assert.Single(result.Value.Changes, static candidate => candidate.EntityType == "Video");
+        Assert.Equal("Created", change.ChangeType);
+        Assert.NotNull(capturedCommand);
+        Assert.Equal(VideoOwnerType.ParkItem, capturedCommand.Video.OwnerType);
+        Assert.Equal("item-1", capturedCommand.Video.OwnerId);
+        context.VerifyAll();
+    }
+
+    [Fact]
     public async Task ApplyAsync_WhenCreatingSingleLanguageVideo_ShouldDispatchWriteModelWithOnlyDeclaredLanguage()
     {
         Park park = ParkGraphUpsertProcessorVideosTests.CreatePark();
