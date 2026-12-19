@@ -1,4 +1,6 @@
 using AmusementPark.Application.Features.AttractionManufacturers.Results;
+using AmusementPark.Application.Features.ParkFounders.Results;
+using AmusementPark.Application.Features.ParkOperators.Results;
 using AmusementPark.Core.Domain.Countries;
 using AmusementPark.Core.Domain.Parks;
 using AmusementPark.WebAPI.Contracts.Common;
@@ -69,6 +71,23 @@ internal static class LookupHttpMappers
         };
     }
 
+    public static ParkFounderDto ToHttp(this ParkFounderResult result)
+    {
+        return new ParkFounderDto
+        {
+            Id = result.Id,
+            Name = result.Name,
+            Occupation = result.Occupation,
+            BirthDate = result.BirthDate,
+            DeathDate = result.DeathDate,
+            BirthPlace = result.BirthPlace,
+            NationalityCountryCode = result.NationalityCountryCode,
+            WebsiteUrl = result.WebsiteUrl,
+            Biography = result.Biography.ToHttp(),
+            ParkCount = result.ParkCount,
+        };
+    }
+
     public static ParkOperator ToDomain(this ParkOperatorCreateDto dto)
     {
         return new ParkOperator
@@ -109,6 +128,22 @@ internal static class LookupHttpMappers
             ContactDetails = ToHttpContactDetails(value.ContactDetails),
             Description = value.Description.ToHttp(),
             AdminReviewStatus = value.AdminReviewStatus.ToHttp(),
+        };
+    }
+
+    public static ParkOperatorDto ToHttp(this ParkOperatorResult result)
+    {
+        return new ParkOperatorDto
+        {
+            Id = result.Id,
+            Name = result.Name,
+            LegalName = result.LegalName,
+            FoundedYear = result.FoundedYear,
+            ClosedYear = result.ClosedYear,
+            ContactDetails = ToHttpContactDetails(result.ContactDetails),
+            Description = result.Description.ToHttp(),
+            AdminReviewStatus = result.AdminReviewStatus.ToHttp(),
+            ParkCount = result.ParkCount,
         };
     }
 

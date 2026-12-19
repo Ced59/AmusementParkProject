@@ -88,6 +88,7 @@ export interface HistoryTimeline {
   events: HistoryTimelineEvent[];
   pagination?: PaginationContract | null;
   pageRanges?: HistoryTimelinePageRange[];
+  summaryLengthsByLanguage?: Record<string, number>;
 }
 
 export interface HistoryTimelinePageRange {

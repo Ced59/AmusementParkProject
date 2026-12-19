@@ -51,7 +51,8 @@ export class ParkZonesPageComponent implements OnInit {
           language: this.currentLanguage(),
           parkId: this.currentParkId,
           parkName: currentPage.parkName
-        }))
+        })),
+        currentPage.indexableZoneCount
       );
     });
   }

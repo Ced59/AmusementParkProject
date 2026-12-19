@@ -151,17 +151,33 @@ internal static class PublicSeoUrlResolverRoutesExtensions
             return;
         }
 
+        Dictionary<string, int> itemCountByZoneId = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (PublicSeoParkItemSnapshot item in publicItems)
+        {
+            if (string.IsNullOrWhiteSpace(item.ZoneId))
+            {
+                continue;
+            }
+
+            itemCountByZoneId[item.ZoneId] = itemCountByZoneId.GetValueOrDefault(item.ZoneId) + 1;
+        }
+
         string parkSlug = SeoSlugService.ToSlug(park.Name, "park");
         foreach (string language in languages)
         {
-            relativePaths.Add($"/{language}/park/{park.Id}/{parkSlug}/zones");
-        }
-
-        foreach (PublicSeoParkZoneSnapshot zone in impactedZones)
-        {
-            string zoneSlug = SeoSlugService.ToSlug(zone.Name, "zone");
-            foreach (string language in languages)
+            List<PublicSeoParkZoneSnapshot> indexableZones = impactedZones
+                .Where(zone => SeoPageValuePolicy.IsParkZoneIndexable(
+                    itemCountByZoneId.GetValueOrDefault(zone.Id),
+                    zone.DescriptionLengthByLanguage?.GetValueOrDefault(language, 0) ?? 0))
+                .ToList();
+            if (SeoPageValuePolicy.IsParkZoneListIndexable(indexableZones.Count))
             {
+                relativePaths.Add($"/{language}/park/{park.Id}/{parkSlug}/zones");
+            }
+
+            foreach (PublicSeoParkZoneSnapshot zone in indexableZones)
+            {
+                string zoneSlug = SeoSlugService.ToSlug(zone.Name, "zone");
                 relativePaths.Add($"/{language}/park/{park.Id}/{parkSlug}/zone/{zone.Id}/{zoneSlug}");
             }
         }

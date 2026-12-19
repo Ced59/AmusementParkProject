@@ -27,6 +27,8 @@ export interface ParkReferenceDetailViewModel {
   name: string;
   legalName: string | null;
   richDescription: string | null;
+  linkCount: number;
+  descriptionLengthByLanguage: Record<string, number>;
   badgeKey: string;
   titleKey: string;
   descriptionTitleKey: string;

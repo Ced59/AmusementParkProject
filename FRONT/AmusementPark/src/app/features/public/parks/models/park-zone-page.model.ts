@@ -21,6 +21,7 @@ export interface ParkZonesPageViewModel {
   parkLink: string[] | null;
   itemsLink: string[] | null;
   zoneCount: number;
+  indexableZoneCount: number;
   totalItems: number;
   zones: ParkZoneOverviewCardViewModel[];
 }
@@ -40,6 +41,7 @@ export interface ParkZonePageViewModel {
   allItemsQueryParams: Record<string, string> | null;
   zoneName: string;
   zoneDescription: string | null;
+  zoneDescriptionLength: number;
   totalItems: number;
   typeHighlights: ParkItemsCountTagViewModel[];
   map: ParkZoneMapViewModel;

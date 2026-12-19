@@ -11,6 +11,7 @@ import { ParkItem } from '@app/models/parks/park-item';
 import { ParkMapItem, ParkMapItems, ParkMapUnlocatedItem } from '@app/models/parks/park-map-items';
 import { ParkZone } from '@app/models/parks/park-zone';
 import { anonymousHttpOptions } from '@core/http/auth/anonymous-http-options';
+import { isParkZoneIndexable, measureLocalizedDescriptionLengths } from '@core/seo/seo-page-value-policy';
 import { SsrHttpStatusService } from '@core/ssr/ssr-http-status.service';
 import { applySsrPublicDataErrorStatus } from '@core/ssr/ssr-public-error-status';
 import { PagedResult, DEFAULT_PAGINATION } from '@shared/models/contracts';
@@ -92,6 +93,9 @@ export class ParkZonesPageStateFacade {
       parkLink: buildPublicParkRouteCommands({ language: this.currentLanguageSignal(), parkId: park.id, parkName: park.name }),
       itemsLink: buildPublicParkItemsRouteCommands({ language: this.currentLanguageSignal(), parkId: park.id, parkName: park.name }),
       zoneCount: zones.length,
+      indexableZoneCount: this.publicZones()
+        .filter((zone: ParkZone) => this.isZoneIndexable(zone, explorer))
+        .length,
       totalItems: zones.reduce((total: number, zone: ParkZoneOverviewCardViewModel) => total + zone.totalItems, 0),
       zones
     };
@@ -119,6 +123,7 @@ export class ParkZonesPageStateFacade {
       allItemsQueryParams: zone.id ? { zone: zone.id } : null,
       zoneName,
       zoneDescription: this.resolveZoneDescription(zone),
+      zoneDescriptionLength: this.resolveZoneDescriptionLength(zone),
       totalItems: zoneBucket?.totalItems ?? zoneMapItems.length,
       typeHighlights: this.buildTypeHighlightsFromCounts(zoneBucket?.countsByType ?? [], 5),
       map: this.buildMap(park, zoneMapItems),
@@ -322,6 +327,16 @@ export class ParkZonesPageStateFacade {
 
   private resolveZoneDescription(zone: ParkZone): string | null {
     return this.normalizeOptionalString(resolveLocalizedValue(zone.descriptions, this.currentLanguageSignal()));
+  }
+
+  private resolveZoneDescriptionLength(zone: ParkZone): number {
+    const lengths: Record<string, number> = measureLocalizedDescriptionLengths(zone.descriptions);
+    return lengths[this.currentLanguageSignal()] ?? 0;
+  }
+
+  private isZoneIndexable(zone: ParkZone, explorer: ParkExplorer): boolean {
+    const bucket: ParkExplorerBucket | null = this.resolveZoneBucket(explorer, zone.id ?? null);
+    return isParkZoneIndexable(bucket?.totalItems ?? 0, this.resolveZoneDescriptionLength(zone));
   }
 
   private buildTypeHighlightsFromCounts(counts: ParkExplorerCount[], maxCount: number): ParkItemsCountTagViewModel[] {

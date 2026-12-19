@@ -49,4 +49,9 @@ public sealed class ParkOperatorDto
     /// Statut de revue interne back-office.
     /// </summary>
     public AdminReviewStatusDto AdminReviewStatus { get; set; } = AdminReviewStatusDto.Validated;
+
+    /// <summary>
+    /// Nombre de parcs publiquement découvrables rattachés (lecture par identifiant uniquement).
+    /// </summary>
+    public int ParkCount { get; set; }
 }

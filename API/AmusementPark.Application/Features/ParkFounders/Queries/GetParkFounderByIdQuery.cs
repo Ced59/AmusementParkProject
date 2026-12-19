@@ -1,6 +1,6 @@
 using AmusementPark.Application.Abstractions;
 using AmusementPark.Application.Errors;
-using AmusementPark.Core.Domain.Parks;
+using AmusementPark.Application.Features.ParkFounders.Results;
 
 namespace AmusementPark.Application.Features.ParkFounders.Queries;
 
@@ -8,4 +8,4 @@ namespace AmusementPark.Application.Features.ParkFounders.Queries;
 /// Récupère un park founder par identifiant.
 /// </summary>
 /// <param name="Id">Identifiant métier.</param>
-public sealed record GetParkFounderByIdQuery(string Id) : IQuery<ApplicationResult<ParkFounder>>;
+public sealed record GetParkFounderByIdQuery(string Id) : IQuery<ApplicationResult<ParkFounderResult>>;

@@ -4,6 +4,7 @@ using AmusementPark.Application.Features.History.Ports;
 using AmusementPark.Application.Features.History.Queries;
 using AmusementPark.Application.Features.History.Results;
 using AmusementPark.Application.Features.Images.Ports;
+using AmusementPark.Application.Features.Seo.Services;
 using AmusementPark.Application.Features.StandaloneAttractions.Ports;
 using AmusementPark.Core.Domain.History;
 using AmusementPark.Core.Domain.Images;
@@ -107,6 +108,8 @@ public sealed class GetStandaloneAttractionHistoryTimelineQueryHandler
             Events = hydratedPageEvents,
             Pagination = page.Pagination,
             PageRanges = page.PageRanges,
+            SummaryLengthsByLanguage = SeoPageValuePolicy.MeasureHistoryTimelineSummaryLengths(
+                orderedEvents.Select(static entry => entry.Event)),
         });
     }
 

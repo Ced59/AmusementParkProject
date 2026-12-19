@@ -580,6 +580,87 @@ public sealed class PublicSeoUpdateNotifierTests
                     IsVisible = true,
                     AdminReviewStatus = AdminReviewStatus.Validated,
                 },
+                new ParkItem
+                {
+                    Id = "item-2",
+                    ParkId = "park-1",
+                    ZoneId = "zone-1",
+                    Name = "Water Ride",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
+                new ParkItem
+                {
+                    Id = "item-3",
+                    ParkId = "park-1",
+                    ZoneId = "zone-1",
+                    Name = "Drop Tower",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
+                new ParkItem
+                {
+                    Id = "item-4",
+                    ParkId = "park-1",
+                    ZoneId = "zone-1",
+                    Name = "Haunted House",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
+                new ParkItem
+                {
+                    Id = "item-5",
+                    ParkId = "park-1",
+                    ZoneId = "zone-1",
+                    Name = "Ferris Wheel",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
+                new ParkItem
+                {
+                    Id = "item-6",
+                    ParkId = "park-1",
+                    ZoneId = "zone-2",
+                    Name = "Bumper Cars",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
+                new ParkItem
+                {
+                    Id = "item-7",
+                    ParkId = "park-1",
+                    ZoneId = "zone-2",
+                    Name = "Carousel",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
+                new ParkItem
+                {
+                    Id = "item-8",
+                    ParkId = "park-1",
+                    ZoneId = "zone-2",
+                    Name = "Train Ride",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
+                new ParkItem
+                {
+                    Id = "item-9",
+                    ParkId = "park-1",
+                    ZoneId = "zone-2",
+                    Name = "Pirate Ship",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
+                new ParkItem
+                {
+                    Id = "item-10",
+                    ParkId = "park-1",
+                    ZoneId = "zone-2",
+                    Name = "Log Flume",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
             });
         parkZoneRepository
             .Setup(repository => repository.GetByParkIdAsync("park-1", It.IsAny<CancellationToken>()))
@@ -591,6 +672,21 @@ public sealed class PublicSeoUpdateNotifierTests
                     ParkId = "park-1",
                     Name = "New Zone",
                     IsVisible = true,
+                    Descriptions = new List<LocalizedText>
+                    {
+                        new LocalizedText("fr", new string('a', 320)),
+                    },
+                },
+                new ParkZone
+                {
+                    Id = "zone-2",
+                    ParkId = "park-1",
+                    Name = "Second Zone",
+                    IsVisible = true,
+                    Descriptions = new List<LocalizedText>
+                    {
+                        new LocalizedText("fr", new string('b', 320)),
+                    },
                 },
             });
 
@@ -609,11 +705,11 @@ public sealed class PublicSeoUpdateNotifierTests
                 },
                 PreviousParkZones = new[]
                 {
-                    new PublicSeoParkZoneSnapshot("zone-1", "park-1", "Old Zone", true),
+                    new PublicSeoParkZoneSnapshot("zone-1", "park-1", "Old Zone", true, new Dictionary<string, int> { ["fr"] = 320 }),
                 },
                 CurrentParkZones = new[]
                 {
-                    new PublicSeoParkZoneSnapshot("zone-1", "park-1", "New Zone", true),
+                    new PublicSeoParkZoneSnapshot("zone-1", "park-1", "New Zone", true, new Dictionary<string, int> { ["fr"] = 320 }),
                 },
             },
             new[] { "fr" },

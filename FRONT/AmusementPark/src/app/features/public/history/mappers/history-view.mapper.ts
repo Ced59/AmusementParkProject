@@ -136,7 +136,8 @@ export function mapHistoryTimelineToViewModel(timeline: HistoryTimeline, languag
     pagination: timeline.pagination ?? null,
     pageRanges,
     yearStart,
-    yearEnd
+    yearEnd,
+    summaryLengthsByLanguage: timeline.summaryLengthsByLanguage
   };
 }
 

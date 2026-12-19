@@ -21,6 +21,7 @@ internal static class HistoryHttpMappers
             Events = result.Events.Select(static item => item.ToPublicTimelineHttp()).ToList(),
             Pagination = result.Pagination.ToHttp(),
             PageRanges = result.PageRanges.Select(static item => item.ToHttp()).ToList(),
+            SummaryLengthsByLanguage = new Dictionary<string, int>(result.SummaryLengthsByLanguage),
         };
     }
 
