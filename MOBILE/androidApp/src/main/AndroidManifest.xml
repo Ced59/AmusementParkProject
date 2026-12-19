@@ -1,15 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- IMP-026: package visibility for the browser-only Web fallback —
+         MainActivity must be able to enumerate external https handlers so
+         the fallback never resolves back to APF itself. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- IMP-024 foreground GPS only: requested on explicit tap, never in
          the background (no ACCESS_BACKGROUND_LOCATION). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <application android:label="${apfAppLabel}" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
-        <activity android:name="apf.mobile.android.MainActivity" android:exported="true">
+        <activity android:name="apf.mobile.android.MainActivity" android:exported="true" android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- IMP-026 Android App Links: only canonical public park pages
+                 on the exact apex host are claimed. Verification needs the
+                 assetlinks.json prepared in MOBILE/contracts/app-links/
+                 to be published at https://amusement-parks.fun/.well-known/
+                 (separate Web lot); until then Android falls back to the
+                 browser chooser and the app still validates every URL. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="amusement-parks.fun" android:pathPrefix="/en/park/" />
+                <data android:scheme="https" android:host="amusement-parks.fun" android:pathPrefix="/fr/park/" />
+                <data android:scheme="https" android:host="amusement-parks.fun" android:pathPrefix="/de/park/" />
+                <data android:scheme="https" android:host="amusement-parks.fun" android:pathPrefix="/es/park/" />
+                <data android:scheme="https" android:host="amusement-parks.fun" android:pathPrefix="/it/park/" />
+                <data android:scheme="https" android:host="amusement-parks.fun" android:pathPrefix="/nl/park/" />
+                <data android:scheme="https" android:host="amusement-parks.fun" android:pathPrefix="/pl/park/" />
+                <data android:scheme="https" android:host="amusement-parks.fun" android:pathPrefix="/pt/park/" />
             </intent-filter>
         </activity>
     </application>

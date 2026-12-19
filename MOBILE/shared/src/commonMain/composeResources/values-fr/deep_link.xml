@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="deep_link_unavailable_title">Lien indisponible</string>
+    <string name="deep_link_unavailable_message">Ce lien ne peut pas être ouvert dans l'application. Le parc est peut-être indisponible, ou le lien est incorrect. Aucun détail n'est affiché.</string>
+    <string name="deep_link_open_web">Ouvrir sur le Web</string>
+    <string name="deep_link_dismiss">Fermer</string>
+</resources>

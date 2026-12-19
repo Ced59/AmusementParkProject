@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import apf.mobile.application.Appearance
 import apf.mobile.application.BrowseParks
@@ -19,6 +20,7 @@ import apf.mobile.presentation.designsystem.theme.ApfTheme
 import apf.mobile.presentation.navigation.*
 import apf.mobile.presentation.features.catalog.CatalogRoute
 import apf.mobile.presentation.features.catalog.CatalogStateHolder
+import apf.mobile.presentation.features.deeplink.ParkDeepLinkScreen
 import apf.mobile.presentation.features.home.HomeScreen
 import apf.mobile.presentation.features.settings.AppearanceScreen
 import kotlinx.coroutines.flow.collect
@@ -31,6 +33,9 @@ internal fun ApfShell(
     diagnostics: LocalDiagnostics? = null,
     packRecipeProbe: PackRecipeProbe? = null,
     offlineDownloads: OfflineDownloads? = null,
+    deepLinkUrl: String? = null,
+    onDeepLinkConsumed: () -> Unit = {},
+    onOpenWebUrl: ((String) -> Unit)? = null,
 ) {
     var appearance by remember(preferences) { mutableStateOf(Appearance.fromStored(preferences.readAppearance())) }
     var onboarding by remember(preferences) { mutableStateOf(!preferences.onboardingDismissed()) }
@@ -48,7 +53,60 @@ internal fun ApfShell(
         navigation = normalized
         preferences.writeNavigation(NavigationSnapshot.encode(normalized))
     }
-    fun navigate(next: Destination) { save(navigation.navigate(next)) }
+
+    // IMP-026 deep links: a platform-delivered URL is consumed exactly once.
+    // A valid park link opens the public park page; anything else, and a
+    // valid link whose park yields no public detail (unknown, non-visible,
+    // forbidden or unreachable), lands on the dedicated no-disclosure state.
+    // The four fields are saveable so a recreation restores the notice and
+    // the pending metadata without replaying the consumed intent; every
+    // transition goes through the pure ParkDeepLinkStateMachine.
+    var deepNoticeUrl by rememberSaveable { mutableStateOf<String?>(null) }
+    var deepNoticeVisible by rememberSaveable { mutableStateOf(false) }
+    var deepPendingParkId by rememberSaveable { mutableStateOf<String?>(null) }
+    var deepPendingRawUrl by rememberSaveable { mutableStateOf<String?>(null) }
+    fun deepState() = ParkDeepLinkUiState(deepNoticeUrl, deepNoticeVisible, deepPendingParkId, deepPendingRawUrl)
+    fun applyDeep(next: ParkDeepLinkUiState) {
+        deepNoticeUrl = next.noticeUrl
+        deepNoticeVisible = next.noticeVisible
+        deepPendingParkId = next.pendingParkId
+        deepPendingRawUrl = next.pendingRawUrl
+    }
+    LaunchedEffect(deepLinkUrl) {
+        val raw = deepLinkUrl ?: return@LaunchedEffect
+        val (next, result) = ParkDeepLinkStateMachine.consume(deepState(), raw)
+        applyDeep(next)
+        if (result is ParkDeepLinkResult.OpenPark) {
+            session.resetDetail()
+            detailState.requestScrollToItem(0)
+            save(navigation.copy(
+                route = Destination.EXPLORE.name, parkId = result.parkId,
+                page = if (navigation.page > 0) navigation.page else 1,
+                detailIndex = 0, detailOffset = 0,
+            ))
+            session.requestReload()
+        }
+        onDeepLinkConsumed()
+    }
+    LaunchedEffect(navigation.parkId, deepPendingParkId) {
+        applyDeep(ParkDeepLinkStateMachine.onNavigationParkChanged(deepState(), navigation.parkId))
+    }
+    LaunchedEffect(session.detail, deepPendingParkId) {
+        val loaded = session.detail ?: return@LaunchedEffect
+        val (next, raiseNotice) = ParkDeepLinkStateMachine.onDetailResult(
+            deepState(),
+            isData = loaded is CatalogResult.Data,
+            loadedParkId = if (loaded is CatalogResult.Data) loaded.value.park.id else null,
+        )
+        applyDeep(next)
+        if (raiseNotice) save(navigation.copy(parkId = "", detailIndex = 0, detailOffset = 0))
+    }
+
+    fun navigate(next: Destination) {
+        // Navigating away always leaves the dedicated deep-link state.
+        deepNoticeVisible = false
+        save(navigation.navigate(next))
+    }
     fun goBack() { save(navigation.back()) }
     fun load(text: String, page: Int) {
         session.resetSearch()
@@ -101,14 +159,20 @@ internal fun ApfShell(
         }
     }
 
-    systemBack(destination != Destination.HOME, ::goBack)
+    // System back first dismisses the dedicated deep-link state when it is
+    // shown; only then does it navigate back underneath.
+    systemBack(deepNoticeVisible || destination != Destination.HOME) {
+        if (deepNoticeVisible) deepNoticeVisible = false else goBack()
+    }
     val dark = appearance.isDark(isSystemInDarkTheme())
     SideEffect { onAppearanceChanged(dark) }
     ApfTheme(dark = dark) {
         ApfScaffold {
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
-                    when (destination) {
+                    if (deepNoticeVisible) {
+                        ParkDeepLinkScreen(deepNoticeUrl, onOpenWebUrl) { deepNoticeVisible = false }
+                    } else when (destination) {
                         Destination.HOME -> HomeScreen(environment, version, onboarding, {
                             preferences.dismissOnboarding()
                             onboarding = false
