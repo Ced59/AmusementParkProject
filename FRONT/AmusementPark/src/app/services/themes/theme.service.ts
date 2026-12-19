@@ -40,6 +40,15 @@ export class ThemeService {
       return;
     }
 
+    // Same fallback as the inline first-paint script: the theme cookie is
+    // shared across subdomains where localStorage is not, so it wins over
+    // the system preference when storage has no saved theme.
+    const cookieTheme: 'light' | 'dark' | null = this.readBrowserCookieTheme();
+    if (cookieTheme) {
+      this.changeTheme(cookieTheme);
+      return;
+    }
+
     this.setThemeBasedOnSystem();
   }
 
@@ -94,6 +103,18 @@ export class ThemeService {
    */
   private readRequestCookieTheme(): 'light' | 'dark' | null {
     const cookieHeader: string | null = this.request?.headers?.get('cookie') ?? null;
+    return this.parseThemeCookie(cookieHeader);
+  }
+
+  private readBrowserCookieTheme(): 'light' | 'dark' | null {
+    try {
+      return this.parseThemeCookie(document.cookie);
+    } catch {
+      return null;
+    }
+  }
+
+  private parseThemeCookie(cookieHeader: string | null): 'light' | 'dark' | null {
     if (!cookieHeader) {
       return null;
     }

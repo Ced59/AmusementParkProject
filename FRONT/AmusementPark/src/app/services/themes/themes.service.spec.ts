@@ -50,6 +50,18 @@ describe('ThemeService', () => {
     expect(document.cookie).toContain('amusementpark_theme=dark');
   });
 
+  it('honors the theme cookie during browser initialization when storage is empty', () => {
+    window.localStorage.removeItem('amusement-park-theme');
+    document.cookie = 'amusementpark_theme=light; Path=/';
+    const systemSpy = vi.spyOn(service, 'setThemeBasedOnSystem');
+
+    service.initializeTheme();
+
+    expect(systemSpy).not.toHaveBeenCalled();
+    expect(service.getCurrentTheme()).toBe('light');
+    expect(document.documentElement.classList.contains('light-mode')).toBe(true);
+  });
+
   it('seeds the server theme from the theme cookie so SSR renders the matching switcher state', () => {
     const lightRequest = {
       headers: new Headers({ cookie: 'other=1; amusementpark_theme=light' }),
