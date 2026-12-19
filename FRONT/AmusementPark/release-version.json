@@ -1,6 +1,20 @@
 {
-  "version": "6.0.98",
+  "version": "6.0.99",
   "history": [
+    {
+      "version": "6.0.99",
+      "releasedAt": "2026-12-19",
+      "labels": {
+        "fr": "Les photos des parcs et attractions mieux présentées aux moteurs de recherche d’images",
+        "en": "Park and attraction photos better presented to image search engines",
+        "de": "Fotos der Parks und Attraktionen für Bildersuchmaschinen besser aufbereitet",
+        "nl": "Foto's van parken en attracties beter aangeboden aan beeldzoekmachines",
+        "it": "Le foto di parchi e attrazioni meglio presentate ai motori di ricerca per immagini",
+        "es": "Las fotos de parques y atracciones mejor presentadas en los buscadores de imágenes",
+        "pl": "Zdjęcia parków i atrakcji lepiej prezentowane wyszukiwarkom obrazów",
+        "pt": "As fotos de parques e atrações melhor apresentadas aos motores de busca de imagens"
+      }
+    },
     {
       "version": "6.0.98",
       "releasedAt": "2026-12-19",

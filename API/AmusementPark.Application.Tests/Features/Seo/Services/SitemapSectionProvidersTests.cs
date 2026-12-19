@@ -169,7 +169,7 @@ public sealed class SitemapSectionProvidersTests
         Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
         SetupPublicSitemapParks(repository, parks);
         SetupPublicSitemapItems(itemRepository, Array.Empty<ParkItem>());
-        ParksSitemapSectionProvider provider = new ParksSitemapSectionProvider(repository.Object, itemRepository.Object, CreateWeatherRepository(7).Object, new ParkWeatherLocalDateResolver());
+        ParksSitemapSectionProvider provider = new ParksSitemapSectionProvider(repository.Object, itemRepository.Object, CreateWeatherRepository(7).Object, new ParkWeatherLocalDateResolver(), CreateImageRepository().Object);
         SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr" } };
 
         IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, cancellationToken);
@@ -206,7 +206,7 @@ public sealed class SitemapSectionProvidersTests
         Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
         SetupPublicSitemapParks(repository, new[] { parkWithoutCoordinates, parkWithZeroCoordinates });
         SetupPublicSitemapItems(itemRepository, Array.Empty<ParkItem>());
-        ParksSitemapSectionProvider provider = new ParksSitemapSectionProvider(repository.Object, itemRepository.Object, CreateWeatherRepository(0).Object, new ParkWeatherLocalDateResolver());
+        ParksSitemapSectionProvider provider = new ParksSitemapSectionProvider(repository.Object, itemRepository.Object, CreateWeatherRepository(0).Object, new ParkWeatherLocalDateResolver(), CreateImageRepository().Object);
         SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr" } };
 
         IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
@@ -277,7 +277,7 @@ public sealed class SitemapSectionProvidersTests
         Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
         SetupPublicSitemapParks(repository, new[] { parkWithMapMarker, parkWithoutMapMarker, parkWithOfficialMap });
         SetupPublicSitemapItems(itemRepository, new[] { locatedItem, secondLocatedItem });
-        ParksSitemapSectionProvider provider = new ParksSitemapSectionProvider(repository.Object, itemRepository.Object, CreateWeatherRepository(0).Object, new ParkWeatherLocalDateResolver());
+        ParksSitemapSectionProvider provider = new ParksSitemapSectionProvider(repository.Object, itemRepository.Object, CreateWeatherRepository(0).Object, new ParkWeatherLocalDateResolver(), CreateImageRepository().Object);
         SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr" } };
 
         IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
@@ -299,7 +299,7 @@ public sealed class SitemapSectionProvidersTests
         Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
         SetupPublicSitemapParks(repository, parks);
         SetupPublicSitemapItems(itemRepository, Array.Empty<ParkItem>());
-        ParksSitemapSectionProvider provider = new ParksSitemapSectionProvider(repository.Object, itemRepository.Object, CreateWeatherRepository(0).Object, new ParkWeatherLocalDateResolver());
+        ParksSitemapSectionProvider provider = new ParksSitemapSectionProvider(repository.Object, itemRepository.Object, CreateWeatherRepository(0).Object, new ParkWeatherLocalDateResolver(), CreateImageRepository().Object);
         SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr" } };
 
         IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
@@ -455,6 +455,74 @@ public sealed class SitemapSectionProvidersTests
         Assert.Contains(urls, static url => url.RelativePath == "/fr/park/park-1/visible-park/item/item-1/attraction-familiale" && url.LastModifiedUtc == new DateTime(2026, 2, 3, 0, 0, 0, DateTimeKind.Utc));
         Assert.Contains(urls, static url => url.RelativePath == "/en/park/park-1/visible-park/item/item-1/attraction-familiale");
         Assert.DoesNotContain(urls, static url => url.RelativePath.EndsWith("/images", StringComparison.OrdinalIgnoreCase));
+        parkRepository.VerifyAll();
+        itemRepository.VerifyAll();
+        imageRepository.VerifyAll();
+    }
+
+    [Fact]
+    public async Task ParksProvider_WhenPublicParkHasPublishedImages_ShouldAttachImageExtensionOnlyToParkSheet()
+    {
+        Park[] parks = new[]
+        {
+            CreateLocatedPark("park-1", "Parc Astérix", new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)),
+        };
+        Image parkPhoto = CreateImage("image-park-1", ImageOwnerType.Park, "park-1", ImageCategory.Park);
+        parkPhoto.Captions = new List<LocalizedText> { new LocalizedText("fr", "Entrée du parc") };
+        Image parkLogo = CreateImage("image-logo-1", ImageOwnerType.Park, "park-1", ImageCategory.Logo);
+        Image unpublishedPhoto = CreateImage("image-park-draft", ImageOwnerType.Park, "park-1", ImageCategory.Park);
+        unpublishedPhoto.IsPublished = false;
+        Image otherParkPhoto = CreateImage("image-park-other", ImageOwnerType.Park, "park-2", ImageCategory.Park);
+        Mock<IParkRepository> repository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        Mock<IImageRepository> imageRepository = CreateImageRepository(parkPhoto, parkLogo, unpublishedPhoto, otherParkPhoto);
+        SetupPublicSitemapParks(repository, parks);
+        SetupPublicSitemapItems(itemRepository, Array.Empty<ParkItem>());
+        ParksSitemapSectionProvider provider = new ParksSitemapSectionProvider(repository.Object, itemRepository.Object, CreateWeatherRepository(7).Object, new ParkWeatherLocalDateResolver(), imageRepository.Object);
+        SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr" } };
+
+        IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
+
+        SitemapUrlEntry parkSheet = Assert.Single(urls, static url => url.RelativePath == "/fr/park/park-1/parc-asterix");
+        Assert.Equal(2, parkSheet.Images.Count);
+        Assert.Contains(parkSheet.Images, static image => image.RelativePath == "/api/images/binary/image-park-1" && image.Caption == "Entrée du parc");
+        Assert.Contains(parkSheet.Images, static image => image.RelativePath == "/api/images/binary/image-logo-1");
+        SitemapUrlEntry weather = Assert.Single(urls, static url => url.RelativePath.EndsWith("/weather", StringComparison.Ordinal));
+        Assert.Empty(weather.Images);
+        repository.VerifyAll();
+        itemRepository.VerifyAll();
+        imageRepository.VerifyAll();
+    }
+
+    [Fact]
+    public async Task ParkItemsProvider_WhenItemIsIndexable_ShouldAttachItsPublishedImagesToTheSheetOnly()
+    {
+        ParkItem indexableItem = CreateIndexableParkItem("item-1", "park-1", "Attraction familiale");
+        ParkItem restaurantItem = CreateIndexableParkItem("item-2", "park-1", "Restaurant du parc", ParkItemCategory.Restaurant);
+        ParkItem[] itemCandidates = new[] { indexableItem, restaurantItem };
+        Image itemPhoto = CreateImage("image-item-1", ImageOwnerType.ParkItem, "item-1", ImageCategory.ParkItem);
+        itemPhoto.AltTexts = new List<LocalizedText> { new LocalizedText("fr", "Le train du grand huit"), new LocalizedText("en", "The coaster train") };
+        Image restaurantPhoto = CreateImage("image-item-2", ImageOwnerType.ParkItem, "item-2", ImageCategory.ParkItem);
+        Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        Mock<IImageRepository> imageRepository = CreateImageRepository(itemPhoto, restaurantPhoto);
+        SetupPublicSitemapItems(itemRepository, itemCandidates);
+        parkRepository.Setup(item => item.GetByIdsAsync(It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(new[] { "park-1" })), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new Park { Id = "park-1", Name = "Visible Park", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated } });
+        ParkItemsSitemapSectionProvider provider = new ParkItemsSitemapSectionProvider(parkRepository.Object, itemRepository.Object, imageRepository.Object);
+        SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr", "en" } };
+
+        IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
+
+        Assert.Equal(2, urls.Count);
+        Assert.DoesNotContain(urls, static url => url.RelativePath.Contains("item-2", StringComparison.Ordinal));
+        SitemapUrlEntry frenchSheet = Assert.Single(urls, static url => url.RelativePath.StartsWith("/fr/", StringComparison.Ordinal));
+        SitemapImageEntry frenchImage = Assert.Single(frenchSheet.Images);
+        Assert.Equal("/api/images/binary/image-item-1", frenchImage.RelativePath);
+        Assert.Equal("Le train du grand huit", frenchImage.Caption);
+        SitemapUrlEntry englishSheet = Assert.Single(urls, static url => url.RelativePath.StartsWith("/en/", StringComparison.Ordinal));
+        SitemapImageEntry englishImage = Assert.Single(englishSheet.Images);
+        Assert.Equal("The coaster train", englishImage.Caption);
         parkRepository.VerifyAll();
         itemRepository.VerifyAll();
         imageRepository.VerifyAll();

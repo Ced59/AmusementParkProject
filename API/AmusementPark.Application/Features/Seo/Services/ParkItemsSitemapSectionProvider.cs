@@ -58,6 +58,11 @@ public sealed class ParkItemsSitemapSectionProvider : ISitemapSectionProvider
             ImageOwnerType.ParkItem,
             ImageCategory.ParkItem,
             cancellationToken);
+        IReadOnlyDictionary<string, List<Image>> itemImagesByItemId = await ParksSitemapSectionProvider.LoadPublishedImagesByOwnerAsync(
+            this.imageRepository,
+            ImageOwnerType.ParkItem,
+            new[] { ImageCategory.ParkItem },
+            cancellationToken);
 
         List<SitemapUrlEntry> urls = new List<SitemapUrlEntry>();
         foreach (ParkItem item in publicItems)
@@ -70,6 +75,7 @@ public sealed class ParkItemsSitemapSectionProvider : ISitemapSectionProvider
             bool isPublishable = item.EvaluateContentQuality().IsPublishable;
             bool hasPhoto = itemImageSummaries.TryGetValue(item.Id!, out PublishedImageOwnerSummary? imageSummary)
                 && imageSummary.Count > 0;
+            IReadOnlyCollection<Image> itemImages = itemImagesByItemId.GetValueOrDefault(item.Id!) ?? new List<Image>();
             bool hasTechnicalCharacteristics = SeoPageValuePolicy.HasParkItemTechnicalCharacteristics(item.AttractionDetails);
             IReadOnlyDictionary<string, int> descriptionLengthByLanguage = SeoPageValuePolicy.MeasureParkItemDescriptionLengths(item.Descriptions);
 
@@ -90,7 +96,10 @@ public sealed class ParkItemsSitemapSectionProvider : ISitemapSectionProvider
                     continue;
                 }
 
-                urls.Add(new SitemapUrlEntry($"/{language}/park/{parentPark.Id}/{parkSlug}/item/{item.Id}/{itemSlug}", item.UpdatedAtUtc, "weekly", 0.7m));
+                urls.Add(new SitemapUrlEntry($"/{language}/park/{parentPark.Id}/{parkSlug}/item/{item.Id}/{itemSlug}", item.UpdatedAtUtc, "weekly", 0.7m)
+                {
+                    Images = SitemapImageEntryBuilder.Build(itemImages, language),
+                });
             }
         }
 

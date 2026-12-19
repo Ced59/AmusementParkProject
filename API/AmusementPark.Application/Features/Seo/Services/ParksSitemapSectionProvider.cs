@@ -30,17 +30,20 @@ public sealed class ParksSitemapSectionProvider : ISitemapSectionProvider
     private readonly IParkItemRepository parkItemRepository;
     private readonly IParkWeatherRepository parkWeatherRepository;
     private readonly ParkWeatherLocalDateResolver parkWeatherLocalDateResolver;
+    private readonly IImageRepository imageRepository;
 
     public ParksSitemapSectionProvider(
         IParkRepository parkRepository,
         IParkItemRepository parkItemRepository,
         IParkWeatherRepository parkWeatherRepository,
-        ParkWeatherLocalDateResolver parkWeatherLocalDateResolver)
+        ParkWeatherLocalDateResolver parkWeatherLocalDateResolver,
+        IImageRepository imageRepository)
     {
         this.parkRepository = parkRepository;
         this.parkItemRepository = parkItemRepository;
         this.parkWeatherRepository = parkWeatherRepository;
         this.parkWeatherLocalDateResolver = parkWeatherLocalDateResolver;
+        this.imageRepository = imageRepository;
     }
 
     public string Key => SitemapSectionKeys.Parks;
@@ -65,6 +68,11 @@ public sealed class ParksSitemapSectionProvider : ISitemapSectionProvider
             .GroupBy(static item => item.ParkId, StringComparer.OrdinalIgnoreCase)
             .Where(static group => SeoPageValuePolicy.IsCollectionIndexable(group.Count()))
             .ToDictionary(static group => group.Key, static group => group.ToList(), StringComparer.OrdinalIgnoreCase);
+        IReadOnlyDictionary<string, List<Image>> parkImagesByParkId = await LoadPublishedImagesByOwnerAsync(
+            this.imageRepository,
+            ImageOwnerType.Park,
+            new[] { ImageCategory.Park, ImageCategory.Logo },
+            cancellationToken);
 
         List<SitemapUrlEntry> urls = new List<SitemapUrlEntry>();
         foreach (Park park in publicParks)
@@ -76,9 +84,13 @@ public sealed class ParksSitemapSectionProvider : ISitemapSectionProvider
                 weatherForecastDayCount = await this.CountAvailableWeatherForecastDaysAsync(park.Id!, cancellationToken);
             }
 
+            IReadOnlyCollection<Image> parkImages = parkImagesByParkId.GetValueOrDefault(park.Id!) ?? new List<Image>();
             foreach (string language in languages)
             {
-                urls.Add(new SitemapUrlEntry($"/{language}/park/{park.Id}/{slug}", park.UpdatedAtUtc, "weekly", 0.85m));
+                urls.Add(new SitemapUrlEntry($"/{language}/park/{park.Id}/{slug}", park.UpdatedAtUtc, "weekly", 0.85m)
+                {
+                    Images = SitemapImageEntryBuilder.Build(parkImages, language),
+                });
                 if ((mapItemsByParkId.TryGetValue(park.Id!, out List<ParkItem>? mapItems) || park.HasPublicOfficialMaps())
                     && SeoPageValuePolicy.IsParkMapPageIndexable())
                 {
@@ -192,6 +204,66 @@ public sealed class ParksSitemapSectionProvider : ISitemapSectionProvider
         }
 
         return summaries;
+    }
+
+    /// <summary>
+    /// Charge les images publiées complètes (entités, pas seulement les
+    /// résumés) groupées par propriétaire, pour l'extension image du
+    /// sitemap. Même définition d'image publique que
+    /// <see cref="PublicSeoImageSnapshot"/> : catégories demandées,
+    /// propriétaire renseigné, publiée.
+    /// </summary>
+    internal static async Task<IReadOnlyDictionary<string, List<Image>>> LoadPublishedImagesByOwnerAsync(
+        IImageRepository imageRepository,
+        ImageOwnerType ownerType,
+        IReadOnlyCollection<ImageCategory> categories,
+        CancellationToken cancellationToken)
+    {
+        Dictionary<string, List<Image>> imagesByOwnerId = new Dictionary<string, List<Image>>(StringComparer.OrdinalIgnoreCase);
+        foreach (ImageCategory category in categories)
+        {
+            int pageNumber = 1;
+            while (true)
+            {
+                ImageSearchCriteria criteria = new ImageSearchCriteria(
+                    Category: category,
+                    OwnerType: ownerType,
+                    IsPublished: true,
+                    HasOwner: true);
+
+                PagedResult<Image> page = await imageRepository.GetPageAsync(
+                    pageNumber,
+                    PublicSitemapImagePageSize,
+                    criteria,
+                    cancellationToken);
+
+                foreach (Image image in page.Items)
+                {
+                    string? ownerId = NormalizeOwnerId(image.OwnerId);
+                    if (ownerId is null || string.IsNullOrWhiteSpace(image.Id) || !image.IsPublished)
+                    {
+                        continue;
+                    }
+
+                    if (!imagesByOwnerId.TryGetValue(ownerId, out List<Image>? ownerImages))
+                    {
+                        ownerImages = new List<Image>();
+                        imagesByOwnerId[ownerId] = ownerImages;
+                    }
+
+                    ownerImages.Add(image);
+                }
+
+                if (page.Items.Count == 0 || page.Page >= page.TotalPages)
+                {
+                    break;
+                }
+
+                pageNumber++;
+            }
+        }
+
+        return imagesByOwnerId;
     }
 
     internal static async Task<HashSet<string>> LoadPublishedImageOwnerIdsAsync(
