@@ -1,6 +1,8 @@
 package apf.mobile.presentation.features.downloads
 
 import apf.mobile.application.*
+import apf.mobile.domain.VisitTarget
+import apf.mobile.presentation.features.visit.VisitSessionStateHolder
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,7 +20,21 @@ internal class PilotInstalledStateHolder(
     val state = mutable.asStateFlow()
     val parkName: String get() = downloads.parkName
     val parkId: String get() = downloads.parkId
-    val visitSessions: VisitSessions? get() = downloads.visitSessions
+
+    /**
+     * The single visit-session holder for this screen (IMP-027), created
+     * once here — not per composable — from the composition's port and
+     * park ID, on this holder's own presentation scope. Both surfaces that
+     * can show the session consume this exact instance, so their state can
+     * never diverge: the recovery surface in the downloads panel (an
+     * EXISTING session only, reachable with no pack summary at all) and
+     * the catalogue surface (the only one allowed to start a NEW session,
+     * from the verified pack). Creating it touches no pack state: loading
+     * it is a local read of the dedicated session database only.
+     */
+    val visitHolder: VisitSessionStateHolder? = downloads.visitSessions?.let { sessions ->
+        VisitSessionStateHolder(sessions, VisitTarget.park(downloads.parkId), scope)
+    }
     private var job: Job? = null
     private var closed = false
 
@@ -107,6 +123,7 @@ internal class PilotInstalledStateHolder(
 
     fun close() {
         closed = true
+        visitHolder?.close()
         job?.cancel()
         mutable.value = PilotInstalledUiState()
     }

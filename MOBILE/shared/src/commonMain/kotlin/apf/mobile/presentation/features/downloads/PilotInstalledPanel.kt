@@ -1,8 +1,7 @@
 package apf.mobile.presentation.features.downloads
 
 import apf.mobile.application.OfflineInstalledRefusal
-import apf.mobile.domain.VisitTarget
-import apf.mobile.presentation.features.visit.VisitSessionStateHolder
+import apf.mobile.presentation.features.visit.VisitSessionPanel
 import apf.mobile.presentation.designsystem.components.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -16,18 +15,24 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun PilotInstalledPanel(holder: PilotInstalledStateHolder) {
     val state by holder.state.collectAsState()
-    // IMP-027: local visit session for the exact verified park, when the
-    // pilot composition supplies the port. Created here, owned by this
-    // panel's scope; the catalogue below only renders it.
-    val visitScope = rememberCoroutineScope()
-    val visitHolder = remember(holder, visitScope) {
-        holder.visitSessions?.let { VisitSessionStateHolder(it, VisitTarget.park(holder.parkId), visitScope) }
-    }
-    DisposableEffect(visitHolder) { onDispose { visitHolder?.close() } }
+    // IMP-027: the single visit-session holder is owned by
+    // PilotInstalledStateHolder (composition port + park ID, its scope);
+    // this panel and the catalogue below both render that same instance.
+    val visitHolder = holder.visitHolder
 
     ApfPanel(Modifier.testTag("pilot:installed")) {
         ApfHeading(stringResource(Res.string.pilot_my_downloads))
         Text(holder.parkName, style = MaterialTheme.typography.titleMedium)
+        // IMP-027 recovery surface: while no verified pack summary is open
+        // (pack expired, withdrawn or removed, or simply not opened yet),
+        // an EXISTING persisted session stays visible and manageable here
+        // — pause/resume/finish — because sessions live in their own
+        // database, independent of the pack. Exactly one surface at a
+        // time: once the summary opens, the catalogue below renders the
+        // same holder (and remains the only place a NEW session starts).
+        if (state.summary == null) {
+            visitHolder?.let { VisitSessionPanel(it, holder.parkName, existingOnly = true) }
+        }
         state.summary?.let { verified ->
             // Verified under a fresh proof or a valid visit lease; never shown as up to date.
             Column(Modifier.testTag("pilot:local-summary"), verticalArrangement = Arrangement.spacedBy(8.dp)) {

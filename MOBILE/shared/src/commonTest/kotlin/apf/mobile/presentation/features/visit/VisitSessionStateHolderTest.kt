@@ -62,6 +62,30 @@ class VisitSessionStateHolderTest {
         revived.close()
     }
 
+    @Test fun recoveredSessionIsManageableWithoutAnyStartOrPack() = runTest {
+        // Finding IMP-027 review: an existing session must stay reachable
+        // and manageable (pause/resume/finish) through a fresh holder whose
+        // only inputs are the port and the park target — no pack summary,
+        // no open() of any pack, and crucially no start() call, so the
+        // recovery path can never create a session by accident.
+        val port = Port()
+        port.start(VisitTarget.park("le-fleury"))
+        assertEquals(1, port.starts)
+        val revived = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this)
+        revived.load()
+        assertEquals(VisitSessionState.ACTIVE, revived.state.value.session?.state)
+        revived.pause()
+        assertEquals(VisitSessionState.PAUSED, revived.state.value.session?.state)
+        revived.resume()
+        assertEquals(VisitSessionState.ACTIVE, revived.state.value.session?.state)
+        revived.finish()
+        assertNull(revived.state.value.session)
+        assertEquals(VisitSessionState.FINISHED, port.session?.state)
+        // Recovery and management created nothing: still exactly one start.
+        assertEquals(1, port.starts)
+        revived.close()
+    }
+
     @Test fun doubleStartTapCreatesOneSession() = runTest {
         val port = Port()
         val holder = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this)

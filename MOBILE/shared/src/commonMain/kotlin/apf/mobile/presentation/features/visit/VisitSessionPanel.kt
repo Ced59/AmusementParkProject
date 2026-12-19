@@ -12,23 +12,34 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Local visit session panel (IMP-027), shown inside the verified local
- * catalogue. No session: one explicit « start » tap only, nothing is ever
- * created automatically. A session recovered at load (for example after a
- * process kill) is shown with its park, local date and state, with the
- * bounded actions of this lot: pause, resume, finish. GPS is never used
- * here: it is not proof of a visit.
+ * Local visit session panel (IMP-027). Two surfaces share the same holder
+ * instance (owned by `PilotInstalledStateHolder`):
+ * - the verified local catalogue (default): no session yet shows one
+ *   explicit « start » tap only, nothing is ever created automatically —
+ *   starting a NEW session is the only action gated on the verified pack;
+ * - the downloads panel with [existingOnly]: an EXISTING persisted session
+ *   stays reachable — recover, pause, resume, finish, or activate a
+ *   recovered draft — even when the pack has expired or been removed and
+ *   no pack summary can be opened. With no existing session it renders
+ *   nothing at all: no start is offered outside the verified catalogue.
+ * A session recovered at load (for example after a process kill) is shown
+ * with its park, local date and state. GPS is never used here: it is not
+ * proof of a visit.
  */
 @Composable
-internal fun VisitSessionPanel(holder: VisitSessionStateHolder, parkName: String) {
+internal fun VisitSessionPanel(holder: VisitSessionStateHolder, parkName: String,
+                               existingOnly: Boolean = false) {
     val state by holder.state.collectAsState()
     LaunchedEffect(holder) { holder.load() }
+    // Recovery surface: nothing persisted (and no load failure to report)
+    // means no panel — in particular never a « start » for a new session.
+    if (existingOnly && state.session == null && !state.failed) return
     ApfPanel(Modifier.testTag("visit:panel")) {
         ApfHeading(stringResource(Res.string.visit_title))
         Text(parkName, style = MaterialTheme.typography.titleMedium)
         val session = state.session
         if (session == null) {
-            if (state.loaded && !state.busy) {
+            if (state.loaded && !state.busy && !existingOnly) {
                 ApfAction(stringResource(Res.string.visit_start), true, holder::start,
                     modifier = Modifier.fillMaxWidth().testTag("visit:start"))
             }

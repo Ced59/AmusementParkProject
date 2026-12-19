@@ -8,8 +8,12 @@ import apf.mobile.domain.VisitSession
 import apf.mobile.domain.VisitSessionState
 import apf.mobile.domain.VisitTarget
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /**
  * [VisitSessions] over the dedicated session database (IMP-027).
@@ -17,12 +21,22 @@ import kotlinx.coroutines.sync.withLock
  * may only target that park; any other kind/ID is an explicit refusal, not
  * a creation. All operations are serialized, and each mutation is committed
  * by the store before its result is returned (persist before announce).
+ *
+ * The store is synchronous SQLite, so every operation runs inside
+ * [withContext] on [storageDispatcher] (background [Dispatchers.IO] by
+ * default, the pattern of `DurablePilotPackStore`): presentation callers
+ * launch from the UI scope — the visit state holder even launches
+ * UNDISPATCHED — and must never run a query or a durable transaction on
+ * the UI thread. The [Mutex] is acquired inside that context, so
+ * serialization and commit-before-return are unchanged; the dispatcher is
+ * injectable only so tests can prove the hop.
  */
 internal class SqliteVisitSessions(
     private val store: SqliteVisitSessionStore,
     private val clock: VisitClock,
     private val newSessionId: () -> String,
     private val supportedParkId: String,
+    private val storageDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : VisitSessions {
     private val operations = Mutex()
 
@@ -89,13 +103,15 @@ internal class SqliteVisitSessions(
     }
 
     private suspend fun <T> guarded(block: suspend () -> CatalogResult<T>): CatalogResult<T> =
-        operations.withLock {
-            try {
-                block()
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                CatalogResult.InvalidResponse
+        withContext(storageDispatcher) {
+            operations.withLock {
+                try {
+                    block()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    CatalogResult.InvalidResponse
+                }
             }
         }
 }

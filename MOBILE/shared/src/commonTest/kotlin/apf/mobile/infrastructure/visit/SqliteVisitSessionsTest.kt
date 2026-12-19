@@ -4,7 +4,10 @@ import apf.mobile.application.CatalogResult
 import apf.mobile.application.VisitClock
 import apf.mobile.domain.VisitSessionState
 import apf.mobile.domain.VisitTarget
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.test.runTest
+import kotlin.coroutines.CoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -28,6 +31,35 @@ class SqliteVisitSessionsTest {
 
     private fun port(db: FakeVisitSqliteConnection, clock: FakeClock, park: String = "le-fleury") =
         SqliteVisitSessions(SqliteVisitSessionStore(db), clock, ::newId, park)
+
+    /** Records every dispatch, then runs the block inline: if the port did
+     * its synchronous SQLite work on the caller's context instead of
+     * hopping to the injected storage dispatcher, [dispatches] stays 0. */
+    private class RecordingDispatcher : CoroutineDispatcher() {
+        var dispatches = 0
+        override fun dispatch(context: CoroutineContext, block: Runnable) {
+            dispatches++
+            block.run()
+        }
+    }
+
+    @Test fun storageWorkRunsOnTheInjectedDispatcher() = runTest {
+        val dispatcher = RecordingDispatcher()
+        val sessions = SqliteVisitSessions(
+            SqliteVisitSessionStore(FakeVisitSqliteConnection()), FakeClock(), ::newId,
+            "le-fleury", storageDispatcher = dispatcher)
+        // Even a plain read must hop: no SQLite call on the caller's thread.
+        assertNull((sessions.current() as CatalogResult.Data).value)
+        assertTrue(dispatcher.dispatches > 0)
+        val beforeStart = dispatcher.dispatches
+        val started = (sessions.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
+        assertEquals(VisitSessionState.ACTIVE, started.state)
+        assertTrue(dispatcher.dispatches > beforeStart)
+        val beforePause = dispatcher.dispatches
+        assertEquals(VisitSessionState.PAUSED,
+            (sessions.pause(started.id) as CatalogResult.Data).value.state)
+        assertTrue(dispatcher.dispatches > beforePause)
+    }
 
     @Test fun migrationFromEmptyV0CreatesV1Schema() = runTest {
         val db = FakeVisitSqliteConnection()
