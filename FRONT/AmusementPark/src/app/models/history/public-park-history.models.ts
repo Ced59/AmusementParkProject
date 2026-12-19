@@ -61,6 +61,7 @@ export interface PublicParkHistoricalTimeline {
   parkId: string;
   parkName: string;
   hasDecisionSnapshots: boolean;
+  summaryLengthsByLanguage?: Record<string, number>;
   events: PublicHistoricalTimelineEntry[];
   pagination: PaginationContract;
 }

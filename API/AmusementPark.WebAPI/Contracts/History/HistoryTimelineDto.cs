@@ -22,4 +22,6 @@ public sealed class HistoryTimelineDto
     public PaginationDto? Pagination { get; set; }
 
     public List<HistoryTimelinePageRangeDto> PageRanges { get; set; } = new();
+
+    public Dictionary<string, int> SummaryLengthsByLanguage { get; set; } = new();
 }

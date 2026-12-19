@@ -4,6 +4,7 @@ using AmusementPark.Application.Errors;
 using AmusementPark.Application.Features.History.Ports;
 using AmusementPark.Application.Features.History.Queries;
 using AmusementPark.Application.Features.History.Results;
+using AmusementPark.Application.Features.Seo.Services;
 using AmusementPark.Core.Domain.History;
 using AmusementPark.Core.Domain.Parks;
 
@@ -129,12 +130,27 @@ public sealed class GetPublicParkHistoricalTimelineQueryHandler :
             query.Page,
             query.PageSize,
             factPage.TotalItems);
+        // La route publique de la frise historique est servie par ce handler :
+        // il expose donc les memes signaux d'eligibilite SEO que la route
+        // historique classique (longueurs cumulees des resumes par langue,
+        // mesurees avec l'outil partage sur la projection publique du parc,
+        // elements du parc inclus), faute de quoi le front laisserait la page
+        // indexable la ou le sitemap l'exclut.
+        IReadOnlyCollection<HistoryEvent> parkTimelineEvents = await this.historyEventRepository.GetParkTimelineSummaryAsync(
+            parkId,
+            false,
+            true,
+            Array.Empty<string>(),
+            cancellationToken);
+        IReadOnlyDictionary<string, int> summaryLengthsByLanguage =
+            SeoPageValuePolicy.MeasureHistoryTimelineSummaryLengths(parkTimelineEvents);
         return ApplicationResult<PublicParkHistoricalTimelineResult>.Success(
             new PublicParkHistoricalTimelineResult(
                 data.Park,
                 page,
                 data.ZoneNames,
-                rolloutGate.IsOpen));
+                rolloutGate.IsOpen,
+                summaryLengthsByLanguage));
     }
 
     private async Task<HashSet<HistoricalSubjectKey>> LoadSubjectsWithLineageAsync(

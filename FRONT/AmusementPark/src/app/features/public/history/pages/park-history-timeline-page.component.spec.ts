@@ -52,6 +52,31 @@ describe('park history timeline page SEO model', () => {
     expect(viewModel.events[0]?.articleLink).toEqual(articleLink);
   });
 
+  it('carries the summary lengths by language into the SEO view model', () => {
+    const entry: PublicHistoricalTimelineEntry = createEntry();
+    const timeline: PublicParkHistoricalTimeline = {
+      parkId: 'park-1',
+      parkName: 'Parc test',
+      hasDecisionSnapshots: true,
+      summaryLengthsByLanguage: { fr: 350, en: 120 },
+      events: [entry],
+      pagination: { currentPage: 1, itemsPerPage: 25, totalItems: 1, totalPages: 1 }
+    };
+    const harness: TimelineSeoHarness = Object.create(
+      ParkHistoryTimelinePageComponent.prototype
+    ) as unknown as TimelineSeoHarness;
+    harness.eventKey = (): string => 'event-key';
+    harness.uncertainty = (): null => null;
+    harness.eventDate = (): string => '1998';
+    harness.factTypeLabel = (): string => 'Ouverture';
+    harness.narrativeLink = (): null => null;
+    harness.translateService = { instant: (key: string): string => key };
+
+    const viewModel: HistoryTimelinePageViewModel = harness.toSeoViewModel(timeline);
+
+    expect(viewModel.summaryLengthsByLanguage).toEqual({ fr: 350, en: 120 });
+  });
+
   it('does not link unreviewed legacy events to decision snapshots', () => {
     const entry: PublicHistoricalTimelineEntry = createEntry();
     const timeline: PublicParkHistoricalTimeline = {

@@ -580,6 +580,87 @@ public sealed class PublicSeoUpdateNotifierTests
                     IsVisible = true,
                     AdminReviewStatus = AdminReviewStatus.Validated,
                 },
+                new ParkItem
+                {
+                    Id = "item-2",
+                    ParkId = "park-1",
+                    ZoneId = "zone-1",
+                    Name = "Water Ride",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
+                new ParkItem
+                {
+                    Id = "item-3",
+                    ParkId = "park-1",
+                    ZoneId = "zone-1",
+                    Name = "Drop Tower",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
+                new ParkItem
+                {
+                    Id = "item-4",
+                    ParkId = "park-1",
+                    ZoneId = "zone-1",
+                    Name = "Haunted House",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
+                new ParkItem
+                {
+                    Id = "item-5",
+                    ParkId = "park-1",
+                    ZoneId = "zone-1",
+                    Name = "Ferris Wheel",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
+                new ParkItem
+                {
+                    Id = "item-6",
+                    ParkId = "park-1",
+                    ZoneId = "zone-2",
+                    Name = "Bumper Cars",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
+                new ParkItem
+                {
+                    Id = "item-7",
+                    ParkId = "park-1",
+                    ZoneId = "zone-2",
+                    Name = "Carousel",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
+                new ParkItem
+                {
+                    Id = "item-8",
+                    ParkId = "park-1",
+                    ZoneId = "zone-2",
+                    Name = "Train Ride",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
+                new ParkItem
+                {
+                    Id = "item-9",
+                    ParkId = "park-1",
+                    ZoneId = "zone-2",
+                    Name = "Pirate Ship",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
+                new ParkItem
+                {
+                    Id = "item-10",
+                    ParkId = "park-1",
+                    ZoneId = "zone-2",
+                    Name = "Log Flume",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
             });
         parkZoneRepository
             .Setup(repository => repository.GetByParkIdAsync("park-1", It.IsAny<CancellationToken>()))
@@ -591,6 +672,21 @@ public sealed class PublicSeoUpdateNotifierTests
                     ParkId = "park-1",
                     Name = "New Zone",
                     IsVisible = true,
+                    Descriptions = new List<LocalizedText>
+                    {
+                        new LocalizedText("fr", new string('a', 320)),
+                    },
+                },
+                new ParkZone
+                {
+                    Id = "zone-2",
+                    ParkId = "park-1",
+                    Name = "Second Zone",
+                    IsVisible = true,
+                    Descriptions = new List<LocalizedText>
+                    {
+                        new LocalizedText("fr", new string('b', 320)),
+                    },
                 },
             });
 
@@ -609,11 +705,11 @@ public sealed class PublicSeoUpdateNotifierTests
                 },
                 PreviousParkZones = new[]
                 {
-                    new PublicSeoParkZoneSnapshot("zone-1", "park-1", "Old Zone", true),
+                    new PublicSeoParkZoneSnapshot("zone-1", "park-1", "Old Zone", true, new Dictionary<string, int> { ["fr"] = 320 }),
                 },
                 CurrentParkZones = new[]
                 {
-                    new PublicSeoParkZoneSnapshot("zone-1", "park-1", "New Zone", true),
+                    new PublicSeoParkZoneSnapshot("zone-1", "park-1", "New Zone", true, new Dictionary<string, int> { ["fr"] = 320 }),
                 },
             },
             new[] { "fr" },
@@ -626,6 +722,328 @@ public sealed class PublicSeoUpdateNotifierTests
         parkItemRepository.VerifyAll();
         parkZoneRepository.VerifyAll();
         imageRepository.VerifyAll();
+    }
+
+    [Fact]
+    public async Task ResolveAsync_WhenSingleItemChangesInQualifyingZone_ShouldReturnZoneDetailAndListUrls()
+    {
+        Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> parkItemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        Mock<IParkZoneRepository> parkZoneRepository = new Mock<IParkZoneRepository>(MockBehavior.Strict);
+        Mock<IImageRepository> imageRepository = CreateEmptyImageRepository();
+
+        parkRepository
+            .Setup(repository => repository.GetByIdsAsync(
+                It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(new[] { "park-1" })),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new Park
+                {
+                    Id = "park-1",
+                    Name = "Magic Park",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
+            });
+        parkItemRepository
+            .Setup(repository => repository.GetByParkIdAsync("park-1", true, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                CreatePublicZoneItem("item-1", "park-1", "zone-1", "Big Coaster"),
+                CreatePublicZoneItem("item-2", "park-1", "zone-1", "Water Ride"),
+                CreatePublicZoneItem("item-3", "park-1", "zone-1", "Drop Tower"),
+                CreatePublicZoneItem("item-4", "park-1", "zone-1", "Haunted House"),
+                CreatePublicZoneItem("item-5", "park-1", "zone-1", "Ferris Wheel"),
+                CreatePublicZoneItem("item-6", "park-1", "zone-2", "Bumper Cars"),
+                CreatePublicZoneItem("item-7", "park-1", "zone-2", "Carousel"),
+                CreatePublicZoneItem("item-8", "park-1", "zone-2", "Train Ride"),
+                CreatePublicZoneItem("item-9", "park-1", "zone-2", "Pirate Ship"),
+                CreatePublicZoneItem("item-10", "park-1", "zone-2", "Log Flume"),
+            });
+        parkZoneRepository
+            .Setup(repository => repository.GetByParkIdAsync("park-1", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                CreatePublicZone("zone-1", "park-1", "Adventure Zone"),
+                CreatePublicZone("zone-2", "park-1", "Water Zone"),
+            });
+
+        PublicSeoUrlResolver resolver = new PublicSeoUrlResolver(
+            parkItemRepository.Object,
+            parkRepository.Object,
+            parkZoneRepository.Object,
+            imageRepository.Object);
+
+        IReadOnlyCollection<string> urls = await resolver.ResolveAsync(
+            new PublicSeoUpdate
+            {
+                CurrentParkItems = new[]
+                {
+                    CreateIndexableSnapshot("item-1", "park-1", "Big Coaster") with { ZoneId = "zone-1" },
+                },
+            },
+            new[] { "fr" },
+            CancellationToken.None);
+
+        // L'eligibilite de la zone se calcule sur l'inventaire complet du
+        // parc (cinq elements publics), pas sur le seul element modifie.
+        Assert.Contains("/fr/park/park-1/magic-park/zone/zone-1/adventure-zone", urls);
+        Assert.Contains("/fr/park/park-1/magic-park/zones", urls);
+        // La zone non touchee par la modification n'est pas resoumise.
+        Assert.DoesNotContain("/fr/park/park-1/magic-park/zone/zone-2/water-zone", urls);
+        parkRepository.VerifyAll();
+        parkItemRepository.VerifyAll();
+        parkZoneRepository.VerifyAll();
+        imageRepository.VerifyAll();
+    }
+
+    [Fact]
+    public async Task ResolveAsync_WhenItemDeletionDropsZoneBelowThreshold_ShouldStillReturnZoneUrlsOnce()
+    {
+        Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> parkItemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        Mock<IParkZoneRepository> parkZoneRepository = new Mock<IParkZoneRepository>(MockBehavior.Strict);
+        Mock<IImageRepository> imageRepository = CreateEmptyImageRepository();
+
+        parkRepository
+            .Setup(repository => repository.GetByIdsAsync(
+                It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(new[] { "park-1" })),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new Park
+                {
+                    Id = "park-1",
+                    Name = "Magic Park",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
+            });
+        parkItemRepository
+            .Setup(repository => repository.GetByParkIdAsync("park-1", true, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                CreatePublicZoneItem("item-1", "park-1", "zone-1", "Big Coaster"),
+                CreatePublicZoneItem("item-2", "park-1", "zone-1", "Water Ride"),
+                CreatePublicZoneItem("item-3", "park-1", "zone-1", "Drop Tower"),
+                CreatePublicZoneItem("item-4", "park-1", "zone-1", "Haunted House"),
+                CreatePublicZoneItem("item-6", "park-1", "zone-2", "Bumper Cars"),
+                CreatePublicZoneItem("item-7", "park-1", "zone-2", "Carousel"),
+                CreatePublicZoneItem("item-8", "park-1", "zone-2", "Train Ride"),
+                CreatePublicZoneItem("item-9", "park-1", "zone-2", "Pirate Ship"),
+                CreatePublicZoneItem("item-10", "park-1", "zone-2", "Log Flume"),
+            });
+        parkZoneRepository
+            .Setup(repository => repository.GetByParkIdAsync("park-1", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                CreatePublicZone("zone-1", "park-1", "Adventure Zone"),
+                CreatePublicZone("zone-2", "park-1", "Water Zone"),
+            });
+
+        PublicSeoUrlResolver resolver = new PublicSeoUrlResolver(
+            parkItemRepository.Object,
+            parkRepository.Object,
+            parkZoneRepository.Object,
+            imageRepository.Object);
+
+        IReadOnlyCollection<string> urls = await resolver.ResolveAsync(
+            new PublicSeoUpdate
+            {
+                PreviousParkItems = new[]
+                {
+                    CreateIndexableSnapshot("item-5", "park-1", "Ferris Wheel") with { ZoneId = "zone-1" },
+                },
+            },
+            new[] { "fr" },
+            CancellationToken.None);
+
+        // L'element supprime ne figure plus dans l'inventaire courant (quatre
+        // elements restants) mais son snapshot precedent complete le calcul :
+        // l'ancienne URL de la zone est soumise une fois pour recrawl.
+        Assert.Contains("/fr/park/park-1/magic-park/zone/zone-1/adventure-zone", urls);
+        Assert.Contains("/fr/park/park-1/magic-park/zones", urls);
+        parkRepository.VerifyAll();
+        parkItemRepository.VerifyAll();
+        parkZoneRepository.VerifyAll();
+        imageRepository.VerifyAll();
+    }
+
+    [Fact]
+    public async Task ResolveAsync_WhenItemMovesBetweenZones_ShouldReturnPreviousAndCurrentZoneUrls()
+    {
+        Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> parkItemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        Mock<IParkZoneRepository> parkZoneRepository = new Mock<IParkZoneRepository>(MockBehavior.Strict);
+        Mock<IImageRepository> imageRepository = CreateEmptyImageRepository();
+
+        parkRepository
+            .Setup(repository => repository.GetByIdsAsync(
+                It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(new[] { "park-1" })),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new Park
+                {
+                    Id = "park-1",
+                    Name = "Magic Park",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
+            });
+        parkItemRepository
+            .Setup(repository => repository.GetByParkIdAsync("park-1", true, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                CreatePublicZoneItem("item-1", "park-1", "zone-1", "Big Coaster"),
+                CreatePublicZoneItem("item-2", "park-1", "zone-1", "Water Ride"),
+                CreatePublicZoneItem("item-3", "park-1", "zone-1", "Drop Tower"),
+                CreatePublicZoneItem("item-4", "park-1", "zone-1", "Haunted House"),
+                CreatePublicZoneItem("item-5", "park-1", "zone-2", "Ferris Wheel"),
+                CreatePublicZoneItem("item-6", "park-1", "zone-2", "Bumper Cars"),
+                CreatePublicZoneItem("item-7", "park-1", "zone-2", "Carousel"),
+                CreatePublicZoneItem("item-8", "park-1", "zone-2", "Train Ride"),
+                CreatePublicZoneItem("item-9", "park-1", "zone-2", "Pirate Ship"),
+            });
+        parkZoneRepository
+            .Setup(repository => repository.GetByParkIdAsync("park-1", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                CreatePublicZone("zone-1", "park-1", "Adventure Zone"),
+                CreatePublicZone("zone-2", "park-1", "Water Zone"),
+            });
+
+        PublicSeoUrlResolver resolver = new PublicSeoUrlResolver(
+            parkItemRepository.Object,
+            parkRepository.Object,
+            parkZoneRepository.Object,
+            imageRepository.Object);
+
+        IReadOnlyCollection<string> urls = await resolver.ResolveAsync(
+            new PublicSeoUpdate
+            {
+                PreviousParkItems = new[]
+                {
+                    CreateIndexableSnapshot("item-5", "park-1", "Ferris Wheel") with { ZoneId = "zone-1" },
+                },
+                CurrentParkItems = new[]
+                {
+                    CreateIndexableSnapshot("item-5", "park-1", "Ferris Wheel") with { ZoneId = "zone-2" },
+                },
+            },
+            new[] { "fr" },
+            CancellationToken.None);
+
+        // L'element deplace figure deja dans l'inventaire courant sous la
+        // zone 2, mais son appartenance precedente a la zone 1 doit compter
+        // pour l'eligibilite de la zone 1 (cinq elements avec le snapshot) :
+        // les deux zones touchees et la liste sont soumises.
+        Assert.Contains("/fr/park/park-1/magic-park/zone/zone-1/adventure-zone", urls);
+        Assert.Contains("/fr/park/park-1/magic-park/zone/zone-2/water-zone", urls);
+        Assert.Contains("/fr/park/park-1/magic-park/zones", urls);
+        parkRepository.VerifyAll();
+        parkItemRepository.VerifyAll();
+        parkZoneRepository.VerifyAll();
+        imageRepository.VerifyAll();
+    }
+
+    [Fact]
+    public async Task ResolveAsync_WhenSingleItemChangesInZoneBelowThreshold_ShouldNotReturnZoneUrls()
+    {
+        Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> parkItemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        Mock<IParkZoneRepository> parkZoneRepository = new Mock<IParkZoneRepository>(MockBehavior.Strict);
+        Mock<IImageRepository> imageRepository = CreateEmptyImageRepository();
+
+        parkRepository
+            .Setup(repository => repository.GetByIdsAsync(
+                It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(new[] { "park-1" })),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new Park
+                {
+                    Id = "park-1",
+                    Name = "Magic Park",
+                    IsVisible = true,
+                    AdminReviewStatus = AdminReviewStatus.Validated,
+                },
+            });
+        parkItemRepository
+            .Setup(repository => repository.GetByParkIdAsync("park-1", true, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                CreatePublicZoneItem("item-1", "park-1", "zone-1", "Big Coaster"),
+                CreatePublicZoneItem("item-2", "park-1", "zone-1", "Water Ride"),
+                CreatePublicZoneItem("item-3", "park-1", "zone-1", "Drop Tower"),
+                CreatePublicZoneItem("item-6", "park-1", "zone-2", "Bumper Cars"),
+                CreatePublicZoneItem("item-7", "park-1", "zone-2", "Carousel"),
+                CreatePublicZoneItem("item-8", "park-1", "zone-2", "Train Ride"),
+                CreatePublicZoneItem("item-9", "park-1", "zone-2", "Pirate Ship"),
+                CreatePublicZoneItem("item-10", "park-1", "zone-2", "Log Flume"),
+            });
+        parkZoneRepository
+            .Setup(repository => repository.GetByParkIdAsync("park-1", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                CreatePublicZone("zone-1", "park-1", "Adventure Zone"),
+                CreatePublicZone("zone-2", "park-1", "Water Zone"),
+            });
+
+        PublicSeoUrlResolver resolver = new PublicSeoUrlResolver(
+            parkItemRepository.Object,
+            parkRepository.Object,
+            parkZoneRepository.Object,
+            imageRepository.Object);
+
+        IReadOnlyCollection<string> urls = await resolver.ResolveAsync(
+            new PublicSeoUpdate
+            {
+                CurrentParkItems = new[]
+                {
+                    CreateIndexableSnapshot("item-4", "park-1", "Haunted House") with { ZoneId = "zone-1" },
+                },
+            },
+            new[] { "fr" },
+            CancellationToken.None);
+
+        // Quatre elements au total dans la zone touchee : sous le seuil de
+        // cinq, ni le detail ni la liste (une seule zone eligible) ne sortent.
+        Assert.DoesNotContain("/fr/park/park-1/magic-park/zone/zone-1/adventure-zone", urls);
+        Assert.DoesNotContain("/fr/park/park-1/magic-park/zones", urls);
+        parkRepository.VerifyAll();
+        parkItemRepository.VerifyAll();
+        parkZoneRepository.VerifyAll();
+        imageRepository.VerifyAll();
+    }
+
+    private static ParkItem CreatePublicZoneItem(string id, string parkId, string zoneId, string name)
+    {
+        return new ParkItem
+        {
+            Id = id,
+            ParkId = parkId,
+            ZoneId = zoneId,
+            Name = name,
+            IsVisible = true,
+            AdminReviewStatus = AdminReviewStatus.Validated,
+        };
+    }
+
+    private static ParkZone CreatePublicZone(string id, string parkId, string name)
+    {
+        return new ParkZone
+        {
+            Id = id,
+            ParkId = parkId,
+            Name = name,
+            IsVisible = true,
+            Descriptions = new List<LocalizedText>
+            {
+                new LocalizedText("fr", new string('a', 320)),
+            },
+        };
     }
 
     [Fact]

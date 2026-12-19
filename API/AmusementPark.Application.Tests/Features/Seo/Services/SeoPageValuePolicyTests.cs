@@ -197,4 +197,89 @@ public sealed class SeoPageValuePolicyTests
         Assert.Equal(299, lengths["en"]);
         Assert.Empty(SeoPageValuePolicy.MeasureParkItemDescriptionLengths(null));
     }
+
+    [Theory]
+    [InlineData(5, 300, true)]
+    [InlineData(4, 300, false)]
+    [InlineData(5, 299, false)]
+    [InlineData(0, 0, false)]
+    public void IsParkZoneIndexable_ShouldRequireFiveItemsAndRealDescription(int publicItemCount, int descriptionLength, bool expected)
+    {
+        Assert.Equal(expected, SeoPageValuePolicy.IsParkZoneIndexable(publicItemCount, descriptionLength));
+    }
+
+    [Theory]
+    [InlineData(2, true)]
+    [InlineData(1, false)]
+    [InlineData(0, false)]
+    public void IsParkZoneListIndexable_ShouldRequireTwoIndexableZones(int indexableZoneCount, bool expected)
+    {
+        Assert.Equal(expected, SeoPageValuePolicy.IsParkZoneListIndexable(indexableZoneCount));
+    }
+
+    [Theory]
+    [InlineData(3, 300, true)]
+    [InlineData(2, 300, false)]
+    [InlineData(3, 299, false)]
+    public void IsReferenceIndexable_ShouldRequireThreeLinksAndRealDescription(int linkCount, int descriptionLength, bool expected)
+    {
+        Assert.Equal(expected, SeoPageValuePolicy.IsReferenceIndexable(linkCount, descriptionLength));
+    }
+
+    [Theory]
+    [InlineData(3, true)]
+    [InlineData(2, false)]
+    [InlineData(0, false)]
+    public void IsCommentThreadIndexable_ShouldRequireThreeComments(int commentCount, bool expected)
+    {
+        Assert.Equal(expected, SeoPageValuePolicy.IsCommentThreadIndexable(commentCount));
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    public void IsParkOpeningHoursIndexable_ShouldOnlyRequireScheduleData(bool hasScheduleData, bool expected)
+    {
+        Assert.Equal(expected, SeoPageValuePolicy.IsParkOpeningHoursIndexable(hasScheduleData));
+    }
+
+    [Theory]
+    [InlineData(2, 300, true)]
+    [InlineData(2, 299, false)]
+    [InlineData(1, 600, false)]
+    [InlineData(0, 0, false)]
+    public void IsHistoryTimelineIndexable_ShouldRequireTwoEventsAndSubstantiveSummaries(int eventCount, int summaryLength, bool expected)
+    {
+        Assert.Equal(expected, SeoPageValuePolicy.IsHistoryTimelineIndexable(eventCount, summaryLength));
+    }
+
+    [Fact]
+    public void MeasureHistoryTimelineSummaryLengths_ShouldCumulatePerExactLanguage()
+    {
+        List<AmusementPark.Core.Domain.History.HistoryEvent> events = new List<AmusementPark.Core.Domain.History.HistoryEvent>
+        {
+            new AmusementPark.Core.Domain.History.HistoryEvent
+            {
+                Summaries = new List<LocalizedText>
+                {
+                    new LocalizedText("fr", new string('a', 200)),
+                    new LocalizedText("en", new string('b', 100)),
+                },
+            },
+            new AmusementPark.Core.Domain.History.HistoryEvent
+            {
+                Summaries = new List<LocalizedText>
+                {
+                    new LocalizedText(" FR ", new string('c', 150)),
+                },
+            },
+            new AmusementPark.Core.Domain.History.HistoryEvent(),
+        };
+
+        IReadOnlyDictionary<string, int> lengths = SeoPageValuePolicy.MeasureHistoryTimelineSummaryLengths(events);
+
+        Assert.Equal(350, lengths["fr"]);
+        Assert.Equal(100, lengths["en"]);
+        Assert.Empty(SeoPageValuePolicy.MeasureHistoryTimelineSummaryLengths(Array.Empty<AmusementPark.Core.Domain.History.HistoryEvent>()));
+    }
 }

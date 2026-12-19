@@ -27,6 +27,7 @@ export interface HistoryTimelinePageViewModel {
   yearStart: number;
   yearEnd: number;
   hasDecisionSnapshots?: boolean;
+  summaryLengthsByLanguage?: Record<string, number>;
 }
 
 export interface HistoryTimelinePageRangeViewModel {

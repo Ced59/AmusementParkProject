@@ -342,7 +342,8 @@ export class ParkHistoryTimelinePageComponent implements OnInit {
       pageRanges: [pageRange],
       yearStart: pageRange.startYear,
       yearEnd: pageRange.endYear,
-      hasDecisionSnapshots: timeline.hasDecisionSnapshots
+      hasDecisionSnapshots: timeline.hasDecisionSnapshots,
+      summaryLengthsByLanguage: timeline.summaryLengthsByLanguage
     };
   }
 }

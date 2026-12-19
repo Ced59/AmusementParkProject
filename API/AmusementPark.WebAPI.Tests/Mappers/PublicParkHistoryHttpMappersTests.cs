@@ -132,7 +132,8 @@ public sealed class PublicParkHistoryHttpMappersTests
                 25,
                 1),
             new Dictionary<string, string>(),
-            true);
+            true,
+            new Dictionary<string, int> { ["fr"] = 350, ["en"] = 120 });
 
         PublicParkHistoricalTimelineDto dto = result.ToHttp();
         PublicHistoricalTimelineEntryDto entry = Assert.Single(dto.Events);
@@ -141,6 +142,8 @@ public sealed class PublicParkHistoryHttpMappersTests
         Assert.Null(entry.PreviousDisplayValue);
         Assert.Null(entry.NextDisplayValue);
         Assert.True(dto.HasDecisionSnapshots);
+        Assert.Equal(350, dto.SummaryLengthsByLanguage["fr"]);
+        Assert.Equal(120, dto.SummaryLengthsByLanguage["en"]);
         Assert.Equal("Nom public actuel", entry.CurrentSubjectName);
         Assert.Equal(narrative.Id, entry.Narrative?.EventId);
         Assert.Equal("opening-article", entry.Narrative?.Slug);
