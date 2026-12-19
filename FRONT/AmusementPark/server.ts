@@ -1,4 +1,5 @@
 import { APP_BASE_HREF } from '@angular/common';
+import { REQUEST } from '@angular/core';
 import { CommonEngine } from '@angular/ssr/node';
 import express, { NextFunction, Request, Response } from 'express';
 import http from 'node:http';
@@ -641,7 +642,8 @@ export function app(): express.Express {
       providers: [
         { provide: APP_BASE_HREF, useValue: req.baseUrl },
         { provide: SSR_RESPONSE, useValue: res },
-        { provide: SSR_API_ORIGIN, useValue: apiInternalOrigin }
+        { provide: SSR_API_ORIGIN, useValue: apiInternalOrigin },
+        { provide: REQUEST, useValue: buildSsrFetchRequest(req, publicUrl) }
       ],
     });
 
@@ -2314,7 +2316,47 @@ function buildPageCacheKey(req: Request): string | null {
   const host = getForwardedValue(req, 'x-forwarded-host') ?? req.headers.host ?? 'localhost';
   const protocol = getForwardedValue(req, 'x-forwarded-proto') ?? req.protocol;
   const cacheUrl: string = normalizeFacebookImageOverrideCacheUrl(req.originalUrl);
-  return `${protocol}://${host}${cacheUrl}`;
+  const baseKey = `${protocol}://${host}${cacheUrl}`;
+  // The SSR HTML differs by cookie-consent state: the consent banner is
+  // rendered only until the visitor has decided (the decision is seeded from
+  // the consent cookie through the REQUEST provider below). Keep decided and
+  // undecided visitors in separate cache entries; the fragment suffix keeps
+  // every pathname/search based cache-key consumer unchanged.
+  return hasStoredConsentDecision(req) ? `${baseKey}#consent=decided` : baseKey;
+}
+
+const consentCookiePrefix = 'amusementpark_cookie_consent=';
+
+function hasStoredConsentDecision(req: Request): boolean {
+  const cookieHeader: string | undefined = req.headers.cookie;
+  if (!cookieHeader) {
+    return false;
+  }
+
+  const rawCookie: string | undefined = cookieHeader
+    .split(';')
+    .map((cookie: string): string => cookie.trim())
+    .find((cookie: string): boolean => cookie.startsWith(consentCookiePrefix));
+  if (!rawCookie) {
+    return false;
+  }
+
+  try {
+    const decision: string = decodeURIComponent(rawCookie.slice(consentCookiePrefix.length)).trim().toLowerCase();
+    return decision === 'accepted' || decision === 'refused';
+  } catch {
+    return false;
+  }
+}
+
+function buildSsrFetchRequest(req: Request, url: string): globalThis.Request {
+  const headers = new Headers();
+  const cookieHeader: string | undefined = req.headers.cookie;
+  if (cookieHeader) {
+    headers.set('cookie', cookieHeader);
+  }
+
+  return new globalThis.Request(url, { headers });
 }
 
 function isCacheablePageRequest(req: Request): boolean {
@@ -3215,20 +3257,27 @@ function refreshTargetedCacheKey(cacheKey: string): Promise<void> {
   const localPort = normalizeInteger(process.env['PORT'], 4000, 1, 65535);
   const refreshUrl = new URL(`${originalUrl.pathname}${originalUrl.search}`, `http://127.0.0.1:${localPort}`);
   const client = refreshUrl.protocol === 'https:' ? https : http;
+  // A decided-consent cache entry must be refreshed with a consent cookie,
+  // otherwise the refresh would render the undecided variant and store it
+  // under the wrong key.
+  const refreshHeaders: Record<string, string> = {
+    Accept: 'text/html,*/*',
+    Host: originalUrl.host,
+    'User-Agent': 'AmusementPark-SSR-TargetedRefresh/1.0',
+    'X-Forwarded-Host': originalUrl.host,
+    'X-Forwarded-Proto': originalUrl.protocol.replace(':', ''),
+    'X-AmusementPark-SSR-Warmup': '1',
+    'X-AmusementPark-SSR-Warmup-Refresh': '1'
+  };
+  if (originalUrl.hash.includes('consent=decided')) {
+    refreshHeaders['Cookie'] = 'amusementpark_cookie_consent=accepted';
+  }
 
   return new Promise<void>((resolvePromise, rejectPromise) => {
     const request = client.request(refreshUrl, {
       method: 'GET',
       timeout: targetedRefreshTimeoutSeconds * 1000,
-      headers: {
-        Accept: 'text/html,*/*',
-        Host: originalUrl.host,
-        'User-Agent': 'AmusementPark-SSR-TargetedRefresh/1.0',
-        'X-Forwarded-Host': originalUrl.host,
-        'X-Forwarded-Proto': originalUrl.protocol.replace(':', ''),
-        'X-AmusementPark-SSR-Warmup': '1',
-        'X-AmusementPark-SSR-Warmup-Refresh': '1'
-      }
+      headers: refreshHeaders
     }, (response) => {
       response.resume();
       response.on('end', () => {

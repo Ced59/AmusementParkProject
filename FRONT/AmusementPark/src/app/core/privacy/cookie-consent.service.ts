@@ -1,4 +1,4 @@
-import { Inject, Injectable, PLATFORM_ID, Signal, WritableSignal, computed, signal } from '@angular/core';
+import { Inject, Injectable, Optional, PLATFORM_ID, REQUEST, Signal, WritableSignal, computed, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 
 import { environment } from '../../../environments/environment';
@@ -22,10 +22,11 @@ export class CookieConsentService {
   });
 
   constructor(
-    @Inject(PLATFORM_ID) platformId: object
+    @Inject(PLATFORM_ID) platformId: object,
+    @Optional() @Inject(REQUEST) private readonly request: Request | null = null
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
-    this.decisionState.set(this.readStoredDecision());
+    this.decisionState.set(this.isBrowser ? this.readStoredDecision() : this.readRequestCookieDecision());
     this.restoreOptionalCookieConsents();
   }
 
@@ -206,8 +207,31 @@ export class CookieConsentService {
       return null;
     }
 
+    const decision: CookieConsentDecision | null = this.parseConsentCookieHeader(document.cookie);
+    if (decision === null && document.cookie.includes(`${this.consentCookieName}=`)) {
+      this.deleteCookie(this.consentCookieName);
+    }
+
+    return decision;
+  }
+
+  /**
+   * Server-side initial decision: the consent cookie written with every
+   * stored choice lets SSR render the banner only for first-time visitors,
+   * so returning visitors never see it flash during hydration.
+   */
+  private readRequestCookieDecision(): CookieConsentDecision | null {
+    const cookieHeader: string | null = this.request?.headers?.get('cookie') ?? null;
+    if (!cookieHeader) {
+      return null;
+    }
+
+    return this.parseConsentCookieHeader(cookieHeader);
+  }
+
+  private parseConsentCookieHeader(cookieHeader: string): CookieConsentDecision | null {
     const cookiePrefix: string = `${this.consentCookieName}=`;
-    const rawCookie: string | undefined = document.cookie
+    const rawCookie: string | undefined = cookieHeader
       .split(';')
       .map((cookie: string): string => cookie.trim())
       .find((cookie: string): boolean => cookie.startsWith(cookiePrefix));
@@ -216,7 +240,13 @@ export class CookieConsentService {
       return null;
     }
 
-    const decision: string = decodeURIComponent(rawCookie.slice(cookiePrefix.length)).trim().toLowerCase();
+    let decision: string;
+    try {
+      decision = decodeURIComponent(rawCookie.slice(cookiePrefix.length)).trim().toLowerCase();
+    } catch {
+      return null;
+    }
+
     if (decision === 'accepted') {
       return 'accepted';
     }
@@ -225,7 +255,6 @@ export class CookieConsentService {
       return 'refused';
     }
 
-    this.deleteCookie(this.consentCookieName);
     return null;
   }
 
@@ -251,6 +280,9 @@ export class CookieConsentService {
   }
 
   private isCookieBannerEnabled(): boolean {
-    return this.isBrowser && this.isConsentRequired;
+    // The banner state must be computable on the server too: SSR seeds the
+    // decision from the consent cookie (see readRequestCookieDecision), so
+    // the rendered banner matches the browser's first render exactly.
+    return this.isConsentRequired;
   }
 }

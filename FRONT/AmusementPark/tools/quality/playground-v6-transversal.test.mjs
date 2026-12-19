@@ -12,6 +12,7 @@ const languageEntryState = read('src/app/features/public/language-entry/pages/la
 const languageEntryStyles = read('src/app/features/public/language-entry/pages/language-entry-page.component.scss');
 const cookieConsent = read('src/app/ui/layouts/cookie-consent-banner/cookie-consent-banner.component.html');
 const cookieConsentState = read('src/app/ui/layouts/cookie-consent-banner/cookie-consent-banner.component.ts');
+const cookieConsentService = read('src/app/core/privacy/cookie-consent.service.ts');
 const cookieConsentStyles = read('src/app/ui/layouts/cookie-consent-banner/cookie-consent-banner.component.scss');
 const dialog = read('src/app/shared/ui/primitives/dialog.ts');
 const toast = read('src/app/shared/ui/primitives/toast.ts');
@@ -68,8 +69,12 @@ test('the root shell keeps toast, privacy consent and the page jump control', ()
   assert.ok(cookieConsent.includes('(click)="acceptOptionalCookies()"'));
   assert.ok(cookieConsent.includes('(click)="continueWithNecessaryCookiesOnly()"'));
   assert.ok(cookieConsent.includes("['/', currentLanguage(), 'privacy']"));
-  assert.ok(cookieConsentState.includes('afterNextRender'));
-  assert.ok(cookieConsentState.includes('isConsentRequired'));
+  // The banner renders identically on server and browser from the first
+  // paint: the service seeds the decision from the consent cookie during
+  // SSR, so no after-hydration visibility flip (and no banner flash).
+  assert.ok(cookieConsentState.includes('isBannerVisible()'));
+  assert.ok(cookieConsentService.includes('REQUEST'));
+  assert.ok(cookieConsentService.includes('readRequestCookieDecision'));
 });
 
 test('dialogs, toasts and tooltips retain accessible roles and dismissal behavior', () => {

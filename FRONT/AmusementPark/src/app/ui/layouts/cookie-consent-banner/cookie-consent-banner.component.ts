@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, OnInit, Signal, WritableSignal, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, OnInit, Signal, WritableSignal, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -16,14 +16,10 @@ import { resolveSupportedLanguageFromUrl } from '@shared/utils/routing/localized
   imports: [RouterLink, TranslateModule]
 })
 export class CookieConsentBannerComponent implements OnInit {
-  private readonly clientStateReady: WritableSignal<boolean> = signal<boolean>(false);
-  protected readonly isVisible: Signal<boolean> = computed((): boolean => {
-    // Keep the initial server and browser DOM identical. Restore the visitor's
-    // existing choice after hydration without adding a late first-visit banner.
-    return this.clientStateReady()
-      ? this.cookieConsentService.isBannerVisible()
-      : this.cookieConsentService.isConsentRequired;
-  });
+  // Server and browser agree from the first render: SSR seeds the decision
+  // from the consent cookie, the browser from the same stored choice, so a
+  // returning visitor never sees the banner flash during hydration.
+  protected readonly isVisible: Signal<boolean> = computed((): boolean => this.cookieConsentService.isBannerVisible());
   protected readonly currentLanguage: WritableSignal<string> = signal<string>('en');
 
   constructor(
@@ -32,9 +28,6 @@ export class CookieConsentBannerComponent implements OnInit {
     private readonly translationService: TranslationService,
     private readonly destroyRef: DestroyRef
   ) {
-    afterNextRender((): void => {
-      this.clientStateReady.set(true);
-    });
   }
 
   ngOnInit(): void {

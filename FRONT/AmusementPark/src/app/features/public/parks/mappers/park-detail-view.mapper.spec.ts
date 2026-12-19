@@ -3,6 +3,7 @@ import { ImageDto } from '@app/models/images/image-dto';
 import { ImageOwnerType } from '@app/models/images/image-owner-type';
 import { Park } from '@app/models/parks/park';
 
+import { resolveWebsiteDisplayHost } from './park-detail-info.mapper';
 import { mapParkToDetailViewModel } from './park-detail-view.mapper';
 
 describe('mapParkToDetailViewModel lifecycle actions', () => {
@@ -13,6 +14,22 @@ describe('mapParkToDetailViewModel lifecycle actions', () => {
     latitude: 48,
     longitude: 2
   };
+
+  it('shows only the website host in the sidebar row while keeping the full link target', () => {
+    const parkWithWebsite: Park = { ...operatingPark, webSiteUrl: 'https://www.europapark.de/fr/accueil' };
+    const viewModel = mapParkToDetailViewModel(parkWithWebsite, 'fr', { countryName: 'Allemagne' });
+    const websiteRow = viewModel.practicalRows.find((row) => row.labelKey === 'parks.fields.website');
+
+    expect(websiteRow?.value).toBe('www.europapark.de');
+    expect(websiteRow?.externalUrl).toBe('https://www.europapark.de/fr/accueil');
+  });
+
+  it('resolves website display hosts for common URL shapes', () => {
+    expect(resolveWebsiteDisplayHost('https://www.europapark.de/fr')).toBe('www.europapark.de');
+    expect(resolveWebsiteDisplayHost('http://le-fleury.fr')).toBe('le-fleury.fr');
+    expect(resolveWebsiteDisplayHost('www.parc-exemple.fr/visite')).toBe('www.parc-exemple.fr');
+    expect(resolveWebsiteDisplayHost('parc-exemple.fr')).toBe('parc-exemple.fr');
+  });
 
   it('exposes the item map only when a public item is geolocated', () => {
     expect(mapParkToDetailViewModel(operatingPark, 'en', {}, { mappableItemsCount: 0 }).mapLink).toBeNull();
