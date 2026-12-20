@@ -11,11 +11,12 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 - Couverture : Pistes sourcées ; compléments locaux requis. Un pays sans ligne n’est jamais déclaré terminé.
 - Revue standalone du 22 octobre : 18 observations supplémentaires d’installations, avant dédoublonnage. Le constructeur ou RCDB ne prouve pas l’autonomie par rapport à un parc.
 - Recherche externe dédiée aux absences : 2 observations d’opérateurs et d’Aerophile, y compris références historiques. Comparer avec les fiches masquées ; qualifier le cycle de vie avant création.
+- Veille ferroviaire et miniatures du 2026-12-11 : 1 nouveaux candidats, 0 dossiers existants enrichis. Voir RAILWAY-MINIATURE-PARKS-20261211.md ; vérifier la présence PDE et le périmètre avant création.
 
 | État éditorial | Nombre |
 | --- | ---: |
 | À intégrer | 140 |
-| À qualifier | 69 |
+| À qualifier | 70 |
 | En cours | 0 |
 | Bloqué | 0 |
 | Intégration achevée | 4 |
@@ -23,11 +24,11 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 | Hors périmètre enregistré | 5 |
 | Doublon conservé | 0 |
 
-Couverture : **Pistes sourcées ; compléments locaux requis**. Observations externes : **242**. Sources : Aerophile — références constructeur, AmusementForce, EAZA, RCDB, RCDB — Mountain Coaster, WAZA, Wiegand — références constructeur, Wikipédia (découverte).
+Couverture : **Pistes sourcées ; compléments locaux requis**. Observations externes : **243**. Sources : Aerophile — références constructeur, AmusementForce, EAZA, RCDB, RCDB — Mountain Coaster, WAZA, Wiegand — références constructeur, Wikipédia (découverte), Découverte complémentaire — site officiel / tourisme.
 
 Pays proposé par rapprochement pour **0** fiches du site sans code pays au relevé ; **0** code(s) déjà renseigné(s) corrigé(s) sur source. Confirmation à effectuer avant modification de production.
 
-Parcs : **12 publiés**, **140 masqués à intégrer**, **7 masqués NotRelevant à réexaminer**, **50 candidats sans fiche**.
+Parcs : **12 publiés**, **140 masqués à intégrer**, **7 masqués NotRelevant à réexaminer**, **51 candidats sans fiche**.
 
 Standalone : **4 publiées**, **0 masquées**, **0 candidates sans fiche**. Autres dossiers : **0 types à décider**, **17 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
 
@@ -218,6 +219,7 @@ Chaque candidat passe par une qualification avant création. Le type proposé ne
 | TR-park-a3802a91-554e-4f70-87f7-7895bfb850bf | Medland Luna Park | — | Park | Hidden | À intégrer | Inconnue — non inventée | — | Intégration éditoriale complète : la fiche masquée est une coquille, pas une intégration achevée. Signal source : Operating. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) · [RCDB](https://rcdb.com/18560.htm) |
 | TR-park-cb756deb-1cef-4f9e-b083-eb67d651b7f8 | Melensu Lunapark | — | Park | Hidden | À intégrer | Inconnue — non inventée | — | Intégration éditoriale complète : la fiche masquée est une coquille, pas une intégration achevée. Signal source : Operating. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) · [RCDB](https://rcdb.com/23324.htm) |
 | TR-park-9dd0e083-27e5-448e-9c19-964796cb8af6 | Mertay Lunapark | — | Park | Hidden | À intégrer | Inconnue — non inventée | — | Intégration éditoriale complète : la fiche masquée est une coquille, pas une intégration achevée. Signal source : Operating. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) · [RCDB](https://rcdb.com/22586.htm) |
+| TR-candidate-railway-miniaturk-20261211 | Miniatürk | Beyoğlu, İstanbul | Park | NotFound | À qualifier | Inconnue — non inventée | — | Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication. Signal source : Monuments miniatures, train de visite, bateaux télécommandés, labyrinthe. [Découverte ferroviaire / miniatures — Miniatürk](https://miniaturk.com.tr/en/about) |
 | TR-park-aab80fff-64c8-4594-917d-d6b215f6fc7e | Mogan Lake Park | — | Park | Hidden | À intégrer | Inconnue — non inventée | — | Intégration éditoriale complète : la fiche masquée est une coquille, pas une intégration achevée. Signal source : Operating. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) · [RCDB](https://rcdb.com/11227.htm) |
 | TR-park-4a0a4ac9-842c-4f25-aa02-adf88be8ba69 | MOİ Park | — | Park | Hidden | À intégrer | Inconnue — non inventée | — | Intégration éditoriale complète : la fiche masquée est une coquille, pas une intégration achevée. Signal source : Operating. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) · [RCDB](https://rcdb.com/11925.htm) |
 | TR-park-79112b34-36c0-4e0f-8cd3-362fa4f18c84 | Nevşehir Kaya Lunapark | — | Park | Hidden | À intégrer | Inconnue — non inventée | — | Intégration éditoriale complète : la fiche masquée est une coquille, pas une intégration achevée. Signal source : Operating. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) · [RCDB](https://rcdb.com/20185.htm) |

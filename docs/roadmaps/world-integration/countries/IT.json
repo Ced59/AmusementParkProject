@@ -6,7 +6,7 @@
   "geographicScope": "Europe — périmètre national/territorial des sources",
   "geographicGroup": "Europe",
   "coverageStatus": "Pistes sourcées ; compléments locaux requis",
-  "sourceObservationCount": 280,
+  "sourceObservationCount": 281,
   "sourceFamilies": [
     "Aerophile — références constructeur",
     "AmusementForce",
@@ -16,7 +16,8 @@
     "Sunkid — projet constructeur",
     "WAZA",
     "Wiegand — références constructeur",
-    "Wikipédia (découverte)"
+    "Wikipédia (découverte)",
+    "Découverte complémentaire — site officiel / tourisme"
   ],
   "rcdbCountryDirectory": "https://rcdb.com/r.htm?ot=3&ol=26123",
   "notes": [
@@ -25,7 +26,8 @@
     "NotRelevant est conservé avec son motif hérité ; ce classement ne suffit pas à exclure définitivement un vrai lieu. Les doublons legacy ne sont pas comptés deux fois.",
     "Couverture : Pistes sourcées ; compléments locaux requis. Un pays sans ligne n’est jamais déclaré terminé.",
     "Revue standalone du 22 octobre : 48 observations supplémentaires d’installations, avant dédoublonnage. Le constructeur ou RCDB ne prouve pas l’autonomie par rapport à un parc.",
-    "Recherche externe dédiée aux absences : 2 observations d’opérateurs et d’Aerophile, y compris références historiques. Comparer avec les fiches masquées ; qualifier le cycle de vie avant création."
+    "Recherche externe dédiée aux absences : 2 observations d’opérateurs et d’Aerophile, y compris références historiques. Comparer avec les fiches masquées ; qualifier le cycle de vie avant création.",
+    "Veille ferroviaire et miniatures du 2026-12-11 : 0 nouveaux candidats, 1 dossiers existants enrichis. Voir RAILWAY-MINIATURE-PARKS-20261211.md ; vérifier la présence PDE et le périmètre avant création."
   ],
   "entries": [
     {
@@ -4308,7 +4310,7 @@
         {
           "siteId": "7442487e-0511-46cb-a598-08fcf11b6681",
           "name": "Eden Park Roma",
-          "similarity": 80.0
+          "similarity": 80
         }
       ],
       "aliases": [],
@@ -6960,12 +6962,17 @@
       "assignedTo": null,
       "lastDataIntegrationAt": null,
       "integrationHistory": [],
-      "nextAction": "Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création.",
+      "nextAction": "Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. Veille 2026-12-11 : Miniatures, réseaux ferroviaires, monorail et attractions. Confirmer l'offre et le périmètre avant intégration.",
       "sources": [
         {
           "label": "Wikipédia (découverte)",
           "url": "https://en.wikipedia.org/wiki/List_of_amusement_parks_in_Europe#Italy",
           "accessedAt": "2026-10-22"
+        },
+        {
+          "label": "Découverte ferroviaire / miniatures — Italia in Miniatura",
+          "url": "https://www.italia.it/it/emilia-romagna/rimini/cosa-fare/italia-in-miniatura-di-rimini",
+          "accessedAt": "2026-12-11"
         }
       ]
     },
@@ -12241,7 +12248,7 @@
         {
           "siteId": "c928cbb1-4e1c-4127-a82b-06df058f342f",
           "name": "Ski Center Latemar - Obereggen",
-          "similarity": 78.0
+          "similarity": 78
         }
       ],
       "aliases": [],

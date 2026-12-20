@@ -10,6 +10,7 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 - Couverture : Pistes sourcées ; compléments locaux requis. Un pays sans ligne n’est jamais déclaré terminé.
 - Revue standalone du 22 octobre : 48 observations supplémentaires d’installations, avant dédoublonnage. Le constructeur ou RCDB ne prouve pas l’autonomie par rapport à un parc.
 - Recherche externe dédiée aux absences : 2 observations d’opérateurs et d’Aerophile, y compris références historiques. Comparer avec les fiches masquées ; qualifier le cycle de vie avant création.
+- Veille ferroviaire et miniatures du 2026-12-11 : 0 nouveaux candidats, 1 dossiers existants enrichis. Voir RAILWAY-MINIATURE-PARKS-20261211.md ; vérifier la présence PDE et le périmètre avant création.
 
 | État éditorial | Nombre |
 | --- | ---: |
@@ -22,7 +23,7 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 | Hors périmètre enregistré | 134 |
 | Doublon conservé | 2 |
 
-Couverture : **Pistes sourcées ; compléments locaux requis**. Observations externes : **280**. Sources : Aerophile — références constructeur, AmusementForce, EAZA, RCDB, RCDB — Mountain Coaster, Sunkid — projet constructeur, WAZA, Wiegand — références constructeur, Wikipédia (découverte).
+Couverture : **Pistes sourcées ; compléments locaux requis**. Observations externes : **281**. Sources : Aerophile — références constructeur, AmusementForce, EAZA, RCDB, RCDB — Mountain Coaster, Sunkid — projet constructeur, WAZA, Wiegand — références constructeur, Wikipédia (découverte), Découverte complémentaire — site officiel / tourisme.
 
 Pays proposé par rapprochement pour **0** fiches du site sans code pays au relevé ; **0** code(s) déjà renseigné(s) corrigé(s) sur source. Confirmation à effectuer avant modification de production.
 
