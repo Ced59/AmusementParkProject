@@ -1,4 +1,5 @@
 import { APP_BASE_HREF } from '@angular/common';
+import { REQUEST } from '@angular/core';
 import { CommonEngine } from '@angular/ssr/node';
 import express, { NextFunction, Request, Response } from 'express';
 import http from 'node:http';
@@ -641,7 +642,8 @@ export function app(): express.Express {
       providers: [
         { provide: APP_BASE_HREF, useValue: req.baseUrl },
         { provide: SSR_RESPONSE, useValue: res },
-        { provide: SSR_API_ORIGIN, useValue: apiInternalOrigin }
+        { provide: SSR_API_ORIGIN, useValue: apiInternalOrigin },
+        { provide: REQUEST, useValue: buildSsrFetchRequest(req, publicUrl) }
       ],
     });
 
@@ -2314,7 +2316,68 @@ function buildPageCacheKey(req: Request): string | null {
   const host = getForwardedValue(req, 'x-forwarded-host') ?? req.headers.host ?? 'localhost';
   const protocol = getForwardedValue(req, 'x-forwarded-proto') ?? req.protocol;
   const cacheUrl: string = normalizeFacebookImageOverrideCacheUrl(req.originalUrl);
-  return `${protocol}://${host}${cacheUrl}`;
+  const baseKey = `${protocol}://${host}${cacheUrl}`;
+  // The SSR HTML differs by cookie-consent state (the consent banner is
+  // rendered only until the visitor has decided) and by stored theme (the
+  // theme switcher is seeded from the theme cookie): both decisions are
+  // seeded from cookies through the REQUEST provider below. Keep each
+  // variant in its own cache entry; the fragment suffix keeps every
+  // pathname/search based cache-key consumer unchanged.
+  const variants: string[] = [];
+  if (hasStoredConsentDecision(req)) {
+    variants.push('consent=decided');
+  }
+
+  const storedTheme: string | null = readStoredTheme(req);
+  if (storedTheme) {
+    variants.push(`theme=${storedTheme}`);
+  }
+
+  return variants.length > 0 ? `${baseKey}#${variants.join('&')}` : baseKey;
+}
+
+const consentCookiePrefix = 'amusementpark_cookie_consent=';
+const themeCookiePrefix = 'amusementpark_theme=';
+
+function readCookieValue(req: Request, prefix: string): string | null {
+  const cookieHeader: string | undefined = req.headers.cookie;
+  if (!cookieHeader) {
+    return null;
+  }
+
+  const rawCookie: string | undefined = cookieHeader
+    .split(';')
+    .map((cookie: string): string => cookie.trim())
+    .find((cookie: string): boolean => cookie.startsWith(prefix));
+  if (!rawCookie) {
+    return null;
+  }
+
+  try {
+    return decodeURIComponent(rawCookie.slice(prefix.length)).trim().toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+function hasStoredConsentDecision(req: Request): boolean {
+  const decision: string | null = readCookieValue(req, consentCookiePrefix);
+  return decision === 'accepted' || decision === 'refused';
+}
+
+function readStoredTheme(req: Request): string | null {
+  const theme: string | null = readCookieValue(req, themeCookiePrefix);
+  return theme === 'light' || theme === 'dark' ? theme : null;
+}
+
+function buildSsrFetchRequest(req: Request, url: string): globalThis.Request {
+  const headers = new Headers();
+  const cookieHeader: string | undefined = req.headers.cookie;
+  if (cookieHeader) {
+    headers.set('cookie', cookieHeader);
+  }
+
+  return new globalThis.Request(url, { headers });
 }
 
 function isCacheablePageRequest(req: Request): boolean {
@@ -3215,20 +3278,36 @@ function refreshTargetedCacheKey(cacheKey: string): Promise<void> {
   const localPort = normalizeInteger(process.env['PORT'], 4000, 1, 65535);
   const refreshUrl = new URL(`${originalUrl.pathname}${originalUrl.search}`, `http://127.0.0.1:${localPort}`);
   const client = refreshUrl.protocol === 'https:' ? https : http;
+  // A variant cache entry must be refreshed with the cookies that produced
+  // it, otherwise the refresh would render the default variant and store it
+  // under the wrong key.
+  const refreshHeaders: Record<string, string> = {
+    Accept: 'text/html,*/*',
+    Host: originalUrl.host,
+    'User-Agent': 'AmusementPark-SSR-TargetedRefresh/1.0',
+    'X-Forwarded-Host': originalUrl.host,
+    'X-Forwarded-Proto': originalUrl.protocol.replace(':', ''),
+    'X-AmusementPark-SSR-Warmup': '1',
+    'X-AmusementPark-SSR-Warmup-Refresh': '1'
+  };
+  const refreshCookies: string[] = [];
+  if (originalUrl.hash.includes('consent=decided')) {
+    refreshCookies.push('amusementpark_cookie_consent=accepted');
+  }
+  if (originalUrl.hash.includes('theme=light')) {
+    refreshCookies.push('amusementpark_theme=light');
+  } else if (originalUrl.hash.includes('theme=dark')) {
+    refreshCookies.push('amusementpark_theme=dark');
+  }
+  if (refreshCookies.length > 0) {
+    refreshHeaders['Cookie'] = refreshCookies.join('; ');
+  }
 
   return new Promise<void>((resolvePromise, rejectPromise) => {
     const request = client.request(refreshUrl, {
       method: 'GET',
       timeout: targetedRefreshTimeoutSeconds * 1000,
-      headers: {
-        Accept: 'text/html,*/*',
-        Host: originalUrl.host,
-        'User-Agent': 'AmusementPark-SSR-TargetedRefresh/1.0',
-        'X-Forwarded-Host': originalUrl.host,
-        'X-Forwarded-Proto': originalUrl.protocol.replace(':', ''),
-        'X-AmusementPark-SSR-Warmup': '1',
-        'X-AmusementPark-SSR-Warmup-Refresh': '1'
-      }
+      headers: refreshHeaders
     }, (response) => {
       response.resume();
       response.on('end', () => {

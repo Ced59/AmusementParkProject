@@ -8,6 +8,7 @@ using AmusementPark.Application.Features.ParkOperators.Ports;
 using AmusementPark.Application.Features.ParkOpeningHours.Ports;
 using AmusementPark.Core.Domain.Images;
 using AmusementPark.Core.Domain.Parks;
+using AmusementPark.Core.Domain.Videos;
 using AmusementPark.Core.Localization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -84,6 +85,16 @@ internal static class ExportParkGraphJsonQueryHandlerMappingExtensions
         }
 
         return image.OwnerId;
+    }
+
+    internal static string? BuildVideoOwnerKey(Video video, string parkId)
+    {
+        if (video.OwnerType == VideoOwnerType.Park && string.Equals(video.OwnerId, parkId, StringComparison.Ordinal))
+        {
+            return "park";
+        }
+
+        return video.OwnerId;
     }
 
     internal static string BuildInternalImageUrl(string imageId)

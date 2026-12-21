@@ -16,5 +16,7 @@ public sealed class CommentThreadDto
 
     public string? ParkName { get; set; }
 
+    public string? TargetImageId { get; set; }
+
     public List<CommentDto> Comments { get; set; } = new List<CommentDto>();
 }

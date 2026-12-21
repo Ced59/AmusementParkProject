@@ -42,6 +42,27 @@ export class SeoRoutePolicyService {
     return this.getPathSegments(url).length === 0;
   }
 
+  /**
+   * Public routes whose SEO depends on an entity resolved after navigation
+   * (park and item pages, standalone attractions, reference details, history
+   * lineages, park-fit). Their pages apply the real SEO once loaded, and the
+   * not-found SEO themselves when the entity is genuinely missing.
+   */
+  isDynamicPublicDetailRoute(url: string): boolean {
+    const pathSegments: string[] = this.getPathSegments(url);
+    const section: string = pathSegments[1] ?? '';
+    if (section === 'history') {
+      return pathSegments[2] === 'lineages';
+    }
+
+    return section === 'park'
+      || section === 'attraction'
+      || section === 'park-operator'
+      || section === 'park-founder'
+      || section === 'park-manufacturer'
+      || section === 'park-fit';
+  }
+
   isAdminRoute(url: string): boolean {
     return /^\/[a-z]{2}\/admin(?:\/|$)/i.test(this.normalizePath(url));
   }

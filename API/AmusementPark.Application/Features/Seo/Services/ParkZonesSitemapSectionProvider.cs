@@ -65,6 +65,7 @@ public sealed class ParkZonesSitemapSectionProvider : ISitemapSectionProvider
             }
 
             Dictionary<string, DateTime?> lastModifiedByZoneId = BuildLastModifiedByZoneId(publicParkItems);
+            Dictionary<string, int> itemCountByZoneId = BuildItemCountByZoneId(publicParkItems);
 
             IReadOnlyCollection<ParkZone> zones = await this.parkZoneRepository.GetByParkIdAsync(parentPark.Id!, cancellationToken);
             IReadOnlyCollection<ParkZone> publicZones = zones
@@ -78,6 +79,18 @@ public sealed class ParkZonesSitemapSectionProvider : ISitemapSectionProvider
                 continue;
             }
 
+            Dictionary<string, IReadOnlyCollection<string>> indexableLanguagesByZoneId = new Dictionary<string, IReadOnlyCollection<string>>(StringComparer.OrdinalIgnoreCase);
+            foreach (ParkZone zone in publicZones)
+            {
+                IReadOnlyDictionary<string, int> descriptionLengths = SeoPageValuePolicy.MeasureLocalizedDescriptionLengths(zone.Descriptions);
+                int publicItemCount = itemCountByZoneId.GetValueOrDefault(zone.Id!);
+                indexableLanguagesByZoneId[zone.Id!] = languages
+                    .Where(language => SeoPageValuePolicy.IsParkZoneIndexable(
+                        publicItemCount,
+                        descriptionLengths.GetValueOrDefault(language, 0)))
+                    .ToList();
+            }
+
             string parkSlug = SeoSlugService.ToSlug(parentPark.Name, "park");
             DateTime? zonesLastModifiedUtc = parentPark.UpdatedAtUtc;
             foreach (ParkZone zone in publicZones)
@@ -87,9 +100,10 @@ public sealed class ParkZonesSitemapSectionProvider : ISitemapSectionProvider
                     ParkItemListsSitemapSectionProvider.ResolveLatest(zone.UpdatedAtUtc, lastModifiedByZoneId.GetValueOrDefault(zone.Id!)));
             }
 
-            if (SeoPageValuePolicy.IsCollectionIndexable(publicZones.Count))
+            foreach (string language in languages)
             {
-                foreach (string language in languages)
+                int indexableZoneCount = indexableLanguagesByZoneId.Values.Count(zoneLanguages => zoneLanguages.Contains(language));
+                if (SeoPageValuePolicy.IsParkZoneListIndexable(indexableZoneCount))
                 {
                     urls.Add(new SitemapUrlEntry($"/{language}/park/{parentPark.Id}/{parkSlug}/zones", zonesLastModifiedUtc, "weekly", 0.73m));
                 }
@@ -99,7 +113,7 @@ public sealed class ParkZonesSitemapSectionProvider : ISitemapSectionProvider
             {
                 string zoneSlug = SeoSlugService.ToSlug(zone.Name, "zone");
                 DateTime? zoneLastModifiedUtc = ParkItemListsSitemapSectionProvider.ResolveLatest(zone.UpdatedAtUtc, lastModifiedByZoneId.GetValueOrDefault(zone.Id!));
-                foreach (string language in languages)
+                foreach (string language in indexableLanguagesByZoneId[zone.Id!])
                 {
                     urls.Add(new SitemapUrlEntry($"/{language}/park/{parentPark.Id}/{parkSlug}/zone/{zone.Id}/{zoneSlug}", zoneLastModifiedUtc, "weekly", 0.71m));
                 }
@@ -115,6 +129,22 @@ public sealed class ParkZonesSitemapSectionProvider : ISitemapSectionProvider
                !string.IsNullOrWhiteSpace(zone.ParkId) &&
                !string.IsNullOrWhiteSpace(zone.Name) &&
                zone.IsVisible;
+    }
+
+    private static Dictionary<string, int> BuildItemCountByZoneId(IReadOnlyCollection<ParkItem> publicParkItems)
+    {
+        Dictionary<string, int> itemCountByZoneId = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (ParkItem item in publicParkItems)
+        {
+            if (string.IsNullOrWhiteSpace(item.ZoneId))
+            {
+                continue;
+            }
+
+            itemCountByZoneId[item.ZoneId] = itemCountByZoneId.GetValueOrDefault(item.ZoneId) + 1;
+        }
+
+        return itemCountByZoneId;
     }
 
     private static Dictionary<string, DateTime?> BuildLastModifiedByZoneId(IReadOnlyCollection<ParkItem> publicParkItems)

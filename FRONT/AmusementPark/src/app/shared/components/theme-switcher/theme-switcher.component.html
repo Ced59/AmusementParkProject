@@ -2,6 +2,7 @@
   type="button"
   class="theme-icon-button"
   (click)="toggleTheme()"
-  [attr.aria-label]="(currentTheme === 'light' ? 'theme.dark' : 'theme.light') | translate">
-  <i class="pi" [ngClass]="currentTheme === 'light' ? 'pi-sun' : 'pi-moon'" aria-hidden="true"></i>
+  [attr.aria-label]="(currentTheme === 'light' ? 'theme.dark' : 'theme.light') | translate"
+  [attr.title]="(currentTheme === 'light' ? 'theme.dark' : 'theme.light') | translate">
+  <i class="pi" [ngClass]="currentTheme === 'light' ? 'pi-moon' : 'pi-sun'" aria-hidden="true"></i>
 </button>

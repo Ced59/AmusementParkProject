@@ -20,26 +20,28 @@
         <span aria-current="page">{{ 'history.explorer.history' | translate }}</span>
       </nav>
 
-      <header class="park-history-hero">
-        <div class="park-history-hero__copy">
-          <p class="park-history-kicker"><i class="pi pi-history" aria-hidden="true"></i>{{ 'history.explorer.kicker' | translate }}</p>
-          <h1>{{ 'history.explorer.timelineTitle' | translate: { park: currentTimeline.parkName } }}</h1>
-          <p>{{ 'history.explorer.timelineDescription' | translate }}</p>
-        </div>
+      <app-park-subpage-hero [imageId]="currentTimeline.mainImageId ?? null" [imageAlt]="currentTimeline.parkName">
+        <header class="park-history-hero">
+          <div class="park-history-hero__copy">
+            <p class="park-history-kicker"><i class="pi pi-history" aria-hidden="true"></i>{{ 'history.explorer.kicker' | translate }}</p>
+            <h1>{{ 'history.explorer.timelineTitle' | translate: { park: currentTimeline.parkName } }}</h1>
+            <p>{{ 'history.explorer.timelineDescription' | translate }}</p>
+          </div>
 
-        @if (currentTimeline.hasDecisionSnapshots) {
-          <form class="park-history-date-picker" (ngSubmit)="openYear()">
-            <label for="history-year">{{ 'history.explorer.chooseYear' | translate }}</label>
-            <div>
-              <input id="history-year" name="historyYear" type="number" min="1000" max="9999" inputmode="numeric" [(ngModel)]="requestedYear" required>
-              <button class="app-button app-button--primary" type="submit">
-                <i class="pi pi-calendar" aria-hidden="true"></i>
-                <span>{{ 'history.explorer.exploreYear' | translate }}</span>
-              </button>
-            </div>
-          </form>
-        }
-      </header>
+          @if (currentTimeline.hasDecisionSnapshots) {
+            <form class="park-history-date-picker" (ngSubmit)="openYear()">
+              <label for="history-year">{{ 'history.explorer.chooseYear' | translate }}</label>
+              <div>
+                <input id="history-year" name="historyYear" type="number" min="1000" max="9999" inputmode="numeric" [(ngModel)]="requestedYear" required>
+                <button class="app-button app-button--primary" type="submit">
+                  <i class="pi pi-calendar" aria-hidden="true"></i>
+                  <span>{{ 'history.explorer.exploreYear' | translate }}</span>
+                </button>
+              </div>
+            </form>
+          }
+        </header>
+      </app-park-subpage-hero>
 
       @if (currentTimeline.hasDecisionSnapshots) {
         <a class="history-comparison-callout" [routerLink]="comparisonLink(currentTimeline)">
@@ -74,10 +76,20 @@
         </article>
       </section>
 
+      @if (decadeAnchors(currentTimeline).length > 1) {
+        <nav class="history-decade-nav" [attr.aria-label]="'history.explorer.decadeNavigation' | translate">
+          @for (anchor of decadeAnchors(currentTimeline); track anchor.decade) {
+            <button type="button" class="history-decade-nav__chip" (click)="scrollToDecade(anchor)">
+              {{ 'history.explorer.decadeLabel' | translate: { decade: anchor.decade } }}
+            </button>
+          }
+        </nav>
+      }
+
       @if (currentTimeline.events.length > 0) {
         <ol class="canonical-history-timeline" [attr.aria-label]="'history.explorer.timelineAria' | translate">
           @for (event of currentTimeline.events; track eventKey(event, $index)) {
-            <li class="canonical-history-event" [class.canonical-history-event--major]="event.importance === 'Major'">
+            <li class="canonical-history-event" [class.canonical-history-event--major]="event.importance === 'Major'" [attr.id]="eventDecadeAnchorId(currentTimeline, $index)">
               <div class="canonical-history-event__rail" aria-hidden="true"><span></span></div>
               <article>
                 <header class="canonical-history-event__header">

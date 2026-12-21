@@ -10,6 +10,7 @@ import { VideoType } from '@app/models/videos/video-type';
 import { UiButtonDirective, UiChipComponent, UiKickerComponent, UiSurfaceDirective } from '@ui/primitives';
 import { PublicSharePanelComponent } from '@ui/sharing/public-share-panel/public-share-panel.component';
 import { LocalizedPluralPipe } from '@shared/pipes';
+import { ParkSubpageHeroComponent } from '../../parks/ui/park-subpage-hero.component';
 import {
   PublicVideoCardViewModel,
   PublicVideoFilterState,
@@ -45,11 +46,14 @@ export interface PublicVideoListTab {
     UiKickerComponent,
     UiSurfaceDirective,
     PublicSharePanelComponent,
-    LocalizedPluralPipe
+    LocalizedPluralPipe,
+    ParkSubpageHeroComponent
   ]
 })
 export class PublicVideoListViewComponent implements OnChanges {
   @Input() state: ScreenState<unknown, string> | null = null;
+  @Input() heroImageId: string | null = null;
+  @Input() heroImageAlt: string = '';
   @Input() videos: PublicVideoCardViewModel[] = [];
   @Input() totalVideos: number = 0;
   @Input() canLoadMore: boolean = false;

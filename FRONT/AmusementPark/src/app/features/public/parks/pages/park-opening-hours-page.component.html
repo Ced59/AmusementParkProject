@@ -1,6 +1,7 @@
 @if (unavailablePark(); as park) {
   <section class="park-opening-hours-page public-page">
-    <header class="park-opening-hours-hero">
+    <app-park-subpage-hero [imageId]="unavailableParkImageId()" [imageAlt]="park.name">
+      <header class="park-opening-hours-hero">
       <p class="park-opening-hours-hero__kicker">{{ 'parkOpeningHours.page.kicker' | translate }}</p>
       <h1>{{ 'parkOpeningHours.page.unavailableTitle' | translate:{ name: park.name } }}</h1>
       <p>{{ 'parkOpeningHours.page.unavailableMessage' | translate }}</p>
@@ -16,6 +17,7 @@
         </div>
       }
     </header>
+    </app-park-subpage-hero>
   </section>
 } @else {
 <app-page-state
@@ -30,7 +32,8 @@
   }">
   @if (state().data; as data) {
     <section class="park-opening-hours-page public-page">
-      <header class="park-opening-hours-hero">
+      <app-park-subpage-hero [imageId]="data.parkImageId" [imageAlt]="data.park.name">
+        <header class="park-opening-hours-hero">
         <p class="park-opening-hours-hero__kicker">{{ 'parkOpeningHours.page.kicker' | translate }}</p>
         <h1>{{ 'parkOpeningHours.page.title' | translate:{ name: data.park.name } }}</h1>
         <p>{{ 'parkOpeningHours.page.lead' | translate:{ name: data.park.name } }}</p>
@@ -51,6 +54,7 @@
           }
         </div>
       </header>
+      </app-park-subpage-hero>
 
       <section class="park-opening-hours-disclaimer">
         <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>

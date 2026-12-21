@@ -37,12 +37,12 @@ describe('CookieConsentBannerComponent', () => {
     }).compileComponents();
   });
 
-  it('includes consent in the initial render even before restoring a previous visitor choice', () => {
+  it('reflects the stored visitor choice from the initial render without a flash', () => {
     bannerVisible.set(false);
     fixture = TestBed.createComponent(CookieConsentBannerComponent);
     const component = fixture.componentInstance as unknown as { isVisible: () => boolean };
 
-    expect(component.isVisible()).toBe(true);
+    expect(component.isVisible()).toBe(false);
   });
 
   it('keeps the first-visit banner after hydration and both consent actions work', async () => {
@@ -61,7 +61,7 @@ describe('CookieConsentBannerComponent', () => {
     expect(banner.querySelector('a')?.getAttribute('href')).toBe('/fr/privacy');
   });
 
-  it('removes the initial banner after hydration when a choice already exists', async () => {
+  it('never renders the banner when a choice already exists', async () => {
     bannerVisible.set(false);
     fixture = TestBed.createComponent(CookieConsentBannerComponent);
     fixture.detectChanges();

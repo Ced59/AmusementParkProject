@@ -110,4 +110,20 @@ describe('SeoRoutePolicyService', (): void => {
     expect(service.isTripInvitationRoute('/fr/trip-invitations')).toBe(false);
     expect(service.isTripInvitationRoute('/fr/trip-invitations/token/extra')).toBe(false);
   });
+
+  it('recognizes dynamic public detail routes without swallowing static or unknown routes', (): void => {
+    expect(service.isDynamicPublicDetailRoute('/fr/park/park-1/demo-park')).toBe(true);
+    expect(service.isDynamicPublicDetailRoute('/fr/park/park-1/demo-park/zones')).toBe(true);
+    expect(service.isDynamicPublicDetailRoute('/fr/attraction/attraction-1/demo')).toBe(true);
+    expect(service.isDynamicPublicDetailRoute('/fr/park-operator/operator-1/demo')).toBe(true);
+    expect(service.isDynamicPublicDetailRoute('/fr/park-founder/founder-1/demo')).toBe(true);
+    expect(service.isDynamicPublicDetailRoute('/fr/park-manufacturer/manufacturer-1/demo')).toBe(true);
+    expect(service.isDynamicPublicDetailRoute('/fr/history/lineages/park-1/park/park-1/demo')).toBe(true);
+    expect(service.isDynamicPublicDetailRoute('/fr/park-fit')).toBe(true);
+    expect(service.isDynamicPublicDetailRoute('/fr/parks')).toBe(false);
+    expect(service.isDynamicPublicDetailRoute('/fr/home')).toBe(false);
+    expect(service.isDynamicPublicDetailRoute('/fr/history')).toBe(false);
+    expect(service.isDynamicPublicDetailRoute('/fr/section-inconnue/quelque-chose')).toBe(false);
+    expect(service.isDynamicPublicDetailRoute('/fr/not-found')).toBe(false);
+  });
 });

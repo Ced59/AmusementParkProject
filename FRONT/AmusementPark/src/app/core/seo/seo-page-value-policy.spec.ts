@@ -8,6 +8,8 @@ import {
   ParkItemSeoValueSignals,
   ParkItemTechnicalCharacteristicsSource,
   hasParkItemTechnicalCharacteristics,
+  isCommentThreadIndexable,
+  isHistoryTimelineIndexable,
   isParkImageGalleryPageIndexable,
   isParkItemCategoryIndexable,
   isParkItemClosedDefinitively,
@@ -15,10 +17,19 @@ import {
   isParkItemIndexable,
   isParkItemListPageIndexable,
   isParkMapPageIndexable,
+  isParkOpeningHoursIndexable,
+  isParkZoneIndexable,
+  isParkZoneListIndexable,
+  isReferenceIndexable,
   isWeatherForecastIndexable,
+  measureLocalizedDescriptionLengths,
   measureNormalizedDescriptionLength,
   measureParkItemDescriptionLengths,
-  resolveIndexableParkItemLanguages
+  resolveIndexableHistoryTimelineLanguages,
+  resolveIndexableParkItemLanguages,
+  resolveIndexableParkZoneLanguages,
+  resolveIndexableParkZoneListLanguages,
+  resolveIndexableReferenceLanguages
 } from './seo-page-value-policy';
 
 describe('seo-page-value-policy', () => {
@@ -28,6 +39,75 @@ describe('seo-page-value-policy', () => {
     expect(MINIMUM_INDEXABLE_PARK_ITEM_DESCRIPTION_LENGTH).toBe(300);
     expect(MINIMUM_WEATHER_FORECAST_DAYS).toBe(1);
     expect(INDEXABLE_PARK_ITEM_CATEGORIES).toEqual(['Attraction', 'Show', 'Animal']);
+  });
+
+  it.each([
+    [5, 300, true],
+    [4, 300, false],
+    [5, 299, false],
+    [0, 0, false]
+  ])('indexes a park zone only with five items and a real description (%s items, %s chars)', (itemCount: number, descriptionLength: number, expected: boolean) => {
+    expect(isParkZoneIndexable(itemCount, descriptionLength)).toBe(expected);
+  });
+
+  it.each([
+    [2, true],
+    [1, false],
+    [0, false]
+  ])('indexes a park zone list only with two indexable zones (%s)', (indexableZoneCount: number, expected: boolean) => {
+    expect(isParkZoneListIndexable(indexableZoneCount)).toBe(expected);
+  });
+
+  it('resolves zone, zone list, reference and history languages from per-language lengths', () => {
+    const languages: string[] = ['en', 'fr', 'de'];
+
+    expect(resolveIndexableParkZoneLanguages(5, { fr: 320, de: 300 }, languages)).toEqual(['fr', 'de']);
+    expect(resolveIndexableParkZoneLanguages(4, { fr: 320 }, languages)).toEqual([]);
+    expect(resolveIndexableParkZoneListLanguages({ fr: 2, en: 1 }, languages)).toEqual(['fr']);
+    expect(resolveIndexableReferenceLanguages(3, { en: 300 }, languages)).toEqual(['en']);
+    expect(resolveIndexableReferenceLanguages(2, { en: 300 }, languages)).toEqual([]);
+    expect(resolveIndexableHistoryTimelineLanguages(2, { de: 300 }, '/de/park/park-1/demo/history', languages)).toEqual(['de']);
+    expect(resolveIndexableHistoryTimelineLanguages(2, { de: 300 }, '/de/park/park-1/demo/history?page=2', languages)).toEqual([]);
+    expect(resolveIndexableHistoryTimelineLanguages(1, { de: 300 }, '/de/park/park-1/demo/history', languages)).toEqual([]);
+  });
+
+  it.each([
+    [3, 300, true],
+    [2, 300, false],
+    [3, 299, false]
+  ])('indexes a reference only with three links and a real description (%s links, %s chars)', (linkCount: number, descriptionLength: number, expected: boolean) => {
+    expect(isReferenceIndexable(linkCount, descriptionLength)).toBe(expected);
+  });
+
+  it.each([
+    [3, true],
+    [2, false],
+    [0, false]
+  ])('indexes a comment thread only from three comments (%s)', (commentCount: number, expected: boolean) => {
+    expect(isCommentThreadIndexable(commentCount)).toBe(expected);
+  });
+
+  it.each([
+    [true, true],
+    [false, false]
+  ])('indexes opening hours only when schedule data exists (%s)', (hasScheduleData: boolean, expected: boolean) => {
+    expect(isParkOpeningHoursIndexable(hasScheduleData)).toBe(expected);
+  });
+
+  it.each([
+    [2, 300, '/fr/park/park-1/demo/history', true],
+    [2, 299, '/fr/park/park-1/demo/history', false],
+    [1, 600, '/fr/park/park-1/demo/history', false],
+    [2, 300, '/fr/park/park-1/demo/history?page=2', false]
+  ])('indexes a history timeline only with two events and substantive summaries (%s events, %s chars)', (eventCount: number, summaryLength: number, url: string, expected: boolean) => {
+    expect(isHistoryTimelineIndexable(eventCount, summaryLength, url)).toBe(expected);
+  });
+
+  it('measures localized description lengths under the neutral helper name', () => {
+    expect(measureLocalizedDescriptionLengths([
+      { languageCode: 'fr', value: new Array(301).join('a') },
+      { languageCode: 'en', value: 'short' }
+    ])).toEqual({ fr: 300, en: 5 });
   });
 
   it('never indexes park image galleries, item image galleries, park maps or park item lists', () => {

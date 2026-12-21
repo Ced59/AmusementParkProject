@@ -60,7 +60,9 @@ export interface PublicHistoricalTimelineEntry {
 export interface PublicParkHistoricalTimeline {
   parkId: string;
   parkName: string;
+  mainImageId?: string | null;
   hasDecisionSnapshots: boolean;
+  summaryLengthsByLanguage?: Record<string, number>;
   events: PublicHistoricalTimelineEntry[];
   pagination: PaginationContract;
 }
@@ -148,6 +150,7 @@ export interface PublicHistoricalLineage {
 export interface PublicParkHistoricalSnapshot {
   parkId: string;
   parkName: string;
+  mainImageId?: string | null;
   requestedInstant: PublicHistoricalDate;
   subjects: PublicHistoricalSubjectSnapshot[];
   coverage: PublicHistoricalCoverage;
@@ -186,6 +189,7 @@ export interface PublicHistoricalCategoryNetChange {
 export interface PublicParkHistoricalComparison {
   parkId: string;
   parkName: string;
+  mainImageId?: string | null;
   fromInstant: PublicHistoricalDate;
   toInstant: PublicHistoricalDate;
   subjects: PublicHistoricalSubjectComparison[];

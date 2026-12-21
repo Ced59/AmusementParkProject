@@ -8,4 +8,7 @@ public sealed record PublicParkHistoricalSnapshotResult(
     ParkHistoricalSnapshot Snapshot,
     IReadOnlyCollection<HistoricalFact> Facts,
     IReadOnlyDictionary<string, string> ZoneNames,
-    bool IsIndexableKeyYear);
+    bool IsIndexableKeyYear)
+{
+    public string? MainImageId { get; init; }
+}

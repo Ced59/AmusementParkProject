@@ -22,6 +22,7 @@
         <span aria-current="page">{{ currentSnapshot.requestedInstant.year }}</span>
       </nav>
 
+      <app-park-subpage-hero [imageId]="currentSnapshot.mainImageId ?? null" [imageAlt]="currentSnapshot.parkName">
       <header class="park-history-hero">
         <div class="park-history-hero__copy">
           <p class="park-history-kicker"><i class="pi pi-calendar" aria-hidden="true"></i>{{ 'history.explorer.snapshotKicker' | translate }}</p>
@@ -49,6 +50,7 @@
           </button>
         </form>
       </header>
+      </app-park-subpage-hero>
 
       <section class="snapshot-overview" [attr.aria-label]="'history.explorer.coverageTitle' | translate">
         <article>

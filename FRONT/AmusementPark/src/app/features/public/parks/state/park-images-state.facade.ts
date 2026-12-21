@@ -14,7 +14,7 @@ import { SsrHttpStatusService } from '@core/ssr/ssr-http-status.service';
 import { applySsrPublicDataErrorStatus } from '@core/ssr/ssr-public-error-status';
 import { PagedResult, PaginationContract } from '@shared/models/contracts';
 import { SignalScreenStateStore } from '@shared/state/signal-screen-state.store';
-import { resolveParkItemSocialImageId, resolveParkSocialImageId } from '@shared/utils/images/park-social-image.helpers';
+import { resolveParkItemSocialImageId, resolveParkSocialImageId, resolveParkSummarySocialImageId } from '@shared/utils/images/park-social-image.helpers';
 import { UiPhotoCarouselCategoryOption, UiPhotoCarouselImage } from '@ui/media';
 import { ParkDetailPhotoViewModel } from '../models/park-detail-view.model';
 import { ParkImagesGalleryTab } from '../models/park-images-view.model';
@@ -67,6 +67,7 @@ export class ParkImagesStateFacade {
   public readonly itemImagesLoading: Signal<boolean> = this.itemImagesLoadingSignal.asReadonly();
   public readonly activeTab: Signal<ParkImagesGalleryTab> = this.activeTabSignal.asReadonly();
   public readonly park = computed(() => this.screenStateStore.data()?.summary.park ?? null);
+  public readonly parkImageId = computed(() => resolveParkSummarySocialImageId(this.screenStateStore.data()?.summary ?? null));
   public readonly parkTabImageCount = computed(() => {
     const currentData: ParkImagesPageData | undefined = this.screenStateStore.data();
     return (currentData?.logoPagination.totalItems ?? 0) + (currentData?.parkPagination.totalItems ?? 0);

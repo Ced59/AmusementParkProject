@@ -6783,6 +6783,8 @@
       "page": "pagina",
       "visibleOnPage": "mostrati qui",
       "timelineAria": "Timeline storica del parco",
+      "decadeNavigation": "Navigazione per decennio",
+      "decadeLabel": "Anni {{decade}}",
       "change": "Cambiamento documentato",
       "unknownValue": "Valore sconosciuto",
       "sourcesCount": "{{count}} fonte/i",

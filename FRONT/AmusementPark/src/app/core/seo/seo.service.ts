@@ -30,13 +30,20 @@ import {
   MINIMUM_INDEXABLE_COLLECTION_ENTRIES,
   ParkItemSeoValueSignals,
   isCollectionIndexable,
-  isHistoryTimelineIndexable,
+  isCommentThreadIndexable,
   isParkImageGalleryPageIndexable,
   isParkItemImageGalleryPageIndexable,
   isParkItemListPageIndexable,
   isParkMapPageIndexable,
+  isParkOpeningHoursIndexable,
+  isParkZoneIndexable,
+  isParkZoneListIndexable,
   isWeatherForecastIndexable,
-  resolveIndexableParkItemLanguages
+  resolveIndexableHistoryTimelineLanguages,
+  resolveIndexableParkItemLanguages,
+  resolveIndexableParkZoneLanguages,
+  resolveIndexableParkZoneListLanguages,
+  resolveIndexableReferenceLanguages
 } from './seo-page-value-policy';
 import { SeoRoutePolicyService } from './seo-route-policy.service';
 import { normalizeSeoDescription, normalizeSeoText, truncateSeoText } from './seo-text.utils';
@@ -1949,6 +1956,11 @@ export class SeoService {
       return;
     }
 
+    if (this.routePolicy.isDynamicPublicDetailRoute(url)) {
+      this.applyPendingDynamicRouteSeo(language);
+      return;
+    }
+
     this.applyNoindexFallbackSeo('notFound', language);
   }
 
@@ -2366,7 +2378,7 @@ export class SeoService {
       id: thread.parkId,
       name: thread.parkName ?? targetName
     } as Park;
-    const isIndexable: boolean = !this.hasQueryString(url) && thread.comments.length > 0;
+    const isIndexable: boolean = !this.hasQueryString(url) && isCommentThreadIndexable(thread.comments.length);
     const jsonLd: unknown = thread.targetType === 'ParkItem'
       ? this.buildParkItemSubpageBreadcrumbJsonLd(
         { id: thread.targetId, parkId: thread.parkId, name: targetName } as ParkItem,
@@ -2558,7 +2570,8 @@ export class SeoService {
     url: string,
     totalDays: number = 0,
     parkImageId: string | null = null,
-    canonicalPath: string | null = null
+    canonicalPath: string | null = null,
+    hasScheduleData: boolean | null = null
   ): void {
     const normalizedLanguage: string = this.normalizeLanguage(language);
     const copy: ParkOpeningHoursSeoCopy = PARK_OPENING_HOURS_SEO_COPY[normalizedLanguage] ?? PARK_OPENING_HOURS_SEO_COPY[SEO_DEFAULT_LANGUAGE];
@@ -2566,7 +2579,8 @@ export class SeoService {
     const normalizedParkName: string = this.normalizeOptionalText(parkName) ?? copy.parkFallback;
     const title: string = `${copy.title(normalizedParkName)} - ${SITE_NAME}`;
     const description: string = copy.description(normalizedParkName, totalDays);
-    const isIndexable: boolean = !this.hasQueryString(url) && totalDays > 0;
+    const isIndexable: boolean = !this.hasQueryString(url)
+      && isParkOpeningHoursIndexable(hasScheduleData ?? totalDays > 0);
 
     this.apply({
       title,
@@ -2663,7 +2677,9 @@ export class SeoService {
     parkImageId: string | null = null,
     zoneCount: number = 0,
     totalItems: number = 0,
-    canonicalPath: string | null = null
+    canonicalPath: string | null = null,
+    indexableZoneCount: number | null = null,
+    indexableZoneCountByLanguage: Readonly<Record<string, number>> | null = null
   ): void {
     const normalizedLanguage: string = this.normalizeLanguage(language);
     const copy: ParkZonesSeoCopy = PARK_ZONES_SEO_COPY[normalizedLanguage] ?? PARK_ZONES_SEO_COPY[SEO_DEFAULT_LANGUAGE];
@@ -2671,14 +2687,18 @@ export class SeoService {
     const normalizedParkName: string = this.normalizeOptionalText(parkName) ?? copy.parkFallback;
     const title: string = `${copy.title(normalizedParkName)} — ${SITE_NAME}`;
     const description: string = copy.description(normalizedParkName, zoneCount, totalItems);
-    const isIndexable: boolean = !this.hasQueryString(url) && isCollectionIndexable(zoneCount);
+    const allLanguages: string[] = SEO_LANGUAGES.map((language: SeoLanguageDefinition): string => language.language);
+    const indexableLanguages: string[] = indexableZoneCountByLanguage
+      ? resolveIndexableParkZoneListLanguages(indexableZoneCountByLanguage, allLanguages)
+      : (isParkZoneListIndexable(indexableZoneCount ?? zoneCount) ? allLanguages : []);
+    const isIndexable: boolean = !this.hasQueryString(url) && indexableLanguages.includes(normalizedLanguage);
 
     this.apply({
       title,
       description: truncateSeoText(description, 160),
       canonicalUrl: this.canonicalUrlService.buildCanonicalFromCurrentUrl(seoUrl),
       robots: isIndexable ? 'index,follow' : 'noindex,follow',
-      alternates: isIndexable ? this.hreflangService.buildAlternates(seoUrl) : [],
+      alternates: isIndexable ? this.hreflangService.buildAlternates(seoUrl, indexableLanguages) : [],
       imageUrl: this.resolveImageIdAbsoluteUrl(parkImageId) ?? undefined,
       imageAlt: normalizedParkName,
       jsonLd: isIndexable
@@ -2694,7 +2714,9 @@ export class SeoService {
     url: string,
     parkImageId: string | null = null,
     totalItems: number = 0,
-    canonicalPath: string | null = null
+    canonicalPath: string | null = null,
+    zoneDescriptionLength: number = 0,
+    zoneDescriptionLengthByLanguage: Readonly<Record<string, number>> | null = null
   ): void {
     const normalizedLanguage: string = this.normalizeLanguage(language);
     const copy: ParkZoneSeoCopy = PARK_ZONE_SEO_COPY[normalizedLanguage] ?? PARK_ZONE_SEO_COPY[SEO_DEFAULT_LANGUAGE];
@@ -2703,14 +2725,18 @@ export class SeoService {
     const normalizedZoneName: string = this.normalizeOptionalText(zoneName) ?? copy.zoneFallback;
     const title: string = `${copy.title(normalizedZoneName, normalizedParkName)} — ${SITE_NAME}`;
     const description: string = copy.description(normalizedZoneName, normalizedParkName, totalItems);
-    const isIndexable: boolean = !this.hasQueryString(url);
+    const allLanguages: string[] = SEO_LANGUAGES.map((language: SeoLanguageDefinition): string => language.language);
+    const indexableLanguages: string[] = zoneDescriptionLengthByLanguage
+      ? resolveIndexableParkZoneLanguages(totalItems, zoneDescriptionLengthByLanguage, allLanguages)
+      : (isParkZoneIndexable(totalItems, zoneDescriptionLength) ? allLanguages : []);
+    const isIndexable: boolean = !this.hasQueryString(url) && indexableLanguages.includes(normalizedLanguage);
 
     this.apply({
       title,
       description: truncateSeoText(description, 160),
       canonicalUrl: this.canonicalUrlService.buildCanonicalFromCurrentUrl(seoUrl),
       robots: isIndexable ? 'index,follow' : 'noindex,follow',
-      alternates: isIndexable ? this.hreflangService.buildAlternates(seoUrl) : [],
+      alternates: isIndexable ? this.hreflangService.buildAlternates(seoUrl, indexableLanguages) : [],
       imageUrl: this.resolveImageIdAbsoluteUrl(parkImageId) ?? undefined,
       imageAlt: normalizedZoneName,
       jsonLd: isIndexable
@@ -2740,16 +2766,22 @@ export class SeoService {
     const description: string = normalizeSeoDescription(reference.richDescription, fallbackDescription);
     const imageId: string | null = this.normalizeOptionalText(reference.heroLogoImageId)
       ?? this.normalizeOptionalText(reference.photos?.[0]?.imageId);
+    const indexableLanguages: string[] = resolveIndexableReferenceLanguages(
+      reference.linkCount ?? 0,
+      reference.descriptionLengthByLanguage ?? {},
+      SEO_LANGUAGES.map((language: SeoLanguageDefinition): string => language.language)
+    );
+    const isIndexable: boolean = !this.hasQueryString(url) && indexableLanguages.includes(normalizedLanguage);
 
     this.apply({
       title: `${copy.title(referenceName, kindLabel)} — ${SITE_NAME}`,
       description: truncateSeoText(description, 160),
       canonicalUrl: this.canonicalUrlService.buildCanonicalFromCurrentUrl(seoUrl),
-      robots: 'index,follow',
-      alternates: this.hreflangService.buildAlternates(seoUrl),
+      robots: isIndexable ? 'index,follow' : 'noindex,follow',
+      alternates: isIndexable ? this.hreflangService.buildAlternates(seoUrl, indexableLanguages) : [],
       imageUrl: this.resolveImageIdAbsoluteUrl(imageId) ?? undefined,
       imageAlt: referenceName,
-      jsonLd: this.buildParkReferenceJsonLd(reference, seoUrl, referenceName, description)
+      jsonLd: isIndexable ? this.buildParkReferenceJsonLd(reference, seoUrl, referenceName, description) : []
     });
   }
 
@@ -2833,15 +2865,20 @@ export class SeoService {
     const description: string = `${copy.timelineDescription(contextLabel)}${this.resolveHistoryTimelinePaginationDescriptionSuffix(timeline, normalizedLanguage)}`;
     const imageId: string | null = this.resolveHistoryTimelineSocialImageId(timeline);
     const totalEvents: number = timeline.pagination?.totalItems ?? timeline.events.length;
-    const isIndexable: boolean = timeline.hasDecisionSnapshots !== false
-      && isHistoryTimelineIndexable(totalEvents, url);
+    const allLanguages: string[] = SEO_LANGUAGES.map((language: SeoLanguageDefinition): string => language.language);
+    const indexableLanguages: string[] = timeline.hasDecisionSnapshots === false
+      ? []
+      : timeline.summaryLengthsByLanguage
+        ? resolveIndexableHistoryTimelineLanguages(totalEvents, timeline.summaryLengthsByLanguage, url, allLanguages)
+        : (!this.hasQueryString(url) && isCollectionIndexable(totalEvents) ? allLanguages : []);
+    const isIndexable: boolean = indexableLanguages.includes(normalizedLanguage);
 
     this.apply({
       title,
       description: truncateSeoText(description, 160),
       canonicalUrl: this.canonicalUrlService.buildCanonicalFromCurrentUrl(seoUrl),
       robots: isIndexable ? 'index,follow' : 'noindex,follow',
-      alternates: isIndexable ? this.hreflangService.buildAlternates(seoUrl) : [],
+      alternates: isIndexable ? this.hreflangService.buildAlternates(seoUrl, indexableLanguages) : [],
       imageUrl: this.resolveImageIdAbsoluteUrl(imageId) ?? undefined,
       imageAlt: contextLabel,
       jsonLd: isIndexable ? [
@@ -2977,8 +3014,26 @@ export class SeoService {
   private applyNoindexFallbackSeo(routeKey: string, language: string): void {
     const copy: StaticSeoCopy = this.resolveStaticCopy(routeKey, language);
 
-    this.title.setTitle(copy.title);
-    this.meta.updateTag({ name: 'description', content: copy.description });
+    this.applyNoindexPurgeSeo(copy.title, copy.description);
+  }
+
+  /**
+   * Transient state for a dynamic public page whose entity is still being
+   * resolved: same protective purge as the not-found fallback (noindex, no
+   * canonical, no social metadata), but with a neutral title. Claiming
+   * "page not found" here flashed that title on every park page during
+   * loading; the page applies its real SEO, or the not-found SEO when the
+   * entity is genuinely missing, as soon as it has decided.
+   */
+  private applyPendingDynamicRouteSeo(language: string): void {
+    const copy: StaticSeoCopy = this.resolveStaticCopy('home', language);
+
+    this.applyNoindexPurgeSeo(SITE_NAME, copy.description);
+  }
+
+  private applyNoindexPurgeSeo(title: string, description: string): void {
+    this.title.setTitle(title);
+    this.meta.updateTag({ name: 'description', content: description });
     this.meta.updateTag({ name: 'robots', content: 'noindex,follow' });
     this.meta.updateTag({ name: 'googlebot', content: 'noindex,follow' });
     this.removeCanonical();

@@ -551,6 +551,104 @@ describe('SeoService', () => {
     expect(readJsonLdScripts()).toEqual([]);
   });
 
+  it('limits zone, zone list, reference and history alternates to qualifying languages', () => {
+    const readAlternateHreflangs = (): (string | null)[] => Array.from(
+      documentRef.head.querySelectorAll<HTMLLinkElement>('link[rel="alternate"]')
+    ).map((link: HTMLLinkElement): string | null => link.getAttribute('hreflang'));
+
+    // Reference: real description only in French.
+    service.applyParkReferenceSeo(
+      buildParkReference({ linkCount: 3, descriptionLengthByLanguage: { fr: 320 } }),
+      'fr',
+      '/fr/park-operator/operator-1/demo-reference',
+    );
+    expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
+    expect(readAlternateHreflangs()).toEqual(['fr', 'x-default']);
+
+    service.applyParkReferenceSeo(
+      buildParkReference({ linkCount: 3, descriptionLengthByLanguage: { fr: 320 } }),
+      'en',
+      '/en/park-operator/operator-1/demo-reference',
+    );
+    expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
+    expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
+
+    // Zone detail: real description only in French.
+    service.applyParkZoneSeo(
+      'Demo Park',
+      'Old West',
+      'fr',
+      '/fr/park/park-1/demo-park/zone/zone-1/old-west',
+      null,
+      5,
+      '/fr/park/park-1/demo-park/zone/zone-1/old-west',
+      320,
+      { fr: 320 },
+    );
+    expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
+    expect(readAlternateHreflangs()).toEqual(['fr', 'x-default']);
+
+    service.applyParkZoneSeo(
+      'Demo Park',
+      'Old West',
+      'en',
+      '/en/park/park-1/demo-park/zone/zone-1/old-west',
+      null,
+      5,
+      '/en/park/park-1/demo-park/zone/zone-1/old-west',
+      0,
+      { fr: 320 },
+    );
+    expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
+    expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
+
+    // Zone list: two indexable zones only in French.
+    service.applyParkZonesSeo(
+      'Demo Park',
+      'fr',
+      '/fr/park/park-1/demo-park/zones',
+      null,
+      6,
+      42,
+      '/fr/park/park-1/demo-park/zones',
+      2,
+      { fr: 2 },
+    );
+    expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
+    expect(readAlternateHreflangs()).toEqual(['fr', 'x-default']);
+
+    service.applyParkZonesSeo(
+      'Demo Park',
+      'en',
+      '/en/park/park-1/demo-park/zones',
+      null,
+      6,
+      42,
+      '/en/park/park-1/demo-park/zones',
+      0,
+      { fr: 2 },
+    );
+    expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
+    expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
+
+    // History timeline: substantive summaries only in French.
+    service.applyHistoryTimelineSeo(
+      buildHistoryTimeline({ summaryLengthsByLanguage: { fr: 300 } }),
+      'fr',
+      '/fr/park/park-1/mirapolis/history',
+    );
+    expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
+    expect(readAlternateHreflangs()).toEqual(['fr', 'x-default']);
+
+    service.applyHistoryTimelineSeo(
+      buildHistoryTimeline({ summaryLengthsByLanguage: { fr: 300 } }),
+      'en',
+      '/en/park/park-1/mirapolis/history',
+    );
+    expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
+    expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
+  });
+
   it.each([
     ['query string', buildParkItemSeoSignals(), '/fr/park/park-1/demo/item/item-1/demo?from=search'],
     ['not publishable', buildParkItemSeoSignals({ isPublishable: false }), '/fr/park/park-1/demo/item/item-1/demo'],
@@ -1432,7 +1530,11 @@ describe('SeoService', () => {
       '/fr/park/00000000-0000-0000-0000-000000000000/parc-manquant',
     );
 
-    expect(documentRef.title).toBe('Page introuvable — Amusement Parks');
+    // While the park page resolves its entity, the transient state stays
+    // noindex without canonical or social metadata, but no longer claims
+    // "page not found": the page applies the not-found SEO itself only when
+    // the park is genuinely missing.
+    expect(documentRef.title).toBe('Amusement Parks');
     expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
     expect(readMetaContent('meta[name="googlebot"]')).toBe('noindex,follow');
     expect(readCanonicalHref()).toBeNull();
@@ -1440,6 +1542,33 @@ describe('SeoService', () => {
     expect(readMetaContent('meta[property="og:image"]')).toBeNull();
     expect(readMetaContent('meta[name="twitter:title"]')).toBeNull();
     expect(readOpenGraphLocaleAlternates()).toEqual([]);
+  });
+
+  it('keeps the not-found title for unknown public route shapes', () => {
+    service.applyRouteDefaults('/fr/section-inconnue/quelque-chose');
+
+    expect(documentRef.title).toBe('Page introuvable — Amusement Parks');
+    expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
+  });
+
+  it('uses the neutral transient title for every dynamic public detail route family', () => {
+    const dynamicPaths: readonly string[] = [
+      '/fr/park/park-1/demo-park',
+      '/fr/park/park-1/demo-park/opening-hours',
+      '/fr/park/park-1/demo-park/item/item-1/demo-item',
+      '/fr/attraction/attraction-1/demo-attraction',
+      '/fr/park-operator/operator-1/demo-operator',
+      '/fr/park-founder/founder-1/demo-founder',
+      '/fr/park-manufacturer/manufacturer-1/demo-manufacturer',
+      '/fr/history/lineages/park-1/park/park-1/demo-park',
+      '/fr/park-fit/results',
+    ];
+
+    for (const path of dynamicPaths) {
+      service.applyRouteDefaults(path);
+      expect(documentRef.title, path).toBe('Amusement Parks');
+      expect(readMetaContent('meta[name="robots"]'), path).toBe('noindex,follow');
+    }
   });
 
   it('keeps static route titles and descriptions distinct across public languages', () => {
@@ -2393,6 +2522,150 @@ describe('SeoService', () => {
     expect(documentRef.head.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(0);
   });
 
+  it('gates zone, reference, comment and opening hours pages on the shared value thresholds', () => {
+    // Zone detail: 12 items but description too short -> noindex.
+    service.applyParkZoneSeo(
+      'Demo Park',
+      'Old West',
+      'en',
+      '/en/park/park-1/demo-park/zone/zone-1/old-west',
+      null,
+      12,
+      '/en/park/park-1/demo-park/zone/zone-1/old-west',
+      120,
+    );
+    expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
+    expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
+
+    // Zone detail: 5 items and a real description -> index.
+    service.applyParkZoneSeo(
+      'Demo Park',
+      'Old West',
+      'en',
+      '/en/park/park-1/demo-park/zone/zone-1/old-west',
+      null,
+      5,
+      '/en/park/park-1/demo-park/zone/zone-1/old-west',
+      320,
+    );
+    expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
+
+    // Zone list: a single indexable zone is not enough.
+    service.applyParkZonesSeo(
+      'Demo Park',
+      'en',
+      '/en/park/park-1/demo-park/zones',
+      null,
+      6,
+      42,
+      '/en/park/park-1/demo-park/zones',
+      1,
+    );
+    expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
+
+    service.applyParkZonesSeo(
+      'Demo Park',
+      'en',
+      '/en/park/park-1/demo-park/zones',
+      null,
+      6,
+      42,
+      '/en/park/park-1/demo-park/zones',
+      2,
+    );
+    expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
+
+    // Reference: enough links but no real description in this language -> noindex.
+    service.applyParkReferenceSeo(
+      buildParkReference({ linkCount: 5, descriptionLengthByLanguage: { en: 120 } }),
+      'en',
+      '/en/park-operator/operator-1/demo-reference',
+    );
+    expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
+    expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
+    expect(documentRef.head.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(0);
+
+    // Reference: 3 links and a real description -> index.
+    service.applyParkReferenceSeo(
+      buildParkReference({ linkCount: 3, descriptionLengthByLanguage: { en: 320 } }),
+      'en',
+      '/en/park-operator/operator-1/demo-reference',
+    );
+    expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
+
+    // Comments: two comments are not enough, three are.
+    const comment: CommentThread['comments'][number] = {
+      id: 'comment-1',
+      targetType: 'Park',
+      targetId: 'park-1',
+      authorDisplayName: 'Visitor',
+      authorAvatarUrl: null,
+      authorRole: 'User',
+      bodies: [{ languageCode: 'en', value: '<p>Useful comment</p>' }],
+      isOfficial: false,
+      canUpdate: false,
+      canDelete: false,
+      revision: 1,
+      createdAtUtc: '2026-08-20T12:00:00Z',
+      updatedAtUtc: '2026-08-20T12:00:00Z',
+    };
+    const thread: CommentThread = {
+      targetType: 'Park',
+      targetId: 'park-1',
+      targetName: 'Demo Park',
+      parkId: 'park-1',
+      parkName: 'Demo Park',
+      comments: [comment, { ...comment, id: 'comment-2' }],
+    };
+    service.applyCommentsSeo(thread, 'en', '/en/park/park-1/demo-park/comments');
+    expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
+
+    thread.comments = [comment, { ...comment, id: 'comment-2' }, { ...comment, id: 'comment-3' }];
+    service.applyCommentsSeo(thread, 'en', '/en/park/park-1/demo-park/comments');
+    expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
+
+    // Opening hours: days in the displayed window but no schedule data at all -> noindex.
+    service.applyParkOpeningHoursSeo(
+      'Demo Park',
+      'en',
+      '/en/park/park-1/demo-park/opening-hours',
+      12,
+      null,
+      '/en/park/park-1/demo-park/opening-hours',
+      false,
+    );
+    expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
+
+    // Opening hours: schedule data exists even outside the displayed window -> index.
+    service.applyParkOpeningHoursSeo(
+      'Demo Park',
+      'en',
+      '/en/park/park-1/demo-park/opening-hours',
+      0,
+      null,
+      '/en/park/park-1/demo-park/opening-hours',
+      true,
+    );
+    expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
+  });
+
+  it('gates history timelines on cumulative summary substance when lengths are provided', () => {
+    service.applyHistoryTimelineSeo(
+      buildHistoryTimeline({ summaryLengthsByLanguage: { fr: 250 } }),
+      'fr',
+      '/fr/park/park-1/mirapolis/history',
+    );
+    expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
+    expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
+
+    service.applyHistoryTimelineSeo(
+      buildHistoryTimeline({ summaryLengthsByLanguage: { fr: 300 } }),
+      'fr',
+      '/fr/park/park-1/mirapolis/history',
+    );
+    expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
+  });
+
   it('indexes collection pages only when their minimum value threshold is reached', () => {
     service.applyParkImagesSeo(
       buildPark({ name: 'Parc Demo' }),
@@ -2803,6 +3076,8 @@ function buildParkReference(
     name: 'Demo Reference',
     legalName: null,
     richDescription: null,
+    linkCount: 3,
+    descriptionLengthByLanguage: { fr: 320, en: 320, de: 320, es: 320, it: 320, nl: 320, pl: 320, pt: 320 },
     badgeKey: 'badge',
     titleKey: 'title',
     descriptionTitleKey: 'description',

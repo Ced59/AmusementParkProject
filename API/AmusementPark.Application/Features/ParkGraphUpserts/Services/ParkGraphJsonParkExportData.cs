@@ -4,6 +4,7 @@ using AmusementPark.Application.Features.ParkGraphUpserts.Results;
 using AmusementPark.Core.Domain.History;
 using AmusementPark.Core.Domain.Images;
 using AmusementPark.Core.Domain.Parks;
+using AmusementPark.Core.Domain.Videos;
 using AmusementPark.Core.Localization;
 using ParkPricingEntity = AmusementPark.Core.Domain.Parks.ParkPricing;
 
@@ -20,6 +21,8 @@ internal sealed class ParkGraphJsonParkExportData
     public IReadOnlyCollection<ParkItem> Items { get; init; } = Array.Empty<ParkItem>();
 
     public IReadOnlyCollection<Image> Images { get; init; } = Array.Empty<Image>();
+
+    public IReadOnlyCollection<Video> Videos { get; init; } = Array.Empty<Video>();
 
     public ParkOpeningHoursSchedule? OpeningHours { get; init; }
 

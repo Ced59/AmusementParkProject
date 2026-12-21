@@ -11,6 +11,8 @@ using AmusementPark.Application.Features.ParkZones.Ports;
 using AmusementPark.Core.Domain.History;
 using AmusementPark.Core.Domain.Images;
 using AmusementPark.Core.Domain.Parks;
+using AmusementPark.Application.Features.Videos.Ports;
+using AmusementPark.Core.Domain.Videos;
 using ParkPricingEntity = AmusementPark.Core.Domain.Parks.ParkPricing;
 
 namespace AmusementPark.Application.Features.ParkGraphUpserts.Services;
@@ -26,6 +28,7 @@ public sealed class BulkParkGraphJsonExportDataLoader
     private readonly IParkOpeningHoursRepository? openingHoursRepository;
     private readonly IHistoryEventRepository? historyEventRepository;
     private readonly IParkPricingRepository? pricingRepository;
+    private readonly IVideoRepository? videoRepository;
 
     public BulkParkGraphJsonExportDataLoader(
         IParkZoneRepository parkZoneRepository,
@@ -36,7 +39,8 @@ public sealed class BulkParkGraphJsonExportDataLoader
         IImageRepository imageRepository,
         IParkOpeningHoursRepository? openingHoursRepository = null,
         IHistoryEventRepository? historyEventRepository = null,
-        IParkPricingRepository? pricingRepository = null)
+        IParkPricingRepository? pricingRepository = null,
+        IVideoRepository? videoRepository = null)
     {
         this.parkZoneRepository = parkZoneRepository;
         this.parkItemRepository = parkItemRepository;
@@ -47,6 +51,7 @@ public sealed class BulkParkGraphJsonExportDataLoader
         this.openingHoursRepository = openingHoursRepository;
         this.historyEventRepository = historyEventRepository;
         this.pricingRepository = pricingRepository;
+        this.videoRepository = videoRepository;
     }
 
     public async Task<BulkParkGraphJsonExportData> LoadAsync(
@@ -59,10 +64,11 @@ public sealed class BulkParkGraphJsonExportDataLoader
         bool includeItems = sections.Contains(ParkGraphExportSection.Items);
         bool includeReferences = sections.Contains(ParkGraphExportSection.References);
         bool includeImages = sections.Contains(ParkGraphExportSection.Images);
+        bool includeVideos = sections.Contains(ParkGraphExportSection.Videos);
         bool includeOpeningHours = sections.Contains(ParkGraphExportSection.OpeningHours);
         bool includeHistory = sections.Contains(ParkGraphExportSection.History);
         bool includePricing = sections.Contains(ParkGraphExportSection.Pricing);
-        bool needsItems = includeItems || includeReferences || includeHistory;
+        bool needsItems = includeItems || includeReferences || includeHistory || includeVideos;
 
         IReadOnlyCollection<ParkItem> items = needsItems
             ? await this.parkItemRepository.GetByParkIdsAsync(parkIds, true, cancellationToken)
@@ -89,6 +95,9 @@ public sealed class BulkParkGraphJsonExportDataLoader
         Dictionary<string, IReadOnlyCollection<Image>> imagesByParkId = includeImages
             ? await this.LoadImagesByParkIdAsync(parks, items, itemsByParkId, includeItems, includeReferences, cancellationToken)
             : new Dictionary<string, IReadOnlyCollection<Image>>(StringComparer.Ordinal);
+        Dictionary<string, IReadOnlyCollection<Video>> videosByParkId = includeVideos
+            ? await this.LoadVideosByParkIdAsync(parks, items, cancellationToken)
+            : new Dictionary<string, IReadOnlyCollection<Video>>(StringComparer.Ordinal);
 
         return new BulkParkGraphJsonExportData
         {
@@ -96,10 +105,53 @@ public sealed class BulkParkGraphJsonExportDataLoader
             ItemsByParkId = itemsByParkId,
             ReferencesByParkId = referencesByParkId,
             ImagesByParkId = imagesByParkId,
+            VideosByParkId = videosByParkId,
             OpeningHoursByParkId = openingHoursByParkId,
             HistoryEventsByParkId = historyEventsByParkId,
             PricingByParkId = pricingByParkId,
         };
+    }
+
+    private async Task<Dictionary<string, IReadOnlyCollection<Video>>> LoadVideosByParkIdAsync(
+        IReadOnlyCollection<Park> parks,
+        IReadOnlyCollection<ParkItem> items,
+        CancellationToken cancellationToken)
+    {
+        Dictionary<string, IReadOnlyCollection<Video>> videosByParkId = new Dictionary<string, IReadOnlyCollection<Video>>(StringComparer.Ordinal);
+        if (this.videoRepository is null)
+        {
+            return videosByParkId;
+        }
+
+        Dictionary<string, string> parkIdByOwnerId = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (Park park in parks)
+        {
+            parkIdByOwnerId[park.Id] = park.Id;
+        }
+
+        foreach (ParkItem item in items)
+        {
+            parkIdByOwnerId[item.Id] = item.ParkId;
+        }
+
+        List<Video> videos = await ParkGraphVideoExportLoader.LoadAsync(this.videoRepository, parkIdByOwnerId.Keys.ToList(), cancellationToken);
+        foreach (Video video in videos)
+        {
+            if (video.OwnerId is null || !parkIdByOwnerId.TryGetValue(video.OwnerId, out string? parkId))
+            {
+                continue;
+            }
+
+            if (!videosByParkId.TryGetValue(parkId, out IReadOnlyCollection<Video>? parkVideos))
+            {
+                parkVideos = new List<Video>();
+                videosByParkId[parkId] = parkVideos;
+            }
+
+            ((List<Video>)parkVideos).Add(video);
+        }
+
+        return videosByParkId;
     }
 
     private async Task<Dictionary<string, ParkPricingEntity?>> LoadPricingByParkIdAsync(

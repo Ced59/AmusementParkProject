@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, Signal, effect, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, Signal, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Data, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -20,10 +21,18 @@ import {
 } from '@shared/utils/routing/public-detail-route.helpers';
 import { resolveLanguageFromActivatedRoute } from '@shared/utils/routing/route-language.utils';
 import { PublicSharePanelComponent } from '@ui/sharing/public-share-panel/public-share-panel.component';
+import { ParkSubpageHeroComponent } from '../../parks/ui/park-subpage-hero.component';
 import { HistoryTimelineEventViewModel, HistoryTimelinePageRangeViewModel, HistoryTimelinePageViewModel } from '../models/history-view.model';
 import { ParkHistoryBreadcrumbSeoService } from '../state/park-history-breadcrumb-seo.service';
 import { ParkHistoryExplorerStateFacade } from '../state/park-history-explorer-state.facade';
-import { resolveHistoryEventTypeLabel } from '../utils/history-event-labels';
+import { resolveHistoryEventTypeDisplayLabel } from '../utils/history-event-labels';
+import {
+  HistoryDecadeAnchor,
+  buildHistoryDecadeAnchors,
+  historyDecadeAnchorId,
+  historyDecadeOfYear,
+  isFirstEventOfDecade
+} from '../utils/history-decade-navigation';
 import { resolveHistoricalExplorerDefaultYear } from '../utils/historical-explorer-default-year';
 import { formatPublicHistoricalPeriod } from '../utils/historical-period-label';
 import { resolveDisplayedHistoryPageCount } from '../utils/history-pagination-display';
@@ -39,13 +48,15 @@ import {
   styleUrls: ['./park-history-explorer.shared.scss', './park-history-timeline-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ParkHistoryExplorerStateFacade],
-  imports: [FormsModule, PageStateComponent, PublicSharePanelComponent, RouterLink, TranslateModule]
+  imports: [FormsModule, PageStateComponent, ParkSubpageHeroComponent, PublicSharePanelComponent, RouterLink, TranslateModule]
 })
 export class ParkHistoryTimelinePageComponent implements OnInit {
   protected readonly state = this.stateFacade.timelineState;
   protected readonly timeline: Signal<PublicParkHistoricalTimeline | undefined> = this.stateFacade.timeline;
   protected readonly currentLanguage = signal<string>('en');
   protected requestedYear: number | null = null;
+
+  private readonly document: Document = inject(DOCUMENT);
 
   private readonly currentPage = signal<number>(1);
   constructor(
@@ -190,9 +201,37 @@ export class ParkHistoryTimelinePageComponent implements OnInit {
   }
 
   protected factTypeLabel(entry: PublicHistoricalTimelineEntry): string {
-    return entry.factType === 'Other' && entry.otherTypeLabel
-      ? entry.otherTypeLabel
-      : resolveHistoryEventTypeLabel(entry.factType, this.currentLanguage());
+    return resolveHistoryEventTypeDisplayLabel(entry.factType, entry.otherTypeLabel, this.currentLanguage());
+  }
+
+  protected decadeAnchors(timeline: PublicParkHistoricalTimeline): HistoryDecadeAnchor[] {
+    return buildHistoryDecadeAnchors(
+      timeline.events.map(
+        (entry: PublicHistoricalTimelineEntry): number => entry.period.start?.year ?? entry.period.end?.year ?? 0
+      )
+    );
+  }
+
+  protected eventDecadeAnchorId(
+    timeline: PublicParkHistoricalTimeline,
+    index: number
+  ): string | null {
+    const years: { year: number | null | undefined }[] = timeline.events.map(
+      (entry: PublicHistoricalTimelineEntry): { year: number | null | undefined } => ({
+        year: entry.period.start?.year ?? entry.period.end?.year
+      })
+    );
+    if (!isFirstEventOfDecade(years, index)) {
+      return null;
+    }
+
+    const year: number | null | undefined = years[index]?.year;
+    return year ? historyDecadeAnchorId(historyDecadeOfYear(year)) : null;
+  }
+
+  protected scrollToDecade(anchor: HistoryDecadeAnchor): void {
+    const target: HTMLElement | null = this.document.getElementById(anchor.anchorId);
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   protected evidenceLabel(entry: PublicHistoricalTimelineEntry): string {
@@ -302,7 +341,8 @@ export class ParkHistoryTimelinePageComponent implements OnInit {
       pageRanges: [pageRange],
       yearStart: pageRange.startYear,
       yearEnd: pageRange.endYear,
-      hasDecisionSnapshots: timeline.hasDecisionSnapshots
+      hasDecisionSnapshots: timeline.hasDecisionSnapshots,
+      summaryLengthsByLanguage: timeline.summaryLengthsByLanguage
     };
   }
 }

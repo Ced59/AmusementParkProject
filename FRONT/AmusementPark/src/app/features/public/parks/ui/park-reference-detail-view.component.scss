@@ -66,8 +66,12 @@
 
 .park-reference-hero__icon--logo {
   padding: 0.75rem;
-  background: var(--app-surface);
+  background: var(--app-logo-surface);
   color: var(--app-text-muted);
+}
+
+.park-reference-hero__icon.logo-matte--dark {
+  background: var(--app-logo-surface-dark);
 }
 
 :host ::ng-deep .park-reference-hero__logo-image {

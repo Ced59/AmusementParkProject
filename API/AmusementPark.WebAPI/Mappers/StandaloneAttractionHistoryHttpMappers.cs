@@ -16,6 +16,7 @@ internal static class StandaloneAttractionHistoryHttpMappers
             Events = value.Events.Select(static item => item.ToHttp()).ToList(),
             Pagination = value.Pagination?.ToHttp(),
             PageRanges = value.PageRanges.Select(static range => range.ToHttp()).ToList(),
+            SummaryLengthsByLanguage = new Dictionary<string, int>(value.SummaryLengthsByLanguage),
         };
     }
 }

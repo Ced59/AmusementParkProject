@@ -25,6 +25,7 @@ const shareStyles = read('src/app/ui/sharing/public-share-panel/public-share-pan
 const ratingInputStyles = read('src/app/shared/components/rating-input/rating-input.component.scss');
 const ratingStarsStyles = read('src/app/features/public/ratings/ui/rating-stars.component.scss');
 const ratingEvidenceStyles = read('src/app/shared/components/rating-evidence/rating-evidence.component.scss');
+const parkSubpageHeroStyles = read('src/app/features/public/parks/ui/park-subpage-hero.component.scss');
 
 test('small rating links and evidence actions use readable semantic colors', () => {
   for (const selector of ['rankings-hero__note a', 'rankings-evidence-summary__meta a', 'rankings-filters__button--active']) {
@@ -147,7 +148,8 @@ test('social surfaces use flat Playground panels without decorative gradients', 
   ].join('\n');
 
   assert.match(rankingsStyles, /\.rankings-hero[\s\S]*?border-top:\s*4px solid var\(--app-primary\)/);
-  assert.match(commentsStyles, /\.comments-hero[\s\S]*?border-top:\s*4px solid var\(--c-orange\)/);
+  assert.ok(commentsTemplate.includes('<app-park-subpage-hero'), 'comments hero must use the shared park subpage hero');
+  assert.match(parkSubpageHeroStyles, /\.park-subpage-hero-banner\s*\{[\s\S]*?border-top:\s*4px solid var\(--c-orange\)/);
   assert.match(collectionsStyles, /\.collections-page__hero[\s\S]*?border-top:\s*4px solid var\(--c-rose\)/);
   assert.match(notificationsStyles, /\.notifications-page__hero[\s\S]*?border-top:\s*4px solid var\(--c-sky\)/);
   assert.match(shareStyles, /\.public-share-panel[\s\S]*?border-top:\s*4px solid var\(--app-accent-cyan\)/);

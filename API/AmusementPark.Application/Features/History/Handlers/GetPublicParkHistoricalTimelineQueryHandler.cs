@@ -4,7 +4,10 @@ using AmusementPark.Application.Errors;
 using AmusementPark.Application.Features.History.Ports;
 using AmusementPark.Application.Features.History.Queries;
 using AmusementPark.Application.Features.History.Results;
+using AmusementPark.Application.Features.Images.Ports;
+using AmusementPark.Application.Features.Seo.Services;
 using AmusementPark.Core.Domain.History;
+using AmusementPark.Core.Domain.Images;
 using AmusementPark.Core.Domain.Parks;
 
 namespace AmusementPark.Application.Features.History.Handlers;
@@ -20,19 +23,22 @@ public sealed class GetPublicParkHistoricalTimelineQueryHandler :
     private readonly IHistoryEventRepository historyEventRepository;
     private readonly IHistoricalRelationRepository? historicalRelationRepository;
     private readonly IHistoricalSubjectPublicationStateReader? subjectPublicationStateReader;
+    private readonly IImageRepository? imageRepository;
 
     public GetPublicParkHistoricalTimelineQueryHandler(
         PublicParkHistoricalDataLoader dataLoader,
         IHistoricalSourceRepository historicalSourceRepository,
         IHistoryEventRepository historyEventRepository,
         IHistoricalRelationRepository? historicalRelationRepository = null,
-        IHistoricalSubjectPublicationStateReader? subjectPublicationStateReader = null)
+        IHistoricalSubjectPublicationStateReader? subjectPublicationStateReader = null,
+        IImageRepository? imageRepository = null)
     {
         this.dataLoader = dataLoader;
         this.historicalSourceRepository = historicalSourceRepository;
         this.historyEventRepository = historyEventRepository;
         this.historicalRelationRepository = historicalRelationRepository;
         this.subjectPublicationStateReader = subjectPublicationStateReader;
+        this.imageRepository = imageRepository;
     }
 
     public async Task<ApplicationResult<PublicParkHistoricalTimelineResult>> HandleAsync(
@@ -129,12 +135,43 @@ public sealed class GetPublicParkHistoricalTimelineQueryHandler :
             query.Page,
             query.PageSize,
             factPage.TotalItems);
+        string? mainImageId = null;
+        if (this.imageRepository is not null)
+        {
+            IReadOnlyDictionary<string, string> mainImageIds = await this.imageRepository.GetMainImageIdsByOwnersAsync(
+                ImageOwnerType.Park,
+                new[] { data.Park.Id },
+                ImageCategory.Park,
+                publishedOnly: true,
+                cancellationToken);
+            mainImageId = mainImageIds.GetValueOrDefault(data.Park.Id);
+        }
+
+
+        // La route publique de la frise historique est servie par ce handler :
+        // il expose donc les memes signaux d'eligibilite SEO que la route
+        // historique classique (longueurs cumulees des resumes par langue,
+        // mesurees avec l'outil partage sur la projection publique du parc,
+        // elements du parc inclus), faute de quoi le front laisserait la page
+        // indexable la ou le sitemap l'exclut.
+        IReadOnlyCollection<HistoryEvent> parkTimelineEvents = await this.historyEventRepository.GetParkTimelineSummaryAsync(
+            parkId,
+            false,
+            true,
+            Array.Empty<string>(),
+            cancellationToken);
+        IReadOnlyDictionary<string, int> summaryLengthsByLanguage =
+            SeoPageValuePolicy.MeasureHistoryTimelineSummaryLengths(parkTimelineEvents);
         return ApplicationResult<PublicParkHistoricalTimelineResult>.Success(
             new PublicParkHistoricalTimelineResult(
                 data.Park,
                 page,
                 data.ZoneNames,
-                rolloutGate.IsOpen));
+                rolloutGate.IsOpen,
+                summaryLengthsByLanguage)
+            {
+                MainImageId = mainImageId
+            });
     }
 
     private async Task<HashSet<HistoricalSubjectKey>> LoadSubjectsWithLineageAsync(

@@ -10,4 +10,5 @@ export interface ParkFounder {
   nationalityCountryCode?: string | null;
   websiteUrl?: string | null;
   biography?: LocalizedItem<string>[];
+  parkCount?: number;
 }

@@ -11,6 +11,8 @@ import { ParkItem } from '@app/models/parks/park-item';
 import { ParkMapItem, ParkMapItems, ParkMapUnlocatedItem } from '@app/models/parks/park-map-items';
 import { ParkZone } from '@app/models/parks/park-zone';
 import { anonymousHttpOptions } from '@core/http/auth/anonymous-http-options';
+import { SEO_LANGUAGES } from '@core/seo/seo-languages';
+import { isParkZoneIndexable, measureLocalizedDescriptionLengths } from '@core/seo/seo-page-value-policy';
 import { SsrHttpStatusService } from '@core/ssr/ssr-http-status.service';
 import { applySsrPublicDataErrorStatus } from '@core/ssr/ssr-public-error-status';
 import { PagedResult, DEFAULT_PAGINATION } from '@shared/models/contracts';
@@ -94,6 +96,10 @@ export class ParkZonesPageStateFacade {
       parkLink: buildPublicParkRouteCommands({ language: this.currentLanguageSignal(), parkId: park.id, parkName: park.name }),
       itemsLink: buildPublicParkItemsRouteCommands({ language: this.currentLanguageSignal(), parkId: park.id, parkName: park.name }),
       zoneCount: zones.length,
+      indexableZoneCount: this.publicZones()
+        .filter((zone: ParkZone) => this.isZoneIndexable(zone, explorer))
+        .length,
+      indexableZoneCountByLanguage: this.countIndexableZonesByLanguage(explorer),
       totalItems: zones.reduce((total: number, zone: ParkZoneOverviewCardViewModel) => total + zone.totalItems, 0),
       zones
     };
@@ -123,6 +129,8 @@ export class ParkZonesPageStateFacade {
       zoneDescription: this.resolveZoneDescription(zone),
       zoneImageUrl: this.resolveImageUrl(zone.photoImageId),
       zoneImageSrcSet: this.resolveImageSrcSet(zone.photoImageId),
+      zoneDescriptionLength: this.resolveZoneDescriptionLength(zone),
+      zoneDescriptionLengthByLanguage: measureLocalizedDescriptionLengths(zone.descriptions),
       totalItems: zoneBucket?.totalItems ?? zoneMapItems.length,
       typeHighlights: this.buildTypeHighlightsFromCounts(zoneBucket?.countsByType ?? [], 5),
       map: this.buildMap(park, zoneMapItems),
@@ -343,6 +351,32 @@ export class ParkZonesPageStateFacade {
 
   private resolveZoneDescription(zone: ParkZone): string | null {
     return this.normalizeOptionalString(resolveLocalizedValue(zone.descriptions, this.currentLanguageSignal()));
+  }
+
+  private resolveZoneDescriptionLength(zone: ParkZone): number {
+    const lengths: Record<string, number> = measureLocalizedDescriptionLengths(zone.descriptions);
+    return lengths[this.currentLanguageSignal()] ?? 0;
+  }
+
+  private isZoneIndexable(zone: ParkZone, explorer: ParkExplorer): boolean {
+    return this.isZoneIndexableInLanguage(zone, explorer, this.currentLanguageSignal());
+  }
+
+  private isZoneIndexableInLanguage(zone: ParkZone, explorer: ParkExplorer, language: string): boolean {
+    const bucket: ParkExplorerBucket | null = this.resolveZoneBucket(explorer, zone.id ?? null);
+    const lengths: Record<string, number> = measureLocalizedDescriptionLengths(zone.descriptions);
+    return isParkZoneIndexable(bucket?.totalItems ?? 0, lengths[language] ?? 0);
+  }
+
+  private countIndexableZonesByLanguage(explorer: ParkExplorer): Record<string, number> {
+    const counts: Record<string, number> = {};
+    for (const language of SEO_LANGUAGES) {
+      counts[language.language] = this.publicZones()
+        .filter((zone: ParkZone): boolean => this.isZoneIndexableInLanguage(zone, explorer, language.language))
+        .length;
+    }
+
+    return counts;
   }
 
   private buildTypeHighlightsFromCounts(counts: ParkExplorerCount[], maxCount: number): ParkItemsCountTagViewModel[] {

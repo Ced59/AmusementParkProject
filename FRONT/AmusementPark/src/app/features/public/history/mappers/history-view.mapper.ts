@@ -136,7 +136,8 @@ export function mapHistoryTimelineToViewModel(timeline: HistoryTimeline, languag
     pagination: timeline.pagination ?? null,
     pageRanges,
     yearStart,
-    yearEnd
+    yearEnd,
+    summaryLengthsByLanguage: timeline.summaryLengthsByLanguage
   };
 }
 
@@ -200,7 +201,7 @@ export function mapHistoryArticleToViewModel(article: HistoryArticle, language: 
         source: block
       }))
       .filter(isDisplayableArticleBlock),
-    sources: [...(content.sources ?? []), ...(article.event.sources ?? [])],
+    sources: dedupeArticleSources([...(content.sources ?? []), ...(article.event.sources ?? [])]),
     timelineLink: buildArticleTimelineLink(article, language),
     canonicalPath: buildArticleCanonicalPath(article, title, language),
     event: article.event,
@@ -243,6 +244,38 @@ function mapTimelineEventToViewModel(entry: HistoryTimelineEvent, timeline: Hist
     positionPercent: 0,
     isFirstInYear: false
   };
+}
+
+function dedupeArticleSources(
+  sources: HistoryArticle['event']['sources']
+): HistoryArticle['event']['sources'] {
+  const seenUrls: Set<string> = new Set<string>();
+  return sources.filter((source): boolean => {
+    const normalizedUrl: string = normalizeSourceUrl(source.url);
+    if (!normalizedUrl) {
+      return true;
+    }
+    if (seenUrls.has(normalizedUrl)) {
+      return false;
+    }
+    seenUrls.add(normalizedUrl);
+    return true;
+  });
+}
+
+function normalizeSourceUrl(url: string | null | undefined): string {
+  const trimmed: string = url?.trim() ?? '';
+  if (!trimmed) {
+    return '';
+  }
+
+  try {
+    const parsed: URL = new URL(trimmed);
+    const path: string = parsed.pathname.replace(/\/+$/, '');
+    return `${parsed.protocol.toLowerCase()}//${parsed.host.toLowerCase()}${path}${parsed.search}${parsed.hash}`;
+  } catch {
+    return trimmed.toLowerCase();
+  }
 }
 
 function resolveHistoryEventTitle(event: HistoryTimelineEvent['event'], language: string, eventTypeLabel: string, ownerName: string): string {

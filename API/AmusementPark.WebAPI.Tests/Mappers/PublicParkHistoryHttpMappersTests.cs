@@ -132,7 +132,8 @@ public sealed class PublicParkHistoryHttpMappersTests
                 25,
                 1),
             new Dictionary<string, string>(),
-            true);
+            true,
+            new Dictionary<string, int> { ["fr"] = 350, ["en"] = 120 });
 
         PublicParkHistoricalTimelineDto dto = result.ToHttp();
         PublicHistoricalTimelineEntryDto entry = Assert.Single(dto.Events);
@@ -141,6 +142,8 @@ public sealed class PublicParkHistoryHttpMappersTests
         Assert.Null(entry.PreviousDisplayValue);
         Assert.Null(entry.NextDisplayValue);
         Assert.True(dto.HasDecisionSnapshots);
+        Assert.Equal(350, dto.SummaryLengthsByLanguage["fr"]);
+        Assert.Equal(120, dto.SummaryLengthsByLanguage["en"]);
         Assert.Equal("Nom public actuel", entry.CurrentSubjectName);
         Assert.Equal(narrative.Id, entry.Narrative?.EventId);
         Assert.Equal("opening-article", entry.Narrative?.Slug);
@@ -151,6 +154,115 @@ public sealed class PublicParkHistoryHttpMappersTests
         Assert.DoesNotContain("operator-private-old", json, StringComparison.Ordinal);
         Assert.DoesNotContain("operator-private-new", json, StringComparison.Ordinal);
         Assert.Contains("Source publique", json, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TimelineMapping_ExposesParkMainImageId()
+    {
+        Park park = new()
+        {
+            Id = "park-1",
+            Name = "Parc test",
+            IsVisible = true,
+        };
+        PublicParkHistoricalTimelineResult result = new(
+            park,
+            new PagedResult<PublicHistoricalTimelineEntryResult>(
+                Array.Empty<PublicHistoricalTimelineEntryResult>(),
+                1,
+                25,
+                0),
+            new Dictionary<string, string>(),
+            false)
+        {
+            MainImageId = "image-park-main",
+        };
+
+        PublicParkHistoricalTimelineDto dto = result.ToHttp();
+
+        Assert.Equal("image-park-main", dto.MainImageId);
+    }
+
+    [Fact]
+    public void SnapshotMapping_ExposesParkMainImageId()
+    {
+        Park park = new()
+        {
+            Id = "park-1",
+            Name = "Parc test",
+            IsVisible = true,
+        };
+        HistoricalCoverage coverage = new(
+            0,
+            0,
+            0,
+            0,
+            new HistoricalFieldCoverage(0, 0),
+            new HistoricalFieldCoverage(0, 0),
+            null,
+            HistoricalCoverageStatus.Partial);
+        ParkHistoricalSnapshot snapshot = new(
+            "park-1",
+            HistoricalInstant.ForYear(1998),
+            Array.Empty<HistoricalSubjectSnapshot>(),
+            coverage,
+            Array.Empty<HistoricalAmbiguity>(),
+            ParkHistoricalSnapshotBuilder.CurrentMethodologyVersion);
+        PublicParkHistoricalSnapshotResult result = new(
+            park,
+            snapshot,
+            Array.Empty<HistoricalFact>(),
+            new Dictionary<string, string>(),
+            false)
+        {
+            MainImageId = "image-park-main",
+        };
+
+        PublicParkHistoricalSnapshotDto dto = result.ToHttp();
+
+        Assert.Equal("image-park-main", dto.MainImageId);
+    }
+
+    [Fact]
+    public void ComparisonMapping_ExposesParkMainImageId()
+    {
+        HistoricalSubject zone = new(
+            HistoricalSubjectType.ParkZone,
+            "zone-technical",
+            "Zone actuelle",
+            HistoricalSubjectPublicationPolicy.FollowCurrentSubject,
+            "park-1");
+        HistoricalSubject item = new(
+            HistoricalSubjectType.ParkItem,
+            "item-technical",
+            "Attraction actuelle",
+            HistoricalSubjectPublicationPolicy.FollowCurrentSubject,
+            "park-1");
+        ParkHistoricalSnapshot from = CreateComparisonSnapshot(
+            1998,
+            zone,
+            item,
+            "Ancienne zone",
+            "Ancien nom");
+        ParkHistoricalSnapshot to = CreateComparisonSnapshot(
+            2026,
+            zone,
+            item,
+            "Nouvelle zone",
+            "Nouveau nom");
+        ParkHistoricalComparison comparison = new ParkHistoricalComparisonBuilder().Build(from, to);
+        PublicParkHistoricalComparisonResult result = new(
+            new Park { Id = "park-1", Name = "Parc témoin", IsVisible = true },
+            comparison,
+            Array.Empty<HistoricalFact>(),
+            new Dictionary<string, string>())
+        {
+            MainImageId = "image-park-main",
+        };
+
+        PublicParkHistoricalComparisonDto dto = result.ToHttp();
+
+        Assert.Equal("image-park-main", dto.MainImageId);
     }
 
     [Fact]

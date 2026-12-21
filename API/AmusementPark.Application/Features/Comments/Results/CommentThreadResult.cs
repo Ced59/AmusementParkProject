@@ -10,4 +10,7 @@ public sealed record CommentThreadResult(
     string TargetName,
     string ParkId,
     string? ParkName,
-    IReadOnlyCollection<CommentResult> Comments);
+    IReadOnlyCollection<CommentResult> Comments)
+{
+    public string? TargetImageId { get; init; }
+}

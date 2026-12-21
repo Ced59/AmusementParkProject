@@ -137,31 +137,64 @@ internal static class PublicSeoUrlResolverRoutesExtensions
         }
     }
 
-    internal static void AddZoneImpactUrls(HashSet<string> relativePaths, IReadOnlyCollection<string> languages, PublicSeoParkSnapshot park, IReadOnlyCollection<PublicSeoParkItemSnapshot> publicItems, IReadOnlyCollection<PublicSeoParkZoneSnapshot> zones)
+    /// <summary>
+    /// Les zones touchees sont determinees par les seuls elements modifies
+    /// (<paramref name="impactedItems"/>), mais l'eligibilite de chaque zone
+    /// (seuil de cinq elements publics) se calcule sur l'inventaire public
+    /// complet du parc (<paramref name="eligibilityItems"/>) : avec le seul
+    /// element modifie, le compteur ne depasserait jamais un et aucune URL
+    /// de zone ne serait jamais soumise depuis le chemin des elements.
+    /// La liste des zones suit la regle du parc entier : elle est soumise
+    /// des qu'une zone est touchee et qu'au moins deux zones du parc sont
+    /// indexables dans la langue.
+    /// </summary>
+    internal static void AddZoneImpactUrls(HashSet<string> relativePaths, IReadOnlyCollection<string> languages, PublicSeoParkSnapshot park, IReadOnlyCollection<PublicSeoParkItemSnapshot> impactedItems, IReadOnlyCollection<PublicSeoParkItemSnapshot> eligibilityItems, IReadOnlyCollection<PublicSeoParkZoneSnapshot> zones)
     {
-        HashSet<string> impactedZoneIds = publicItems.Select(static item => item.ZoneId).Where(static zoneId => !string.IsNullOrWhiteSpace(zoneId)).Select(static zoneId => zoneId!).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        HashSet<string> impactedZoneIds = impactedItems.Select(static item => item.ZoneId).Where(static zoneId => !string.IsNullOrWhiteSpace(zoneId)).Select(static zoneId => zoneId!).ToHashSet(StringComparer.OrdinalIgnoreCase);
         if (impactedZoneIds.Count == 0)
         {
             return;
         }
 
-        List<PublicSeoParkZoneSnapshot> impactedZones = zones.Where(zone => impactedZoneIds.Contains(zone.Id) && PublicSeoUrlResolverRoutesExtensions.IsPublicZone(zone)).ToList();
-        if (impactedZones.Count == 0)
+        List<PublicSeoParkZoneSnapshot> publicZones = zones.Where(PublicSeoUrlResolverRoutesExtensions.IsPublicZone).ToList();
+        if (publicZones.Count == 0)
         {
             return;
+        }
+
+        Dictionary<string, int> itemCountByZoneId = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (PublicSeoParkItemSnapshot item in eligibilityItems)
+        {
+            if (string.IsNullOrWhiteSpace(item.ZoneId))
+            {
+                continue;
+            }
+
+            itemCountByZoneId[item.ZoneId] = itemCountByZoneId.GetValueOrDefault(item.ZoneId) + 1;
         }
 
         string parkSlug = SeoSlugService.ToSlug(park.Name, "park");
         foreach (string language in languages)
         {
-            relativePaths.Add($"/{language}/park/{park.Id}/{parkSlug}/zones");
-        }
-
-        foreach (PublicSeoParkZoneSnapshot zone in impactedZones)
-        {
-            string zoneSlug = SeoSlugService.ToSlug(zone.Name, "zone");
-            foreach (string language in languages)
+            List<PublicSeoParkZoneSnapshot> indexableZones = publicZones
+                .Where(zone => SeoPageValuePolicy.IsParkZoneIndexable(
+                    itemCountByZoneId.GetValueOrDefault(zone.Id),
+                    zone.DescriptionLengthByLanguage?.GetValueOrDefault(language, 0) ?? 0))
+                .ToList();
+            int indexableZoneCount = indexableZones.Select(static zone => zone.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+            if (SeoPageValuePolicy.IsParkZoneListIndexable(indexableZoneCount))
             {
+                relativePaths.Add($"/{language}/park/{park.Id}/{parkSlug}/zones");
+            }
+
+            foreach (PublicSeoParkZoneSnapshot zone in indexableZones)
+            {
+                if (!impactedZoneIds.Contains(zone.Id))
+                {
+                    continue;
+                }
+
+                string zoneSlug = SeoSlugService.ToSlug(zone.Name, "zone");
                 relativePaths.Add($"/{language}/park/{park.Id}/{parkSlug}/zone/{zone.Id}/{zoneSlug}");
             }
         }

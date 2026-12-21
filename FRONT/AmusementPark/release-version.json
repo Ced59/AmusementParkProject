@@ -1,6 +1,104 @@
 {
-  "version": "6.0.101",
+  "version": "6.0.109",
   "history": [
+    {
+      "version": "6.0.109",
+      "releasedAt": "2026-12-19",
+      "labels": {
+        "fr": "Photos en grand bandeau sur les pages photos, vidéos, histoire et commentaires",
+        "en": "Large photo banners on the photo, video, history and comment pages",
+        "de": "Große Fotobanner auf den Foto-, Video-, Geschichts- und Kommentarseiten",
+        "nl": "Grote fotobanners op de foto-, video-, geschiedenis- en reactiepagina's",
+        "it": "Grandi banner fotografici sulle pagine foto, video, storia e commenti",
+        "es": "Grandes banners fotográficos en las páginas de fotos, vídeos, historia y comentarios",
+        "pl": "Duże banery zdjęciowe na stronach zdjęć, filmów, historii i komentarzy",
+        "pt": "Grandes banners fotográficos nas páginas de fotos, vídeos, história e comentários"
+      }
+    },
+    {
+      "version": "6.0.108",
+      "releasedAt": "2026-12-19",
+      "labels": {
+        "fr": "Le bouton de thème affiche le bon état dès le premier affichage, sans clignotement",
+        "en": "The theme button shows the right state from the first paint, with no flicker",
+        "de": "Der Theme-Button zeigt von Anfang an den richtigen Zustand, ganz ohne Flackern",
+        "nl": "De themaknop toont meteen de juiste stand, zonder flikkering",
+        "it": "Il pulsante del tema mostra subito lo stato giusto, senza sfarfallio",
+        "es": "El botón de tema muestra el estado correcto desde el primer momento, sin parpadeo",
+        "pl": "Przycisk motywu od razu pokazuje właściwy stan, bez migotania",
+        "pt": "O botão de tema mostra o estado certo desde o primeiro instante, sem piscar"
+      }
+    },
+    {
+      "version": "6.0.107",
+      "releasedAt": "2026-12-19",
+      "labels": {
+        "fr": "Améliorations des outils d'administration des données",
+        "en": "Data administration tooling improvements",
+        "de": "Verbesserungen an den Werkzeugen zur Datenverwaltung",
+        "nl": "Verbeteringen aan de hulpmiddelen voor gegevensbeheer",
+        "it": "Miglioramenti agli strumenti di amministrazione dei dati",
+        "es": "Mejoras en las herramientas de administración de datos",
+        "pl": "Ulepszenia narzędzi do administrowania danymi",
+        "pt": "Melhorias nas ferramentas de administração de dados"
+      }
+    },
+    {
+      "version": "6.0.106",
+      "releasedAt": "2026-12-19",
+      "labels": {
+        "fr": "Bouton de thème cohérent, bannière cookies sans clignotement et fin du titre Page introuvable pendant les chargements",
+        "en": "Consistent theme button, no cookie banner flash and no more Page not found title while pages load",
+        "de": "Einheitlicher Theme-Button, kein Aufblitzen des Cookie-Banners und kein Seite-nicht-gefunden-Titel mehr beim Laden",
+        "nl": "Consistente themaknop, geen flitsende cookiebanner en geen titel Pagina niet gevonden meer tijdens het laden",
+        "it": "Pulsante del tema coerente, banner dei cookie senza lampeggio e niente più titolo Pagina non trovata durante i caricamenti",
+        "es": "Botón de tema coherente, banner de cookies sin parpadeo y fin del título Página no encontrada durante las cargas",
+        "pl": "Spójny przycisk motywu, brak migotania banera plików cookie i koniec tytułu Nie znaleziono strony podczas ładowania",
+        "pt": "Botão de tema coerente, banner de cookies sem piscar e fim do título Página não encontrada durante os carregamentos"
+      }
+    },
+    {
+      "version": "6.0.105",
+      "releasedAt": "2026-12-19",
+      "labels": {
+        "fr": "Toutes les pages d'un parc partagent sa photo en en-tête et l'étiquette Autre événement est traduite",
+        "en": "Every park page shares the park photo header and the Other event label is translated",
+        "de": "Alle Parkseiten teilen das Parkfoto im Kopfbereich und die Bezeichnung Anderes Ereignis ist übersetzt",
+        "nl": "Elke parkpagina deelt de parkfoto in de kop en het label Ander evenement is vertaald",
+        "it": "Ogni pagina del parco condivide la foto del parco nell'intestazione e l'etichetta Altro evento è tradotta",
+        "es": "Cada página del parque comparte su foto en el encabezado y la etiqueta Otro evento está traducida",
+        "pl": "Każda strona parku współdzieli jego zdjęcie w nagłówku, a etykieta Inne wydarzenie jest przetłumaczona",
+        "pt": "Cada página do parque partilha a sua foto no cabeçalho e a etiqueta Outro evento está traduzida"
+      }
+    },
+    {
+      "version": "6.0.104",
+      "releasedAt": "2026-12-19",
+      "labels": {
+        "fr": "Zones, histoires et références de parcs mieux ciblées dans les moteurs de recherche",
+        "en": "Park zones, histories and references better targeted in search engines",
+        "de": "Parkbereiche, Geschichten und Referenzen in Suchmaschinen besser ausgerichtet",
+        "nl": "Parkzones, geschiedenissen en referenties beter gericht in zoekmachines",
+        "it": "Zone, storie e riferimenti dei parchi meglio mirati nei motori di ricerca",
+        "es": "Zonas, historias y referencias de parques mejor orientadas en los buscadores",
+        "pl": "Strefy, historie i referencje parków lepiej ukierunkowane w wyszukiwarkach",
+        "pt": "Zonas, histórias e referências de parques melhor direcionadas nos motores de busca"
+      }
+    },
+    {
+      "version": "6.0.103",
+      "releasedAt": "2026-12-19",
+      "labels": {
+        "fr": "La frise historique se parcourt par décennie et ses étiquettes sont traduites",
+        "en": "The history timeline can be browsed by decade with translated labels",
+        "de": "Die Geschichts-Zeitleiste lässt sich nach Jahrzehnten durchsuchen, mit übersetzten Bezeichnungen",
+        "nl": "De geschiedenislijn blader je per decennium, met vertaalde labels",
+        "it": "La linea del tempo storica si esplora per decennio, con etichette tradotte",
+        "es": "La línea de tiempo histórica se recorre por décadas, con etiquetas traducidas",
+        "pl": "Oś czasu historii przeglądasz według dekad, z przetłumaczonymi etykietami",
+        "pt": "A linha do tempo histórica explora-se por década, com etiquetas traduzidas"
+      }
+    },
     {
       "version": "6.0.101",
       "releasedAt": "2026-12-19",

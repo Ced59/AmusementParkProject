@@ -5,6 +5,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { PublicContextualBlockMarker } from '@features/public/contextual-editing/models/public-contextual-block-marker.model';
 import { PublicContextualBlockDirective } from '@features/public/contextual-editing/ui/public-contextual-block.directive';
 import { ImageDisplayComponent } from '@shared/components/image-display/image-display.component';
+import { LogoMatteDirective } from '@shared/directives/logo-matte/logo-matte.directive';
 import { PageStateComponent } from '@shared/components/page-state/page-state.component';
 import { PaginationComponent } from '@shared/components/pagination/pagination.component';
 import { ScreenState } from '@shared/models/contracts/screen-state.model';
@@ -26,6 +27,7 @@ import { ParkReferenceDetailViewModel } from '../models/park-reference-detail-vi
     TranslateModule,
     SafeRichHtmlPipe,
     ImageDisplayComponent,
+    LogoMatteDirective,
     UiButtonDirective,
     UiChipComponent,
     UiKickerComponent,

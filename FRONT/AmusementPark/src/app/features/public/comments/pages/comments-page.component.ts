@@ -39,6 +39,7 @@ import {
 } from '@shared/utils/routing/public-detail-route.helpers';
 import { resolveLanguageFromActivatedRoute } from '@shared/utils/routing/route-language.utils';
 import { UiButtonDirective, UiChipComponent, UiKickerComponent, UiSurfaceDirective } from '@ui/primitives';
+import { ParkSubpageHeroComponent } from '@features/public/parks/ui/park-subpage-hero.component';
 import {
   CommentEditorResetReason,
   CommentThreadStateFacade
@@ -69,6 +70,7 @@ interface DisplayedComment {
     LocalizedPluralPipe,
     LocalizedRichTextEditorComponent,
     PageStateComponent,
+    ParkSubpageHeroComponent,
     ReactiveFormsModule,
     RouterLink,
     SafeCommentRichHtmlPipe,

@@ -26,6 +26,8 @@ public sealed class ParkGraphExportDocument
 
     public List<ParkGraphExportImage> Images { get; init; } = new List<ParkGraphExportImage>();
 
+    public List<ParkGraphExportVideo> Videos { get; init; } = new List<ParkGraphExportVideo>();
+
     public ParkGraphExportOpeningHours? OpeningHours { get; init; }
 
     public ParkGraphExportHistory History { get; init; } = new ParkGraphExportHistory();

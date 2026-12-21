@@ -1,6 +1,7 @@
 @if (unavailablePark(); as park) {
   <section class="park-pricing-page public-page">
-    <header class="park-pricing-hero">
+    <app-park-subpage-hero [imageId]="unavailableParkImageId()" [imageAlt]="park.name">
+      <header class="park-pricing-hero">
       <p class="park-pricing-hero__kicker">{{ 'parkPricing.page.kicker' | translate }}</p>
       <h1>{{ 'parkPricing.page.unavailableTitle' | translate:{ name: park.name } }}</h1>
       <p>{{ 'parkPricing.page.unavailableMessage' | translate }}</p>
@@ -14,6 +15,7 @@
         </a>
       }
     </header>
+    </app-park-subpage-hero>
   </section>
 } @else {
   <app-page-state
@@ -37,7 +39,8 @@
             <span aria-current="page">{{ 'parkPricing.page.titleShort' | translate }}</span>
           </nav>
 
-          <header class="park-pricing-hero">
+          <app-park-subpage-hero [imageId]="data.parkImageId" [imageAlt]="data.park.name">
+        <header class="park-pricing-hero">
             <p class="park-pricing-hero__kicker">{{ 'parkPricing.page.kicker' | translate }}</p>
             <h1>{{ 'parkPricing.page.title' | translate:{ name: data.park.name } }}</h1>
             <p>{{ 'parkPricing.page.lead' | translate:{ name: data.park.name } }}</p>
@@ -64,6 +67,7 @@
               }
             </div>
           </header>
+      </app-park-subpage-hero>
 
           <section class="park-pricing-disclaimer">
             <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>

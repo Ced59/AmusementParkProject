@@ -5,6 +5,7 @@ using AmusementPark.Application.Abstractions;
 using AmusementPark.Application.Errors;
 using AmusementPark.Application.Features.ParkFounders.Commands;
 using AmusementPark.Application.Features.ParkFounders.Queries;
+using AmusementPark.Application.Features.ParkFounders.Results;
 using AmusementPark.Core.Domain.Parks;
 using AmusementPark.WebAPI.Contracts.Common;
 using AmusementPark.WebAPI.Contracts.ParkFounders;
@@ -31,7 +32,7 @@ namespace AmusementPark.WebAPI.Controllers;
 public sealed class ParkFoundersController : ControllerBase
 {
     private readonly IQueryHandler<GetParkFoundersQuery, ApplicationResult<IReadOnlyCollection<ParkFounder>>> getParkFoundersQueryHandler;
-    private readonly IQueryHandler<GetParkFounderByIdQuery, ApplicationResult<ParkFounder>> getParkFounderByIdQueryHandler;
+    private readonly IQueryHandler<GetParkFounderByIdQuery, ApplicationResult<ParkFounderResult>> getParkFounderByIdQueryHandler;
     private readonly ICommandHandler<CreateParkFounderCommand, ApplicationResult<ParkFounder>> createParkFounderCommandHandler;
     private readonly ICommandHandler<UpdateParkFounderCommand, ApplicationResult<ParkFounder>> updateParkFounderCommandHandler;
 
@@ -40,7 +41,7 @@ public sealed class ParkFoundersController : ControllerBase
     /// </summary>
     public ParkFoundersController(
         IQueryHandler<GetParkFoundersQuery, ApplicationResult<IReadOnlyCollection<ParkFounder>>> getParkFoundersQueryHandler,
-        IQueryHandler<GetParkFounderByIdQuery, ApplicationResult<ParkFounder>> getParkFounderByIdQueryHandler,
+        IQueryHandler<GetParkFounderByIdQuery, ApplicationResult<ParkFounderResult>> getParkFounderByIdQueryHandler,
         ICommandHandler<CreateParkFounderCommand, ApplicationResult<ParkFounder>> createParkFounderCommandHandler,
         ICommandHandler<UpdateParkFounderCommand, ApplicationResult<ParkFounder>> updateParkFounderCommandHandler)
     {
@@ -72,7 +73,7 @@ public sealed class ParkFoundersController : ControllerBase
     [ProducesResponseType(typeof(ParkFounderDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetByIdAsync([FromRoute] string id, CancellationToken cancellationToken = default)
     {
-        ApplicationResult<ParkFounder> result = await this.getParkFounderByIdQueryHandler.HandleAsync(new GetParkFounderByIdQuery(id), cancellationToken);
+        ApplicationResult<ParkFounderResult> result = await this.getParkFounderByIdQueryHandler.HandleAsync(new GetParkFounderByIdQuery(id), cancellationToken);
         if (!result.IsSuccess || result.Value is null)
         {
             return this.ToActionResult(result);

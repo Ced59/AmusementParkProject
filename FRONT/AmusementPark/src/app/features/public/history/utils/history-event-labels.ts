@@ -882,11 +882,69 @@ export const HISTORY_EVENT_TYPE_KEYS: readonly string[] = Object.freeze(Object.k
 
 export function resolveHistoryEventTypeLabel(eventType: string | null | undefined, language: string): string {
   const normalizedType: string = eventType?.trim() ?? '';
-  return CANONICAL_FACT_TYPE_LABELS[language]?.[normalizedType]
-    ?? CANONICAL_FACT_TYPE_LABELS['en']?.[normalizedType]
-    ?? HISTORY_EVENT_TYPE_LABELS[language]?.[normalizedType]
-    ?? HISTORY_EVENT_TYPE_LABELS['en'][normalizedType]
-    ?? splitPascalCase(normalizedType || 'Event');
+  for (const candidateKey of buildHistoryEventTypeCandidateKeys(normalizedType)) {
+    const label: string | undefined = CANONICAL_FACT_TYPE_LABELS[language]?.[candidateKey]
+      ?? CANONICAL_FACT_TYPE_LABELS['en']?.[candidateKey]
+      ?? HISTORY_EVENT_TYPE_LABELS[language]?.[candidateKey]
+      ?? HISTORY_EVENT_TYPE_LABELS['en'][candidateKey];
+    if (label) {
+      return label;
+    }
+  }
+  return splitPascalCase(normalizedType || 'Event');
+}
+
+export function isHistoryEventTypeOther(eventType: string | null | undefined): boolean {
+  return buildHistoryEventTypeCandidateKeys(eventType?.trim() ?? '').includes('Other');
+}
+
+const GENERIC_OTHER_FREE_LABELS: ReadonlySet<string> = new Set<string>([
+  'other',
+  ...HISTORY_EVENT_LABEL_LANGUAGES.map(
+    (language: string): string => normalizeHistoryFreeLabel(HISTORY_EVENT_TYPE_LABELS[language]['Other'] ?? '')
+  )
+]);
+
+export function resolveHistoryEventTypeDisplayLabel(
+  eventType: string | null | undefined,
+  otherTypeLabel: string | null | undefined,
+  language: string
+): string {
+  if (isHistoryEventTypeOther(eventType)) {
+    const freeLabel: string = otherTypeLabel?.trim() ?? '';
+    if (freeLabel && !GENERIC_OTHER_FREE_LABELS.has(normalizeHistoryFreeLabel(freeLabel))) {
+      return freeLabel;
+    }
+  }
+  return resolveHistoryEventTypeLabel(eventType, language);
+}
+
+function normalizeHistoryFreeLabel(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function buildHistoryEventTypeCandidateKeys(rawType: string): string[] {
+  if (!rawType) {
+    return [];
+  }
+
+  const candidates: string[] = [rawType];
+  const segments: string[] = rawType.split(/[_\-\s]+/).filter((segment: string): boolean => segment.length > 0);
+  const isUniformCase: boolean = rawType === rawType.toUpperCase() || rawType === rawType.toLowerCase();
+  if (segments.length > 1 || isUniformCase) {
+    const pascalCase: string = segments
+      .map((segment: string): string => segment.charAt(0).toUpperCase() + segment.slice(1).toLowerCase())
+      .join('');
+    if (pascalCase && !candidates.includes(pascalCase)) {
+      candidates.push(pascalCase);
+    }
+  }
+  return candidates;
 }
 
 function splitPascalCase(value: string): string {

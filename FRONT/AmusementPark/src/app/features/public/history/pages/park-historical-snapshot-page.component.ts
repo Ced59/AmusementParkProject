@@ -20,6 +20,7 @@ import {
 } from '@shared/utils/routing/public-detail-route.helpers';
 import { resolveLanguageFromActivatedRoute } from '@shared/utils/routing/route-language.utils';
 import { PublicSharePanelComponent } from '@ui/sharing/public-share-panel/public-share-panel.component';
+import { ParkSubpageHeroComponent } from '@features/public/parks/ui/park-subpage-hero.component';
 import { ParkHistoryBreadcrumbSeoService } from '../state/park-history-breadcrumb-seo.service';
 import { ParkHistoryExplorerStateFacade } from '../state/park-history-explorer-state.facade';
 import {
@@ -42,7 +43,7 @@ import {
   styleUrls: ['./park-history-explorer.shared.scss', './park-historical-snapshot-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ParkHistoryExplorerStateFacade],
-  imports: [FormsModule, PageStateComponent, PublicSharePanelComponent, RouterLink, TranslateModule]
+  imports: [FormsModule, PageStateComponent, ParkSubpageHeroComponent, PublicSharePanelComponent, RouterLink, TranslateModule]
 })
 export class ParkHistoricalSnapshotPageComponent implements OnInit {
   protected readonly state = this.stateFacade.snapshotState;
