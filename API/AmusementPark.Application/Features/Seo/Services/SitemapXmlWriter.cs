@@ -15,10 +15,13 @@ public sealed class SitemapXmlWriter : ISitemapXmlWriter
 
     internal const string ImageNamespace = "http://www.google.com/schemas/sitemap-image/1.1";
 
+    internal const string VideoNamespace = "http://www.google.com/schemas/sitemap-video/1.1";
+
     public string WriteUrlSet(string publicBaseUrl, IReadOnlyCollection<SitemapUrlEntry> urls)
     {
         string normalizedBaseUrl = NormalizePublicBaseUrl(publicBaseUrl);
         bool hasImages = urls.Any(static url => url.Images.Count > 0);
+        bool hasVideos = urls.Any(static url => url.Videos.Count > 0);
         XmlWriterSettings settings = CreateSettings();
         using StringWriterWithEncoding stringWriter = new StringWriterWithEncoding(Encoding.UTF8);
         using (XmlWriter writer = XmlWriter.Create(stringWriter, settings))
@@ -28,6 +31,11 @@ public sealed class SitemapXmlWriter : ISitemapXmlWriter
             if (hasImages)
             {
                 writer.WriteAttributeString("xmlns", "image", null, ImageNamespace);
+            }
+
+            if (hasVideos)
+            {
+                writer.WriteAttributeString("xmlns", "video", null, VideoNamespace);
             }
 
             foreach (SitemapUrlEntry url in urls.OrderBy(static value => value.RelativePath, StringComparer.OrdinalIgnoreCase))
@@ -54,6 +62,11 @@ public sealed class SitemapXmlWriter : ISitemapXmlWriter
                 foreach (SitemapImageEntry image in url.Images)
                 {
                     WriteImageEntry(writer, normalizedBaseUrl, image);
+                }
+
+                foreach (SitemapVideoEntry video in url.Videos)
+                {
+                    WriteVideoEntry(writer, normalizedBaseUrl, video);
                 }
 
                 writer.WriteEndElement();
@@ -90,6 +103,49 @@ public sealed class SitemapXmlWriter : ISitemapXmlWriter
         }
 
         writer.WriteEndElement();
+    }
+
+    private static void WriteVideoEntry(XmlWriter writer, string normalizedBaseUrl, SitemapVideoEntry video)
+    {
+        writer.WriteStartElement("video", "video", VideoNamespace);
+        writer.WriteElementString("video", "thumbnail_loc", VideoNamespace, ResolveLocation(normalizedBaseUrl, video.ThumbnailLocation));
+        writer.WriteElementString("video", "title", VideoNamespace, video.Title.Trim());
+        writer.WriteElementString("video", "description", VideoNamespace, video.Description.Trim());
+
+        if (!string.IsNullOrWhiteSpace(video.PlayerLocation))
+        {
+            writer.WriteElementString("video", "player_loc", VideoNamespace, video.PlayerLocation.Trim());
+        }
+
+        if (!string.IsNullOrWhiteSpace(video.ContentLocation))
+        {
+            writer.WriteElementString("video", "content_loc", VideoNamespace, video.ContentLocation.Trim());
+        }
+
+        if (video.DurationSeconds.HasValue && video.DurationSeconds.Value > 0)
+        {
+            writer.WriteElementString("video", "duration", VideoNamespace, video.DurationSeconds.Value.ToString(CultureInfo.InvariantCulture));
+        }
+
+        if (video.PublicationDateUtc.HasValue)
+        {
+            writer.WriteElementString(
+                "video",
+                "publication_date",
+                VideoNamespace,
+                video.PublicationDateUtc.Value.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss+00:00", CultureInfo.InvariantCulture));
+        }
+
+        writer.WriteEndElement();
+    }
+
+    private static string ResolveLocation(string normalizedBaseUrl, string location)
+    {
+        string value = location.Trim();
+        return value.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+               value.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+            ? value
+            : $"{normalizedBaseUrl}{NormalizeRelativePath(value)}";
     }
 
     public string WriteSitemapIndex(string publicBaseUrl, IReadOnlyCollection<SitemapSectionStats> sections)

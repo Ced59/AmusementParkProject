@@ -102,7 +102,10 @@ public sealed class ParkVideosSitemapSectionProvider : ISitemapSectionProvider
                 string videoSlug = SeoSlugService.ToSlug(video.Title, "video");
                 foreach (string language in VideoSitemapSectionProviderHelpers.ResolveVisibleLanguages(video, languages))
                 {
-                    urls.Add(new SitemapUrlEntry($"/{language}/park/{park.Id}/{parkSlug}/videos/{video.Id}/{videoSlug}", video.UpdatedAtUtc, "weekly", 0.66m));
+                    urls.Add(new SitemapUrlEntry($"/{language}/park/{park.Id}/{parkSlug}/videos/{video.Id}/{videoSlug}", video.UpdatedAtUtc, "weekly", 0.66m)
+                    {
+                        Videos = VideoSitemapSectionProviderHelpers.BuildVideoExtension(video, language),
+                    });
                 }
             }
         }
