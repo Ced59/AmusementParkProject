@@ -4,6 +4,7 @@ import apf.mobile.application.CatalogResult
 import apf.mobile.application.VisitClock
 import apf.mobile.application.VisitSessions
 import apf.mobile.domain.VisitLocalDate
+import apf.mobile.domain.VisitRide
 import apf.mobile.domain.VisitSession
 import apf.mobile.domain.VisitSessionState
 import apf.mobile.domain.VisitTarget
@@ -91,6 +92,39 @@ internal class SqliteVisitSessions(
 
     override suspend fun finish(sessionId: String): CatalogResult<VisitSession> =
         mutate(sessionId, VisitSessionState.FINISHED)
+
+    override suspend fun recordRide(sessionId: String, itemId: String, itemName: String,
+                                    gestureId: String): CatalogResult<VisitRide> = guarded {
+        // Only an ACTIVE session records rides: draft, paused and finished
+        // sessions are explicit refusals that write nothing (IMP-029).
+        val session = store.byId(sessionId) ?: return@guarded CatalogResult.InvalidResponse
+        if (session.state != VisitSessionState.ACTIVE) return@guarded CatalogResult.InvalidResponse
+        // A replayed gesture returns the stored occurrence, never a second
+        // ride; this read is inside the same serialized section as the
+        // insert below, and the store re-checks inside its transaction.
+        store.rideByGesture(sessionId, gestureId)?.let { return@guarded CatalogResult.Data(it) }
+        val ride = VisitRide(
+            id = newSessionId(),
+            sessionId = sessionId,
+            itemId = itemId,
+            itemName = itemName,
+            occurredAtUtc = clock.now(),
+            gestureId = gestureId,
+        )
+        ride.validate()
+        // Committed by the store before this result exists: no counter or
+        // announcement can precede the durable write.
+        CatalogResult.Data(store.insertRide(ride))
+    }
+
+    override suspend fun undoRide(rideId: String): CatalogResult<VisitRide> = guarded {
+        CatalogResult.Data(store.deleteRide(rideId))
+    }
+
+    override suspend fun rides(sessionId: String): CatalogResult<List<VisitRide>> = guarded {
+        store.byId(sessionId) ?: return@guarded CatalogResult.InvalidResponse
+        CatalogResult.Data(store.rides(sessionId))
+    }
 
     private suspend fun mutate(sessionId: String, next: VisitSessionState): CatalogResult<VisitSession> = guarded {
         val stored = store.byId(sessionId) ?: return@guarded CatalogResult.InvalidResponse

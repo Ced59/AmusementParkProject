@@ -127,4 +127,11 @@
     <string name="visit_failed">La session de visite n’a pas pu être mise à jour. Ta session enregistrée est inchangée ; réessaie.</string>
     <string name="visit_open">Ouvrir la visite</string>
     <string name="visit_pack_none">Aucun pack téléchargé sur cet appareil — la visite reste enregistrée localement.</string>
+    <string name="visit_ride_record">Marquer comme fait</string>
+    <string name="visit_ride_item_count">Tours : %1$d</string>
+    <string name="visit_ride_last">Dernier : %1$s UTC</string>
+    <string name="visit_ride_undo">Annuler ce tour</string>
+    <string name="visit_ride_failed">Ce tour n'a pas pu être enregistré. Rien n'a été compté ; réessaie.</string>
+    <string name="visit_ride_paused_hint">Visite en pause — reprends la visite pour enregistrer un tour.</string>
+    <string name="visit_rides_count">Tours enregistrés : %1$d</string>
 </resources>

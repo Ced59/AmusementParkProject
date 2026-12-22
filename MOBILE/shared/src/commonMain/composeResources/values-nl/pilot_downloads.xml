@@ -127,4 +127,11 @@
     <string name="visit_failed">De bezoekssessie kon niet worden bijgewerkt. Je opgeslagen sessie is ongewijzigd; probeer het opnieuw.</string>
     <string name="visit_open">Bezoek openen</string>
     <string name="visit_pack_none">Geen pakket gedownload op dit apparaat — het bezoek blijft lokaal opgeslagen.</string>
+    <string name="visit_ride_record">Markeren als gedaan</string>
+    <string name="visit_ride_item_count">Ritjes: %1$d</string>
+    <string name="visit_ride_last">Laatste: %1$s UTC</string>
+    <string name="visit_ride_undo">Dit ritje ongedaan maken</string>
+    <string name="visit_ride_failed">Dit ritje kon niet worden opgeslagen. Er is niets geteld; probeer het opnieuw.</string>
+    <string name="visit_ride_paused_hint">Bezoek gepauzeerd – hervat het bezoek om een ritje vast te leggen.</string>
+    <string name="visit_rides_count">Vastgelegde ritjes: %1$d</string>
 </resources>

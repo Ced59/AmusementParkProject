@@ -52,6 +52,11 @@ internal fun VisitSessionPanel(holder: VisitSessionStateHolder, parkName: String
                 VisitSessionState.PAUSED -> Res.string.visit_state_paused
                 VisitSessionState.FINISHED -> Res.string.visit_state_finished
             }))
+            // IMP-029: total of committed ride occurrences of this session.
+            if (state.rideCount > 0) {
+                Text(stringResource(Res.string.visit_rides_count, state.rideCount),
+                    modifier = Modifier.testTag("visit:rides-count"))
+            }
             when (session.state) {
                 VisitSessionState.DRAFT -> ApfAction(stringResource(Res.string.visit_start),
                     !state.busy, holder::start, modifier = Modifier.testTag("visit:start"))

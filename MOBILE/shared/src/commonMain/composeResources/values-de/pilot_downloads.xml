@@ -127,4 +127,11 @@
     <string name="visit_failed">Die Besuchssitzung konnte nicht aktualisiert werden. Deine gespeicherte Sitzung ist unverändert; versuche es erneut.</string>
     <string name="visit_open">Besuch öffnen</string>
     <string name="visit_pack_none">Kein Paket auf diesem Gerät heruntergeladen — der Besuch bleibt lokal gespeichert.</string>
+    <string name="visit_ride_record">Als erledigt markieren</string>
+    <string name="visit_ride_item_count">Fahrten: %1$d</string>
+    <string name="visit_ride_last">Zuletzt: %1$s UTC</string>
+    <string name="visit_ride_undo">Diese Fahrt rückgängig machen</string>
+    <string name="visit_ride_failed">Diese Fahrt konnte nicht gespeichert werden. Es wurde nichts gezählt; versuch es erneut.</string>
+    <string name="visit_ride_paused_hint">Besuch pausiert – setze den Besuch fort, um eine Fahrt zu speichern.</string>
+    <string name="visit_rides_count">Gespeicherte Fahrten: %1$d</string>
 </resources>

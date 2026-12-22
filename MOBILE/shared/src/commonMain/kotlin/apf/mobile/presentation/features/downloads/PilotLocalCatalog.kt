@@ -1,6 +1,7 @@
 package apf.mobile.presentation.features.downloads
 
 import apf.mobile.application.OfflineParkSummary
+import apf.mobile.domain.VisitSessionState
 import apf.mobile.presentation.features.visit.VisitSessionPanel
 import apf.mobile.presentation.features.visit.VisitSessionStateHolder
 import apf.mobile.presentation.designsystem.components.*
@@ -79,6 +80,39 @@ internal fun PilotLocalCatalog(summary: OfflineParkSummary, visitHolder: VisitSe
                         Text(stringResource(
                             if (item.hasPosition) Res.string.pilot_local_position_known
                             else Res.string.pilot_local_position_unknown))
+                        // IMP-029: quick ride recording, only for an
+                        // attraction of this verified pack and only while
+                        // the shown session is ACTIVE. The count and the
+                        // last time come from committed occurrences only;
+                        // a paused session shows the hint and no action.
+                        if (visitHolder != null && item.category == "Attraction") {
+                            val visitState by visitHolder.state.collectAsState()
+                            val session = visitState.session
+                            if (session != null && session.state == VisitSessionState.ACTIVE) {
+                                val itemRides = visitState.ridesOf(item.id)
+                                if (itemRides.isNotEmpty()) {
+                                    Text(stringResource(Res.string.visit_ride_item_count, itemRides.size),
+                                        modifier = Modifier.testTag("pilot:local-item-ride-count"))
+                                    Text(stringResource(Res.string.visit_ride_last,
+                                        itemRides.last().occurredAtUtc.toString().substring(11, 16)),
+                                        modifier = Modifier.testTag("pilot:local-item-ride-last"))
+                                }
+                                ApfAction(stringResource(Res.string.visit_ride_record), !visitState.busy,
+                                    { visitHolder.recordRide(item.id, item.name) },
+                                    modifier = Modifier.testTag("pilot:local-item-ride-record"))
+                                if (itemRides.isNotEmpty()) {
+                                    ApfAction(stringResource(Res.string.visit_ride_undo), !visitState.busy,
+                                        { visitHolder.undoLastRide(item.id) },
+                                        primary = false, modifier = Modifier.testTag("pilot:local-item-ride-undo"))
+                                }
+                                if (visitState.failed) {
+                                    ApfStatus(stringResource(Res.string.visit_ride_failed))
+                                }
+                            } else if (session != null && session.state == VisitSessionState.PAUSED) {
+                                Text(stringResource(Res.string.visit_ride_paused_hint),
+                                    modifier = Modifier.testTag("pilot:local-item-ride-paused"))
+                            }
+                        }
                         // IMP-024: straight-line distance and cardinal
                         // direction from the foreground position when both
                         // are known; explicitly not a route.
