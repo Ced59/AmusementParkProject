@@ -15,13 +15,13 @@ public sealed class ParkHistoricalSnapshotTests
     public void Constructor_WithCoverageForAnotherPopulation_Throws()
     {
         HistoricalSubjectSnapshot subjectSnapshot = CreateSubjectSnapshot(Subject);
-        HistoricalCoverage emptyCoverage = new HistoricalCoverage(
+        HistoricalCoverage oversizedCoverage = new HistoricalCoverage(
+            2,
+            2,
             0,
             0,
-            0,
-            0,
-            new HistoricalFieldCoverage(0, 0),
-            new HistoricalFieldCoverage(0, 0),
+            new HistoricalFieldCoverage(0, 2),
+            new HistoricalFieldCoverage(0, 2),
             null,
             HistoricalCoverageStatus.Partial);
 
@@ -29,7 +29,7 @@ public sealed class ParkHistoricalSnapshotTests
             "park-1",
             HistoricalInstant.ForDay(2000, 1, 1),
             new[] { subjectSnapshot },
-            emptyCoverage,
+            oversizedCoverage,
             Array.Empty<HistoricalAmbiguity>(),
             "test-v1"));
     }

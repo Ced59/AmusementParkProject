@@ -68,7 +68,8 @@ public sealed class HistoricalParkEditorialScopeLoader
                 item.Id,
                 ResolveLabel(item.Name, "Park item"),
                 HistoricalSubjectPublicationPolicy.FollowCurrentSubject,
-                park.Id)))
+                park.Id,
+                item.Category.ToString())))
             .Concat(zones.Select(zone => new HistoricalSubject(
                 HistoricalSubjectType.ParkZone,
                 zone.Id,

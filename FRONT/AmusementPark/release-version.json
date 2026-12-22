@@ -1,6 +1,20 @@
 {
-  "version": "6.1.0",
+  "version": "6.1.1",
   "history": [
+    {
+      "version": "6.1.1",
+      "releasedAt": "2026-12-22",
+      "labels": {
+        "fr": "L'historique des parcs n'est plus bloqué par les zones absentes ni par les services sans historique",
+        "en": "Park history is no longer blocked by missing zones or by services without a documented past",
+        "de": "Die Parkgeschichte wird nicht mehr durch fehlende Zonen oder durch Serviceeinrichtungen ohne dokumentierte Vergangenheit blockiert",
+        "nl": "De geschiedenis van parken wordt niet langer geblokkeerd door ontbrekende zones of door voorzieningen zonder gedocumenteerd verleden",
+        "it": "La storia dei parchi non è più bloccata dalle zone assenti né dai servizi privi di un passato documentato",
+        "es": "La historia de los parques ya no queda bloqueada por las zonas ausentes ni por los servicios sin un pasado documentado",
+        "pl": "Historia parków nie jest już blokowana przez brak stref ani przez usługi bez udokumentowanej przeszłości",
+        "pt": "A história dos parques já não fica bloqueada por zonas ausentes nem por serviços sem passado documentado"
+      }
+    },
     {
       "version": "6.1.0",
       "releasedAt": "2026-12-22",

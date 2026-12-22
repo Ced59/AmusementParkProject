@@ -7,7 +7,8 @@ public sealed record HistoricalSubject
         string id,
         string historicalLabel,
         HistoricalSubjectPublicationPolicy publicationPolicy,
-        string? contextParkId = null)
+        string? contextParkId = null,
+        string? parkItemClassification = null)
     {
         if (!Enum.IsDefined(type) || !Enum.IsDefined(publicationPolicy))
         {
@@ -23,6 +24,10 @@ public sealed record HistoricalSubject
         this.ContextParkId = type == HistoricalSubjectType.Park
             ? this.Id
             : NormalizeOptional(contextParkId, 200, nameof(contextParkId));
+        this.ParkItemClassification = NormalizeOptional(
+            parkItemClassification,
+            200,
+            nameof(parkItemClassification));
     }
 
     public HistoricalSubjectType Type { get; }
@@ -38,6 +43,15 @@ public sealed record HistoricalSubject
     /// Il permet de retrouver une cible retirée sans dépendre de son document courant.
     /// </summary>
     public string? ContextParkId { get; }
+
+    /// <summary>
+    /// Classification courante du lieu (nom de catégorie ou de type détaillé)
+    /// lorsque le sujet est un <see cref="HistoricalSubjectType.ParkItem"/>
+    /// construit depuis le lieu actuel du parc. Elle vaut <c>null</c> quand la
+    /// classification est inconnue, par exemple pour un sujet reconstruit
+    /// depuis un fait canonique ou la persistance.
+    /// </summary>
+    public string? ParkItemClassification { get; }
 
     private static string Normalize(string value, int maximumLength, string parameterName)
     {
