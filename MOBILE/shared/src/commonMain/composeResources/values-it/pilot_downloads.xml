@@ -125,4 +125,6 @@
     <string name="visit_state_finished">Visita terminata</string>
     <string name="visit_date">Data locale: %1$s</string>
     <string name="visit_failed">Impossibile aggiornare la sessione di visita. La sessione salvata è invariata; riprova.</string>
+    <string name="visit_open">Apri la visita</string>
+    <string name="visit_pack_none">Nessun pacchetto scaricato su questo dispositivo: la visita resta salvata localmente.</string>
 </resources>

@@ -8,6 +8,7 @@ import apf.mobile.domain.VisitTarget
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
@@ -60,6 +61,27 @@ class VisitSessionStateHolderTest {
         assertEquals(1, port.starts)
         holder.close()
         revived.close()
+    }
+
+    @Test fun failedLoadDoesNotLatchAndRetryRecoversTheSession() = runTest {
+        // IMP-028 review: the holder now lives for the whole shell, so a
+        // transient read failure must not latch `loaded` — a later load()
+        // on the same instance retries and recovers the session.
+        val port = Port()
+        port.start(VisitTarget.park("le-fleury"))
+        port.fail = true
+        val holder = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this)
+        holder.load()
+        assertTrue(holder.state.value.failed)
+        assertFalse(holder.state.value.loaded)
+        assertNull(holder.state.value.session)
+        port.fail = false
+        holder.load()
+        assertTrue(holder.state.value.loaded)
+        assertFalse(holder.state.value.failed)
+        assertEquals(port.session, holder.state.value.session)
+        assertEquals(1, port.starts)
+        holder.close()
     }
 
     @Test fun recoveredSessionIsManageableWithoutAnyStartOrPack() = runTest {

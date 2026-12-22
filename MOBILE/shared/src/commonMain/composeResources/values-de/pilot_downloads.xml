@@ -125,4 +125,6 @@
     <string name="visit_state_finished">Besuch beendet</string>
     <string name="visit_date">Lokales Datum: %1$s</string>
     <string name="visit_failed">Die Besuchssitzung konnte nicht aktualisiert werden. Deine gespeicherte Sitzung ist unverändert; versuche es erneut.</string>
+    <string name="visit_open">Besuch öffnen</string>
+    <string name="visit_pack_none">Kein Paket auf diesem Gerät heruntergeladen — der Besuch bleibt lokal gespeichert.</string>
 </resources>

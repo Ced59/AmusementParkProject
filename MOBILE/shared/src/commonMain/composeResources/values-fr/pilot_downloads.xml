@@ -125,4 +125,6 @@
     <string name="visit_state_finished">Visite terminée</string>
     <string name="visit_date">Date locale : %1$s</string>
     <string name="visit_failed">La session de visite n’a pas pu être mise à jour. Ta session enregistrée est inchangée ; réessaie.</string>
+    <string name="visit_open">Ouvrir la visite</string>
+    <string name="visit_pack_none">Aucun pack téléchargé sur cet appareil — la visite reste enregistrée localement.</string>
 </resources>

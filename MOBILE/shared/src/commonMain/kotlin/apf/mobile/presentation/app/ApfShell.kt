@@ -23,6 +23,9 @@ import apf.mobile.presentation.features.catalog.CatalogStateHolder
 import apf.mobile.presentation.features.deeplink.ParkDeepLinkScreen
 import apf.mobile.presentation.features.home.HomeScreen
 import apf.mobile.presentation.features.settings.AppearanceScreen
+import apf.mobile.presentation.features.visit.VisitDashboardPanel
+import apf.mobile.presentation.features.visit.VisitDashboardStateHolder
+import apf.mobile.presentation.features.visit.VisitResumeBar
 import kotlinx.coroutines.flow.collect
 
 @Composable
@@ -46,6 +49,17 @@ internal fun ApfShell(
     val detailState = rememberLazyListState(navigation.detailIndex, navigation.detailOffset)
     val session = remember(browse) { CatalogStateHolder(browse) }
     val pilot = if (environment == Environment.DEV) offlineDownloads else null
+    // IMP-028: the shell owns the field dashboard holder — and through it
+    // the single visit-session holder — so the home dashboard, the resume
+    // bar and the « Moi » surfaces all share one session state, recovered
+    // locally at shell start after a process kill (MOB-APP-02). Loading
+    // creates nothing and needs no pack or network.
+    val shellScope = rememberCoroutineScope()
+    val visitDashboard = remember(pilot, shellScope) {
+        pilot?.let { VisitDashboardStateHolder(it, shellScope) }
+    }
+    DisposableEffect(visitDashboard) { onDispose { visitDashboard?.close() } }
+    LaunchedEffect(visitDashboard) { visitDashboard?.load() }
 
     fun save(next: NavigationSnapshot) {
         val normalized = next.normalized()
@@ -176,17 +190,29 @@ internal fun ApfShell(
                         Destination.HOME -> HomeScreen(environment, version, onboarding, {
                             preferences.dismissOnboarding()
                             onboarding = false
-                        }) { navigate(Destination.EXPLORE) }
+                        }, { navigate(Destination.EXPLORE) }) {
+                            visitDashboard?.let { dashboard ->
+                                VisitDashboardPanel(dashboard) { navigate(Destination.ME) }
+                            }
+                        }
                         Destination.EXPLORE -> CatalogRoute(environment, version,
                             session.exploreState(navigation.query, navigation.submitted, navigation.page),
                             session.detailState(navigation.parkId), listState, detailState,
                             { save(navigation.copy(query = it.take(80))) }, ::load, ::open, ::goBack,
                             { session.refresh(navigation.parkId.isNotBlank()) }, pilot)
-                        Destination.ME -> AppearanceScreen(appearance, if (environment == Environment.DEV) diagnostics else null, version, if (environment == Environment.DEV) packRecipeProbe else null, pilot) { next ->
+                        Destination.ME -> AppearanceScreen(appearance, if (environment == Environment.DEV) diagnostics else null, version, if (environment == Environment.DEV) packRecipeProbe else null, pilot, visitDashboard?.sessionHolder) { next ->
                             preferences.writeAppearance(next.name)
                             appearance = next
                         }
                         else -> Unit
+                    }
+                }
+                // IMP-028: contextual resume bar only where the session is
+                // not already on screen — never on HOME (dashboard card) or
+                // ME (full panel): no double floating bar.
+                if (destination == Destination.EXPLORE) {
+                    visitDashboard?.let { dashboard ->
+                        VisitResumeBar(dashboard) { navigate(Destination.ME) }
                     }
                 }
                 ApfNavigation(destination, ::navigate)

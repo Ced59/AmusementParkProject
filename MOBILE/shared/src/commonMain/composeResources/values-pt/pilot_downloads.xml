@@ -125,4 +125,6 @@
     <string name="visit_state_finished">Visita terminada</string>
     <string name="visit_date">Data local: %1$s</string>
     <string name="visit_failed">Não foi possível atualizar a sessão de visita. A tua sessão guardada está inalterada; tenta novamente.</string>
+    <string name="visit_open">Abrir a visita</string>
+    <string name="visit_pack_none">Nenhum pacote transferido neste dispositivo — a visita fica guardada localmente.</string>
 </resources>

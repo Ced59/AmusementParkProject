@@ -14,12 +14,18 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun HomeScreen(environment: Environment, version: String, onboarding: Boolean,
-                        onDismiss: () -> Unit, onExplore: () -> Unit) {
+                        onDismiss: () -> Unit, onExplore: () -> Unit,
+                        visitSection: @Composable () -> Unit = {}) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         ApfHeading("Amusement Parks Fun", major = true)
         if (environment != Environment.PRODUCTION)
             ApfStatusChip("APF " + environment.label + if (version.isBlank()) "" else " · $version")
+        // IMP-028: the home screen prioritizes resuming an open visit. The
+        // shell composes the field dashboard into this slot; it renders
+        // nothing when no session is open, and the home screen itself
+        // knows nothing about sessions or packs.
+        visitSection()
         if (onboarding) ApfPanel {
             ApfHeading(stringResource(Res.string.welcome))
             Text(stringResource(Res.string.local_intro))

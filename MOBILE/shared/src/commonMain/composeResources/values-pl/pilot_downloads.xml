@@ -125,4 +125,6 @@
     <string name="visit_state_finished">Wizyta zakończona</string>
     <string name="visit_date">Data lokalna: %1$s</string>
     <string name="visit_failed">Nie udało się zaktualizować sesji wizyty. Zapisana sesja jest bez zmian; spróbuj ponownie.</string>
+    <string name="visit_open">Otwórz wizytę</string>
+    <string name="visit_pack_none">Brak pobranej paczki na tym urządzeniu — wizyta pozostaje zapisana lokalnie.</string>
 </resources>

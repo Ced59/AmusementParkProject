@@ -1,7 +1,6 @@
 package apf.mobile.presentation.features.downloads
 
 import apf.mobile.application.*
-import apf.mobile.domain.VisitTarget
 import apf.mobile.presentation.features.visit.VisitSessionStateHolder
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,26 +14,23 @@ import kotlinx.coroutines.flow.update
 internal class PilotInstalledStateHolder(
     private val downloads: OfflineDownloads,
     private val scope: CoroutineScope,
+    /**
+     * The single visit-session holder (IMP-027), owned by the shell-level
+     * field dashboard holder since IMP-028 and merely consumed here: the
+     * home dashboard, the resume bar and both surfaces of this screen all
+     * share this exact instance, so their state can never diverge. The
+     * recovery surface in the downloads panel (an EXISTING session only,
+     * reachable with no pack summary at all) and the catalogue surface
+     * (the only one allowed to start a NEW session, from the verified
+     * pack) keep their IMP-027 semantics. This holder does NOT own the
+     * session holder's lifecycle: [close] leaves it untouched.
+     */
+    val visitHolder: VisitSessionStateHolder? = null,
 ) {
     private val mutable = MutableStateFlow(PilotInstalledUiState())
     val state = mutable.asStateFlow()
     val parkName: String get() = downloads.parkName
     val parkId: String get() = downloads.parkId
-
-    /**
-     * The single visit-session holder for this screen (IMP-027), created
-     * once here — not per composable — from the composition's port and
-     * park ID, on this holder's own presentation scope. Both surfaces that
-     * can show the session consume this exact instance, so their state can
-     * never diverge: the recovery surface in the downloads panel (an
-     * EXISTING session only, reachable with no pack summary at all) and
-     * the catalogue surface (the only one allowed to start a NEW session,
-     * from the verified pack). Creating it touches no pack state: loading
-     * it is a local read of the dedicated session database only.
-     */
-    val visitHolder: VisitSessionStateHolder? = downloads.visitSessions?.let { sessions ->
-        VisitSessionStateHolder(sessions, VisitTarget.park(downloads.parkId), scope)
-    }
     private var job: Job? = null
     private var closed = false
 
@@ -123,7 +119,8 @@ internal class PilotInstalledStateHolder(
 
     fun close() {
         closed = true
-        visitHolder?.close()
+        // The visit-session holder belongs to the shell (IMP-028): closing
+        // this screen's holder must not end or reset the shared session.
         job?.cancel()
         mutable.value = PilotInstalledUiState()
     }
