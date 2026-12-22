@@ -26,6 +26,13 @@ class VisitDashboardStateHolderTest {
         override suspend fun pause(sessionId: String): CatalogResult<VisitSession> = move(VisitSessionState.PAUSED)
         override suspend fun resume(sessionId: String): CatalogResult<VisitSession> = move(VisitSessionState.ACTIVE)
         override suspend fun finish(sessionId: String): CatalogResult<VisitSession> = move(VisitSessionState.FINISHED)
+        override suspend fun recordRide(sessionId: String, itemId: String, itemName: String,
+                                        gestureId: String): CatalogResult<apf.mobile.domain.VisitRide> =
+            CatalogResult.InvalidResponse
+        override suspend fun undoRide(rideId: String): CatalogResult<apf.mobile.domain.VisitRide> =
+            CatalogResult.InvalidResponse
+        override suspend fun rides(sessionId: String): CatalogResult<List<apf.mobile.domain.VisitRide>> =
+            CatalogResult.Data(emptyList())
         private fun move(next: VisitSessionState): CatalogResult<VisitSession> {
             val moved = assertNotNull(session).transitionTo(next, Instant.parse("2026-12-22T10:00:00Z"))
             session = moved

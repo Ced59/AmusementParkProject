@@ -61,16 +61,132 @@ class SqliteVisitSessionsTest {
         assertTrue(dispatcher.dispatches > beforePause)
     }
 
-    @Test fun migrationFromEmptyV0CreatesV1Schema() = runTest {
+    @Test fun migrationFromEmptyV0CreatesV2Schema() = runTest {
         val db = FakeVisitSqliteConnection()
         assertEquals(0, db.userVersion)
         val sessions = port(db, FakeClock())
-        assertEquals(1, db.userVersion)
+        assertEquals(2, db.userVersion)
         assertEquals(SqliteVisitSessionStore.APPLICATION_ID, db.applicationId)
         assertNull((sessions.current() as CatalogResult.Data).value)
         // Reopening an already migrated database is a no-op.
         port(db, FakeClock())
-        assertEquals(1, db.userVersion)
+        assertEquals(2, db.userVersion)
+    }
+
+    @Test fun migrationV1ToV2PreservesTheSession() = runTest {
+        // A database exactly as IMP-027 left it: user_version 1, the
+        // application ID set, one open session row and no ride table.
+        val db = FakeVisitSqliteConnection()
+        db.userVersion = 1
+        db.applicationId = SqliteVisitSessionStore.APPLICATION_ID
+        db.rows += mutableListOf(
+            "11111111-2222-3333-4444-000000000001", "park", "le-fleury", "active",
+            "2026-12-19", "Europe/Paris", "2026-12-19T09:00:00Z", "2026-12-19T09:00:00Z",
+            "2026-12-19T09:00:00Z", null)
+        val sessions = port(db, FakeClock())
+        assertEquals(2, db.userVersion)
+        val recovered = (sessions.current() as CatalogResult.Data).value
+        assertEquals("11111111-2222-3333-4444-000000000001", recovered?.id)
+        assertEquals(VisitSessionState.ACTIVE, recovered?.state)
+        // The migrated session starts with an empty journal.
+        assertEquals(emptyList(), (sessions.rides(recovered!!.id) as CatalogResult.Data).value)
+    }
+
+    private var gestureSequence = 0
+    private fun newGesture(): String =
+        "22222222-3333-4444-5555-" + (++gestureSequence).toString().padStart(12, '0')
+
+    @Test fun ridesAreCommittedBeforeReturnAndSurviveKill() = runTest {
+        val db = FakeVisitSqliteConnection()
+        val clock = FakeClock()
+        val sessions = port(db, clock)
+        val started = (sessions.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
+        val gesture = newGesture()
+        val ride = (sessions.recordRide(started.id, "la-warotte", "La Warotte", gesture)
+            as CatalogResult.Data).value
+        assertEquals(started.id, ride.sessionId)
+        assertEquals("la-warotte", ride.itemId)
+        assertEquals(clock.instant, ride.occurredAtUtc)
+        // Kill: a brand new port over the same database content reads the
+        // committed occurrence back, with its name snapshot intact.
+        val recovered = (port(db, clock).rides(started.id) as CatalogResult.Data).value
+        assertEquals(listOf(ride), recovered)
+        assertEquals("La Warotte", recovered.single().itemName)
+    }
+
+    @Test fun sameGestureReplayedCountsOnceDistinctGesturesCountTwice() = runTest {
+        val db = FakeVisitSqliteConnection()
+        val sessions = port(db, FakeClock())
+        val started = (sessions.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
+        val gesture = newGesture()
+        val first = (sessions.recordRide(started.id, "la-warotte", "La Warotte", gesture)
+            as CatalogResult.Data).value
+        // Replay of the SAME gesture (recomposition / double dispatch):
+        // the stored occurrence comes back, no second ride is counted.
+        val replay = (sessions.recordRide(started.id, "la-warotte", "La Warotte", gesture)
+            as CatalogResult.Data).value
+        assertEquals(first.id, replay.id)
+        assertEquals(1, SqliteVisitSessionStore(db).rideCount(started.id))
+        // A new gesture is a new intentional tap: a second ride counts.
+        val second = (sessions.recordRide(started.id, "la-warotte", "La Warotte", newGesture())
+            as CatalogResult.Data).value
+        assertNotEquals(first.id, second.id)
+        assertEquals(2, SqliteVisitSessionStore(db).rideCount(started.id))
+        assertEquals(listOf(first, second),
+            (sessions.rides(started.id) as CatalogResult.Data).value)
+    }
+
+    @Test fun undoRemovesExactlyTheTargetedOccurrence() = runTest {
+        val db = FakeVisitSqliteConnection()
+        val sessions = port(db, FakeClock())
+        val started = (sessions.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
+        val first = (sessions.recordRide(started.id, "la-warotte", "La Warotte", newGesture())
+            as CatalogResult.Data).value
+        val second = (sessions.recordRide(started.id, "la-warotte", "La Warotte", newGesture())
+            as CatalogResult.Data).value
+        val removed = (sessions.undoRide(first.id) as CatalogResult.Data).value
+        assertEquals(first, removed)
+        // The other occurrence of the same item is untouched.
+        assertEquals(listOf(second), (sessions.rides(started.id) as CatalogResult.Data).value)
+        // Undoing an unknown (or already removed) ID is refused.
+        assertEquals(CatalogResult.InvalidResponse, sessions.undoRide(first.id))
+        assertEquals(CatalogResult.InvalidResponse,
+            sessions.undoRide("11111111-2222-3333-4444-999999999999"))
+        assertEquals(1, SqliteVisitSessionStore(db).rideCount(started.id))
+    }
+
+    @Test fun recordRideRefusedWithoutActiveSession() = runTest {
+        val db = FakeVisitSqliteConnection()
+        val clock = FakeClock()
+        val sessions = port(db, clock)
+        // Unknown session.
+        assertEquals(CatalogResult.InvalidResponse, sessions.recordRide(
+            "11111111-2222-3333-4444-999999999999", "la-warotte", "La Warotte", newGesture()))
+        assertEquals(CatalogResult.InvalidResponse,
+            sessions.rides("11111111-2222-3333-4444-999999999999"))
+        val started = (sessions.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
+        // Paused: refused, nothing written.
+        sessions.pause(started.id)
+        assertEquals(CatalogResult.InvalidResponse,
+            sessions.recordRide(started.id, "la-warotte", "La Warotte", newGesture()))
+        assertEquals(0, SqliteVisitSessionStore(db).rideCount(started.id))
+        // Finished: refused too; the journal stays readable afterwards.
+        sessions.resume(started.id)
+        val ride = (sessions.recordRide(started.id, "la-warotte", "La Warotte", newGesture())
+            as CatalogResult.Data).value
+        sessions.finish(started.id)
+        assertEquals(CatalogResult.InvalidResponse,
+            sessions.recordRide(started.id, "la-warotte", "La Warotte", newGesture()))
+        assertEquals(listOf(ride), (sessions.rides(started.id) as CatalogResult.Data).value)
+        // Invalid identifiers are refused without any write.
+        val db2 = FakeVisitSqliteConnection()
+        val sessions2 = port(db2, clock)
+        val started2 = (sessions2.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
+        assertEquals(CatalogResult.InvalidResponse,
+            sessions2.recordRide(started2.id, "", "La Warotte", newGesture()))
+        assertEquals(CatalogResult.InvalidResponse,
+            sessions2.recordRide(started2.id, "la-warotte", "La Warotte", "not-a-uuid"))
+        assertEquals(0, SqliteVisitSessionStore(db2).rideCount(started2.id))
     }
 
     @Test fun doubleStartCreatesExactlyOneSession() = runTest {

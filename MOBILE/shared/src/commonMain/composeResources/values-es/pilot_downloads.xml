@@ -127,4 +127,11 @@
     <string name="visit_failed">No se pudo actualizar la sesión de visita. Tu sesión guardada no ha cambiado; inténtalo de nuevo.</string>
     <string name="visit_open">Abrir la visita</string>
     <string name="visit_pack_none">Ningún paquete descargado en este dispositivo: la visita se queda guardada localmente.</string>
+    <string name="visit_ride_record">Marcar como hecho</string>
+    <string name="visit_ride_item_count">Vueltas: %1$d</string>
+    <string name="visit_ride_last">Última: %1$s UTC</string>
+    <string name="visit_ride_undo">Deshacer esta vuelta</string>
+    <string name="visit_ride_failed">No se pudo guardar esta vuelta. No se contó nada; inténtalo de nuevo.</string>
+    <string name="visit_ride_paused_hint">Visita en pausa: reanuda la visita para registrar una vuelta.</string>
+    <string name="visit_rides_count">Vueltas registradas: %1$d</string>
 </resources>

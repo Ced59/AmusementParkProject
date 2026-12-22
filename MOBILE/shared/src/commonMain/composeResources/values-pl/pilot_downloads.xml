@@ -127,4 +127,11 @@
     <string name="visit_failed">Nie udało się zaktualizować sesji wizyty. Zapisana sesja jest bez zmian; spróbuj ponownie.</string>
     <string name="visit_open">Otwórz wizytę</string>
     <string name="visit_pack_none">Brak pobranej paczki na tym urządzeniu — wizyta pozostaje zapisana lokalnie.</string>
+    <string name="visit_ride_record">Oznacz jako zaliczone</string>
+    <string name="visit_ride_item_count">Przejazdy: %1$d</string>
+    <string name="visit_ride_last">Ostatni: %1$s UTC</string>
+    <string name="visit_ride_undo">Cofnij ten przejazd</string>
+    <string name="visit_ride_failed">Nie udało się zapisać tego przejazdu. Nic nie zostało policzone; spróbuj ponownie.</string>
+    <string name="visit_ride_paused_hint">Wizyta wstrzymana – wznów wizytę, aby zapisać przejazd.</string>
+    <string name="visit_rides_count">Zapisane przejazdy: %1$d</string>
 </resources>

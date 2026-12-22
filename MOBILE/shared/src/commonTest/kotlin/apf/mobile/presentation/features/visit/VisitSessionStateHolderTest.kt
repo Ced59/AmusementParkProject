@@ -2,6 +2,7 @@ package apf.mobile.presentation.features.visit
 
 import apf.mobile.application.CatalogResult
 import apf.mobile.application.VisitSessions
+import apf.mobile.domain.VisitRide
 import apf.mobile.domain.VisitSession
 import apf.mobile.domain.VisitSessionState
 import apf.mobile.domain.VisitTarget
@@ -9,6 +10,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
@@ -36,6 +38,32 @@ class VisitSessionStateHolderTest {
         override suspend fun pause(sessionId: String): CatalogResult<VisitSession> = move(sessionId, VisitSessionState.PAUSED)
         override suspend fun resume(sessionId: String): CatalogResult<VisitSession> = move(sessionId, VisitSessionState.ACTIVE)
         override suspend fun finish(sessionId: String): CatalogResult<VisitSession> = move(sessionId, VisitSessionState.FINISHED)
+        val rideStore = mutableListOf<VisitRide>()
+        private var rideSequence = 0
+        override suspend fun recordRide(sessionId: String, itemId: String, itemName: String,
+                                        gestureId: String): CatalogResult<VisitRide> {
+            if (fail) return CatalogResult.InvalidResponse
+            val current = session?.takeIf { it.id == sessionId } ?: return CatalogResult.InvalidResponse
+            if (current.state != VisitSessionState.ACTIVE) return CatalogResult.InvalidResponse
+            rideStore.firstOrNull { it.sessionId == sessionId && it.gestureId == gestureId }
+                ?.let { return CatalogResult.Data(it) }
+            val ride = VisitRide(
+                "11111111-2222-3333-4444-" + (++rideSequence).toString().padStart(12, '0'),
+                sessionId, itemId, itemName, Instant.parse("2026-12-19T10:00:00Z"), gestureId)
+            rideStore += ride
+            return CatalogResult.Data(ride)
+        }
+        override suspend fun undoRide(rideId: String): CatalogResult<VisitRide> {
+            if (fail) return CatalogResult.InvalidResponse
+            val ride = rideStore.firstOrNull { it.id == rideId } ?: return CatalogResult.InvalidResponse
+            rideStore -= ride
+            return CatalogResult.Data(ride)
+        }
+        override suspend fun rides(sessionId: String): CatalogResult<List<VisitRide>> {
+            if (fail) return CatalogResult.InvalidResponse
+            if (session?.id != sessionId) return CatalogResult.InvalidResponse
+            return CatalogResult.Data(rideStore.filter { it.sessionId == sessionId })
+        }
         private fun move(id: String, next: VisitSessionState): CatalogResult<VisitSession> {
             if (fail) return CatalogResult.InvalidResponse
             val current = session?.takeIf { it.id == id } ?: return CatalogResult.InvalidResponse
@@ -118,6 +146,70 @@ class VisitSessionStateHolderTest {
         assertEquals(1, port.starts)
         assertEquals(VisitSessionState.ACTIVE, holder.state.value.session?.state)
         holder.close()
+    }
+
+    @Test fun recordRideAnnouncesOnlyAfterCommitAndUndoRemovesTheExactRide() = runTest {
+        val port = Port()
+        var gestures = 0
+        val holder = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this) {
+            "33333333-4444-5555-6666-" + (++gestures).toString().padStart(12, '0')
+        }
+        holder.load()
+        holder.start()
+        holder.recordRide("la-warotte", "La Warotte")
+        assertEquals(1, holder.state.value.rideCount)
+        assertEquals(1, holder.state.value.ridesOf("la-warotte").size)
+        // A second intentional tap is a second gesture: a second ride.
+        holder.recordRide("la-warotte", "La Warotte")
+        assertEquals(2, holder.state.value.rideCount)
+        val firstRideId = holder.state.value.ridesOf("la-warotte").first().id
+        // Undo removes the LATEST occurrence of the item, by exact ID.
+        holder.undoLastRide("la-warotte")
+        assertEquals(1, holder.state.value.rideCount)
+        assertEquals(firstRideId, holder.state.value.ridesOf("la-warotte").single().id)
+        assertEquals(1, port.rideStore.size)
+        holder.close()
+    }
+
+    @Test fun recordRideFailureKeepsCountersAndPausedSessionRecordsNothing() = runTest {
+        val port = Port()
+        var gestures = 0
+        val holder = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this) {
+            "33333333-4444-5555-6666-" + (++gestures).toString().padStart(12, '0')
+        }
+        holder.load()
+        holder.start()
+        holder.recordRide("la-warotte", "La Warotte")
+        assertEquals(1, holder.state.value.rideCount)
+        // Port failure: no optimistic increment, shown rides unchanged.
+        port.fail = true
+        holder.recordRide("la-warotte", "La Warotte")
+        assertTrue(holder.state.value.failed)
+        assertEquals(1, holder.state.value.rideCount)
+        assertEquals(1, port.rideStore.size)
+        port.fail = false
+        // Paused session: the holder refuses before calling the port.
+        holder.pause()
+        holder.recordRide("la-warotte", "La Warotte")
+        assertEquals(1, port.rideStore.size)
+        assertEquals(1, holder.state.value.rideCount)
+        holder.close()
+    }
+
+    @Test fun loadRecoversCommittedRidesAfterKill() = runTest {
+        val port = Port()
+        port.start(VisitTarget.park("le-fleury"))
+        val session = assertNotNull(port.session)
+        port.recordRide(session.id, "la-warotte", "La Warotte",
+            "33333333-4444-5555-6666-000000000001")
+        port.recordRide(session.id, "la-warotte", "La Warotte",
+            "33333333-4444-5555-6666-000000000002")
+        // Fresh holder over the same port: rides come back by local read.
+        val revived = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this)
+        revived.load()
+        assertEquals(2, revived.state.value.rideCount)
+        assertEquals(2, revived.state.value.ridesOf("la-warotte").size)
+        revived.close()
     }
 
     @Test fun pauseResumeFinishFlowAndFailureKeepsSession() = runTest {

@@ -127,4 +127,11 @@
     <string name="visit_failed">Impossibile aggiornare la sessione di visita. La sessione salvata è invariata; riprova.</string>
     <string name="visit_open">Apri la visita</string>
     <string name="visit_pack_none">Nessun pacchetto scaricato su questo dispositivo: la visita resta salvata localmente.</string>
+    <string name="visit_ride_record">Segna come fatto</string>
+    <string name="visit_ride_item_count">Giri: %1$d</string>
+    <string name="visit_ride_last">Ultimo: %1$s UTC</string>
+    <string name="visit_ride_undo">Annulla questo giro</string>
+    <string name="visit_ride_failed">Impossibile salvare questo giro. Non è stato contato nulla; riprova.</string>
+    <string name="visit_ride_paused_hint">Visita in pausa: riprendi la visita per registrare un giro.</string>
+    <string name="visit_rides_count">Giri registrati: %1$d</string>
 </resources>
