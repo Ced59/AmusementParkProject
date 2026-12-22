@@ -1,6 +1,7 @@
 package apf.mobile.application
 
-import apf.mobile.domain.VisitRide
+import apf.mobile.domain.VisitEntryKind
+import apf.mobile.domain.VisitJournalEntry
 import apf.mobile.domain.VisitSession
 import apf.mobile.domain.VisitTarget
 import kotlin.time.Instant
@@ -31,25 +32,47 @@ interface VisitSessions {
     suspend fun finish(sessionId: String): CatalogResult<VisitSession>
 
     /**
-     * Records one ride occurrence on the ACTIVE session [sessionId]
-     * (IMP-029). The occurrence is committed locally BEFORE it is returned:
-     * no counter or announcement may precede this result. [gestureId]
-     * identifies the intentional tap: replaying the same gesture returns
-     * the already stored occurrence instead of counting a second ride,
-     * while a new gesture is a new intentional ride. A session that is
-     * absent or not ACTIVE, and any invalid identifier, are refused with
-     * [CatalogResult.InvalidResponse] and write nothing.
+     * Records one journal entry of the explicit [kind] on the ACTIVE
+     * session [sessionId] (IMP-029 rides, generalized by IMP-030). The
+     * entry is committed locally BEFORE it is returned: no counter or
+     * announcement may precede this result. [gestureId] identifies the
+     * intentional tap: replaying the same gesture returns the already
+     * stored entry instead of counting a second one, while a new gesture
+     * is a new intentional entry. A session that is absent or not ACTIVE,
+     * and any invalid identifier, are refused with
+     * [CatalogResult.InvalidResponse] and write nothing. The [kind] is
+     * stored with the entry: a meal, a show, a shop visit or a service
+     * NEVER becomes a ride and never feeds the ride counter (MOB-VIS-04).
      */
-    suspend fun recordRide(sessionId: String, itemId: String, itemName: String,
-                           gestureId: String): CatalogResult<VisitRide>
+    suspend fun recordEntry(sessionId: String, itemId: String, itemName: String,
+                            kind: VisitEntryKind, gestureId: String): CatalogResult<VisitJournalEntry>
 
-    /** Removes exactly the occurrence [rideId] (undo of one recorded
-     * ride). An unknown ID is refused and removes nothing. */
-    suspend fun undoRide(rideId: String): CatalogResult<VisitRide>
+    /** Removes exactly the entry [entryId] (undo of one recorded entry,
+     * or deletion of an erroneous journal entry, MOB-VIS-05). An unknown
+     * ID is refused and removes nothing. */
+    suspend fun removeEntry(entryId: String): CatalogResult<VisitJournalEntry>
 
-    /** All recorded occurrences of [sessionId], chronological. Local read
+    /**
+     * Corrects the time of the entry [entryId] to [hour]:[minute] LOCAL
+     * wall time of its own local day (MOB-VIS-05), converted with the
+     * session zone offset in force at the entry instant. The corrected
+     * entry is committed before it is returned, so after a restart the
+     * timeline order and the counters agree with the stored journal. An
+     * unknown entry, an invalid time, or an entry of a FINISHED session
+     * (the closed journal belongs to the IMP-031 carnet) are refused and
+     * write nothing.
+     */
+    suspend fun correctEntryTime(entryId: String, hour: Int, minute: Int): CatalogResult<VisitJournalEntry>
+
+    /** All journal entries of [sessionId], chronological. Local read
      * only; an unknown session is refused. */
-    suspend fun rides(sessionId: String): CatalogResult<List<VisitRide>>
+    suspend fun entries(sessionId: String): CatalogResult<List<VisitJournalEntry>>
+
+    /** UTC offset (minutes) in force in the session zone at [instant],
+     * from the same injected clock that stamps the entries: presentation
+     * derives local wall time from it with the pure domain conversion, so
+     * display and correction always use one offset source. Pure read. */
+    fun localUtcOffsetMinutesAt(instant: Instant): Int
 }
 
 /** Injected clock for sessions: instant, local zone and its UTC offset.
@@ -64,8 +87,8 @@ interface VisitClock {
  * the pilot Dev composition checks before wiring the port. Turning it off
  * removes the entry point; stored drafts/sessions and their format are
  * preserved untouched (additive schema only, no server involved). Known
- * limit since IMP-029 raised the schema to v2: a rollback build that only
- * reads schema v1 refuses a v2 database instead of opening it; full
+ * limit since IMP-030 raised the schema to v3: a rollback build that only
+ * reads an older schema refuses a v3 database instead of opening it; full
  * downgrade/integrity handling is IMP-032 territory. */
 object VisitSessionFeature {
     const val ENABLED_FOR_PILOT_DEV: Boolean = true

@@ -2,6 +2,9 @@ package apf.mobile.presentation.features.visit
 
 import apf.mobile.application.CatalogResult
 import apf.mobile.application.VisitSessions
+import apf.mobile.domain.VisitEntryKind
+import apf.mobile.domain.VisitJournalEntry
+import apf.mobile.domain.VisitLocalDate
 import apf.mobile.domain.VisitSessionState
 import apf.mobile.domain.VisitTarget
 import kotlin.uuid.ExperimentalUuidApi
@@ -28,9 +31,9 @@ internal class VisitSessionStateHolder(
     private val sessions: VisitSessions,
     private val target: VisitTarget,
     private val scope: CoroutineScope,
-    /** One fresh gesture ID per intentional ride tap (IMP-029). Injected
-     * so tests prove that a replayed gesture is deduplicated while two
-     * distinct gestures count two rides. */
+    /** One fresh gesture ID per intentional entry tap (IMP-029/030).
+     * Injected so tests prove that a replayed gesture is deduplicated
+     * while two distinct gestures count two entries. */
     private val newGestureId: () -> String = { newVisitGestureId() },
 ) {
     private val mutable = MutableStateFlow(VisitSessionUiState())
@@ -49,13 +52,14 @@ internal class VisitSessionStateHolder(
                     mutable.update {
                         it.copy(session = result.value, loaded = true, failed = false)
                     }
-                    // IMP-029: recover the committed ride occurrences of
-                    // the restored session by local read only, so counters
-                    // after a kill reflect the stored journal exactly.
+                    // IMP-029/030: recover the committed journal entries
+                    // of the restored session by local read only, so the
+                    // timeline and counters after a kill reflect the
+                    // stored journal exactly.
                     val restored = result.value
                     if (restored != null) {
-                        when (val rideResult = sessions.rides(restored.id)) {
-                            is CatalogResult.Data -> mutable.update { it.copy(rides = rideResult.value) }
+                        when (val entryResult = sessions.entries(restored.id)) {
+                            is CatalogResult.Data -> mutable.update { it.copy(entries = entryResult.value) }
                             else -> mutable.update { it.copy(failed = true) }
                         }
                     }
@@ -92,49 +96,103 @@ internal class VisitSessionStateHolder(
     }
 
     /**
-     * Records one ride for [itemId] (IMP-029). Only an ACTIVE shown
+     * Records one journal entry of [kind] for [itemId] (IMP-029 rides,
+     * IMP-030 every locally recordable experience). Only an ACTIVE shown
      * session records: on a paused session the tap is refused here (the
      * panel shows the paused hint) and again by the port. The gesture ID
      * is generated once per call — one call is one intentional tap — and
-     * the occurrence joins the state ONLY from the port result, after its
-     * commit: a failure leaves the shown rides and counters untouched.
+     * the entry joins the state ONLY from the port result, after its
+     * commit: a failure leaves the shown journal and counters untouched.
      */
-    fun recordRide(itemId: String, itemName: String) {
+    fun recordEntry(itemId: String, itemName: String, kind: VisitEntryKind) {
         val current = state.value.session ?: return
         if (!available() || current.state != VisitSessionState.ACTIVE) return
         val gestureId = newGestureId()
         mutable.update { it.copy(busy = true, failed = false) }
         execute {
-            when (val result = sessions.recordRide(current.id, itemId, itemName, gestureId)) {
+            when (val result = sessions.recordEntry(current.id, itemId, itemName, kind, gestureId)) {
                 is CatalogResult.Data -> mutable.update {
-                    // A replayed gesture returns the already shown
-                    // occurrence: never list it twice.
-                    if (it.rides.any { ride -> ride.id == result.value.id }) it.copy(failed = false)
-                    else it.copy(rides = it.rides + result.value, failed = false)
+                    // A replayed gesture returns the already shown entry:
+                    // never list it twice.
+                    if (it.entries.any { entry -> entry.id == result.value.id }) it.copy(failed = false)
+                    else it.copy(entries = it.entries + result.value, failed = false)
                 }
                 else -> mutable.update { it.copy(failed = true) }
             }
         }
     }
 
-    /** Undoes the latest recorded occurrence of [itemId], by its exact
-     * stored ID (IMP-029): another occurrence of the same item, recorded
-     * earlier, is never touched. */
-    fun undoLastRide(itemId: String) {
+    /** Undoes the latest recorded entry of [itemId], by its exact stored
+     * ID (IMP-029): another entry of the same item, recorded earlier, is
+     * never touched. */
+    fun undoLastEntry(itemId: String) {
         val current = state.value.session ?: return
-        val last = state.value.ridesOf(itemId).lastOrNull() ?: return
+        val last = state.value.entriesOf(itemId).lastOrNull() ?: return
         if (!available() || current.state != VisitSessionState.ACTIVE) return
         mutable.update { it.copy(busy = true, failed = false) }
         execute {
-            when (val result = sessions.undoRide(last.id)) {
+            when (val result = sessions.removeEntry(last.id)) {
                 is CatalogResult.Data -> mutable.update {
-                    it.copy(rides = it.rides.filterNot { ride -> ride.id == result.value.id },
+                    it.copy(entries = it.entries.filterNot { entry -> entry.id == result.value.id },
                         failed = false)
                 }
                 else -> mutable.update { it.copy(failed = true) }
             }
         }
     }
+
+    /**
+     * Deletes exactly the journal entry [entryId] from the journal view
+     * (IMP-030, MOB-VIS-05). The UI asks for an explicit confirmation
+     * before calling this. The entry leaves the state ONLY from the port
+     * result, after its durable deletion: a failure leaves the shown
+     * journal and counters untouched. Correcting the journal of the open
+     * session is allowed while it is ACTIVE or PAUSED; recording is not
+     * (see [recordEntry]).
+     */
+    fun removeEntry(entryId: String) {
+        val current = state.value.session ?: return
+        if (!available() || current.state == VisitSessionState.FINISHED) return
+        mutable.update { it.copy(busy = true, failed = false) }
+        execute {
+            when (val result = sessions.removeEntry(entryId)) {
+                is CatalogResult.Data -> mutable.update {
+                    it.copy(entries = it.entries.filterNot { entry -> entry.id == result.value.id },
+                        failed = false)
+                }
+                else -> mutable.update { it.copy(failed = true) }
+            }
+        }
+    }
+
+    /**
+     * Corrects the time of the journal entry [entryId] to [hour]:[minute]
+     * local wall time (IMP-030, MOB-VIS-05). The corrected entry joins
+     * the state ONLY from the port result, after its commit, and the
+     * timeline is re-sorted so the shown order is the stored order.
+     */
+    fun correctEntryTime(entryId: String, hour: Int, minute: Int) {
+        val current = state.value.session ?: return
+        if (!available() || current.state == VisitSessionState.FINISHED) return
+        mutable.update { it.copy(busy = true, failed = false) }
+        execute {
+            when (val result = sessions.correctEntryTime(entryId, hour, minute)) {
+                is CatalogResult.Data -> mutable.update {
+                    it.copy(entries = it.entries
+                        .map { entry -> if (entry.id == result.value.id) result.value else entry }
+                        .sortedBy { entry -> entry.occurredAtUtc },
+                        failed = false)
+                }
+                else -> mutable.update { it.copy(failed = true) }
+            }
+        }
+    }
+
+    /** Local wall time `HH:MM` of [entry], from the port's clock offset —
+     * the same source the port uses to convert a correction back, so the
+     * shown time and the corrected time always agree. */
+    fun localTimeOf(entry: VisitJournalEntry): String =
+        VisitLocalDate.timeOfDay(entry.occurredAtUtc, sessions.localUtcOffsetMinutesAt(entry.occurredAtUtc))
 
     fun pause() = act(VisitSessionState.ACTIVE) { id -> sessions.pause(id) }
     fun resume() = act(VisitSessionState.PAUSED) { id -> sessions.resume(id) }
@@ -149,7 +207,7 @@ internal class VisitSessionStateHolder(
             when (val result = action(current.id)) {
                 is CatalogResult.Data -> mutable.update {
                     if (result.value.state == VisitSessionState.FINISHED) {
-                        it.copy(session = null, rides = emptyList(), failed = false)
+                        it.copy(session = null, entries = emptyList(), failed = false)
                     } else {
                         it.copy(session = result.value, failed = false)
                     }
@@ -180,6 +238,6 @@ internal class VisitSessionStateHolder(
     }
 }
 
-/** Fresh random gesture ID for one intentional ride tap (IMP-029). */
+/** Fresh random gesture ID for one intentional entry tap (IMP-029/030). */
 @OptIn(ExperimentalUuidApi::class)
 internal fun newVisitGestureId(): String = Uuid.random().toString()

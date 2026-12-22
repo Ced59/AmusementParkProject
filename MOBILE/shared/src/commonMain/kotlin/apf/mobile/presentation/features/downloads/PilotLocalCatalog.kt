@@ -1,7 +1,9 @@
 package apf.mobile.presentation.features.downloads
 
 import apf.mobile.application.OfflineParkSummary
+import apf.mobile.domain.VisitEntryKind
 import apf.mobile.domain.VisitSessionState
+import apf.mobile.presentation.features.visit.VisitJournalPanel
 import apf.mobile.presentation.features.visit.VisitSessionPanel
 import apf.mobile.presentation.features.visit.VisitSessionStateHolder
 import apf.mobile.presentation.designsystem.components.*
@@ -50,6 +52,10 @@ internal fun PilotLocalCatalog(summary: OfflineParkSummary, visitHolder: VisitSe
         // IMP-027: local visit session panel for this exact verified park,
         // when the pilot composition supplies the port.
         if (visitHolder != null) VisitSessionPanel(visitHolder, summary.name)
+        // IMP-030: the day journal of the open session (timeline,
+        // correction and deletion) lives with the session, above the
+        // catalogue of the park being visited.
+        if (visitHolder != null) VisitJournalPanel(visitHolder)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ApfChoiceChip(stringResource(Res.string.pilot_map), mode == "map", enabled = true,
                 modifier = Modifier.testTag("pilot:local-mode-map")) { mode = "map" }
@@ -80,37 +86,50 @@ internal fun PilotLocalCatalog(summary: OfflineParkSummary, visitHolder: VisitSe
                         Text(stringResource(
                             if (item.hasPosition) Res.string.pilot_local_position_known
                             else Res.string.pilot_local_position_unknown))
-                        // IMP-029: quick ride recording, only for an
-                        // attraction of this verified pack and only while
-                        // the shown session is ACTIVE. The count and the
-                        // last time come from committed occurrences only;
-                        // a paused session shows the hint and no action.
-                        if (visitHolder != null && item.category == "Attraction") {
+                        // IMP-029/030: quick journal recording for any
+                        // item of this verified pack whose category maps
+                        // to a locally recordable kind, and only while the
+                        // shown session is ACTIVE. The kind comes from the
+                        // category: only an attraction becomes a ride, a
+                        // meal/show/shop/service never does (MOB-VIS-04).
+                        // The count and the last time come from committed
+                        // entries only; a paused session shows the hint and
+                        // no action; an unmapped category shows nothing.
+                        val entryKind = VisitEntryKind.fromPackCategory(item.category)
+                        if (visitHolder != null && entryKind != null) {
                             val visitState by visitHolder.state.collectAsState()
                             val session = visitState.session
                             if (session != null && session.state == VisitSessionState.ACTIVE) {
-                                val itemRides = visitState.ridesOf(item.id)
-                                if (itemRides.isNotEmpty()) {
-                                    Text(stringResource(Res.string.visit_ride_item_count, itemRides.size),
-                                        modifier = Modifier.testTag("pilot:local-item-ride-count"))
-                                    Text(stringResource(Res.string.visit_ride_last,
-                                        itemRides.last().occurredAtUtc.toString().substring(11, 16)),
-                                        modifier = Modifier.testTag("pilot:local-item-ride-last"))
+                                val itemEntries = visitState.entriesOf(item.id)
+                                if (itemEntries.isNotEmpty()) {
+                                    Text(stringResource(
+                                        if (entryKind == VisitEntryKind.RIDE) Res.string.visit_ride_item_count
+                                        else Res.string.visit_entry_count, itemEntries.size),
+                                        modifier = Modifier.testTag("pilot:local-item-entry-count"))
+                                    Text(stringResource(Res.string.visit_entry_last,
+                                        visitHolder.localTimeOf(itemEntries.last())),
+                                        modifier = Modifier.testTag("pilot:local-item-entry-last"))
                                 }
-                                ApfAction(stringResource(Res.string.visit_ride_record), !visitState.busy,
-                                    { visitHolder.recordRide(item.id, item.name) },
-                                    modifier = Modifier.testTag("pilot:local-item-ride-record"))
-                                if (itemRides.isNotEmpty()) {
-                                    ApfAction(stringResource(Res.string.visit_ride_undo), !visitState.busy,
-                                        { visitHolder.undoLastRide(item.id) },
-                                        primary = false, modifier = Modifier.testTag("pilot:local-item-ride-undo"))
+                                ApfAction(stringResource(when (entryKind) {
+                                    VisitEntryKind.RIDE -> Res.string.visit_ride_record
+                                    VisitEntryKind.SHOW -> Res.string.visit_entry_record_show
+                                    VisitEntryKind.MEAL -> Res.string.visit_entry_record_meal
+                                    VisitEntryKind.SHOP -> Res.string.visit_entry_record_shop
+                                    VisitEntryKind.SERVICE -> Res.string.visit_entry_record_service
+                                }), !visitState.busy,
+                                    { visitHolder.recordEntry(item.id, item.name, entryKind) },
+                                    modifier = Modifier.testTag("pilot:local-item-entry-record"))
+                                if (itemEntries.isNotEmpty()) {
+                                    ApfAction(stringResource(Res.string.visit_entry_undo), !visitState.busy,
+                                        { visitHolder.undoLastEntry(item.id) },
+                                        primary = false, modifier = Modifier.testTag("pilot:local-item-entry-undo"))
                                 }
                                 if (visitState.failed) {
-                                    ApfStatus(stringResource(Res.string.visit_ride_failed))
+                                    ApfStatus(stringResource(Res.string.visit_entry_failed))
                                 }
                             } else if (session != null && session.state == VisitSessionState.PAUSED) {
-                                Text(stringResource(Res.string.visit_ride_paused_hint),
-                                    modifier = Modifier.testTag("pilot:local-item-ride-paused"))
+                                Text(stringResource(Res.string.visit_entry_paused_hint),
+                                    modifier = Modifier.testTag("pilot:local-item-entry-paused"))
                             }
                         }
                         // IMP-024: straight-line distance and cardinal

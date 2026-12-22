@@ -2,7 +2,9 @@ package apf.mobile.presentation.features.visit
 
 import apf.mobile.application.CatalogResult
 import apf.mobile.application.VisitSessions
-import apf.mobile.domain.VisitRide
+import apf.mobile.domain.VisitEntryKind
+import apf.mobile.domain.VisitJournalEntry
+import apf.mobile.domain.VisitLocalDate
 import apf.mobile.domain.VisitSession
 import apf.mobile.domain.VisitSessionState
 import apf.mobile.domain.VisitTarget
@@ -38,32 +40,47 @@ class VisitSessionStateHolderTest {
         override suspend fun pause(sessionId: String): CatalogResult<VisitSession> = move(sessionId, VisitSessionState.PAUSED)
         override suspend fun resume(sessionId: String): CatalogResult<VisitSession> = move(sessionId, VisitSessionState.ACTIVE)
         override suspend fun finish(sessionId: String): CatalogResult<VisitSession> = move(sessionId, VisitSessionState.FINISHED)
-        val rideStore = mutableListOf<VisitRide>()
-        private var rideSequence = 0
-        override suspend fun recordRide(sessionId: String, itemId: String, itemName: String,
-                                        gestureId: String): CatalogResult<VisitRide> {
+        val entryStore = mutableListOf<VisitJournalEntry>()
+        private var entrySequence = 0
+        var entryInstant: Instant = Instant.parse("2026-12-19T10:00:00Z")
+        override suspend fun recordEntry(sessionId: String, itemId: String, itemName: String,
+                                         kind: VisitEntryKind,
+                                         gestureId: String): CatalogResult<VisitJournalEntry> {
             if (fail) return CatalogResult.InvalidResponse
             val current = session?.takeIf { it.id == sessionId } ?: return CatalogResult.InvalidResponse
             if (current.state != VisitSessionState.ACTIVE) return CatalogResult.InvalidResponse
-            rideStore.firstOrNull { it.sessionId == sessionId && it.gestureId == gestureId }
+            entryStore.firstOrNull { it.sessionId == sessionId && it.gestureId == gestureId }
                 ?.let { return CatalogResult.Data(it) }
-            val ride = VisitRide(
-                "11111111-2222-3333-4444-" + (++rideSequence).toString().padStart(12, '0'),
-                sessionId, itemId, itemName, Instant.parse("2026-12-19T10:00:00Z"), gestureId)
-            rideStore += ride
-            return CatalogResult.Data(ride)
+            val entry = VisitJournalEntry(
+                "11111111-2222-3333-4444-" + (++entrySequence).toString().padStart(12, '0'),
+                sessionId, itemId, itemName, kind, entryInstant, gestureId)
+            entryStore += entry
+            return CatalogResult.Data(entry)
         }
-        override suspend fun undoRide(rideId: String): CatalogResult<VisitRide> {
+        override suspend fun removeEntry(entryId: String): CatalogResult<VisitJournalEntry> {
             if (fail) return CatalogResult.InvalidResponse
-            val ride = rideStore.firstOrNull { it.id == rideId } ?: return CatalogResult.InvalidResponse
-            rideStore -= ride
-            return CatalogResult.Data(ride)
+            val entry = entryStore.firstOrNull { it.id == entryId } ?: return CatalogResult.InvalidResponse
+            entryStore -= entry
+            return CatalogResult.Data(entry)
         }
-        override suspend fun rides(sessionId: String): CatalogResult<List<VisitRide>> {
+        override suspend fun correctEntryTime(entryId: String, hour: Int,
+                                              minute: Int): CatalogResult<VisitJournalEntry> {
+            if (fail) return CatalogResult.InvalidResponse
+            if (hour !in 0..23 || minute !in 0..59) return CatalogResult.InvalidResponse
+            val entry = entryStore.firstOrNull { it.id == entryId } ?: return CatalogResult.InvalidResponse
+            val offset = localUtcOffsetMinutesAt(entry.occurredAtUtc)
+            val corrected = entry.copy(occurredAtUtc = VisitLocalDate.atTimeOfDay(
+                VisitLocalDate.of(entry.occurredAtUtc, offset), hour, minute, offset))
+            entryStore[entryStore.indexOf(entry)] = corrected
+            return CatalogResult.Data(corrected)
+        }
+        override suspend fun entries(sessionId: String): CatalogResult<List<VisitJournalEntry>> {
             if (fail) return CatalogResult.InvalidResponse
             if (session?.id != sessionId) return CatalogResult.InvalidResponse
-            return CatalogResult.Data(rideStore.filter { it.sessionId == sessionId })
+            return CatalogResult.Data(entryStore.filter { it.sessionId == sessionId }
+                .sortedBy { it.occurredAtUtc })
         }
+        override fun localUtcOffsetMinutesAt(instant: Instant): Int = 60
         private fun move(id: String, next: VisitSessionState): CatalogResult<VisitSession> {
             if (fail) return CatalogResult.InvalidResponse
             val current = session?.takeIf { it.id == id } ?: return CatalogResult.InvalidResponse
@@ -148,7 +165,7 @@ class VisitSessionStateHolderTest {
         holder.close()
     }
 
-    @Test fun recordRideAnnouncesOnlyAfterCommitAndUndoRemovesTheExactRide() = runTest {
+    @Test fun recordEntryAnnouncesOnlyAfterCommitAndUndoRemovesTheExactEntry() = runTest {
         val port = Port()
         var gestures = 0
         val holder = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this) {
@@ -156,22 +173,22 @@ class VisitSessionStateHolderTest {
         }
         holder.load()
         holder.start()
-        holder.recordRide("la-warotte", "La Warotte")
+        holder.recordEntry("la-warotte", "La Warotte", VisitEntryKind.RIDE)
         assertEquals(1, holder.state.value.rideCount)
         assertEquals(1, holder.state.value.ridesOf("la-warotte").size)
         // A second intentional tap is a second gesture: a second ride.
-        holder.recordRide("la-warotte", "La Warotte")
+        holder.recordEntry("la-warotte", "La Warotte", VisitEntryKind.RIDE)
         assertEquals(2, holder.state.value.rideCount)
         val firstRideId = holder.state.value.ridesOf("la-warotte").first().id
-        // Undo removes the LATEST occurrence of the item, by exact ID.
-        holder.undoLastRide("la-warotte")
+        // Undo removes the LATEST entry of the item, by exact ID.
+        holder.undoLastEntry("la-warotte")
         assertEquals(1, holder.state.value.rideCount)
         assertEquals(firstRideId, holder.state.value.ridesOf("la-warotte").single().id)
-        assertEquals(1, port.rideStore.size)
+        assertEquals(1, port.entryStore.size)
         holder.close()
     }
 
-    @Test fun recordRideFailureKeepsCountersAndPausedSessionRecordsNothing() = runTest {
+    @Test fun nonRideEntriesNeverInflateTheRideCounter() = runTest {
         val port = Port()
         var gestures = 0
         val holder = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this) {
@@ -179,34 +196,96 @@ class VisitSessionStateHolderTest {
         }
         holder.load()
         holder.start()
-        holder.recordRide("la-warotte", "La Warotte")
+        holder.recordEntry("la-warotte", "La Warotte", VisitEntryKind.RIDE)
+        holder.recordEntry("le-restaurant", "Le Restaurant", VisitEntryKind.MEAL)
+        holder.recordEntry("les-toilettes", "Les Toilettes", VisitEntryKind.SERVICE)
+        holder.recordEntry("le-spectacle", "Le Spectacle", VisitEntryKind.SHOW)
+        // Four journal entries, exactly ONE ride (MOB-VIS-04): a meal, a
+        // service and a show are recorded with their own type and never
+        // counted as rides.
+        assertEquals(4, holder.state.value.entryCount)
         assertEquals(1, holder.state.value.rideCount)
-        // Port failure: no optimistic increment, shown rides unchanged.
+        assertEquals(VisitEntryKind.SERVICE,
+            holder.state.value.entriesOf("les-toilettes").single().kind)
+        holder.close()
+    }
+
+    @Test fun recordEntryFailureKeepsCountersAndPausedSessionRecordsNothing() = runTest {
+        val port = Port()
+        var gestures = 0
+        val holder = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this) {
+            "33333333-4444-5555-6666-" + (++gestures).toString().padStart(12, '0')
+        }
+        holder.load()
+        holder.start()
+        holder.recordEntry("la-warotte", "La Warotte", VisitEntryKind.RIDE)
+        assertEquals(1, holder.state.value.rideCount)
+        // Port failure: no optimistic increment, shown journal unchanged.
         port.fail = true
-        holder.recordRide("la-warotte", "La Warotte")
+        holder.recordEntry("la-warotte", "La Warotte", VisitEntryKind.RIDE)
         assertTrue(holder.state.value.failed)
         assertEquals(1, holder.state.value.rideCount)
-        assertEquals(1, port.rideStore.size)
+        assertEquals(1, port.entryStore.size)
         port.fail = false
         // Paused session: the holder refuses before calling the port.
         holder.pause()
-        holder.recordRide("la-warotte", "La Warotte")
-        assertEquals(1, port.rideStore.size)
+        holder.recordEntry("la-warotte", "La Warotte", VisitEntryKind.RIDE)
+        assertEquals(1, port.entryStore.size)
         assertEquals(1, holder.state.value.rideCount)
         holder.close()
     }
 
-    @Test fun loadRecoversCommittedRidesAfterKill() = runTest {
+    @Test fun journalCorrectionAndDeletionKeepTimelineAndCountersInAgreement() = runTest {
+        val port = Port()
+        var gestures = 0
+        val holder = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this) {
+            "33333333-4444-5555-6666-" + (++gestures).toString().padStart(12, '0')
+        }
+        holder.load()
+        holder.start()
+        port.entryInstant = Instant.parse("2026-12-19T09:00:00Z")
+        holder.recordEntry("la-warotte", "La Warotte", VisitEntryKind.RIDE)
+        port.entryInstant = Instant.parse("2026-12-19T10:00:00Z")
+        holder.recordEntry("le-restaurant", "Le Restaurant", VisitEntryKind.MEAL)
+        assertEquals(2, holder.state.value.entryCount)
+        val meal = holder.state.value.entriesOf("le-restaurant").single()
+        // Correct the meal to 09:30 local (+01:00) = 08:30 UTC: it moves
+        // BEFORE the ride in the shown timeline (MOB-VIS-05).
+        holder.correctEntryTime(meal.id, 9, 30)
+        assertEquals(Instant.parse("2026-12-19T08:30:00Z"),
+            holder.state.value.entriesOf("le-restaurant").single().occurredAtUtc)
+        assertEquals(meal.id, holder.state.value.entries.first().id)
+        assertEquals(1, holder.state.value.rideCount)
+        // Delete the ride entry by its exact ID: counters follow at once.
+        val ride = holder.state.value.ridesOf("la-warotte").single()
+        holder.removeEntry(ride.id)
+        assertEquals(1, holder.state.value.entryCount)
+        assertEquals(0, holder.state.value.rideCount)
+        assertEquals(1, port.entryStore.size)
+        // A failed correction leaves the shown journal untouched.
+        port.fail = true
+        holder.correctEntryTime(meal.id, 12, 0)
+        assertTrue(holder.state.value.failed)
+        assertEquals(Instant.parse("2026-12-19T08:30:00Z"),
+            holder.state.value.entriesOf("le-restaurant").single().occurredAtUtc)
+        holder.close()
+    }
+
+    @Test fun loadRecoversCommittedEntriesAfterKill() = runTest {
         val port = Port()
         port.start(VisitTarget.park("le-fleury"))
         val session = assertNotNull(port.session)
-        port.recordRide(session.id, "la-warotte", "La Warotte",
+        port.recordEntry(session.id, "la-warotte", "La Warotte", VisitEntryKind.RIDE,
             "33333333-4444-5555-6666-000000000001")
-        port.recordRide(session.id, "la-warotte", "La Warotte",
+        port.recordEntry(session.id, "la-warotte", "La Warotte", VisitEntryKind.RIDE,
             "33333333-4444-5555-6666-000000000002")
-        // Fresh holder over the same port: rides come back by local read.
+        port.recordEntry(session.id, "le-restaurant", "Le Restaurant", VisitEntryKind.MEAL,
+            "33333333-4444-5555-6666-000000000003")
+        // Fresh holder over the same port: the whole journal comes back
+        // by local read, types and counters included.
         val revived = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this)
         revived.load()
+        assertEquals(3, revived.state.value.entryCount)
         assertEquals(2, revived.state.value.rideCount)
         assertEquals(2, revived.state.value.ridesOf("la-warotte").size)
         revived.close()
