@@ -168,7 +168,17 @@ interface ParkReferenceSeoCopy {
 
 interface ParkDetailSeoCopy {
   title: (parkName: string, locationLabel: string) => string;
-  description: (parkName: string, locationLabel: string) => string;
+  intentionsTitle: (parkName: string, locationLabel: string, intentionsLabel: string) => string;
+  description: (parkName: string, locationLabel: string, intentionsLabel: string | null) => string;
+}
+
+type ParkDetailIntentionKey = 'openingHours' | 'pricing' | 'weather';
+
+interface ParkDetailIntentionsCopy {
+  openingHours: string;
+  pricing: string;
+  weather: string;
+  conjunction: string;
 }
 
 type ParkUnavailableFeature = 'weather' | 'openingHours' | 'pricing';
@@ -220,10 +230,10 @@ interface IntlWithDisplayNames {
   DisplayNames?: new (locales: string[], options: { type: 'region' }) => RegionDisplayNames;
 }
 
-const SITE_NAME: string = 'Amusement Parks';
-const DEFAULT_DESCRIPTION: string = 'Explore amusement parks, attractions, restaurants, hotels and park references around the world.';
-const LANGUAGE_ENTRY_TITLE: string = 'Choose your language · Choisis ta langue — Amusement Parks';
-const LANGUAGE_ENTRY_DESCRIPTION: string = 'Choose your preferred language to explore Amusement Parks in English, français, español, Deutsch, italiano, polski, Nederlands or português.';
+const SITE_NAME: string = 'Amusement Parks Fun';
+const DEFAULT_DESCRIPTION: string = 'Explore amusement parks worldwide with Amusement Parks Fun: opening hours, prices, weather, photos, attractions and practical guides to plan your visit.';
+const LANGUAGE_ENTRY_TITLE: string = 'Choose your language · Choisis ta langue — Amusement Parks Fun';
+const LANGUAGE_ENTRY_DESCRIPTION: string = 'Choose your preferred language to explore Amusement Parks Fun in English, français, español, Deutsch, italiano, polski, Nederlands or português.';
 const DEFAULT_SOCIAL_IMAGE_PATH: string = '/assets/general-icon/logo-amusementpark.png';
 const DEFAULT_SOCIAL_IMAGE_WIDTH: number = 1024;
 const DEFAULT_SOCIAL_IMAGE_HEIGHT: number = 1024;
@@ -231,49 +241,49 @@ const COMMENTS_SEO_COPY: Record<string, CommentsSeoCopy> = {
   fr: {
     title: (targetName: string): string => `Commentaires et avis sur ${targetName}`,
     description: (targetName: string, commentCount: number): string =>
-      `Découvre ${commentCount} commentaire${commentCount > 1 ? 's' : ''} éditorial${commentCount > 1 ? 'aux' : ''} sur ${targetName}, dont l’avis officiel d’Amusement Parks lorsqu’il est disponible.`,
+      `Découvre ${commentCount} commentaire${commentCount > 1 ? 's' : ''} éditorial${commentCount > 1 ? 'aux' : ''} sur ${targetName}, dont l’avis officiel d’Amusement Parks Fun lorsqu’il est disponible.`,
     breadcrumbLabel: 'Commentaires'
   },
   en: {
     title: (targetName: string): string => `Comments and reviews of ${targetName}`,
     description: (targetName: string, commentCount: number): string =>
-      `Read ${commentCount} editorial comment${commentCount === 1 ? '' : 's'} about ${targetName}, including the official Amusement Parks review when available.`,
+      `Read ${commentCount} editorial comment${commentCount === 1 ? '' : 's'} about ${targetName}, including the official Amusement Parks Fun review when available.`,
     breadcrumbLabel: 'Comments'
   },
   de: {
     title: (targetName: string): string => `Kommentare und Meinungen zu ${targetName}`,
     description: (targetName: string, commentCount: number): string =>
-      `Entdecke ${commentCount} redaktionelle Kommentare zu ${targetName}, einschließlich der offiziellen Meinung von Amusement Parks, wenn sie verfügbar ist.`,
+      `Entdecke ${commentCount} redaktionelle Kommentare zu ${targetName}, einschließlich der offiziellen Meinung von Amusement Parks Fun, wenn sie verfügbar ist.`,
     breadcrumbLabel: 'Kommentare'
   },
   nl: {
     title: (targetName: string): string => `Reacties en beoordelingen over ${targetName}`,
     description: (targetName: string, commentCount: number): string =>
-      `Lees ${commentCount} redactionele reacties over ${targetName}, inclusief het officiële oordeel van Amusement Parks wanneer dit beschikbaar is.`,
+      `Lees ${commentCount} redactionele reacties over ${targetName}, inclusief het officiële oordeel van Amusement Parks Fun wanneer dit beschikbaar is.`,
     breadcrumbLabel: 'Reacties'
   },
   it: {
     title: (targetName: string): string => `Commenti e opinioni su ${targetName}`,
     description: (targetName: string, commentCount: number): string =>
-      `Scopri ${commentCount} commenti editoriali su ${targetName}, compreso il parere ufficiale di Amusement Parks quando disponibile.`,
+      `Scopri ${commentCount} commenti editoriali su ${targetName}, compreso il parere ufficiale di Amusement Parks Fun quando disponibile.`,
     breadcrumbLabel: 'Commenti'
   },
   es: {
     title: (targetName: string): string => `Comentarios y opiniones sobre ${targetName}`,
     description: (targetName: string, commentCount: number): string =>
-      `Descubre ${commentCount} comentarios editoriales sobre ${targetName}, incluida la opinión oficial de Amusement Parks cuando esté disponible.`,
+      `Descubre ${commentCount} comentarios editoriales sobre ${targetName}, incluida la opinión oficial de Amusement Parks Fun cuando esté disponible.`,
     breadcrumbLabel: 'Comentarios'
   },
   pl: {
     title: (targetName: string): string => `Komentarze i opinie o ${targetName}`,
     description: (targetName: string, commentCount: number): string =>
-      `Poznaj ${commentCount} komentarzy redakcyjnych o ${targetName}, w tym oficjalną opinię Amusement Parks, gdy jest dostępna.`,
+      `Poznaj ${commentCount} komentarzy redakcyjnych o ${targetName}, w tym oficjalną opinię Amusement Parks Fun, gdy jest dostępna.`,
     breadcrumbLabel: 'Komentarze'
   },
   pt: {
     title: (targetName: string): string => `Comentários e opiniões sobre ${targetName}`,
     description: (targetName: string, commentCount: number): string =>
-      `Descobre ${commentCount} comentários editoriais sobre ${targetName}, incluindo a opinião oficial da Amusement Parks quando disponível.`,
+      `Descobre ${commentCount} comentários editoriais sobre ${targetName}, incluindo a opinião oficial da Amusement Parks Fun quando disponível.`,
     breadcrumbLabel: 'Comentários'
   }
 };
@@ -1226,45 +1236,82 @@ const PARK_REFERENCE_SEO_COPY: Record<string, ParkReferenceSeoCopy> = {
 const PARK_DETAIL_SEO_COPY: Record<string, ParkDetailSeoCopy> = {
   en: {
     title: (parkName: string, locationLabel: string): string => `Park guide: ${parkName}${locationLabel}`,
-    description: (parkName: string, locationLabel: string): string =>
-      `Explore ${parkName}${locationLabel}: practical information, attractions, restaurants, hotels and park map.`
+    intentionsTitle: (parkName: string, locationLabel: string, intentionsLabel: string): string =>
+      `${parkName}${locationLabel}: ${intentionsLabel}`,
+    description: (parkName: string, locationLabel: string, intentionsLabel: string | null): string => intentionsLabel
+      ? `Explore ${parkName}${locationLabel}: ${intentionsLabel}, attractions, restaurants, hotels and park map.`
+      : `Explore ${parkName}${locationLabel}: practical information, attractions, restaurants, hotels and park map.`
   },
   fr: {
     title: (parkName: string, locationLabel: string): string => `Guide de ${parkName}${locationLabel}`,
-    description: (parkName: string, locationLabel: string): string =>
-      `Découvre ${parkName}${locationLabel} : infos pratiques, attractions, restaurants, hôtels et carte du parc.`
+    intentionsTitle: (parkName: string, locationLabel: string, intentionsLabel: string): string =>
+      `${parkName}${locationLabel} : ${intentionsLabel}`,
+    description: (parkName: string, locationLabel: string, intentionsLabel: string | null): string => intentionsLabel
+      ? `Découvre ${parkName}${locationLabel} : ${intentionsLabel}, attractions, restaurants, hôtels et carte du parc.`
+      : `Découvre ${parkName}${locationLabel} : infos pratiques, attractions, restaurants, hôtels et carte du parc.`
   },
   es: {
     title: (parkName: string, locationLabel: string): string => `Guía de ${parkName}${locationLabel}`,
-    description: (parkName: string, locationLabel: string): string =>
-      `Explora ${parkName}${locationLabel}: información práctica, atracciones, restaurantes, hoteles y mapa del parque.`
+    intentionsTitle: (parkName: string, locationLabel: string, intentionsLabel: string): string =>
+      `${parkName}${locationLabel}: ${intentionsLabel}`,
+    description: (parkName: string, locationLabel: string, intentionsLabel: string | null): string => intentionsLabel
+      ? `Explora ${parkName}${locationLabel}: ${intentionsLabel}, atracciones, restaurantes, hoteles y mapa del parque.`
+      : `Explora ${parkName}${locationLabel}: información práctica, atracciones, restaurantes, hoteles y mapa del parque.`
   },
   de: {
     title: (parkName: string, locationLabel: string): string => `Parkprofil ${parkName}${locationLabel}`,
-    description: (parkName: string, locationLabel: string): string =>
-      `Entdecke ${parkName}${locationLabel}: praktische Infos, Attraktionen, Restaurants, Hotels und Parkkarte.`
+    intentionsTitle: (parkName: string, locationLabel: string, intentionsLabel: string): string =>
+      `${parkName}${locationLabel}: ${intentionsLabel}`,
+    description: (parkName: string, locationLabel: string, intentionsLabel: string | null): string => intentionsLabel
+      ? `Entdecke ${parkName}${locationLabel}: ${intentionsLabel}, Attraktionen, Restaurants, Hotels und Parkkarte.`
+      : `Entdecke ${parkName}${locationLabel}: praktische Infos, Attraktionen, Restaurants, Hotels und Parkkarte.`
   },
   it: {
     title: (parkName: string, locationLabel: string): string => `Scheda di ${parkName}${locationLabel}`,
-    description: (parkName: string, locationLabel: string): string =>
-      `Scopri ${parkName}${locationLabel}: informazioni pratiche, attrazioni, ristoranti, hotel e mappa del parco.`
+    intentionsTitle: (parkName: string, locationLabel: string, intentionsLabel: string): string =>
+      `${parkName}${locationLabel}: ${intentionsLabel}`,
+    description: (parkName: string, locationLabel: string, intentionsLabel: string | null): string => intentionsLabel
+      ? `Scopri ${parkName}${locationLabel}: ${intentionsLabel}, attrazioni, ristoranti, hotel e mappa del parco.`
+      : `Scopri ${parkName}${locationLabel}: informazioni pratiche, attrazioni, ristoranti, hotel e mappa del parco.`
   },
   pl: {
     title: (parkName: string, locationLabel: string): string => `Przewodnik po ${parkName}${locationLabel}`,
-    description: (parkName: string, locationLabel: string): string =>
-      `Poznaj ${parkName}${locationLabel}: informacje praktyczne, atrakcje, restauracje, hotele i mapa parku.`
+    intentionsTitle: (parkName: string, locationLabel: string, intentionsLabel: string): string =>
+      `${parkName}${locationLabel}: ${intentionsLabel}`,
+    description: (parkName: string, locationLabel: string, intentionsLabel: string | null): string => intentionsLabel
+      ? `Poznaj ${parkName}${locationLabel}: ${intentionsLabel}, atrakcje, restauracje, hotele i mapa parku.`
+      : `Poznaj ${parkName}${locationLabel}: informacje praktyczne, atrakcje, restauracje, hotele i mapa parku.`
   },
   nl: {
     title: (parkName: string, locationLabel: string): string => `Parkgids voor ${parkName}${locationLabel}`,
-    description: (parkName: string, locationLabel: string): string =>
-      `Ontdek ${parkName}${locationLabel}: praktische info, attracties, restaurants, hotels en parkkaart.`
+    intentionsTitle: (parkName: string, locationLabel: string, intentionsLabel: string): string =>
+      `${parkName}${locationLabel}: ${intentionsLabel}`,
+    description: (parkName: string, locationLabel: string, intentionsLabel: string | null): string => intentionsLabel
+      ? `Ontdek ${parkName}${locationLabel}: ${intentionsLabel}, attracties, restaurants, hotels en parkkaart.`
+      : `Ontdek ${parkName}${locationLabel}: praktische info, attracties, restaurants, hotels en parkkaart.`
   },
   pt: {
     title: (parkName: string, locationLabel: string): string => `Guia de ${parkName}${locationLabel}`,
-    description: (parkName: string, locationLabel: string): string =>
-      `Explora ${parkName}${locationLabel}: informação prática, atrações, restaurantes, hotéis e mapa do parque.`
+    intentionsTitle: (parkName: string, locationLabel: string, intentionsLabel: string): string =>
+      `${parkName}${locationLabel}: ${intentionsLabel}`,
+    description: (parkName: string, locationLabel: string, intentionsLabel: string | null): string => intentionsLabel
+      ? `Explora ${parkName}${locationLabel}: ${intentionsLabel}, atrações, restaurantes, hotéis e mapa do parque.`
+      : `Explora ${parkName}${locationLabel}: informação prática, atrações, restaurantes, hotéis e mapa do parque.`
   }
 };
+
+const PARK_DETAIL_INTENTIONS_COPY: Record<string, ParkDetailIntentionsCopy> = {
+  en: { openingHours: 'opening hours', pricing: 'prices', weather: 'weather', conjunction: 'and' },
+  fr: { openingHours: 'horaires', pricing: 'tarifs', weather: 'météo', conjunction: 'et' },
+  es: { openingHours: 'horarios', pricing: 'precios', weather: 'tiempo', conjunction: 'y' },
+  de: { openingHours: 'Öffnungszeiten', pricing: 'Preise', weather: 'Wetter', conjunction: 'und' },
+  it: { openingHours: 'orari', pricing: 'prezzi', weather: 'meteo', conjunction: 'e' },
+  pl: { openingHours: 'godziny otwarcia', pricing: 'ceny', weather: 'pogoda', conjunction: 'i' },
+  nl: { openingHours: 'openingstijden', pricing: 'prijzen', weather: 'weer', conjunction: 'en' },
+  pt: { openingHours: 'horários', pricing: 'preços', weather: 'meteorologia', conjunction: 'e' }
+};
+
+const PARK_DETAIL_TITLE_MAX_LENGTH: number = 78;
 
 const PARK_LIFECYCLE_SEO_COPY: Record<string, ParkLifecycleSeoCopy> = {
   en: {
@@ -1636,216 +1683,216 @@ const VIDEO_DETAIL_SEO_COPY: Record<string, VideoDetailSeoCopy> = {
 const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
   en: {
     home: {
-      title: 'Amusement Parks — Explore parks, rides and destinations',
+      title: 'Amusement Parks Fun — Explore parks, rides and destinations',
       description: DEFAULT_DESCRIPTION,
     },
     parks: {
-      title: 'Amusement parks around the world — Amusement Parks',
+      title: 'Amusement parks around the world — Amusement Parks Fun',
       description: 'Browse visible amusement parks, theme parks, water parks, zoos and resorts with public details and map exploration.',
     },
     sitemap: {
-      title: 'Site map - Amusement Parks',
-      description: 'Explore the public sitemap for Amusement Parks with parks, interactive maps, technical guides and reference pages.',
+      title: 'Site map - Amusement Parks Fun',
+      description: 'Explore the public sitemap for Amusement Parks Fun with parks, interactive maps, technical guides and reference pages.',
     },
     rankings: {
-      title: 'Visitor rankings — Amusement Parks',
+      title: 'Visitor rankings — Amusement Parks Fun',
       description: 'Discover parks, attractions, restaurants, hotels and services that visitors consistently rate highly.',
     },
     ratingMethodology: {
-      title: 'How visitor rankings are calculated — Amusement Parks',
+      title: 'How visitor rankings are calculated — Amusement Parks Fun',
       description: 'Understand the public rating scale, Bayesian score, evidence thresholds, park weights, ties and methodology history behind visitor rankings.',
     },
     technical: {
-      title: 'Technical attraction guides - Amusement Parks',
+      title: 'Technical attraction guides - Amusement Parks Fun',
       description: 'Understand attraction systems, coaster lifts, restraints, trains, materials and other technical elements.',
     },
     manufacturers: {
-      title: 'Attraction manufacturers - Amusement Parks',
+      title: 'Attraction manufacturers - Amusement Parks Fun',
       description: 'Browse attraction and coaster manufacturers with their public profile, history and useful links.',
     },
     about: {
-      title: 'About Amusement Parks — Project and data approach',
-      description: 'Learn about the Amusement Parks project, its purpose, its public park portfolio and its careful data publication approach.',
+      title: 'About Amusement Parks Fun — Project and data approach',
+      description: 'Learn about the Amusement Parks Fun project, its purpose, its public park portfolio and its careful data publication approach.',
     },
     contact: {
-      title: 'Contact and requests — Amusement Parks',
-      description: 'Contact Amusement Parks by email or leave a short protected message for the project administrators.',
+      title: 'Contact and requests — Amusement Parks Fun',
+      description: 'Contact Amusement Parks Fun by email or leave a short protected message for the project administrators.',
     },
     versions: {
-      title: 'Version history — Amusement Parks',
-      description: 'Follow the public version history of Amusement Parks with short notes for each release.',
+      title: 'Version history — Amusement Parks Fun',
+      description: 'Follow the public version history of Amusement Parks Fun with short notes for each release.',
     },
     privacy: {
-      title: 'Privacy policy — Amusement Parks',
-      description: 'Read how Amusement Parks handles privacy, cookies, authentication data and analytics consent.',
+      title: 'Privacy policy — Amusement Parks Fun',
+      description: 'Read how Amusement Parks Fun handles privacy, cookies, authentication data and analytics consent.',
     },
     notFound: {
-      title: 'Page not found — Amusement Parks',
-      description: 'The requested page does not exist or is no longer available on Amusement Parks.',
+      title: 'Page not found — Amusement Parks Fun',
+      description: 'The requested page does not exist or is no longer available on Amusement Parks Fun.',
     },
     account: {
-      title: 'Private account — Amusement Parks',
-      description: 'Private account page for Amusement Parks users.',
+      title: 'Private account — Amusement Parks Fun',
+      description: 'Private account page for Amusement Parks Fun users.',
     },
     admin: {
-      title: 'Private administration — Amusement Parks',
-      description: 'Private administration page for Amusement Parks.',
+      title: 'Private administration — Amusement Parks Fun',
+      description: 'Private administration page for Amusement Parks Fun.',
     },
   },
   fr: {
     manufacturers: {
-      title: "Constructeurs d'attractions - Amusement Parks",
+      title: "Constructeurs d'attractions - Amusement Parks Fun",
       description: "Parcours les constructeurs d'attractions et de coasters avec leur fiche publique, leur histoire et leurs liens utiles.",
     },
     home: {
-      title: 'Amusement Parks — Explorer les parcs, attractions et destinations',
-      description: 'Explore les parcs de loisirs, attractions, restaurants, hôtels et références du secteur partout dans le monde.',
+      title: 'Amusement Parks Fun — Explorer les parcs, attractions et destinations',
+      description: 'Explore les parcs de loisirs du monde entier : horaires, tarifs, météo, photos, attractions et guides pratiques pour préparer ta visite.',
     },
     parks: {
-      title: 'Parcs de loisirs dans le monde — Amusement Parks',
+      title: 'Parcs de loisirs dans le monde — Amusement Parks Fun',
       description: 'Parcours les parcs visibles, parcs à thèmes, parcs aquatiques, zoos et resorts avec leurs informations publiques et leur carte.',
     },
     sitemap: {
-      title: 'Plan du site - Amusement Parks',
-      description: 'Explore le plan public d’Amusement Parks avec les parcs, cartes interactives, dossiers techniques et pages de référence.',
+      title: 'Plan du site - Amusement Parks Fun',
+      description: 'Explore le plan public d’Amusement Parks Fun avec les parcs, cartes interactives, dossiers techniques et pages de référence.',
     },
     rankings: {
-      title: 'Classements — Amusement Parks',
+      title: 'Classements — Amusement Parks Fun',
       description: 'Découvre les parcs, attractions, restaurants, hôtels et services les plus régulièrement appréciés des visiteurs.',
     },
     ratingMethodology: {
-      title: 'Comment les classements sont calculés — Amusement Parks',
+      title: 'Comment les classements sont calculés — Amusement Parks Fun',
       description: 'Comprends l’échelle de notes, le score bayésien, les seuils de preuve, les pondérations des parcs, les égalités et l’historique de la méthodologie.',
     },
     technical: {
-      title: 'Dossiers techniques - Amusement Parks',
+      title: 'Dossiers techniques - Amusement Parks Fun',
       description: 'Explore les lifts, retenues, trains, matériaux et autres systèmes techniques des attractions.',
     },
     about: {
-      title: 'À propos — Amusement Parks',
-      description: 'Découvre le projet Amusement Parks, son objectif, son portefeuille public de parcs et sa démarche de publication des données.',
+      title: 'À propos — Amusement Parks Fun',
+      description: 'Découvre le projet Amusement Parks Fun, son objectif, son portefeuille public de parcs et sa démarche de publication des données.',
     },
     contact: {
-      title: 'Contact et demandes — Amusement Parks',
-      description: 'Contacte Amusement Parks par email ou laisse un message court et protégé aux administrateurs du projet.',
+      title: 'Contact et demandes — Amusement Parks Fun',
+      description: 'Contacte Amusement Parks Fun par email ou laisse un message court et protégé aux administrateurs du projet.',
     },
     versions: {
-      title: 'Historique des versions — Amusement Parks',
-      description: "Suis l'historique public des versions d'Amusement Parks avec une note courte pour chaque mise en ligne.",
+      title: 'Historique des versions — Amusement Parks Fun',
+      description: "Suis l'historique public des versions d'Amusement Parks Fun avec une note courte pour chaque mise en ligne.",
     },
     privacy: {
-      title: 'Politique de confidentialité — Amusement Parks',
-      description: 'Consulte la manière dont Amusement Parks gère la confidentialité, les cookies, les données de connexion et le consentement analytics.',
+      title: 'Politique de confidentialité — Amusement Parks Fun',
+      description: 'Consulte la manière dont Amusement Parks Fun gère la confidentialité, les cookies, les données de connexion et le consentement analytics.',
     },
     notFound: {
-      title: 'Page introuvable — Amusement Parks',
-      description: 'La page demandée n’existe pas ou n’est plus disponible sur Amusement Parks.',
+      title: 'Page introuvable — Amusement Parks Fun',
+      description: 'La page demandée n’existe pas ou n’est plus disponible sur Amusement Parks Fun.',
     },
     account: {
-      title: 'Compte privé — Amusement Parks',
-      description: 'Page privée de compte utilisateur Amusement Parks.',
+      title: 'Compte privé — Amusement Parks Fun',
+      description: 'Page privée de compte utilisateur Amusement Parks Fun.',
     },
     admin: {
-      title: 'Administration privée — Amusement Parks',
-      description: 'Page privée d’administration Amusement Parks.',
+      title: 'Administration privée — Amusement Parks Fun',
+      description: 'Page privée d’administration Amusement Parks Fun.',
     },
   },
 
   es: {
-    manufacturers: { title: 'Fabricantes de atracciones - Amusement Parks', description: 'Explora fabricantes de atracciones y coasters con su ficha pública, historia y enlaces útiles.' },
-    home: { title: 'Amusement Parks — Explora parques, atracciones y destinos', description: 'Explora parques de ocio, atracciones, restaurantes, hoteles y referencias del sector en todo el mundo.' },
-    parks: { title: 'Parques de ocio del mundo — Amusement Parks', description: 'Consulta parques visibles, parques temáticos, acuáticos, zoológicos y resorts con información pública y mapa.' },
-    sitemap: { title: 'Mapa del sitio - Amusement Parks', description: 'Explora el mapa público de Amusement Parks con parques, mapas interactivos, guías técnicas y páginas de referencia.' },
-    rankings: { title: 'Clasificaciones — Amusement Parks', description: 'Descubre parques, atracciones, restaurantes, hoteles y servicios valorados de forma constante por visitantes.' },
-    ratingMethodology: { title: 'Cómo se calculan las clasificaciones — Amusement Parks', description: 'Conoce la escala, la puntuación bayesiana, los umbrales de prueba, las ponderaciones, los empates y el historial de la metodología.' },
-    technical: { title: 'Guías técnicas - Amusement Parks', description: 'Explora lifts, sujeciones, trenes, materiales y otros sistemas técnicos de las atracciones.' },
-    about: { title: 'Acerca de Amusement Parks — Proyecto y datos', description: 'Conoce el proyecto Amusement Parks, su objetivo y su enfoque cuidadoso de publicación de datos.' },
-    contact: { title: 'Contacto y solicitudes — Amusement Parks', description: 'Contacta con Amusement Parks por correo o deja un mensaje breve y protegido para los administradores.' },
-    versions: { title: 'Historial de versiones — Amusement Parks', description: 'Sigue el historial público de versiones de Amusement Parks con una nota breve por lanzamiento.' },
-    privacy: { title: 'Política de privacidad — Amusement Parks', description: 'Consulta cómo Amusement Parks gestiona privacidad, cookies, datos de autenticación y consentimiento analítico.' },
-    notFound: { title: 'Página no encontrada — Amusement Parks', description: 'La página solicitada no existe o ya no está disponible en Amusement Parks.' },
-    account: { title: 'Cuenta — Amusement Parks', description: 'Página privada de cuenta de usuario de Amusement Parks.' },
-    admin: { title: 'Administración — Amusement Parks', description: 'Página privada de administración de Amusement Parks.' },
+    manufacturers: { title: 'Fabricantes de atracciones - Amusement Parks Fun', description: 'Explora fabricantes de atracciones y coasters con su ficha pública, historia y enlaces útiles.' },
+    home: { title: 'Amusement Parks Fun — Explora parques, atracciones y destinos', description: 'Explora parques de ocio de todo el mundo: horarios, precios, tiempo, fotos, atracciones y guías prácticas para preparar tu visita.' },
+    parks: { title: 'Parques de ocio del mundo — Amusement Parks Fun', description: 'Consulta parques visibles, parques temáticos, acuáticos, zoológicos y resorts con información pública y mapa.' },
+    sitemap: { title: 'Mapa del sitio - Amusement Parks Fun', description: 'Explora el mapa público de Amusement Parks Fun con parques, mapas interactivos, guías técnicas y páginas de referencia.' },
+    rankings: { title: 'Clasificaciones — Amusement Parks Fun', description: 'Descubre parques, atracciones, restaurantes, hoteles y servicios valorados de forma constante por visitantes.' },
+    ratingMethodology: { title: 'Cómo se calculan las clasificaciones — Amusement Parks Fun', description: 'Conoce la escala, la puntuación bayesiana, los umbrales de prueba, las ponderaciones, los empates y el historial de la metodología.' },
+    technical: { title: 'Guías técnicas - Amusement Parks Fun', description: 'Explora lifts, sujeciones, trenes, materiales y otros sistemas técnicos de las atracciones.' },
+    about: { title: 'Acerca de Amusement Parks Fun — Proyecto y datos', description: 'Conoce el proyecto Amusement Parks Fun, su objetivo y su enfoque cuidadoso de publicación de datos.' },
+    contact: { title: 'Contacto y solicitudes — Amusement Parks Fun', description: 'Contacta con Amusement Parks Fun por correo o deja un mensaje breve y protegido para los administradores.' },
+    versions: { title: 'Historial de versiones — Amusement Parks Fun', description: 'Sigue el historial público de versiones de Amusement Parks Fun con una nota breve por lanzamiento.' },
+    privacy: { title: 'Política de privacidad — Amusement Parks Fun', description: 'Consulta cómo Amusement Parks Fun gestiona privacidad, cookies, datos de autenticación y consentimiento analítico.' },
+    notFound: { title: 'Página no encontrada — Amusement Parks Fun', description: 'La página solicitada no existe o ya no está disponible en Amusement Parks Fun.' },
+    account: { title: 'Cuenta — Amusement Parks Fun', description: 'Página privada de cuenta de usuario de Amusement Parks Fun.' },
+    admin: { title: 'Administración — Amusement Parks Fun', description: 'Página privada de administración de Amusement Parks Fun.' },
   },
   de: {
-    manufacturers: { title: 'Hersteller von Attraktionen - Amusement Parks', description: 'Durchsuche Hersteller von Attraktionen und Coastern mit Profil, Geschichte und nützlichen Links.' },
-    home: { title: 'Amusement Parks — Parks, Attraktionen und Reiseziele entdecken', description: 'Entdecke Freizeitparks, Attraktionen, Restaurants, Hotels und Branchenreferenzen weltweit.' },
-    parks: { title: 'Freizeitparks weltweit — Amusement Parks', description: 'Durchsuche sichtbare Freizeitparks, Themenparks, Wasserparks, Zoos und Resorts mit öffentlichen Details und Karte.' },
-    sitemap: { title: 'Seitenübersicht - Amusement Parks', description: 'Erkunde die öffentliche Sitemap von Amusement Parks mit Parks, interaktiven Karten, Technik-Guides und Referenzseiten.' },
-    rankings: { title: 'Ranglisten — Amusement Parks', description: 'Entdecke Parks, Attraktionen, Restaurants, Hotels und Services, die Besucher dauerhaft hoch bewerten.' },
-    ratingMethodology: { title: 'So werden Ranglisten berechnet — Amusement Parks', description: 'Verstehe Skala, bayesschen Wert, Evidenzschwellen, Parkgewichtung, Gleichstände und den Verlauf der Ranglisten-Methodik.' },
-    technical: { title: 'Technik-Guides - Amusement Parks', description: 'Entdecke Lifts, Rückhaltesysteme, Züge, Materialien und weitere technische Systeme von Attraktionen.' },
-    about: { title: 'Über Amusement Parks — Projekt und Datenansatz', description: 'Erfahre mehr über das Projekt Amusement Parks, seinen Zweck und seine sorgfältige Veröffentlichung von Daten.' },
-    contact: { title: 'Kontakt und Anfragen — Amusement Parks', description: 'Kontaktiere Amusement Parks per E-Mail oder sende eine kurze geschützte Nachricht an die Administration.' },
-    versions: { title: 'Versionsverlauf — Amusement Parks', description: 'Verfolge den öffentlichen Versionsverlauf von Amusement Parks mit kurzen Hinweisen je Version.' },
-    privacy: { title: 'Datenschutzerklärung — Amusement Parks', description: 'Lies, wie Amusement Parks Datenschutz, Cookies, Anmeldedaten und Analytics-Zustimmung verarbeitet.' },
-    notFound: { title: 'Seite nicht gefunden — Amusement Parks', description: 'Die angeforderte Seite existiert nicht oder ist auf Amusement Parks nicht mehr verfügbar.' },
-    account: { title: 'Konto — Amusement Parks', description: 'Private Kontoseite für Benutzer von Amusement Parks.' },
-    admin: { title: 'Adminbereich — Amusement Parks', description: 'Private Administrationsseite von Amusement Parks.' },
+    manufacturers: { title: 'Hersteller von Attraktionen - Amusement Parks Fun', description: 'Durchsuche Hersteller von Attraktionen und Coastern mit Profil, Geschichte und nützlichen Links.' },
+    home: { title: 'Amusement Parks Fun — Parks, Attraktionen und Reiseziele entdecken', description: 'Entdecke Freizeitparks weltweit: Öffnungszeiten, Preise, Wetter, Fotos, Attraktionen und praktische Guides für deinen Besuch.' },
+    parks: { title: 'Freizeitparks weltweit — Amusement Parks Fun', description: 'Durchsuche sichtbare Freizeitparks, Themenparks, Wasserparks, Zoos und Resorts mit öffentlichen Details und Karte.' },
+    sitemap: { title: 'Seitenübersicht - Amusement Parks Fun', description: 'Erkunde die öffentliche Sitemap von Amusement Parks Fun mit Parks, interaktiven Karten, Technik-Guides und Referenzseiten.' },
+    rankings: { title: 'Ranglisten — Amusement Parks Fun', description: 'Entdecke Parks, Attraktionen, Restaurants, Hotels und Services, die Besucher dauerhaft hoch bewerten.' },
+    ratingMethodology: { title: 'So werden Ranglisten berechnet — Amusement Parks Fun', description: 'Verstehe Skala, bayesschen Wert, Evidenzschwellen, Parkgewichtung, Gleichstände und den Verlauf der Ranglisten-Methodik.' },
+    technical: { title: 'Technik-Guides - Amusement Parks Fun', description: 'Entdecke Lifts, Rückhaltesysteme, Züge, Materialien und weitere technische Systeme von Attraktionen.' },
+    about: { title: 'Über Amusement Parks Fun — Projekt und Datenansatz', description: 'Erfahre mehr über das Projekt Amusement Parks Fun, seinen Zweck und seine sorgfältige Veröffentlichung von Daten.' },
+    contact: { title: 'Kontakt und Anfragen — Amusement Parks Fun', description: 'Kontaktiere Amusement Parks Fun per E-Mail oder sende eine kurze geschützte Nachricht an die Administration.' },
+    versions: { title: 'Versionsverlauf — Amusement Parks Fun', description: 'Verfolge den öffentlichen Versionsverlauf von Amusement Parks Fun mit kurzen Hinweisen je Version.' },
+    privacy: { title: 'Datenschutzerklärung — Amusement Parks Fun', description: 'Lies, wie Amusement Parks Fun Datenschutz, Cookies, Anmeldedaten und Analytics-Zustimmung verarbeitet.' },
+    notFound: { title: 'Seite nicht gefunden — Amusement Parks Fun', description: 'Die angeforderte Seite existiert nicht oder ist auf Amusement Parks Fun nicht mehr verfügbar.' },
+    account: { title: 'Konto — Amusement Parks Fun', description: 'Private Kontoseite für Benutzer von Amusement Parks Fun.' },
+    admin: { title: 'Adminbereich — Amusement Parks Fun', description: 'Private Administrationsseite von Amusement Parks Fun.' },
   },
   it: {
-    manufacturers: { title: 'Costruttori di attrazioni - Amusement Parks', description: 'Sfoglia costruttori di attrazioni e coaster con scheda pubblica, storia e link utili.' },
-    home: { title: 'Amusement Parks — Esplora parchi, attrazioni e destinazioni', description: 'Esplora parchi divertimento, attrazioni, ristoranti, hotel e riferimenti del settore in tutto il mondo.' },
-    parks: { title: 'Parchi divertimento nel mondo — Amusement Parks', description: 'Sfoglia parchi visibili, parchi a tema, acquatici, zoo e resort con informazioni pubbliche e mappa.' },
-    sitemap: { title: 'Mappa del sito - Amusement Parks', description: 'Esplora la mappa pubblica di Amusement Parks con parchi, mappe interattive, guide tecniche e pagine di riferimento.' },
-    rankings: { title: 'Classifiche — Amusement Parks', description: 'Scopri parchi, attrazioni, ristoranti, hotel e servizi valutati con continuità dai visitatori.' },
-    ratingMethodology: { title: 'Come vengono calcolate le classifiche — Amusement Parks', description: 'Comprendi scala, punteggio bayesiano, soglie di prova, pesi dei parchi, parità e cronologia della metodologia.' },
-    technical: { title: 'Guide tecniche - Amusement Parks', description: 'Esplora lift, sistemi di ritenuta, treni, materiali e altri sistemi tecnici delle attrazioni.' },
-    about: { title: 'Informazioni su Amusement Parks — Progetto e dati', description: 'Scopri il progetto Amusement Parks, il suo obiettivo e il suo approccio prudente alla pubblicazione dei dati.' },
-    contact: { title: 'Contatto — Amusement Parks', description: 'Contatta Amusement Parks via email o lascia un breve messaggio protetto agli amministratori.' },
-    versions: { title: 'Cronologia versioni — Amusement Parks', description: 'Segui la cronologia pubblica delle versioni di Amusement Parks con brevi note per ogni rilascio.' },
-    privacy: { title: 'Informativa sulla privacy — Amusement Parks', description: 'Leggi come Amusement Parks gestisce privacy, cookie, dati di autenticazione e consenso analytics.' },
-    notFound: { title: 'Pagina non trovata — Amusement Parks', description: 'La pagina richiesta non esiste o non è più disponibile su Amusement Parks.' },
-    account: { title: 'Area account — Amusement Parks', description: 'Pagina privata dell’account utente Amusement Parks.' },
-    admin: { title: 'Amministrazione — Amusement Parks', description: 'Pagina privata di amministrazione Amusement Parks.' },
+    manufacturers: { title: 'Costruttori di attrazioni - Amusement Parks Fun', description: 'Sfoglia costruttori di attrazioni e coaster con scheda pubblica, storia e link utili.' },
+    home: { title: 'Amusement Parks Fun — Esplora parchi, attrazioni e destinazioni', description: 'Esplora parchi divertimento in tutto il mondo: orari, prezzi, meteo, foto, attrazioni e guide pratiche per preparare la tua visita.' },
+    parks: { title: 'Parchi divertimento nel mondo — Amusement Parks Fun', description: 'Sfoglia parchi visibili, parchi a tema, acquatici, zoo e resort con informazioni pubbliche e mappa.' },
+    sitemap: { title: 'Mappa del sito - Amusement Parks Fun', description: 'Esplora la mappa pubblica di Amusement Parks Fun con parchi, mappe interattive, guide tecniche e pagine di riferimento.' },
+    rankings: { title: 'Classifiche — Amusement Parks Fun', description: 'Scopri parchi, attrazioni, ristoranti, hotel e servizi valutati con continuità dai visitatori.' },
+    ratingMethodology: { title: 'Come vengono calcolate le classifiche — Amusement Parks Fun', description: 'Comprendi scala, punteggio bayesiano, soglie di prova, pesi dei parchi, parità e cronologia della metodologia.' },
+    technical: { title: 'Guide tecniche - Amusement Parks Fun', description: 'Esplora lift, sistemi di ritenuta, treni, materiali e altri sistemi tecnici delle attrazioni.' },
+    about: { title: 'Informazioni su Amusement Parks Fun — Progetto e dati', description: 'Scopri il progetto Amusement Parks Fun, il suo obiettivo e il suo approccio prudente alla pubblicazione dei dati.' },
+    contact: { title: 'Contatto — Amusement Parks Fun', description: 'Contatta Amusement Parks Fun via email o lascia un breve messaggio protetto agli amministratori.' },
+    versions: { title: 'Cronologia versioni — Amusement Parks Fun', description: 'Segui la cronologia pubblica delle versioni di Amusement Parks Fun con brevi note per ogni rilascio.' },
+    privacy: { title: 'Informativa sulla privacy — Amusement Parks Fun', description: 'Leggi come Amusement Parks Fun gestisce privacy, cookie, dati di autenticazione e consenso analytics.' },
+    notFound: { title: 'Pagina non trovata — Amusement Parks Fun', description: 'La pagina richiesta non esiste o non è più disponibile su Amusement Parks Fun.' },
+    account: { title: 'Area account — Amusement Parks Fun', description: 'Pagina privata dell’account utente Amusement Parks Fun.' },
+    admin: { title: 'Amministrazione — Amusement Parks Fun', description: 'Pagina privata di amministrazione Amusement Parks Fun.' },
   },
   pl: {
-    manufacturers: { title: 'Producenci atrakcji - Amusement Parks', description: 'Przeglądaj producentów atrakcji i coasterów z publicznym profilem, historią i przydatnymi linkami.' },
-    home: { title: 'Amusement Parks — Odkrywaj parki, atrakcje i kierunki', description: 'Odkrywaj parki rozrywki, atrakcje, restauracje, hotele i referencje branżowe na całym świecie.' },
-    parks: { title: 'Parki rozrywki na świecie — Amusement Parks', description: 'Przeglądaj widoczne parki rozrywki, parki tematyczne, wodne, zoo i resorty z publicznymi informacjami oraz mapą.' },
-    sitemap: { title: 'Mapa strony - Amusement Parks', description: 'Przeglądaj publiczną mapę Amusement Parks z parkami, interaktywnymi mapami, przewodnikami technicznymi i stronami referencyjnymi.' },
-    rankings: { title: 'Rankingi — Amusement Parks', description: 'Odkrywaj parki, atrakcje, restauracje, hotele i usługi stale wysoko oceniane przez odwiedzających.' },
-    ratingMethodology: { title: 'Jak obliczamy rankingi — Amusement Parks', description: 'Poznaj skalę ocen, wynik bayesowski, progi dowodów, wagi parków, remisy i historię metodologii.' },
-    technical: { title: 'Przewodniki techniczne - Amusement Parks', description: 'Poznaj windy, zabezpieczenia, pociągi, materiały i inne systemy techniczne atrakcji.' },
-    about: { title: 'O Amusement Parks — Projekt i dane', description: 'Poznaj projekt Amusement Parks, jego cel oraz ostrożne podejście do publikacji danych.' },
-    contact: { title: 'Kontakt i zgłoszenia — Amusement Parks', description: 'Skontaktuj się z Amusement Parks e-mailem lub zostaw krótką chronioną wiadomość dla administratorów.' },
-    versions: { title: 'Historia wersji — Amusement Parks', description: 'Śledź publiczną historię wersji Amusement Parks z krótkimi notatkami dla każdego wydania.' },
-    privacy: { title: 'Polityka prywatności — Amusement Parks', description: 'Sprawdź, jak Amusement Parks zarządza prywatnością, cookies, danymi logowania i zgodą analityczną.' },
-    notFound: { title: 'Nie znaleziono strony — Amusement Parks', description: 'Żądana strona nie istnieje albo nie jest już dostępna w Amusement Parks.' },
-    account: { title: 'Konto użytkownika — Amusement Parks', description: 'Prywatna strona konta użytkownika Amusement Parks.' },
-    admin: { title: 'Administracja — Amusement Parks', description: 'Prywatna strona administracyjna Amusement Parks.' },
+    manufacturers: { title: 'Producenci atrakcji - Amusement Parks Fun', description: 'Przeglądaj producentów atrakcji i coasterów z publicznym profilem, historią i przydatnymi linkami.' },
+    home: { title: 'Amusement Parks Fun — Odkrywaj parki, atrakcje i kierunki', description: 'Odkrywaj parki rozrywki na całym świecie: godziny otwarcia, ceny, pogoda, zdjęcia, atrakcje i praktyczne przewodniki do planowania wizyty.' },
+    parks: { title: 'Parki rozrywki na świecie — Amusement Parks Fun', description: 'Przeglądaj widoczne parki rozrywki, parki tematyczne, wodne, zoo i resorty z publicznymi informacjami oraz mapą.' },
+    sitemap: { title: 'Mapa strony - Amusement Parks Fun', description: 'Przeglądaj publiczną mapę Amusement Parks Fun z parkami, interaktywnymi mapami, przewodnikami technicznymi i stronami referencyjnymi.' },
+    rankings: { title: 'Rankingi — Amusement Parks Fun', description: 'Odkrywaj parki, atrakcje, restauracje, hotele i usługi stale wysoko oceniane przez odwiedzających.' },
+    ratingMethodology: { title: 'Jak obliczamy rankingi — Amusement Parks Fun', description: 'Poznaj skalę ocen, wynik bayesowski, progi dowodów, wagi parków, remisy i historię metodologii.' },
+    technical: { title: 'Przewodniki techniczne - Amusement Parks Fun', description: 'Poznaj windy, zabezpieczenia, pociągi, materiały i inne systemy techniczne atrakcji.' },
+    about: { title: 'O Amusement Parks Fun — Projekt i dane', description: 'Poznaj projekt Amusement Parks Fun, jego cel oraz ostrożne podejście do publikacji danych.' },
+    contact: { title: 'Kontakt i zgłoszenia — Amusement Parks Fun', description: 'Skontaktuj się z Amusement Parks Fun e-mailem lub zostaw krótką chronioną wiadomość dla administratorów.' },
+    versions: { title: 'Historia wersji — Amusement Parks Fun', description: 'Śledź publiczną historię wersji Amusement Parks Fun z krótkimi notatkami dla każdego wydania.' },
+    privacy: { title: 'Polityka prywatności — Amusement Parks Fun', description: 'Sprawdź, jak Amusement Parks Fun zarządza prywatnością, cookies, danymi logowania i zgodą analityczną.' },
+    notFound: { title: 'Nie znaleziono strony — Amusement Parks Fun', description: 'Żądana strona nie istnieje albo nie jest już dostępna w Amusement Parks Fun.' },
+    account: { title: 'Konto użytkownika — Amusement Parks Fun', description: 'Prywatna strona konta użytkownika Amusement Parks Fun.' },
+    admin: { title: 'Administracja — Amusement Parks Fun', description: 'Prywatna strona administracyjna Amusement Parks Fun.' },
   },
   nl: {
-    manufacturers: { title: 'Attractiebouwers - Amusement Parks', description: 'Bekijk attractie- en coasterbouwers met publiek profiel, geschiedenis en nuttige links.' },
-    home: { title: 'Amusement Parks — Ontdek parken, attracties en bestemmingen', description: 'Ontdek pretparken, attracties, restaurants, hotels en brancheverwijzingen over de hele wereld.' },
-    parks: { title: 'Pretparken wereldwijd — Amusement Parks', description: 'Bekijk zichtbare pretparken, themaparken, waterparken, dierentuinen en resorts met publieke info en kaart.' },
-    sitemap: { title: 'Websitekaart - Amusement Parks', description: 'Bekijk de publieke sitemap van Amusement Parks met parken, interactieve kaarten, technische gidsen en referentiepagina’s.' },
-    rankings: { title: 'Ranglijsten — Amusement Parks', description: 'Ontdek parken, attracties, restaurants, hotels en services die bezoekers blijvend hoog beoordelen.' },
-    ratingMethodology: { title: 'Hoe ranglijsten worden berekend — Amusement Parks', description: 'Begrijp de schaal, Bayesiaanse score, bewijsdrempels, parkweging, gelijke standen en geschiedenis van de methodologie.' },
-    technical: { title: 'Technische gidsen - Amusement Parks', description: 'Ontdek liften, beugels, treinen, materialen en andere technische systemen van attracties.' },
-    about: { title: 'Over Amusement Parks — Project en data-aanpak', description: 'Lees meer over het Amusement Parks-project, het doel en de zorgvuldige aanpak voor datapublicatie.' },
-    contact: { title: 'Contact opnemen — Amusement Parks', description: 'Neem contact op met Amusement Parks per e-mail of laat een kort beschermd bericht achter voor de beheerders.' },
-    versions: { title: 'Versiegeschiedenis — Amusement Parks', description: 'Volg de publieke versiegeschiedenis van Amusement Parks met korte notities per release.' },
-    privacy: { title: 'Privacybeleid — Amusement Parks', description: 'Lees hoe Amusement Parks omgaat met privacy, cookies, authenticatiegegevens en analytics-toestemming.' },
-    notFound: { title: 'Pagina niet gevonden — Amusement Parks', description: 'De gevraagde pagina bestaat niet of is niet meer beschikbaar op Amusement Parks.' },
-    account: { title: 'Gebruikersaccount — Amusement Parks', description: 'Privé-accountpagina voor gebruikers van Amusement Parks.' },
-    admin: { title: 'Administratie — Amusement Parks', description: 'Privé-administratiepagina van Amusement Parks.' },
+    manufacturers: { title: 'Attractiebouwers - Amusement Parks Fun', description: 'Bekijk attractie- en coasterbouwers met publiek profiel, geschiedenis en nuttige links.' },
+    home: { title: 'Amusement Parks Fun — Ontdek parken, attracties en bestemmingen', description: 'Ontdek pretparken over de hele wereld: openingstijden, prijzen, weer, foto\'s, attracties en praktische gidsen voor je bezoek.' },
+    parks: { title: 'Pretparken wereldwijd — Amusement Parks Fun', description: 'Bekijk zichtbare pretparken, themaparken, waterparken, dierentuinen en resorts met publieke info en kaart.' },
+    sitemap: { title: 'Websitekaart - Amusement Parks Fun', description: 'Bekijk de publieke sitemap van Amusement Parks Fun met parken, interactieve kaarten, technische gidsen en referentiepagina’s.' },
+    rankings: { title: 'Ranglijsten — Amusement Parks Fun', description: 'Ontdek parken, attracties, restaurants, hotels en services die bezoekers blijvend hoog beoordelen.' },
+    ratingMethodology: { title: 'Hoe ranglijsten worden berekend — Amusement Parks Fun', description: 'Begrijp de schaal, Bayesiaanse score, bewijsdrempels, parkweging, gelijke standen en geschiedenis van de methodologie.' },
+    technical: { title: 'Technische gidsen - Amusement Parks Fun', description: 'Ontdek liften, beugels, treinen, materialen en andere technische systemen van attracties.' },
+    about: { title: 'Over Amusement Parks Fun — Project en data-aanpak', description: 'Lees meer over het Amusement Parks Fun-project, het doel en de zorgvuldige aanpak voor datapublicatie.' },
+    contact: { title: 'Contact opnemen — Amusement Parks Fun', description: 'Neem contact op met Amusement Parks Fun per e-mail of laat een kort beschermd bericht achter voor de beheerders.' },
+    versions: { title: 'Versiegeschiedenis — Amusement Parks Fun', description: 'Volg de publieke versiegeschiedenis van Amusement Parks Fun met korte notities per release.' },
+    privacy: { title: 'Privacybeleid — Amusement Parks Fun', description: 'Lees hoe Amusement Parks Fun omgaat met privacy, cookies, authenticatiegegevens en analytics-toestemming.' },
+    notFound: { title: 'Pagina niet gevonden — Amusement Parks Fun', description: 'De gevraagde pagina bestaat niet of is niet meer beschikbaar op Amusement Parks Fun.' },
+    account: { title: 'Gebruikersaccount — Amusement Parks Fun', description: 'Privé-accountpagina voor gebruikers van Amusement Parks Fun.' },
+    admin: { title: 'Administratie — Amusement Parks Fun', description: 'Privé-administratiepagina van Amusement Parks Fun.' },
   },
   pt: {
-    manufacturers: { title: 'Fabricantes de atrações - Amusement Parks', description: 'Explore fabricantes de atrações e coasters com perfil público, história e links úteis.' },
-    home: { title: 'Amusement Parks — Explore parques, atrações e destinos', description: 'Explore parques de diversão, atrações, restaurantes, hotéis e referências do setor em todo o mundo.' },
-    parks: { title: 'Parques de diversão no mundo — Amusement Parks', description: 'Veja parques visíveis, parques temáticos, aquáticos, zoológicos e resorts com informações públicas e mapa.' },
-    sitemap: { title: 'Mapa do site - Amusement Parks', description: 'Explora o mapa público do Amusement Parks com parques, mapas interativos, guias técnicos e páginas de referência.' },
-    rankings: { title: 'Classificações — Amusement Parks', description: 'Descubra parques, atrações, restaurantes, hotéis e serviços avaliados de forma consistente pelos visitantes.' },
-    ratingMethodology: { title: 'Como são calculadas as classificações — Amusement Parks', description: 'Compreende a escala, a pontuação bayesiana, os limiares de prova, os pesos dos parques, os empates e o histórico da metodologia.' },
-    technical: { title: 'Guias técnicos - Amusement Parks', description: 'Explora lifts, retenções, trens, materiais e outros sistemas técnicos das atrações.' },
-    about: { title: 'Sobre o Amusement Parks — Projeto e dados', description: 'Conheça o projeto Amusement Parks, seu objetivo e sua abordagem cuidadosa de publicação de dados.' },
-    contact: { title: 'Contacto e pedidos — Amusement Parks', description: 'Contacte o Amusement Parks por email ou deixe uma mensagem curta e protegida para a administração.' },
-    versions: { title: 'Histórico de versões — Amusement Parks', description: 'Acompanhe o histórico público de versões do Amusement Parks com notas curtas por lançamento.' },
-    privacy: { title: 'Política de privacidade — Amusement Parks', description: 'Leia como o Amusement Parks trata privacidade, cookies, dados de autenticação e consentimento analítico.' },
-    notFound: { title: 'Página não encontrada — Amusement Parks', description: 'A página solicitada não existe ou já não está disponível no Amusement Parks.' },
-    account: { title: 'Conta — Amusement Parks', description: 'Página privada da conta de usuário do Amusement Parks.' },
-    admin: { title: 'Administração — Amusement Parks', description: 'Página privada de administração do Amusement Parks.' },
+    manufacturers: { title: 'Fabricantes de atrações - Amusement Parks Fun', description: 'Explore fabricantes de atrações e coasters com perfil público, história e links úteis.' },
+    home: { title: 'Amusement Parks Fun — Explore parques, atrações e destinos', description: 'Explore parques de diversão em todo o mundo: horários, preços, meteorologia, fotos, atrações e guias práticos para preparar a tua visita.' },
+    parks: { title: 'Parques de diversão no mundo — Amusement Parks Fun', description: 'Veja parques visíveis, parques temáticos, aquáticos, zoológicos e resorts com informações públicas e mapa.' },
+    sitemap: { title: 'Mapa do site - Amusement Parks Fun', description: 'Explora o mapa público do Amusement Parks Fun com parques, mapas interativos, guias técnicos e páginas de referência.' },
+    rankings: { title: 'Classificações — Amusement Parks Fun', description: 'Descubra parques, atrações, restaurantes, hotéis e serviços avaliados de forma consistente pelos visitantes.' },
+    ratingMethodology: { title: 'Como são calculadas as classificações — Amusement Parks Fun', description: 'Compreende a escala, a pontuação bayesiana, os limiares de prova, os pesos dos parques, os empates e o histórico da metodologia.' },
+    technical: { title: 'Guias técnicos - Amusement Parks Fun', description: 'Explora lifts, retenções, trens, materiais e outros sistemas técnicos das atrações.' },
+    about: { title: 'Sobre o Amusement Parks Fun — Projeto e dados', description: 'Conheça o projeto Amusement Parks Fun, seu objetivo e sua abordagem cuidadosa de publicação de dados.' },
+    contact: { title: 'Contacto e pedidos — Amusement Parks Fun', description: 'Contacte o Amusement Parks Fun por email ou deixe uma mensagem curta e protegida para a administração.' },
+    versions: { title: 'Histórico de versões — Amusement Parks Fun', description: 'Acompanhe o histórico público de versões do Amusement Parks Fun com notas curtas por lançamento.' },
+    privacy: { title: 'Política de privacidade — Amusement Parks Fun', description: 'Leia como o Amusement Parks Fun trata privacidade, cookies, dados de autenticação e consentimento analítico.' },
+    notFound: { title: 'Página não encontrada — Amusement Parks Fun', description: 'A página solicitada não existe ou já não está disponível no Amusement Parks Fun.' },
+    account: { title: 'Conta — Amusement Parks Fun', description: 'Página privada da conta de usuário do Amusement Parks Fun.' },
+    admin: { title: 'Administração — Amusement Parks Fun', description: 'Página privada de administração do Amusement Parks Fun.' },
   },
 };
 
@@ -2196,14 +2243,21 @@ export class SeoService {
     const locationLabel: string = this.buildParkDetailLocationLabel(park, normalizedLanguage);
     const lifecycleStatus: NonOperatingParkStatus | null = park.status === 'Operating' ? null : park.status;
     const lifecycleStatusLabel: string | null = lifecycleStatus ? lifecycleCopy.statusLabels[lifecycleStatus] : null;
+    const intentionKeys: ParkDetailIntentionKey[] = lifecycleStatusLabel
+      ? []
+      : this.resolveParkDetailIntentionKeys(park);
+    const intentionsLabel: string | null = intentionKeys.length > 0
+      ? this.joinParkDetailIntentions(intentionKeys, normalizedLanguage)
+      : null;
     const title: string = lifecycleStatusLabel
       ? lifecycleCopy.title(park.name, locationLabel, lifecycleStatusLabel)
-      : copy.title(park.name, locationLabel);
+      : this.buildParkDetailTitle(copy, park.name, locationLabel, intentionKeys, normalizedLanguage);
     const descriptionFallback: string = lifecycleStatusLabel
       ? lifecycleCopy.description(park.name, locationLabel, lifecycleStatusLabel)
-      : copy.description(park.name, locationLabel);
+      : copy.description(park.name, locationLabel, intentionsLabel);
     const descriptionSource: string | null = lifecycleStatusLabel ? null : park.description;
     const description: string = truncateSeoText(normalizeSeoDescription(descriptionSource, descriptionFallback), 160);
+    const imageUrl: string | undefined = this.resolveImageIdAbsoluteUrl(this.resolveParkDetailSocialImageId(park, socialImageId)) ?? undefined;
 
     this.apply({
       title: `${title} — ${SITE_NAME}`,
@@ -2211,9 +2265,9 @@ export class SeoService {
       canonicalUrl: this.canonicalUrlService.buildCanonicalFromCurrentUrl(seoUrl),
       robots: 'index,follow',
       alternates: this.hreflangService.buildAlternates(seoUrl),
-      imageUrl: this.resolveImageIdAbsoluteUrl(this.resolveParkDetailSocialImageId(park, socialImageId)) ?? undefined,
+      imageUrl,
       imageAlt: park.name,
-      jsonLd: this.buildParkDetailJsonLd(park, seoUrl, description)
+      jsonLd: this.buildParkDetailJsonLd(park, seoUrl, description, imageUrl)
     });
   }
 
@@ -2364,7 +2418,7 @@ export class SeoService {
     const normalizedLanguage: string = this.normalizeLanguage(language);
     const copy: CommentsSeoCopy = COMMENTS_SEO_COPY[normalizedLanguage] ?? COMMENTS_SEO_COPY[SEO_DEFAULT_LANGUAGE];
     const seoUrl: string = this.resolveSeoUrl(url, canonicalPath);
-    const targetName: string = this.normalizeOptionalText(thread.targetName) ?? 'Amusement Parks';
+    const targetName: string = this.normalizeOptionalText(thread.targetName) ?? 'Amusement Parks Fun';
     const officialBody: string = resolveLocalizedText(
       thread.comments.find((comment) => comment.isOfficial)?.bodies,
       normalizedLanguage,
@@ -3176,6 +3230,74 @@ export class SeoService {
       .join(', ');
   }
 
+  private resolveParkDetailIntentionKeys(park: ParkDetailViewModel): ParkDetailIntentionKey[] {
+    // An intention is only advertised when the underlying data really exists on the
+    // park page itself: current priced offers for prices (the pricing link is only
+    // built then), a loaded opening hours calendar for opening hours and a loaded
+    // forecast with at least one day for the weather.
+    const intentionKeys: ParkDetailIntentionKey[] = [];
+
+    if (park.openingHoursLink && park.hasOpeningHoursData) {
+      intentionKeys.push('openingHours');
+    }
+
+    if (park.pricingLink) {
+      intentionKeys.push('pricing');
+    }
+
+    if (park.weatherLink && park.hasWeatherForecast) {
+      intentionKeys.push('weather');
+    }
+
+    return intentionKeys;
+  }
+
+  private joinParkDetailIntentions(intentionKeys: ParkDetailIntentionKey[], language: string): string {
+    const copy: ParkDetailIntentionsCopy = PARK_DETAIL_INTENTIONS_COPY[language]
+      ?? PARK_DETAIL_INTENTIONS_COPY[SEO_DEFAULT_LANGUAGE];
+    const words: string[] = intentionKeys.map((intentionKey: ParkDetailIntentionKey): string => copy[intentionKey]);
+
+    if (words.length === 1) {
+      return words[0];
+    }
+
+    return `${words.slice(0, -1).join(', ')} ${copy.conjunction} ${words[words.length - 1]}`;
+  }
+
+  private buildParkDetailTitle(
+    copy: ParkDetailSeoCopy,
+    parkName: string,
+    locationLabel: string,
+    intentionKeys: ParkDetailIntentionKey[],
+    language: string
+  ): string {
+    if (intentionKeys.length === 0) {
+      return copy.title(parkName, locationLabel);
+    }
+
+    const brandSuffix: string = ` — ${SITE_NAME}`;
+    const activeIntentionKeys: ParkDetailIntentionKey[] = [...intentionKeys];
+    let activeLocationLabel: string = locationLabel;
+
+    while (activeIntentionKeys.length > 0) {
+      const intentionsLabel: string = this.joinParkDetailIntentions(activeIntentionKeys, language);
+      const candidate: string = copy.intentionsTitle(parkName, activeLocationLabel, intentionsLabel);
+
+      if (candidate.length + brandSuffix.length <= PARK_DETAIL_TITLE_MAX_LENGTH) {
+        return candidate;
+      }
+
+      if (activeLocationLabel) {
+        activeLocationLabel = '';
+        continue;
+      }
+
+      activeIntentionKeys.pop();
+    }
+
+    return copy.title(parkName, locationLabel);
+  }
+
   private buildParkDetailLocationLabel(park: ParkDetailViewModel, language: string): string {
     const city: string | null = this.normalizeOptionalText(park.city);
     const country: string | null = this.normalizeOptionalText(park.countryName ?? park.countryCode);
@@ -3360,7 +3482,7 @@ export class SeoService {
       ?? this.normalizeOptionalText(park.primaryPhoto?.imageId);
   }
 
-  private buildParkDetailJsonLd(park: ParkDetailViewModel, url: string, seoDescription: string): unknown[] {
+  private buildParkDetailJsonLd(park: ParkDetailViewModel, url: string, seoDescription: string, imageUrl: string | undefined): unknown[] {
     const canonicalUrl: string = this.canonicalUrlService.buildCanonicalFromCurrentUrl(url);
     const language: string = this.resolveLanguageFromUrl(url);
     const jsonLd: unknown[] = [this.buildBreadcrumbJsonLd([
@@ -3379,6 +3501,10 @@ export class SeoService {
     const description: string = normalizeSeoText(seoDescription, '');
     if (description) {
       parkJsonLd['description'] = truncateSeoText(description, 300);
+    }
+
+    if (imageUrl) {
+      parkJsonLd['image'] = imageUrl;
     }
 
     parkJsonLd['additionalProperty'] = {
@@ -4414,14 +4540,40 @@ export class SeoService {
 
   private buildStaticRouteData(routeKey: string, language: string, url: string, robots: SeoRouteData['robots']): SeoRouteData {
     const copy: StaticSeoCopy = this.resolveStaticCopy(routeKey, language);
-
-    return {
+    const routeData: SeoRouteData = {
       title: copy.title,
       description: copy.description,
       canonicalUrl: this.canonicalUrlService.buildCanonicalFromCurrentUrl(url),
       robots,
       alternates: this.hreflangService.buildAlternates(url),
     };
+
+    if (routeKey === 'home') {
+      routeData.jsonLd = this.buildSiteJsonLd(language);
+    }
+
+    return routeData;
+  }
+
+  private buildSiteJsonLd(language: string): unknown[] {
+    const siteUrl: string = this.canonicalUrlService.buildAbsoluteUrl('/');
+
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: SITE_NAME,
+        url: siteUrl,
+        inLanguage: language
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: SITE_NAME,
+        url: siteUrl,
+        logo: this.canonicalUrlService.buildAbsoluteUrl(DEFAULT_SOCIAL_IMAGE_PATH)
+      }
+    ];
   }
 
   private resolveStaticCopy(routeKey: string, language: string): StaticSeoCopy {

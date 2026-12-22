@@ -171,3 +171,17 @@ Compteurs attendus a la regeneration, mesures le 19 decembre 2026 sur l'API publ
 | Fiches parcs | moyenne 4,6 photos (mediane 5, max 10), plus le logo quand il existe, soit environ 5,5 par fiche | environ 14 000 (326 fiches x 8 langues) |
 | Fiches elements indexables | moyenne 1,22 (mediane 1, max 4, 20 % sans image) | environ 55 000 (44 830 URL) |
 | Total | | environ 69 000 entrees `image:image`, soit environ +10 Mio sur l'ensemble du snapshot |
+
+## Lot marque, titres et taux de clic — PR 1 (fondation)
+
+Objectif : rendre la marque et l'intention visibles dans les resultats de recherche, sans rien promettre que les donnees ne portent pas. Aucun compteur d'URL ne change ; les regles d'indexation, de canonical et de hreflang des lots precedents sont inchangees, et **aucune regeneration du snapshot sitemap n'est requise** (les titres et descriptions sont rendus par le front, pas par le snapshot).
+
+Regles appliquees par cette PR :
+
+- **Marque** : le nom du site affiche dans les metadonnees est `Amusement Parks Fun` (constante `SITE_NAME` du service SEO frontal) : suffixe de titre de toutes les pages, `og:site_name`, titre par defaut de l'application et textes SEO statiques des 8 langues.
+- **Fiche parc** : le nom du parc reste en tete de titre. Le titre annonce une intention seulement quand la donnee correspondante existe reellement sur la fiche elle-meme : tarifs seulement si des offres tarifaires en cours existent (le lien tarifs du modele de vue n'est construit que dans ce cas), horaires seulement si un calendrier d'ouverture exploitable est charge sur la fiche, meteo seulement si une prevision d'au moins un jour est chargee. Titre obtenu : `Nom du parc, lieu : horaires, tarifs et meteo — Amusement Parks Fun` (exemple FR ; memes gabarits dans les 8 langues, ordre fixe horaires, tarifs, meteo). Si le titre complet depasse 78 caracteres, le lieu est retire, puis les intentions sont retirees de la fin (meteo d'abord) ; a defaut, le titre « guide » historique s'applique. La description de repli de la fiche reprend les memes intentions ; quand le parc a une vraie description, c'est elle qui est utilisee, inchangee.
+- **Parcs non en exploitation** : le titre et la description restent centres sur le statut de cycle de vie, sans intention horaires/tarifs/meteo.
+- **JSON-LD accueil** : la page d'accueil publie en plus `WebSite` (nom, URL racine, langue) et `Organization` (nom, URL racine, logo par defaut). Aucun `sameAs` : aucune URL sociale verifiee n'est portee par le code frontal.
+- **JSON-LD fiche parc** : le document du parc gagne `image` quand une photo principale (ou l'image sociale fournie par la page) existe, avec l'URL publique du binaire, la meme que celle declaree par l'extension image des sitemaps (la variante social-preview reste reservee aux balises Open Graph). Toujours aucune donnee inventee : pas d'`openingHoursSpecification` a ce stade, le contrat SEO de la page horaires ne transporte pas encore les regles hebdomadaires structurees.
+
+Suite du lot (PR suivantes) : harmonisation des titres et descriptions des sous-pages parc (horaires, tarifs, meteo, photos, elements, zones) et des pages pays/listes, puis JSON-LD avance (`openingHoursSpecification` depuis les regles hebdomadaires reelles, `Article` complet).

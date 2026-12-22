@@ -63,6 +63,31 @@ describe('mapParkToDetailViewModel lifecycle actions', () => {
     expect(mapParkToDetailViewModel(plannedPark, 'en').pricingLink).toBeNull();
   });
 
+  it('carries the opening hours and weather data flags through to the view model', () => {
+    const defaultViewModel = mapParkToDetailViewModel(operatingPark, 'en');
+    expect(defaultViewModel.hasOpeningHoursData).toBe(false);
+    expect(defaultViewModel.hasWeatherForecast).toBe(false);
+
+    const viewModelWithData = mapParkToDetailViewModel(
+      operatingPark,
+      'en',
+      {},
+      {},
+      [],
+      [],
+      [],
+      null,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    );
+    expect(viewModelWithData.hasOpeningHoursData).toBe(true);
+    expect(viewModelWithData.hasWeatherForecast).toBe(true);
+  });
+
   it('uses a published park photo as hero and keeps the logo only as fallback', () => {
     const parkWithLogo: Park = { ...operatingPark, currentLogoImageId: 'logo-1' };
     const photo: ImageDto = {
