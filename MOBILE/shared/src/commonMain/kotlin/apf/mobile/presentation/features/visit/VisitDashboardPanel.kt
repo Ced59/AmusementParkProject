@@ -29,7 +29,11 @@ internal fun VisitDashboardPanel(holder: VisitDashboardStateHolder, onOpenVisit:
     val sessionHolder = holder.sessionHolder ?: return
     val sessionState by sessionHolder.state.collectAsState()
     val dashboard by holder.state.collectAsState()
-    LaunchedEffect(holder) { holder.load() }
+    // Every (re)appearance of the dashboard reloads the session if
+    // needed and re-reads the pack state: a download, removal or expiry
+    // that happened elsewhere in the shell must not leave a stale
+    // snapshot on Home (IMP-028 review).
+    LaunchedEffect(holder) { holder.load(); holder.refreshPack() }
     val session = sessionState.session
     if (session == null && !sessionState.failed) return
     ApfPanel(Modifier.testTag("visit:dashboard")) {

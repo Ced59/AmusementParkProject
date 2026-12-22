@@ -42,7 +42,15 @@ internal class VisitSessionStateHolder(
                 is CatalogResult.Data -> mutable.update {
                     it.copy(session = result.value, loaded = true, failed = false)
                 }
-                else -> mutable.update { it.copy(loaded = true, failed = true) }
+                // A failed read does NOT latch `loaded` (IMP-028 review):
+                // since IMP-028 this holder lives for the whole shell, so
+                // a transient failure must stay retryable — any surface
+                // calling load() again (on recomposition, on return) runs
+                // the read again instead of the failure becoming permanent
+                // until process death. `loaded` only ever means « a read
+                // succeeded », which is also what gates the start action:
+                // no start is offered on an unread store.
+                else -> mutable.update { it.copy(failed = true) }
             }
         }
     }

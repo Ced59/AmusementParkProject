@@ -78,6 +78,33 @@ class VisitDashboardStateHolderTest {
         dashboard.close()
     }
 
+    @Test fun refreshPackPicksUpDownloadAndRemovalDuringShellLifetime() = runTest {
+        // IMP-028 review: load() reads the pack once, but the pack can
+        // change while the shell lives — refreshPack() (called whenever
+        // the dashboard becomes visible again) must pick the change up.
+        val port = Port(copy = null)
+        val dashboard = VisitDashboardStateHolder(port, this)
+        dashboard.load()
+        assertEquals(VisitPackState.ABSENT, dashboard.state.value.packState)
+        assertEquals(1, port.installedReads)
+        // Download completed elsewhere in the shell.
+        port.copy = OfflineInstalledCopy("fr", "2027-01-01T00:00:00Z", true)
+        dashboard.refreshPack()
+        assertEquals(VisitPackState.READY, dashboard.state.value.packState)
+        assertEquals("2027-01-01T00:00:00Z", dashboard.state.value.packExpiresAtUtc)
+        assertEquals(2, port.installedReads)
+        // Plain load() still never re-reads: its one-shot contract stands.
+        dashboard.load()
+        assertEquals(2, port.installedReads)
+        // Removal is picked up the same way.
+        port.copy = null
+        dashboard.refreshPack()
+        assertEquals(VisitPackState.ABSENT, dashboard.state.value.packState)
+        assertNull(dashboard.state.value.packExpiresAtUtc)
+        assertEquals(3, port.installedReads)
+        dashboard.close()
+    }
+
     @Test fun dashboardActionsFlowThroughTheSharedSessionHolder() = runTest {
         val visits = Visits()
         visits.start(VisitTarget.park("le-fleury"))
