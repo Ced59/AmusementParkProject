@@ -12,7 +12,7 @@ import { Park } from '@app/models/parks/park';
 import { ParkDetailSummary } from '@app/models/parks/park-detail-summary';
 import { LocalizedItem } from '@app/models/shared/localized-item';
 import { TranslationService } from '@app/services/translation.service';
-import { SeoService } from '@core/seo/seo.service';
+import { ParkPricingSeoSummary, SeoService } from '@core/seo/seo.service';
 import { anonymousHttpOptions } from '@core/http/auth/anonymous-http-options';
 import { hasHttpStatus } from '@core/http/http-error-status.helpers';
 import { SsrHttpStatusService } from '@core/ssr/ssr-http-status.service';
@@ -139,7 +139,8 @@ export class ParkPricingPageComponent implements OnInit {
         this.router.url,
         offerCount,
         data.parkImageId,
-        buildPublicRoutePath(buildPublicParkPricingRouteCommands(routeTarget)));
+        buildPublicRoutePath(buildPublicParkPricingRouteCommands(routeTarget)),
+        data.pricing ? this.buildPricingSeoSummary(data.pricing) : null);
     });
   }
 
@@ -422,6 +423,31 @@ export class ParkPricingPageComponent implements OnInit {
         return EMPTY;
       })
     );
+  }
+
+  private buildPricingSeoSummary(pricing: ParkPricing): ParkPricingSeoSummary {
+    let lowestAdmissionAmount: number | null = null;
+
+    for (const offer of pricing.admissionOffers) {
+      const price: ParkPriceValue | null | undefined = offer.onlinePrice ?? offer.gatePrice;
+      const amount: number | null = price?.mode === 'Fixed'
+        ? price.amount ?? null
+        : price?.mode === 'Range'
+          ? price.minimumAmount ?? null
+          : null;
+
+      if (amount !== null && Number.isFinite(amount) && amount > 0
+        && (lowestAdmissionAmount === null || amount < lowestAdmissionAmount)) {
+        lowestAdmissionAmount = amount;
+      }
+    }
+
+    return {
+      lowestAdmissionAmount,
+      currencyCode: pricing.currencyCode,
+      annualPassCount: pricing.annualPasses.length,
+      parkingOfferCount: pricing.parkingOffers.length
+    };
   }
 
   private applyPricingErrorSeo(summary: ParkDetailSummary | null): void {
