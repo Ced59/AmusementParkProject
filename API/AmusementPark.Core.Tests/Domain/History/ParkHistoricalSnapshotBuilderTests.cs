@@ -1785,6 +1785,69 @@ public sealed class ParkHistoricalSnapshotBuilderTests
     {
         HistoricalSubject documentedSubject = CreateSubject("documented", "Sujet documenté");
         HistoricalSubject missingSubject = CreateSubject("missing", "Sujet incomplet");
+        HistoricalSubject zoneSubject = CreateSubject(
+            "zone-1",
+            "Zone exemple",
+            HistoricalSubjectType.ParkZone);
+        HistoricalFact[] facts =
+        {
+            CreateLifecycleFact(
+                HistoricalFactType.Opening,
+                HistoricalDate.ForDay(1990, 1, 1),
+                LifecycleBoundaryMeaning.FirstOperatingDay,
+                subject: documentedSubject),
+            CreateLifecycleFact(
+                HistoricalFactType.Opening,
+                HistoricalDate.ForDay(1990, 1, 1),
+                LifecycleBoundaryMeaning.FirstOperatingDay,
+                subject: missingSubject),
+            CreateLifecycleFact(
+                HistoricalFactType.Opening,
+                HistoricalDate.ForDay(1990, 1, 1),
+                LifecycleBoundaryMeaning.FirstOperatingDay,
+                subject: zoneSubject),
+            CreateAttributeFact(
+                HistoricalDate.ForDay(1995, 1, 1),
+                AttributeBoundaryMeaning.FirstDayOfNewValue,
+                "Ancien nom",
+                "Nouveau nom",
+                subject: documentedSubject),
+            CreateAttributeFact(
+                HistoricalDate.ForDay(1995, 1, 1),
+                AttributeBoundaryMeaning.FirstDayOfNewValue,
+                "Ancien nom de zone",
+                "Nouveau nom de zone",
+                subject: zoneSubject),
+            CreateAttributeFact(
+                HistoricalDate.ForDay(1995, 1, 2),
+                AttributeBoundaryMeaning.FirstDayOfNewValue,
+                "Ancienne zone",
+                "Nouvelle zone",
+                type: HistoricalFactType.ZoneMove,
+                kind: HistoricalAttributeKind.Zone,
+                subject: documentedSubject),
+        };
+
+        ParkHistoricalSnapshot snapshot = this.builder.Build(
+            "park-1",
+            HistoricalInstant.ForDay(2000, 1, 1),
+            new[] { documentedSubject, missingSubject, zoneSubject },
+            facts);
+
+        Assert.Equal(2, snapshot.Coverage.NameCoverage.DocumentedSubjectCount);
+        Assert.Equal(3, snapshot.Coverage.NameCoverage.ApplicableSubjectCount);
+        Assert.Equal(66.7m, snapshot.Coverage.NameCoverage.Percentage);
+        Assert.Equal(1, snapshot.Coverage.ZoneCoverage.DocumentedSubjectCount);
+        Assert.Equal(2, snapshot.Coverage.ZoneCoverage.ApplicableSubjectCount);
+        Assert.Equal(50m, snapshot.Coverage.ZoneCoverage.Percentage);
+        Assert.Equal(HistoricalCoverageStatus.Substantial, snapshot.Coverage.Status);
+    }
+
+    [Fact]
+    public void Build_WithoutZoneSubject_TreatsZoneCoverageAsNotApplicable()
+    {
+        HistoricalSubject documentedSubject = CreateSubject("documented", "Sujet documenté");
+        HistoricalSubject missingSubject = CreateSubject("missing", "Sujet incomplet");
         HistoricalFact[] facts =
         {
             CreateLifecycleFact(
@@ -1803,14 +1866,6 @@ public sealed class ParkHistoricalSnapshotBuilderTests
                 "Ancien nom",
                 "Nouveau nom",
                 subject: documentedSubject),
-            CreateAttributeFact(
-                HistoricalDate.ForDay(1995, 1, 2),
-                AttributeBoundaryMeaning.FirstDayOfNewValue,
-                "Ancienne zone",
-                "Nouvelle zone",
-                type: HistoricalFactType.ZoneMove,
-                kind: HistoricalAttributeKind.Zone,
-                subject: documentedSubject),
         };
 
         ParkHistoricalSnapshot snapshot = this.builder.Build(
@@ -1819,13 +1874,245 @@ public sealed class ParkHistoricalSnapshotBuilderTests
             new[] { documentedSubject, missingSubject },
             facts);
 
+        Assert.Equal(0, snapshot.Coverage.ZoneCoverage.DocumentedSubjectCount);
+        Assert.Equal(0, snapshot.Coverage.ZoneCoverage.ApplicableSubjectCount);
+        Assert.Equal(100m, snapshot.Coverage.ZoneCoverage.Percentage);
         Assert.Equal(1, snapshot.Coverage.NameCoverage.DocumentedSubjectCount);
         Assert.Equal(2, snapshot.Coverage.NameCoverage.ApplicableSubjectCount);
-        Assert.Equal(50m, snapshot.Coverage.NameCoverage.Percentage);
-        Assert.Equal(1, snapshot.Coverage.ZoneCoverage.DocumentedSubjectCount);
-        Assert.Equal(2, snapshot.Coverage.ZoneCoverage.ApplicableSubjectCount);
-        Assert.Equal(50m, snapshot.Coverage.ZoneCoverage.Percentage);
         Assert.Equal(HistoricalCoverageStatus.Substantial, snapshot.Coverage.Status);
+    }
+
+    [Fact]
+    public void Build_WithZoneSubjectButNoZoneMove_RemainsPartial()
+    {
+        HistoricalSubject firstSubject = CreateSubject(
+            "first",
+            "Premier sujet",
+            parkItemClassification: "Attraction");
+        HistoricalSubject secondSubject = CreateSubject(
+            "second",
+            "Second sujet",
+            parkItemClassification: "Attraction");
+        HistoricalSubject zoneSubject = CreateSubject(
+            "zone-1",
+            "Zone exemple",
+            HistoricalSubjectType.ParkZone);
+        HistoricalFact[] facts =
+        {
+            CreateLifecycleFact(
+                HistoricalFactType.Opening,
+                HistoricalDate.ForDay(1990, 1, 1),
+                LifecycleBoundaryMeaning.FirstOperatingDay,
+                subject: firstSubject),
+            CreateLifecycleFact(
+                HistoricalFactType.Opening,
+                HistoricalDate.ForDay(1990, 1, 1),
+                LifecycleBoundaryMeaning.FirstOperatingDay,
+                subject: secondSubject),
+            CreateLifecycleFact(
+                HistoricalFactType.Opening,
+                HistoricalDate.ForDay(1990, 1, 1),
+                LifecycleBoundaryMeaning.FirstOperatingDay,
+                subject: zoneSubject),
+            CreateAttributeFact(
+                HistoricalDate.ForDay(1995, 1, 1),
+                AttributeBoundaryMeaning.FirstDayOfNewValue,
+                "Ancien nom",
+                "Nouveau nom",
+                subject: firstSubject),
+            CreateAttributeFact(
+                HistoricalDate.ForDay(1995, 1, 1),
+                AttributeBoundaryMeaning.FirstDayOfNewValue,
+                "Ancien nom",
+                "Nouveau nom",
+                subject: secondSubject),
+            CreateAttributeFact(
+                HistoricalDate.ForDay(1995, 1, 1),
+                AttributeBoundaryMeaning.FirstDayOfNewValue,
+                "Ancien nom de zone",
+                "Nouveau nom de zone",
+                subject: zoneSubject),
+        };
+
+        ParkHistoricalSnapshot snapshot = this.builder.Build(
+            "park-1",
+            HistoricalInstant.ForDay(2000, 1, 1),
+            new[] { firstSubject, secondSubject, zoneSubject },
+            facts);
+
+        Assert.Equal(0, snapshot.Coverage.ZoneCoverage.DocumentedSubjectCount);
+        Assert.Equal(2, snapshot.Coverage.ZoneCoverage.ApplicableSubjectCount);
+        Assert.Equal(0m, snapshot.Coverage.ZoneCoverage.Percentage);
+        Assert.Equal(3, snapshot.Coverage.NameCoverage.DocumentedSubjectCount);
+        Assert.Equal(3, snapshot.Coverage.NameCoverage.ApplicableSubjectCount);
+        Assert.Equal(HistoricalCoverageStatus.Partial, snapshot.Coverage.Status);
+    }
+
+    [Fact]
+    public void Build_WithUndatedServicesAndDatedAttractions_ReachesSubstantial()
+    {
+        HistoricalSubject documentedAttraction = CreateSubject(
+            "attraction-1",
+            "Attraction documentée",
+            parkItemClassification: "Attraction");
+        HistoricalSubject plainAttraction = CreateSubject(
+            "attraction-2",
+            "Attraction sans renommage",
+            parkItemClassification: "Attraction");
+        HistoricalSubject serviceSubject = CreateSubject(
+            "service-1",
+            "Toilettes",
+            parkItemClassification: "Service");
+        HistoricalSubject restaurantSubject = CreateSubject(
+            "restaurant-1",
+            "Crêperie",
+            parkItemClassification: "Restaurant");
+        HistoricalFact[] facts =
+        {
+            CreateLifecycleFact(
+                HistoricalFactType.Opening,
+                HistoricalDate.ForDay(1990, 1, 1),
+                LifecycleBoundaryMeaning.FirstOperatingDay,
+                subject: documentedAttraction),
+            CreateLifecycleFact(
+                HistoricalFactType.Opening,
+                HistoricalDate.ForDay(1990, 1, 1),
+                LifecycleBoundaryMeaning.FirstOperatingDay,
+                subject: plainAttraction),
+            CreateAttributeFact(
+                HistoricalDate.ForDay(1995, 1, 1),
+                AttributeBoundaryMeaning.FirstDayOfNewValue,
+                "Ancien nom",
+                "Nouveau nom",
+                subject: documentedAttraction),
+        };
+
+        ParkHistoricalSnapshot snapshot = this.builder.Build(
+            "park-1",
+            HistoricalInstant.ForDay(2000, 1, 1),
+            new[] { documentedAttraction, plainAttraction, serviceSubject, restaurantSubject },
+            facts);
+
+        Assert.Equal(4, snapshot.Subjects.Count);
+        Assert.Equal(2, snapshot.Coverage.TotalSubjectCount);
+        Assert.Equal(2, snapshot.Coverage.ReliablePeriodSubjectCount);
+        Assert.Equal(0, snapshot.Coverage.UndatedSubjectCount);
+        Assert.Equal(1, snapshot.Coverage.NameCoverage.DocumentedSubjectCount);
+        Assert.Equal(2, snapshot.Coverage.NameCoverage.ApplicableSubjectCount);
+        Assert.Equal(0, snapshot.Coverage.ZoneCoverage.ApplicableSubjectCount);
+        Assert.Equal(HistoricalCoverageStatus.Substantial, snapshot.Coverage.Status);
+    }
+
+    [Fact]
+    public void Build_DatedOrUndatedServices_DoNotChangeCoverage()
+    {
+        HistoricalSubject documentedAttraction = CreateSubject(
+            "attraction-1",
+            "Attraction documentée",
+            parkItemClassification: "Attraction");
+        HistoricalSubject plainAttraction = CreateSubject(
+            "attraction-2",
+            "Attraction sans renommage",
+            parkItemClassification: "Attraction");
+        HistoricalSubject serviceSubject = CreateSubject(
+            "service-1",
+            "Toilettes",
+            parkItemClassification: "Service");
+        HistoricalSubject shopSubject = CreateSubject(
+            "shop-1",
+            "Boutique",
+            parkItemClassification: "Shop");
+        HistoricalFact[] attractionFacts =
+        {
+            CreateLifecycleFact(
+                HistoricalFactType.Opening,
+                HistoricalDate.ForDay(1990, 1, 1),
+                LifecycleBoundaryMeaning.FirstOperatingDay,
+                subject: documentedAttraction),
+            CreateLifecycleFact(
+                HistoricalFactType.Opening,
+                HistoricalDate.ForDay(1990, 1, 1),
+                LifecycleBoundaryMeaning.FirstOperatingDay,
+                subject: plainAttraction),
+            CreateAttributeFact(
+                HistoricalDate.ForDay(1995, 1, 1),
+                AttributeBoundaryMeaning.FirstDayOfNewValue,
+                "Ancien nom",
+                "Nouveau nom",
+                subject: documentedAttraction),
+        };
+        HistoricalSubject[] subjects =
+        {
+            documentedAttraction,
+            plainAttraction,
+            serviceSubject,
+            shopSubject,
+        };
+
+        ParkHistoricalSnapshot undatedServicesSnapshot = this.builder.Build(
+            "park-1",
+            HistoricalInstant.ForDay(2000, 1, 1),
+            subjects,
+            attractionFacts);
+        HistoricalFact[] serviceFacts =
+        {
+            CreateLifecycleFact(
+                HistoricalFactType.Opening,
+                HistoricalDate.ForDay(1990, 1, 1),
+                LifecycleBoundaryMeaning.FirstOperatingDay,
+                subject: serviceSubject),
+            CreateLifecycleFact(
+                HistoricalFactType.Opening,
+                HistoricalDate.ForDay(1990, 1, 1),
+                LifecycleBoundaryMeaning.FirstOperatingDay,
+                subject: shopSubject),
+            CreateAttributeFact(
+                HistoricalDate.ForDay(1995, 1, 1),
+                AttributeBoundaryMeaning.FirstDayOfNewValue,
+                "Ancien nom",
+                "Nouveau nom",
+                subject: serviceSubject),
+            CreateAttributeFact(
+                HistoricalDate.ForDay(1995, 1, 1),
+                AttributeBoundaryMeaning.FirstDayOfNewValue,
+                "Ancien nom",
+                "Nouveau nom",
+                subject: shopSubject),
+        };
+        ParkHistoricalSnapshot datedServicesSnapshot = this.builder.Build(
+            "park-1",
+            HistoricalInstant.ForDay(2000, 1, 1),
+            subjects,
+            attractionFacts.Concat(serviceFacts).ToArray());
+
+        Assert.Equal(2, undatedServicesSnapshot.Coverage.TotalSubjectCount);
+        Assert.Equal(
+            undatedServicesSnapshot.Coverage.TotalSubjectCount,
+            datedServicesSnapshot.Coverage.TotalSubjectCount);
+        Assert.Equal(
+            undatedServicesSnapshot.Coverage.ReliablePeriodSubjectCount,
+            datedServicesSnapshot.Coverage.ReliablePeriodSubjectCount);
+        Assert.Equal(
+            undatedServicesSnapshot.Coverage.PartialPeriodSubjectCount,
+            datedServicesSnapshot.Coverage.PartialPeriodSubjectCount);
+        Assert.Equal(
+            undatedServicesSnapshot.Coverage.UndatedSubjectCount,
+            datedServicesSnapshot.Coverage.UndatedSubjectCount);
+        Assert.Equal(
+            undatedServicesSnapshot.Coverage.NameCoverage.DocumentedSubjectCount,
+            datedServicesSnapshot.Coverage.NameCoverage.DocumentedSubjectCount);
+        Assert.Equal(
+            undatedServicesSnapshot.Coverage.NameCoverage.ApplicableSubjectCount,
+            datedServicesSnapshot.Coverage.NameCoverage.ApplicableSubjectCount);
+        Assert.Equal(
+            undatedServicesSnapshot.Coverage.ZoneCoverage.DocumentedSubjectCount,
+            datedServicesSnapshot.Coverage.ZoneCoverage.DocumentedSubjectCount);
+        Assert.Equal(
+            undatedServicesSnapshot.Coverage.ZoneCoverage.ApplicableSubjectCount,
+            datedServicesSnapshot.Coverage.ZoneCoverage.ApplicableSubjectCount);
+        Assert.Equal(
+            undatedServicesSnapshot.Coverage.Status,
+            datedServicesSnapshot.Coverage.Status);
     }
 
     [Fact]
@@ -2010,13 +2297,16 @@ public sealed class ParkHistoricalSnapshotBuilderTests
     private static HistoricalSubject CreateSubject(
         string id,
         string label,
-        HistoricalSubjectType type = HistoricalSubjectType.ParkItem)
+        HistoricalSubjectType type = HistoricalSubjectType.ParkItem,
+        string? parkItemClassification = null)
     {
         return new HistoricalSubject(
             type,
             id,
             label,
-            HistoricalSubjectPublicationPolicy.FollowCurrentSubject);
+            HistoricalSubjectPublicationPolicy.FollowCurrentSubject,
+            null,
+            parkItemClassification);
     }
 
     private static HistoricalFact CreateLifecycleFact(

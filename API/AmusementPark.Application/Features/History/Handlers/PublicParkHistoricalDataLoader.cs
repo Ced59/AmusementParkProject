@@ -115,7 +115,8 @@ public sealed class PublicParkHistoricalDataLoader
                 item.Id,
                 ResolveLabel(item.Name, "Park item"),
                 HistoricalSubjectPublicationPolicy.FollowCurrentSubject,
-                normalizedParkId))
+                normalizedParkId,
+                item.Category.ToString()))
             .DistinctBy(static subject => subject.Id)
             .ToArray();
         HistoricalSubject[] requestedSubjects = normalizedIds
@@ -293,7 +294,8 @@ public sealed class PublicParkHistoricalDataLoader
                 item.Id,
                 ResolveLabel(item.Name, "Park item"),
                 HistoricalSubjectPublicationPolicy.FollowCurrentSubject,
-                park.Id)))
+                park.Id,
+                item.Category.ToString())))
             .Concat(parkZones.Select(zone => new HistoricalSubject(
                 HistoricalSubjectType.ParkZone,
                 zone.Id,

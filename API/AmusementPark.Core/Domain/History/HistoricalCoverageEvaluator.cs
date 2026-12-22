@@ -14,20 +14,34 @@ internal sealed class HistoricalCoverageEvaluator
         ArgumentNullException.ThrowIfNull(subjects);
         ArgumentNullException.ThrowIfNull(eligibleFacts);
         ArgumentNullException.ThrowIfNull(ambiguities);
-        int undatedSubjectCount = subjects.Count(HasNoEligibleLifecycleFact);
-        int reliablePeriodSubjectCount = subjects.Count(IsReliablePeriod);
-        int partialPeriodSubjectCount = subjects.Count
+        // Coverage measures how well the park's attractions are documented.
+        // Park items known to be non-attractions (restaurants, shops, services
+        // and other non-attraction categories) carry no documented-history
+        // expectation: they stay in the snapshot but never count towards
+        // coverage, neither as documented nor as missing subjects.
+        HistoricalSubjectSnapshot[] coverageSubjects = subjects
+            .Where(static subject => CountsTowardsCoverage(subject))
+            .ToArray();
+        int undatedSubjectCount = coverageSubjects.Count(HasNoEligibleLifecycleFact);
+        int reliablePeriodSubjectCount = coverageSubjects.Count(IsReliablePeriod);
+        int partialPeriodSubjectCount = coverageSubjects.Length
             - reliablePeriodSubjectCount
             - undatedSubjectCount;
         HistoricalFieldCoverage nameCoverage = BuildFieldCoverage(
-            subjects,
+            coverageSubjects,
             HistoricalAttributeKind.Name,
             static _ => true);
+        // The zone field only applies when the evaluated scope contains at least
+        // one zone subject. A park without zones in scope has no zone to document:
+        // the field is not applicable and must not block the coverage status.
+        bool hasZoneSubject = subjects.Any(
+            static subject => subject.Subject.Type == HistoricalSubjectType.ParkZone);
         HistoricalFieldCoverage zoneCoverage = BuildFieldCoverage(
-            subjects,
+            coverageSubjects,
             HistoricalAttributeKind.Zone,
-            static subject => subject.Subject.Type == HistoricalSubjectType.ParkItem);
-        HashSet<(HistoricalSubjectType Type, string Id)> subjectKeys = subjects
+            subject => hasZoneSubject
+                && subject.Subject.Type == HistoricalSubjectType.ParkItem);
+        HashSet<(HistoricalSubjectType Type, string Id)> subjectKeys = coverageSubjects
             .Select(static subject => (subject.Subject.Type, subject.Subject.Id))
             .ToHashSet();
         DateTime? lastReviewedAtUtc = eligibleFacts
@@ -36,7 +50,7 @@ internal sealed class HistoricalCoverageEvaluator
             .Select(static fact => fact.VerifiedAtUtc)
             .Max();
         HistoricalCoverageStatus status = ResolveStatus(
-            subjects.Count,
+            coverageSubjects.Length,
             reliablePeriodSubjectCount,
             partialPeriodSubjectCount,
             undatedSubjectCount,
@@ -45,7 +59,7 @@ internal sealed class HistoricalCoverageEvaluator
             ambiguities.Count);
 
         return new HistoricalCoverage(
-            subjects.Count,
+            coverageSubjects.Length,
             reliablePeriodSubjectCount,
             partialPeriodSubjectCount,
             undatedSubjectCount,
@@ -53,6 +67,18 @@ internal sealed class HistoricalCoverageEvaluator
             zoneCoverage,
             lastReviewedAtUtc,
             status);
+    }
+
+    private static bool CountsTowardsCoverage(HistoricalSubjectSnapshot subject)
+    {
+        if (subject.Subject.Type != HistoricalSubjectType.ParkItem)
+        {
+            return true;
+        }
+
+        string? classification = subject.Subject.ParkItemClassification;
+        return classification is null
+            || HistoricalParkItemClassificationPolicy.IsAttractionClassification(classification);
     }
 
     private static bool HasNoEligibleLifecycleFact(HistoricalSubjectSnapshot subject)

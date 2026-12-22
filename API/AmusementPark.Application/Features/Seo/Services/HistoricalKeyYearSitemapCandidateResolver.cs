@@ -145,7 +145,8 @@ public static class HistoricalKeyYearSitemapCandidateResolver
                     item.Id,
                     ResolveLabel(item.Name, "Park item"),
                     HistoricalSubjectPublicationPolicy.FollowCurrentSubject,
-                    park.Id)))
+                    park.Id,
+                    item.Category.ToString())))
             .Concat(publicParkZones
                 .Select(zone => new HistoricalSubject(
                     HistoricalSubjectType.ParkZone,

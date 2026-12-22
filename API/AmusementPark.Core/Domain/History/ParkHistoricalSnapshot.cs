@@ -42,10 +42,14 @@ public sealed record ParkHistoricalSnapshot
             throw new ArgumentException("A subject can occur only once in a park historical snapshot.", nameof(subjects));
         }
 
-        if (coverage.TotalSubjectCount != normalizedSubjects.Length)
+        // Coverage is computed over the coverage population, which is a subset
+        // of the snapshot subjects: park items known to be non-attractions
+        // (restaurants, shops, services...) are part of the snapshot but are
+        // excluded from coverage by the coverage evaluator.
+        if (coverage.TotalSubjectCount > normalizedSubjects.Length)
         {
             throw new ArgumentException(
-                "Historical coverage must describe every snapshot subject.",
+                "Historical coverage cannot describe more subjects than the snapshot contains.",
                 nameof(coverage));
         }
 
