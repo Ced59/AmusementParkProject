@@ -24,7 +24,7 @@ public sealed class SitemapVideoEntryBuilderTests
         Assert.Equal("Le grand huit en caméra embarquée", entry.Title);
         Assert.Equal("Vue embarquée complète du grand huit.", entry.Description);
         Assert.Equal("https://www.youtube.com/embed/abcdefghijk", entry.PlayerLocation);
-        Assert.Equal("https://www.youtube.com/watch?v=abcdefghijk", entry.ContentLocation);
+        Assert.Null(entry.ContentLocation);
         Assert.Equal(95, entry.DurationSeconds);
         Assert.Equal(new DateTime(2026, 5, 4, 12, 30, 0, DateTimeKind.Utc), entry.PublicationDateUtc);
     }
@@ -108,13 +108,37 @@ public sealed class SitemapVideoEntryBuilderTests
         Video video = CreateEligibleVideo();
         video.EmbedUrl = null;
         video.CanonicalUrl = string.Empty;
-        video.OriginalUrl = "https://www.youtube.com/watch?v=abcdefghijk";
+        video.OriginalUrl = "https://cdn.example.com/videos/front-row-ride.mp4";
 
         SitemapVideoEntry? entry = SitemapVideoEntryBuilder.Build(video, "fr");
 
         Assert.NotNull(entry);
         Assert.Null(entry!.PlayerLocation);
-        Assert.Equal("https://www.youtube.com/watch?v=abcdefghijk", entry.ContentLocation);
+        Assert.Equal("https://cdn.example.com/videos/front-row-ride.mp4", entry.ContentLocation);
+    }
+
+    [Fact]
+    public void Build_WhenCanonicalUrlIsMediaFile_ShouldUseItAsContentLocation()
+    {
+        Video video = CreateEligibleVideo();
+        video.CanonicalUrl = "https://cdn.example.com/videos/front-row-ride.webm";
+
+        SitemapVideoEntry? entry = SitemapVideoEntryBuilder.Build(video, "fr");
+
+        Assert.NotNull(entry);
+        Assert.Equal("https://www.youtube.com/embed/abcdefghijk", entry!.PlayerLocation);
+        Assert.Equal("https://cdn.example.com/videos/front-row-ride.webm", entry.ContentLocation);
+    }
+
+    [Fact]
+    public void Build_WhenOnlyProviderWatchPageUrlsExist_ShouldReturnNull()
+    {
+        Video video = CreateEligibleVideo();
+        video.EmbedUrl = null;
+
+        SitemapVideoEntry? entry = SitemapVideoEntryBuilder.Build(video, "fr");
+
+        Assert.Null(entry);
     }
 
     [Fact]

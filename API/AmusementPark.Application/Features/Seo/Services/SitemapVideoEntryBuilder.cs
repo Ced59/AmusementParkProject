@@ -9,7 +9,12 @@ namespace AmusementPark.Application.Features.Seo.Services;
 /// publiée, dans la langue exacte de la page qui l'héberge. Google exige
 /// une miniature, un titre, une description et au moins une adresse de
 /// lecture (player ou contenu) : la vidéo n'est exposée que si chacune de
-/// ces données existe réellement. La description doit exister dans la
+/// ces données existe réellement. L'adresse de contenu n'est retenue que
+/// si elle désigne un vrai fichier média : les pages de visionnage des
+/// fournisseurs (par exemple une page watch YouTube) ne sont jamais
+/// émises en content_loc, conformément à la spécification Google, qui
+/// réserve ce champ au fichier média et renvoie les vidéos embarquées
+/// vers player_loc. La description doit exister dans la
 /// langue demandée (textes localisés de la vidéo) ; le titre localisé est
 /// préféré et le titre principal de la vidéo sert de repli, comme sur les
 /// pages publiques. La miniature suit la même résolution que le JSON-LD
@@ -54,8 +59,7 @@ public static class SitemapVideoEntryBuilder
         }
 
         string? playerLocation = NormalizeAbsoluteHttpUrl(video.EmbedUrl);
-        string? contentLocation = NormalizeAbsoluteHttpUrl(video.CanonicalUrl)
-            ?? NormalizeAbsoluteHttpUrl(video.OriginalUrl);
+        string? contentLocation = ResolveContentLocation(video);
         if (playerLocation is null && contentLocation is null)
         {
             return null;
@@ -76,6 +80,51 @@ public static class SitemapVideoEntryBuilder
             durationSeconds,
             video.PublishedAtUtc ?? video.CreatedAtUtc);
     }
+
+    private static string? ResolveContentLocation(Video video)
+    {
+        string? canonicalLocation = NormalizeAbsoluteHttpUrl(video.CanonicalUrl);
+        if (canonicalLocation is not null && IsMediaFileUrl(canonicalLocation))
+        {
+            return canonicalLocation;
+        }
+
+        string? originalLocation = NormalizeAbsoluteHttpUrl(video.OriginalUrl);
+        if (originalLocation is not null && IsMediaFileUrl(originalLocation))
+        {
+            return originalLocation;
+        }
+
+        return null;
+    }
+
+    private static bool IsMediaFileUrl(string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? uri))
+        {
+            return false;
+        }
+
+        string extension = Path.GetExtension(uri.AbsolutePath);
+        return MediaFileExtensions.Contains(extension);
+    }
+
+    private static readonly HashSet<string> MediaFileExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".mp4",
+        ".m4v",
+        ".webm",
+        ".mov",
+        ".flv",
+        ".wmv",
+        ".avi",
+        ".mpg",
+        ".mpeg",
+        ".ogv",
+        ".3gp",
+        ".3g2",
+        ".mkv",
+    };
 
     private static string? ResolveThumbnailLocation(Video video)
     {
