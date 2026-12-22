@@ -1081,13 +1081,16 @@ describe('SeoService', () => {
       'Parc Démo',
       'fr',
       '/fr/park/park-1/parc-demo/items',
+      null,
+      null,
+      191,
     );
 
     expect(documentRef.title).toBe(
-      'Attractions, spectacles, restaurants et boutiques à Parc Démo — Amusement Parks Fun',
+      'Parc Démo : attractions et spectacles — Amusement Parks Fun',
     );
     expect(readMetaContent('meta[name="description"]')).toBe(
-      'Découvre les attractions, spectacles, restaurants, boutiques et lieux pratiques de Parc Démo.',
+      'Découvre les 191 lieux répertoriés de Parc Démo : attractions, spectacles, restaurants, boutiques et lieux pratiques.',
     );
   });
 
@@ -1096,14 +1099,42 @@ describe('SeoService', () => {
       'Demo Park',
       'en',
       '/en/park/park-1/demo-park/items',
+      null,
+      null,
+      191,
     );
 
     expect(documentRef.title).toBe(
-      'Demo Park attractions, shows, restaurants and shops — Amusement Parks Fun',
+      'Demo Park: attractions, shows, restaurants and shops — Amusement Parks Fun',
     );
     expect(readMetaContent('meta[name="description"]')).toBe(
-      'Browse attractions, shows, restaurants, shops and practical places at Demo Park.',
+      'Demo Park has 191 listed places to explore: attractions, shows, restaurants, shops and practical spots.',
     );
+  });
+
+  it('keeps the generic park content description when the item total is unknown', () => {
+    service.applyParkItemsSeo(
+      'Parc Démo',
+      'fr',
+      '/fr/park/park-1/parc-demo/items',
+    );
+
+    expect(readMetaContent('meta[name="description"]')).toBe(
+      'Découvre les attractions, spectacles, restaurants, boutiques et lieux pratiques de Parc Démo.',
+    );
+  });
+
+  it('shortens the park content title for long park names', () => {
+    service.applyParkItemsSeo(
+      'Parc des Merveilles Extraordinaires',
+      'fr',
+      '/fr/park/park-1/parc-des-merveilles-extraordinaires/items',
+    );
+
+    expect(documentRef.title).toBe(
+      'Parc des Merveilles Extraordinaires : attractions et sp… — Amusement Parks Fun',
+    );
+    expect(documentRef.title.length).toBeLessThanOrEqual(78);
   });
 
   it('applies indexable localized metadata to park opening hours pages without duplicating language copy', () => {
@@ -1120,7 +1151,7 @@ describe('SeoService', () => {
     );
 
     expect(frenchTitle).toBe(
-      'Dates et horaires de Parc Demo - Amusement Parks Fun',
+      'Parc Demo : dates et horaires — Amusement Parks Fun',
     );
     expect(frenchDescription).toContain('Parc Demo');
     expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
@@ -1138,7 +1169,7 @@ describe('SeoService', () => {
     );
 
     expect(documentRef.title).toBe(
-      'Dates and opening hours for Demo Park - Amusement Parks Fun',
+      'Demo Park: dates and opening hours — Amusement Parks Fun',
     );
     expect(readMetaContent('meta[name="description"]')).not.toBe(
       frenchDescription,
@@ -1152,6 +1183,106 @@ describe('SeoService', () => {
     expect(documentRef.head.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(0);
   });
 
+  it('adds the real next opening day to the opening hours description', () => {
+    service.applyParkOpeningHoursSeo(
+      'Parc Demo',
+      'fr',
+      '/fr/park/park-1/parc-demo/opening-hours',
+      60,
+      null,
+      null,
+      true,
+      { nextOpenLocalDate: '2026-07-04', nextOpenOpensAt: '10:00', nextOpenClosesAt: '18:00' },
+    );
+
+    const expectedDateLabel: string = new Intl.DateTimeFormat('fr', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    }).format(new Date('2026-07-04T12:00:00'));
+
+    expect(documentRef.title).toBe('Parc Demo : dates et horaires — Amusement Parks Fun');
+    expect(readMetaContent('meta[name="description"]')).toBe(
+      `Parcours les dates et horaires renseignés pour Parc Demo sur 60 jours, avec les ouvertures, fermetures et infos utiles. Prochaine ouverture : ${expectedDateLabel}.`,
+    );
+  });
+
+  it('keeps the generic opening hours description without a next opening day', () => {
+    service.applyParkOpeningHoursSeo(
+      'Parc Demo',
+      'fr',
+      '/fr/park/park-1/parc-demo/opening-hours',
+      60,
+      null,
+      null,
+      true,
+      { nextOpenLocalDate: null, nextOpenOpensAt: null, nextOpenClosesAt: null },
+    );
+
+    expect(readMetaContent('meta[name="description"]')).toBe(
+      'Parcours les dates et horaires renseignés pour Parc Demo sur 60 jours, avec les ouvertures, fermetures et infos utiles.',
+    );
+  });
+
+  it('adds the real forecast range and today temperatures to the weather description', () => {
+    service.applyParkWeatherSeo(
+      'Parc Demo',
+      'fr',
+      '/fr/park/park-1/parc-demo/weather',
+      7,
+      null,
+      null,
+      { todayMinCelsius: 12.4, todayMaxCelsius: 21.6 },
+    );
+
+    expect(documentRef.title).toBe('Parc Demo : météo à 7 jours — Amusement Parks Fun');
+    expect(readMetaContent('meta[name="description"]')).toBe(
+      'Vérifie la météo de Parc Demo pour ta visite : prévisions à 7 jours, températures, pluie et vent. Aujourd\'hui : 12 °C à 22 °C.',
+    );
+  });
+
+  it('adds the real lowest price and offer families to the pricing description', () => {
+    service.applyParkPricingSeo(
+      'Parc Démo',
+      'fr',
+      '/fr/park/park-1/parc-demo/pricing',
+      3,
+      null,
+      null,
+      { lowestAdmissionAmount: 49, currencyCode: 'EUR', annualPassCount: 2, parkingOfferCount: 1 },
+    );
+
+    const expectedPriceLabel: string = new Intl.NumberFormat('fr', {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }).format(49);
+
+    expect(readMetaContent('meta[name="description"]')).toBe(
+      `Consulte les tarifs publiés de Parc Démo, en ligne et au guichet lorsqu'ils sont disponibles. Billets dès ${expectedPriceLabel}. Les pass annuels sont aussi détaillés.`,
+    );
+    expect(readMetaContent('meta[name="description"]')).not.toContain('parking');
+  });
+
+  it('adds real coverage counts to the park list description', () => {
+    service.applyParkListSeo('fr', '/fr/parks', 1, { totalParks: 287, countryCount: 42 });
+
+    expect(documentRef.title).toBe('Parcs de loisirs dans le monde — Amusement Parks Fun');
+    expect(readMetaContent('meta[name="description"]')).toBe(
+      '287 parcs d\'attractions, parcs aquatiques et zoos dans 42 pays : horaires, tarifs, météo et photos de chaque parc pour préparer ta visite.',
+    );
+    expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
+  });
+
+  it('keeps the generic park list description without coverage counts', () => {
+    service.applyParkListSeo('fr', '/fr/parks', 1);
+
+    expect(readMetaContent('meta[name="description"]')).toBe(
+      'Explore les parcs d\'attractions, parcs aquatiques et zoos du monde entier : horaires, tarifs, météo, photos et attractions de chaque parc pour préparer ta visite.',
+    );
+  });
+
   it('applies indexable localized metadata and contextual breadcrumbs to park pricing pages', () => {
     service.applyParkPricingSeo(
       'Parc Démo',
@@ -1161,7 +1292,7 @@ describe('SeoService', () => {
     );
 
     expect(documentRef.title).toBe(
-      'Tarifs et billets de Parc Démo - Amusement Parks Fun',
+      'Parc Démo : tarifs et billets — Amusement Parks Fun',
     );
     expect(readMetaContent('meta[name="description"]')).toContain('Parc Démo');
     expect(readMetaContent('meta[name="description"]')).not.toContain('pass annuels');
@@ -1187,7 +1318,7 @@ describe('SeoService', () => {
     );
 
     expect(documentRef.title).toBe(
-      'Prices and tickets for Demo Park - Amusement Parks Fun',
+      'Demo Park: prices and tickets — Amusement Parks Fun',
     );
     expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
     expect(readCanonicalHref()).toBe(
@@ -2338,7 +2469,7 @@ describe('SeoService', () => {
     service.applyManufacturersListSeo('fr', '/fr/manufacturers', 1);
 
     expect(documentRef.title).toBe(
-      "Constructeurs d'attractions - Amusement Parks Fun",
+      "Constructeurs d'attractions — Amusement Parks Fun",
     );
     expect(readMetaContent('meta[name="description"]')).toBe(
       "Parcours les constructeurs d'attractions et de coasters avec leur fiche publique, leur histoire et leurs liens utiles.",

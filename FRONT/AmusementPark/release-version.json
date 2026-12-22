@@ -1,6 +1,20 @@
 {
-  "version": "6.1.5",
+  "version": "6.1.8",
   "history": [
+    {
+      "version": "6.1.8",
+      "releasedAt": "2026-12-22",
+      "labels": {
+        "fr": "Les pages horaires, tarifs et météo affichent les vraies infos du parc, et la liste des parcs annonce sa couverture réelle",
+        "en": "Opening hours, pricing and weather pages now show each park's real details, and the park list states its real coverage",
+        "de": "Öffnungszeiten, Preise und Wetter zeigen jetzt die echten Parkdaten, und die Parkliste nennt ihre tatsächliche Abdeckung",
+        "nl": "Openingstijden, prijzen en weer tonen nu de echte parkgegevens, en de parkenlijst vermeldt haar werkelijke dekking",
+        "it": "Orari, prezzi e meteo mostrano ora i dati reali di ogni parco, e l'elenco dei parchi indica la sua copertura reale",
+        "es": "Los horarios, precios y el tiempo muestran ahora los datos reales de cada parque, y la lista de parques indica su cobertura real",
+        "pl": "Godziny otwarcia, ceny i pogoda pokazują teraz prawdziwe dane każdego parku, a lista parków podaje jej rzeczywisty zasięg",
+        "pt": "Horários, preços e meteorologia mostram agora os dados reais de cada parque, e a lista de parques indica a sua cobertura real"
+      }
+    },
     {
       "version": "6.1.5",
       "releasedAt": "2026-12-22",

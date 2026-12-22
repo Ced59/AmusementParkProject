@@ -144,6 +144,10 @@ export class ParkOpeningHoursPageComponent implements OnInit {
       };
 
       this.detailLink.set(buildPublicParkRouteCommands(routeTarget));
+      const todayLocalDate: string = this.resolveTodayLocalDate(currentData.calendar.timeZoneId);
+      const nextOpenDay: ParkOpeningHoursDay | undefined = currentData.calendar.days.find(
+        (day: ParkOpeningHoursDay): boolean => day.localDate >= todayLocalDate && day.isDefined && !day.isClosed);
+      const nextOpenRange: ParkOpeningHoursTimeRange | undefined = nextOpenDay?.timeRanges[0];
       this.seoService.applyParkOpeningHoursSeo(
         currentData.park.name ?? 'Park',
         language,
@@ -151,7 +155,12 @@ export class ParkOpeningHoursPageComponent implements OnInit {
         currentData.calendar.days.length,
         currentData.parkImageId,
         buildPublicRoutePath(buildPublicParkOpeningHoursRouteCommands(routeTarget)),
-        currentData.calendar.firstDate != null || (currentData.calendar.weeklyRules?.length ?? 0) > 0);
+        currentData.calendar.firstDate != null || (currentData.calendar.weeklyRules?.length ?? 0) > 0,
+        {
+          nextOpenLocalDate: nextOpenDay?.localDate ?? null,
+          nextOpenOpensAt: nextOpenRange?.opensAt ?? null,
+          nextOpenClosesAt: nextOpenRange?.closesAt ?? null
+        });
     });
   }
 

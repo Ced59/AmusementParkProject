@@ -124,6 +124,7 @@ describe('ParkPricingPageComponent', () => {
     expect(seoService.applyParkPricingSeo).toHaveBeenCalledWith(
       'Bellewaerde', 'fr', expect.any(String), 1, null,
       '/fr/park/park-1/bellewaerde/pricing',
+      { lowestAdmissionAmount: 49, currencyCode: 'EUR', annualPassCount: 0, parkingOfferCount: 0 },
     );
   });
 
@@ -165,6 +166,7 @@ describe('ParkPricingPageComponent', () => {
     expect(seoService.applyParkPricingSeo).toHaveBeenCalledWith(
       'Bellewaerde', 'fr', expect.any(String), 0, null,
       '/fr/park/park-1/bellewaerde/pricing',
+      null,
     );
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Aucun tarif disponible');
   });
@@ -190,6 +192,7 @@ describe('ParkPricingPageComponent', () => {
     expect(seoService.applyParkPricingSeo).toHaveBeenLastCalledWith(
       'Walibi Belgium', 'fr', expect.any(String), 1, null,
       '/fr/park/park-2/walibi-belgium/pricing',
+      { lowestAdmissionAmount: 49, currencyCode: 'EUR', annualPassCount: 0, parkingOfferCount: 0 },
     );
   });
 
