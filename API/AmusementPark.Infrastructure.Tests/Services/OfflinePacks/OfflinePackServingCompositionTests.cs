@@ -49,7 +49,9 @@ public sealed class OfflinePackServingCompositionTests
         serving.PilotParkIds = ["another"];
         Assert.Throws<InvalidOperationException>(Validate);
         serving.PilotParkIds = ["fixture"];
-        serving.DeviceExpiresAtUtc = start.AddDays(2);
+        serving.DeviceExpiresAtUtc = start.AddDays(366);
+        Validate();
+        serving.DeviceExpiresAtUtc = start.AddDays(367);
         Assert.Throws<InvalidOperationException>(Validate);
         serving.DeviceExpiresAtUtc = start.AddHours(1);
         serving.AndroidDeviceSpki = new string('A', 124);
