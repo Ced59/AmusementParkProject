@@ -16,6 +16,13 @@ public sealed class OfflinePackServingSettings
     public string ReadSecretKey { get; set; } = "";
 
     public string AndroidDeviceSpki { get; set; } = "";
+
+    /// <summary>Longest admission window of the single enrolled pilot device (DEC-021).
+    /// Aligned on the one-year validity of a pack approval (DEC-019): the operator sets
+    /// the window end to the current approval expiry, and the code bound guarantees the
+    /// grant can never outlive that horizon by more than the leap-year margin.</summary>
+    public static readonly TimeSpan MaximumDeviceWindow = TimeSpan.FromDays(366);
+
     public DateTimeOffset DeviceValidFromUtc { get; set; }
     public DateTimeOffset DeviceExpiresAtUtc { get; set; }
 
@@ -48,7 +55,7 @@ public sealed class OfflinePackServingSettings
                 || PilotParkIds.Length != 1 || PilotParkIds[0] != generation.PrebuildParkId
                 || string.Equals(generation.ApprovalDatabaseName, mongo.DatabaseName, StringComparison.OrdinalIgnoreCase)
                 || DeviceValidFromUtc == default || DeviceExpiresAtUtc <= DeviceValidFromUtc
-                || DeviceExpiresAtUtc - DeviceValidFromUtc > TimeSpan.FromDays(1) || !IsDeviceKey(AndroidDeviceSpki))))
+                || DeviceExpiresAtUtc - DeviceValidFromUtc > MaximumDeviceWindow || !IsDeviceKey(AndroidDeviceSpki))))
         {
             throw new InvalidOperationException("Offline pack pilot serving prerequisites are not configured.");
         }
