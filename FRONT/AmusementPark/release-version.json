@@ -1,6 +1,20 @@
 {
-  "version": "6.1.7",
+  "version": "6.1.5",
   "history": [
+    {
+      "version": "6.1.5",
+      "releasedAt": "2026-12-22",
+      "labels": {
+        "fr": "Correctif de fiabilité de l'historique des parcs",
+        "en": "Reliability fix for park history",
+        "de": "Zuverlässigkeitskorrektur für die Parkgeschichte",
+        "nl": "Betrouwbaarheidscorrectie voor de parkgeschiedenis",
+        "it": "Correzione di affidabilità per la storia dei parchi",
+        "es": "Corrección de fiabilidad para el historial de los parques",
+        "pl": "Poprawka niezawodności historii parków",
+        "pt": "Correção de fiabilidade do histórico dos parques"
+      }
+    },
     {
       "version": "6.1.7",
       "releasedAt": "2026-12-22",
