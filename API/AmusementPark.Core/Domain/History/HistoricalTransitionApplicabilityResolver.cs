@@ -17,19 +17,19 @@ internal static class HistoricalTransitionApplicabilityResolver
                 : HistoricalTransitionApplicability.NotOccurred;
         }
 
-        if (fact.State != HistoricalFactState.Verified)
+        if (!IsCertainForPeriodReliability(fact))
         {
             return HistoricalTransitionApplicability.Optional;
         }
 
         if (requestedDate > latest)
         {
-            return HasConfirmedBoundary(fact)
+            return HasReliabilityConfirmedBoundary(fact)
                 ? HistoricalTransitionApplicability.Applied
                 : HistoricalTransitionApplicability.Optional;
         }
 
-        if (HasConfirmedBoundary(fact))
+        if (HasReliabilityConfirmedBoundary(fact))
         {
             if (requestedDate == earliest
                 && fact.LifecycleBoundaryMeaning == LifecycleBoundaryMeaning.LastOperatingDay)
@@ -47,7 +47,7 @@ internal static class HistoricalTransitionApplicabilityResolver
             }
         }
 
-        if (!IsEvidenceCertain(fact))
+        if (!IsReliabilityEvidenceCertain(fact))
         {
             return HistoricalTransitionApplicability.Optional;
         }
@@ -137,6 +137,40 @@ internal static class HistoricalTransitionApplicabilityResolver
             && fact.Period.StartConfidence == PeriodBoundaryConfidence.Confirmed
             && fact.Period.EndConfidence == PeriodBoundaryConfidence.Confirmed
             && fact.Period.Start is { IsApproximate: false };
+    }
+
+    // Period reliability is the one place where a Probable fact may count as
+    // certain: the facts reaching the snapshot builder are already filtered
+    // to decision-eligible ones, and a Probable fact backed by at least one
+    // source reference carries the same sourced evidence the public timeline
+    // relies on. Verified keeps its role everywhere else (attribute
+    // certainty, high confidence); a Probable fact without any source, and
+    // Disputed or Retracted facts, never count as certain here.
+    internal static bool IsCertainForPeriodReliability(HistoricalFact fact)
+    {
+        if (fact.State == HistoricalFactState.Verified)
+        {
+            return true;
+        }
+
+        return fact.State == HistoricalFactState.Probable
+            && fact.IsDecisionEligible
+            && fact.SourceReferences.Count > 0;
+    }
+
+    internal static bool HasReliabilityConfirmedBoundary(HistoricalFact fact)
+    {
+        return IsCertainForPeriodReliability(fact)
+            && fact.Period.IsPoint
+            && fact.Period.StartConfidence == PeriodBoundaryConfidence.Confirmed
+            && fact.Period.EndConfidence == PeriodBoundaryConfidence.Confirmed
+            && fact.Period.Start is { IsApproximate: false };
+    }
+
+    internal static bool IsReliabilityEvidenceCertain(HistoricalFact fact)
+    {
+        return HasReliabilityConfirmedBoundary(fact)
+            && !fact.Period.Start!.Qualifier.HasValue;
     }
 
     private static bool HasUncertainNonDirectionalPointBoundary(HistoricalFact fact)

@@ -2155,6 +2155,84 @@ public sealed class ParkHistoricalSnapshotBuilderTests
     }
 
     [Fact]
+    public void Build_WithProbableSourcedOpenings_CountsPeriodsAsReliable()
+    {
+        HistoricalSubject parkSubject = CreateSubject(
+            "park-1",
+            "Parc exemple",
+            HistoricalSubjectType.Park,
+            currentName: "Parc exemple");
+        HistoricalSubject attractionSubject = CreateSubject(
+            "attraction-1",
+            "Attraction exemple",
+            parkItemClassification: "Attraction",
+            currentName: "Attraction exemple");
+        HistoricalFact[] facts =
+        {
+            CreateLifecycleFact(
+                HistoricalFactType.Opening,
+                HistoricalDate.ForDay(1990, 1, 1),
+                LifecycleBoundaryMeaning.FirstOperatingDay,
+                HistoricalFactState.Probable,
+                subject: parkSubject),
+            CreateLifecycleFact(
+                HistoricalFactType.Opening,
+                HistoricalDate.ForYear(2000),
+                LifecycleBoundaryMeaning.FirstOperatingDay,
+                HistoricalFactState.Probable,
+                subject: attractionSubject),
+        };
+
+        ParkHistoricalSnapshot snapshot = this.builder.Build(
+            "park-1",
+            HistoricalInstant.ForYear(2000),
+            new[] { parkSubject, attractionSubject },
+            facts);
+
+        HistoricalSubjectSnapshot attractionSnapshot = Assert.Single(
+            snapshot.Subjects,
+            subject => subject.Subject.Id == "attraction-1");
+        Assert.Equal(
+            HistoricalOperationalState.KnownOpen,
+            attractionSnapshot.OperationalState);
+        Assert.Equal(1, snapshot.Coverage.ReliablePeriodSubjectCount);
+        Assert.Equal(HistoricalCoverageStatus.Substantial, snapshot.Coverage.Status);
+    }
+
+    [Fact]
+    public void Build_WithDraftProbableOpening_KeepsPeriodUncertain()
+    {
+        HistoricalSubject attractionSubject = CreateSubject(
+            "attraction-1",
+            "Attraction exemple",
+            parkItemClassification: "Attraction",
+            currentName: "Attraction exemple");
+        HistoricalFact[] facts =
+        {
+            CreateLifecycleFact(
+                HistoricalFactType.Opening,
+                HistoricalDate.ForYear(2000),
+                LifecycleBoundaryMeaning.FirstOperatingDay,
+                HistoricalFactState.Probable,
+                subject: attractionSubject,
+                draft: true),
+        };
+
+        ParkHistoricalSnapshot snapshot = this.builder.Build(
+            "park-1",
+            HistoricalInstant.ForYear(2000),
+            new[] { attractionSubject },
+            facts);
+
+        HistoricalSubjectSnapshot attractionSnapshot = Assert.Single(snapshot.Subjects);
+        Assert.Equal(
+            HistoricalOperationalState.Unknown,
+            attractionSnapshot.OperationalState);
+        Assert.Equal(0, snapshot.Coverage.ReliablePeriodSubjectCount);
+        Assert.Equal(HistoricalCoverageStatus.Partial, snapshot.Coverage.Status);
+    }
+
+    [Fact]
     public void Build_WithMixedRenamingEvidence_AppliesNameRulePerSubject()
     {
         HistoricalSubject renamedDocumented = CreateSubject(
@@ -2438,7 +2516,8 @@ public sealed class ParkHistoricalSnapshotBuilderTests
         HistoricalFactState state = HistoricalFactState.Verified,
         int? sequenceWithinDate = null,
         PeriodBoundaryConfidence confidence = PeriodBoundaryConfidence.Confirmed,
-        HistoricalSubject? subject = null)
+        HistoricalSubject? subject = null,
+        bool draft = false)
     {
         HistoricalPeriod period = HistoricalPeriod.Point(date, confidence);
         return CreateFact(
@@ -2450,7 +2529,8 @@ public sealed class ParkHistoricalSnapshotBuilderTests
             null,
             sequenceWithinDate,
             null,
-            subject: subject);
+            subject: subject,
+            draft: draft);
     }
 
     private static HistoricalFact CreateAttributeFact(
@@ -2496,7 +2576,8 @@ public sealed class ParkHistoricalSnapshotBuilderTests
         int? sequenceWithinDate,
         string? structuredValue,
         Guid? id = null,
-        HistoricalSubject? subject = null)
+        HistoricalSubject? subject = null,
+        bool draft = false)
     {
         HistoricalSubject resolvedSubject = subject ?? Subject;
         return new HistoricalFact(
@@ -2506,8 +2587,12 @@ public sealed class ParkHistoricalSnapshotBuilderTests
             period,
             state,
             HistoricalImportance.Major,
-            HistoricalEditorialWorkflowState.Published,
-            HistoricalPublicationState.Published,
+            draft
+                ? HistoricalEditorialWorkflowState.Draft
+                : HistoricalEditorialWorkflowState.Published,
+            draft
+                ? HistoricalPublicationState.Draft
+                : HistoricalPublicationState.Published,
             state == HistoricalFactState.Verified
                 ? Array.Empty<HistoricalLocalizedText>()
                 : CreateCompleteExplanations(),
@@ -2531,8 +2616,8 @@ public sealed class ParkHistoricalSnapshotBuilderTests
             null,
             null,
             state == HistoricalFactState.Verified ? RecordedAtUtc.AddMinutes(-2) : null,
-            RecordedAtUtc.AddMinutes(-1),
-            ParkHistoricalSnapshotBuilder.CurrentMethodologyVersion,
+            draft ? null : RecordedAtUtc.AddMinutes(-1),
+            draft ? null : ParkHistoricalSnapshotBuilder.CurrentMethodologyVersion,
             2,
             1,
             RecordedAtUtc);

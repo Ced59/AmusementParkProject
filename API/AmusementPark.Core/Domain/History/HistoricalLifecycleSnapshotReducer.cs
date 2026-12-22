@@ -27,7 +27,7 @@ internal sealed class HistoricalLifecycleSnapshotReducer
             HistoricalTransitionOrdering.BuildGroups(lifecycleFacts);
         HistoricalFact? initialOpening = lifecycleFacts
             .Where(static fact => fact.Type == HistoricalFactType.Opening
-                && fact.State == HistoricalFactState.Verified)
+                && HistoricalTransitionApplicabilityResolver.IsCertainForPeriodReliability(fact))
             .OrderBy(static fact => HistoricalTransitionOrdering.Earliest(fact))
             .ThenBy(static fact => fact.Id)
             .FirstOrDefault();
@@ -564,7 +564,7 @@ internal sealed class HistoricalLifecycleSnapshotReducer
             && !envelope.IsExactDay
             && requestedDate >= earliest
             && (requestedDate < latest
-                || !HistoricalTransitionApplicabilityResolver.HasConfirmedBoundary(fact));
+                || !HistoricalTransitionApplicabilityResolver.HasReliabilityConfirmedBoundary(fact));
     }
 
     private HistoricalOperationalState ApplyTransition(
@@ -647,7 +647,7 @@ internal sealed class HistoricalLifecycleSnapshotReducer
     {
         HistoricalDateEnvelope envelope = fact.Period.GetPossibleEnvelope();
         DateOnly? firstClosedDay = envelope.EarliestPossibleDate;
-        return fact.State == HistoricalFactState.Verified
+        return HistoricalTransitionApplicabilityResolver.IsCertainForPeriodReliability(fact)
             && fact.LifecycleBoundaryMeaning == LifecycleBoundaryMeaning.FirstClosedDay
             && envelope.IsExactDay
             && firstClosedDay.HasValue
@@ -661,7 +661,7 @@ internal sealed class HistoricalLifecycleSnapshotReducer
     {
         HistoricalDateEnvelope envelope = fact.Period.GetPossibleEnvelope();
         DateOnly? firstOperatingDay = envelope.EarliestPossibleDate;
-        return fact.State == HistoricalFactState.Verified
+        return HistoricalTransitionApplicabilityResolver.IsCertainForPeriodReliability(fact)
             && fact.Type == HistoricalFactType.Reopening
             && fact.LifecycleBoundaryMeaning == LifecycleBoundaryMeaning.FirstOperatingDay
             && envelope.IsExactDay
@@ -685,7 +685,7 @@ internal sealed class HistoricalLifecycleSnapshotReducer
                 && candidate.Type is (HistoricalFactType.Closure
                     or HistoricalFactType.TemporaryClosure
                     or HistoricalFactType.DefinitiveClosure)
-                && candidate.State == HistoricalFactState.Verified
+                && HistoricalTransitionApplicabilityResolver.IsCertainForPeriodReliability(candidate)
                 && candidate.SequenceWithinDate.HasValue
                 && candidate.SequenceWithinDate.Value < reopening.SequenceWithinDate.Value
                 && candidate.Period.GetPossibleEnvelope() == reopeningEnvelope);
@@ -713,7 +713,7 @@ internal sealed class HistoricalLifecycleSnapshotReducer
         }
 
         return lifecycleFacts.Any(candidate => candidate.Type == HistoricalFactType.Reopening
-            && HistoricalTransitionApplicabilityResolver.HasConfirmedBoundary(candidate)
+            && HistoricalTransitionApplicabilityResolver.HasReliabilityConfirmedBoundary(candidate)
             && HistoricalTransitionOrdering.MustPrecede(fact, candidate));
     }
 
@@ -736,7 +736,7 @@ internal sealed class HistoricalLifecycleSnapshotReducer
         }
 
         reasons.Add(
-            HistoricalTransitionApplicabilityResolver.IsEvidenceCertain(fact)
+            HistoricalTransitionApplicabilityResolver.IsReliabilityEvidenceCertain(fact)
                 ? HistoricalSnapshotReasonCode.PartialLifecycleBoundary
                 : HistoricalSnapshotReasonCode.UncertainEvidence,
             fact);
