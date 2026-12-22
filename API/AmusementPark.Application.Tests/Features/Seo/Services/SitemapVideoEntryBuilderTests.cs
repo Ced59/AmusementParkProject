@@ -142,6 +142,31 @@ public sealed class SitemapVideoEntryBuilderTests
     }
 
     [Fact]
+    public void Build_WhenTitleEndsWithSupplementaryCharacterAtLimit_ShouldNotSplitSurrogatePair()
+    {
+        Video video = CreateEligibleVideo();
+        video.Titles = new List<LocalizedText> { new LocalizedText("fr", new string('a', 99) + "\U0001F600" + "extra") };
+        video.Descriptions = new List<LocalizedText> { new LocalizedText("fr", "Vue embarquée complète du grand huit.") };
+
+        SitemapVideoEntry? entry = SitemapVideoEntryBuilder.Build(video, "fr");
+
+        Assert.NotNull(entry);
+        Assert.Equal(new string('a', 99), entry!.Title);
+    }
+
+    [Fact]
+    public void Build_WhenDescriptionEndsWithSupplementaryCharacterAtLimit_ShouldNotSplitSurrogatePair()
+    {
+        Video video = CreateEligibleVideo();
+        video.Descriptions = new List<LocalizedText> { new LocalizedText("fr", new string('b', 2047) + "\U0001F600" + "extra") };
+
+        SitemapVideoEntry? entry = SitemapVideoEntryBuilder.Build(video, "fr");
+
+        Assert.NotNull(entry);
+        Assert.Equal(new string('b', 2047), entry!.Description);
+    }
+
+    [Fact]
     public void Build_WhenVideoIsNotPublished_ShouldReturnNull()
     {
         Video video = CreateEligibleVideo();

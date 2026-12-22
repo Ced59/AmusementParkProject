@@ -170,7 +170,18 @@ public static class SitemapVideoEntryBuilder
 
     private static string Truncate(string value, int maxLength)
     {
-        return value.Length <= maxLength ? value : value[..maxLength].TrimEnd();
+        if (value.Length <= maxLength)
+        {
+            return value;
+        }
+
+        int length = maxLength;
+        if (char.IsHighSurrogate(value[length - 1]) && char.IsLowSurrogate(value[length]))
+        {
+            length--;
+        }
+
+        return value[..length].TrimEnd();
     }
 
     private static string NormalizeLanguageCode(string? languageCode)
