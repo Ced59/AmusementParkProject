@@ -72,6 +72,8 @@ export interface ParkDetailViewModel {
   weatherLink: string[] | null;
   openingHoursLink: string[] | null;
   pricingLink: string[] | null;
+  hasOpeningHoursData: boolean;
+  hasWeatherForecast: boolean;
   primaryPhoto: ParkDetailPhotoViewModel | null;
   identityRows: ParkDetailInfoRowViewModel[];
   practicalRows: ParkDetailInfoRowViewModel[];

@@ -89,7 +89,9 @@ export class ParkDetailStateFacade {
         this.hasVideosSignal(),
         this.hasImagesSignal(),
         this.hasHistorySignal(),
-        currentSummary.hasCurrentPricing === true
+        currentSummary.hasCurrentPricing === true,
+        this.openingHoursStateStore.isReady(),
+        this.weatherStateStore.isReady()
       );
     });
   });

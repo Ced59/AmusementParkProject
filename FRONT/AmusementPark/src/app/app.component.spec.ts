@@ -23,7 +23,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
 
-    expect(app.title).toEqual('Amusement Parks');
+    expect(app.title).toEqual('Amusement Parks Fun');
   });
 
   it('renders global toast notifications from the application message service', () => {

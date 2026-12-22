@@ -18,7 +18,7 @@ import { PageJumpButtonComponent } from '@shared/components/page-jump-button/pag
   imports: [RouterOutlet, Toast, CookieConsentBannerComponent, PageJumpButtonComponent]
 })
 export class AppComponent implements OnInit {
-  title: string = 'Amusement Parks';
+  title: string = 'Amusement Parks Fun';
   isLoading: boolean = true;
 
   constructor(
