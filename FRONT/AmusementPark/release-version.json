@@ -16,6 +16,20 @@
       }
     },
     {
+      "version": "6.1.7",
+      "releasedAt": "2026-12-22",
+      "labels": {
+        "fr": "Renforcement de la sécurité des dépendances du site",
+        "en": "Stronger security for the site dependencies",
+        "de": "Mehr Sicherheit für die Abhängigkeiten der Website",
+        "nl": "Sterkere beveiliging voor de afhankelijkheden van de site",
+        "it": "Sicurezza rafforzata per le dipendenze del sito",
+        "es": "Seguridad reforzada para las dependencias del sitio",
+        "pl": "Wzmocnione bezpieczeństwo zależności serwisu",
+        "pt": "Segurança reforçada para as dependências do site"
+      }
+    },
+    {
       "version": "6.1.4",
       "releasedAt": "2026-12-22",
       "labels": {
