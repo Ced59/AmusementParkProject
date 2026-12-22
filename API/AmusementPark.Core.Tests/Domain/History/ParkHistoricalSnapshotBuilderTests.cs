@@ -741,7 +741,7 @@ public sealed class ParkHistoricalSnapshotBuilderTests
     }
 
     [Fact]
-    public void Build_DayBeforeReopeningWithProbableSameDayClosure_ReportsConflict()
+    public void Build_DayBeforeReopeningWithProbableSourcedSameDayClosure_ReturnsKnownOpenWithoutConflict()
     {
         HistoricalFact opening = CreateLifecycleFact(
             HistoricalFactType.Opening,
@@ -763,15 +763,17 @@ public sealed class ParkHistoricalSnapshotBuilderTests
             HistoricalInstant.ForDay(2000, 4, 30),
             new[] { opening, probableClosure, reopening });
 
-        Assert.Equal(HistoricalOperationalState.PossiblyOpen, snapshot.OperationalState);
-        Assert.Contains(
+        // The Probable closure is published and sourced, so it counts as
+        // certain for period reliability: the sequenced same-day closure and
+        // reopening form a known sequence, and the day before stays KnownOpen.
+        Assert.Equal(HistoricalOperationalState.KnownOpen, snapshot.OperationalState);
+        Assert.DoesNotContain(
             snapshot.Reasons,
-            reason => reason.Code == HistoricalSnapshotReasonCode.InconsistentLifecycleSequence
-                && reason.FactIds.Contains(reopening.Id));
+            reason => reason.Code == HistoricalSnapshotReasonCode.InconsistentLifecycleSequence);
     }
 
     [Fact]
-    public void Build_WithProbableOpening_ReturnsPossiblyOpen()
+    public void Build_WithProbableSourcedOpening_ReturnsKnownOpen()
     {
         HistoricalFact opening = CreateLifecycleFact(
             HistoricalFactType.Opening,
@@ -783,8 +785,10 @@ public sealed class ParkHistoricalSnapshotBuilderTests
             HistoricalInstant.ForDay(1998, 5, 12),
             new[] { opening });
 
-        Assert.Equal(HistoricalOperationalState.PossiblyOpen, snapshot.OperationalState);
-        Assert.Contains(
+        // The Probable opening is published and sourced, so it counts as
+        // certain for period reliability and opens the period as known.
+        Assert.Equal(HistoricalOperationalState.KnownOpen, snapshot.OperationalState);
+        Assert.DoesNotContain(
             snapshot.Reasons,
             reason => reason.Code == HistoricalSnapshotReasonCode.UncertainEvidence);
     }
