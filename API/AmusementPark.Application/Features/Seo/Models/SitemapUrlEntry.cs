@@ -11,4 +11,11 @@ public sealed record SitemapUrlEntry(string RelativePath, DateTime? LastModified
     /// sans image rattachée.
     /// </summary>
     public IReadOnlyCollection<SitemapImageEntry> Images { get; init; } = Array.Empty<SitemapImageEntry>();
+
+    /// <summary>
+    /// Vidéos publiques hébergées par la page, exposées via l'extension
+    /// vidéo du sitemap. Vide par défaut : aucune extension n'est émise
+    /// pour les URL sans vidéo éligible rattachée.
+    /// </summary>
+    public IReadOnlyCollection<SitemapVideoEntry> Videos { get; init; } = Array.Empty<SitemapVideoEntry>();
 }

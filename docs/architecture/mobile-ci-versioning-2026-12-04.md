@@ -58,3 +58,14 @@ Le circuit Dev anticipé contrôle les jobs Android et revue exacte avant constr
 ## 7 décembre 2026 — séparation de la qualification iOS
 
 Décision du propriétaire : conserver les mêmes tests natifs iOS, les déclencher indépendamment sur PR/push selon le classificateur et autoriser une relance manuelle. Le résultat du workflow iOS reste visible (succès, échec, annulation, attente) et n'entre plus dans Required CI ni dans la distribution Android Dev. Le nouveau job Linux `iOS qualification routing` vérifie le routage, jamais la réussite iOS. Le signataire master exige ce job et les gardes Android existantes et rejette un run combiné ancien. Transition exacte `87b91f467b63bde28dda1595e9d673f031a8060a` → `e3dd03d25fe294fffafff2a2653b7610158e1586` de production.yml : Web CI conservée via le classificateur, aucun déploiement VPS ni bump Web pour ce bootstrap. Les changements Web concomitants restent Web. Aucun secret, runner payant, store ni recette physique iOS revendiquée.
+
+## Addendum 22 décembre 2026 — politique de versioning unifiée
+
+Le niveau d'incrément de la version marketing mobile (MINOR par train fonctionnel ou
+jalon produit, PATCH par correctif dans le train courant, `1.0.0` réservé à la première
+publication publique) est désormais défini par la politique de versioning site et
+mobile : [release-versioning-policy-2026-12-22.md](release-versioning-policy-2026-12-22.md).
+Le présent document reste la référence pour la mécanique CI, le classificateur de
+périmètre et les compteurs (`androidVersionCode`, `iosBuildNumber`, ledger Dev),
+qui sont inchangés. Application : le train pilote terrain en cours est le train
+0.3.0, la refonte graphique mobile ouvrira 0.4.0 si elle précède la publication.

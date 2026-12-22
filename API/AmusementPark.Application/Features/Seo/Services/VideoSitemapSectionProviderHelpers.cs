@@ -102,6 +102,19 @@ internal static class VideoSitemapSectionProviderHelpers
         return ResolveVisibleLanguages(video, new[] { language }).Count > 0;
     }
 
+    /// <summary>
+    /// Extension vidéo de la page individuelle d'une vidéo : au plus une
+    /// entrée, et seulement si la vidéo porte toutes les données exigées
+    /// par Google dans la langue de la page (voir
+    /// <see cref="SitemapVideoEntryBuilder"/>). La page reste au sitemap
+    /// sans extension quand la vidéo n'est pas éligible.
+    /// </summary>
+    public static IReadOnlyCollection<SitemapVideoEntry> BuildVideoExtension(Video video, string language)
+    {
+        SitemapVideoEntry? entry = SitemapVideoEntryBuilder.Build(video, language);
+        return entry is null ? Array.Empty<SitemapVideoEntry>() : new[] { entry };
+    }
+
     private static bool IsPublicVideo(Video video, VideoOwnerType ownerType)
     {
         return !string.IsNullOrWhiteSpace(video.Id) &&
