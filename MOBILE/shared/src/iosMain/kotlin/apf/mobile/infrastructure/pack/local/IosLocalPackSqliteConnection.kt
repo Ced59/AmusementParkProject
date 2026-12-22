@@ -65,6 +65,10 @@ internal class IosLocalPackSqliteConnection private constructor(
     }
 
     companion object {
+        /** Existing visit-session database only (IMP-027); the composition
+         * allocates the empty file first. Same no-CREATE flags as [open]. */
+        fun openVisitSessions(path: String): IosLocalPackSqliteConnection = open(path, readOnly = false)
+
         /** File must already exist; do not allow SQLite to create a missing read target.
          * The writer separately verifies that the allocated staging DB is empty. */
         fun open(path: String, readOnly: Boolean): IosLocalPackSqliteConnection {

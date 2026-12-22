@@ -114,4 +114,15 @@
     <string name="pilot_plan_rights_absent">Aucun plan officiel autorisé dans ce téléchargement.</string>
     <string name="pilot_plan_fallback">Le plan officiel ne fait pas partie des droits métadonnées Essential : rien n'est téléchargé ni affiché ici. Utilise la carte des marqueurs ou la liste, qui contiennent les mêmes lieux.</string>
     <string name="pilot_plan_no_gps">Aucune position GPS n'est jamais dessinée sur un plan non validé comme géoréférencé.</string>
+    <string name="visit_title">Visite locale</string>
+    <string name="visit_start">Démarrer la visite</string>
+    <string name="visit_pause">Mettre en pause</string>
+    <string name="visit_resume">Reprendre la visite</string>
+    <string name="visit_finish">Terminer la visite</string>
+    <string name="visit_state_draft">Brouillon — pas encore démarrée</string>
+    <string name="visit_state_active">Visite en cours</string>
+    <string name="visit_state_paused">Visite en pause</string>
+    <string name="visit_state_finished">Visite terminée</string>
+    <string name="visit_date">Date locale : %1$s</string>
+    <string name="visit_failed">La session de visite n’a pas pu être mise à jour. Ta session enregistrée est inchangée ; réessaie.</string>
 </resources>

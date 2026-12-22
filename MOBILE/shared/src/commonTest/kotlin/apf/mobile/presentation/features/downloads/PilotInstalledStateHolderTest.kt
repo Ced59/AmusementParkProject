@@ -1,9 +1,13 @@
 package apf.mobile.presentation.features.downloads
 
 import apf.mobile.application.*
+import apf.mobile.domain.VisitSession
+import apf.mobile.domain.VisitSessionState
+import apf.mobile.domain.VisitTarget
 import kotlinx.coroutines.*
 import kotlinx.coroutines.test.runTest
 import kotlin.test.*
+import kotlin.time.Instant
 
 class PilotInstalledStateHolderTest {
     @Test fun exactSelectionAndCleanupRequireFreshConfirmation() = runTest {
@@ -75,7 +79,55 @@ class PilotInstalledStateHolderTest {
         assertEquals(1, port.removals)
     }
 
-    private class Port : OfflineDownloads {
+    @Test fun visitHolderRecoversExistingSessionWithNoPackSummary() = runTest {
+        // Finding IMP-027 review: the shared visit holder lives on the
+        // installed holder itself, so an existing session is recoverable
+        // from the downloads surface alone — no refresh/open of any pack
+        // (opens stays 0, summary stays null), and no start is issued.
+        val visits = Visits()
+        val port = Port(visits)
+        val holder = PilotInstalledStateHolder(port, this)
+        val visitHolder = assertNotNull(holder.visitHolder)
+        assertSame(visitHolder, holder.visitHolder)
+        assertNull(holder.state.value.summary)
+        visitHolder.load()
+        assertEquals(visits.session, visitHolder.state.value.session)
+        assertEquals(0, visits.starts)
+        assertEquals(0, port.opens)
+        assertNull(holder.state.value.summary)
+        visitHolder.pause()
+        assertEquals(VisitSessionState.PAUSED, visitHolder.state.value.session?.state)
+        assertEquals(0, visits.starts)
+        holder.close()
+        // Without a visit port in the composition, there is no holder.
+        val withoutVisits = PilotInstalledStateHolder(Port(), this)
+        assertNull(withoutVisits.visitHolder)
+        withoutVisits.close()
+    }
+
+    private class Visits : VisitSessions {
+        var starts = 0
+        var session: VisitSession? = VisitSession(
+            "11111111-2222-3333-4444-555555555555", VisitTarget.park("fixture"),
+            VisitSessionState.ACTIVE, "2026-12-19", "Europe/Paris",
+            Instant.parse("2026-12-19T09:00:00Z"), Instant.parse("2026-12-19T09:00:00Z"),
+            startedAtUtc = Instant.parse("2026-12-19T09:00:00Z"))
+        override suspend fun current(): CatalogResult<VisitSession?> = CatalogResult.Data(session)
+        override suspend fun start(target: VisitTarget): CatalogResult<VisitSession> {
+            starts++
+            return CatalogResult.Data(assertNotNull(session))
+        }
+        override suspend fun pause(sessionId: String): CatalogResult<VisitSession> = move(VisitSessionState.PAUSED)
+        override suspend fun resume(sessionId: String): CatalogResult<VisitSession> = move(VisitSessionState.ACTIVE)
+        override suspend fun finish(sessionId: String): CatalogResult<VisitSession> = move(VisitSessionState.FINISHED)
+        private fun move(next: VisitSessionState): CatalogResult<VisitSession> {
+            val moved = assertNotNull(session).transitionTo(next, Instant.parse("2026-12-19T10:00:00Z"))
+            session = moved
+            return CatalogResult.Data(assertNotNull(moved))
+        }
+    }
+
+    private class Port(override val visitSessions: VisitSessions? = null) : OfflineDownloads {
         override val parkId = "fixture"
         override val parkName = "Fixture"
         val initial = OfflineInstalledCopy("fr", "2027-01-01T00:00:00Z", true)

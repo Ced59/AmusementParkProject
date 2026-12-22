@@ -18,6 +18,7 @@ internal class PilotOfflineDownloads(
     private val admission: (Boolean) -> PilotPackAdmission,
     private val refreshTrustedTime: suspend () -> Boolean,
     override val deviceEnrollment: PilotDeviceEnrollment? = null,
+    override val visitSessions: VisitSessions? = null,
     // Local restore before inspection/opening: authenticated UTC anchor
     // (best-effort, its absence never refuses the lease) then withdrawal-
     // history recheck; required wiring, no permissive default. False means

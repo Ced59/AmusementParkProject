@@ -58,6 +58,14 @@ internal class AndroidLocalPackSqliteConnection private constructor(
             return AndroidLocalPackSqliteConnection(SQLiteDatabase.openDatabase(file.absolutePath, null, flags))
         }
 
+        /** Existing visit-session database only (IMP-027); the composition
+         * allocates the empty file first, this never accepts a pack path. */
+        fun openVisitSessions(file: File): AndroidLocalPackSqliteConnection {
+            require(file.isFile && file.name == "apf-visit-sessions.db") { "visit_file" }
+            val flags = SQLiteDatabase.NO_LOCALIZED_COLLATORS or SQLiteDatabase.OPEN_READWRITE
+            return AndroidLocalPackSqliteConnection(SQLiteDatabase.openDatabase(file.absolutePath, null, flags))
+        }
+
         fun open(file: File, readOnly: Boolean): AndroidLocalPackSqliteConnection {
             require(file.isFile && (readOnly || file.length() == 0L)) { "sqlite_file" }
             val flags = SQLiteDatabase.NO_LOCALIZED_COLLATORS or
