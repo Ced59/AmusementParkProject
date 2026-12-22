@@ -299,6 +299,14 @@ export class ParkListPageComponent implements OnInit {
     const page: number | null = actual.isValid && this.standardFilters() && !this.selectedParkCard()
       && this.stateFacade.pageSize() === PUBLIC_PARKS_PAGE_SIZE
       && resolved?.language === language && resolved.page === actual.page ? actual.page : null;
+    const totalParks: number = page !== null ? this.stateFacade.pagination()?.totalItems ?? 0 : 0;
+    const countryCount: number = page !== null ? this.stateFacade.visibleCountryCount() : 0;
+
+    if (page !== null && totalParks > 0 && countryCount > 0) {
+      this.seoService.applyParkListSeo(language, this.router.url, page, { totalParks, countryCount });
+      return;
+    }
+
     this.seoService.applyParkListSeo(language, this.router.url, page);
   }
 }

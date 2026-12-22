@@ -184,4 +184,31 @@ Regles appliquees par cette PR :
 - **JSON-LD accueil** : la page d'accueil publie en plus `WebSite` (nom, URL racine, langue) et `Organization` (nom, URL racine, logo par defaut). Aucun `sameAs` : aucune URL sociale verifiee n'est portee par le code frontal.
 - **JSON-LD fiche parc** : le document du parc gagne `image` quand une photo principale (ou l'image sociale fournie par la page) existe, avec l'URL publique du binaire, la meme que celle declaree par l'extension image des sitemaps (la variante social-preview reste reservee aux balises Open Graph). Toujours aucune donnee inventee : pas d'`openingHoursSpecification` a ce stade, le contrat SEO de la page horaires ne transporte pas encore les regles hebdomadaires structurees.
 
-Suite du lot (PR suivantes) : harmonisation des titres et descriptions des sous-pages parc (horaires, tarifs, meteo, photos, elements, zones) et des pages pays/listes, puis JSON-LD avance (`openingHoursSpecification` depuis les regles hebdomadaires reelles, `Article` complet).
+Suite du lot (PR suivantes) : harmonisation des titres et descriptions des sous-pages parc (horaires, tarifs, meteo, photos, elements, zones) et des pages pays/listes — livree par la PR 2 ci-dessous — puis JSON-LD avance (`openingHoursSpecification` depuis les regles hebdomadaires reelles, `Article` complet).
+
+## Lot marque, titres et taux de clic — PR 2 (sous-pages parc et listes)
+
+Objectif : etendre le standard de la PR 1 aux sous-pages parc et aux listes publiques, en enrichissant les descriptions des seules donnees reelles de chaque page. Aucun compteur d'URL ne change ; les regles d'indexation, de canonical et de hreflang sont inchangees, et **aucune regeneration du snapshot sitemap n'est requise**.
+
+Regles appliquees par cette PR :
+
+- **Separateur et format de titre unifies** : toutes les sous-pages parc (horaires, tarifs, meteo, elements, page « fonctionnalite indisponible ») utilisent le separateur ` — ` et le format entite d'abord `Nom du parc : intention — Amusement Parks Fun`, avec le meme plafond de 78 caracteres que la fiche parc. Quand le titre complet depasse le plafond, une forme courte est utilisee (elements : `Nom du parc : attractions et spectacles`), puis le libelle est tronque proprement. Les titres statiques des listes (parcs, constructeurs) utilisent aussi ` — `.
+- **Horaires** : la description annonce la prochaine ouverture reelle quand elle est connue (premier jour ouvert a venir du calendrier charge, avec sa plage horaire quand elle tient dans la limite de 160 caracteres, sans la plage sinon). Sans jour ouvert connu, la description generique s'applique, sans rien annoncer.
+- **Tarifs** : la description gagne, dans cet ordre et seulement si les offres existent, le prix d'admission le plus bas reel (plus bas prix en ligne ou au guichet des offres d'entree, formate dans la devise publiee), la mention des pass annuels, puis celle des offres de parking. Chaque ajout n'est fait que s'il tient dans la limite de 160 caracteres, pour ne jamais couper une phrase.
+- **Meteo** : le titre annonce le nombre reel de jours de prevision charges ; la description gagne les temperatures du jour (minimale et maximale reelles de la premiere journee chargee) quand elles existent.
+- **Elements du parc** : le titre passe au format entite d'abord avec forme courte de repli ; la description annonce le nombre reel d'elements repertories quand la page le connait, sinon la description generique.
+- **Zones et photos** : deja au standard (separateur ` — `, entite en tete, compteurs reels portes par les descriptions) ; aucun changement.
+- **Liste des parcs** : quand la page validee connait sa couverture reelle (nombre total de parcs et nombre de pays visibles), la description l'annonce (`287 parcs d'attractions, parcs aquatiques et zoos dans 42 pays : ...`, exemple FR) ; sinon, description generique amelioree au standard d'intention de l'accueil, sans vocabulaire d'interface (« parcs visibles »). Il n'existe pas de page pays dediee dans le repertoire public : la couverture pays est portee par cette liste.
+- **Pages pays** : aucune route pays n'existe ; rien a harmoniser a ce stade (le lot 7 du plan SEO prevoit la creation de landings pays/region/categorie).
+
+Exemples FR (avant → apres) :
+
+| Page | Avant | Apres |
+|---|---|---|
+| Horaires | `Dates et horaires de Parc Demo - Amusement Parks Fun` | `Parc Demo : dates et horaires — Amusement Parks Fun`, description + `Prochaine ouverture : samedi 4 juillet.` quand le calendrier la connait |
+| Tarifs | `Tarifs et billets de Parc Démo - Amusement Parks Fun` | `Parc Démo : tarifs et billets — Amusement Parks Fun`, description + `Billets dès 49 €. Les pass annuels sont aussi détaillés.` quand les offres existent |
+| Meteo | `Météo de Parc Demo - Amusement Parks Fun` | `Parc Demo : météo à 7 jours — Amusement Parks Fun`, description + `Aujourd'hui : 12 °C à 22 °C.` quand la prevision du jour existe |
+| Elements | `Attractions, spectacles, restaurants et boutiques à Parc Démo — Amusement Parks Fun` | `Parc Démo : attractions et spectacles — Amusement Parks Fun` (forme courte, plafond 78), description + nombre reel d'elements |
+| Liste des parcs | description « Parcours les parcs visibles, ... » | description de couverture reelle quand les compteurs sont connus |
+
+Suite du lot (PR suivante) : JSON-LD avance (`openingHoursSpecification` depuis les regles hebdomadaires reelles, `Article` complet).

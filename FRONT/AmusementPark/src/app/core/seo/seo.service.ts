@@ -113,14 +113,16 @@ interface ParkItemsSeoCopy {
   parkFallback: string;
   breadcrumbLabel: string;
   title: (parkName: string) => string;
-  description: (parkName: string) => string;
+  shortTitle: (parkName: string) => string;
+  description: (parkName: string, totalItems: number) => string;
 }
 
 interface ParkWeatherSeoCopy {
   parkFallback: string;
   breadcrumbLabel: string;
-  title: (parkName: string) => string;
+  title: (parkName: string, totalDays: number) => string;
   description: (parkName: string, totalDays: number) => string;
+  todaySentence: (minLabel: string, maxLabel: string) => string;
 }
 
 interface ParkOpeningHoursSeoCopy {
@@ -128,6 +130,7 @@ interface ParkOpeningHoursSeoCopy {
   breadcrumbLabel: string;
   title: (parkName: string) => string;
   description: (parkName: string, totalDays: number) => string;
+  nextOpeningSentence: (dateLabel: string, timeRangeLabel: string | null) => string;
 }
 
 interface ParkPricingSeoCopy {
@@ -135,6 +138,36 @@ interface ParkPricingSeoCopy {
   breadcrumbLabel: string;
   title: (parkName: string) => string;
   description: (parkName: string) => string;
+  fromPriceSentence: (priceLabel: string) => string;
+  annualPassSentence: string;
+  parkingSentence: string;
+}
+
+export interface ParkWeatherSeoSummary {
+  todayMinCelsius: number | null;
+  todayMaxCelsius: number | null;
+}
+
+export interface ParkOpeningHoursSeoSummary {
+  nextOpenLocalDate: string | null;
+  nextOpenOpensAt: string | null;
+  nextOpenClosesAt: string | null;
+}
+
+export interface ParkPricingSeoSummary {
+  lowestAdmissionAmount: number | null;
+  currencyCode: string | null;
+  annualPassCount: number;
+  parkingOfferCount: number;
+}
+
+export interface ParksDirectorySeoStats {
+  totalParks: number;
+  countryCount: number;
+}
+
+interface ParksDirectorySeoCopy {
+  coverageDescription: (parkCount: number, countryCount: number) => string;
 }
 
 interface HistorySeoCopy {
@@ -752,50 +785,74 @@ const PARK_ITEMS_SEO_COPY: Record<string, ParkItemsSeoCopy> = {
   en: {
     parkFallback: 'this park',
     breadcrumbLabel: 'To discover',
-    title: (parkName: string): string => `${parkName} attractions, shows, restaurants and shops`,
-    description: (parkName: string): string => `Browse attractions, shows, restaurants, shops and practical places at ${parkName}.`
+    title: (parkName: string): string => `${parkName}: attractions, shows, restaurants and shops`,
+    shortTitle: (parkName: string): string => `${parkName}: attractions and shows`,
+    description: (parkName: string, totalItems: number): string => totalItems > 0
+      ? `${parkName} has ${totalItems} listed places to explore: attractions, shows, restaurants, shops and practical spots.`
+      : `Browse attractions, shows, restaurants, shops and practical places at ${parkName}.`
   },
   fr: {
     parkFallback: 'ce parc',
     breadcrumbLabel: 'À découvrir',
-    title: (parkName: string): string => `Attractions, spectacles, restaurants et boutiques à ${parkName}`,
-    description: (parkName: string): string => `Découvre les attractions, spectacles, restaurants, boutiques et lieux pratiques de ${parkName}.`
+    title: (parkName: string): string => `${parkName} : attractions, spectacles, restaurants et boutiques`,
+    shortTitle: (parkName: string): string => `${parkName} : attractions et spectacles`,
+    description: (parkName: string, totalItems: number): string => totalItems > 0
+      ? `Découvre les ${totalItems} lieux répertoriés de ${parkName} : attractions, spectacles, restaurants, boutiques et lieux pratiques.`
+      : `Découvre les attractions, spectacles, restaurants, boutiques et lieux pratiques de ${parkName}.`
   },
   es: {
     parkFallback: 'este parque',
     breadcrumbLabel: 'Por descubrir',
-    title: (parkName: string): string => `Atracciones, espectáculos, restaurantes y tiendas de ${parkName}`,
-    description: (parkName: string): string => `Explora atracciones, espectáculos, restaurantes, tiendas y lugares prácticos de ${parkName}.`
+    title: (parkName: string): string => `${parkName}: atracciones, espectáculos, restaurantes y tiendas`,
+    shortTitle: (parkName: string): string => `${parkName}: atracciones y espectáculos`,
+    description: (parkName: string, totalItems: number): string => totalItems > 0
+      ? `Explora los ${totalItems} lugares catalogados de ${parkName}: atracciones, espectáculos, restaurantes, tiendas y lugares prácticos.`
+      : `Explora atracciones, espectáculos, restaurantes, tiendas y lugares prácticos de ${parkName}.`
   },
   de: {
     parkFallback: 'diesem Park',
     breadcrumbLabel: 'Entdecken',
-    title: (parkName: string): string => `Attraktionen, Shows, Restaurants und Shops in ${parkName}`,
-    description: (parkName: string): string => `Entdecke Attraktionen, Shows, Restaurants, Shops und praktische Orte in ${parkName}.`
+    title: (parkName: string): string => `${parkName}: Attraktionen, Shows, Restaurants und Shops`,
+    shortTitle: (parkName: string): string => `${parkName}: Attraktionen und Shows`,
+    description: (parkName: string, totalItems: number): string => totalItems > 0
+      ? `Entdecke die ${totalItems} gelisteten Orte in ${parkName}: Attraktionen, Shows, Restaurants, Shops und praktische Orte.`
+      : `Entdecke Attraktionen, Shows, Restaurants, Shops und praktische Orte in ${parkName}.`
   },
   it: {
     parkFallback: 'questo parco',
     breadcrumbLabel: 'Da scoprire',
-    title: (parkName: string): string => `Attrazioni, spettacoli, ristoranti e negozi di ${parkName}`,
-    description: (parkName: string): string => `Esplora attrazioni, spettacoli, ristoranti, negozi e luoghi utili di ${parkName}.`
+    title: (parkName: string): string => `${parkName}: attrazioni, spettacoli, ristoranti e negozi`,
+    shortTitle: (parkName: string): string => `${parkName}: attrazioni e spettacoli`,
+    description: (parkName: string, totalItems: number): string => totalItems > 0
+      ? `Esplora i ${totalItems} luoghi elencati di ${parkName}: attrazioni, spettacoli, ristoranti, negozi e luoghi utili.`
+      : `Esplora attrazioni, spettacoli, ristoranti, negozi e luoghi utili di ${parkName}.`
   },
   nl: {
     parkFallback: 'dit park',
     breadcrumbLabel: 'Te ontdekken',
-    title: (parkName: string): string => `Attracties, shows, restaurants en winkels in ${parkName}`,
-    description: (parkName: string): string => `Ontdek attracties, shows, restaurants, winkels en praktische plekken in ${parkName}.`
+    title: (parkName: string): string => `${parkName}: attracties, shows, restaurants en winkels`,
+    shortTitle: (parkName: string): string => `${parkName}: attracties en shows`,
+    description: (parkName: string, totalItems: number): string => totalItems > 0
+      ? `Ontdek de ${totalItems} vermelde plekken in ${parkName}: attracties, shows, restaurants, winkels en praktische plekken.`
+      : `Ontdek attracties, shows, restaurants, winkels en praktische plekken in ${parkName}.`
   },
   pl: {
     parkFallback: 'tym parku',
     breadcrumbLabel: 'Do odkrycia',
-    title: (parkName: string): string => `Atrakcje, pokazy, restauracje i sklepy w ${parkName}`,
-    description: (parkName: string): string => `Przeglądaj atrakcje, pokazy, restauracje, sklepy i praktyczne miejsca w ${parkName}.`
+    title: (parkName: string): string => `${parkName}: atrakcje, pokazy, restauracje i sklepy`,
+    shortTitle: (parkName: string): string => `${parkName}: atrakcje i pokazy`,
+    description: (parkName: string, totalItems: number): string => totalItems > 0
+      ? `Odkryj ${totalItems} miejsc w ${parkName}: atrakcje, pokazy, restauracje, sklepy i praktyczne miejsca.`
+      : `Przeglądaj atrakcje, pokazy, restauracje, sklepy i praktyczne miejsca w ${parkName}.`
   },
   pt: {
     parkFallback: 'este parque',
     breadcrumbLabel: 'A descobrir',
-    title: (parkName: string): string => `Atrações, espetáculos, restaurantes e lojas de ${parkName}`,
-    description: (parkName: string): string => `Explora atrações, espetáculos, restaurantes, lojas e locais práticos de ${parkName}.`
+    title: (parkName: string): string => `${parkName}: atrações, espetáculos, restaurantes e lojas`,
+    shortTitle: (parkName: string): string => `${parkName}: atrações e espetáculos`,
+    description: (parkName: string, totalItems: number): string => totalItems > 0
+      ? `Explora os ${totalItems} locais listados de ${parkName}: atrações, espetáculos, restaurantes, lojas e locais práticos.`
+      : `Explora atrações, espetáculos, restaurantes, lojas e locais práticos de ${parkName}.`
   }
 };
 
@@ -803,50 +860,58 @@ const PARK_WEATHER_SEO_COPY: Record<string, ParkWeatherSeoCopy> = {
   en: {
     parkFallback: 'this park',
     breadcrumbLabel: '7-day weather',
-    title: (parkName: string): string => `7-day weather for ${parkName}`,
-    description: (parkName: string, totalDays: number): string => `Check the ${totalDays || 7}-day weather forecast for ${parkName}: daily conditions, temperatures, rain risk and wind.`
+    title: (parkName: string, totalDays: number): string => totalDays > 0 ? `${parkName}: ${totalDays}-day weather` : `${parkName}: weather`,
+    description: (parkName: string, totalDays: number): string => `Check the ${totalDays || 7}-day weather forecast for ${parkName}: daily conditions, temperatures, rain risk and wind.`,
+    todaySentence: (minLabel: string, maxLabel: string): string => `Today: ${minLabel} to ${maxLabel}.`
   },
   fr: {
     parkFallback: 'ce parc',
-    breadcrumbLabel: 'M\u00e9t\u00e9o 7 jours',
-    title: (parkName: string): string => `M\u00e9t\u00e9o \u00e0 7 jours de ${parkName}`,
-    description: (parkName: string, totalDays: number): string => `V\u00e9rifie la m\u00e9t\u00e9o de ${parkName} pour ta visite : pr\u00e9visions \u00e0 ${totalDays || 7} jours, temp\u00e9ratures, pluie et vent.`
+    breadcrumbLabel: 'Météo 7 jours',
+    title: (parkName: string, totalDays: number): string => totalDays > 0 ? `${parkName} : météo à ${totalDays} jours` : `${parkName} : météo`,
+    description: (parkName: string, totalDays: number): string => `Vérifie la météo de ${parkName} pour ta visite : prévisions à ${totalDays || 7} jours, températures, pluie et vent.`,
+    todaySentence: (minLabel: string, maxLabel: string): string => `Aujourd'hui : ${minLabel} à ${maxLabel}.`
   },
   es: {
     parkFallback: 'este parque',
     breadcrumbLabel: 'Tiempo 7 días',
-    title: (parkName: string): string => `Tiempo a 7 días de ${parkName}`,
-    description: (parkName: string, totalDays: number): string => `Consulta el pronóstico del tiempo a ${totalDays || 7} días para ${parkName}: condiciones, temperaturas, lluvia y viento.`
+    title: (parkName: string, totalDays: number): string => totalDays > 0 ? `${parkName}: tiempo a ${totalDays} días` : `${parkName}: tiempo`,
+    description: (parkName: string, totalDays: number): string => `Consulta el pronóstico del tiempo a ${totalDays || 7} días para ${parkName}: condiciones, temperaturas, lluvia y viento.`,
+    todaySentence: (minLabel: string, maxLabel: string): string => `Hoy: de ${minLabel} a ${maxLabel}.`
   },
   de: {
     parkFallback: 'diesem Park',
     breadcrumbLabel: '7-Tage-Wetter',
-    title: (parkName: string): string => `7-Tage-Wetter für ${parkName}`,
-    description: (parkName: string, totalDays: number): string => `Prüfe die ${totalDays || 7}-Tage-Wettervorhersage für ${parkName}: Wetterlage, Temperaturen, Regenrisiko und Wind.`
+    title: (parkName: string, totalDays: number): string => totalDays > 0 ? `${parkName}: ${totalDays}-Tage-Wetter` : `${parkName}: Wetter`,
+    description: (parkName: string, totalDays: number): string => `Prüfe die ${totalDays || 7}-Tage-Wettervorhersage für ${parkName}: Wetterlage, Temperaturen, Regenrisiko und Wind.`,
+    todaySentence: (minLabel: string, maxLabel: string): string => `Heute: ${minLabel} bis ${maxLabel}.`
   },
   it: {
     parkFallback: 'questo parco',
     breadcrumbLabel: 'Meteo 7 giorni',
-    title: (parkName: string): string => `Meteo a 7 giorni di ${parkName}`,
-    description: (parkName: string, totalDays: number): string => `Consulta le previsioni meteo a ${totalDays || 7} giorni per ${parkName}: condizioni, temperature, pioggia e vento.`
+    title: (parkName: string, totalDays: number): string => totalDays > 0 ? `${parkName}: meteo a ${totalDays} giorni` : `${parkName}: meteo`,
+    description: (parkName: string, totalDays: number): string => `Consulta le previsioni meteo a ${totalDays || 7} giorni per ${parkName}: condizioni, temperature, pioggia e vento.`,
+    todaySentence: (minLabel: string, maxLabel: string): string => `Oggi: da ${minLabel} a ${maxLabel}.`
   },
   nl: {
     parkFallback: 'dit park',
     breadcrumbLabel: '7-daags weer',
-    title: (parkName: string): string => `7-daags weer voor ${parkName}`,
-    description: (parkName: string, totalDays: number): string => `Bekijk de ${totalDays || 7}-daagse weersverwachting voor ${parkName}: weerbeeld, temperaturen, regen en wind.`
+    title: (parkName: string, totalDays: number): string => totalDays > 0 ? `${parkName}: ${totalDays}-daags weer` : `${parkName}: weer`,
+    description: (parkName: string, totalDays: number): string => `Bekijk de ${totalDays || 7}-daagse weersverwachting voor ${parkName}: weerbeeld, temperaturen, regen en wind.`,
+    todaySentence: (minLabel: string, maxLabel: string): string => `Vandaag: ${minLabel} tot ${maxLabel}.`
   },
   pl: {
     parkFallback: 'tym parku',
     breadcrumbLabel: 'Pogoda 7 dni',
-    title: (parkName: string): string => `Pogoda na 7 dni dla ${parkName}`,
-    description: (parkName: string, totalDays: number): string => `Sprawdź prognozę pogody na ${totalDays || 7} dni dla ${parkName}: warunki, temperatury, ryzyko deszczu i wiatr.`
+    title: (parkName: string, totalDays: number): string => totalDays > 0 ? `${parkName}: pogoda na ${totalDays} dni` : `${parkName}: pogoda`,
+    description: (parkName: string, totalDays: number): string => `Sprawdź prognozę pogody na ${totalDays || 7} dni dla ${parkName}: warunki, temperatury, ryzyko deszczu i wiatr.`,
+    todaySentence: (minLabel: string, maxLabel: string): string => `Dziś: od ${minLabel} do ${maxLabel}.`
   },
   pt: {
     parkFallback: 'este parque',
     breadcrumbLabel: 'Meteorologia 7 dias',
-    title: (parkName: string): string => `Meteorologia a 7 dias de ${parkName}`,
-    description: (parkName: string, totalDays: number): string => `Verifica a meteorologia de ${parkName} antes da tua visita: previsão a ${totalDays || 7} dias, temperaturas, chuva e vento.`
+    title: (parkName: string, totalDays: number): string => totalDays > 0 ? `${parkName}: meteorologia a ${totalDays} dias` : `${parkName}: meteorologia`,
+    description: (parkName: string, totalDays: number): string => `Verifica a meteorologia de ${parkName} antes da tua visita: previsão a ${totalDays || 7} dias, temperaturas, chuva e vento.`,
+    todaySentence: (minLabel: string, maxLabel: string): string => `Hoje: de ${minLabel} a ${maxLabel}.`
   }
 };
 
@@ -854,50 +919,58 @@ const PARK_OPENING_HOURS_SEO_COPY: Record<string, ParkOpeningHoursSeoCopy> = {
   en: {
     parkFallback: 'this park',
     breadcrumbLabel: 'Opening hours',
-    title: (parkName: string): string => `Dates and opening hours for ${parkName}`,
-    description: (parkName: string, totalDays: number): string => `Browse the listed opening dates and hours for ${parkName}${totalDays > 0 ? ` across ${totalDays} days` : ''}, with daily schedules and closure notes.`
+    title: (parkName: string): string => `${parkName}: dates and opening hours`,
+    description: (parkName: string, totalDays: number): string => `Browse the listed opening dates and hours for ${parkName}${totalDays > 0 ? ` across ${totalDays} days` : ''}, with daily schedules and closure notes.`,
+    nextOpeningSentence: (dateLabel: string, timeRangeLabel: string | null): string => `Next opening: ${dateLabel}${timeRangeLabel ? ` (${timeRangeLabel})` : ''}.`
   },
   fr: {
     parkFallback: 'ce parc',
     breadcrumbLabel: 'Dates et horaires',
-    title: (parkName: string): string => `Dates et horaires de ${parkName}`,
-    description: (parkName: string, totalDays: number): string => `Parcours les dates et horaires renseignés pour ${parkName}${totalDays > 0 ? ` sur ${totalDays} jours` : ''}, avec les ouvertures, fermetures et infos utiles.`
+    title: (parkName: string): string => `${parkName} : dates et horaires`,
+    description: (parkName: string, totalDays: number): string => `Parcours les dates et horaires renseignés pour ${parkName}${totalDays > 0 ? ` sur ${totalDays} jours` : ''}, avec les ouvertures, fermetures et infos utiles.`,
+    nextOpeningSentence: (dateLabel: string, timeRangeLabel: string | null): string => `Prochaine ouverture : ${dateLabel}${timeRangeLabel ? ` (${timeRangeLabel})` : ''}.`
   },
   es: {
     parkFallback: 'este parque',
     breadcrumbLabel: 'Fechas y horarios',
-    title: (parkName: string): string => `Fechas y horarios de ${parkName}`,
-    description: (parkName: string, totalDays: number): string => `Consulta las fechas y horarios publicados para ${parkName}${totalDays > 0 ? ` durante ${totalDays} días` : ''}, con aperturas, cierres y notas prácticas.`
+    title: (parkName: string): string => `${parkName}: fechas y horarios`,
+    description: (parkName: string, totalDays: number): string => `Consulta las fechas y horarios publicados para ${parkName}${totalDays > 0 ? ` durante ${totalDays} días` : ''}, con aperturas, cierres y notas prácticas.`,
+    nextOpeningSentence: (dateLabel: string, timeRangeLabel: string | null): string => `Próxima apertura: ${dateLabel}${timeRangeLabel ? ` (${timeRangeLabel})` : ''}.`
   },
   de: {
     parkFallback: 'diesem Park',
     breadcrumbLabel: 'Öffnungszeiten',
-    title: (parkName: string): string => `Termine und Öffnungszeiten von ${parkName}`,
-    description: (parkName: string, totalDays: number): string => `Sieh dir die erfassten Termine und Öffnungszeiten von ${parkName}${totalDays > 0 ? ` für ${totalDays} Tage` : ''} mit Tagesplänen und Schließhinweisen an.`
+    title: (parkName: string): string => `${parkName}: Termine und Öffnungszeiten`,
+    description: (parkName: string, totalDays: number): string => `Sieh dir die erfassten Termine und Öffnungszeiten von ${parkName}${totalDays > 0 ? ` für ${totalDays} Tage` : ''} mit Tagesplänen und Schließhinweisen an.`,
+    nextOpeningSentence: (dateLabel: string, timeRangeLabel: string | null): string => `Nächste Öffnung: ${dateLabel}${timeRangeLabel ? ` (${timeRangeLabel})` : ''}.`
   },
   it: {
     parkFallback: 'questo parco',
     breadcrumbLabel: 'Date e orari',
-    title: (parkName: string): string => `Date e orari di apertura di ${parkName}`,
-    description: (parkName: string, totalDays: number): string => `Consulta date e orari indicati per ${parkName}${totalDays > 0 ? ` su ${totalDays} giorni` : ''}, con aperture, chiusure e note operative.`
+    title: (parkName: string): string => `${parkName}: date e orari di apertura`,
+    description: (parkName: string, totalDays: number): string => `Consulta date e orari indicati per ${parkName}${totalDays > 0 ? ` su ${totalDays} giorni` : ''}, con aperture, chiusure e note operative.`,
+    nextOpeningSentence: (dateLabel: string, timeRangeLabel: string | null): string => `Prossima apertura: ${dateLabel}${timeRangeLabel ? ` (${timeRangeLabel})` : ''}.`
   },
   nl: {
     parkFallback: 'dit park',
     breadcrumbLabel: 'Datums en uren',
-    title: (parkName: string): string => `Datums en openingstijden van ${parkName}`,
-    description: (parkName: string, totalDays: number): string => `Bekijk de ingevulde datums en openingstijden van ${parkName}${totalDays > 0 ? ` voor ${totalDays} dagen` : ''}, met daguren en sluitingsnotities.`
+    title: (parkName: string): string => `${parkName}: datums en openingstijden`,
+    description: (parkName: string, totalDays: number): string => `Bekijk de ingevulde datums en openingstijden van ${parkName}${totalDays > 0 ? ` voor ${totalDays} dagen` : ''}, met daguren en sluitingsnotities.`,
+    nextOpeningSentence: (dateLabel: string, timeRangeLabel: string | null): string => `Volgende opening: ${dateLabel}${timeRangeLabel ? ` (${timeRangeLabel})` : ''}.`
   },
   pl: {
     parkFallback: 'tym parku',
     breadcrumbLabel: 'Daty i godziny',
-    title: (parkName: string): string => `Daty i godziny otwarcia ${parkName}`,
-    description: (parkName: string, totalDays: number): string => `Przeglądaj zapisane daty i godziny otwarcia ${parkName}${totalDays > 0 ? ` dla ${totalDays} dni` : ''}, wraz z dniami zamknięcia i notatkami.`
+    title: (parkName: string): string => `${parkName}: daty i godziny otwarcia`,
+    description: (parkName: string, totalDays: number): string => `Przeglądaj zapisane daty i godziny otwarcia ${parkName}${totalDays > 0 ? ` dla ${totalDays} dni` : ''}, wraz z dniami zamknięcia i notatkami.`,
+    nextOpeningSentence: (dateLabel: string, timeRangeLabel: string | null): string => `Następne otwarcie: ${dateLabel}${timeRangeLabel ? ` (${timeRangeLabel})` : ''}.`
   },
   pt: {
     parkFallback: 'este parque',
     breadcrumbLabel: 'Datas e horários',
-    title: (parkName: string): string => `Datas e horários de abertura de ${parkName}`,
-    description: (parkName: string, totalDays: number): string => `Consulta as datas e horários registados para ${parkName}${totalDays > 0 ? ` em ${totalDays} dias` : ''}, com aberturas, fechos e notas úteis.`
+    title: (parkName: string): string => `${parkName}: datas e horários de abertura`,
+    description: (parkName: string, totalDays: number): string => `Consulta as datas e horários registados para ${parkName}${totalDays > 0 ? ` em ${totalDays} dias` : ''}, com aberturas, fechos e notas úteis.`,
+    nextOpeningSentence: (dateLabel: string, timeRangeLabel: string | null): string => `Próxima abertura: ${dateLabel}${timeRangeLabel ? ` (${timeRangeLabel})` : ''}.`
   }
 };
 
@@ -905,58 +978,109 @@ const PARK_PRICING_SEO_COPY: Record<string, ParkPricingSeoCopy> = {
   en: {
     parkFallback: 'this park',
     breadcrumbLabel: 'Prices and tickets',
-    title: (parkName: string): string => `Prices and tickets for ${parkName}`,
+    title: (parkName: string): string => `${parkName}: prices and tickets`,
     description: (parkName: string): string =>
-      `Check the published prices for ${parkName}, with online and gate rates when available.`
+      `Check the published prices for ${parkName}, with online and gate rates when available.`,
+    fromPriceSentence: (priceLabel: string): string => `Tickets from ${priceLabel}.`,
+    annualPassSentence: 'Annual pass prices are listed as well.',
+    parkingSentence: 'Parking rates are listed as well.'
   },
   fr: {
     parkFallback: 'ce parc',
     breadcrumbLabel: 'Tarifs et billets',
-    title: (parkName: string): string => `Tarifs et billets de ${parkName}`,
+    title: (parkName: string): string => `${parkName} : tarifs et billets`,
     description: (parkName: string): string =>
-      `Consulte les tarifs publiés de ${parkName}, en ligne et au guichet lorsqu'ils sont disponibles.`
+      `Consulte les tarifs publiés de ${parkName}, en ligne et au guichet lorsqu'ils sont disponibles.`,
+    fromPriceSentence: (priceLabel: string): string => `Billets dès ${priceLabel}.`,
+    annualPassSentence: 'Les pass annuels sont aussi détaillés.',
+    parkingSentence: 'Les tarifs de parking sont aussi indiqués.'
   },
   es: {
     parkFallback: 'este parque',
     breadcrumbLabel: 'Precios y entradas',
-    title: (parkName: string): string => `Precios y entradas de ${parkName}`,
+    title: (parkName: string): string => `${parkName}: precios y entradas`,
     description: (parkName: string): string =>
-      `Consulta los precios publicados de ${parkName}, en línea y en taquilla cuando estén disponibles.`
+      `Consulta los precios publicados de ${parkName}, en línea y en taquilla cuando estén disponibles.`,
+    fromPriceSentence: (priceLabel: string): string => `Entradas desde ${priceLabel}.`,
+    annualPassSentence: 'Los pases anuales también están detallados.',
+    parkingSentence: 'Las tarifas de aparcamiento también están indicadas.'
   },
   de: {
     parkFallback: 'diesen Park',
     breadcrumbLabel: 'Preise und Tickets',
-    title: (parkName: string): string => `Preise und Tickets für ${parkName}`,
+    title: (parkName: string): string => `${parkName}: Preise und Tickets`,
     description: (parkName: string): string =>
-      `Sieh dir die veröffentlichten Preise für ${parkName} an, online und an der Kasse, sofern verfügbar.`
+      `Sieh dir die veröffentlichten Preise für ${parkName} an, online und an der Kasse, sofern verfügbar.`,
+    fromPriceSentence: (priceLabel: string): string => `Tickets ab ${priceLabel}.`,
+    annualPassSentence: 'Jahrespässe sind ebenfalls aufgeführt.',
+    parkingSentence: 'Parkgebühren sind ebenfalls angegeben.'
   },
   it: {
     parkFallback: 'questo parco',
     breadcrumbLabel: 'Prezzi e biglietti',
-    title: (parkName: string): string => `Prezzi e biglietti di ${parkName}`,
+    title: (parkName: string): string => `${parkName}: prezzi e biglietti`,
     description: (parkName: string): string =>
-      `Consulta i prezzi pubblicati per ${parkName}, online e in cassa quando disponibili.`
+      `Consulta i prezzi pubblicati per ${parkName}, online e in cassa quando disponibili.`,
+    fromPriceSentence: (priceLabel: string): string => `Biglietti da ${priceLabel}.`,
+    annualPassSentence: 'Anche gli abbonamenti annuali sono dettagliati.',
+    parkingSentence: 'Anche le tariffe di parcheggio sono indicate.'
   },
   nl: {
     parkFallback: 'dit park',
     breadcrumbLabel: 'Prijzen en tickets',
-    title: (parkName: string): string => `Prijzen en tickets voor ${parkName}`,
+    title: (parkName: string): string => `${parkName}: prijzen en tickets`,
     description: (parkName: string): string =>
-      `Bekijk de gepubliceerde prijzen voor ${parkName}, online en aan de kassa wanneer beschikbaar.`
+      `Bekijk de gepubliceerde prijzen voor ${parkName}, online en aan de kassa wanneer beschikbaar.`,
+    fromPriceSentence: (priceLabel: string): string => `Tickets vanaf ${priceLabel}.`,
+    annualPassSentence: 'Jaarpassen staan er ook bij.',
+    parkingSentence: 'Parkeertarieven staan er ook bij.'
   },
   pl: {
     parkFallback: 'tego parku',
     breadcrumbLabel: 'Ceny i bilety',
-    title: (parkName: string): string => `Ceny i bilety do ${parkName}`,
+    title: (parkName: string): string => `${parkName}: ceny i bilety`,
     description: (parkName: string): string =>
-      `Sprawdź opublikowane ceny dla ${parkName}, online i w kasie, jeśli są dostępne.`
+      `Sprawdź opublikowane ceny dla ${parkName}, online i w kasie, jeśli są dostępne.`,
+    fromPriceSentence: (priceLabel: string): string => `Bilety od ${priceLabel}.`,
+    annualPassSentence: 'Ceny karnetów rocznych też są podane.',
+    parkingSentence: 'Ceny parkingu też są podane.'
   },
   pt: {
     parkFallback: 'este parque',
     breadcrumbLabel: 'Preços e bilhetes',
-    title: (parkName: string): string => `Preços e bilhetes de ${parkName}`,
+    title: (parkName: string): string => `${parkName}: preços e bilhetes`,
     description: (parkName: string): string =>
-      `Consulta os preços publicados para ${parkName}, online e na bilheteira quando disponíveis.`
+      `Consulta os preços publicados para ${parkName}, online e na bilheteira quando disponíveis.`,
+    fromPriceSentence: (priceLabel: string): string => `Bilhetes desde ${priceLabel}.`,
+    annualPassSentence: 'Os passes anuais também estão detalhados.',
+    parkingSentence: 'As tarifas de estacionamento também estão indicadas.'
+  }
+};
+
+const PARKS_DIRECTORY_SEO_COPY: Record<string, ParksDirectorySeoCopy> = {
+  en: {
+    coverageDescription: (parkCount: number, countryCount: number): string => `${parkCount} amusement parks, water parks and zoos across ${countryCount} countries: opening hours, prices, weather and photos for every park, to plan your visit.`
+  },
+  fr: {
+    coverageDescription: (parkCount: number, countryCount: number): string => `${parkCount} parcs d'attractions, parcs aquatiques et zoos dans ${countryCount} pays : horaires, tarifs, météo et photos de chaque parc pour préparer ta visite.`
+  },
+  es: {
+    coverageDescription: (parkCount: number, countryCount: number): string => `${parkCount} parques de atracciones, parques acuáticos y zoológicos en ${countryCount} países: horarios, precios, tiempo y fotos de cada parque para preparar tu visita.`
+  },
+  de: {
+    coverageDescription: (parkCount: number, countryCount: number): string => `${parkCount} Freizeitparks, Wasserparks und Zoos in ${countryCount} Ländern: Öffnungszeiten, Preise, Wetter und Fotos zu jedem Park für deine Besuchsplanung.`
+  },
+  it: {
+    coverageDescription: (parkCount: number, countryCount: number): string => `${parkCount} parchi divertimento, parchi acquatici e zoo in ${countryCount} paesi: orari, prezzi, meteo e foto di ogni parco per preparare la tua visita.`
+  },
+  nl: {
+    coverageDescription: (parkCount: number, countryCount: number): string => `${parkCount} attractieparken, waterparken en dierentuinen in ${countryCount} landen: openingstijden, prijzen, weer en foto's van elk park om je bezoek voor te bereiden.`
+  },
+  pl: {
+    coverageDescription: (parkCount: number, countryCount: number): string => `${parkCount} parków rozrywki, aquaparków i zoo w ${countryCount} krajach: godziny otwarcia, ceny, pogoda i zdjęcia każdego parku, aby zaplanować wizytę.`
+  },
+  pt: {
+    coverageDescription: (parkCount: number, countryCount: number): string => `${parkCount} parques de diversões, parques aquáticos e zoológicos em ${countryCount} países: horários, preços, meteorologia e fotos de cada parque para preparares a tua visita.`
   }
 };
 
@@ -1688,7 +1812,7 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
     },
     parks: {
       title: 'Amusement parks around the world — Amusement Parks Fun',
-      description: 'Browse visible amusement parks, theme parks, water parks, zoos and resorts with public details and map exploration.',
+      description: 'Explore amusement parks, water parks and zoos around the world: opening hours, prices, weather, photos and attractions for every park, to plan your visit.',
     },
     sitemap: {
       title: 'Site map - Amusement Parks Fun',
@@ -1707,7 +1831,7 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
       description: 'Understand attraction systems, coaster lifts, restraints, trains, materials and other technical elements.',
     },
     manufacturers: {
-      title: 'Attraction manufacturers - Amusement Parks Fun',
+      title: 'Attraction manufacturers — Amusement Parks Fun',
       description: 'Browse attraction and coaster manufacturers with their public profile, history and useful links.',
     },
     about: {
@@ -1741,7 +1865,7 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
   },
   fr: {
     manufacturers: {
-      title: "Constructeurs d'attractions - Amusement Parks Fun",
+      title: "Constructeurs d'attractions — Amusement Parks Fun",
       description: "Parcours les constructeurs d'attractions et de coasters avec leur fiche publique, leur histoire et leurs liens utiles.",
     },
     home: {
@@ -1750,7 +1874,7 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
     },
     parks: {
       title: 'Parcs de loisirs dans le monde — Amusement Parks Fun',
-      description: 'Parcours les parcs visibles, parcs à thèmes, parcs aquatiques, zoos et resorts avec leurs informations publiques et leur carte.',
+      description: 'Explore les parcs d\'attractions, parcs aquatiques et zoos du monde entier : horaires, tarifs, météo, photos et attractions de chaque parc pour préparer ta visite.',
     },
     sitemap: {
       title: 'Plan du site - Amusement Parks Fun',
@@ -1799,9 +1923,9 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
   },
 
   es: {
-    manufacturers: { title: 'Fabricantes de atracciones - Amusement Parks Fun', description: 'Explora fabricantes de atracciones y coasters con su ficha pública, historia y enlaces útiles.' },
+    manufacturers: { title: 'Fabricantes de atracciones — Amusement Parks Fun', description: 'Explora fabricantes de atracciones y coasters con su ficha pública, historia y enlaces útiles.' },
     home: { title: 'Amusement Parks Fun — Explora parques, atracciones y destinos', description: 'Explora parques de ocio de todo el mundo: horarios, precios, tiempo, fotos, atracciones y guías prácticas para preparar tu visita.' },
-    parks: { title: 'Parques de ocio del mundo — Amusement Parks Fun', description: 'Consulta parques visibles, parques temáticos, acuáticos, zoológicos y resorts con información pública y mapa.' },
+    parks: { title: 'Parques de ocio del mundo — Amusement Parks Fun', description: 'Explora parques de atracciones, parques acuáticos y zoológicos de todo el mundo: horarios, precios, tiempo, fotos y atracciones de cada parque para preparar tu visita.' },
     sitemap: { title: 'Mapa del sitio - Amusement Parks Fun', description: 'Explora el mapa público de Amusement Parks Fun con parques, mapas interactivos, guías técnicas y páginas de referencia.' },
     rankings: { title: 'Clasificaciones — Amusement Parks Fun', description: 'Descubre parques, atracciones, restaurantes, hoteles y servicios valorados de forma constante por visitantes.' },
     ratingMethodology: { title: 'Cómo se calculan las clasificaciones — Amusement Parks Fun', description: 'Conoce la escala, la puntuación bayesiana, los umbrales de prueba, las ponderaciones, los empates y el historial de la metodología.' },
@@ -1815,9 +1939,9 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
     admin: { title: 'Administración — Amusement Parks Fun', description: 'Página privada de administración de Amusement Parks Fun.' },
   },
   de: {
-    manufacturers: { title: 'Hersteller von Attraktionen - Amusement Parks Fun', description: 'Durchsuche Hersteller von Attraktionen und Coastern mit Profil, Geschichte und nützlichen Links.' },
+    manufacturers: { title: 'Hersteller von Attraktionen — Amusement Parks Fun', description: 'Durchsuche Hersteller von Attraktionen und Coastern mit Profil, Geschichte und nützlichen Links.' },
     home: { title: 'Amusement Parks Fun — Parks, Attraktionen und Reiseziele entdecken', description: 'Entdecke Freizeitparks weltweit: Öffnungszeiten, Preise, Wetter, Fotos, Attraktionen und praktische Guides für deinen Besuch.' },
-    parks: { title: 'Freizeitparks weltweit — Amusement Parks Fun', description: 'Durchsuche sichtbare Freizeitparks, Themenparks, Wasserparks, Zoos und Resorts mit öffentlichen Details und Karte.' },
+    parks: { title: 'Freizeitparks weltweit — Amusement Parks Fun', description: 'Entdecke Freizeitparks, Wasserparks und Zoos weltweit: Öffnungszeiten, Preise, Wetter, Fotos und Attraktionen zu jedem Park für deine Besuchsplanung.' },
     sitemap: { title: 'Seitenübersicht - Amusement Parks Fun', description: 'Erkunde die öffentliche Sitemap von Amusement Parks Fun mit Parks, interaktiven Karten, Technik-Guides und Referenzseiten.' },
     rankings: { title: 'Ranglisten — Amusement Parks Fun', description: 'Entdecke Parks, Attraktionen, Restaurants, Hotels und Services, die Besucher dauerhaft hoch bewerten.' },
     ratingMethodology: { title: 'So werden Ranglisten berechnet — Amusement Parks Fun', description: 'Verstehe Skala, bayesschen Wert, Evidenzschwellen, Parkgewichtung, Gleichstände und den Verlauf der Ranglisten-Methodik.' },
@@ -1831,9 +1955,9 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
     admin: { title: 'Adminbereich — Amusement Parks Fun', description: 'Private Administrationsseite von Amusement Parks Fun.' },
   },
   it: {
-    manufacturers: { title: 'Costruttori di attrazioni - Amusement Parks Fun', description: 'Sfoglia costruttori di attrazioni e coaster con scheda pubblica, storia e link utili.' },
+    manufacturers: { title: 'Costruttori di attrazioni — Amusement Parks Fun', description: 'Sfoglia costruttori di attrazioni e coaster con scheda pubblica, storia e link utili.' },
     home: { title: 'Amusement Parks Fun — Esplora parchi, attrazioni e destinazioni', description: 'Esplora parchi divertimento in tutto il mondo: orari, prezzi, meteo, foto, attrazioni e guide pratiche per preparare la tua visita.' },
-    parks: { title: 'Parchi divertimento nel mondo — Amusement Parks Fun', description: 'Sfoglia parchi visibili, parchi a tema, acquatici, zoo e resort con informazioni pubbliche e mappa.' },
+    parks: { title: 'Parchi divertimento nel mondo — Amusement Parks Fun', description: 'Esplora parchi divertimento, parchi acquatici e zoo in tutto il mondo: orari, prezzi, meteo, foto e attrazioni di ogni parco per preparare la tua visita.' },
     sitemap: { title: 'Mappa del sito - Amusement Parks Fun', description: 'Esplora la mappa pubblica di Amusement Parks Fun con parchi, mappe interattive, guide tecniche e pagine di riferimento.' },
     rankings: { title: 'Classifiche — Amusement Parks Fun', description: 'Scopri parchi, attrazioni, ristoranti, hotel e servizi valutati con continuità dai visitatori.' },
     ratingMethodology: { title: 'Come vengono calcolate le classifiche — Amusement Parks Fun', description: 'Comprendi scala, punteggio bayesiano, soglie di prova, pesi dei parchi, parità e cronologia della metodologia.' },
@@ -1847,9 +1971,9 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
     admin: { title: 'Amministrazione — Amusement Parks Fun', description: 'Pagina privata di amministrazione Amusement Parks Fun.' },
   },
   pl: {
-    manufacturers: { title: 'Producenci atrakcji - Amusement Parks Fun', description: 'Przeglądaj producentów atrakcji i coasterów z publicznym profilem, historią i przydatnymi linkami.' },
+    manufacturers: { title: 'Producenci atrakcji — Amusement Parks Fun', description: 'Przeglądaj producentów atrakcji i coasterów z publicznym profilem, historią i przydatnymi linkami.' },
     home: { title: 'Amusement Parks Fun — Odkrywaj parki, atrakcje i kierunki', description: 'Odkrywaj parki rozrywki na całym świecie: godziny otwarcia, ceny, pogoda, zdjęcia, atrakcje i praktyczne przewodniki do planowania wizyty.' },
-    parks: { title: 'Parki rozrywki na świecie — Amusement Parks Fun', description: 'Przeglądaj widoczne parki rozrywki, parki tematyczne, wodne, zoo i resorty z publicznymi informacjami oraz mapą.' },
+    parks: { title: 'Parki rozrywki na świecie — Amusement Parks Fun', description: 'Odkryj parki rozrywki, aquaparki i zoo na całym świecie: godziny otwarcia, ceny, pogoda, zdjęcia i atrakcje każdego parku, aby zaplanować wizytę.' },
     sitemap: { title: 'Mapa strony - Amusement Parks Fun', description: 'Przeglądaj publiczną mapę Amusement Parks Fun z parkami, interaktywnymi mapami, przewodnikami technicznymi i stronami referencyjnymi.' },
     rankings: { title: 'Rankingi — Amusement Parks Fun', description: 'Odkrywaj parki, atrakcje, restauracje, hotele i usługi stale wysoko oceniane przez odwiedzających.' },
     ratingMethodology: { title: 'Jak obliczamy rankingi — Amusement Parks Fun', description: 'Poznaj skalę ocen, wynik bayesowski, progi dowodów, wagi parków, remisy i historię metodologii.' },
@@ -1863,9 +1987,9 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
     admin: { title: 'Administracja — Amusement Parks Fun', description: 'Prywatna strona administracyjna Amusement Parks Fun.' },
   },
   nl: {
-    manufacturers: { title: 'Attractiebouwers - Amusement Parks Fun', description: 'Bekijk attractie- en coasterbouwers met publiek profiel, geschiedenis en nuttige links.' },
+    manufacturers: { title: 'Attractiebouwers — Amusement Parks Fun', description: 'Bekijk attractie- en coasterbouwers met publiek profiel, geschiedenis en nuttige links.' },
     home: { title: 'Amusement Parks Fun — Ontdek parken, attracties en bestemmingen', description: 'Ontdek pretparken over de hele wereld: openingstijden, prijzen, weer, foto\'s, attracties en praktische gidsen voor je bezoek.' },
-    parks: { title: 'Pretparken wereldwijd — Amusement Parks Fun', description: 'Bekijk zichtbare pretparken, themaparken, waterparken, dierentuinen en resorts met publieke info en kaart.' },
+    parks: { title: 'Pretparken wereldwijd — Amusement Parks Fun', description: 'Ontdek attractieparken, waterparken en dierentuinen over de hele wereld: openingstijden, prijzen, weer, foto\'s en attracties van elk park om je bezoek voor te bereiden.' },
     sitemap: { title: 'Websitekaart - Amusement Parks Fun', description: 'Bekijk de publieke sitemap van Amusement Parks Fun met parken, interactieve kaarten, technische gidsen en referentiepagina’s.' },
     rankings: { title: 'Ranglijsten — Amusement Parks Fun', description: 'Ontdek parken, attracties, restaurants, hotels en services die bezoekers blijvend hoog beoordelen.' },
     ratingMethodology: { title: 'Hoe ranglijsten worden berekend — Amusement Parks Fun', description: 'Begrijp de schaal, Bayesiaanse score, bewijsdrempels, parkweging, gelijke standen en geschiedenis van de methodologie.' },
@@ -1879,9 +2003,9 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
     admin: { title: 'Administratie — Amusement Parks Fun', description: 'Privé-administratiepagina van Amusement Parks Fun.' },
   },
   pt: {
-    manufacturers: { title: 'Fabricantes de atrações - Amusement Parks Fun', description: 'Explore fabricantes de atrações e coasters com perfil público, história e links úteis.' },
+    manufacturers: { title: 'Fabricantes de atrações — Amusement Parks Fun', description: 'Explore fabricantes de atrações e coasters com perfil público, história e links úteis.' },
     home: { title: 'Amusement Parks Fun — Explore parques, atrações e destinos', description: 'Explore parques de diversão em todo o mundo: horários, preços, meteorologia, fotos, atrações e guias práticos para preparar a tua visita.' },
-    parks: { title: 'Parques de diversão no mundo — Amusement Parks Fun', description: 'Veja parques visíveis, parques temáticos, aquáticos, zoológicos e resorts com informações públicas e mapa.' },
+    parks: { title: 'Parques de diversão no mundo — Amusement Parks Fun', description: 'Explora parques de diversões, parques aquáticos e zoológicos de todo o mundo: horários, preços, meteorologia, fotos e atrações de cada parque para preparares a tua visita.' },
     sitemap: { title: 'Mapa do site - Amusement Parks Fun', description: 'Explora o mapa público do Amusement Parks Fun com parques, mapas interativos, guias técnicos e páginas de referência.' },
     rankings: { title: 'Classificações — Amusement Parks Fun', description: 'Descubra parques, atrações, restaurantes, hotéis e serviços avaliados de forma consistente pelos visitantes.' },
     ratingMethodology: { title: 'Como são calculadas as classificações — Amusement Parks Fun', description: 'Compreende a escala, a pontuação bayesiana, os limiares de prova, os pesos dos parques, os empates e o histórico da metodologia.' },
@@ -2159,15 +2283,15 @@ export class SeoService {
     });
   }
 
-  applyParkListSeo(language: string, url: string, resolvedPage: number | null = null): void {
-    this.applyPublicDirectorySeo('parks', language, url, resolvedPage);
+  applyParkListSeo(language: string, url: string, resolvedPage: number | null = null, stats: ParksDirectorySeoStats | null = null): void {
+    this.applyPublicDirectorySeo('parks', language, url, resolvedPage, stats);
   }
 
   applyManufacturersListSeo(language: string, url: string, resolvedPage: number | null = null): void {
     this.applyPublicDirectorySeo('manufacturers', language, url, resolvedPage);
   }
 
-  private applyPublicDirectorySeo(directory: PublicDirectoryKind, language: string, url: string, resolvedPage: number | null): void {
+  private applyPublicDirectorySeo(directory: PublicDirectoryKind, language: string, url: string, resolvedPage: number | null, stats: ParksDirectorySeoStats | null = null): void {
     const params: URLSearchParams = new URL(url, 'https://amusement-parks.fun').searchParams;
     const location = resolvePublicDirectoryLocation({
       keys: Array.from(params.keys()), get: key => params.get(key), getAll: key => params.getAll(key)
@@ -2182,12 +2306,17 @@ export class SeoService {
     const rootUrl: string = this.canonicalUrlService.buildAbsoluteUrl(rootPath);
     const canonicalUrl: string = `${rootUrl}${resolvedPage > 1 ? `?page=${resolvedPage}` : ''}`;
     const routeData = this.buildStaticRouteData(directory, normalizedLanguage, rootPath, location.isIndexable ? 'index,follow' : 'noindex,follow');
+    const directoryDescription: string = directory === 'parks' && stats && stats.totalParks > 0 && stats.countryCount > 0
+      ? (PARKS_DIRECTORY_SEO_COPY[normalizedLanguage] ?? PARKS_DIRECTORY_SEO_COPY[SEO_DEFAULT_LANGUAGE])
+        .coverageDescription(stats.totalParks, stats.countryCount)
+      : routeData.description;
     const pageLabel: string = `${resolvePaginationLabels(normalizedLanguage).page} ${resolvedPage}`;
     const listLabel: string = directory === 'parks'
       ? this.resolveParksBreadcrumbLabel(normalizedLanguage)
       : this.resolveManufacturersBreadcrumbLabel(normalizedLanguage);
     this.apply({
       ...routeData,
+      description: directoryDescription,
       title: `${routeData.title}${resolvedPage > 1 ? ` · ${pageLabel}` : ''}`,
       canonicalUrl,
       // A validated tracking variant still needs its clean canonical for normal SSR readiness/cache.
@@ -2564,14 +2693,14 @@ export class SeoService {
     url: string,
     parkImageId: string | null = null,
     canonicalPath: string | null = null,
-    totalItems: number = MINIMUM_INDEXABLE_COLLECTION_ENTRIES
+    totalItems: number = 0
   ): void {
     const normalizedLanguage: string = this.normalizeLanguage(language);
     const copy: ParkItemsSeoCopy = PARK_ITEMS_SEO_COPY[normalizedLanguage] ?? PARK_ITEMS_SEO_COPY[SEO_DEFAULT_LANGUAGE];
     const seoUrl: string = this.resolveSeoUrl(url, canonicalPath);
     const normalizedParkName: string = this.normalizeOptionalText(parkName) ?? copy.parkFallback;
-    const title: string = `${copy.title(normalizedParkName)} — ${SITE_NAME}`;
-    const description: string = copy.description(normalizedParkName);
+    const title: string = this.buildParkSubpageTitle(copy.title(normalizedParkName), copy.shortTitle(normalizedParkName));
+    const description: string = copy.description(normalizedParkName, totalItems);
     const isIndexable: boolean = !this.hasQueryString(url) && isParkItemListPageIndexable();
 
     this.apply({
@@ -2594,14 +2723,25 @@ export class SeoService {
     url: string,
     totalDays: number = 0,
     parkImageId: string | null = null,
-    canonicalPath: string | null = null
+    canonicalPath: string | null = null,
+    summary: ParkWeatherSeoSummary | null = null
   ): void {
     const normalizedLanguage: string = this.normalizeLanguage(language);
     const copy: ParkWeatherSeoCopy = PARK_WEATHER_SEO_COPY[normalizedLanguage] ?? PARK_WEATHER_SEO_COPY[SEO_DEFAULT_LANGUAGE];
     const seoUrl: string = this.resolveSeoUrl(url, canonicalPath);
     const normalizedParkName: string = this.normalizeOptionalText(parkName) ?? copy.parkFallback;
-    const title: string = `${copy.title(normalizedParkName)} - ${SITE_NAME}`;
-    const description: string = copy.description(normalizedParkName, totalDays);
+    const title: string = this.buildParkSubpageTitle(copy.title(normalizedParkName, totalDays));
+    const baseDescription: string = copy.description(normalizedParkName, totalDays);
+    const todaySentence: string | null = summary
+      && summary.todayMinCelsius !== null
+      && summary.todayMaxCelsius !== null
+      && Number.isFinite(summary.todayMinCelsius)
+      && Number.isFinite(summary.todayMaxCelsius)
+      ? copy.todaySentence(
+        this.formatSeoTemperatureLabel(summary.todayMinCelsius),
+        this.formatSeoTemperatureLabel(summary.todayMaxCelsius))
+      : null;
+    const description: string = this.appendSeoDescriptionFragment(baseDescription, todaySentence);
     const isIndexable: boolean = !this.hasQueryString(url) && isWeatherForecastIndexable(totalDays);
 
     this.apply({
@@ -2625,14 +2765,34 @@ export class SeoService {
     totalDays: number = 0,
     parkImageId: string | null = null,
     canonicalPath: string | null = null,
-    hasScheduleData: boolean | null = null
+    hasScheduleData: boolean | null = null,
+    summary: ParkOpeningHoursSeoSummary | null = null
   ): void {
     const normalizedLanguage: string = this.normalizeLanguage(language);
     const copy: ParkOpeningHoursSeoCopy = PARK_OPENING_HOURS_SEO_COPY[normalizedLanguage] ?? PARK_OPENING_HOURS_SEO_COPY[SEO_DEFAULT_LANGUAGE];
     const seoUrl: string = this.resolveSeoUrl(url, canonicalPath);
     const normalizedParkName: string = this.normalizeOptionalText(parkName) ?? copy.parkFallback;
-    const title: string = `${copy.title(normalizedParkName)} - ${SITE_NAME}`;
-    const description: string = copy.description(normalizedParkName, totalDays);
+    const title: string = this.buildParkSubpageTitle(copy.title(normalizedParkName));
+    const baseDescription: string = copy.description(normalizedParkName, totalDays);
+    const nextOpenDateLabel: string | null = summary?.nextOpenLocalDate
+      ? this.formatSeoLocalDateLabel(summary.nextOpenLocalDate, normalizedLanguage)
+      : null;
+    const nextOpenTimeRangeLabel: string | null = summary?.nextOpenOpensAt && summary?.nextOpenClosesAt
+      ? `${summary.nextOpenOpensAt}–${summary.nextOpenClosesAt}`
+      : null;
+    let description: string = baseDescription;
+
+    if (nextOpenDateLabel) {
+      description = this.appendSeoDescriptionFragment(
+        baseDescription,
+        copy.nextOpeningSentence(nextOpenDateLabel, nextOpenTimeRangeLabel));
+
+      if (description === baseDescription && nextOpenTimeRangeLabel) {
+        description = this.appendSeoDescriptionFragment(
+          baseDescription,
+          copy.nextOpeningSentence(nextOpenDateLabel, null));
+      }
+    }
     const isIndexable: boolean = !this.hasQueryString(url)
       && isParkOpeningHoursIndexable(hasScheduleData ?? totalDays > 0);
 
@@ -2656,14 +2816,28 @@ export class SeoService {
     url: string,
     offerCount: number = 0,
     parkImageId: string | null = null,
-    canonicalPath: string | null = null
+    canonicalPath: string | null = null,
+    summary: ParkPricingSeoSummary | null = null
   ): void {
     const normalizedLanguage: string = this.normalizeLanguage(language);
     const copy: ParkPricingSeoCopy = PARK_PRICING_SEO_COPY[normalizedLanguage] ?? PARK_PRICING_SEO_COPY[SEO_DEFAULT_LANGUAGE];
     const seoUrl: string = this.resolveSeoUrl(url, canonicalPath);
     const normalizedParkName: string = this.normalizeOptionalText(parkName) ?? copy.parkFallback;
-    const title: string = `${copy.title(normalizedParkName)} - ${SITE_NAME}`;
-    const description: string = copy.description(normalizedParkName);
+    const title: string = this.buildParkSubpageTitle(copy.title(normalizedParkName));
+    let description: string = copy.description(normalizedParkName);
+
+    if (summary && summary.lowestAdmissionAmount !== null && Number.isFinite(summary.lowestAdmissionAmount) && summary.currencyCode) {
+      description = this.appendSeoDescriptionFragment(description, copy.fromPriceSentence(
+        this.formatSeoPriceLabel(summary.lowestAdmissionAmount, summary.currencyCode, normalizedLanguage)));
+    }
+
+    if (summary && summary.annualPassCount > 0) {
+      description = this.appendSeoDescriptionFragment(description, copy.annualPassSentence);
+    }
+
+    if (summary && summary.parkingOfferCount > 0) {
+      description = this.appendSeoDescriptionFragment(description, copy.parkingSentence);
+    }
     const isIndexable: boolean = !this.hasQueryString(url) && offerCount > 0;
 
     this.apply({
@@ -2713,7 +2887,7 @@ export class SeoService {
     const seoUrl: string = this.resolveSeoUrl(url, parkDetailCanonicalPath);
 
     this.apply({
-      title: `${title} - ${SITE_NAME}`,
+      title: this.buildParkSubpageTitle(title),
       description: truncateSeoText(description, 160),
       canonicalUrl: this.canonicalUrlService.buildCanonicalFromCurrentUrl(seoUrl),
       robots: 'noindex,follow',
@@ -3262,6 +3436,61 @@ export class SeoService {
     }
 
     return `${words.slice(0, -1).join(', ')} ${copy.conjunction} ${words[words.length - 1]}`;
+  }
+
+  private buildParkSubpageTitle(titleLabel: string, shortTitleLabel?: string): string {
+    const brandSuffix: string = ` — ${SITE_NAME}`;
+
+    if (titleLabel.length + brandSuffix.length <= PARK_DETAIL_TITLE_MAX_LENGTH) {
+      return `${titleLabel}${brandSuffix}`;
+    }
+
+    if (shortTitleLabel && shortTitleLabel.length + brandSuffix.length <= PARK_DETAIL_TITLE_MAX_LENGTH) {
+      return `${shortTitleLabel}${brandSuffix}`;
+    }
+
+    const fallbackLabel: string = shortTitleLabel ?? titleLabel;
+    return `${truncateSeoText(fallbackLabel, PARK_DETAIL_TITLE_MAX_LENGTH - brandSuffix.length)}${brandSuffix}`;
+  }
+
+  private appendSeoDescriptionFragment(description: string, fragment: string | null): string {
+    if (!fragment) {
+      return description;
+    }
+
+    const candidate: string = `${description} ${fragment}`;
+    return candidate.length <= 160 ? candidate : description;
+  }
+
+  private formatSeoLocalDateLabel(localDate: string, language: string): string | null {
+    const parsedDate: Date = new Date(`${localDate}T12:00:00`);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return null;
+    }
+
+    try {
+      return new Intl.DateTimeFormat(language, { weekday: 'long', day: 'numeric', month: 'long' }).format(parsedDate);
+    } catch {
+      return new Intl.DateTimeFormat(SEO_DEFAULT_LANGUAGE, { weekday: 'long', day: 'numeric', month: 'long' }).format(parsedDate);
+    }
+  }
+
+  private formatSeoPriceLabel(amount: number, currencyCode: string, language: string): string {
+    try {
+      return new Intl.NumberFormat(language, {
+        style: 'currency',
+        currency: currencyCode,
+        minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+        maximumFractionDigits: 2
+      }).format(amount);
+    } catch {
+      return `${amount} ${currencyCode}`;
+    }
+  }
+
+  private formatSeoTemperatureLabel(celsius: number): string {
+    return `${Math.round(celsius)} °C`;
   }
 
   private buildParkDetailTitle(

@@ -120,13 +120,20 @@ export class ParkWeatherPageComponent implements OnInit {
 
       this.detailLink.set(buildPublicParkRouteCommands(routeTarget));
 
+      const today: ParkWeatherDay | undefined = currentData.weather.days.find(
+        (day: ParkWeatherDay): boolean => day.temperatureMinCelsius != null || day.temperatureMaxCelsius != null);
+
       this.seoService.applyParkWeatherSeo(
         currentData.park.name ?? 'Park',
         language,
         this.router.url,
         currentData.weather.days.length,
         currentData.parkImageId,
-        buildPublicRoutePath(buildPublicParkWeatherRouteCommands(routeTarget)));
+        buildPublicRoutePath(buildPublicParkWeatherRouteCommands(routeTarget)),
+        {
+          todayMinCelsius: today?.temperatureMinCelsius ?? null,
+          todayMaxCelsius: today?.temperatureMaxCelsius ?? null
+        });
     });
   }
 
