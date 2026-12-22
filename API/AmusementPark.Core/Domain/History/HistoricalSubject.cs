@@ -8,7 +8,8 @@ public sealed record HistoricalSubject
         string historicalLabel,
         HistoricalSubjectPublicationPolicy publicationPolicy,
         string? contextParkId = null,
-        string? parkItemClassification = null)
+        string? parkItemClassification = null,
+        string? currentName = null)
     {
         if (!Enum.IsDefined(type) || !Enum.IsDefined(publicationPolicy))
         {
@@ -28,6 +29,10 @@ public sealed record HistoricalSubject
             parkItemClassification,
             200,
             nameof(parkItemClassification));
+        this.CurrentName = NormalizeOptional(
+            currentName,
+            300,
+            nameof(currentName));
     }
 
     public HistoricalSubjectType Type { get; }
@@ -52,6 +57,15 @@ public sealed record HistoricalSubject
     /// depuis un fait canonique ou la persistance.
     /// </summary>
     public string? ParkItemClassification { get; }
+
+    /// <summary>
+    /// Nom actuel de l'entité (parc, lieu ou zone) lorsque le sujet est
+    /// construit depuis le catalogue courant du parc. Elle vaut <c>null</c>
+    /// quand le nom actuel est inconnu : sujet reconstruit depuis un fait
+    /// canonique ou la persistance, ou entité courante sans nom renseigné.
+    /// Elle n'est jamais persistée avec le sujet.
+    /// </summary>
+    public string? CurrentName { get; }
 
     private static string Normalize(string value, int maximumLength, string parameterName)
     {
