@@ -4,6 +4,7 @@ import apf.mobile.application.*
 import apf.mobile.domain.VisitSession
 import apf.mobile.domain.VisitSessionState
 import apf.mobile.domain.VisitTarget
+import apf.mobile.presentation.features.visit.VisitSessionStateHolder
 import kotlinx.coroutines.*
 import kotlinx.coroutines.test.runTest
 import kotlin.test.*
@@ -80,14 +81,16 @@ class PilotInstalledStateHolderTest {
     }
 
     @Test fun visitHolderRecoversExistingSessionWithNoPackSummary() = runTest {
-        // Finding IMP-027 review: the shared visit holder lives on the
-        // installed holder itself, so an existing session is recoverable
-        // from the downloads surface alone — no refresh/open of any pack
-        // (opens stays 0, summary stays null), and no start is issued.
+        // Finding IMP-027 review: an existing session is recoverable from
+        // the downloads surface alone — no refresh/open of any pack (opens
+        // stays 0, summary stays null), and no start is issued. Since
+        // IMP-028 the shared visit holder is created once by the shell
+        // dashboard holder and handed in; this screen only consumes it,
+        // and closing this holder must not close the shared session holder.
         val visits = Visits()
         val port = Port(visits)
-        val holder = PilotInstalledStateHolder(port, this)
-        val visitHolder = assertNotNull(holder.visitHolder)
+        val visitHolder = VisitSessionStateHolder(visits, VisitTarget.park(port.parkId), this)
+        val holder = PilotInstalledStateHolder(port, this, visitHolder)
         assertSame(visitHolder, holder.visitHolder)
         assertNull(holder.state.value.summary)
         visitHolder.load()
@@ -99,7 +102,11 @@ class PilotInstalledStateHolderTest {
         assertEquals(VisitSessionState.PAUSED, visitHolder.state.value.session?.state)
         assertEquals(0, visits.starts)
         holder.close()
-        // Without a visit port in the composition, there is no holder.
+        // The shell-owned session holder survives this screen's close.
+        visitHolder.resume()
+        assertEquals(VisitSessionState.ACTIVE, visitHolder.state.value.session?.state)
+        visitHolder.close()
+        // Without a visit holder handed in, there is none to consume.
         val withoutVisits = PilotInstalledStateHolder(Port(), this)
         assertNull(withoutVisits.visitHolder)
         withoutVisits.close()

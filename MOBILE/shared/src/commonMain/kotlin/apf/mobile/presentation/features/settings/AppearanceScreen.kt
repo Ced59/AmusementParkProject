@@ -15,6 +15,7 @@ import apf.mobile.application.PackRecipeProbe
 import apf.mobile.application.OfflineDownloads
 import apf.mobile.presentation.features.downloads.PilotInstalledPanel
 import apf.mobile.presentation.features.downloads.PilotInstalledStateHolder
+import apf.mobile.presentation.features.visit.VisitSessionStateHolder
 import apf.mobile.presentation.designsystem.components.*
 import apf.mobile.presentation.diagnostics.DiagnosticsPanel
 import apf.mobile.presentation.diagnostics.PackRecipePanel
@@ -23,10 +24,10 @@ import apf.mobile.resources.*
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun AppearanceScreen(current: Appearance, diagnostics: LocalDiagnostics? = null, version: String = "", packRecipeProbe: PackRecipeProbe? = null, offlineDownloads: OfflineDownloads? = null, onChange: (Appearance) -> Unit) {
+internal fun AppearanceScreen(current: Appearance, diagnostics: LocalDiagnostics? = null, version: String = "", packRecipeProbe: PackRecipeProbe? = null, offlineDownloads: OfflineDownloads? = null, visitHolder: VisitSessionStateHolder? = null, onChange: (Appearance) -> Unit) {
     val scope = rememberCoroutineScope()
-    val installedHolder = remember(offlineDownloads, scope) {
-        offlineDownloads?.let { PilotInstalledStateHolder(it, scope) }
+    val installedHolder = remember(offlineDownloads, scope, visitHolder) {
+        offlineDownloads?.let { PilotInstalledStateHolder(it, scope, visitHolder) }
     }
     DisposableEffect(installedHolder) { onDispose { installedHolder?.close() } }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),

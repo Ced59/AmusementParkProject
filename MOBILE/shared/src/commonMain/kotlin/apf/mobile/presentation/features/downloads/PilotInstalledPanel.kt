@@ -15,9 +15,10 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun PilotInstalledPanel(holder: PilotInstalledStateHolder) {
     val state by holder.state.collectAsState()
-    // IMP-027: the single visit-session holder is owned by
-    // PilotInstalledStateHolder (composition port + park ID, its scope);
-    // this panel and the catalogue below both render that same instance.
+    // IMP-027/IMP-028: the single visit-session holder is owned by the
+    // shell-level field dashboard holder and handed down through
+    // PilotInstalledStateHolder; this panel and the catalogue below both
+    // render that same instance, like the home dashboard and resume bar.
     val visitHolder = holder.visitHolder
 
     ApfPanel(Modifier.testTag("pilot:installed")) {

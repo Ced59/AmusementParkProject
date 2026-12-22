@@ -125,4 +125,6 @@
     <string name="visit_state_finished">Visit ended</string>
     <string name="visit_date">Local date: %1$s</string>
     <string name="visit_failed">The visit session could not be updated. Your saved session is unchanged; try again.</string>
+    <string name="visit_open">Open the visit</string>
+    <string name="visit_pack_none">No pack downloaded on this device — the visit stays stored locally.</string>
 </resources>

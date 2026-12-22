@@ -125,4 +125,6 @@
     <string name="visit_state_finished">Bezoek beëindigd</string>
     <string name="visit_date">Lokale datum: %1$s</string>
     <string name="visit_failed">De bezoekssessie kon niet worden bijgewerkt. Je opgeslagen sessie is ongewijzigd; probeer het opnieuw.</string>
+    <string name="visit_open">Bezoek openen</string>
+    <string name="visit_pack_none">Geen pakket gedownload op dit apparaat — het bezoek blijft lokaal opgeslagen.</string>
 </resources>
