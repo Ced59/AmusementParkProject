@@ -27,10 +27,7 @@ internal sealed class HistoricalCoverageEvaluator
         int partialPeriodSubjectCount = coverageSubjects.Length
             - reliablePeriodSubjectCount
             - undatedSubjectCount;
-        HistoricalFieldCoverage nameCoverage = BuildFieldCoverage(
-            coverageSubjects,
-            HistoricalAttributeKind.Name,
-            static _ => true);
+        HistoricalFieldCoverage nameCoverage = BuildNameCoverage(coverageSubjects);
         // The zone field only applies when the evaluated scope contains at least
         // one zone subject. A park without zones in scope has no zone to document:
         // the field is not applicable and must not block the coverage status.
@@ -104,6 +101,34 @@ internal sealed class HistoricalCoverageEvaluator
                 or HistoricalSnapshotReasonCode.UnboundedTemporaryClosure
                 or HistoricalSnapshotReasonCode.UnclassifiedClosure)
             && HasUnattributedLifecycleCause(subject, reason));
+    }
+
+    private static HistoricalFieldCoverage BuildNameCoverage(
+        IReadOnlyCollection<HistoricalSubjectSnapshot> subjects)
+    {
+        int documentedSubjectCount = subjects.Count(IsNameDocumented);
+        return new HistoricalFieldCoverage(
+            documentedSubjectCount,
+            subjects.Count);
+    }
+
+    private static bool IsNameDocumented(HistoricalSubjectSnapshot subject)
+    {
+        HistoricalAttributeSnapshot? nameAttribute = subject.Attributes.FirstOrDefault(
+            static attribute => attribute.Kind == HistoricalAttributeKind.Name);
+        if (nameAttribute is not null)
+        {
+            // The subject has eligible renaming facts: the name is documented
+            // only when those facts resolve it, exactly as before.
+            return nameAttribute.State == HistoricalAttributeValueState.Known;
+        }
+
+        // The subject has no eligible renaming fact: its name has never
+        // changed, so the absence of a renaming is itself the information and
+        // the current name counts as documented. A subject whose current name
+        // is unknown (rebuilt from canonical facts or persistence, or a
+        // current entity without a name) stays undocumented.
+        return subject.Subject.CurrentName is not null;
     }
 
     private static HistoricalFieldCoverage BuildFieldCoverage(

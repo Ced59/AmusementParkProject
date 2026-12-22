@@ -137,7 +137,9 @@ public static class HistoricalKeyYearSitemapCandidateResolver
                     park.Id,
                     ResolveLabel(park.Name, "Park"),
                     HistoricalSubjectPublicationPolicy.FollowCurrentSubject,
-                    park.Id),
+                    park.Id,
+                    null,
+                    park.Name),
             }
             .Concat(publicParkItems
                 .Select(item => new HistoricalSubject(
@@ -146,14 +148,17 @@ public static class HistoricalKeyYearSitemapCandidateResolver
                     ResolveLabel(item.Name, "Park item"),
                     HistoricalSubjectPublicationPolicy.FollowCurrentSubject,
                     park.Id,
-                    item.Category.ToString())))
+                    item.Category.ToString(),
+                    item.Name)))
             .Concat(publicParkZones
                 .Select(zone => new HistoricalSubject(
                     HistoricalSubjectType.ParkZone,
                     zone.Id,
                     ResolveLabel(zone.Name, "Park zone"),
                     HistoricalSubjectPublicationPolicy.FollowCurrentSubject,
-                    park.Id)))
+                    park.Id,
+                    null,
+                    zone.Name)))
             .DistinctBy(static subject => (subject.Type, subject.Id))
             .ToArray();
     }
