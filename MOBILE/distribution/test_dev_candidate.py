@@ -8,7 +8,7 @@ from copy import deepcopy
 from dev_candidate import (
     CI_PATH, CI_WORKFLOW_ID, REPO_ID, REVIEW_BOT_ID, REQUIRED_JOBS, OWNER_ID,
     authenticated_review_comment, requested_source, latest_pr_run, require_new_automatic_head,
-    highest_reserved, verify_environment, verify_jobs, verify_pr, verify_review, verify_run, version_code,
+    highest_reserved, verify_environment, verify_jobs, verify_owner_override, verify_pr, verify_review, verify_run, version_code,
     ANDROID_REQUIRED_JOBS, IOS_JOB, IOS_ROUTING_JOB, INDEPENDENT_REQUIRED_JOBS, PendingCI, early_receipt_paths, ios_required_for_paths,
 )
 
@@ -164,7 +164,7 @@ class CandidateTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify_run({**run, **change}, allow_pending=True)
         event = {"action":"in_progress", "workflow_run":{**run, "id":789}}
-        self.assertEqual(self.request("workflow_run", event), (789, 123, True))
+        self.assertEqual(self.request("workflow_run", event), (789, 123, True, None))
 
     def test_review_must_be_authentic_and_exact(self):
         verify_review([comment()], HEAD)
@@ -238,7 +238,7 @@ class CandidateTests(unittest.TestCase):
     def test_automatic_ci_trigger(self):
         run = {**source(), "id": 789}
         event = {"action": "completed", "workflow_run": run}
-        self.assertEqual(self.request("workflow_run", event), (789, 123, True))
+        self.assertEqual(self.request("workflow_run", event), (789, 123, True, None))
         with self.assertRaises(ValueError):
             self.request("workflow_run", event, enabled="false")
         for changed in ({**run, "event": "push"}, {**run, "conclusion": "failure"},
@@ -250,7 +250,7 @@ class CandidateTests(unittest.TestCase):
         self.assertTrue(authenticated_review_comment(comment()))
         event = {"action": "edited", "issue": {"number": 123, "pull_request": {"url": "fixture"}},
                  "comment": comment()}
-        self.assertEqual(self.request("issue_comment", event, expected=789), (789, 123, True))
+        self.assertEqual(self.request("issue_comment", event, expected=789), (789, 123, True, None))
         fake = comment()
         fake["user"]["id"] = 1
         with self.assertRaises(ValueError):
@@ -259,7 +259,39 @@ class CandidateTests(unittest.TestCase):
             self.request("issue_comment", event, enabled="false", expected=789)
         owner = {"user": {"id": OWNER_ID}, "author_association": "OWNER", "body": "/apf-dev-apk 789"}
         self.assertEqual(self.request("issue_comment", {**event, "action": "created", "comment": owner},
-                                      enabled="false"), (789, 123, False))
+                                      enabled="false"), (789, 123, False, None))
+
+    def test_owner_override_request(self):
+        event = {"action": "created", "issue": {"number": 123, "pull_request": {"url": "fixture"}}}
+        owner = {"user": {"id": OWNER_ID}, "author_association": "OWNER",
+                 "body": "/apf-dev-apk override 789 " + HEAD}
+        self.assertEqual(self.request("issue_comment", {**event, "comment": owner}, enabled="false"),
+                         (789, 123, False, HEAD))
+        # The override is never accepted from an edited comment, a non-owner
+        # account, a missing/short head or an unknown command shape.
+        with self.assertRaises(ValueError):
+            self.request("issue_comment", {**event, "action": "edited", "comment": owner}, enabled="false")
+        for body, user_id, association in (
+                ("/apf-dev-apk override 789 " + HEAD, 1, "OWNER"),
+                ("/apf-dev-apk override 789 " + HEAD, OWNER_ID, "MEMBER"),
+                ("/apf-dev-apk override 789", OWNER_ID, "OWNER"),
+                ("/apf-dev-apk override 789 " + HEAD + " extra", OWNER_ID, "OWNER"),
+                ("/apf-dev-apk override 789 " + HEAD.upper(), OWNER_ID, "OWNER")):
+            forged = {"user": {"id": user_id}, "author_association": association, "body": body}
+            with self.subTest(body=body, user_id=user_id), self.assertRaises(ValueError):
+                self.request("issue_comment", {**event, "comment": forged}, enabled="false")
+
+    def test_owner_override_gate(self):
+        own_pr = {**pr(), "user": {"id": OWNER_ID}}
+        verify_owner_override(own_pr, HEAD, HEAD, early=False)
+        with self.assertRaises(ValueError):
+            verify_owner_override(own_pr, HEAD, BASE, early=False)
+        with self.assertRaises(ValueError):
+            verify_owner_override(own_pr, HEAD, HEAD, early=True)
+        with self.assertRaises(ValueError):
+            verify_owner_override({**pr(), "user": {"id": 1}}, HEAD, HEAD, early=False)
+        with self.assertRaises(ValueError):
+            verify_owner_override(own_pr, HEAD, "not-a-sha", early=False)
 
     def test_latest_run_and_duplicate_reservation(self):
         runs = [{**source(), "id": 789}, {**source(), "id": 790}]

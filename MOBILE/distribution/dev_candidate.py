@@ -152,6 +152,17 @@ def verify_review(comments, head):
                 and security.get("has_unresolved_findings") is False, "Security review is not clear for this head")
 
 
+def verify_owner_override(pr, head, override_head, early):
+    # Explicit owner fallback when the Codex reviewer is unavailable (for
+    # example its usage quota is exhausted). The override is bound to one
+    # exact head, requires a completed green CI (never the early receipt
+    # path) and an owner-authored PR. Every other gate is unchanged.
+    require(sha(override_head) == head, "Owner override does not match this head")
+    require(not early, "Owner override requires a completed source CI")
+    require((pr.get("user") or {}).get("id") == OWNER_ID,
+            "Owner override requires an owner-authored PR")
+
+
 def verify_pr(pr, source, master, requested_pr):
     require(pr.get("state") == "open" and pr.get("draft") is False, "PR is not ready for review")
     require(pr["base"]["ref"] == "master" and pr["base"]["sha"] == master, "PR base changed")
@@ -200,23 +211,27 @@ def requested_source():
             verify_run(run, allow_pending=payload["action"] == "in_progress")
             require(run["event"] == "pull_request" and len(run["pull_requests"]) == 1,
                     "Automatic builds require exactly one PR")
-            return positive(run["id"]), positive(run["pull_requests"][0]["number"]), True
+            return positive(run["id"]), positive(run["pull_requests"][0]["number"]), True, None
         comment = payload["comment"]
         require(payload["issue"].get("pull_request"), "PR comment required")
         number = positive(payload["issue"]["number"])
         if (payload["action"] == "created" and comment["user"]["id"] == OWNER_ID
                 and comment["author_association"] == "OWNER"):
-            match = re.fullmatch(r"/apf-dev-apk ([1-9][0-9]{0,18})", comment["body"].strip())
-            require(match, "Expected /apf-dev-apk SOURCE_RUN_ID")
-            return positive(match[1]), number, False
+            body = comment["body"].strip()
+            match = re.fullmatch(r"/apf-dev-apk ([1-9][0-9]{0,18})", body)
+            if match:
+                return positive(match[1]), number, False, None
+            match = re.fullmatch(r"/apf-dev-apk override ([1-9][0-9]{0,18}) ([a-f0-9]{40})", body)
+            require(match, "Expected /apf-dev-apk SOURCE_RUN_ID or /apf-dev-apk override SOURCE_RUN_ID HEAD_SHA")
+            return positive(match[1]), number, False, sha(match[2])
         require(automatic_enabled() and payload["action"] in ("created", "edited")
                 and authenticated_review_comment(comment), "Authenticated automatic review trigger required")
         # Subsequent trusted jobs use the exact source chosen in prepare, never a new candidate.
         expected = os.environ.get("EXPECTED_SOURCE_RUN")
-        return (positive(expected) if expected else latest_pr_run(api(f"pulls/{number}"))), number, True
+        return (positive(expected) if expected else latest_pr_run(api(f"pulls/{number}"))), number, True, None
     require(event == "workflow_dispatch", "Unsupported distribution request")
     require(os.environ["GITHUB_ACTOR_ID"] == str(OWNER_ID), "Owner dispatch required")
-    return positive(os.environ["SOURCE_RUN_ID"]), None, False
+    return positive(os.environ["SOURCE_RUN_ID"]), None, False, None
 
 
 def version_code(run_number, baseline):
@@ -254,7 +269,7 @@ def verify_environment(environment, policies, automatic=False):
             "Only the owner may approve Dev signature")
 
 
-def candidate(source_id, requested_pr, automatic=False):
+def candidate(source_id, requested_pr, automatic=False, override_head=None):
     verify_environment(api("environments/apf-dev-signing"),
                        api("environments/apf-dev-signing/deployment-branch-policies?per_page=100"), automatic_enabled())
     source = api("actions/runs/" + str(source_id))
@@ -294,8 +309,13 @@ def candidate(source_id, requested_pr, automatic=False):
         if early:
             require(automatic and early_receipt_paths(paths),
                     "Early receipt requires exact application-only changes")
-        pages = api(f"issues/{pr_number}/comments?per_page=100", "--paginate", "--slurp")
-        verify_review([comment for page in pages for comment in page], head)
+        if override_head is not None:
+            require(not automatic, "Owner override is a manual-mode request")
+            verify_owner_override(pr, head, override_head, early)
+            print("Codex review replaced by explicit owner override for head " + head)
+        else:
+            pages = api(f"issues/{pr_number}/comments?per_page=100", "--paginate", "--slurp")
+            verify_review([comment for page in pages for comment in page], head)
     else:
         require(requested_pr is None and source["head_branch"] == "master" and head == master,
                 "Bootstrap requires the current master push CI")
@@ -358,12 +378,12 @@ def main():
     parser.add_argument("operation", choices=("prepare", "reserve", "recheck"))
     args = parser.parse_args()
     try:
-        source_id, requested_pr, automatic = requested_source()
+        source_id, requested_pr, automatic, override_head = requested_source()
         # Poll only eligible, authenticated automatic requests waiting on Android.
         # Reserve/sign never wait and independently revalidate the current candidate.
         for retry in range(19 if automatic and args.operation == "prepare" else 1):
             try:
-                values = candidate(source_id, requested_pr, automatic)
+                values = candidate(source_id, requested_pr, automatic, override_head)
                 break
             except PendingCI:
                 if not automatic or args.operation != "prepare" or retry == 18:

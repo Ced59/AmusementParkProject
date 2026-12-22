@@ -2116,6 +2116,126 @@ public sealed class ParkHistoricalSnapshotBuilderTests
     }
 
     [Fact]
+    public void Build_WithoutAnyRenaming_CountsCurrentNamesAsDocumented()
+    {
+        HistoricalSubject parkSubject = CreateSubject(
+            "park-1",
+            "Parc exemple",
+            HistoricalSubjectType.Park,
+            currentName: "Parc exemple");
+        HistoricalSubject attractionSubject = CreateSubject(
+            "attraction-1",
+            "Attraction exemple",
+            parkItemClassification: "Attraction",
+            currentName: "Attraction exemple");
+        HistoricalFact[] facts =
+        {
+            CreateLifecycleFact(
+                HistoricalFactType.Opening,
+                HistoricalDate.ForDay(1990, 1, 1),
+                LifecycleBoundaryMeaning.FirstOperatingDay,
+                subject: parkSubject),
+            CreateLifecycleFact(
+                HistoricalFactType.Opening,
+                HistoricalDate.ForYear(2000),
+                LifecycleBoundaryMeaning.FirstOperatingDay,
+                subject: attractionSubject),
+        };
+
+        ParkHistoricalSnapshot snapshot = this.builder.Build(
+            "park-1",
+            HistoricalInstant.ForYear(2000),
+            new[] { parkSubject, attractionSubject },
+            facts);
+
+        Assert.Equal(2, snapshot.Coverage.NameCoverage.DocumentedSubjectCount);
+        Assert.Equal(2, snapshot.Coverage.NameCoverage.ApplicableSubjectCount);
+        Assert.Equal(100m, snapshot.Coverage.NameCoverage.Percentage);
+        Assert.Equal(HistoricalCoverageStatus.Substantial, snapshot.Coverage.Status);
+    }
+
+    [Fact]
+    public void Build_WithMixedRenamingEvidence_AppliesNameRulePerSubject()
+    {
+        HistoricalSubject renamedDocumented = CreateSubject(
+            "renamed-documented",
+            "Sujet renommé documenté",
+            parkItemClassification: "Attraction",
+            currentName: "Nom actuel");
+        HistoricalSubject renamedUnresolved = CreateSubject(
+            "renamed-unresolved",
+            "Sujet renommé incertain",
+            parkItemClassification: "Attraction",
+            currentName: "Nom actuel incertain");
+        HistoricalSubject neverRenamed = CreateSubject(
+            "never-renamed",
+            "Sujet jamais renommé",
+            parkItemClassification: "Attraction",
+            currentName: "Nom jamais changé");
+        HistoricalSubject unknownCurrentName = CreateSubject(
+            "unknown-current-name",
+            "Sujet reconstruit",
+            parkItemClassification: "Attraction");
+        HistoricalFact[] facts =
+        {
+            CreateLifecycleFact(
+                HistoricalFactType.Opening,
+                HistoricalDate.ForDay(1990, 1, 1),
+                LifecycleBoundaryMeaning.FirstOperatingDay,
+                subject: renamedDocumented),
+            CreateLifecycleFact(
+                HistoricalFactType.Opening,
+                HistoricalDate.ForDay(1990, 1, 1),
+                LifecycleBoundaryMeaning.FirstOperatingDay,
+                subject: renamedUnresolved),
+            CreateLifecycleFact(
+                HistoricalFactType.Opening,
+                HistoricalDate.ForDay(1990, 1, 1),
+                LifecycleBoundaryMeaning.FirstOperatingDay,
+                subject: neverRenamed),
+            CreateLifecycleFact(
+                HistoricalFactType.Opening,
+                HistoricalDate.ForDay(1990, 1, 1),
+                LifecycleBoundaryMeaning.FirstOperatingDay,
+                subject: unknownCurrentName),
+            CreateAttributeFact(
+                HistoricalDate.ForDay(1995, 1, 1),
+                AttributeBoundaryMeaning.FirstDayOfNewValue,
+                "Ancien nom",
+                "Nom actuel",
+                subject: renamedDocumented),
+            CreateAttributeFact(
+                HistoricalDate.ForDay(1995, 1, 1),
+                AttributeBoundaryMeaning.FirstDayOfNewValue,
+                "Ancien nom incertain",
+                "Nom actuel incertain",
+                state: HistoricalFactState.Probable,
+                subject: renamedUnresolved),
+        };
+
+        ParkHistoricalSnapshot snapshot = this.builder.Build(
+            "park-1",
+            HistoricalInstant.ForDay(2000, 1, 1),
+            new[]
+            {
+                renamedDocumented,
+                renamedUnresolved,
+                neverRenamed,
+                unknownCurrentName,
+            },
+            facts);
+
+        // renamedDocumented counts through its resolved renaming,
+        // neverRenamed counts through its current name, renamedUnresolved
+        // stays undocumented despite its current name because its renaming
+        // does not resolve, and unknownCurrentName has neither a renaming
+        // nor a known current name.
+        Assert.Equal(2, snapshot.Coverage.NameCoverage.DocumentedSubjectCount);
+        Assert.Equal(4, snapshot.Coverage.NameCoverage.ApplicableSubjectCount);
+        Assert.Equal(50m, snapshot.Coverage.NameCoverage.Percentage);
+    }
+
+    [Fact]
     public void Build_WithCompleteReliableCoverage_ReturnsHighConfidence()
     {
         HistoricalFact opening = CreateLifecycleFact(
@@ -2298,7 +2418,8 @@ public sealed class ParkHistoricalSnapshotBuilderTests
         string id,
         string label,
         HistoricalSubjectType type = HistoricalSubjectType.ParkItem,
-        string? parkItemClassification = null)
+        string? parkItemClassification = null,
+        string? currentName = null)
     {
         return new HistoricalSubject(
             type,
@@ -2306,7 +2427,8 @@ public sealed class ParkHistoricalSnapshotBuilderTests
             label,
             HistoricalSubjectPublicationPolicy.FollowCurrentSubject,
             null,
-            parkItemClassification);
+            parkItemClassification,
+            currentName);
     }
 
     private static HistoricalFact CreateLifecycleFact(

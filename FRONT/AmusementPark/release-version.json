@@ -1,6 +1,20 @@
 {
-  "version": "6.1.2",
+  "version": "6.1.3",
   "history": [
+    {
+      "version": "6.1.3",
+      "releasedAt": "2026-12-22",
+      "labels": {
+        "fr": "L'historique des parcs reconnaît désormais les noms qui n'ont jamais changé",
+        "en": "Park history now recognises names that have never changed",
+        "de": "Die Parkgeschichte erkennt nun auch Namen an, die sich nie geändert haben",
+        "nl": "De geschiedenis van parken erkent nu ook namen die nooit zijn veranderd",
+        "it": "La storia dei parchi ora riconosce anche i nomi che non sono mai cambiati",
+        "es": "La historia de los parques ahora reconoce también los nombres que nunca han cambiado",
+        "pl": "Historia parków uznaje teraz także nazwy, które nigdy się nie zmieniły",
+        "pt": "A história dos parques agora reconhece também os nomes que nunca mudaram"
+      }
+    },
     {
       "version": "6.1.2",
       "releasedAt": "2026-12-22",
