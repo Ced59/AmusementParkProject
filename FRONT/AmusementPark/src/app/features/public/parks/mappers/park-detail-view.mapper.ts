@@ -51,7 +51,9 @@ export function mapParkToDetailViewModel(
   hasVideos: boolean = false,
   hasImages: boolean = false,
   hasHistory: boolean = false,
-  hasCurrentPricing: boolean = false
+  hasCurrentPricing: boolean = false,
+  hasOpeningHoursData: boolean = false,
+  hasWeatherForecast: boolean = false
 ): ParkDetailViewModel {
   const hasLocationInfo: boolean = Number.isFinite(park.latitude) && Number.isFinite(park.longitude);
   const websiteUrl: string | null = normalizeOptionalString(park.webSiteUrl);
@@ -173,6 +175,8 @@ export function mapParkToDetailViewModel(
     pricingLink: hasIdentity && statusPresentation.isOpenToVisitors && hasCurrentPricing
       ? buildPublicParkPricingRouteCommands({ language: currentLanguage, parkId: park.id, parkName: park.name })
       : null,
+    hasOpeningHoursData,
+    hasWeatherForecast,
     primaryPhoto,
     identityRows,
     practicalRows,

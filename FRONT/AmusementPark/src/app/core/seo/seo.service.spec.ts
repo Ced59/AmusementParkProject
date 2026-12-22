@@ -42,7 +42,7 @@ describe('SeoService', () => {
   it('applies dedicated locale-neutral metadata to the language entry page', () => {
     service.applyRouteDefaults('/');
 
-    expect(documentRef.title).toBe('Choose your language · Choisis ta langue — Amusement Parks');
+    expect(documentRef.title).toBe('Choose your language · Choisis ta langue — Amusement Parks Fun');
     expect(readMetaContent('meta[name="description"]')).toContain('français');
     expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
     expect(readMetaContent('meta[property="og:url"]')).toBe('http://localhost:4200/');
@@ -153,11 +153,163 @@ describe('SeoService', () => {
     service.applyParkDetailSeo(park, 'fr', '/fr/park/park-1/denain-evasion');
 
     expect(readMetaContent('meta[property="og:title"]')).toBe(
-      'Guide de Denain Évasion à Denain, en France — Amusement Parks',
+      'Guide de Denain Évasion à Denain, en France — Amusement Parks Fun',
     );
     expect(readMetaContent('meta[property="og:description"]')).toContain(
       'Denain Évasion à Denain, en France',
     );
+  });
+
+  it('advertises the existing park subpages in the park title and fallback description', () => {
+    const park: ParkDetailViewModel = buildParkDetail({
+      description: null,
+      openingHoursLink: ['/fr/park/park-1/demo-park/opening-hours'],
+      pricingLink: ['/fr/park/park-1/demo-park/pricing'],
+      weatherLink: ['/fr/park/park-1/demo-park/weather'],
+      hasOpeningHoursData: true,
+      hasWeatherForecast: true,
+    });
+
+    service.applyParkDetailSeo(park, 'fr', '/fr/park/park-1/demo-park');
+
+    expect(documentRef.title).toBe(
+      'Demo Park : horaires, tarifs et météo — Amusement Parks Fun',
+    );
+    expect(readMetaContent('meta[name="description"]')).toBe(
+      'Découvre Demo Park : horaires, tarifs et météo, attractions, restaurants, hôtels et carte du parc.',
+    );
+  });
+
+  it('advertises a single existing park subpage in the park title', () => {
+    const park: ParkDetailViewModel = buildParkDetail({
+      openingHoursLink: ['/en/park/park-1/demo-park/opening-hours'],
+      hasOpeningHoursData: true,
+    });
+
+    service.applyParkDetailSeo(park, 'en', '/en/park/park-1/demo-park');
+
+    expect(documentRef.title).toBe('Demo Park: opening hours — Amusement Parks Fun');
+  });
+
+  it('does not advertise opening hours or weather when the park page has no such data', () => {
+    const park: ParkDetailViewModel = buildParkDetail({
+      description: null,
+      openingHoursLink: ['/fr/park/park-1/demo-park/opening-hours'],
+      pricingLink: ['/fr/park/park-1/demo-park/pricing'],
+      weatherLink: ['/fr/park/park-1/demo-park/weather'],
+      hasOpeningHoursData: false,
+      hasWeatherForecast: false,
+    });
+
+    service.applyParkDetailSeo(park, 'fr', '/fr/park/park-1/demo-park');
+
+    expect(documentRef.title).toBe('Demo Park : tarifs — Amusement Parks Fun');
+    expect(readMetaContent('meta[name="description"]')).toBe(
+      'Découvre Demo Park : tarifs, attractions, restaurants, hôtels et carte du parc.',
+    );
+  });
+
+  it('keeps the location in the description when the title drops it to stay within the length budget', () => {
+    const park: ParkDetailViewModel = buildParkDetail({
+      name: 'Denain Évasion',
+      city: 'Denain',
+      countryName: 'France',
+      countryCode: 'FR',
+      description: null,
+      openingHoursLink: ['/fr/park/park-1/denain-evasion/opening-hours'],
+      pricingLink: ['/fr/park/park-1/denain-evasion/pricing'],
+      weatherLink: ['/fr/park/park-1/denain-evasion/weather'],
+      hasOpeningHoursData: true,
+      hasWeatherForecast: true,
+    });
+
+    service.applyParkDetailSeo(park, 'fr', '/fr/park/park-1/denain-evasion');
+
+    expect(documentRef.title).toBe(
+      'Denain Évasion : horaires, tarifs et météo — Amusement Parks Fun',
+    );
+    expect(readMetaContent('meta[name="description"]')).toBe(
+      'Découvre Denain Évasion à Denain, en France : horaires, tarifs et météo, attractions, restaurants, hôtels et carte du parc.',
+    );
+  });
+
+  it('trims advertised subpages from the park title when the park name is long', () => {
+    const park: ParkDetailViewModel = buildParkDetail({
+      name: 'Parc des Découvertes et des Merveilles',
+      openingHoursLink: ['/fr/park/park-1/demo-park/opening-hours'],
+      pricingLink: ['/fr/park/park-1/demo-park/pricing'],
+      weatherLink: ['/fr/park/park-1/demo-park/weather'],
+      hasOpeningHoursData: true,
+      hasWeatherForecast: true,
+    });
+
+    service.applyParkDetailSeo(park, 'fr', '/fr/park/park-1/demo-park');
+
+    expect(documentRef.title).toBe(
+      'Parc des Découvertes et des Merveilles : horaires — Amusement Parks Fun',
+    );
+  });
+
+  it('exposes the park primary photo as the park JSON-LD image', () => {
+    const park: ParkDetailViewModel = buildParkDetail({
+      primaryPhoto: {
+        imageId: 'park-photo 1',
+      } as ParkDetailViewModel['primaryPhoto'],
+    });
+
+    service.applyParkDetailSeo(park, 'fr', '/fr/park/park-1/demo-park');
+
+    const parkJsonLd: Record<string, unknown> | undefined = readJsonLdScripts().find(
+      (value: Record<string, unknown>): boolean => value['name'] === park.name,
+    );
+    expect(parkJsonLd?.['image']).toBe(
+      'https://localhost:44391/images/binary/park-photo%201',
+    );
+  });
+
+  it('omits the park JSON-LD image when the park has no photo', () => {
+    const park: ParkDetailViewModel = buildParkDetail();
+
+    service.applyParkDetailSeo(park, 'fr', '/fr/park/park-1/demo-park');
+
+    const parkJsonLd: Record<string, unknown> | undefined = readJsonLdScripts().find(
+      (value: Record<string, unknown>): boolean => value['name'] === park.name,
+    );
+    expect(parkJsonLd).toBeDefined();
+    expect(parkJsonLd?.['image']).toBeUndefined();
+  });
+
+  it('publishes WebSite and Organization JSON-LD on the home page', () => {
+    service.applyHomeSeo('fr', '/fr/home');
+
+    const scripts: Array<Record<string, unknown>> = readJsonLdScripts();
+    const website: Record<string, unknown> | undefined = scripts.find(
+      (value: Record<string, unknown>): boolean => value['@type'] === 'WebSite',
+    );
+    const organization: Record<string, unknown> | undefined = scripts.find(
+      (value: Record<string, unknown>): boolean => value['@type'] === 'Organization',
+    );
+
+    expect(website?.['name']).toBe('Amusement Parks Fun');
+    expect(website?.['url']).toBe('http://localhost:4200/');
+    expect(website?.['inLanguage']).toBe('fr');
+    expect(organization?.['name']).toBe('Amusement Parks Fun');
+    expect(organization?.['url']).toBe('http://localhost:4200/');
+    expect(organization?.['logo']).toBe(
+      'http://localhost:4200/assets/general-icon/logo-amusementpark.png',
+    );
+  });
+
+  it('does not publish site JSON-LD on other static pages', () => {
+    service.applyRouteDefaults('/fr/rankings');
+
+    const scripts: Array<Record<string, unknown>> = readJsonLdScripts();
+    expect(scripts.find(
+      (value: Record<string, unknown>): boolean => value['@type'] === 'WebSite',
+    )).toBeUndefined();
+    expect(scripts.find(
+      (value: Record<string, unknown>): boolean => value['@type'] === 'Organization',
+    )).toBeUndefined();
   });
 
   it.each([
@@ -256,7 +408,7 @@ describe('SeoService', () => {
     service.applyParkDetailSeo(park, 'fr', '/fr/park/park-1/demo-park');
 
     expect(readMetaContent('meta[property="og:title"]')).toBe(
-      'Guide de Demo Park en France — Amusement Parks',
+      'Guide de Demo Park en France — Amusement Parks Fun',
     );
     expect(readMetaContent('meta[property="og:title"]')).not.toContain(
       ' à France',
@@ -274,7 +426,7 @@ describe('SeoService', () => {
     service.applyParkDetailSeo(park, 'fr', '/fr/park/park-1/demo-park');
 
     expect(readMetaContent('meta[property="og:title"]')).toBe(
-      'Guide de Demo Park à Montréal, au Canada — Amusement Parks',
+      'Guide de Demo Park à Montréal, au Canada — Amusement Parks Fun',
     );
     expect(readMetaContent('meta[property="og:description"]')).toContain(
       'Demo Park à Montréal, au Canada',
@@ -292,7 +444,7 @@ describe('SeoService', () => {
     service.applyParkDetailSeo(park, 'fr', '/fr/park/park-1/demo-park');
 
     expect(readMetaContent('meta[property="og:title"]')).toBe(
-      'Guide de Demo Park à Orlando, aux États-Unis — Amusement Parks',
+      'Guide de Demo Park à Orlando, aux États-Unis — Amusement Parks Fun',
     );
     expect(readMetaContent('meta[property="og:description"]')).toContain(
       'Demo Park à Orlando, aux États-Unis',
@@ -387,7 +539,7 @@ describe('SeoService', () => {
     service.applyParkDetailSeo(park, 'de', '/de/park/park-1/demo-park');
 
     expect(readMetaContent('meta[property="og:title"]')).toBe(
-      'Parkprofil Demo Park — Zürich, Schweiz — Amusement Parks',
+      'Parkprofil Demo Park — Zürich, Schweiz — Amusement Parks Fun',
     );
     expect(readMetaContent('meta[property="og:description"]')).toContain(
       'Demo Park — Zürich, Schweiz',
@@ -498,7 +650,7 @@ describe('SeoService', () => {
     expect(readCanonicalHref()).toBe(`http://localhost:4200${path}`);
     expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
     if (language === 'en') {
-      expect(documentRef.title).toBe('Guide to Lost & Found at Beech Bend — Amusement Parks');
+      expect(documentRef.title).toBe('Guide to Lost & Found at Beech Bend — Amusement Parks Fun');
     }
   });
 
@@ -932,7 +1084,7 @@ describe('SeoService', () => {
     );
 
     expect(documentRef.title).toBe(
-      'Attractions, spectacles, restaurants et boutiques à Parc Démo — Amusement Parks',
+      'Attractions, spectacles, restaurants et boutiques à Parc Démo — Amusement Parks Fun',
     );
     expect(readMetaContent('meta[name="description"]')).toBe(
       'Découvre les attractions, spectacles, restaurants, boutiques et lieux pratiques de Parc Démo.',
@@ -947,7 +1099,7 @@ describe('SeoService', () => {
     );
 
     expect(documentRef.title).toBe(
-      'Demo Park attractions, shows, restaurants and shops — Amusement Parks',
+      'Demo Park attractions, shows, restaurants and shops — Amusement Parks Fun',
     );
     expect(readMetaContent('meta[name="description"]')).toBe(
       'Browse attractions, shows, restaurants, shops and practical places at Demo Park.',
@@ -968,7 +1120,7 @@ describe('SeoService', () => {
     );
 
     expect(frenchTitle).toBe(
-      'Dates et horaires de Parc Demo - Amusement Parks',
+      'Dates et horaires de Parc Demo - Amusement Parks Fun',
     );
     expect(frenchDescription).toContain('Parc Demo');
     expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
@@ -986,7 +1138,7 @@ describe('SeoService', () => {
     );
 
     expect(documentRef.title).toBe(
-      'Dates and opening hours for Demo Park - Amusement Parks',
+      'Dates and opening hours for Demo Park - Amusement Parks Fun',
     );
     expect(readMetaContent('meta[name="description"]')).not.toBe(
       frenchDescription,
@@ -1009,7 +1161,7 @@ describe('SeoService', () => {
     );
 
     expect(documentRef.title).toBe(
-      'Tarifs et billets de Parc Démo - Amusement Parks',
+      'Tarifs et billets de Parc Démo - Amusement Parks Fun',
     );
     expect(readMetaContent('meta[name="description"]')).toContain('Parc Démo');
     expect(readMetaContent('meta[name="description"]')).not.toContain('pass annuels');
@@ -1035,7 +1187,7 @@ describe('SeoService', () => {
     );
 
     expect(documentRef.title).toBe(
-      'Prices and tickets for Demo Park - Amusement Parks',
+      'Prices and tickets for Demo Park - Amusement Parks Fun',
     );
     expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
     expect(readCanonicalHref()).toBe(
@@ -1119,7 +1271,7 @@ describe('SeoService', () => {
       descriptions.add(readMetaContent('meta[name="description"]') ?? '');
       if (entry.language === 'fr') {
         expect(documentRef.title).toBe(
-          'Histoire de Mirapolis — Amusement Parks',
+          'Histoire de Mirapolis — Amusement Parks Fun',
         );
       }
       expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
@@ -1188,7 +1340,7 @@ describe('SeoService', () => {
       '/fr/history/lineages/park-1/parkitem/internal-id/le-grand-huit'
     );
 
-    expect(documentRef.title).toBe('Liens historiques de l’attraction — Amusement Parks');
+    expect(documentRef.title).toBe('Liens historiques de l’attraction — Amusement Parks Fun');
     expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
     expect(readCanonicalHref()).toBe(
       'http://localhost:4200/fr/history/lineages/park-1/parkitem/internal-id/le-grand-huit'
@@ -1207,7 +1359,7 @@ describe('SeoService', () => {
       '/fr/park/park-1/mirapolis/history/1988'
     );
 
-    expect(documentRef.title).toBe('Mirapolis en 1988 — Amusement Parks');
+    expect(documentRef.title).toBe('Mirapolis en 1988 — Amusement Parks Fun');
     expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
     expect(readCanonicalHref()).toBe(
       'http://localhost:4200/fr/park/park-1/mirapolis/history/1988'
@@ -1243,7 +1395,7 @@ describe('SeoService', () => {
     );
 
     expect(documentRef.title).toBe(
-      'Mirapolis : comparaison historique 1988–1991 — Amusement Parks'
+      'Mirapolis : comparaison historique 1988–1991 — Amusement Parks Fun'
     );
     expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
     expect(readCanonicalHref()).toBe(
@@ -1284,10 +1436,10 @@ describe('SeoService', () => {
     );
 
     expect(documentRef.title).toBe(
-      'Histoire de Le Nitro - Dennlys Parc — Amusement Parks',
+      'Histoire de Le Nitro - Dennlys Parc — Amusement Parks Fun',
     );
     expect(readMetaContent('meta[property="og:title"]')).toBe(
-      'Histoire de Le Nitro - Dennlys Parc — Amusement Parks',
+      'Histoire de Le Nitro - Dennlys Parc — Amusement Parks Fun',
     );
     expect(readMetaContent('meta[property="og:title"]')).not.toContain(
       'Chronologie',
@@ -1534,7 +1686,7 @@ describe('SeoService', () => {
     // noindex without canonical or social metadata, but no longer claims
     // "page not found": the page applies the not-found SEO itself only when
     // the park is genuinely missing.
-    expect(documentRef.title).toBe('Amusement Parks');
+    expect(documentRef.title).toBe('Amusement Parks Fun');
     expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
     expect(readMetaContent('meta[name="googlebot"]')).toBe('noindex,follow');
     expect(readCanonicalHref()).toBeNull();
@@ -1547,7 +1699,7 @@ describe('SeoService', () => {
   it('keeps the not-found title for unknown public route shapes', () => {
     service.applyRouteDefaults('/fr/section-inconnue/quelque-chose');
 
-    expect(documentRef.title).toBe('Page introuvable — Amusement Parks');
+    expect(documentRef.title).toBe('Page introuvable — Amusement Parks Fun');
     expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
   });
 
@@ -1566,7 +1718,7 @@ describe('SeoService', () => {
 
     for (const path of dynamicPaths) {
       service.applyRouteDefaults(path);
-      expect(documentRef.title, path).toBe('Amusement Parks');
+      expect(documentRef.title, path).toBe('Amusement Parks Fun');
       expect(readMetaContent('meta[name="robots"]'), path).toBe('noindex,follow');
     }
   });
@@ -2024,7 +2176,7 @@ describe('SeoService', () => {
     );
 
     expect(documentRef.title).toBe(
-      'Monaco themed area at Europa-Park — Amusement Parks',
+      'Monaco themed area at Europa-Park — Amusement Parks Fun',
     );
     expect(readCanonicalHref()).toBe(
       'http://localhost:4200/en/park/park-1/europa-park/zone/zone-1/monaco-themed-area',
@@ -2044,7 +2196,7 @@ describe('SeoService', () => {
       42,
     );
 
-    expect(documentRef.title).toBe('Zones de Phantasialand — Amusement Parks');
+    expect(documentRef.title).toBe('Zones de Phantasialand — Amusement Parks Fun');
     expect(readMetaContent('meta[name="description"]')).toContain('6 zones');
     expect(readMetaContent('meta[name="description"]')).toContain(
       '42 lieux répertoriés',
@@ -2068,7 +2220,7 @@ describe('SeoService', () => {
     );
 
     expect(documentRef.title).toBe(
-      'Ride Technic, constructeur — Amusement Parks',
+      'Ride Technic, constructeur — Amusement Parks Fun',
     );
     expect(readCanonicalHref()).toBe(
       'http://localhost:4200/fr/park-manufacturer/manufacturer-1/ride-technic',
@@ -2121,7 +2273,7 @@ describe('SeoService', () => {
   it('applies indexable localized metadata to the public rankings page', () => {
     service.applyRouteDefaults('/fr/rankings');
 
-    expect(documentRef.title).toBe('Classements — Amusement Parks');
+    expect(documentRef.title).toBe('Classements — Amusement Parks Fun');
     expect(readMetaContent('meta[name="description"]')).toBe(
       'Découvre les parcs, attractions, restaurants, hôtels et services les plus régulièrement appréciés des visiteurs.',
     );
@@ -2131,7 +2283,7 @@ describe('SeoService', () => {
   it('applies indexable localized metadata and alternates to the rating methodology', () => {
     service.applyRouteDefaults('/fr/rankings/methodology/ratings-2026-01');
 
-    expect(documentRef.title).toBe('Comment les classements sont calculés — Amusement Parks');
+    expect(documentRef.title).toBe('Comment les classements sont calculés — Amusement Parks Fun');
     expect(readMetaContent('meta[name="description"]')).toContain('score bayésien');
     expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
     expect(readCanonicalHref()).toBe('http://localhost:4200/fr/rankings/methodology/ratings-2026-01');
@@ -2150,7 +2302,7 @@ describe('SeoService', () => {
   it('applies indexable localized metadata to the public technical pages list', () => {
     service.applyRouteDefaults('/fr/technical');
 
-    expect(documentRef.title).toBe('Dossiers techniques - Amusement Parks');
+    expect(documentRef.title).toBe('Dossiers techniques - Amusement Parks Fun');
     expect(readMetaContent('meta[name="description"]')).toBe(
       'Explore les lifts, retenues, trains, matériaux et autres systèmes techniques des attractions.',
     );
@@ -2166,7 +2318,7 @@ describe('SeoService', () => {
     );
 
     expect(documentRef.title).toBe(
-      'Dossier technique : Lap bar - Amusement Parks',
+      'Dossier technique : Lap bar - Amusement Parks Fun',
     );
     expect(readMetaContent('meta[name="description"]')).toBe(
       'Explication technique de la lap bar.',
@@ -2186,7 +2338,7 @@ describe('SeoService', () => {
     service.applyManufacturersListSeo('fr', '/fr/manufacturers', 1);
 
     expect(documentRef.title).toBe(
-      "Constructeurs d'attractions - Amusement Parks",
+      "Constructeurs d'attractions - Amusement Parks Fun",
     );
     expect(readMetaContent('meta[name="description"]')).toBe(
       "Parcours les constructeurs d'attractions et de coasters avec leur fiche publique, leur histoire et leurs liens utiles.",
@@ -2197,9 +2349,9 @@ describe('SeoService', () => {
   it('keeps the public HTML sitemap noindex without a canonical until its content is validated', () => {
     service.applyRouteDefaults('/fr/sitemap');
 
-    expect(documentRef.title).toBe('Plan du site - Amusement Parks');
+    expect(documentRef.title).toBe('Plan du site - Amusement Parks Fun');
     expect(readMetaContent('meta[name="description"]')).toBe(
-      'Explore le plan public d’Amusement Parks avec les parcs, cartes interactives, dossiers techniques et pages de référence.',
+      'Explore le plan public d’Amusement Parks Fun avec les parcs, cartes interactives, dossiers techniques et pages de référence.',
     );
     expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
     expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
@@ -2225,7 +2377,7 @@ describe('SeoService', () => {
     const canonical: string = 'http://localhost:4200/fr/sitemap?node=parks%2Fpark:park-1&page=2';
     expect(readCanonicalHref()).toBe(canonical);
     expect(readMetaContent('meta[property="og:url"]')).toBe(canonical);
-    expect(documentRef.title).toBe('Parcs · Parc Démo — Plan du site · Page 2 — Amusement Parks');
+    expect(documentRef.title).toBe('Parcs · Parc Démo — Plan du site · Page 2 — Amusement Parks Fun');
     expect(readMetaContent('meta[name="description"]')).toContain('Parcs · Parc Démo');
     expect(readMetaContent('meta[name="description"]')).toContain('Page 2.');
     expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
@@ -2347,7 +2499,7 @@ describe('SeoService', () => {
     );
 
     expect(documentRef.title).toBe(
-      'Carte interactive de Parc Demo — Amusement Parks',
+      'Carte interactive de Parc Demo — Amusement Parks Fun',
     );
     expect(readMetaContent('meta[name="description"]')).toBe(
       'Carte interactive de Parc Demo.',
@@ -2388,7 +2540,7 @@ describe('SeoService', () => {
     );
 
     expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
-    expect(documentRef.title).toBe('Plans officiels de Parc Demo — Amusement Parks');
+    expect(documentRef.title).toBe('Plans officiels de Parc Demo — Amusement Parks Fun');
     expect(readMetaContent('meta[name="description"]')).toBe(
       'Consulte les plans officiels de Parc Demo, classés par année.',
     );
@@ -2407,7 +2559,7 @@ describe('SeoService', () => {
       true,
     );
 
-    expect(documentRef.title).toBe('Carte de Parc Demo — Amusement Parks');
+    expect(documentRef.title).toBe('Carte de Parc Demo — Amusement Parks Fun');
     expect(readMetaContent('meta[name="description"]')).toBe(
       'Explore les lieux géolocalisés et les plans officiels disponibles de Parc Demo.',
     );
