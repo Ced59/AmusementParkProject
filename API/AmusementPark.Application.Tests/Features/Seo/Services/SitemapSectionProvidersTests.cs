@@ -681,6 +681,85 @@ public sealed class SitemapSectionProvidersTests
     }
 
     [Fact]
+    public async Task ParkVideosProvider_WhenVideoHasFrenchDescription_ShouldAttachVideoExtensionOnlyToFrenchWatchUrl()
+    {
+        DateTime videoUpdatedAtUtc = new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc);
+        Video video = CreateVideo("video-1", VideoOwnerType.Park, "park-1", "Front Row Ride", videoUpdatedAtUtc);
+        video.ThumbnailImageId = "thumb-1";
+        video.EmbedUrl = "https://www.youtube.com/embed/abcdefghijk";
+        video.CanonicalUrl = "https://www.youtube.com/watch?v=abcdefghijk";
+        video.Descriptions = new List<LocalizedText> { new LocalizedText("fr", "Vue embarquée complète du grand huit.") };
+        Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        Mock<IVideoRepository> videoRepository = CreateVideoRepository(video);
+        parkRepository.Setup(repository => repository.GetByIdsAsync(
+                It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(new[] { "park-1" })),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new Park { Id = "park-1", Name = "Visible Park", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated, UpdatedAtUtc = new DateTime(2026, 2, 28, 0, 0, 0, DateTimeKind.Utc) },
+            });
+        ParkVideosSitemapSectionProvider provider = new ParkVideosSitemapSectionProvider(parkRepository.Object, itemRepository.Object, videoRepository.Object);
+        SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr", "en" } };
+
+        IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
+
+        SitemapUrlEntry frenchWatch = Assert.Single(urls, url => url.RelativePath == "/fr/park/park-1/visible-park/videos/video-1/front-row-ride");
+        SitemapVideoEntry frenchVideo = Assert.Single(frenchWatch.Videos);
+        Assert.Equal("Vue embarquée complète du grand huit.", frenchVideo.Description);
+        Assert.Equal("/api/images/binary/thumb-1", frenchVideo.ThumbnailLocation);
+        SitemapUrlEntry englishWatch = Assert.Single(urls, url => url.RelativePath == "/en/park/park-1/visible-park/videos/video-1/front-row-ride");
+        Assert.Empty(englishWatch.Videos);
+        Assert.All(urls.Where(url => url.RelativePath.EndsWith("/videos", StringComparison.Ordinal)), url => Assert.Empty(url.Videos));
+        parkRepository.VerifyAll();
+        itemRepository.VerifyAll();
+        videoRepository.VerifyAll();
+    }
+
+    [Fact]
+    public async Task ParkItemVideosProvider_WhenVideoHasDescription_ShouldAttachVideoExtensionToWatchUrl()
+    {
+        DateTime videoUpdatedAtUtc = new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Utc);
+        Video video = CreateVideo("video-1", VideoOwnerType.ParkItem, "item-1", "Front Row Ride", videoUpdatedAtUtc);
+        video.ThumbnailUrl = "https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg";
+        video.EmbedUrl = "https://www.youtube.com/embed/abcdefghijk";
+        video.Descriptions = new List<LocalizedText>
+        {
+            new LocalizedText("fr", "Vue embarquée complète du grand huit."),
+            new LocalizedText("en", "Full front row ride."),
+        };
+        Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> itemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        Mock<IVideoRepository> videoRepository = CreateVideoRepository(video);
+        itemRepository.Setup(repository => repository.GetByIdsAsync(
+                It.Is<IReadOnlyCollection<string>>(ids => ids.SequenceEqual(new[] { "item-1" })),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new ParkItem { Id = "item-1", ParkId = "park-1", Name = "Big Coaster", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            });
+        parkRepository.Setup(repository => repository.GetByIdsAsync(
+                It.Is<IEnumerable<string>>(ids => ids.SequenceEqual(new[] { "park-1" })),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new Park { Id = "park-1", Name = "Visible Park", IsVisible = true, AdminReviewStatus = AdminReviewStatus.Validated },
+            });
+        ParkItemVideosSitemapSectionProvider provider = new ParkItemVideosSitemapSectionProvider(parkRepository.Object, itemRepository.Object, videoRepository.Object);
+        SitemapGenerationContext context = new SitemapGenerationContext { SupportedLanguages = new[] { "fr", "en" } };
+
+        IReadOnlyCollection<SitemapUrlEntry> urls = await provider.GetUrlsAsync(context, CancellationToken.None);
+
+        SitemapUrlEntry frenchWatch = Assert.Single(urls, url => url.RelativePath == "/fr/park/park-1/visible-park/item/item-1/big-coaster/videos/video-1/front-row-ride");
+        Assert.Equal("Vue embarquée complète du grand huit.", Assert.Single(frenchWatch.Videos).Description);
+        SitemapUrlEntry englishWatch = Assert.Single(urls, url => url.RelativePath == "/en/park/park-1/visible-park/item/item-1/big-coaster/videos/video-1/front-row-ride");
+        Assert.Equal("Full front row ride.", Assert.Single(englishWatch.Videos).Description);
+        parkRepository.VerifyAll();
+        itemRepository.VerifyAll();
+        videoRepository.VerifyAll();
+    }
+
+    [Fact]
     public async Task ParkItemVideosProvider_WhenPublicParkItemHasPublishedVideos_ShouldReturnListAndWatchUrls()
     {
         DateTime videoUpdatedAtUtc = new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Utc);
