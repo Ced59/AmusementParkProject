@@ -514,7 +514,8 @@ public sealed class SsrPageCacheInvalidationRequestResolverTests
         Assert.DoesNotContain("/fr/park/park-1/", request.Prefixes);
         Assert.DoesNotContain("/fr/home", request.Paths);
         Assert.True(request.IncludeSeoDocuments);
-        Assert.False(request.Refresh);
+        Assert.True(request.AllowStale);
+        Assert.True(request.Refresh);
         parkRepository.VerifyAll();
         parkItemRepository.VerifyAll();
         parkZoneRepository.VerifyAll();
@@ -575,7 +576,8 @@ public sealed class SsrPageCacheInvalidationRequestResolverTests
         Assert.Contains("/fr/park/park-1/target-park/zone/zone-old/", request.Prefixes);
         Assert.Contains("/fr/park/park-1/target-park/zone/zone-new/", request.Prefixes);
         Assert.True(request.IncludeSeoDocuments);
-        Assert.False(request.Refresh);
+        Assert.True(request.AllowStale);
+        Assert.True(request.Refresh);
         parkRepository.VerifyAll();
         parkItemRepository.VerifyAll();
         parkZoneRepository.VerifyAll();
@@ -652,7 +654,8 @@ public sealed class SsrPageCacheInvalidationRequestResolverTests
         Assert.DoesNotContain("/fr/park/standalone-1/", request.Prefixes);
         Assert.DoesNotContain("/fr/home", request.Paths);
         Assert.True(request.IncludeSeoDocuments);
-        Assert.False(request.Refresh);
+        Assert.True(request.AllowStale);
+        Assert.True(request.Refresh);
     }
 
     [Theory]

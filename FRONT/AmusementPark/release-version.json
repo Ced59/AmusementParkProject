@@ -1,6 +1,20 @@
 {
-  "version": "6.1.9",
+  "version": "6.1.10",
   "history": [
+    {
+      "version": "6.1.10",
+      "releasedAt": "2026-12-23",
+      "labels": {
+        "fr": "Les mises à jour de contenu apparaissent plus rapidement sur les pages publiques",
+        "en": "Content updates appear sooner on public pages",
+        "de": "Inhaltsaktualisierungen erscheinen schneller auf den öffentlichen Seiten",
+        "nl": "Inhoudsupdates verschijnen sneller op de openbare pagina's",
+        "it": "Gli aggiornamenti dei contenuti compaiono più rapidamente sulle pagine pubbliche",
+        "es": "Las actualizaciones de contenido aparecen más rápido en las páginas públicas",
+        "pl": "Aktualizacje treści pojawiają się szybciej na stronach publicznych",
+        "pt": "As atualizações de conteúdo aparecem mais rapidamente nas páginas públicas"
+      }
+    },
     {
       "version": "6.1.9",
       "releasedAt": "2026-12-23",
