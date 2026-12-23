@@ -158,3 +158,502 @@ body.design-v2 .apf-design-preview-marker {
   box-shadow: var(--v2-shadow-hard);
   pointer-events: none;
 }
+
+// --- Lot 1: public shells (G0) skinned under the v2 scope ---
+//
+// The shell templates (header, park trail, mobile bottom nav, footer,
+// cookie banner) are unchanged: the v2 look is applied purely by
+// restyling their existing classes here. Without the `design-v2` class
+// none of this exists for the public, and the v1 partials keep full
+// control of the same elements.
+
+body.design-v2 {
+  background: var(--v2-bg);
+  color: var(--v2-text);
+  font-family: var(--v2-font-body);
+}
+
+body.design-v2 :focus-visible {
+  outline: 3px solid var(--v2-sky);
+  outline-offset: 2px;
+}
+
+// Page structure: night-to-deep gradient backdrop and a calmer
+// vertical rhythm for the shared content column.
+body.design-v2 .app-public-layout {
+  background: linear-gradient(180deg, var(--v2-bg) 0, var(--v2-bg-2) 480px, var(--v2-bg) 100%);
+}
+
+body.design-v2 .app-public-layout__main {
+  padding-block: 2rem 3.5rem;
+}
+
+// Header: surface bar closed by the sun rule, wordmark in ink with the
+// coral ".fun", pill navigation with a sun active state.
+body.design-v2 .app-public-nav {
+  background: var(--v2-surface);
+  border-bottom: 3px solid var(--v2-sun);
+  box-shadow: 0 10px 30px rgba(2, 6, 17, 0.18);
+}
+
+body.design-v2 .app-public-nav .app-brand-wordmark {
+  font-family: var(--v2-font-display);
+  letter-spacing: 0.03em;
+}
+
+body.design-v2 .app-public-nav .app-brand-wordmark__base {
+  color: var(--v2-text);
+}
+
+body.design-v2 .app-public-nav .app-brand-wordmark__dot {
+  color: var(--v2-sun);
+}
+
+body.design-v2 .app-public-nav .app-brand-wordmark__fun-text {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .app-public-nav__links a,
+body.design-v2 .app-public-nav__tree-trigger {
+  border-radius: var(--v2-radius-pill);
+  color: var(--v2-text);
+  font-weight: 600;
+}
+
+body.design-v2 .app-public-nav__links a:hover,
+body.design-v2 .app-public-nav__tree-trigger:hover {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .app-public-nav__links a.active,
+body.design-v2 .app-public-nav__tree-trigger.active {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-weight: 700;
+}
+
+body.design-v2 .app-public-park-tree {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .app-public-park-tree__item {
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-text);
+}
+
+body.design-v2 .app-public-park-tree__item:hover {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .app-public-park-tree__item--current {
+  background: var(--v2-surface-2);
+  font-weight: 800;
+}
+
+body.design-v2 .app-public-park-tree__item--current .app-public-park-tree__icon {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .app-public-nav .btn-nav--primary {
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .app-public-nav .btn-nav--ghost,
+body.design-v2 .app-public-nav__language,
+body.design-v2 .app-public-nav__measurement-toggle {
+  border-radius: var(--v2-radius-pill);
+  border: 2px solid var(--v2-line);
+  background: transparent;
+  color: var(--v2-text);
+}
+
+body.design-v2 .app-public-nav__profile {
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+// Park navigation trail: quiet pills above the page content.
+body.design-v2 .app-public-park-trail__item {
+  border-radius: var(--v2-radius-pill);
+  border: 2px solid var(--v2-line);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .app-public-park-trail__item:hover {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .app-public-park-trail__separator {
+  color: var(--v2-text-muted);
+}
+
+// Mobile bottom navigation: surface bar, active item carried by a sun
+// icon pill so the state reads at a glance.
+body.design-v2 .app-mobile-bottom-nav {
+  background: var(--v2-surface);
+  border-top: 2px solid var(--v2-line);
+  box-shadow: 0 -10px 30px rgba(2, 6, 17, 0.25);
+}
+
+body.design-v2 .app-mobile-bottom-nav__item {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .app-mobile-bottom-nav__item.active {
+  color: var(--v2-text);
+  font-weight: 700;
+}
+
+body.design-v2 .app-mobile-bottom-nav__item.active .app-mobile-bottom-nav__icon {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  border-radius: var(--v2-radius-pill);
+  padding: 0.2rem 0.9rem;
+}
+
+// Footer: the night band closes every page in both themes (sun rule on
+// top, cream ink), which makes it the constant brand signature while
+// the page above it follows the visitor's theme.
+body.design-v2 .app-public-footer {
+  background: var(--v2-night);
+  border-top: 3px solid var(--v2-sun);
+  color: #f7f3e8;
+}
+
+body.design-v2 .app-public-footer .app-brand-wordmark__base {
+  color: #f7f3e8;
+}
+
+body.design-v2 .app-public-footer .app-brand-wordmark__dot {
+  color: var(--v2-sun);
+}
+
+body.design-v2 .app-public-footer .app-brand-wordmark__fun-text {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .app-public-footer__slogan-fun {
+  color: var(--v2-sun);
+}
+
+body.design-v2 .app-public-footer__col-title {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--v2-sun);
+}
+
+body.design-v2 .app-public-footer__links a {
+  color: #b9c4d8;
+}
+
+body.design-v2 .app-public-footer__links a:hover {
+  color: var(--v2-sun);
+}
+
+body.design-v2 .app-public-footer__language-link--active {
+  color: var(--v2-sun);
+  font-weight: 700;
+}
+
+body.design-v2 .app-public-footer__bottom {
+  border-top: 1px solid rgba(247, 243, 232, 0.16);
+}
+
+body.design-v2 .app-public-footer__badges .chip {
+  border-radius: var(--v2-radius-pill);
+  border: 2px solid rgba(247, 243, 232, 0.35);
+  color: #f7f3e8;
+}
+
+// Cookie banner: same ticket-card skin as the content cards, with the
+// ticket button as the primary action.
+body.design-v2 .app-cookie-consent {
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .app-cookie-consent__title {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .app-cookie-consent__button--primary {
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .app-cookie-consent__button--ghost {
+  border-radius: var(--v2-radius-pill);
+  border: 2px solid var(--v2-line);
+  background: transparent;
+  color: var(--v2-text);
+}
+
+// --- Lot 1: completed primitives for the following lots ---
+
+// Ticket button variants and states.
+body.design-v2 .apf-ticket-button--coral {
+  background: var(--v2-coral);
+  color: var(--v2-on-coral);
+}
+
+body.design-v2 .apf-ticket-button--outline {
+  background: transparent;
+  color: var(--v2-text);
+  border: 2px solid var(--v2-text);
+  box-shadow: none;
+}
+
+body.design-v2 .apf-ticket-button:disabled,
+body.design-v2 .apf-ticket-button--disabled {
+  opacity: 0.55;
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+// Chip: quiet sibling of the category badge, for filters and facets.
+body.design-v2 .apf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 1rem;
+  border-radius: var(--v2-radius-pill);
+  border: 2px solid var(--v2-line);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  font-family: var(--v2-font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+body.design-v2 .apf-chip:hover {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .apf-chip--active {
+  background: var(--v2-sun);
+  border-color: transparent;
+  color: var(--v2-on-sun);
+  font-weight: 700;
+}
+
+// Ticket card sections: header, body and the perforated stub.
+body.design-v2 .apf-ticket-card__header {
+  padding: 1.1rem 1.25rem 0.9rem;
+}
+
+body.design-v2 .apf-ticket-card__body {
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+body.design-v2 .apf-ticket-card__stub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.25rem;
+}
+
+// Media card: photo on top of the ticket body, for lists and galleries.
+body.design-v2 .apf-media-card {
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  overflow: hidden;
+}
+
+body.design-v2 .apf-media-card__media {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+
+body.design-v2 .apf-media-card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+body.design-v2 .apf-media-card__body {
+  padding: 1.1rem 1.25rem 1.25rem;
+}
+
+body.design-v2 .apf-media-card__title {
+  margin: 0 0 0.4rem;
+  font-family: var(--v2-font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+body.design-v2 .apf-media-card__text {
+  margin: 0;
+  color: var(--v2-text-muted);
+}
+
+// Poster-style section heading, with its sticker kicker.
+body.design-v2 .apf-section-kicker {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.85rem;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+body.design-v2 .apf-section-heading {
+  margin: 0.6rem 0 0;
+  font-family: var(--v2-font-display);
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+// Form primitives: labelled fields, text input and the pill search
+// used by the header-adjacent search surfaces of the later lots.
+body.design-v2 .apf-field {
+  display: grid;
+  gap: 0.45rem;
+}
+
+body.design-v2 .apf-field__label {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+body.design-v2 .apf-input {
+  padding: 0.8rem 1.1rem;
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  font: inherit;
+}
+
+body.design-v2 .apf-input:focus {
+  border-color: var(--v2-sky);
+  outline: none;
+}
+
+body.design-v2 .apf-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.35rem 0.35rem 1.1rem;
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface);
+}
+
+body.design-v2 .apf-search__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--v2-text);
+  font: inherit;
+  outline: none;
+}
+
+body.design-v2 .apf-search__button {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  padding: 0.6rem 1.3rem;
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--v2-shadow-hard);
+}
+
+// Pagination: pill items, sun active page.
+body.design-v2 .apf-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+body.design-v2 .apf-pagination__item {
+  min-width: 2.75rem;
+  padding: 0.55rem 0.9rem;
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+body.design-v2 .apf-pagination__item:hover {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .apf-pagination__item--active {
+  background: var(--v2-sun);
+  border-color: transparent;
+  color: var(--v2-on-sun);
+}
+
+// Theme panels: a subtree that re-declares the v2 tokens for one
+// theme, so the showcase page can present both themes side by side
+// without the visitor toggling the site theme.
+body.design-v2 .apf-theme-panel {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  padding: 1.5rem;
+  background: var(--v2-bg);
+  color: var(--v2-text);
+}
+
+body.design-v2 .apf-theme-panel--dark {
+  --v2-bg: #0e1a33;
+  --v2-bg-2: #122441;
+  --v2-surface: #1a2c4d;
+  --v2-surface-2: #22355a;
+  --v2-text: #f7f3e8;
+  --v2-text-muted: #b9c4d8;
+  --v2-line: rgba(247, 243, 232, 0.16);
+  --v2-shadow-card: 0 12px 32px rgba(2, 6, 17, 0.45);
+  --v2-shadow-hard: 0 4px 0 rgba(2, 6, 17, 0.55);
+}
+
+body.design-v2 .apf-theme-panel--light {
+  --v2-bg: #fdf6e9;
+  --v2-bg-2: #fdeed3;
+  --v2-surface: #ffffff;
+  --v2-surface-2: #fff3d6;
+  --v2-text: #0e1a33;
+  --v2-text-muted: #5a6478;
+  --v2-line: rgba(14, 26, 51, 0.14);
+  --v2-shadow-card: 0 12px 28px rgba(14, 26, 51, 0.14);
+  --v2-shadow-hard: 0 4px 0 rgba(14, 26, 51, 0.9);
+}

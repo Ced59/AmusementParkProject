@@ -1,0 +1,74 @@
+// Showcase layout only. The look of every block comes from the v2
+// primitives in src/styles/_design-v2.scss; this file just arranges
+// the sections. Values fall back to plain defaults so the inactive
+// notice (rendered without the design-v2 class) stays readable.
+.design-preview {
+  display: grid;
+  gap: 3rem;
+}
+
+.design-preview__hero {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.design-preview__intro {
+  margin: 0;
+  max-width: 65ch;
+  color: var(--v2-text-muted, inherit);
+}
+
+.design-preview__section {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+}
+
+.design-preview__section-title {
+  margin: 0;
+  font-family: var(--v2-font-display, inherit);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.design-preview__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+.design-preview__grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  align-items: start;
+}
+
+.design-preview__card-title {
+  margin: 0;
+  font-family: var(--v2-font-display, inherit);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.design-preview__card-text {
+  margin: 0;
+}
+
+.design-preview__notice {
+  border: 2px dashed currentColor;
+  border-radius: 1rem;
+  padding: 2rem;
+  max-width: 65ch;
+}
+
+.design-preview__notice-title {
+  margin: 0 0 0.75rem;
+  font-size: 1.6rem;
+}
+
+.design-preview__notice p {
+  margin: 0;
+}
