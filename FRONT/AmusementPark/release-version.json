@@ -1,6 +1,20 @@
 {
-  "version": "6.1.15",
+  "version": "6.1.16",
   "history": [
+    {
+      "version": "6.1.16",
+      "releasedAt": "2026-12-23",
+      "labels": {
+        "fr": "Le nouveau design « fun » habille l’accueil, les listes de parcs et la carte mondiale, visibles uniquement en aperçu pour le moment",
+        "en": "The new 'fun' design dresses the home page, park lists and world map, visible in preview only for now",
+        "de": "Das neue „Fun“-Design kleidet Startseite, Parklisten und Weltkarte, vorerst nur in der Vorschau sichtbar",
+        "nl": "Het nieuwe 'fun'-ontwerp kleedt de startpagina, parklijsten en wereldkaart aan, voorlopig alleen zichtbaar in de voorbeeldweergave",
+        "it": "Il nuovo design «fun» veste la pagina iniziale, gli elenchi dei parchi e la mappa del mondo, per ora visibili solo in anteprima",
+        "es": "El nuevo diseño «fun» viste la página de inicio, las listas de parques y el mapa mundial, por ahora visibles solo en vista previa",
+        "pl": "Nowy wygląd „fun” zdobi stronę główną, listy parków i mapę świata, na razie widoczne tylko w podglądzie",
+        "pt": "O novo design «fun» veste a página inicial, as listas de parques e o mapa do mundo, por agora visíveis apenas em pré-visualização"
+      }
+    },
     {
       "version": "6.1.15",
       "releasedAt": "2026-12-23",

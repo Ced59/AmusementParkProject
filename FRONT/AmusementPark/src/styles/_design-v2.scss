@@ -657,3 +657,1062 @@ body.design-v2 .apf-theme-panel--light {
   --v2-shadow-card: 0 12px 28px rgba(14, 26, 51, 0.14);
   --v2-shadow-hard: 0 4px 0 rgba(14, 26, 51, 0.9);
 }
+
+// --- Lot 2: home and public lists (G2) ---
+//
+// Same discipline as lot 1: no template is touched, the v2 look is
+// painted by restyling the existing classes of the home page, the parks
+// list, the world map, the manufacturers list and the rankings. Every
+// rule is scoped by `body.design-v2` AND by the page root class, so the
+// screens of the later lots (park detail, park subpages, shared
+// passports) keep the v1 look in the preview until their own lot lands,
+// even where they reuse the same shared components.
+
+// Buttons (appUiButton directive classes) on the lot 2 pages: primary
+// becomes the ticket button, ghost the outline pill, soft the quiet
+// surface pill.
+body.design-v2 .home-page .app-button--primary,
+body.design-v2 .parks-page .app-button--primary,
+body.design-v2 .manufacturers-page .app-button--primary,
+body.design-v2 .rankings-page .app-button--primary {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .home-page .app-button--ghost,
+body.design-v2 .parks-page .app-button--ghost,
+body.design-v2 .manufacturers-page .app-button--ghost,
+body.design-v2 .rankings-page .app-button--ghost {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: transparent;
+  color: var(--v2-text);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+body.design-v2 .home-page .app-button--soft,
+body.design-v2 .parks-page .app-button--soft,
+body.design-v2 .manufacturers-page .app-button--soft,
+body.design-v2 .rankings-page .app-button--soft {
+  border: 2px solid transparent;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+// Kicker: the small section label becomes a sun sticker; its tone
+// variants keep a hue of their own (sky stays sky, rose turns coral).
+body.design-v2 .home-page .app-kicker,
+body.design-v2 .parks-page .app-kicker,
+body.design-v2 .manufacturers-page .app-kicker,
+body.design-v2 .rankings-page .app-kicker {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transform: rotate(-1.5deg);
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .home-page .app-kicker--sky,
+body.design-v2 .parks-page .app-kicker--sky,
+body.design-v2 .manufacturers-page .app-kicker--sky,
+body.design-v2 .rankings-page .app-kicker--sky {
+  background: var(--v2-sky);
+  color: var(--v2-night);
+}
+
+body.design-v2 .home-page .app-kicker--rose,
+body.design-v2 .parks-page .app-kicker--rose,
+body.design-v2 .manufacturers-page .app-kicker--rose,
+body.design-v2 .rankings-page .app-kicker--rose {
+  background: var(--v2-coral);
+  color: var(--v2-on-coral);
+}
+
+body.design-v2 .home-page .app-kicker--soft,
+body.design-v2 .parks-page .app-kicker--soft,
+body.design-v2 .manufacturers-page .app-kicker--soft,
+body.design-v2 .rankings-page .app-kicker--soft,
+body.design-v2 .home-page .app-kicker--ghost,
+body.design-v2 .parks-page .app-kicker--ghost,
+body.design-v2 .manufacturers-page .app-kicker--ghost,
+body.design-v2 .rankings-page .app-kicker--ghost {
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  transform: none;
+  box-shadow: none;
+}
+
+// Section headers: poster titles over muted subtitles.
+body.design-v2 .home-page .app-section-header__title,
+body.design-v2 .parks-page .app-section-header__title,
+body.design-v2 .manufacturers-page .app-section-header__title,
+body.design-v2 .rankings-page .app-section-header__title {
+  font-family: var(--v2-font-display);
+  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.08;
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-page .app-section-header__subtitle,
+body.design-v2 .parks-page .app-section-header__subtitle,
+body.design-v2 .manufacturers-page .app-section-header__subtitle,
+body.design-v2 .rankings-page .app-section-header__subtitle {
+  color: var(--v2-text-muted);
+}
+
+// Stat cards: ticket stubs with a coloured top rule per tone.
+body.design-v2 .home-page .app-stat-card,
+body.design-v2 .parks-page .app-stat-card,
+body.design-v2 .manufacturers-page .app-stat-card,
+body.design-v2 .rankings-page .app-stat-card {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-page .app-stat-card--sky,
+body.design-v2 .parks-page .app-stat-card--sky,
+body.design-v2 .manufacturers-page .app-stat-card--sky,
+body.design-v2 .rankings-page .app-stat-card--sky {
+  border-top-color: var(--v2-sky);
+}
+
+body.design-v2 .home-page .app-stat-card--rose,
+body.design-v2 .parks-page .app-stat-card--rose,
+body.design-v2 .manufacturers-page .app-stat-card--rose,
+body.design-v2 .rankings-page .app-stat-card--rose,
+body.design-v2 .home-page .app-stat-card--accent,
+body.design-v2 .parks-page .app-stat-card--accent,
+body.design-v2 .manufacturers-page .app-stat-card--accent,
+body.design-v2 .rankings-page .app-stat-card--accent {
+  border-top-color: var(--v2-coral);
+}
+
+body.design-v2 .home-page .app-stat-card__value,
+body.design-v2 .parks-page .app-stat-card__value,
+body.design-v2 .manufacturers-page .app-stat-card__value,
+body.design-v2 .rankings-page .app-stat-card__value {
+  font-family: var(--v2-font-display);
+  font-size: 1.9rem;
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-page .app-stat-card__label,
+body.design-v2 .parks-page .app-stat-card__label,
+body.design-v2 .manufacturers-page .app-stat-card__label,
+body.design-v2 .rankings-page .app-stat-card__label,
+body.design-v2 .home-page .app-stat-card__hint,
+body.design-v2 .parks-page .app-stat-card__hint,
+body.design-v2 .manufacturers-page .app-stat-card__hint,
+body.design-v2 .rankings-page .app-stat-card__hint {
+  color: var(--v2-text-muted);
+}
+
+// Search panel (home command centre and parks toolbar share it):
+// a ticket card with a pill search action and v2 fields.
+body.design-v2 .home-page .app-search-panel,
+body.design-v2 .parks-page .app-search-panel {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-page .app-search-panel__title,
+body.design-v2 .parks-page .app-search-panel__title {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-page .app-search-panel__submit,
+body.design-v2 .parks-page .app-search-panel__submit {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .home-page .app-search-panel__clear,
+body.design-v2 .parks-page .app-search-panel__clear {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: transparent;
+  color: var(--v2-text);
+  font-weight: 600;
+}
+
+body.design-v2 .home-page .app-search-panel .app-input,
+body.design-v2 .parks-page .app-search-panel .app-input,
+body.design-v2 .home-page .app-search-panel .app-select,
+body.design-v2 .parks-page .app-search-panel .app-select {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-bg);
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-page .app-search-panel .app-field__label,
+body.design-v2 .parks-page .app-search-panel .app-field__label {
+  color: var(--v2-text-muted);
+  font-weight: 700;
+}
+
+// Page states (loading, error, empty): the dashed ticket notice.
+body.design-v2 .home-page .app-page-state .app-empty-state,
+body.design-v2 .parks-page .app-page-state .app-empty-state,
+body.design-v2 .manufacturers-page .app-page-state .app-empty-state,
+body.design-v2 .rankings-page .app-page-state .app-empty-state,
+body.design-v2 .home-page .app-page-state .public-empty-state,
+body.design-v2 .parks-page .app-page-state .public-empty-state,
+body.design-v2 .manufacturers-page .app-page-state .public-empty-state,
+body.design-v2 .rankings-page .app-page-state .public-empty-state {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-page .app-page-state--error .app-empty-state,
+body.design-v2 .parks-page .app-page-state--error .app-empty-state,
+body.design-v2 .manufacturers-page .app-page-state--error .app-empty-state,
+body.design-v2 .rankings-page .app-page-state--error .app-empty-state {
+  border-color: var(--v2-coral);
+}
+
+body.design-v2 .home-page .app-page-state h3,
+body.design-v2 .parks-page .app-page-state h3,
+body.design-v2 .manufacturers-page .app-page-state h3,
+body.design-v2 .rankings-page .app-page-state h3 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .home-page .app-page-state p,
+body.design-v2 .parks-page .app-page-state p,
+body.design-v2 .manufacturers-page .app-page-state p,
+body.design-v2 .rankings-page .app-page-state p {
+  color: var(--v2-text-muted);
+}
+
+// Pagination (PrimeNG inside the shared component): pill pages, the
+// current page carried by the sun pill.
+body.design-v2 .home-page .app-pagination .p-paginator,
+body.design-v2 .parks-page .app-pagination .p-paginator,
+body.design-v2 .manufacturers-page .app-pagination .p-paginator,
+body.design-v2 .rankings-page .app-pagination .p-paginator {
+  background: transparent;
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-page .app-pagination .p-paginator .p-paginator-page,
+body.design-v2 .parks-page .app-pagination .p-paginator .p-paginator-page,
+body.design-v2 .manufacturers-page .app-pagination .p-paginator .p-paginator-page,
+body.design-v2 .rankings-page .app-pagination .p-paginator .p-paginator-page,
+body.design-v2 .home-page .app-pagination .p-paginator .p-paginator-first,
+body.design-v2 .parks-page .app-pagination .p-paginator .p-paginator-first,
+body.design-v2 .manufacturers-page .app-pagination .p-paginator .p-paginator-first,
+body.design-v2 .rankings-page .app-pagination .p-paginator .p-paginator-first,
+body.design-v2 .home-page .app-pagination .p-paginator .p-paginator-prev,
+body.design-v2 .parks-page .app-pagination .p-paginator .p-paginator-prev,
+body.design-v2 .manufacturers-page .app-pagination .p-paginator .p-paginator-prev,
+body.design-v2 .rankings-page .app-pagination .p-paginator .p-paginator-prev,
+body.design-v2 .home-page .app-pagination .p-paginator .p-paginator-next,
+body.design-v2 .parks-page .app-pagination .p-paginator .p-paginator-next,
+body.design-v2 .manufacturers-page .app-pagination .p-paginator .p-paginator-next,
+body.design-v2 .rankings-page .app-pagination .p-paginator .p-paginator-next,
+body.design-v2 .home-page .app-pagination .p-paginator .p-paginator-last,
+body.design-v2 .parks-page .app-pagination .p-paginator .p-paginator-last,
+body.design-v2 .manufacturers-page .app-pagination .p-paginator .p-paginator-last,
+body.design-v2 .rankings-page .app-pagination .p-paginator .p-paginator-last {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  font-weight: 700;
+}
+
+body.design-v2 .home-page .app-pagination .p-paginator .p-paginator-page:hover,
+body.design-v2 .parks-page .app-pagination .p-paginator .p-paginator-page:hover,
+body.design-v2 .manufacturers-page .app-pagination .p-paginator .p-paginator-page:hover,
+body.design-v2 .rankings-page .app-pagination .p-paginator .p-paginator-page:hover {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .home-page .app-pagination .p-paginator .p-paginator-page.p-paginator-page-selected,
+body.design-v2 .parks-page .app-pagination .p-paginator .p-paginator-page.p-paginator-page-selected,
+body.design-v2 .manufacturers-page .app-pagination .p-paginator .p-paginator-page.p-paginator-page-selected,
+body.design-v2 .rankings-page .app-pagination .p-paginator .p-paginator-page.p-paginator-page-selected,
+body.design-v2 .home-page .app-pagination .p-paginator .p-paginator-page.p-highlight,
+body.design-v2 .parks-page .app-pagination .p-paginator .p-paginator-page.p-highlight,
+body.design-v2 .manufacturers-page .app-pagination .p-paginator .p-paginator-page.p-highlight,
+body.design-v2 .rankings-page .app-pagination .p-paginator .p-paginator-page.p-highlight {
+  background: var(--v2-sun);
+  border-color: transparent;
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .home-page .app-pagination .p-paginator .p-paginator-current,
+body.design-v2 .parks-page .app-pagination .p-paginator .p-paginator-current,
+body.design-v2 .manufacturers-page .app-pagination .p-paginator .p-paginator-current,
+body.design-v2 .rankings-page .app-pagination .p-paginator .p-paginator-current {
+  color: var(--v2-text-muted);
+}
+
+// Panels of the lot 2 pages take the v2 surface treatment.
+body.design-v2 .home-page .public-panel,
+body.design-v2 .parks-page .public-panel {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+// Park card (parks list, home search results): the media ticket. The
+// photo stays the representative image, exactly as today; the footer
+// is separated by the perforated ticket line.
+body.design-v2 .home-page .ui-park-card,
+body.design-v2 .parks-page .ui-park-card {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+  overflow: hidden;
+}
+
+body.design-v2 .home-page .ui-park-card__title,
+body.design-v2 .parks-page .ui-park-card__title {
+  font-family: var(--v2-font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-page .ui-park-card__eyebrow,
+body.design-v2 .parks-page .ui-park-card__eyebrow {
+  color: var(--v2-text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+body.design-v2 .home-page .ui-park-card__description,
+body.design-v2 .parks-page .ui-park-card__description {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .home-page .ui-park-card__details,
+body.design-v2 .parks-page .ui-park-card__details {
+  border-top: 2px dashed var(--v2-line);
+}
+
+body.design-v2 .home-page .ui-park-card__label,
+body.design-v2 .parks-page .ui-park-card__label {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .home-page .ui-park-card__footer,
+body.design-v2 .parks-page .ui-park-card__footer {
+  border-top: 2px dashed var(--v2-line);
+  background: var(--v2-surface-2);
+}
+
+// Chips laid over the card photo (city, status) read as night glass in
+// both themes, so they stay legible on any photograph.
+body.design-v2 .home-page .ui-park-card__badges .app-chip,
+body.design-v2 .parks-page .ui-park-card__badges .app-chip,
+body.design-v2 .home-page .ui-featured-park-card__badges .app-chip,
+body.design-v2 .parks-page .ui-featured-park-card__badges .app-chip {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: rgba(14, 26, 51, 0.88);
+  color: #f7f3e8;
+  font-weight: 700;
+}
+
+// Featured park card (home featured grid, latest articles reuse the
+// same classes): the large media ticket of the lists.
+body.design-v2 .home-page .ui-featured-park-card,
+body.design-v2 .parks-page .ui-featured-park-card {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+  overflow: hidden;
+}
+
+body.design-v2 .home-page .ui-featured-park-card__name,
+body.design-v2 .parks-page .ui-featured-park-card__name {
+  font-family: var(--v2-font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-page .ui-featured-park-card__location,
+body.design-v2 .parks-page .ui-featured-park-card__location,
+body.design-v2 .home-page .ui-featured-park-card__description,
+body.design-v2 .parks-page .ui-featured-park-card__description {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .home-page .ui-featured-park-card__footer,
+body.design-v2 .parks-page .ui-featured-park-card__footer {
+  border-top: 2px dashed var(--v2-line);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .home-page .ui-featured-park-card__sponsored-badge,
+body.design-v2 .parks-page .ui-featured-park-card__sponsored-badge {
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-coral);
+  color: var(--v2-on-coral);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  transform: rotate(-2deg);
+}
+
+// Search result card (home results, parks discovery grid): a surface
+// row with a sun icon bubble and a category badge.
+body.design-v2 .home-page .ui-search-result-card,
+body.design-v2 .parks-page .ui-search-result-card {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-page .ui-search-result-card__icon,
+body.design-v2 .parks-page .ui-search-result-card__icon {
+  border-radius: 50%;
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .home-page .ui-search-result-card__title,
+body.design-v2 .parks-page .ui-search-result-card__title {
+  font-family: var(--v2-font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-page .ui-search-result-card__description,
+body.design-v2 .parks-page .ui-search-result-card__description,
+body.design-v2 .home-page .ui-search-result-card__meta,
+body.design-v2 .parks-page .ui-search-result-card__meta {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .home-page .ui-search-result-card__category,
+body.design-v2 .parks-page .ui-search-result-card__category {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+// --- Lot 2: home page ---
+
+// Hero: the sun rule closes the band; over a photo, the v1 overlay
+// becomes a night gradient so the poster title stays readable in both
+// themes (the hero photograph itself is unchanged, per language).
+body.design-v2 .home-hero {
+  border-bottom: 3px solid var(--v2-sun);
+}
+
+body.design-v2 .home-hero--has-photo::after {
+  background: linear-gradient(to top, rgba(14, 26, 51, 0.92) 0%, rgba(14, 26, 51, 0.55) 46%, rgba(14, 26, 51, 0.22) 100%);
+}
+
+body.design-v2 .home-hero__kicker {
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  transform: rotate(-2deg);
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .home-hero__title {
+  font-family: var(--v2-font-display);
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-hero--has-photo .home-hero__title {
+  color: #f7f3e8;
+}
+
+body.design-v2 .home-hero__title-line--accent {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .home-hero--has-photo .home-hero__title-line--accent {
+  color: var(--v2-sun);
+}
+
+body.design-v2 .home-hero__title-line--outline {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--v2-text);
+}
+
+body.design-v2 .home-hero--has-photo .home-hero__title-line--outline {
+  color: transparent;
+  -webkit-text-stroke-color: #f7f3e8;
+}
+
+body.design-v2 .home-hero__lead {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .home-hero--has-photo .home-hero__lead {
+  color: rgba(247, 243, 232, 0.88);
+}
+
+// Hero stats: surface stubs with a coloured top rule per tone
+// (orange becomes coral, lime becomes sun, sky stays sky).
+body.design-v2 .home-hero-stat {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-coral);
+  border-radius: var(--v2-radius-md);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-hero-stat--lime {
+  border-top-color: var(--v2-sun);
+}
+
+body.design-v2 .home-hero-stat--sky {
+  border-top-color: var(--v2-sky);
+}
+
+body.design-v2 .home-hero-stat strong {
+  font-family: var(--v2-font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-hero-stat span {
+  color: var(--v2-text-muted);
+}
+
+// Floating hero cards: small media tickets stacked beside the title,
+// with a sun tag and a tone progress bar.
+body.design-v2 .home-hero-card {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-hero-card__content strong {
+  font-family: var(--v2-font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-hero-card__content span {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .home-hero-card__tag {
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .home-hero-card--sky .home-hero-card__tag {
+  background: var(--v2-sky);
+  color: var(--v2-night);
+}
+
+body.design-v2 .home-hero-card--rose .home-hero-card__tag {
+  background: var(--v2-coral);
+  color: var(--v2-on-coral);
+}
+
+body.design-v2 .home-hero-card__bar {
+  background: var(--v2-line);
+}
+
+body.design-v2 .home-hero-card__bar-fill {
+  background: var(--v2-sun);
+}
+
+body.design-v2 .home-hero-card--sky .home-hero-card__bar-fill {
+  background: var(--v2-sky);
+}
+
+body.design-v2 .home-hero-card--rose .home-hero-card__bar-fill {
+  background: var(--v2-coral);
+}
+
+// Search suggestions under the command centre: surface rows with a
+// badge category.
+body.design-v2 .home-search-suggestion {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-search-suggestion:hover {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .home-search-suggestion__meta {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .home-search-suggestion__category {
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-weight: 700;
+}
+
+// Small screens: mirror the v1 choice of dropping the outlined title
+// line (legibility first), in the v2 ink.
+body.design-v2 {
+  @media (max-width: 680px) {
+    .home-hero__title-line--outline {
+      color: var(--v2-text);
+      -webkit-text-stroke: 0;
+    }
+
+    .home-hero--has-photo .home-hero__title-line--outline {
+      color: #f7f3e8;
+      -webkit-text-stroke: 0;
+    }
+  }
+}
+
+// --- Lot 2: parks list ---
+
+body.design-v2 .parks-hero {
+  background: var(--v2-bg-2);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-xl);
+  color: var(--v2-text);
+}
+
+body.design-v2 .parks-page-title {
+  font-family: var(--v2-font-display);
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  font-weight: 600;
+  line-height: 1.04;
+  color: var(--v2-text);
+}
+
+body.design-v2 .parks-page-title span {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .parks-hero__lead {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .parks-results__head h2 {
+  font-family: var(--v2-font-display);
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+// The result card wrapper is the map-focus target: the selected park
+// is ringed in sun so the list and the map answer each other.
+body.design-v2 .parks-results__card-target {
+  border-radius: var(--v2-radius-lg);
+}
+
+body.design-v2 .parks-results__card-target--selected {
+  outline: 3px solid var(--v2-sun);
+  outline-offset: 3px;
+}
+
+body.design-v2 .parks-pagination-trail {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .parks-pagination-trail a {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+body.design-v2 .parks-pagination-trail [aria-current="page"] {
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-weight: 700;
+}
+
+// --- Lot 2: world map (parks list) ---
+//
+// Paint only: the tile loading, the single world copy, the circular
+// clusters and every interaction keep the exact behaviour of the
+// previous lots. The shell, filters, controls, popups and cluster
+// bubbles take the v2 colours; in the dark theme the tile pane gets
+// the classic invert/hue-rotate treatment so the map sits in the
+// night identity, while the light theme keeps the natural tiles.
+
+body.design-v2 .parks-map .app-map-shell {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-xl);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .parks-map .app-map-shell__title {
+  font-family: var(--v2-font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .parks-map .app-map-shell__subtitle {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .parks-map .app-map-slot {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  overflow: hidden;
+}
+
+body.design-v2 .parks-map .app-map-slot__placeholder {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .parks-map__filter {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+body.design-v2 .parks-map__filter:hover {
+  background: var(--v2-surface);
+}
+
+body.design-v2 .parks-map__filter--active {
+  background: var(--v2-sun);
+  border-color: transparent;
+  color: var(--v2-on-sun);
+  font-weight: 700;
+}
+
+body.design-v2 .parks-map__state {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .parks-map__state--error {
+  border-color: var(--v2-coral);
+}
+
+body.design-v2 .parks-map .leaflet-container {
+  background: var(--v2-bg-2);
+  font-family: var(--v2-font-body);
+}
+
+body.design-v2.light-mode .parks-map .leaflet-tile-pane {
+  filter: saturate(1.08);
+}
+
+body.design-v2:not(.light-mode) .parks-map .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) saturate(0.72) brightness(0.92) contrast(0.96);
+}
+
+// Marker heads become round night-ringed bubbles; the pin tip keeps
+// the per-kind colour served by the marker factory.
+body.design-v2 .parks-map .app-leaflet-marker__head {
+  border-color: var(--v2-night);
+  border-radius: 50%;
+  box-shadow: 0 6px 14px rgba(2, 6, 17, 0.35);
+}
+
+body.design-v2 .parks-map .app-leaflet-marker__symbol {
+  color: var(--v2-night);
+}
+
+// Clusters stay circular, in sun with night ink.
+body.design-v2 .parks-map .app-leaflet-marker-cluster {
+  background: var(--v2-sun);
+  border-color: var(--v2-night);
+  color: var(--v2-night);
+  font-family: var(--v2-font-display);
+}
+
+// Popups: surface card, ticket action.
+body.design-v2 .parks-map .leaflet-popup-content-wrapper {
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  border-radius: var(--v2-radius-md);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .parks-map .leaflet-popup-content {
+  font-family: var(--v2-font-body);
+}
+
+body.design-v2 .parks-map .leaflet-popup-tip {
+  background: var(--v2-surface);
+}
+
+body.design-v2 .parks-map .leaflet-map-popup__action {
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .parks-map .leaflet-container a.leaflet-popup-close-button {
+  color: var(--v2-text);
+}
+
+// Zoom and attribution controls take the surface treatment.
+body.design-v2 .parks-map .leaflet-bar {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  box-shadow: var(--v2-shadow-card);
+  overflow: hidden;
+}
+
+body.design-v2 .parks-map .leaflet-bar a {
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  border-bottom: 1px solid var(--v2-line);
+}
+
+body.design-v2 .parks-map .leaflet-control-attribution {
+  background: transparent;
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .parks-map .leaflet-control-attribution a {
+  color: var(--v2-text-muted);
+}
+
+// --- Lot 2: manufacturers list ---
+
+body.design-v2 .manufacturers-hero h1,
+body.design-v2 .manufacturers-hero h2 {
+  font-family: var(--v2-font-display);
+  font-size: clamp(2rem, 4.5vw, 3.2rem);
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--v2-text);
+}
+
+body.design-v2 .manufacturers-group__letter {
+  font-family: var(--v2-font-display);
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--v2-sun);
+}
+
+body.design-v2 .manufacturer-card {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+  overflow: hidden;
+}
+
+body.design-v2 .manufacturer-card__name {
+  font-family: var(--v2-font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .manufacturer-card__summary,
+body.design-v2 .manufacturer-card__legal {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .manufacturers-state {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .manufacturers-state--error {
+  border-color: var(--v2-coral);
+}
+
+body.design-v2 .manufacturers-toolbar__search input {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .manufacturers-pagination-trail {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .manufacturers-pagination-trail a {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+// --- Lot 2: rankings ---
+
+body.design-v2 .rankings-page .rankings-type-filter select,
+body.design-v2 .rankings-page .rankings-search input {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .rankings-hero__note {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .rankings-evidence-summary {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .rating-ranking-list__item {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-text);
+}
+
+body.design-v2 .rating-ranking-list__rank {
+  font-family: var(--v2-font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--v2-sun);
+}
+
+body.design-v2 .rating-ranking-list__name {
+  font-weight: 700;
+  color: var(--v2-text);
+}
+
+body.design-v2 .rating-ranking-list__score {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .rating-ranking-list__score-label,
+body.design-v2 .rating-ranking-list__count {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .rating-ranking-list__star-filled {
+  color: var(--v2-sun);
+}
+
+body.design-v2 .rating-ranking-list__star-empty {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .rankings-empty {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+// Methodology page (same G2 family): cards and version badge.
+body.design-v2 .methodology-card {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .methodology-version__badge {
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .methodology-state {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .methodology-state--error {
+  border-color: var(--v2-coral);
+}
