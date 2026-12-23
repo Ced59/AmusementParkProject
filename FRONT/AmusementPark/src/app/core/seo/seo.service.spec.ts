@@ -279,6 +279,107 @@ describe('SeoService', () => {
     expect(parkJsonLd?.['image']).toBeUndefined();
   });
 
+  it('publishes openingHoursSpecification built from the real weekly rules of the park', () => {
+    const park: ParkDetailViewModel = buildParkDetail({
+      isOpenToVisitors: true,
+      openingHoursWeeklyRules: [
+        {
+          daysOfWeek: ['Saturday', 'Sunday'],
+          isClosed: false,
+          sortOrder: 2,
+          timeRanges: [{ opensAt: '10:00', closesAt: '18:00', closesNextDay: false, lastAdmissionNextDay: false }],
+        },
+        {
+          daysOfWeek: ['friday', 'Monday', 'Wednesday', 'Tuesday', 'Thursday'],
+          isClosed: false,
+          sortOrder: 1,
+          timeRanges: [{ opensAt: '09:30', closesAt: '19:00', closesNextDay: false, lastAdmissionNextDay: false }],
+        },
+        {
+          daysOfWeek: ['Wednesday'],
+          isClosed: true,
+          sortOrder: 3,
+          timeRanges: [],
+        },
+      ],
+    });
+
+    service.applyParkDetailSeo(park, 'fr', '/fr/park/park-1/demo-park');
+
+    const parkJsonLd: Record<string, unknown> | undefined = readJsonLdScripts().find(
+      (value: Record<string, unknown>): boolean => value['name'] === park.name,
+    );
+    expect(parkJsonLd?.['openingHoursSpecification']).toEqual([
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+        opens: '09:30',
+        closes: '19:00',
+      },
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Saturday', 'Sunday'],
+        opens: '10:00',
+        closes: '18:00',
+      },
+    ]);
+  });
+
+  it('omits openingHoursSpecification when no weekly rule is usable', () => {
+    const park: ParkDetailViewModel = buildParkDetail({
+      isOpenToVisitors: true,
+      openingHoursWeeklyRules: [
+        {
+          daysOfWeek: ['Funday'],
+          isClosed: false,
+          sortOrder: 1,
+          timeRanges: [{ opensAt: '09:00', closesAt: '18:00', closesNextDay: false, lastAdmissionNextDay: false }],
+        },
+        {
+          daysOfWeek: ['Monday'],
+          isClosed: false,
+          sortOrder: 2,
+          timeRanges: [{ opensAt: '9h00', closesAt: '18:00', closesNextDay: false, lastAdmissionNextDay: false }],
+        },
+        {
+          daysOfWeek: ['Tuesday'],
+          isClosed: true,
+          sortOrder: 3,
+          timeRanges: [{ opensAt: '09:00', closesAt: '18:00', closesNextDay: false, lastAdmissionNextDay: false }],
+        },
+      ],
+    });
+
+    service.applyParkDetailSeo(park, 'fr', '/fr/park/park-1/demo-park');
+
+    const parkJsonLd: Record<string, unknown> | undefined = readJsonLdScripts().find(
+      (value: Record<string, unknown>): boolean => value['name'] === park.name,
+    );
+    expect(parkJsonLd?.['openingHoursSpecification']).toBeUndefined();
+  });
+
+  it('omits openingHoursSpecification for a park that is not open to visitors', () => {
+    const park: ParkDetailViewModel = buildParkDetail({
+      status: 'ClosedDefinitively',
+      isOpenToVisitors: false,
+      openingHoursWeeklyRules: [
+        {
+          daysOfWeek: ['Monday'],
+          isClosed: false,
+          sortOrder: 1,
+          timeRanges: [{ opensAt: '09:00', closesAt: '18:00', closesNextDay: false, lastAdmissionNextDay: false }],
+        },
+      ],
+    });
+
+    service.applyParkDetailSeo(park, 'fr', '/fr/park/park-1/demo-park');
+
+    const parkJsonLd: Record<string, unknown> | undefined = readJsonLdScripts().find(
+      (value: Record<string, unknown>): boolean => value['name'] === park.name,
+    );
+    expect(parkJsonLd?.['openingHoursSpecification']).toBeUndefined();
+  });
+
   it('publishes WebSite and Organization JSON-LD on the home page', () => {
     service.applyHomeSeo('fr', '/fr/home');
 
@@ -1700,6 +1801,39 @@ describe('SeoService', () => {
     );
 
     expect(readMetaContent('meta[property="og:type"]')).toBe('website');
+  });
+
+  it('publishes a complete Article JSON-LD with the site organization as author and publisher', () => {
+    service.applyHistoryArticleSeo(
+      buildHistoryArticle({ mainImageId: 'history-photo-1' }),
+      'fr',
+      '/fr/park/park-1/mirapolis/history/event-1/opening',
+    );
+
+    const articleJsonLd: Record<string, unknown> | undefined = readJsonLdScripts().find(
+      (value: Record<string, unknown>): boolean => value['@type'] === 'Article',
+    );
+    expect(articleJsonLd?.['headline']).toBe('Opening of Mirapolis');
+    expect(articleJsonLd?.['mainEntityOfPage']).toBe(
+      'http://localhost:4200/fr/park/park-1/mirapolis/history/event-1/opening',
+    );
+    expect(articleJsonLd?.['datePublished']).toBe('2026-01-01T00:00:00Z');
+    expect(articleJsonLd?.['dateModified']).toBe('2026-01-02T00:00:00Z');
+    expect(articleJsonLd?.['author']).toEqual({
+      '@type': 'Organization',
+      name: 'Amusement Parks Fun',
+      url: 'http://localhost:4200/',
+    });
+    expect(articleJsonLd?.['publisher']).toEqual({
+      '@type': 'Organization',
+      name: 'Amusement Parks Fun',
+      url: 'http://localhost:4200/',
+      logo: {
+        '@type': 'ImageObject',
+        url: 'http://localhost:4200/assets/general-icon/logo-amusementpark.png',
+      },
+    });
+    expect(String(articleJsonLd?.['image'])).toContain('history-photo-1');
   });
 
   it('adds park item context and image fallbacks to history article social metadata', () => {
