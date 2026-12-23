@@ -6,6 +6,7 @@ using AmusementPark.Application.Features.ParkGraphUpserts.Ports;
 using AmusementPark.Application.Features.ParkGraphUpserts.Queries;
 using AmusementPark.Application.Features.ParkGraphUpserts.Results;
 using AmusementPark.WebAPI.Controllers;
+using AmusementPark.WebAPI.OutputCaching;
 using AmusementPark.WebAPI.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -57,6 +58,21 @@ public sealed class ParkGraphUpsertsControllerTests
 
         Assert.True(responseCacheAttribute.NoStore);
         Assert.Equal(ResponseCacheLocation.None, responseCacheAttribute.Location);
+    }
+
+    [Theory]
+    [InlineData(nameof(ParkGraphUpsertsController.ApplyAsync))]
+    [InlineData(nameof(ParkGraphUpsertsController.ApplyBulkAsync))]
+    public void GraphApplyActions_ShouldEvictPublicOutputCache(string methodName)
+    {
+        MethodInfo method = typeof(ParkGraphUpsertsController).GetMethod(methodName)
+            ?? throw new InvalidOperationException($"ParkGraphUpsertsController.{methodName} was not found.");
+        InvalidatesPublicCacheAttribute attribute = method.GetCustomAttribute<InvalidatesPublicCacheAttribute>()
+            ?? throw new InvalidOperationException($"InvalidatesPublicCacheAttribute was not found on {methodName}.");
+
+        Assert.True(attribute.EvictOutputCache);
+        Assert.Contains(PublicCacheScope.Data, attribute.Scopes);
+        Assert.Contains(PublicCacheScope.Seo, attribute.Scopes);
     }
 
     [Fact]
