@@ -1,6 +1,7 @@
 package apf.mobile.presentation.features.visit
 
 import apf.mobile.application.CatalogResult
+import apf.mobile.application.VisitCorrectionResult
 import apf.mobile.application.VisitSessions
 import apf.mobile.domain.VisitEntryKind
 import apf.mobile.domain.VisitJournalEntry
@@ -167,9 +168,15 @@ internal class VisitSessionStateHolder(
 
     /**
      * Corrects the time of the journal entry [entryId] to [hour]:[minute]
-     * local wall time (IMP-030, MOB-VIS-05). The corrected entry joins
-     * the state ONLY from the port result, after its commit, and the
-     * timeline is re-sorted so the shown order is the stored order.
+     * local wall time (IMP-030, MOB-VIS-05). After the port commits the
+     * correction, the shown journal is RELOADED from the port instead of
+     * being re-sorted locally: the stored order is (instant, insertion
+     * row), and a local sort by instant alone can disagree with it on
+     * entries tied at the same instant — [undoLastEntry] must target the
+     * same entry before and after a restart. The future refusal is the
+     * port's dedicated outcome: only it raises [VisitSessionUiState.correctionInFuture];
+     * any other refusal (or a failed reload) is the generic failure and
+     * never shows the future message.
      */
     fun correctEntryTime(entryId: String, hour: Int, minute: Int) {
         val current = state.value.session ?: return
@@ -177,18 +184,29 @@ internal class VisitSessionStateHolder(
         mutable.update { it.copy(busy = true, failed = false, correctionInFuture = false) }
         execute {
             when (val result = sessions.correctEntryTime(entryId, hour, minute)) {
-                is CatalogResult.Data -> mutable.update {
-                    it.copy(entries = it.entries
-                        .map { entry -> if (entry.id == result.value.id) result.value else entry }
-                        .sortedBy { entry -> entry.occurredAtUtc },
-                        failed = false, correctionInFuture = false)
+                is VisitCorrectionResult.Corrected -> {
+                    when (val reloaded = sessions.entries(current.id)) {
+                        is CatalogResult.Data -> mutable.update {
+                            it.copy(entries = reloaded.value, failed = false,
+                                correctionInFuture = false)
+                        }
+                        // The correction IS committed; only the reload
+                        // failed. Keep the corrected entry in place and
+                        // flag the generic failure so a later load()
+                        // re-reads the stored journal.
+                        else -> mutable.update {
+                            it.copy(entries = it.entries.map { entry ->
+                                if (entry.id == result.entry.id) result.entry else entry
+                            }, failed = true, correctionInFuture = false)
+                        }
+                    }
                 }
-                // From this panel the port's only unguarded refusal of a
-                // correction is a time in the future (the range is
-                // pre-validated, the entry is shown, a finished session
-                // is guarded above): flag it so the panel shows the
-                // dedicated future message. The journal stays untouched.
-                else -> mutable.update { it.copy(failed = true, correctionInFuture = true) }
+                VisitCorrectionResult.InFuture -> mutable.update {
+                    it.copy(failed = true, correctionInFuture = true)
+                }
+                VisitCorrectionResult.Refused -> mutable.update {
+                    it.copy(failed = true, correctionInFuture = false)
+                }
             }
         }
     }

@@ -2,6 +2,7 @@ package apf.mobile.infrastructure.visit
 
 import apf.mobile.application.CatalogResult
 import apf.mobile.application.VisitClock
+import apf.mobile.application.VisitCorrectionResult
 import apf.mobile.application.VisitSessions
 import apf.mobile.domain.VisitEntryKind
 import apf.mobile.domain.VisitJournalEntry
@@ -127,25 +128,39 @@ internal class SqliteVisitSessions(
     }
 
     override suspend fun correctEntryTime(entryId: String, hour: Int,
-                                          minute: Int): CatalogResult<VisitJournalEntry> = guarded {
-        if (hour !in 0..23 || minute !in 0..59) return@guarded CatalogResult.InvalidResponse
-        val entry = store.entryById(entryId) ?: return@guarded CatalogResult.InvalidResponse
+                                          minute: Int): VisitCorrectionResult = guardedCorrection {
+        if (hour !in 0..23 || minute !in 0..59) return@guardedCorrection VisitCorrectionResult.Refused
+        val entry = store.entryById(entryId) ?: return@guardedCorrection VisitCorrectionResult.Refused
         // The journal of a FINISHED session is closed (its consultation
         // and any reopening belong to IMP-031): no silent rewrite.
-        val session = store.byId(entry.sessionId) ?: return@guarded CatalogResult.InvalidResponse
-        if (session.state == VisitSessionState.FINISHED) return@guarded CatalogResult.InvalidResponse
-        // Local wall time of the entry's own local day, converted with the
-        // offset in force at the entry instant (the session zone clock).
-        val offset = clock.utcOffsetMinutesAt(entry.occurredAtUtc)
-        val localDate = VisitLocalDate.of(entry.occurredAtUtc, offset)
-        val correctedInstant = VisitLocalDate.atTimeOfDay(localDate, hour, minute, offset)
+        val session = store.byId(entry.sessionId) ?: return@guardedCorrection VisitCorrectionResult.Refused
+        if (session.state == VisitSessionState.FINISHED) return@guardedCorrection VisitCorrectionResult.Refused
+        // Local wall time of the entry's own local day. The offset must be
+        // the one in force at the CORRECTED instant, not at the entry
+        // instant: reusing the origin offset across a daylight-saving
+        // change would store a different wall time than the one entered.
+        // The offset at the target is resolved by fixed-point iteration —
+        // guess the instant with the current offset, read the offset in
+        // force there, recompute — which settles within two steps for a
+        // real zone clock; the bound only guards a pathological clock.
+        val localDate = VisitLocalDate.of(entry.occurredAtUtc,
+            clock.utcOffsetMinutesAt(entry.occurredAtUtc))
+        var offset = clock.utcOffsetMinutesAt(entry.occurredAtUtc)
+        var correctedInstant = VisitLocalDate.atTimeOfDay(localDate, hour, minute, offset)
+        repeat(3) {
+            val targetOffset = clock.utcOffsetMinutesAt(correctedInstant)
+            if (targetOffset != offset) {
+                offset = targetOffset
+                correctedInstant = VisitLocalDate.atTimeOfDay(localDate, hour, minute, offset)
+            }
+        }
         // A correction states when an entry DID happen: an instant later
         // than the injected clock's now is a future time and is refused
-        // without any write (owner decision, 2026-12-23). Exactly now is
-        // accepted.
-        if (correctedInstant > clock.now()) return@guarded CatalogResult.InvalidResponse
+        // without any write, as its OWN outcome (owner decision,
+        // 2026-12-23). Exactly now is accepted.
+        if (correctedInstant > clock.now()) return@guardedCorrection VisitCorrectionResult.InFuture
         val corrected = entry.copy(occurredAtUtc = correctedInstant)
-        CatalogResult.Data(store.updateEntryTime(entry, corrected))
+        VisitCorrectionResult.Corrected(store.updateEntryTime(entry, corrected))
     }
 
     override suspend fun entries(sessionId: String): CatalogResult<List<VisitJournalEntry>> = guarded {
@@ -174,6 +189,22 @@ internal class SqliteVisitSessions(
                     throw cancelled
                 } catch (_: Exception) {
                     CatalogResult.InvalidResponse
+                }
+            }
+        }
+
+    /** Same serialization and storage hop as [guarded], for the dedicated
+     * correction result: a storage failure is a plain
+     * [VisitCorrectionResult.Refused], never an [VisitCorrectionResult.InFuture]. */
+    private suspend fun guardedCorrection(block: suspend () -> VisitCorrectionResult): VisitCorrectionResult =
+        withContext(storageDispatcher) {
+            operations.withLock {
+                try {
+                    block()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    VisitCorrectionResult.Refused
                 }
             }
         }

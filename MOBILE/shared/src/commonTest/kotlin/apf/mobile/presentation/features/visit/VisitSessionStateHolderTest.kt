@@ -1,6 +1,7 @@
 package apf.mobile.presentation.features.visit
 
 import apf.mobile.application.CatalogResult
+import apf.mobile.application.VisitCorrectionResult
 import apf.mobile.application.VisitSessions
 import apf.mobile.domain.VisitEntryKind
 import apf.mobile.domain.VisitJournalEntry
@@ -63,20 +64,31 @@ class VisitSessionStateHolderTest {
             entryStore -= entry
             return CatalogResult.Data(entry)
         }
+        /** The fake port's "now" for the future refusal: a correction
+         * resolving later than this is [VisitCorrectionResult.InFuture],
+         * any other refusal (including [fail]) is
+         * [VisitCorrectionResult.Refused] — the two never mix. */
+        var now: Instant = Instant.parse("2026-12-19T12:00:00Z")
         override suspend fun correctEntryTime(entryId: String, hour: Int,
-                                              minute: Int): CatalogResult<VisitJournalEntry> {
-            if (fail) return CatalogResult.InvalidResponse
-            if (hour !in 0..23 || minute !in 0..59) return CatalogResult.InvalidResponse
-            val entry = entryStore.firstOrNull { it.id == entryId } ?: return CatalogResult.InvalidResponse
+                                              minute: Int): VisitCorrectionResult {
+            if (fail) return VisitCorrectionResult.Refused
+            if (hour !in 0..23 || minute !in 0..59) return VisitCorrectionResult.Refused
+            val entry = entryStore.firstOrNull { it.id == entryId } ?: return VisitCorrectionResult.Refused
             val offset = localUtcOffsetMinutesAt(entry.occurredAtUtc)
-            val corrected = entry.copy(occurredAtUtc = VisitLocalDate.atTimeOfDay(
-                VisitLocalDate.of(entry.occurredAtUtc, offset), hour, minute, offset))
+            val correctedInstant = VisitLocalDate.atTimeOfDay(
+                VisitLocalDate.of(entry.occurredAtUtc, offset), hour, minute, offset)
+            if (correctedInstant > now) return VisitCorrectionResult.InFuture
+            val corrected = entry.copy(occurredAtUtc = correctedInstant)
             entryStore[entryStore.indexOf(entry)] = corrected
-            return CatalogResult.Data(corrected)
+            return VisitCorrectionResult.Corrected(corrected)
         }
         override suspend fun entries(sessionId: String): CatalogResult<List<VisitJournalEntry>> {
             if (fail) return CatalogResult.InvalidResponse
             if (session?.id != sessionId) return CatalogResult.InvalidResponse
+            // The store reads (instant, insertion row): entryStore is in
+            // insertion order and sortedBy is stable, so entries tied at
+            // the same instant keep their insertion order, like the SQL
+            // ORDER BY occurred_at_utc, rowid.
             return CatalogResult.Data(entryStore.filter { it.sessionId == sessionId }
                 .sortedBy { it.occurredAtUtc })
         }
@@ -262,20 +274,64 @@ class VisitSessionStateHolderTest {
         assertEquals(1, holder.state.value.entryCount)
         assertEquals(0, holder.state.value.rideCount)
         assertEquals(1, port.entryStore.size)
-        // A failed correction leaves the shown journal untouched.
+        // A failed correction (storage failure, a plain refusal) leaves
+        // the shown journal untouched and raises ONLY the generic
+        // failure: it must never be labelled as a future time (IMP-030
+        // review, finding on the dedicated result).
         port.fail = true
         holder.correctEntryTime(meal.id, 12, 0)
         assertTrue(holder.state.value.failed)
+        assertFalse(holder.state.value.correctionInFuture)
         assertEquals(Instant.parse("2026-12-19T08:30:00Z"),
             holder.state.value.entriesOf("le-restaurant").single().occurredAtUtc)
-        // A refused correction raises the dedicated future flag (the
-        // panel shows the dedicated future message); the next successful
-        // correction clears it.
-        assertTrue(holder.state.value.correctionInFuture)
         port.fail = false
+        // A correction the port refuses AS future (23:59 local is later
+        // than the fake now, 12:00 UTC) raises the dedicated future flag;
+        // the journal stays untouched.
+        holder.correctEntryTime(meal.id, 23, 59)
+        assertTrue(holder.state.value.failed)
+        assertTrue(holder.state.value.correctionInFuture)
+        assertEquals(Instant.parse("2026-12-19T08:30:00Z"),
+            holder.state.value.entriesOf("le-restaurant").single().occurredAtUtc)
+        // The next successful correction clears the flag.
         holder.correctEntryTime(meal.id, 9, 0)
         assertFalse(holder.state.value.correctionInFuture)
         assertFalse(holder.state.value.failed)
+        holder.close()
+    }
+
+    @Test fun correctionReloadsTheStoredOrderSoUndoTargetsTheSameEntryAfterRestart() = runTest {
+        val port = Port()
+        var gestures = 0
+        val holder = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this) {
+            "33333333-4444-5555-6666-" + (++gestures).toString().padStart(12, '0')
+        }
+        holder.load()
+        holder.start()
+        // Two rides of the same item, stored in this order: first at
+        // 10:00 UTC, second at 11:00 UTC.
+        port.entryInstant = Instant.parse("2026-12-19T10:00:00Z")
+        holder.recordEntry("la-warotte", "La Warotte", VisitEntryKind.RIDE)
+        port.entryInstant = Instant.parse("2026-12-19T11:00:00Z")
+        holder.recordEntry("la-warotte", "La Warotte", VisitEntryKind.RIDE)
+        val first = holder.state.value.entries[0]
+        val second = holder.state.value.entries[1]
+        // Move the second ride BEFORE the first (09:00 local = 08:00 UTC),
+        // then correct the first one onto the exact same instant. The
+        // stored order breaks the tie by insertion row — first, then
+        // second — while a local re-sort of the shown list would have
+        // kept the second first (IMP-030 review, tie ordering).
+        holder.correctEntryTime(second.id, 9, 0)
+        holder.correctEntryTime(first.id, 9, 0)
+        val stored = (port.entries(assertNotNull(port.session).id) as CatalogResult.Data).value
+        assertEquals(stored, holder.state.value.entries)
+        assertEquals(listOf(first.id, second.id), holder.state.value.entries.map { it.id })
+        // Undoing the latest ride of the item removes the SAME entry the
+        // store considers last — the second one — exactly as after a
+        // restart that re-reads the stored journal.
+        holder.undoLastEntry("la-warotte")
+        assertEquals(listOf(first.id), port.entryStore.map { it.id })
+        assertEquals(listOf(first.id), holder.state.value.entries.map { it.id })
         holder.close()
     }
 

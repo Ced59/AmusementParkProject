@@ -134,8 +134,8 @@ class PilotInstalledStateHolderTest {
         override suspend fun removeEntry(entryId: String): CatalogResult<apf.mobile.domain.VisitJournalEntry> =
             CatalogResult.InvalidResponse
         override suspend fun correctEntryTime(entryId: String, hour: Int,
-                                              minute: Int): CatalogResult<apf.mobile.domain.VisitJournalEntry> =
-            CatalogResult.InvalidResponse
+                                              minute: Int): apf.mobile.application.VisitCorrectionResult =
+            apf.mobile.application.VisitCorrectionResult.Refused
         override suspend fun entries(sessionId: String): CatalogResult<List<apf.mobile.domain.VisitJournalEntry>> =
             CatalogResult.Data(emptyList())
         override fun localUtcOffsetMinutesAt(instant: Instant): Int = 60

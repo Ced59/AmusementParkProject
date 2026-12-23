@@ -55,16 +55,21 @@ interface VisitSessions {
     /**
      * Corrects the time of the entry [entryId] to [hour]:[minute] LOCAL
      * wall time of its own local day (MOB-VIS-05), converted with the
-     * session zone offset in force at the entry instant. The corrected
-     * entry is committed before it is returned, so after a restart the
-     * timeline order and the counters agree with the stored journal. An
-     * unknown entry, an invalid time, a corrected instant in the future
-     * (later than the injected clock's now — a correction states when an
-     * entry DID happen; exactly now is accepted), or an entry of a
-     * FINISHED session (the closed journal belongs to the IMP-031 carnet)
-     * are refused and write nothing.
+     * session zone offset in force at the CORRECTED instant (resolved by
+     * iteration, so a correction crossing a daylight-saving change still
+     * stores the wall time that was entered). The corrected entry is
+     * committed before it is returned, so after a restart the timeline
+     * order and the counters agree with the stored journal. The result is
+     * the dedicated [VisitCorrectionResult], NOT a [CatalogResult]: a
+     * refusal because the corrected instant is in the future (later than
+     * the injected clock's now — a correction states when an entry DID
+     * happen; exactly now is accepted) is distinguishable from every
+     * other refusal (unknown entry, invalid time, entry of a FINISHED
+     * session — the closed journal belongs to the IMP-031 carnet — or a
+     * storage failure), so presentation never labels a technical failure
+     * as a future time. Every refusal writes nothing.
      */
-    suspend fun correctEntryTime(entryId: String, hour: Int, minute: Int): CatalogResult<VisitJournalEntry>
+    suspend fun correctEntryTime(entryId: String, hour: Int, minute: Int): VisitCorrectionResult
 
     /** All journal entries of [sessionId], chronological. Local read
      * only; an unknown session is refused. */
@@ -75,6 +80,25 @@ interface VisitSessions {
      * derives local wall time from it with the pure domain conversion, so
      * display and correction always use one offset source. Pure read. */
     fun localUtcOffsetMinutesAt(instant: Instant): Int
+}
+
+/**
+ * Dedicated result of [VisitSessions.correctEntryTime] (IMP-030 review):
+ * the future refusal is a distinct outcome, not one refusal among others,
+ * so the journal panel shows its dedicated « time in the future » message
+ * ONLY for that real refusal and the generic failure message otherwise.
+ */
+sealed interface VisitCorrectionResult {
+    /** The corrected entry, committed before this result exists. */
+    data class Corrected(val entry: VisitJournalEntry) : VisitCorrectionResult
+
+    /** The entered wall time resolves to an instant later than now:
+     * refused, nothing written. */
+    data object InFuture : VisitCorrectionResult
+
+    /** Any other refusal (unknown entry, invalid time, FINISHED session)
+     * or a storage failure: refused, nothing written. */
+    data object Refused : VisitCorrectionResult
 }
 
 /** Injected clock for sessions: instant, local zone and its UTC offset.
