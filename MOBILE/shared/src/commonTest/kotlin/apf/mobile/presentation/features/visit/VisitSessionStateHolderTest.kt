@@ -90,8 +90,9 @@ class VisitSessionStateHolderTest {
             if (session?.id != sessionId) return CatalogResult.InvalidResponse
             // The store reads (instant, insertion row): entryStore is in
             // insertion order and sortedBy is stable, so entries tied at
-            // the same instant keep their insertion order, like the SQL
-            // ORDER BY occurred_at_utc, rowid.
+            // the same instant keep their insertion order, exactly like
+            // the store, which fetches rows by rowid and sorts on the
+            // parsed instant (never on the stored TEXT).
             return CatalogResult.Data(entryStore.filter { it.sessionId == sessionId }
                 .sortedBy { it.occurredAtUtc })
         }

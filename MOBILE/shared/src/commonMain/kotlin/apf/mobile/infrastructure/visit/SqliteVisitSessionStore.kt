@@ -119,11 +119,22 @@ internal class SqliteVisitSessionStore(private val db: LocalPackSqliteConnection
         return next
     }
 
-    /** All journal entries of [sessionId], chronological (insertion
-     * order breaks ties so two entries in the same second stay stable). */
+    /** All journal entries of [sessionId], in true chronological
+     * order. The stored TEXT must not decide that order: [Instant]'s
+     * text form emits a variable-width fraction (none, 3, 6 or 9
+     * digits) and '.' sorts before 'Z', so the text of 10:00:00.500
+     * sorts BEFORE 10:00:00 although it is the later instant — a
+     * corrected whole-second timestamp would then jump after a
+     * fractional recording and an undo-last could target the wrong
+     * entry. Rows are therefore fetched in insertion (rowid) order and
+     * sorted on the parsed instant; the sort is stable, so insertion
+     * order still breaks ties between equal instants. New entry writes
+     * also use the fixed-width [toStoredText] form, which keeps the
+     * stored text itself chronological for any other reader. */
     fun entries(sessionId: String): List<VisitJournalEntry> =
-        db.query("$entrySelectSql WHERE session_id=? ORDER BY occurred_at_utc, rowid", listOf(sessionId), 4096)
+        db.query("$entrySelectSql WHERE session_id=? ORDER BY rowid", listOf(sessionId), 4096)
             .map(::decodeEntry)
+            .sortedBy { it.occurredAtUtc }
 
     fun entryById(id: String): VisitJournalEntry? =
         db.query("$entrySelectSql WHERE id=? LIMIT 2", listOf(id), 1).singleOrNull()?.let(::decodeEntry)
@@ -155,7 +166,7 @@ internal class SqliteVisitSessionStore(private val db: LocalPackSqliteConnection
                 db.execute(
                     "INSERT INTO visit_journal VALUES (?,?,?,?,?,?,?)",
                     listOf(entry.id, entry.sessionId, entry.itemId, entry.itemName,
-                        entry.kind.stored, entry.occurredAtUtc.toString(), entry.gestureId))
+                        entry.kind.stored, entry.occurredAtUtc.toStoredText(), entry.gestureId))
                 stored = entry
             }
         }
@@ -185,9 +196,26 @@ internal class SqliteVisitSessionStore(private val db: LocalPackSqliteConnection
             require(stored == expected) { "visit_entry_changed" }
             db.execute(
                 "UPDATE visit_journal SET occurred_at_utc=? WHERE id=?",
-                listOf(next.occurredAtUtc.toString(), next.id))
+                listOf(next.occurredAtUtc.toStoredText(), next.id))
         }
         return next
+    }
+
+    /** Canonical stored form of a journal entry instant: ISO-8601 UTC
+     * with a fixed nine-digit fraction. [Instant.toString] drops the
+     * fraction when it is zero and shortens it otherwise (3 or 6
+     * digits), which makes the TEXT order differ from the chronological
+     * order ('.' sorts before 'Z', and a shorter fraction that is a
+     * prefix of a longer one compares by the following 'Z'); padding
+     * every fraction to the same width keeps the two orders identical.
+     * No precision is lost — the padding only appends zeros — and
+     * [Instant.parse] reads both the padded and the legacy forms. */
+    private fun Instant.toStoredText(): String {
+        val text = toString()
+        val dot = text.indexOf('.')
+        if (dot < 0) return text.dropLast(1) + ".000000000Z"
+        val fraction = text.substring(dot + 1, text.lastIndex)
+        return text.substring(0, dot + 1) + fraction.padEnd(9, '0') + "Z"
     }
 
     private fun decodeEntry(row: List<String?>): VisitJournalEntry {

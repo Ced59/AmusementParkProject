@@ -81,9 +81,13 @@ internal class FakeVisitSqliteConnection : LocalPackSqliteConnection {
             journalRows.filter { it[1] == args[0] && it[6] == args[1] }.map { it.toList() }
         sql.contains("FROM visit_journal") && sql.contains("WHERE id=?") ->
             journalRows.filter { it[0] == args[0] }.map { it.toList() }
+        sql.contains("FROM visit_journal") && sql.contains("ORDER BY rowid") ->
+            // ORDER BY rowid: plain insertion order; the store sorts
+            // on the parsed instant itself, never on the stored TEXT.
+            journalRows.filter { it[1] == args[0] }.map { it.toList() }
         sql.contains("FROM visit_journal") ->
-            // ORDER BY occurred_at_utc, rowid: SQLite sorts the TEXT
-            // column lexicographically, stable for equal instants.
+            // Any other journal listing sorts the TEXT column
+            // lexicographically, stable for equal instants.
             journalRows.filter { it[1] == args[0] }
                 .sortedBy { it[5] }.map { it.toList() }
         sql.contains("FROM visit_ride") && sql.contains("SELECT COUNT(*)") ->

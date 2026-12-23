@@ -271,6 +271,67 @@ class SqliteVisitSessionsTest {
         assertEquals(VisitCorrectionResult.Refused, sessions.correctEntryTime(first.id, 11, 0))
     }
 
+    @Test fun correctionOnAWholeSecondStaysBeforeAFractionalRecording() = runTest {
+        val db = FakeVisitSqliteConnection()
+        // FakeClock: Europe/Paris at +01:00.
+        val clock = FakeClock(Instant.parse("2026-12-19T09:00:00.500Z"))
+        val sessions = port(db, clock)
+        val started = (sessions.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
+        // Recorded with a fractional second: 09:00:00.500 UTC.
+        val fractional = (sessions.recordEntry(started.id, "la-warotte", "La Warotte",
+            VisitEntryKind.RIDE, newGesture()) as CatalogResult.Data).value
+        assertEquals(Instant.parse("2026-12-19T09:00:00.500Z"), fractional.occurredAtUtc)
+        clock.instant = Instant.parse("2026-12-19T09:05:00Z")
+        val meal = (sessions.recordEntry(started.id, "le-restaurant", "Le Restaurant",
+            VisitEntryKind.MEAL, newGesture()) as CatalogResult.Data).value
+        // The meal is corrected to exactly 10:00 local = 09:00:00 UTC, a
+        // whole second: chronologically it precedes the fractional
+        // recording by half a second. The stored TEXT would sort it
+        // AFTER ('.' < 'Z' puts "...00.500Z" before "...00Z") — the
+        // inversion behind the Codex finding: the journal order, and
+        // therefore the entry an undo-last targets, must follow the
+        // parsed instants, never the text.
+        val corrected = (sessions.correctEntryTime(meal.id, 10, 0) as VisitCorrectionResult.Corrected).entry
+        assertEquals(Instant.parse("2026-12-19T09:00:00Z"), corrected.occurredAtUtc)
+        val reread = (port(db, clock).entries(started.id) as CatalogResult.Data).value
+        assertEquals(listOf(corrected, fractional), reread)
+        assertEquals(fractional, reread.last())
+        // Both writes use the fixed-width canonical form, so the stored
+        // text itself is chronological too.
+        assertEquals("2026-12-19T09:00:00.500000000Z",
+            db.journalRows.single { it[0] == fractional.id }[5])
+        assertEquals("2026-12-19T09:00:00.000000000Z",
+            db.journalRows.single { it[0] == corrected.id }[5])
+    }
+
+    @Test fun entriesStayChronologicalForLegacyMixedWidthStoredInstants() = runTest {
+        // A journal written before the canonical stored form existed:
+        // one fractional text and one whole-second text side by side.
+        // Read back, the order must follow the parsed instants, not the
+        // text ('...00.500Z' sorts before '...00Z' as text).
+        val db = FakeVisitSqliteConnection()
+        db.userVersion = 3
+        db.applicationId = SqliteVisitSessionStore.APPLICATION_ID
+        db.rows += mutableListOf(
+            "11111111-2222-3333-4444-000000000001", "park", "le-fleury", "active",
+            "2026-12-19", "Europe/Paris", "2026-12-19T08:00:00Z", "2026-12-19T08:00:00Z",
+            "2026-12-19T08:00:00Z", null)
+        db.journalRows += mutableListOf(
+            "11111111-2222-3333-4444-000000000101", "11111111-2222-3333-4444-000000000001",
+            "la-warotte", "La Warotte", "ride", "2026-12-19T09:00:00.500Z",
+            "11111111-2222-3333-4444-000000000201")
+        db.journalRows += mutableListOf(
+            "11111111-2222-3333-4444-000000000102", "11111111-2222-3333-4444-000000000001",
+            "le-restaurant", "Le Restaurant", "meal", "2026-12-19T09:00:00Z",
+            "11111111-2222-3333-4444-000000000202")
+        val sessions = port(db, FakeClock())
+        val entries = (sessions.entries("11111111-2222-3333-4444-000000000001")
+            as CatalogResult.Data).value
+        assertEquals(listOf("11111111-2222-3333-4444-000000000102",
+            "11111111-2222-3333-4444-000000000101"), entries.map { it.id })
+        assertEquals(Instant.parse("2026-12-19T09:00:00.500Z"), entries.last().occurredAtUtc)
+    }
+
     @Test fun correctEntryTimeRefusesAFutureInstantAndAcceptsNowAndPast() = runTest {
         val db = FakeVisitSqliteConnection()
         // FakeClock: Europe/Paris at +01:00; now = 10:00 UTC = 11:00 local.
