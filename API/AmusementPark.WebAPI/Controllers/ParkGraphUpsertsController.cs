@@ -248,7 +248,7 @@ public sealed class ParkGraphUpsertsController : ControllerBase
     [HttpPost("apply")]
     [ParkDataEditorOperation(ParkDataEditorOperationKind.ResourceIntensive)]
     [AdminAudit("park-graph-upsert.apply", "Park")]
-    [InvalidatesPublicCache(PublicCacheScope.Data, PublicCacheScope.Seo, EvictOutputCache = false)]
+    [InvalidatesPublicCache(PublicCacheScope.Data, PublicCacheScope.Seo)]
     [ProducesResponseType(typeof(ParkGraphUpsertResultDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> ApplyAsync([FromBody] ParkGraphUpsertRequestDto request, CancellationToken cancellationToken = default)
     {
@@ -267,7 +267,7 @@ public sealed class ParkGraphUpsertsController : ControllerBase
     [HttpPost("bulk/apply")]
     [ParkDataEditorOperation(ParkDataEditorOperationKind.ResourceIntensive)]
     [AdminAudit("park-graph-upsert.bulk-apply", "Park", StaticTargetId = "bulk")]
-    [InvalidatesPublicCache(PublicCacheScope.Data, PublicCacheScope.Seo, EvictOutputCache = false)]
+    [InvalidatesPublicCache(PublicCacheScope.Data, PublicCacheScope.Seo)]
     [ProducesResponseType(typeof(BulkParkGraphUpsertResultDto), StatusCodes.Status200OK)]
     public async Task<IActionResult> ApplyBulkAsync([FromBody] BulkParkGraphUpsertRequestDto request, CancellationToken cancellationToken = default)
     {
