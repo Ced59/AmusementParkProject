@@ -1,6 +1,20 @@
 {
-  "version": "6.1.13",
+  "version": "6.1.14",
   "history": [
+    {
+      "version": "6.1.14",
+      "releasedAt": "2026-12-23",
+      "labels": {
+        "fr": "Le jeton d’aperçu du nouveau design est désormais alimenté depuis les secrets GitHub",
+        "en": "The new design preview token is now supplied from GitHub secrets",
+        "de": "Der Vorschau-Token für das neue Design wird jetzt aus GitHub-Secrets bereitgestellt",
+        "nl": "De previewtoken voor het nieuwe ontwerp wordt nu aangeleverd vanuit GitHub-secrets",
+        "it": "Il token di anteprima del nuovo design ora è fornito dai segreti GitHub",
+        "es": "El token de vista previa del nuevo diseño ahora se suministra desde los secretos de GitHub",
+        "pl": "Token podglądu nowego wyglądu jest teraz dostarczany z sekretów GitHub",
+        "pt": "O token de pré-visualização do novo design agora é fornecido a partir dos segredos do GitHub"
+      }
+    },
     {
       "version": "6.1.13",
       "releasedAt": "2026-12-23",
