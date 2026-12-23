@@ -5,6 +5,7 @@ import { EMPTY, Observable, switchMap } from 'rxjs';
 import { catchError, filter, tap } from 'rxjs/operators';
 
 import { TranslationService } from '@app/services/translation.service';
+import { DesignService } from '@app/services/design/design.service';
 import { Toast } from '@shared/ui/primitives/toast';
 import { CookieConsentBannerComponent } from '@ui/layouts/cookie-consent-banner/cookie-consent-banner.component';
 import { SeoService } from '@core/seo/seo.service';
@@ -20,14 +21,20 @@ import { PageJumpButtonComponent } from '@shared/components/page-jump-button/pag
 export class AppComponent implements OnInit {
   title: string = 'Amusement Parks Fun';
   isLoading: boolean = true;
+  // Redesign lot 0: discreet marker proving the design v2 preview chain
+  // (cookie -> SSR variant -> service -> scoped styles). It renders only
+  // for the preview visitor; the public never sees it.
+  readonly isDesignPreviewActive: boolean;
 
   constructor(
     private readonly translationService: TranslationService,
     private readonly route: ActivatedRoute,
     private readonly router: Router,
     private readonly seoService: SeoService,
-    private readonly destroyRef: DestroyRef
+    private readonly destroyRef: DestroyRef,
+    designService: DesignService
   ) {
+    this.isDesignPreviewActive = designService.isDesignV2Active();
   }
 
   ngOnInit(): void {
