@@ -1,5 +1,7 @@
 import type { ParamMap } from '@angular/router';
 
+import { isTrackingQueryParam } from './public-tracking-query-params';
+
 export interface PublicSitemapLocation {
   readonly nodeIds: readonly string[];
   readonly page: number;
@@ -13,7 +15,7 @@ export function resolvePublicSitemapLocation(params: Pick<ParamMap, 'keys' | 'ge
   const rawPage: string = params.get('page') ?? '1';
   const nodeIds: readonly string[] = rawNode.length > 0 ? rawNode.split('/') : [];
   const page: number = Number(rawPage);
-  const isValid: boolean = params.keys.every((key: string): boolean => key === 'node' || key === 'page')
+  const isValid: boolean = params.keys.every((key: string): boolean => key === 'node' || key === 'page' || isTrackingQueryParam(key))
     && params.getAll('node').length <= 1
     && params.getAll('page').length <= 1
     && nodeIds.length <= 6

@@ -1,6 +1,7 @@
 import { LANGUAGES, LanguageOption } from '../../shared/models/localization';
 import { resolvePublicSitemapLocation } from '../../shared/utils/routing/public-sitemap-location';
 import { resolvePublicDirectoryLocation } from '../../shared/utils/routing/public-directory-location';
+import { hasSignificantQueryParams } from '../../shared/utils/routing/public-tracking-query-params';
 import { isPublicTripInvitationRoute } from './public-trip-invitation-route-policy';
 import { isPublicStandaloneAttractionArticleRoute } from './public-standalone-article-route-policy';
 
@@ -41,8 +42,8 @@ export function isSsrNotFoundRoute(url: string): boolean {
     return false;
   }
 
-  if (isUnsupportedLanguageRedirectPath(path)) {
-    return false;
+  if (hasUnsupportedLanguagePrefix(path)) {
+    return true;
   }
 
   if (isExplicitNotFoundPath(path)) {
@@ -77,6 +78,7 @@ function isKnownPublicPageRoute(path: string): boolean {
     || isPublicStandaloneAttractionArticleRoute(path)
     || /^\/[a-z]{2}\/park\/[^/]+\/[^/]+(?:\/images|\/videos|\/map|\/zones|\/weather|\/opening-hours|\/pricing|\/items|\/comments)?\/?$/i.test(path)
     || /^\/[a-z]{2}\/park\/[^/]+\/[^/]+\/history(?:(?:\/[^/]+\/[^/]+)|(?:\/\d{4}))?\/?$/i.test(path)
+    || isParkHistoryComparisonRoute(path)
     || /^\/[a-z]{2}\/park\/[^/]+\/[^/]+\/videos\/[^/]+\/[^/]+\/?$/i.test(path)
     || /^\/[a-z]{2}\/park\/[^/]+\/[^/]+\/video\/(?:s\/)?[^/]+\/[^/]+\/?$/i.test(path)
     || /^\/[a-z]{2}\/park\/[^/]+\/[^/]+\/zone\/[^/]+\/[^/]+\/?$/i.test(path)
@@ -121,6 +123,12 @@ function isKnownPrivateClientRoute(path: string): boolean {
 function isNoindexPublicPageRoute(url: string, statusCode: number, isCsrFallback: boolean): boolean {
   const path: string = normalizeSsrPath(url);
 
+  if (hasSupportedLanguagePrefix(path) && isParkHistoryComparisonRoute(path)) {
+    // The comparison page exists and renders, but its own metadata keeps it
+    // out of the index: align the response header on the page directive.
+    return true;
+  }
+
   if (hasSupportedLanguagePrefix(path) && /^\/[a-z]{2}\/(?:parks|manufacturers)$/i.test(path)) {
     try {
       const params: URLSearchParams = new URL(url, 'https://amusement-parks.fun').searchParams;
@@ -153,7 +161,10 @@ function isNoindexPublicPageRoute(url: string, statusCode: number, isCsrFallback
     }
   }
 
-  return hasQueryString(url) && (path === '/' || isKnownPublicPageRoute(path));
+  // Only a query string that really changes the content degrades the page.
+  // Tracking parameters (utm_*, fbclid...) are transparent: the page keeps
+  // its normal indexation, hreflang alternates and JSON-LD.
+  return hasSignificantQueryString(url) && (path === '/' || isKnownPublicPageRoute(path));
 }
 
 function isExplicitNotFoundPath(path: string): boolean {
@@ -166,12 +177,19 @@ function hasSupportedLanguagePrefix(path: string): boolean {
   return language !== null && SUPPORTED_ROUTE_LANGUAGES.has(language.toLowerCase());
 }
 
-function isUnsupportedLanguageRedirectPath(path: string): boolean {
+function isParkHistoryComparisonRoute(path: string): boolean {
+  return /^\/[a-z]{2}\/park\/[^/]+\/[^/]+\/history\/compare\/\d{4}\/\d{4}\/?$/i.test(path);
+}
+
+function hasUnsupportedLanguagePrefix(path: string): boolean {
   const language: string | null = getFirstPathSegment(path);
 
+  // A language-shaped segment that is not exactly a supported language
+  // (unknown code, or a case variant such as /FR/) names no real page:
+  // the route answers 404 instead of serving the English home page.
   return language !== null
     && /^[a-z]{2}$/i.test(language)
-    && !SUPPORTED_ROUTE_LANGUAGES.has(language.toLowerCase());
+    && !SUPPORTED_ROUTE_LANGUAGES.has(language);
 }
 
 function getFirstPathSegment(path: string): string | null {
@@ -182,8 +200,13 @@ function getFirstPathSegment(path: string): string | null {
   return firstSegment ?? null;
 }
 
-function hasQueryString(url: string): boolean {
-  return url.includes('?');
+function hasSignificantQueryString(url: string): boolean {
+  try {
+    const params: URLSearchParams = new URL(url, 'https://amusement-parks.fun').searchParams;
+    return hasSignificantQueryParams(params.keys());
+  } catch {
+    return url.includes('?');
+  }
 }
 
 function normalizeSsrPath(url: string): string {

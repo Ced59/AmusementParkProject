@@ -10,7 +10,10 @@ export const languageGuard: CanActivateFn = (route): Observable<boolean | UrlTre
   const lang: string = route.paramMap.get('lang') || 'en';
 
   if (!translationService.isValidLang(lang)) {
-    return router.createUrlTree(isUnsupportedLanguageCode(lang) ? ['/en/home'] : ['/en/not-found']);
+    // An unsupported language segment (unknown code or case variant such as
+    // /FR/) names no real page: answer the not-found page, never the English
+    // home page served under the wrong URL.
+    return router.createUrlTree(['/en/not-found']);
   }
 
   return translationService.useLang(lang).pipe(
@@ -18,7 +21,3 @@ export const languageGuard: CanActivateFn = (route): Observable<boolean | UrlTre
     catchError((): Observable<UrlTree> => of(router.createUrlTree(['/en/home'])))
   );
 };
-
-function isUnsupportedLanguageCode(value: string): boolean {
-  return /^[a-z]{2}$/i.test(value);
-}

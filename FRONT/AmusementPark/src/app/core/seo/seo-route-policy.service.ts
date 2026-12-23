@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Inject, Injectable } from '@angular/core';
 
+import { hasSignificantQueryParams } from '@shared/utils/routing/public-tracking-query-params';
 import { SEO_DEFAULT_LANGUAGE } from './seo-languages';
 
 @Injectable({
@@ -103,7 +104,7 @@ export class SeoRoutePolicyService {
   }
 
   isFilteredPublicParkRoute(url: string): boolean {
-    if (!this.hasQueryString(url)) {
+    if (!this.hasSignificantQueryString(url)) {
       return false;
     }
 
@@ -127,11 +128,16 @@ export class SeoRoutePolicyService {
     return filterablePatterns.some((pattern: RegExp): boolean => pattern.test(path));
   }
 
-  hasQueryString(url: string): boolean {
+  /**
+   * Whether the URL carries a query parameter that really changes the
+   * rendered content. Tracking parameters (utm_*, fbclid...) never change
+   * the content and stay transparent for every indexation decision.
+   */
+  hasSignificantQueryString(url: string): boolean {
     const trimmedUrl: string = url?.trim() ?? '';
 
     try {
-      return new URL(trimmedUrl || '/', this.baseUrl()).search.length > 0;
+      return hasSignificantQueryParams(new URL(trimmedUrl || '/', this.baseUrl()).searchParams.keys());
     } catch {
       return trimmedUrl.includes('?');
     }
