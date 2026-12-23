@@ -250,6 +250,29 @@ class SqliteVisitSessionsTest {
         assertEquals(CatalogResult.InvalidResponse, sessions.correctEntryTime(first.id, 11, 0))
     }
 
+    @Test fun correctEntryTimeRefusesAFutureInstantAndAcceptsNowAndPast() = runTest {
+        val db = FakeVisitSqliteConnection()
+        // FakeClock: Europe/Paris at +01:00; now = 10:00 UTC = 11:00 local.
+        val clock = FakeClock(Instant.parse("2026-12-19T10:00:00Z"))
+        val sessions = port(db, clock)
+        val started = (sessions.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
+        val entry = (sessions.recordEntry(started.id, "la-warotte", "La Warotte",
+            VisitEntryKind.RIDE, newGesture()) as CatalogResult.Data).value
+        assertEquals(Instant.parse("2026-12-19T10:00:00Z"), entry.occurredAtUtc)
+        // 11:01 local = 10:01 UTC is later than now: refused, and the
+        // stored journal is exactly as before (no write).
+        assertEquals(CatalogResult.InvalidResponse, sessions.correctEntryTime(entry.id, 11, 1))
+        assertEquals(CatalogResult.InvalidResponse, sessions.correctEntryTime(entry.id, 23, 59))
+        assertEquals(listOf(entry), (sessions.entries(started.id) as CatalogResult.Data).value)
+        // Exactly now (11:00 local = 10:00 UTC) is accepted.
+        val atNow = (sessions.correctEntryTime(entry.id, 11, 0) as CatalogResult.Data).value
+        assertEquals(Instant.parse("2026-12-19T10:00:00Z"), atNow.occurredAtUtc)
+        // A past time (09:30 local = 08:30 UTC) is accepted.
+        val past = (sessions.correctEntryTime(entry.id, 9, 30) as CatalogResult.Data).value
+        assertEquals(Instant.parse("2026-12-19T08:30:00Z"), past.occurredAtUtc)
+        assertEquals(listOf(past), (sessions.entries(started.id) as CatalogResult.Data).value)
+    }
+
     @Test fun recordEntryRefusedWithoutActiveSession() = runTest {
         val db = FakeVisitSqliteConnection()
         val clock = FakeClock()

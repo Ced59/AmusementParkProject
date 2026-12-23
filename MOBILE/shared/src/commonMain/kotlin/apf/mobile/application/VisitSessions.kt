@@ -58,9 +58,11 @@ interface VisitSessions {
      * session zone offset in force at the entry instant. The corrected
      * entry is committed before it is returned, so after a restart the
      * timeline order and the counters agree with the stored journal. An
-     * unknown entry, an invalid time, or an entry of a FINISHED session
-     * (the closed journal belongs to the IMP-031 carnet) are refused and
-     * write nothing.
+     * unknown entry, an invalid time, a corrected instant in the future
+     * (later than the injected clock's now — a correction states when an
+     * entry DID happen; exactly now is accepted), or an entry of a
+     * FINISHED session (the closed journal belongs to the IMP-031 carnet)
+     * are refused and write nothing.
      */
     suspend fun correctEntryTime(entryId: String, hour: Int, minute: Int): CatalogResult<VisitJournalEntry>
 

@@ -152,6 +152,7 @@
     <string name="visit_entry_edit_minute">Minute (0 à 59)</string>
     <string name="visit_entry_edit_save">Enregistrer</string>
     <string name="visit_entry_edit_invalid">Saisis une heure valide : heure de 0 à 23 et minute de 0 à 59.</string>
+    <string name="visit_entry_edit_future">Cette heure est dans le futur. Saisis une heure déjà passée.</string>
     <string name="visit_entry_delete">Supprimer cet enregistrement</string>
     <string name="visit_entry_delete_text">« %1$s » sera retiré du journal et les compteurs seront mis à jour.</string>
     <string name="visit_entry_cancel">Annuler</string>

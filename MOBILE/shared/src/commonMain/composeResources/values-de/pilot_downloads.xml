@@ -152,6 +152,7 @@
     <string name="visit_entry_edit_minute">Minute (0–59)</string>
     <string name="visit_entry_edit_save">Speichern</string>
     <string name="visit_entry_edit_invalid">Gib eine gültige Uhrzeit ein: Stunde 0–23 und Minute 0–59.</string>
+    <string name="visit_entry_edit_future">Diese Uhrzeit liegt in der Zukunft. Gib eine Uhrzeit ein, die bereits vergangen ist.</string>
     <string name="visit_entry_delete">Diesen Eintrag löschen</string>
     <string name="visit_entry_delete_text">„%1$s“ wird aus dem Journal entfernt und die Zähler werden aktualisiert.</string>
     <string name="visit_entry_cancel">Abbrechen</string>

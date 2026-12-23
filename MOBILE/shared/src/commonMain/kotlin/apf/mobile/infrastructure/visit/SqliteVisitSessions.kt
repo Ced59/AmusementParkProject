@@ -138,8 +138,13 @@ internal class SqliteVisitSessions(
         // offset in force at the entry instant (the session zone clock).
         val offset = clock.utcOffsetMinutesAt(entry.occurredAtUtc)
         val localDate = VisitLocalDate.of(entry.occurredAtUtc, offset)
-        val corrected = entry.copy(
-            occurredAtUtc = VisitLocalDate.atTimeOfDay(localDate, hour, minute, offset))
+        val correctedInstant = VisitLocalDate.atTimeOfDay(localDate, hour, minute, offset)
+        // A correction states when an entry DID happen: an instant later
+        // than the injected clock's now is a future time and is refused
+        // without any write (owner decision, 2026-12-23). Exactly now is
+        // accepted.
+        if (correctedInstant > clock.now()) return@guarded CatalogResult.InvalidResponse
+        val corrected = entry.copy(occurredAtUtc = correctedInstant)
         CatalogResult.Data(store.updateEntryTime(entry, corrected))
     }
 

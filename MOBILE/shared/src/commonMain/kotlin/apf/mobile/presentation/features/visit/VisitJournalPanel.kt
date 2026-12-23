@@ -63,7 +63,11 @@ internal fun VisitJournalPanel(holder: VisitSessionStateHolder) {
                 }
             }
         }
-        if (state.failed) ApfStatus(stringResource(Res.string.visit_entry_failed))
+        if (state.correctionInFuture) {
+            ApfStatus(stringResource(Res.string.visit_entry_edit_future))
+        } else if (state.failed) {
+            ApfStatus(stringResource(Res.string.visit_entry_failed))
+        }
     }
     pendingDelete?.let { entry ->
         AlertDialog(

@@ -152,6 +152,7 @@
     <string name="visit_entry_edit_minute">Minuta (0–59)</string>
     <string name="visit_entry_edit_save">Zapisz</string>
     <string name="visit_entry_edit_invalid">Wpisz poprawną godzinę: godzina 0–23 i minuta 0–59.</string>
+    <string name="visit_entry_edit_future">Ta godzina jest w przyszłości. Podaj godzinę, która już minęła.</string>
     <string name="visit_entry_delete">Usuń ten wpis</string>
     <string name="visit_entry_delete_text">„%1$s” zostanie usunięty z dziennika, a liczniki zostaną zaktualizowane.</string>
     <string name="visit_entry_cancel">Anuluj</string>

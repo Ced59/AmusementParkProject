@@ -152,6 +152,7 @@
     <string name="visit_entry_edit_minute">Minuut (0–59)</string>
     <string name="visit_entry_edit_save">Opslaan</string>
     <string name="visit_entry_edit_invalid">Voer een geldige tijd in: uur 0–23 en minuut 0–59.</string>
+    <string name="visit_entry_edit_future">Die tijd ligt in de toekomst. Voer een tijd in die al voorbij is.</string>
     <string name="visit_entry_delete">Deze registratie verwijderen</string>
     <string name="visit_entry_delete_text">«%1$s» wordt uit het journaal verwijderd en de tellers worden bijgewerkt.</string>
     <string name="visit_entry_cancel">Annuleren</string>

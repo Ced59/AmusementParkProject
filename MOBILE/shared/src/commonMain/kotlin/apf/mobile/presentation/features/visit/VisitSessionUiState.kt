@@ -16,6 +16,10 @@ internal data class VisitSessionUiState(
     val loaded: Boolean = false,
     val busy: Boolean = false,
     val failed: Boolean = false,
+    /** The last time correction was refused because the requested time
+     * is in the future: the journal panel shows the dedicated message
+     * instead of the generic failure. Cleared by the next journal action. */
+    val correctionInFuture: Boolean = false,
 ) {
     /** Total journal entries of the shown session (committed only). */
     val entryCount: Int get() = entries.size

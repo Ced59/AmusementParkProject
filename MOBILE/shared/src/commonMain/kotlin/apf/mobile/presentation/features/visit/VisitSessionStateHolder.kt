@@ -108,7 +108,7 @@ internal class VisitSessionStateHolder(
         val current = state.value.session ?: return
         if (!available() || current.state != VisitSessionState.ACTIVE) return
         val gestureId = newGestureId()
-        mutable.update { it.copy(busy = true, failed = false) }
+        mutable.update { it.copy(busy = true, failed = false, correctionInFuture = false) }
         execute {
             when (val result = sessions.recordEntry(current.id, itemId, itemName, kind, gestureId)) {
                 is CatalogResult.Data -> mutable.update {
@@ -153,7 +153,7 @@ internal class VisitSessionStateHolder(
     fun removeEntry(entryId: String) {
         val current = state.value.session ?: return
         if (!available() || current.state == VisitSessionState.FINISHED) return
-        mutable.update { it.copy(busy = true, failed = false) }
+        mutable.update { it.copy(busy = true, failed = false, correctionInFuture = false) }
         execute {
             when (val result = sessions.removeEntry(entryId)) {
                 is CatalogResult.Data -> mutable.update {
@@ -174,16 +174,21 @@ internal class VisitSessionStateHolder(
     fun correctEntryTime(entryId: String, hour: Int, minute: Int) {
         val current = state.value.session ?: return
         if (!available() || current.state == VisitSessionState.FINISHED) return
-        mutable.update { it.copy(busy = true, failed = false) }
+        mutable.update { it.copy(busy = true, failed = false, correctionInFuture = false) }
         execute {
             when (val result = sessions.correctEntryTime(entryId, hour, minute)) {
                 is CatalogResult.Data -> mutable.update {
                     it.copy(entries = it.entries
                         .map { entry -> if (entry.id == result.value.id) result.value else entry }
                         .sortedBy { entry -> entry.occurredAtUtc },
-                        failed = false)
+                        failed = false, correctionInFuture = false)
                 }
-                else -> mutable.update { it.copy(failed = true) }
+                // From this panel the port's only unguarded refusal of a
+                // correction is a time in the future (the range is
+                // pre-validated, the entry is shown, a finished session
+                // is guarded above): flag it so the panel shows the
+                // dedicated future message. The journal stays untouched.
+                else -> mutable.update { it.copy(failed = true, correctionInFuture = true) }
             }
         }
     }

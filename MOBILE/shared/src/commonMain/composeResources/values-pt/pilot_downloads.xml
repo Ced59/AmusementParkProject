@@ -152,6 +152,7 @@
     <string name="visit_entry_edit_minute">Minuto (0–59)</string>
     <string name="visit_entry_edit_save">Guardar</string>
     <string name="visit_entry_edit_invalid">Introduz uma hora válida: hora 0–23 e minuto 0–59.</string>
+    <string name="visit_entry_edit_future">Essa hora está no futuro. Introduz uma hora que já tenha passado.</string>
     <string name="visit_entry_delete">Eliminar este registo</string>
     <string name="visit_entry_delete_text">«%1$s» será removido do diário e os contadores serão atualizados.</string>
     <string name="visit_entry_cancel">Cancelar</string>

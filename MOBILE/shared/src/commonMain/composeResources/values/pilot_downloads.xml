@@ -152,6 +152,7 @@
     <string name="visit_entry_edit_minute">Minute (0–59)</string>
     <string name="visit_entry_edit_save">Save</string>
     <string name="visit_entry_edit_invalid">Enter a valid time: hour 0–23 and minute 0–59.</string>
+    <string name="visit_entry_edit_future">That time is in the future. Enter a time that has already passed.</string>
     <string name="visit_entry_delete">Delete this entry</string>
     <string name="visit_entry_delete_text">“%1$s” will be removed from the journal and the counters will be updated.</string>
     <string name="visit_entry_cancel">Cancel</string>

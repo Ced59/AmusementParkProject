@@ -268,6 +268,14 @@ class VisitSessionStateHolderTest {
         assertTrue(holder.state.value.failed)
         assertEquals(Instant.parse("2026-12-19T08:30:00Z"),
             holder.state.value.entriesOf("le-restaurant").single().occurredAtUtc)
+        // A refused correction raises the dedicated future flag (the
+        // panel shows the dedicated future message); the next successful
+        // correction clears it.
+        assertTrue(holder.state.value.correctionInFuture)
+        port.fail = false
+        holder.correctEntryTime(meal.id, 9, 0)
+        assertFalse(holder.state.value.correctionInFuture)
+        assertFalse(holder.state.value.failed)
         holder.close()
     }
 
