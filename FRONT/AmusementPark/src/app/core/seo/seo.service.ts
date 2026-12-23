@@ -51,6 +51,7 @@ import { normalizeSeoDescription, normalizeSeoText, truncateSeoText } from './se
 import { buildPublicSitemapCanonicalUrl, resolvePublicSitemapSeoCopy } from './public-sitemap-seo.helpers';
 import { PublicDirectoryKind, buildPublicDirectoryPagePath, resolvePublicDirectoryLocation } from '@shared/utils/routing/public-directory-location';
 import { resolveSlugRedirectPath } from '@shared/utils/routing/public-slug-redirect.helpers';
+import { extractSignificantQueryString } from '@shared/utils/routing/public-tracking-query-params';
 import { SsrRedirectService } from '../ssr/ssr-redirect.service';
 import { resolvePaginationLabels } from '@shared/utils/pagination/pagination-labels';
 import { ParkItemSchemaType, resolveParkItemSchemaType } from './park-item-schema-type';
@@ -3646,11 +3647,20 @@ export class SeoService {
     if (resolvedCanonicalPath !== null) {
       // A requested URL that differs from the canonical URL only by a wrong
       // entity slug is answered with a permanent redirect to the canonical
-      // URL during server rendering, instead of a 200 duplicate.
+      // URL during server rendering, instead of a 200 duplicate. The
+      // content-changing query parameters of the requested URL (history
+      // month/day, pagination, filters...) are preserved on the redirect
+      // target, because they select the rendered content; tracking
+      // parameters are dropped.
       const slugRedirectPath: string | null = resolveSlugRedirectPath(url, resolvedCanonicalPath);
 
       if (slugRedirectPath !== null) {
-        this.ssrRedirectService.setPermanentRedirect(this.canonicalUrlService.buildAbsoluteUrl(slugRedirectPath));
+        const redirectUrl: string = this.canonicalUrlService.buildAbsoluteUrl(slugRedirectPath);
+        const significantQueryString: string | null = extractSignificantQueryString(url);
+
+        this.ssrRedirectService.setPermanentRedirect(
+          significantQueryString !== null ? `${redirectUrl}?${significantQueryString}` : redirectUrl
+        );
       }
     }
 

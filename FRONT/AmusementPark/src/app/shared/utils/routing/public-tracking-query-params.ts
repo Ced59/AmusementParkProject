@@ -40,3 +40,31 @@ export function hasSignificantQueryParams(keys: Iterable<string>): boolean {
 
   return false;
 }
+
+// Returns the content-changing part of a URL query string (every parameter
+// that is not a tracking parameter), preserving order and duplicates, or
+// null when the URL carries no such parameter. Used when a redirect rewrites
+// the path of a requested URL: the parameters that select the rendered
+// content (history month/day, pagination, filters...) must survive the
+// redirect, while tracking parameters are dropped.
+export function extractSignificantQueryString(url: string): string | null {
+  let params: URLSearchParams;
+
+  try {
+    params = new URL(url, 'https://amusement-parks.fun').searchParams;
+  } catch {
+    return null;
+  }
+
+  const significantParams: URLSearchParams = new URLSearchParams();
+
+  for (const [key, value] of params.entries()) {
+    if (!isTrackingQueryParam(key)) {
+      significantParams.append(key, value);
+    }
+  }
+
+  const queryString: string = significantParams.toString();
+
+  return queryString.length > 0 ? queryString : null;
+}

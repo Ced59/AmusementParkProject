@@ -130,6 +130,41 @@ describe('SeoService', () => {
     expect(redirectSpy).toHaveBeenCalledWith(`http://localhost:4200/fr/park/${parkId}/europa-park`);
   });
 
+  it('preserves content query parameters on the slug redirect of a historical snapshot', () => {
+    const parkId = '81643366-3581-44a0-8b9b-78d5dcd513cf';
+    const redirectSpy = vi.spyOn(TestBed.inject(SsrRedirectService), 'setPermanentRedirect');
+
+    service.applyParkHistoricalSnapshotSeo(
+      'Europa-Park en 2024',
+      'Description du snapshot.',
+      'Europa-Park',
+      true,
+      `/fr/park/${parkId}/slug-faux/history/2024?month=6&day=15`,
+      `/fr/park/${parkId}/europa-park/history/2024`
+    );
+
+    expect(redirectSpy).toHaveBeenCalledTimes(1);
+    expect(redirectSpy).toHaveBeenCalledWith(
+      `http://localhost:4200/fr/park/${parkId}/europa-park/history/2024?month=6&day=15`
+    );
+  });
+
+  it('drops tracking parameters from the slug redirect target while keeping content ones', () => {
+    const parkId = '81643366-3581-44a0-8b9b-78d5dcd513cf';
+    const park: ParkDetailViewModel = buildParkDetail({ name: 'Europa-Park' });
+    const redirectSpy = vi.spyOn(TestBed.inject(SsrRedirectService), 'setPermanentRedirect');
+
+    service.applyParkDetailSeo(
+      park,
+      'fr',
+      `/fr/park/${parkId}/slug-faux?utm_source=mail&page=2`,
+      `/fr/park/${parkId}/europa-park`
+    );
+
+    expect(redirectSpy).toHaveBeenCalledTimes(1);
+    expect(redirectSpy).toHaveBeenCalledWith(`http://localhost:4200/fr/park/${parkId}/europa-park?page=2`);
+  });
+
   it('does not request a redirect when the requested park slug is already canonical', () => {
     const parkId = '81643366-3581-44a0-8b9b-78d5dcd513cf';
     const park: ParkDetailViewModel = buildParkDetail({ name: 'Europa-Park' });
