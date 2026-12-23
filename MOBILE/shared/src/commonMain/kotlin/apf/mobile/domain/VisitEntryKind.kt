@@ -19,15 +19,20 @@ enum class VisitEntryKind(val stored: String) {
 
         /**
          * The journal kind of a verified pack item category, or null when
-         * the category is not recordable locally. An unknown or
-         * unsupported category is refused, never guessed and never
+         * the category is not recordable locally. The matched values are
+         * the category identifiers of the pack contract
+         * (`items-records-v1.schema.json`, preserved unchanged by the
+         * local pack decoder): `Show` and `Shop`, NOT their French
+         * display labels — mapping the labels made shows and shops
+         * unreachable for every valid pack (IMP-030 review). An unknown
+         * or unsupported category is refused, never guessed and never
          * defaulted to a ride.
          */
         fun fromPackCategory(category: String): VisitEntryKind? = when (category) {
             "Attraction" -> RIDE
-            "Spectacle" -> SHOW
+            "Show" -> SHOW
             "Restaurant" -> MEAL
-            "Boutique" -> SHOP
+            "Shop" -> SHOP
             "Service" -> SERVICE
             else -> null
         }

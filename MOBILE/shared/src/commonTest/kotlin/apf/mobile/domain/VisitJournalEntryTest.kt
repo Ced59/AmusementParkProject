@@ -31,13 +31,24 @@ class VisitJournalEntryTest {
     }
 
     @Test fun packCategoriesMapToExplicitKindsAndUnknownIsRefused() {
-        // Only an attraction becomes a ride: a meal, a show, a shop visit
-        // or a service NEVER converts into a ride (MOB-VIS-04).
+        // The matched values are the REAL pack contract identifiers
+        // (items-records-v1.schema.json): only an attraction becomes a
+        // ride — a meal, a show, a shop visit or a service NEVER converts
+        // into a ride (MOB-VIS-04).
         assertEquals(VisitEntryKind.RIDE, VisitEntryKind.fromPackCategory("Attraction"))
-        assertEquals(VisitEntryKind.SHOW, VisitEntryKind.fromPackCategory("Spectacle"))
+        assertEquals(VisitEntryKind.SHOW, VisitEntryKind.fromPackCategory("Show"))
         assertEquals(VisitEntryKind.MEAL, VisitEntryKind.fromPackCategory("Restaurant"))
-        assertEquals(VisitEntryKind.SHOP, VisitEntryKind.fromPackCategory("Boutique"))
+        assertEquals(VisitEntryKind.SHOP, VisitEntryKind.fromPackCategory("Shop"))
         assertEquals(VisitEntryKind.SERVICE, VisitEntryKind.fromPackCategory("Service"))
+        // The other contract categories are not recordable locally.
+        assertNull(VisitEntryKind.fromPackCategory("Hotel"))
+        assertNull(VisitEntryKind.fromPackCategory("Animal"))
+        assertNull(VisitEntryKind.fromPackCategory("Transport"))
+        assertNull(VisitEntryKind.fromPackCategory("Other"))
+        // Display labels are NOT pack identifiers: mapping them made
+        // shows and shops unreachable for valid packs (IMP-030 review).
+        assertNull(VisitEntryKind.fromPackCategory("Spectacle"))
+        assertNull(VisitEntryKind.fromPackCategory("Boutique"))
         assertNull(VisitEntryKind.fromPackCategory("Parking"))
         assertNull(VisitEntryKind.fromPackCategory(""))
         assertNull(VisitEntryKind.fromPackCategory("attraction"))
