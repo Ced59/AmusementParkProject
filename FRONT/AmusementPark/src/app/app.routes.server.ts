@@ -30,6 +30,9 @@ export const serverRoutes: ServerRoute[] = [
   { path: ':lang/versions', renderMode: RenderMode.Server },
   { path: ':lang/privacy', renderMode: RenderMode.Server },
   { path: ':lang/not-found', renderMode: RenderMode.Server },
+  // Owner-only design v2 showcase: client-rendered so it never enters
+  // the SSR page cache, and noindex in the component itself.
+  { path: ':lang/design-preview', renderMode: RenderMode.Client },
 
   // Public SEO routes.
   { path: ':lang/history/lineages/:contextParkId/:subjectType/:subjectId/:subjectSlug', renderMode: RenderMode.Server },

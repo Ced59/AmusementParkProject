@@ -1,6 +1,20 @@
 {
-  "version": "6.1.14",
+  "version": "6.1.15",
   "history": [
+    {
+      "version": "6.1.15",
+      "releasedAt": "2026-12-23",
+      "labels": {
+        "fr": "Le nouveau design « fun » habille l’en-tête, le pied de page et la navigation, visibles uniquement en aperçu pour le moment",
+        "en": "The new 'fun' design dresses the header, footer and navigation, visible in preview only for now",
+        "de": "Das neue „Fun“-Design kleidet Kopfbereich, Fußbereich und Navigation, vorerst nur in der Vorschau sichtbar",
+        "nl": "Het nieuwe 'fun'-ontwerp kleedt de kop, voettekst en navigatie aan, voorlopig alleen zichtbaar in de voorbeeldweergave",
+        "it": "Il nuovo design «fun» veste intestazione, piè di pagina e navigazione, per ora visibili solo in anteprima",
+        "es": "El nuevo diseño «fun» viste el encabezado, el pie de página y la navegación, por ahora visibles solo en vista previa",
+        "pl": "Nowy wygląd „fun” zdobi nagłówek, stopkę i nawigację, na razie widoczne tylko w podglądzie",
+        "pt": "O novo design «fun» veste o cabeçalho, o rodapé e a navegação, por agora visíveis apenas em pré-visualização"
+      }
+    },
     {
       "version": "6.1.14",
       "releasedAt": "2026-12-23",

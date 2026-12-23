@@ -1,0 +1,170 @@
+@if (isPreviewActive()) {
+  <div class="design-preview">
+    <header class="design-preview__hero">
+      <span class="apf-sticker">{{ 'designPreview.kicker' | translate }}</span>
+      <h1 class="apf-section-heading">{{ 'designPreview.title' | translate }}</h1>
+      <p class="design-preview__intro">{{ 'designPreview.intro' | translate }}</p>
+      <p class="design-preview__intro">{{ 'designPreview.shellsNote' | translate }}</p>
+    </header>
+
+    <section class="design-preview__section" aria-labelledby="design-preview-buttons">
+      <h2 class="design-preview__section-title" id="design-preview-buttons">{{ 'designPreview.buttonsTitle' | translate }}</h2>
+      <div class="design-preview__row">
+        <button type="button" class="apf-ticket-button">{{ 'designPreview.primaryButton' | translate }}</button>
+        <button type="button" class="apf-ticket-button apf-ticket-button--coral">{{ 'designPreview.coralButton' | translate }}</button>
+        <button type="button" class="apf-ticket-button apf-ticket-button--outline">{{ 'designPreview.outlineButton' | translate }}</button>
+        <button type="button" class="apf-ticket-button" disabled>{{ 'designPreview.disabledButton' | translate }}</button>
+      </div>
+    </section>
+
+    <section class="design-preview__section" aria-labelledby="design-preview-badges">
+      <h2 class="design-preview__section-title" id="design-preview-badges">{{ 'designPreview.badgesTitle' | translate }}</h2>
+      <div class="design-preview__row">
+        <span class="apf-category-badge">{{ 'designPreview.badgeCoaster' | translate }}</span>
+        <span class="apf-category-badge">{{ 'designPreview.badgeThrill' | translate }}</span>
+        <span class="apf-category-badge">{{ 'designPreview.badgeFamily' | translate }}</span>
+        <span class="apf-category-badge">{{ 'designPreview.badgeKids' | translate }}</span>
+        <button type="button" class="apf-chip apf-chip--active">{{ 'designPreview.badgeFamily' | translate }}</button>
+        <button type="button" class="apf-chip">{{ 'designPreview.badgeKids' | translate }}</button>
+      </div>
+    </section>
+
+    <section class="design-preview__section" aria-labelledby="design-preview-stickers">
+      <h2 class="design-preview__section-title" id="design-preview-stickers">{{ 'designPreview.stickersTitle' | translate }}</h2>
+      <div class="design-preview__row">
+        <span class="apf-sticker">{{ 'designPreview.stickerOpen' | translate }}</span>
+        <span class="apf-sticker apf-sticker--coral">{{ 'designPreview.stickerNew' | translate }}</span>
+      </div>
+    </section>
+
+    <section class="design-preview__section" aria-labelledby="design-preview-cards">
+      <h2 class="design-preview__section-title" id="design-preview-cards">{{ 'designPreview.cardsTitle' | translate }}</h2>
+      <div class="design-preview__grid">
+        <article class="apf-ticket-card">
+          <div class="apf-ticket-card__header">
+            <h3 class="design-preview__card-title">{{ 'designPreview.ticketCardTitle' | translate }}</h3>
+          </div>
+          <div class="apf-ticket-card__body">
+            <p class="design-preview__card-text">{{ 'designPreview.ticketCardText' | translate }}</p>
+          </div>
+          <div class="apf-ticket-card__divider"></div>
+          <div class="apf-ticket-card__stub">
+            <span>{{ 'designPreview.ticketStubLabel' | translate }}</span>
+            <strong>{{ 'designPreview.ticketStubValue' | translate }}</strong>
+          </div>
+        </article>
+
+        <article class="apf-media-card">
+          <div class="apf-media-card__media">
+            <img
+              src="https://amusement-parks.fun/api/images/binary/d2a573b4e9644baaadf9e156e8a83d53?width=960&v=2"
+              [alt]="'designPreview.mediaCardAlt' | translate"
+              loading="lazy"
+              decoding="async" />
+          </div>
+          <div class="apf-media-card__body">
+            <h3 class="apf-media-card__title">{{ 'designPreview.mediaCardTitle' | translate }}</h3>
+            <p class="apf-media-card__text">{{ 'designPreview.mediaCardText' | translate }}</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="design-preview__section" aria-labelledby="design-preview-headings">
+      <h2 class="design-preview__section-title" id="design-preview-headings">{{ 'designPreview.headingsTitle' | translate }}</h2>
+      <div>
+        <span class="apf-section-kicker">{{ 'designPreview.kickerDemo' | translate }}</span>
+        <h3 class="apf-section-heading">{{ 'designPreview.headingDemo' | translate }}</h3>
+      </div>
+    </section>
+
+    <section class="design-preview__section" aria-labelledby="design-preview-forms">
+      <h2 class="design-preview__section-title" id="design-preview-forms">{{ 'designPreview.formsTitle' | translate }}</h2>
+      <form class="apf-search" role="search" (submit)="$event.preventDefault()">
+        <input
+          class="apf-search__input"
+          type="search"
+          [attr.placeholder]="'designPreview.searchPlaceholder' | translate"
+          [attr.aria-label]="'designPreview.searchPlaceholder' | translate" />
+        <button class="apf-search__button" type="submit">{{ 'designPreview.searchButton' | translate }}</button>
+      </form>
+      <div class="apf-field">
+        <label class="apf-field__label" for="design-preview-park-name">{{ 'designPreview.inputLabel' | translate }}</label>
+        <input
+          class="apf-input"
+          id="design-preview-park-name"
+          type="text"
+          [attr.placeholder]="'designPreview.inputPlaceholder' | translate" />
+      </div>
+    </section>
+
+    <section class="design-preview__section" aria-labelledby="design-preview-pagination">
+      <h2 class="design-preview__section-title" id="design-preview-pagination">{{ 'designPreview.paginationTitle' | translate }}</h2>
+      <nav class="apf-pagination" aria-label="Pagination">
+        <a class="apf-pagination__item apf-pagination__item--active" href="#" (click)="$event.preventDefault()">1</a>
+        <a class="apf-pagination__item" href="#" (click)="$event.preventDefault()">2</a>
+        <a class="apf-pagination__item" href="#" (click)="$event.preventDefault()">3</a>
+        <a class="apf-pagination__item" href="#" (click)="$event.preventDefault()">4</a>
+      </nav>
+    </section>
+
+    <section class="design-preview__section" aria-labelledby="design-preview-themes">
+      <h2 class="design-preview__section-title" id="design-preview-themes">{{ 'designPreview.themesTitle' | translate }}</h2>
+      <p class="design-preview__intro">{{ 'designPreview.themesIntro' | translate }}</p>
+      <div class="design-preview__grid">
+        <div class="apf-theme-panel apf-theme-panel--dark">
+          <span class="apf-section-kicker">{{ 'designPreview.themeDark' | translate }}</span>
+          <h3 class="apf-section-heading">{{ 'designPreview.headingDemo' | translate }}</h3>
+          <div class="design-preview__row">
+            <button type="button" class="apf-ticket-button">{{ 'designPreview.primaryButton' | translate }}</button>
+            <button type="button" class="apf-ticket-button apf-ticket-button--coral">{{ 'designPreview.coralButton' | translate }}</button>
+          </div>
+          <div class="design-preview__row">
+            <span class="apf-category-badge">{{ 'designPreview.badgeCoaster' | translate }}</span>
+            <span class="apf-category-badge">{{ 'designPreview.badgeThrill' | translate }}</span>
+            <span class="apf-sticker">{{ 'designPreview.stickerOpen' | translate }}</span>
+          </div>
+          <article class="apf-ticket-card">
+            <div class="apf-ticket-card__body">
+              <p class="design-preview__card-text">{{ 'designPreview.ticketCardText' | translate }}</p>
+            </div>
+            <div class="apf-ticket-card__divider"></div>
+            <div class="apf-ticket-card__stub">
+              <span>{{ 'designPreview.ticketStubLabel' | translate }}</span>
+              <strong>{{ 'designPreview.ticketStubValue' | translate }}</strong>
+            </div>
+          </article>
+        </div>
+
+        <div class="apf-theme-panel apf-theme-panel--light">
+          <span class="apf-section-kicker">{{ 'designPreview.themeLight' | translate }}</span>
+          <h3 class="apf-section-heading">{{ 'designPreview.headingDemo' | translate }}</h3>
+          <div class="design-preview__row">
+            <button type="button" class="apf-ticket-button">{{ 'designPreview.primaryButton' | translate }}</button>
+            <button type="button" class="apf-ticket-button apf-ticket-button--coral">{{ 'designPreview.coralButton' | translate }}</button>
+          </div>
+          <div class="design-preview__row">
+            <span class="apf-category-badge">{{ 'designPreview.badgeCoaster' | translate }}</span>
+            <span class="apf-category-badge">{{ 'designPreview.badgeThrill' | translate }}</span>
+            <span class="apf-sticker">{{ 'designPreview.stickerOpen' | translate }}</span>
+          </div>
+          <article class="apf-ticket-card">
+            <div class="apf-ticket-card__body">
+              <p class="design-preview__card-text">{{ 'designPreview.ticketCardText' | translate }}</p>
+            </div>
+            <div class="apf-ticket-card__divider"></div>
+            <div class="apf-ticket-card__stub">
+              <span>{{ 'designPreview.ticketStubLabel' | translate }}</span>
+              <strong>{{ 'designPreview.ticketStubValue' | translate }}</strong>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </div>
+} @else {
+  <div class="design-preview__notice">
+    <h1 class="design-preview__notice-title">{{ 'designPreview.inactiveTitle' | translate }}</h1>
+    <p>{{ 'designPreview.inactiveText' | translate }}</p>
+  </div>
+}

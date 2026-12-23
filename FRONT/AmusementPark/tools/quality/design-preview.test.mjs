@@ -81,6 +81,63 @@ test('first-paint design script sets the class only with the preview cookie', ()
   assert.ok(indexHtml.indexOf('data-app-design-init') < indexHtml.indexOf('<app-root '));
 });
 
+test('lot 1 skins the public shells and completes the primitives in the v2 scope', () => {
+  // Shells (G0): the existing shell classes are restyled, templates untouched.
+  for (const shellSelector of [
+    '.app-public-nav',
+    '.app-public-park-tree',
+    '.app-public-park-trail__item',
+    '.app-mobile-bottom-nav',
+    '.app-public-footer',
+    '.app-cookie-consent'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${shellSelector}`), `missing v2 shell rule: ${shellSelector}`);
+  }
+
+  // Completed primitives for the following lots.
+  for (const primitiveSelector of [
+    '.apf-ticket-button--coral',
+    '.apf-ticket-button--outline',
+    '.apf-chip',
+    '.apf-chip--active',
+    '.apf-ticket-card__stub',
+    '.apf-media-card',
+    '.apf-section-heading',
+    '.apf-section-kicker',
+    '.apf-input',
+    '.apf-search',
+    '.apf-pagination__item--active',
+    '.apf-theme-panel--dark',
+    '.apf-theme-panel--light'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${primitiveSelector}`), `missing v2 primitive rule: ${primitiveSelector}`);
+  }
+});
+
+test('lot 1 showcase page is client-rendered, noindex and never linked', () => {
+  const routesSource = readFileSync(resolve(frontRoot, 'src/app/app.routes.ts'), 'utf8');
+  const serverRoutesSource = readFileSync(resolve(frontRoot, 'src/app/app.routes.server.ts'), 'utf8');
+  const showcaseSource = readFileSync(
+    resolve(frontRoot, 'src/app/features/public/design-preview/pages/design-preview-page.component.ts'),
+    'utf8'
+  );
+
+  assert.match(routesSource, /path: 'design-preview'/);
+  assert.match(serverRoutesSource, /\{ path: ':lang\/design-preview', renderMode: RenderMode\.Client \}/);
+  assert.match(showcaseSource, /noindex,nofollow/);
+  assert.match(showcaseSource, /isDesignV2Active\(\)/);
+
+  // No menu, header or footer may link to the showcase.
+  for (const shellTemplate of [
+    'src/app/ui/layouts/public-header/public-header.component.html',
+    'src/app/ui/layouts/public-footer/public-footer.component.html',
+    'src/app/ui/layouts/public-mobile-bottom-nav/public-mobile-bottom-nav.component.html'
+  ]) {
+    const template = readFileSync(resolve(frontRoot, shellTemplate), 'utf8');
+    assert.ok(!template.includes('design-preview'), `showcase linked from ${shellTemplate}`);
+  }
+});
+
 test('every v2 style rule is scoped under the design-v2 class', () => {
   const topLevelSelectors = designStyles
     .split('\n')

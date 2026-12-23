@@ -254,6 +254,7 @@ export const routes: Routes = [
           { path: 'versions', loadComponent: () => import('@features/public/version-history/pages/version-history-page.component').then((m) => m.VersionHistoryPageComponent) },
           { path: 'privacy', loadComponent: () => import('./features/public/legal/pages/privacy-policy-page.component').then((m) => m.PrivacyPolicyPageComponent) },
           { path: 'not-found', loadComponent: () => import('./features/public/not-found/pages/public-not-found-page.component').then((m) => m.PublicNotFoundPageComponent) },
+          { path: 'design-preview', loadComponent: () => import('./features/public/design-preview/pages/design-preview-page.component').then((m) => m.DesignPreviewPageComponent) },
 
           {
             path: 'history/lineages/:contextParkId/:subjectType/:subjectId/:subjectSlug',
