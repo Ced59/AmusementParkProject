@@ -279,6 +279,107 @@ describe('SeoService', () => {
     expect(parkJsonLd?.['image']).toBeUndefined();
   });
 
+  it('publishes openingHoursSpecification built from the real weekly rules of the park', () => {
+    const park: ParkDetailViewModel = buildParkDetail({
+      isOpenToVisitors: true,
+      openingHoursWeeklyRules: [
+        {
+          daysOfWeek: ['Saturday', 'Sunday'],
+          isClosed: false,
+          sortOrder: 2,
+          timeRanges: [{ opensAt: '10:00', closesAt: '18:00', closesNextDay: false, lastAdmissionNextDay: false }],
+        },
+        {
+          daysOfWeek: ['friday', 'Monday', 'Wednesday', 'Tuesday', 'Thursday'],
+          isClosed: false,
+          sortOrder: 1,
+          timeRanges: [{ opensAt: '09:30', closesAt: '19:00', closesNextDay: false, lastAdmissionNextDay: false }],
+        },
+        {
+          daysOfWeek: ['Wednesday'],
+          isClosed: true,
+          sortOrder: 3,
+          timeRanges: [],
+        },
+      ],
+    });
+
+    service.applyParkDetailSeo(park, 'fr', '/fr/park/park-1/demo-park');
+
+    const parkJsonLd: Record<string, unknown> | undefined = readJsonLdScripts().find(
+      (value: Record<string, unknown>): boolean => value['name'] === park.name,
+    );
+    expect(parkJsonLd?.['openingHoursSpecification']).toEqual([
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+        opens: '09:30',
+        closes: '19:00',
+      },
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Saturday', 'Sunday'],
+        opens: '10:00',
+        closes: '18:00',
+      },
+    ]);
+  });
+
+  it('omits openingHoursSpecification when no weekly rule is usable', () => {
+    const park: ParkDetailViewModel = buildParkDetail({
+      isOpenToVisitors: true,
+      openingHoursWeeklyRules: [
+        {
+          daysOfWeek: ['Funday'],
+          isClosed: false,
+          sortOrder: 1,
+          timeRanges: [{ opensAt: '09:00', closesAt: '18:00', closesNextDay: false, lastAdmissionNextDay: false }],
+        },
+        {
+          daysOfWeek: ['Monday'],
+          isClosed: false,
+          sortOrder: 2,
+          timeRanges: [{ opensAt: '9h00', closesAt: '18:00', closesNextDay: false, lastAdmissionNextDay: false }],
+        },
+        {
+          daysOfWeek: ['Tuesday'],
+          isClosed: true,
+          sortOrder: 3,
+          timeRanges: [{ opensAt: '09:00', closesAt: '18:00', closesNextDay: false, lastAdmissionNextDay: false }],
+        },
+      ],
+    });
+
+    service.applyParkDetailSeo(park, 'fr', '/fr/park/park-1/demo-park');
+
+    const parkJsonLd: Record<string, unknown> | undefined = readJsonLdScripts().find(
+      (value: Record<string, unknown>): boolean => value['name'] === park.name,
+    );
+    expect(parkJsonLd?.['openingHoursSpecification']).toBeUndefined();
+  });
+
+  it('omits openingHoursSpecification for a park that is not open to visitors', () => {
+    const park: ParkDetailViewModel = buildParkDetail({
+      status: 'ClosedDefinitively',
+      isOpenToVisitors: false,
+      openingHoursWeeklyRules: [
+        {
+          daysOfWeek: ['Monday'],
+          isClosed: false,
+          sortOrder: 1,
+          timeRanges: [{ opensAt: '09:00', closesAt: '18:00', closesNextDay: false, lastAdmissionNextDay: false }],
+        },
+      ],
+    });
+
+    service.applyParkDetailSeo(park, 'fr', '/fr/park/park-1/demo-park');
+
+    const parkJsonLd: Record<string, unknown> | undefined = readJsonLdScripts().find(
+      (value: Record<string, unknown>): boolean => value['name'] === park.name,
+    );
+    expect(parkJsonLd?.['openingHoursSpecification']).toBeUndefined();
+  });
+
   it('publishes WebSite and Organization JSON-LD on the home page', () => {
     service.applyHomeSeo('fr', '/fr/home');
 
@@ -1081,13 +1182,16 @@ describe('SeoService', () => {
       'Parc Démo',
       'fr',
       '/fr/park/park-1/parc-demo/items',
+      null,
+      null,
+      191,
     );
 
     expect(documentRef.title).toBe(
-      'Attractions, spectacles, restaurants et boutiques à Parc Démo — Amusement Parks Fun',
+      'Parc Démo : attractions et spectacles — Amusement Parks Fun',
     );
     expect(readMetaContent('meta[name="description"]')).toBe(
-      'Découvre les attractions, spectacles, restaurants, boutiques et lieux pratiques de Parc Démo.',
+      'Découvre les 191 lieux répertoriés de Parc Démo : attractions, spectacles, restaurants, boutiques et lieux pratiques.',
     );
   });
 
@@ -1096,14 +1200,42 @@ describe('SeoService', () => {
       'Demo Park',
       'en',
       '/en/park/park-1/demo-park/items',
+      null,
+      null,
+      191,
     );
 
     expect(documentRef.title).toBe(
-      'Demo Park attractions, shows, restaurants and shops — Amusement Parks Fun',
+      'Demo Park: attractions, shows, restaurants and shops — Amusement Parks Fun',
     );
     expect(readMetaContent('meta[name="description"]')).toBe(
-      'Browse attractions, shows, restaurants, shops and practical places at Demo Park.',
+      'Demo Park has 191 listed places to explore: attractions, shows, restaurants, shops and practical spots.',
     );
+  });
+
+  it('keeps the generic park content description when the item total is unknown', () => {
+    service.applyParkItemsSeo(
+      'Parc Démo',
+      'fr',
+      '/fr/park/park-1/parc-demo/items',
+    );
+
+    expect(readMetaContent('meta[name="description"]')).toBe(
+      'Découvre les attractions, spectacles, restaurants, boutiques et lieux pratiques de Parc Démo.',
+    );
+  });
+
+  it('shortens the park content title for long park names', () => {
+    service.applyParkItemsSeo(
+      'Parc des Merveilles Extraordinaires',
+      'fr',
+      '/fr/park/park-1/parc-des-merveilles-extraordinaires/items',
+    );
+
+    expect(documentRef.title).toBe(
+      'Parc des Merveilles Extraordinaires : attractions et sp… — Amusement Parks Fun',
+    );
+    expect(documentRef.title.length).toBeLessThanOrEqual(78);
   });
 
   it('applies indexable localized metadata to park opening hours pages without duplicating language copy', () => {
@@ -1120,7 +1252,7 @@ describe('SeoService', () => {
     );
 
     expect(frenchTitle).toBe(
-      'Dates et horaires de Parc Demo - Amusement Parks Fun',
+      'Parc Demo : dates et horaires — Amusement Parks Fun',
     );
     expect(frenchDescription).toContain('Parc Demo');
     expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
@@ -1138,7 +1270,7 @@ describe('SeoService', () => {
     );
 
     expect(documentRef.title).toBe(
-      'Dates and opening hours for Demo Park - Amusement Parks Fun',
+      'Demo Park: dates and opening hours — Amusement Parks Fun',
     );
     expect(readMetaContent('meta[name="description"]')).not.toBe(
       frenchDescription,
@@ -1152,6 +1284,106 @@ describe('SeoService', () => {
     expect(documentRef.head.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(0);
   });
 
+  it('adds the real next opening day to the opening hours description', () => {
+    service.applyParkOpeningHoursSeo(
+      'Parc Demo',
+      'fr',
+      '/fr/park/park-1/parc-demo/opening-hours',
+      60,
+      null,
+      null,
+      true,
+      { nextOpenLocalDate: '2026-07-04', nextOpenOpensAt: '10:00', nextOpenClosesAt: '18:00' },
+    );
+
+    const expectedDateLabel: string = new Intl.DateTimeFormat('fr', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    }).format(new Date('2026-07-04T12:00:00'));
+
+    expect(documentRef.title).toBe('Parc Demo : dates et horaires — Amusement Parks Fun');
+    expect(readMetaContent('meta[name="description"]')).toBe(
+      `Parcours les dates et horaires renseignés pour Parc Demo sur 60 jours, avec les ouvertures, fermetures et infos utiles. Prochaine ouverture : ${expectedDateLabel}.`,
+    );
+  });
+
+  it('keeps the generic opening hours description without a next opening day', () => {
+    service.applyParkOpeningHoursSeo(
+      'Parc Demo',
+      'fr',
+      '/fr/park/park-1/parc-demo/opening-hours',
+      60,
+      null,
+      null,
+      true,
+      { nextOpenLocalDate: null, nextOpenOpensAt: null, nextOpenClosesAt: null },
+    );
+
+    expect(readMetaContent('meta[name="description"]')).toBe(
+      'Parcours les dates et horaires renseignés pour Parc Demo sur 60 jours, avec les ouvertures, fermetures et infos utiles.',
+    );
+  });
+
+  it('adds the real forecast range and today temperatures to the weather description', () => {
+    service.applyParkWeatherSeo(
+      'Parc Demo',
+      'fr',
+      '/fr/park/park-1/parc-demo/weather',
+      7,
+      null,
+      null,
+      { todayMinCelsius: 12.4, todayMaxCelsius: 21.6 },
+    );
+
+    expect(documentRef.title).toBe('Parc Demo : météo à 7 jours — Amusement Parks Fun');
+    expect(readMetaContent('meta[name="description"]')).toBe(
+      'Vérifie la météo de Parc Demo pour ta visite : prévisions à 7 jours, températures, pluie et vent. Aujourd\'hui : 12 °C à 22 °C.',
+    );
+  });
+
+  it('adds the real lowest price and offer families to the pricing description', () => {
+    service.applyParkPricingSeo(
+      'Parc Démo',
+      'fr',
+      '/fr/park/park-1/parc-demo/pricing',
+      3,
+      null,
+      null,
+      { lowestAdmissionAmount: 49, currencyCode: 'EUR', annualPassCount: 2, parkingOfferCount: 1 },
+    );
+
+    const expectedPriceLabel: string = new Intl.NumberFormat('fr', {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }).format(49);
+
+    expect(readMetaContent('meta[name="description"]')).toBe(
+      `Consulte les tarifs publiés de Parc Démo, en ligne et au guichet lorsqu'ils sont disponibles. Billets dès ${expectedPriceLabel}. Les pass annuels sont aussi détaillés.`,
+    );
+    expect(readMetaContent('meta[name="description"]')).not.toContain('parking');
+  });
+
+  it('adds real coverage counts to the park list description', () => {
+    service.applyParkListSeo('fr', '/fr/parks', 1, { totalParks: 287, countryCount: 42 });
+
+    expect(documentRef.title).toBe('Parcs de loisirs dans le monde — Amusement Parks Fun');
+    expect(readMetaContent('meta[name="description"]')).toBe(
+      '287 parcs d\'attractions, parcs aquatiques et zoos dans 42 pays : horaires, tarifs, météo et photos de chaque parc pour préparer ta visite.',
+    );
+    expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
+  });
+
+  it('keeps the generic park list description without coverage counts', () => {
+    service.applyParkListSeo('fr', '/fr/parks', 1);
+
+    expect(readMetaContent('meta[name="description"]')).toBe(
+      'Explore les parcs d\'attractions, parcs aquatiques et zoos du monde entier : horaires, tarifs, météo, photos et attractions de chaque parc pour préparer ta visite.',
+    );
+  });
+
   it('applies indexable localized metadata and contextual breadcrumbs to park pricing pages', () => {
     service.applyParkPricingSeo(
       'Parc Démo',
@@ -1161,7 +1393,7 @@ describe('SeoService', () => {
     );
 
     expect(documentRef.title).toBe(
-      'Tarifs et billets de Parc Démo - Amusement Parks Fun',
+      'Parc Démo : tarifs et billets — Amusement Parks Fun',
     );
     expect(readMetaContent('meta[name="description"]')).toContain('Parc Démo');
     expect(readMetaContent('meta[name="description"]')).not.toContain('pass annuels');
@@ -1187,7 +1419,7 @@ describe('SeoService', () => {
     );
 
     expect(documentRef.title).toBe(
-      'Prices and tickets for Demo Park - Amusement Parks Fun',
+      'Demo Park: prices and tickets — Amusement Parks Fun',
     );
     expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
     expect(readCanonicalHref()).toBe(
@@ -1569,6 +1801,39 @@ describe('SeoService', () => {
     );
 
     expect(readMetaContent('meta[property="og:type"]')).toBe('website');
+  });
+
+  it('publishes a complete Article JSON-LD with the site organization as author and publisher', () => {
+    service.applyHistoryArticleSeo(
+      buildHistoryArticle({ mainImageId: 'history-photo-1' }),
+      'fr',
+      '/fr/park/park-1/mirapolis/history/event-1/opening',
+    );
+
+    const articleJsonLd: Record<string, unknown> | undefined = readJsonLdScripts().find(
+      (value: Record<string, unknown>): boolean => value['@type'] === 'Article',
+    );
+    expect(articleJsonLd?.['headline']).toBe('Opening of Mirapolis');
+    expect(articleJsonLd?.['mainEntityOfPage']).toBe(
+      'http://localhost:4200/fr/park/park-1/mirapolis/history/event-1/opening',
+    );
+    expect(articleJsonLd?.['datePublished']).toBe('2026-01-01T00:00:00Z');
+    expect(articleJsonLd?.['dateModified']).toBe('2026-01-02T00:00:00Z');
+    expect(articleJsonLd?.['author']).toEqual({
+      '@type': 'Organization',
+      name: 'Amusement Parks Fun',
+      url: 'http://localhost:4200/',
+    });
+    expect(articleJsonLd?.['publisher']).toEqual({
+      '@type': 'Organization',
+      name: 'Amusement Parks Fun',
+      url: 'http://localhost:4200/',
+      logo: {
+        '@type': 'ImageObject',
+        url: 'http://localhost:4200/assets/general-icon/logo-amusementpark.png',
+      },
+    });
+    expect(String(articleJsonLd?.['image'])).toContain('history-photo-1');
   });
 
   it('adds park item context and image fallbacks to history article social metadata', () => {
@@ -2338,7 +2603,7 @@ describe('SeoService', () => {
     service.applyManufacturersListSeo('fr', '/fr/manufacturers', 1);
 
     expect(documentRef.title).toBe(
-      "Constructeurs d'attractions - Amusement Parks Fun",
+      "Constructeurs d'attractions — Amusement Parks Fun",
     );
     expect(readMetaContent('meta[name="description"]')).toBe(
       "Parcours les constructeurs d'attractions et de coasters avec leur fiche publique, leur histoire et leurs liens utiles.",

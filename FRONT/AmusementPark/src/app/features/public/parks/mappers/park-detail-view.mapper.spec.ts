@@ -88,6 +88,35 @@ describe('mapParkToDetailViewModel lifecycle actions', () => {
     expect(viewModelWithData.hasWeatherForecast).toBe(true);
   });
 
+  it('carries the weekly opening hours rules through to the view model, empty by default', () => {
+    expect(mapParkToDetailViewModel(operatingPark, 'en').openingHoursWeeklyRules).toEqual([]);
+
+    const weeklyRules = [{
+      daysOfWeek: ['Saturday', 'Sunday'],
+      isClosed: false,
+      sortOrder: 1,
+      timeRanges: [{ opensAt: '10:00', closesAt: '18:00', closesNextDay: false, lastAdmissionNextDay: false }],
+    }];
+    const viewModel = mapParkToDetailViewModel(
+      operatingPark,
+      'en',
+      {},
+      {},
+      [],
+      [],
+      [],
+      null,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      weeklyRules
+    );
+    expect(viewModel.openingHoursWeeklyRules).toEqual(weeklyRules);
+  });
+
   it('uses a published park photo as hero and keeps the logo only as fallback', () => {
     const parkWithLogo: Park = { ...operatingPark, currentLogoImageId: 'logo-1' };
     const photo: ImageDto = {

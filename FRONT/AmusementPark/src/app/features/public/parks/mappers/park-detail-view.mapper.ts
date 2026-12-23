@@ -1,6 +1,7 @@
 import { ImageDto } from '@app/models/images/image-dto';
 import { ImageTagDto } from '@app/models/images/image-tag-dto';
 import { Park } from '@app/models/parks/park';
+import { ParkOpeningHoursWeeklyRule } from '@app/models/parks/park-opening-hours';
 import { ParkType } from '@app/models/parks/park-type';
 import { RatingSummary } from '@app/models/ratings/rating.models';
 import { buildParkAddressLine, buildParkLocationLine } from '@shared/utils/display/park-presentation.helpers';
@@ -53,7 +54,8 @@ export function mapParkToDetailViewModel(
   hasHistory: boolean = false,
   hasCurrentPricing: boolean = false,
   hasOpeningHoursData: boolean = false,
-  hasWeatherForecast: boolean = false
+  hasWeatherForecast: boolean = false,
+  openingHoursWeeklyRules: ParkOpeningHoursWeeklyRule[] = []
 ): ParkDetailViewModel {
   const hasLocationInfo: boolean = Number.isFinite(park.latitude) && Number.isFinite(park.longitude);
   const websiteUrl: string | null = normalizeOptionalString(park.webSiteUrl);
@@ -176,6 +178,7 @@ export function mapParkToDetailViewModel(
       ? buildPublicParkPricingRouteCommands({ language: currentLanguage, parkId: park.id, parkName: park.name })
       : null,
     hasOpeningHoursData,
+    openingHoursWeeklyRules,
     hasWeatherForecast,
     primaryPhoto,
     identityRows,

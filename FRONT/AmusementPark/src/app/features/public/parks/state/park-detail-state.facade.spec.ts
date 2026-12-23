@@ -563,6 +563,17 @@ describe('ParkDetailStateFacade', () => {
     expect(context.facade.openingHoursState().kind).toBe('ready');
   });
 
+  it('exposes the calendar weekly rules on the park detail view model for SEO', () => {
+    const context = configureFacade();
+    const calendar: ParkOpeningHoursCalendar = createOpeningHoursCalendar([]);
+    calendar.weeklyRules = [{ daysOfWeek: ['Tuesday'], isClosed: false, sortOrder: 1, timeRanges: [{ opensAt: '11:00', closesAt: '20:00', closesNextDay: false, lastAdmissionNextDay: false }] }];
+    context.parksPort.openingHoursResponses$ = [of(calendar)];
+
+    context.facade.loadPark('park-1');
+
+    expect(context.facade.park()?.openingHoursWeeklyRules).toEqual(calendar.weeklyRules);
+  });
+
   it('loads a bounded future opening window when the preview has no upcoming opening', () => {
     const context = configureFacade();
     const today: string = formatUtcDate(new Date());

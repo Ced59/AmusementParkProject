@@ -1,6 +1,62 @@
 {
-  "version": "6.1.4",
+  "version": "6.1.9",
   "history": [
+    {
+      "version": "6.1.9",
+      "releasedAt": "2026-12-23",
+      "labels": {
+        "fr": "Les horaires hebdomadaires des parcs et les articles d'histoire sont mieux décrits aux moteurs de recherche",
+        "en": "Parks' weekly opening hours and history articles are now better described to search engines",
+        "de": "Die wöchentlichen Öffnungszeiten der Parks und die Geschichtsartikel sind jetzt für Suchmaschinen besser beschrieben",
+        "nl": "De wekelijkse openingstijden van parken en de geschiedenisartikelen zijn nu beter beschreven voor zoekmachines",
+        "it": "Gli orari di apertura settimanali dei parchi e gli articoli di storia sono ora descritti meglio per i motori di ricerca",
+        "es": "Los horarios semanales de los parques y los artículos de historia están ahora mejor descritos para los motores de búsqueda",
+        "pl": "Cotygodniowe godziny otwarcia parków i artykuły historyczne są teraz lepiej opisane dla wyszukiwarek",
+        "pt": "Os horários semanais dos parques e os artigos de história estão agora melhor descritos para os motores de busca"
+      }
+    },
+    {
+      "version": "6.1.8",
+      "releasedAt": "2026-12-22",
+      "labels": {
+        "fr": "Les pages horaires, tarifs et météo affichent les vraies infos du parc, et la liste des parcs annonce sa couverture réelle",
+        "en": "Opening hours, pricing and weather pages now show each park's real details, and the park list states its real coverage",
+        "de": "Öffnungszeiten, Preise und Wetter zeigen jetzt die echten Parkdaten, und die Parkliste nennt ihre tatsächliche Abdeckung",
+        "nl": "Openingstijden, prijzen en weer tonen nu de echte parkgegevens, en de parkenlijst vermeldt haar werkelijke dekking",
+        "it": "Orari, prezzi e meteo mostrano ora i dati reali di ogni parco, e l'elenco dei parchi indica la sua copertura reale",
+        "es": "Los horarios, precios y el tiempo muestran ahora los datos reales de cada parque, y la lista de parques indica su cobertura real",
+        "pl": "Godziny otwarcia, ceny i pogoda pokazują teraz prawdziwe dane każdego parku, a lista parków podaje jej rzeczywisty zasięg",
+        "pt": "Horários, preços e meteorologia mostram agora os dados reais de cada parque, e a lista de parques indica a sua cobertura real"
+      }
+    },
+    {
+      "version": "6.1.5",
+      "releasedAt": "2026-12-22",
+      "labels": {
+        "fr": "Correctif de fiabilité de l'historique des parcs",
+        "en": "Reliability fix for park history",
+        "de": "Zuverlässigkeitskorrektur für die Parkgeschichte",
+        "nl": "Betrouwbaarheidscorrectie voor de parkgeschiedenis",
+        "it": "Correzione di affidabilità per la storia dei parchi",
+        "es": "Corrección de fiabilidad para el historial de los parques",
+        "pl": "Poprawka niezawodności historii parków",
+        "pt": "Correção de fiabilidade do histórico dos parques"
+      }
+    },
+    {
+      "version": "6.1.7",
+      "releasedAt": "2026-12-22",
+      "labels": {
+        "fr": "Renforcement de la sécurité des dépendances du site",
+        "en": "Stronger security for the site dependencies",
+        "de": "Mehr Sicherheit für die Abhängigkeiten der Website",
+        "nl": "Sterkere beveiliging voor de afhankelijkheden van de site",
+        "it": "Sicurezza rafforzata per le dipendenze del sito",
+        "es": "Seguridad reforzada para las dependencias del sitio",
+        "pl": "Wzmocnione bezpieczeństwo zależności serwisu",
+        "pt": "Segurança reforçada para as dependências do site"
+      }
+    },
     {
       "version": "6.1.4",
       "releasedAt": "2026-12-22",

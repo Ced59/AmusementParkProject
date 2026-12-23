@@ -1,4 +1,5 @@
 import { ImageCategory } from '@app/models/images/image-category';
+import { ParkOpeningHoursWeeklyRule } from '@app/models/parks/park-opening-hours';
 import { ParkType } from '@app/models/parks/park-type';
 import { ParkStatus } from '@app/models/parks/park-status';
 import { RatingSummary } from '@app/models/ratings/rating.models';
@@ -73,6 +74,7 @@ export interface ParkDetailViewModel {
   openingHoursLink: string[] | null;
   pricingLink: string[] | null;
   hasOpeningHoursData: boolean;
+  openingHoursWeeklyRules: ParkOpeningHoursWeeklyRule[];
   hasWeatherForecast: boolean;
   primaryPhoto: ParkDetailPhotoViewModel | null;
   identityRows: ParkDetailInfoRowViewModel[];

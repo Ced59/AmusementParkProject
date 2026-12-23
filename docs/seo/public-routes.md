@@ -158,7 +158,7 @@ Aucune extension n'est emise sur une URL hors sitemap ou sur une sous-page (mete
 
 Le decoupage en fichiers de 1 000 URL est inchange ; le re-decoupage a la volee conserve la declaration du namespace image. Limites protocole (50 000 URL et 50 Mio par fichier) tres loin d'etre atteintes : mesure du 19 decembre 2026, un fichier `park-items` de 1 000 URL pese 277 Kio avant extension et environ 450 Kio apres.
 
-Extension video : **non emise a ce stade**. Les videos publiques existent (9 videos publiees, pages de lecture dediees deja au sitemap) avec titres localises dans les 8 langues, miniatures et URL d'integration, mais **aucune description** (ni simple ni localisee), alors que `video:description` est un champ requis de l'extension video Google. Conception prete a activer des que les descriptions reelles sont saisies : `video:video` sur l'URL de la page de lecture, `video:player_loc` = URL d'integration, `video:thumbnail_loc` = miniature (ou binaire public de l'image miniature), `video:title` et `video:description` localises dans la langue de la page, `video:duration` et `video:publication_date` quand ils existent. Aucune description ne doit etre generee depuis le titre.
+Extension video : **emise depuis la 6.1.0**. Les descriptions des 8 videos publiees (7 rattachees a des elements du Le Fleury, 1 a Phantasialand) ont ete saisies dans les 8 langues via le park data editor le 22 decembre 2026, ce qui a debloque l'extension : `video:video` est emis dans les fichiers `park-item-videos` du snapshot, sur les URL des pages de lecture, avec `video:title` et `video:description` localises dans la langue de la page, `video:player_loc` = URL d'integration, `video:thumbnail_loc` = miniature, `video:duration` et `video:publication_date` quand ils existent. Verification publique apres la regeneration du snapshot du 22 decembre 2026 : 64 entrees `video:video` (8 videos x 8 langues) dans `park-item-videos` ; `park-videos` ne porte aucune entree video, aucune video n'etant rattachee au niveau parc. La portee linguistique suit la regle du workflow du park data editor : liste de langues vide = toutes langues (videos sans parole, cas des 8 videos actuelles), liste explicite restreinte pour les videos avec parole ou commentaire. Aucune description n'est generee depuis le titre.
 
 ## Deploiement du lot extensions medias des sitemaps
 
@@ -184,4 +184,56 @@ Regles appliquees par cette PR :
 - **JSON-LD accueil** : la page d'accueil publie en plus `WebSite` (nom, URL racine, langue) et `Organization` (nom, URL racine, logo par defaut). Aucun `sameAs` : aucune URL sociale verifiee n'est portee par le code frontal.
 - **JSON-LD fiche parc** : le document du parc gagne `image` quand une photo principale (ou l'image sociale fournie par la page) existe, avec l'URL publique du binaire, la meme que celle declaree par l'extension image des sitemaps (la variante social-preview reste reservee aux balises Open Graph). Toujours aucune donnee inventee : pas d'`openingHoursSpecification` a ce stade, le contrat SEO de la page horaires ne transporte pas encore les regles hebdomadaires structurees.
 
-Suite du lot (PR suivantes) : harmonisation des titres et descriptions des sous-pages parc (horaires, tarifs, meteo, photos, elements, zones) et des pages pays/listes, puis JSON-LD avance (`openingHoursSpecification` depuis les regles hebdomadaires reelles, `Article` complet).
+Suite du lot (PR suivantes) : harmonisation des titres et descriptions des sous-pages parc (horaires, tarifs, meteo, photos, elements, zones) et des pages pays/listes — livree par la PR 2 ci-dessous — puis JSON-LD avance (`openingHoursSpecification` depuis les regles hebdomadaires reelles, `Article` complet).
+
+## Lot marque, titres et taux de clic — PR 2 (sous-pages parc et listes)
+
+Objectif : etendre le standard de la PR 1 aux sous-pages parc et aux listes publiques, en enrichissant les descriptions des seules donnees reelles de chaque page. Aucun compteur d'URL ne change ; les regles d'indexation, de canonical et de hreflang sont inchangees, et **aucune regeneration du snapshot sitemap n'est requise**.
+
+Regles appliquees par cette PR :
+
+- **Separateur et format de titre unifies** : toutes les sous-pages parc (horaires, tarifs, meteo, elements, page « fonctionnalite indisponible ») utilisent le separateur ` — ` et le format entite d'abord `Nom du parc : intention — Amusement Parks Fun`, avec le meme plafond de 78 caracteres que la fiche parc. Quand le titre complet depasse le plafond, une forme courte est utilisee (elements : `Nom du parc : attractions et spectacles`), puis le libelle est tronque proprement. Les titres statiques des listes (parcs, constructeurs) utilisent aussi ` — `.
+- **Horaires** : la description annonce la prochaine ouverture reelle quand elle est connue (premier jour ouvert a venir du calendrier charge, avec sa plage horaire quand elle tient dans la limite de 160 caracteres, sans la plage sinon). Sans jour ouvert connu, la description generique s'applique, sans rien annoncer.
+- **Tarifs** : la description gagne, dans cet ordre et seulement si les offres existent, le prix d'admission le plus bas reel (plus bas prix en ligne ou au guichet des offres d'entree, formate dans la devise publiee), la mention des pass annuels, puis celle des offres de parking. Chaque ajout n'est fait que s'il tient dans la limite de 160 caracteres, pour ne jamais couper une phrase.
+- **Meteo** : le titre annonce le nombre reel de jours de prevision charges ; la description gagne les temperatures du jour (minimale et maximale reelles de la premiere journee chargee) quand elles existent.
+- **Elements du parc** : le titre passe au format entite d'abord avec forme courte de repli ; la description annonce le nombre reel d'elements repertories quand la page le connait, sinon la description generique.
+- **Zones et photos** : deja au standard (separateur ` — `, entite en tete, compteurs reels portes par les descriptions) ; aucun changement.
+- **Liste des parcs** : quand la page validee connait sa couverture reelle (nombre total de parcs et nombre de pays visibles), la description l'annonce (`287 parcs d'attractions, parcs aquatiques et zoos dans 42 pays : ...`, exemple FR) ; sinon, description generique amelioree au standard d'intention de l'accueil, sans vocabulaire d'interface (« parcs visibles »). Il n'existe pas de page pays dediee dans le repertoire public : la couverture pays est portee par cette liste.
+- **Pages pays** : aucune route pays n'existe ; rien a harmoniser a ce stade (le lot 7 du plan SEO prevoit la creation de landings pays/region/categorie).
+
+Exemples FR (avant → apres) :
+
+| Page | Avant | Apres |
+|---|---|---|
+| Horaires | `Dates et horaires de Parc Demo - Amusement Parks Fun` | `Parc Demo : dates et horaires — Amusement Parks Fun`, description + `Prochaine ouverture : samedi 4 juillet.` quand le calendrier la connait |
+| Tarifs | `Tarifs et billets de Parc Démo - Amusement Parks Fun` | `Parc Démo : tarifs et billets — Amusement Parks Fun`, description + `Billets dès 49 €. Les pass annuels sont aussi détaillés.` quand les offres existent |
+| Meteo | `Météo de Parc Demo - Amusement Parks Fun` | `Parc Demo : météo à 7 jours — Amusement Parks Fun`, description + `Aujourd'hui : 12 °C à 22 °C.` quand la prevision du jour existe |
+| Elements | `Attractions, spectacles, restaurants et boutiques à Parc Démo — Amusement Parks Fun` | `Parc Démo : attractions et spectacles — Amusement Parks Fun` (forme courte, plafond 78), description + nombre reel d'elements |
+| Liste des parcs | description « Parcours les parcs visibles, ... » | description de couverture reelle quand les compteurs sont connus |
+
+Suite du lot (PR suivante) : JSON-LD avance (`openingHoursSpecification` depuis les regles hebdomadaires reelles, `Article` complet) — livree par la PR 3 ci-dessous.
+
+## Lot marque, titres et taux de clic — PR 3 (JSON-LD avance)
+
+Objectif : completer les donnees structurees des deux pages a plus forte valeur du site, toujours depuis les seules donnees reelles. Aucun compteur d'URL ne change ; les regles d'indexation, de canonical et de hreflang sont inchangees, et **aucune regeneration du snapshot sitemap n'est requise**.
+
+- **JSON-LD fiche parc, `openingHoursSpecification`** : le document du parc gagne une specification par regle hebdomadaire reelle et par plage horaire. La chaine de donnees est celle de la page horaires : le calendrier charge par la fiche parc transporte ses `weeklyRules` (jours de semaine, plages, fermeture), la facade les expose sur le modele de vue de la fiche, et le service SEO les convertit. Regles de conversion, sans aucune donnee inventee :
+  - seules les regles ouvertes (`isClosed` faux) avec au moins un jour reconnu et une plage aux heures valides (`HH:mm`, secondes acceptees) produisent une specification ; les jours sont normalises en noms anglais canoniques, dedupliques et remis dans l'ordre de la semaine ; les regles sont triees par leur `sortOrder` ;
+  - une fermeture apres minuit (`closesNextDay`) est emise avec ses heures telles quelles, schema.org ne portant pas ce drapeau ;
+  - un parc qui n'est pas ouvert aux visiteurs ne publie aucune specification ;
+  - un parc qui n'a que des dates ponctuelles (jours calcules, exceptions de dates) sans regle hebdomadaire exploitable ne publie **aucune** specification : plutot rien qu'une regularite hebdomadaire deduite de dates qui ne la prouvent pas.
+- **JSON-LD article d'histoire, `Article` complet** : le document gagne `author` et `publisher`, l'`Organization` du site deja publiee sur l'accueil par la PR 1 (meme nom, meme URL racine ; logo en `ImageObject` pour l'editeur), et `mainEntityOfPage` sur l'URL canonique de l'article. Correction de semantique des dates au passage : `datePublished` et `dateModified` sont desormais les horodatages reels du systeme (`createdAtUtc` et `updatedAtUtc` de l'evenement porteur de l'article). L'ancien `datePublished` etait la date historique racontee par l'article, completee au 1er du mois ou de l'annee quand elle etait partielle : un article racontant une ouverture de 1987 se declarait publie en 1987, ce qui est faux. L'image reste emise quand elle existe, inchangee.
+
+Exemple, fiche parc avec regles hebdomadaires reelles (lundi-vendredi 9 h 30-19 h, week-end 10 h-18 h) :
+
+| Avant | Apres |
+|---|---|
+| document parc sans `openingHoursSpecification` | `openingHoursSpecification` : `[{ "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:30", "closes": "19:00" }, { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday", "Sunday"], "opens": "10:00", "closes": "18:00" }]` |
+
+Exemple, article d'histoire racontant un evenement de 1987, enregistre le 1er janvier 2026 et modifie le 2 janvier 2026 :
+
+| Avant | Apres |
+|---|---|
+| `"datePublished": "1987-05-20T00:00:00.000Z"`, ni `author` ni `publisher` | `"datePublished": "2026-01-01T00:00:00Z"`, `"dateModified": "2026-01-02T00:00:00Z"`, `author` et `publisher` = `Organization` « Amusement Parks Fun » |
+
+Le lot 5 est termine avec cette PR (PR 1 fondation marque et fiche parc, PR 2 sous-pages et listes, PR 3 JSON-LD avance).
