@@ -91,7 +91,8 @@ export class ParkDetailStateFacade {
         this.hasHistorySignal(),
         currentSummary.hasCurrentPricing === true,
         this.openingHoursStateStore.isReady(),
-        this.weatherStateStore.isReady()
+        this.weatherStateStore.isReady(),
+        this.openingHoursStateStore.data()?.weeklyRules ?? []
       );
     });
   });

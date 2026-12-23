@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 
 import { Park } from '@app/models/parks/park';
+import { ParkOpeningHoursTimeRange, ParkOpeningHoursWeeklyRule } from '@app/models/parks/park-opening-hours';
 import { ParkStatus } from '@app/models/parks/park-status';
 import { ParkItem } from '@app/models/parks/park-item';
 import { StandaloneAttraction } from '@app/models/standalone-attractions/standalone-attraction';
@@ -3771,8 +3772,73 @@ export class SeoService {
       };
     }
 
+    const openingHoursSpecifications: unknown[] = this.buildOpeningHoursSpecifications(park);
+    if (openingHoursSpecifications.length > 0) {
+      parkJsonLd['openingHoursSpecification'] = openingHoursSpecifications;
+    }
+
     jsonLd.push(parkJsonLd);
     return jsonLd;
+  }
+
+  private buildOpeningHoursSpecifications(park: ParkDetailViewModel): unknown[] {
+    if (!park.isOpenToVisitors) {
+      return [];
+    }
+
+    const rules: ParkOpeningHoursWeeklyRule[] = [...(park.openingHoursWeeklyRules ?? [])]
+      .sort((left: ParkOpeningHoursWeeklyRule, right: ParkOpeningHoursWeeklyRule): number => left.sortOrder - right.sortOrder);
+    const specifications: unknown[] = [];
+
+    for (const rule of rules) {
+      if (rule.isClosed) {
+        continue;
+      }
+
+      const daysOfWeek: string[] = this.normalizeOpeningHoursDaysOfWeek(rule.daysOfWeek);
+      if (daysOfWeek.length === 0) {
+        continue;
+      }
+
+      const timeRanges: ParkOpeningHoursTimeRange[] = rule.timeRanges ?? [];
+      for (const range of timeRanges) {
+        const opens: string | null = this.normalizeOpeningHoursTime(range.opensAt);
+        const closes: string | null = this.normalizeOpeningHoursTime(range.closesAt);
+        if (!opens || !closes) {
+          continue;
+        }
+
+        specifications.push({
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: daysOfWeek,
+          opens,
+          closes
+        });
+      }
+    }
+
+    return specifications;
+  }
+
+  private normalizeOpeningHoursDaysOfWeek(daysOfWeek: string[] | null | undefined): string[] {
+    const canonicalDays: string[] = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const matched: Set<string> = new Set<string>();
+
+    for (const value of daysOfWeek ?? []) {
+      const normalized: string | undefined = canonicalDays.find(
+        (day: string): boolean => day.toLowerCase() === (value ?? '').trim().toLowerCase()
+      );
+      if (normalized) {
+        matched.add(normalized);
+      }
+    }
+
+    return canonicalDays.filter((day: string): boolean => matched.has(day));
+  }
+
+  private normalizeOpeningHoursTime(value: string | null | undefined): string | null {
+    const normalized: string = (value ?? '').trim();
+    return /^\d{2}:\d{2}(:\d{2})?$/.test(normalized) ? normalized : null;
   }
 
 
@@ -3905,14 +3971,30 @@ export class SeoService {
   private buildHistoryArticleJsonLd(article: HistoryArticlePageViewModel, url: string, description: string): unknown {
     const canonicalUrl: string = this.canonicalUrlService.buildCanonicalFromCurrentUrl(url);
     const contextLabel: string | null = this.resolveHistoryArticleContextLabel(article, false);
+    const siteUrl: string = this.canonicalUrlService.buildAbsoluteUrl('/');
     const articleJsonLd: Record<string, unknown> = {
       '@context': 'https://schema.org',
       '@type': 'Article',
       headline: article.title,
       description,
       url: canonicalUrl,
-      datePublished: this.resolveHistoryEventDatePublished(article),
+      mainEntityOfPage: canonicalUrl,
+      datePublished: article.event.createdAtUtc,
       dateModified: article.event.updatedAtUtc,
+      author: {
+        '@type': 'Organization',
+        name: SITE_NAME,
+        url: siteUrl
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: SITE_NAME,
+        url: siteUrl,
+        logo: {
+          '@type': 'ImageObject',
+          url: this.canonicalUrlService.buildAbsoluteUrl(DEFAULT_SOCIAL_IMAGE_PATH)
+        }
+      },
       about: contextLabel ?? article.ownerName
     };
 
@@ -4082,12 +4164,6 @@ export class SeoService {
     if (!names.some((existingValue: string): boolean => existingValue.toLocaleLowerCase() === normalizedValue.toLocaleLowerCase())) {
       names.push(normalizedValue);
     }
-  }
-
-  private resolveHistoryEventDatePublished(article: HistoryArticlePageViewModel): string {
-    const month: number = article.event.month ?? 1;
-    const day: number = article.event.day ?? 1;
-    return new Date(Date.UTC(article.event.year, month - 1, day)).toISOString();
   }
 
   private resolveHistoryBreadcrumbLabel(language: string, ownerName: string): string {

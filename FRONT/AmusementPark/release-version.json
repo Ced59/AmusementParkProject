@@ -1,6 +1,20 @@
 {
-  "version": "6.1.8",
+  "version": "6.1.9",
   "history": [
+    {
+      "version": "6.1.9",
+      "releasedAt": "2026-12-23",
+      "labels": {
+        "fr": "Les horaires hebdomadaires des parcs et les articles d'histoire sont mieux décrits aux moteurs de recherche",
+        "en": "Parks' weekly opening hours and history articles are now better described to search engines",
+        "de": "Die wöchentlichen Öffnungszeiten der Parks und die Geschichtsartikel sind jetzt für Suchmaschinen besser beschrieben",
+        "nl": "De wekelijkse openingstijden van parken en de geschiedenisartikelen zijn nu beter beschreven voor zoekmachines",
+        "it": "Gli orari di apertura settimanali dei parchi e gli articoli di storia sono ora descritti meglio per i motori di ricerca",
+        "es": "Los horarios semanales de los parques y los artículos de historia están ahora mejor descritos para los motores de búsqueda",
+        "pl": "Cotygodniowe godziny otwarcia parków i artykuły historyczne są teraz lepiej opisane dla wyszukiwarek",
+        "pt": "Os horários semanais dos parques e os artigos de história estão agora melhor descritos para os motores de busca"
+      }
+    },
     {
       "version": "6.1.8",
       "releasedAt": "2026-12-22",
