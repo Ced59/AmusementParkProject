@@ -4,16 +4,18 @@ import apf.mobile.infrastructure.pack.local.LocalPackSqliteConnection
 
 /** In-memory fake of the session database connection for common tests.
  * It implements only the exact SQL surface of [SqliteVisitSessionStore],
- * including the partial-unique-index rule (one open session) and the
- * UNIQUE(session_id, gesture_id) ride rule, so the double-start, gesture
- * dedup and kill/recovery behaviour is proven without a real SQLite
- * engine; the real engines are covered by CI on Android/iOS. */
+ * including the partial-unique-index rule (one open session), the
+ * UNIQUE(session_id, gesture_id) journal rule and the v2 -> v3 copy of
+ * ride rows into the journal as `ride` entries, so the double-start,
+ * gesture dedup, migration and kill/recovery behaviour is proven without
+ * a real SQLite engine; the real engines are covered by CI on Android/iOS. */
 internal class FakeVisitSqliteConnection : LocalPackSqliteConnection {
     override val readOnly: Boolean = false
     var userVersion = 0
     var applicationId = 0
     val rows = mutableListOf<MutableList<String?>>()
     val rideRows = mutableListOf<MutableList<String?>>()
+    val journalRows = mutableListOf<MutableList<String?>>()
     private var inTransaction = false
 
     override fun execute(sql: String, args: List<Any?>) {
@@ -44,6 +46,26 @@ internal class FakeVisitSqliteConnection : LocalPackSqliteConnection {
             sql.startsWith("DELETE FROM visit_ride") -> {
                 check(rideRows.removeAll { it[0] == args[0] }) { "visit_ride_missing" }
             }
+            // v2 -> v3 migration copy: every ride row becomes a journal
+            // entry of kind `ride`, columns reordered (kind inserted).
+            sql.startsWith("INSERT INTO visit_journal") && sql.contains("SELECT") -> {
+                rideRows.forEach { ride ->
+                    journalRows += mutableListOf(
+                        ride[0], ride[1], ride[2], ride[3], "ride", ride[4], ride[5])
+                }
+            }
+            sql.startsWith("INSERT INTO visit_journal") -> {
+                check(journalRows.none { it[0] == args[0] }) { "visit_entry_pk" }
+                check(journalRows.none { it[1] == args[1] && it[6] == args[6] }) { "visit_entry_gesture" }
+                journalRows += args.map { it?.toString() }.toMutableList()
+            }
+            sql.startsWith("DELETE FROM visit_journal") -> {
+                check(journalRows.removeAll { it[0] == args[0] }) { "visit_entry_missing" }
+            }
+            sql.startsWith("UPDATE visit_journal") -> {
+                val row = journalRows.first { it[0] == args[1] }
+                row[5] = args[0]?.toString()
+            }
             else -> error("fake_sql:$sql")
         }
     }
@@ -53,6 +75,21 @@ internal class FakeVisitSqliteConnection : LocalPackSqliteConnection {
         sql == "PRAGMA application_id" -> listOf(listOf(applicationId.toString()))
         sql == "PRAGMA quick_check(1)" -> listOf(listOf("ok"))
         sql.startsWith("SELECT name FROM sqlite_master") -> emptyList()
+        sql.contains("FROM visit_journal") && sql.contains("SELECT COUNT(*)") ->
+            listOf(listOf(journalRows.count { it[1] == args[0] }.toString()))
+        sql.contains("FROM visit_journal") && sql.contains("gesture_id=?") ->
+            journalRows.filter { it[1] == args[0] && it[6] == args[1] }.map { it.toList() }
+        sql.contains("FROM visit_journal") && sql.contains("WHERE id=?") ->
+            journalRows.filter { it[0] == args[0] }.map { it.toList() }
+        sql.contains("FROM visit_journal") && sql.contains("ORDER BY rowid") ->
+            // ORDER BY rowid: plain insertion order; the store sorts
+            // on the parsed instant itself, never on the stored TEXT.
+            journalRows.filter { it[1] == args[0] }.map { it.toList() }
+        sql.contains("FROM visit_journal") ->
+            // Any other journal listing sorts the TEXT column
+            // lexicographically, stable for equal instants.
+            journalRows.filter { it[1] == args[0] }
+                .sortedBy { it[5] }.map { it.toList() }
         sql.contains("FROM visit_ride") && sql.contains("SELECT COUNT(*)") ->
             listOf(listOf(rideRows.count { it[1] == args[0] }.toString()))
         sql.contains("FROM visit_ride") && sql.contains("gesture_id=?") ->
@@ -72,6 +109,7 @@ internal class FakeVisitSqliteConnection : LocalPackSqliteConnection {
         inTransaction = true
         val snapshot = rows.map { it.toMutableList() }
         val rideSnapshot = rideRows.map { it.toMutableList() }
+        val journalSnapshot = journalRows.map { it.toMutableList() }
         val versionSnapshot = userVersion
         val appIdSnapshot = applicationId
         try {
@@ -81,6 +119,8 @@ internal class FakeVisitSqliteConnection : LocalPackSqliteConnection {
             rows += snapshot
             rideRows.clear()
             rideRows += rideSnapshot
+            journalRows.clear()
+            journalRows += journalSnapshot
             userVersion = versionSnapshot
             applicationId = appIdSnapshot
             throw failure

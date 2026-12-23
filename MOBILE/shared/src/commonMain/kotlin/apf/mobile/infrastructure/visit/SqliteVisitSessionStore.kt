@@ -1,6 +1,7 @@
 package apf.mobile.infrastructure.visit
 
-import apf.mobile.domain.VisitRide
+import apf.mobile.domain.VisitEntryKind
+import apf.mobile.domain.VisitJournalEntry
 import apf.mobile.domain.VisitSession
 import apf.mobile.domain.VisitSessionState
 import apf.mobile.domain.VisitTarget
@@ -14,11 +15,15 @@ import kotlin.time.Instant
  * delete a session, and this database is never inside a pack scope.
  *
  * Schema is versioned with `PRAGMA user_version`: v0 empty -> v1 sessions
- * (IMP-027), v1 -> v2 additive ride occurrences (IMP-029). Migrations only
- * ever ADD: a v1 database keeps its session rows untouched and gains the
- * empty `visit_ride` table. Known limit: a rollback build that only knows
- * v1 refuses a v2 database (its store requires `user_version = 1`); full
- * downgrade/integrity handling is IMP-032 territory. A partial unique
+ * (IMP-027), v1 -> v2 additive ride occurrences (IMP-029), v2 -> v3
+ * journal entries (IMP-030). Migrations only ever ADD: a v1 database
+ * keeps its session rows untouched and gains the empty `visit_ride`
+ * table; a v2 database keeps its ride rows untouched in `visit_ride` and
+ * gains `visit_journal`, pre-filled by copying every ride occurrence as
+ * an entry of kind `ride` — the journal is conserved, never rewritten in
+ * place, and no non-ride entry can ever appear from the copy. Known
+ * limit: a rollback build that only knows an older schema refuses a v3
+ * database; full downgrade/integrity handling is IMP-032 territory. A partial unique
  * index on a constant expression guarantees at most one non-finished
  * session in the database itself, and every write runs in a transaction
  * that commits before the caller can announce it.
@@ -34,17 +39,27 @@ internal class SqliteVisitSessionStore(private val db: LocalPackSqliteConnection
             db.transaction {
                 schemaV1.forEach { db.execute(it) }
                 schemaV2.forEach { db.execute(it) }
+                schemaV3.forEach { db.execute(it) }
             }
         } else if (version == "1") {
-            // Additive v1 -> v2: existing sessions are preserved as-is.
+            // Additive v1 -> v2 -> v3: existing sessions are preserved
+            // as-is; the journal starts empty.
             db.transaction {
                 schemaV2.forEach { db.execute(it) }
+                schemaV3.forEach { db.execute(it) }
+            }
+        } else if (version == "2") {
+            // Additive v2 -> v3: sessions and ride rows are preserved
+            // as-is; every ride occurrence is copied into the journal as
+            // an entry of kind `ride` (IMP-030).
+            db.transaction {
+                schemaV3.forEach { db.execute(it) }
             }
         }
         require(db.query("PRAGMA application_id", maximumRows = 1) == listOf(listOf(APPLICATION_ID.toString()))) {
             "visit_schema"
         }
-        require(db.query("PRAGMA user_version", maximumRows = 1) == listOf(listOf("2"))) { "visit_schema" }
+        require(db.query("PRAGMA user_version", maximumRows = 1) == listOf(listOf("3"))) { "visit_schema" }
         require(db.query("PRAGMA quick_check(1)", maximumRows = 1) == listOf(listOf("ok"))) { "visit_integrity" }
     }
 
@@ -104,70 +119,115 @@ internal class SqliteVisitSessionStore(private val db: LocalPackSqliteConnection
         return next
     }
 
-    /** All ride occurrences of [sessionId], chronological (insertion
-     * order breaks ties so two rides in the same second stay stable). */
-    fun rides(sessionId: String): List<VisitRide> =
-        db.query("$rideSelectSql WHERE session_id=? ORDER BY occurred_at_utc, rowid", listOf(sessionId), 4096)
-            .map(::decodeRide)
+    /** All journal entries of [sessionId], in true chronological
+     * order. The stored TEXT must not decide that order: [Instant]'s
+     * text form emits a variable-width fraction (none, 3, 6 or 9
+     * digits) and '.' sorts before 'Z', so the text of 10:00:00.500
+     * sorts BEFORE 10:00:00 although it is the later instant — a
+     * corrected whole-second timestamp would then jump after a
+     * fractional recording and an undo-last could target the wrong
+     * entry. Rows are therefore fetched in insertion (rowid) order and
+     * sorted on the parsed instant; the sort is stable, so insertion
+     * order still breaks ties between equal instants. New entry writes
+     * also use the fixed-width [toStoredText] form, which keeps the
+     * stored text itself chronological for any other reader. */
+    fun entries(sessionId: String): List<VisitJournalEntry> =
+        db.query("$entrySelectSql WHERE session_id=? ORDER BY rowid", listOf(sessionId), 4096)
+            .map(::decodeEntry)
+            .sortedBy { it.occurredAtUtc }
 
-    fun rideById(id: String): VisitRide? =
-        db.query("$rideSelectSql WHERE id=? LIMIT 2", listOf(id), 1).singleOrNull()?.let(::decodeRide)
+    fun entryById(id: String): VisitJournalEntry? =
+        db.query("$entrySelectSql WHERE id=? LIMIT 2", listOf(id), 1).singleOrNull()?.let(::decodeEntry)
 
-    fun rideByGesture(sessionId: String, gestureId: String): VisitRide? =
-        db.query("$rideSelectSql WHERE session_id=? AND gesture_id=? LIMIT 2",
-            listOf(sessionId, gestureId), 1).singleOrNull()?.let(::decodeRide)
+    fun entryByGesture(sessionId: String, gestureId: String): VisitJournalEntry? =
+        db.query("$entrySelectSql WHERE session_id=? AND gesture_id=? LIMIT 2",
+            listOf(sessionId, gestureId), 1).singleOrNull()?.let(::decodeEntry)
 
-    /** Number of stored ride occurrences of [sessionId] (test support). */
-    fun rideCount(sessionId: String): Int =
-        db.query("SELECT COUNT(*) FROM visit_ride WHERE session_id=? LIMIT 1", listOf(sessionId), 1)
-            .singleOrNull()?.singleOrNull()?.toIntOrNull() ?: error("visit_ride_count")
+    /** Number of stored journal entries of [sessionId] (test support). */
+    fun entryCount(sessionId: String): Int =
+        db.query("SELECT COUNT(*) FROM visit_journal WHERE session_id=? LIMIT 1", listOf(sessionId), 1)
+            .singleOrNull()?.singleOrNull()?.toIntOrNull() ?: error("visit_entry_count")
 
     /**
-     * Inserts [ride] in one transaction. When the same gesture was already
-     * recorded for the session (replay of one tap), returns the stored
-     * occurrence unchanged instead of inserting: the store-level dedup,
+     * Inserts [entry] in one transaction. When the same gesture was
+     * already recorded for the session (replay of one tap), returns the
+     * stored entry unchanged instead of inserting: the store-level dedup,
      * also enforced by the UNIQUE(session_id, gesture_id) constraint if
      * two writers race. The commit happens before any return.
      */
-    fun insertRide(ride: VisitRide): VisitRide {
-        ride.validate()
-        var stored: VisitRide? = null
+    fun insertEntry(entry: VisitJournalEntry): VisitJournalEntry {
+        entry.validate()
+        var stored: VisitJournalEntry? = null
         db.transaction {
-            val existing = rideByGesture(ride.sessionId, ride.gestureId)
+            val existing = entryByGesture(entry.sessionId, entry.gestureId)
             if (existing != null) {
                 stored = existing
             } else {
                 db.execute(
-                    "INSERT INTO visit_ride VALUES (?,?,?,?,?,?)",
-                    listOf(ride.id, ride.sessionId, ride.itemId, ride.itemName,
-                        ride.occurredAtUtc.toString(), ride.gestureId))
-                stored = ride
+                    "INSERT INTO visit_journal VALUES (?,?,?,?,?,?,?)",
+                    listOf(entry.id, entry.sessionId, entry.itemId, entry.itemName,
+                        entry.kind.stored, entry.occurredAtUtc.toStoredText(), entry.gestureId))
+                stored = entry
             }
         }
         return checkNotNull(stored)
     }
 
-    /** Deletes exactly the occurrence [id]; an unknown ID is an error and
-     * deletes nothing. Returns the removed occurrence. */
-    fun deleteRide(id: String): VisitRide {
-        var removed: VisitRide? = null
+    /** Deletes exactly the entry [id]; an unknown ID is an error and
+     * deletes nothing. Returns the removed entry. */
+    fun deleteEntry(id: String): VisitJournalEntry {
+        var removed: VisitJournalEntry? = null
         db.transaction {
-            val existing = rideById(id) ?: error("visit_ride_missing")
-            db.execute("DELETE FROM visit_ride WHERE id=?", listOf(id))
+            val existing = entryById(id) ?: error("visit_entry_missing")
+            db.execute("DELETE FROM visit_journal WHERE id=?", listOf(id))
             removed = existing
         }
         return checkNotNull(removed)
     }
 
-    private fun decodeRide(row: List<String?>): VisitRide {
-        require(row.size == 6) { "visit_ride_row" }
-        return VisitRide(
-            id = requireNotNull(row[0]) { "visit_ride_row" },
-            sessionId = requireNotNull(row[1]) { "visit_ride_row" },
-            itemId = requireNotNull(row[2]) { "visit_ride_row" },
-            itemName = requireNotNull(row[3]) { "visit_ride_row" },
-            occurredAtUtc = Instant.parse(requireNotNull(row[4]) { "visit_ride_row" }),
-            gestureId = requireNotNull(row[5]) { "visit_ride_row" },
+    /** Persists a time correction of [expected]; refuses to overwrite an
+     * entry that changed since it was read (same discipline as [update]). */
+    fun updateEntryTime(expected: VisitJournalEntry, next: VisitJournalEntry): VisitJournalEntry {
+        next.validate()
+        require(expected.id == next.id && expected.sessionId == next.sessionId &&
+            expected.kind == next.kind && expected.gestureId == next.gestureId) { "visit_entry_identity" }
+        db.transaction {
+            val stored = entryById(expected.id) ?: error("visit_entry_missing")
+            require(stored == expected) { "visit_entry_changed" }
+            db.execute(
+                "UPDATE visit_journal SET occurred_at_utc=? WHERE id=?",
+                listOf(next.occurredAtUtc.toStoredText(), next.id))
+        }
+        return next
+    }
+
+    /** Canonical stored form of a journal entry instant: ISO-8601 UTC
+     * with a fixed nine-digit fraction. [Instant.toString] drops the
+     * fraction when it is zero and shortens it otherwise (3 or 6
+     * digits), which makes the TEXT order differ from the chronological
+     * order ('.' sorts before 'Z', and a shorter fraction that is a
+     * prefix of a longer one compares by the following 'Z'); padding
+     * every fraction to the same width keeps the two orders identical.
+     * No precision is lost — the padding only appends zeros — and
+     * [Instant.parse] reads both the padded and the legacy forms. */
+    private fun Instant.toStoredText(): String {
+        val text = toString()
+        val dot = text.indexOf('.')
+        if (dot < 0) return text.dropLast(1) + ".000000000Z"
+        val fraction = text.substring(dot + 1, text.lastIndex)
+        return text.substring(0, dot + 1) + fraction.padEnd(9, '0') + "Z"
+    }
+
+    private fun decodeEntry(row: List<String?>): VisitJournalEntry {
+        require(row.size == 7) { "visit_entry_row" }
+        return VisitJournalEntry(
+            id = requireNotNull(row[0]) { "visit_entry_row" },
+            sessionId = requireNotNull(row[1]) { "visit_entry_row" },
+            itemId = requireNotNull(row[2]) { "visit_entry_row" },
+            itemName = requireNotNull(row[3]) { "visit_entry_row" },
+            kind = requireNotNull(VisitEntryKind.fromStored(row[4])) { "visit_entry_row" },
+            occurredAtUtc = Instant.parse(requireNotNull(row[5]) { "visit_entry_row" }),
+            gestureId = requireNotNull(row[6]) { "visit_entry_row" },
         ).also { it.validate() }
     }
 
@@ -213,12 +273,11 @@ internal class SqliteVisitSessionStore(private val db: LocalPackSqliteConnection
             "PRAGMA user_version = 1",
         )
 
-        private const val rideSelectSql =
-            "SELECT id,session_id,item_id,item_name,occurred_at_utc,gesture_id FROM visit_ride"
-
         // IMP-029: ride occurrences. UNIQUE(session_id, gesture_id) is the
         // durable dedup of one intentional tap; distinct gestures of the
         // same item stay distinct rows (two intentional rides count twice).
+        // Kept in the schema chain: a v2 database holds its rides here and
+        // the v3 step copies them into the journal, table untouched.
         private val schemaV2 = listOf(
             "CREATE TABLE visit_ride (\n" +
                 "    id TEXT PRIMARY KEY,\n" +
@@ -231,6 +290,31 @@ internal class SqliteVisitSessionStore(private val db: LocalPackSqliteConnection
                 ")",
             "CREATE INDEX visit_ride_by_session ON visit_ride (session_id, occurred_at_utc)",
             "PRAGMA user_version = 2",
+        )
+
+        private const val entrySelectSql =
+            "SELECT id,session_id,item_id,item_name,kind,occurred_at_utc,gesture_id FROM visit_journal"
+
+        // IMP-030: the journal. Every entry carries its explicit kind;
+        // the CHECK keeps a stored kind inside the locally recordable
+        // typology, and only kind `ride` ever feeds the ride counter.
+        // The copy from `visit_ride` stamps every pre-IMP-030 occurrence
+        // as `ride`, which is exactly what it was recorded as.
+        private val schemaV3 = listOf(
+            "CREATE TABLE visit_journal (\n" +
+                "    id TEXT PRIMARY KEY,\n" +
+                "    session_id TEXT NOT NULL,\n" +
+                "    item_id TEXT NOT NULL CHECK (length(item_id) BETWEEN 1 AND 96),\n" +
+                "    item_name TEXT NOT NULL CHECK (length(item_name) BETWEEN 1 AND 200),\n" +
+                "    kind TEXT NOT NULL CHECK (kind IN ('ride','show','meal','shop','service')),\n" +
+                "    occurred_at_utc TEXT NOT NULL,\n" +
+                "    gesture_id TEXT NOT NULL,\n" +
+                "    UNIQUE (session_id, gesture_id)\n" +
+                ")",
+            "CREATE INDEX visit_journal_by_session ON visit_journal (session_id, occurred_at_utc)",
+            "INSERT INTO visit_journal (id, session_id, item_id, item_name, kind, occurred_at_utc, gesture_id)\n" +
+                "    SELECT id, session_id, item_id, item_name, 'ride', occurred_at_utc, gesture_id FROM visit_ride",
+            "PRAGMA user_version = 3",
         )
     }
 }
