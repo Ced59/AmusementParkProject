@@ -236,6 +236,7 @@ type SsrPageResponseStatus =
   | 'STALE'
   | 'WARMUP-STALE'
   | 'SSR-UNCACHED'
+  | 'SSR-REDIRECT'
   | 'SSR-BOT-UNAVAILABLE'
   | 'SSR-BOT-CACHE-ONLY-MISS'
   | 'CSR-CACHE-MISS-FALLBACK'
@@ -649,6 +650,17 @@ export function app(): express.Express {
 
     scheduleSsrRender(() => renderSsrHtmlWithSeoReadyRetries(renderHtml, res, statusCode, req.originalUrl), req.originalUrl)
       .then((html: string) => {
+        // The application signals a permanent redirect by setting a 301
+        // status and a Location header during rendering (wrong entity slug
+        // on an otherwise valid page). Answer the redirect itself: the
+        // rendered HTML is discarded and never cached under the wrong URL.
+        const redirectLocation: string | number | string[] | undefined = res.getHeader('Location');
+        if (res.statusCode === 301 && typeof redirectLocation === 'string' && redirectLocation.length > 0) {
+          recordPageResponse(req, 'SSR-REDIRECT', cacheKey);
+          res.redirect(301, redirectLocation);
+          return;
+        }
+
         if (cacheKey !== null
           && cacheGenerationAtRenderStart !== null
           && res.statusCode >= 200
@@ -3439,6 +3451,11 @@ function containsAuthenticationCookie(req: Request): boolean {
 }
 
 function redirectRootToPreferredLanguage(req: Request, res: Response, next: NextFunction): void {
+  // The root answer depends on the language preference cookie (redirect to
+  // the preferred home page, or the language selector without one): shared
+  // caches must key on it.
+  appendVaryHeader(res, 'Cookie');
+
   const language: string | null = resolveLanguagePreferenceCookie(req.headers.cookie);
   if (language === null) {
     next();

@@ -1,6 +1,20 @@
 {
-  "version": "6.1.9",
+  "version": "6.1.11",
   "history": [
+    {
+      "version": "6.1.11",
+      "releasedAt": "2026-12-23",
+      "labels": {
+        "fr": "Les liens partagés vers les parcs gardent leur visibilité et les anciennes adresses mènent à la bonne page",
+        "en": "Shared park links keep their visibility and old addresses lead to the right page",
+        "de": "Geteilte Parklinks behalten ihre Sichtbarkeit und alte Adressen führen zur richtigen Seite",
+        "nl": "Gedeelde parklinks behouden hun zichtbaarheid en oude adressen leiden naar de juiste pagina",
+        "it": "I link condivisi ai parchi mantengono la loro visibilità e i vecchi indirizzi portano alla pagina giusta",
+        "es": "Los enlaces compartidos a los parques mantienen su visibilidad y las direcciones antiguas llevan a la página correcta",
+        "pl": "Udostępnione linki do parków zachowują swoją widoczność, a stare adresy prowadzą do właściwej strony",
+        "pt": "As ligações partilhadas para os parques mantêm a sua visibilidade e os endereços antigos levam à página certa"
+      }
+    },
     {
       "version": "6.1.9",
       "releasedAt": "2026-12-23",

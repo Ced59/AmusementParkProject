@@ -32,4 +32,9 @@ describe('public sitemap locations', () => {
     expect(resolvePublicSitemapLocation(convertToParamMap({ node: 'parks', sort: 'random' })).isValid).toBe(false);
     expect(resolvePublicSitemapLocation(convertToParamMap({ arbitrary: 'value' })).isValid).toBe(false);
   });
+
+  it('keeps tracking parameters transparent for validity', () => {
+    expect(resolvePublicSitemapLocation(convertToParamMap({ node: 'parks', utm_source: 'mail', fbclid: 'abc' })))
+      .toEqual({ nodeIds: ['parks'], page: 1, isValid: true });
+  });
 });

@@ -50,6 +50,9 @@ import { SeoRoutePolicyService } from './seo-route-policy.service';
 import { normalizeSeoDescription, normalizeSeoText, truncateSeoText } from './seo-text.utils';
 import { buildPublicSitemapCanonicalUrl, resolvePublicSitemapSeoCopy } from './public-sitemap-seo.helpers';
 import { PublicDirectoryKind, buildPublicDirectoryPagePath, resolvePublicDirectoryLocation } from '@shared/utils/routing/public-directory-location';
+import { resolveSlugRedirectPath } from '@shared/utils/routing/public-slug-redirect.helpers';
+import { extractSignificantQueryString } from '@shared/utils/routing/public-tracking-query-params';
+import { SsrRedirectService } from '../ssr/ssr-redirect.service';
 import { resolvePaginationLabels } from '@shared/utils/pagination/pagination-labels';
 import { ParkItemSchemaType, resolveParkItemSchemaType } from './park-item-schema-type';
 
@@ -2036,6 +2039,7 @@ export class SeoService {
     private readonly hreflangService: HreflangService,
     private readonly jsonLdService: JsonLdService,
     private readonly routePolicy: SeoRoutePolicyService,
+    private readonly ssrRedirectService: SsrRedirectService,
     @Inject(DOCUMENT) private readonly document: Document
   ) {
   }
@@ -2117,7 +2121,7 @@ export class SeoService {
     }
 
     if (staticRouteKey) {
-      const isIndexableStaticPage: boolean = !this.hasQueryString(url);
+      const isIndexableStaticPage: boolean = !this.hasSignificantQueryString(url);
       const routeData: SeoRouteData = this.buildStaticRouteData(
         staticRouteKey,
         language,
@@ -2416,7 +2420,7 @@ export class SeoService {
     const locationLabel: string = this.buildLocalizedLocationLabel(park, normalizedLanguage);
     const titleSuffix: string = locationLabel ? ` — ${locationLabel}` : '';
     const description: string = copy.description(parkName, locationLabel, totalImages);
-    const isIndexable: boolean = !this.hasQueryString(url) && isParkImageGalleryPageIndexable();
+    const isIndexable: boolean = !this.hasSignificantQueryString(url) && isParkImageGalleryPageIndexable();
 
     this.apply({
       title: `${copy.titlePrefix} ${parkName}${titleSuffix} — ${SITE_NAME}`,
@@ -2450,7 +2454,7 @@ export class SeoService {
     const titleContext: string = [parkName, locationLabel].filter((value: string) => value.length > 0).join(' — ');
     const titleSuffix: string = titleContext ? ` — ${titleContext}` : '';
     const description: string = copy.description(itemName, parkName, locationLabel, totalImages);
-    const isIndexable: boolean = !this.hasQueryString(url) && isParkItemImageGalleryPageIndexable();
+    const isIndexable: boolean = !this.hasSignificantQueryString(url) && isParkItemImageGalleryPageIndexable();
 
     this.apply({
       title: `${copy.titlePrefix} ${itemName}${titleSuffix} — ${SITE_NAME}`,
@@ -2482,7 +2486,7 @@ export class SeoService {
     const locationLabel: string = this.buildLocalizedLocationLabel(park, normalizedLanguage);
     const titleSuffix: string = locationLabel ? ` — ${locationLabel}` : '';
     const description: string = copy.description(parkName, locationLabel, totalVideos);
-    const isIndexable: boolean = !this.hasQueryString(url) && isCollectionIndexable(totalVideos);
+    const isIndexable: boolean = !this.hasSignificantQueryString(url) && isCollectionIndexable(totalVideos);
 
     this.apply({
       title: `${copy.titlePrefix} ${parkName}${titleSuffix} — ${SITE_NAME}`,
@@ -2520,7 +2524,7 @@ export class SeoService {
     const titleContext: string = [parkName, locationLabel].filter((value: string) => value.length > 0).join(' — ');
     const titleSuffix: string = titleContext ? ` — ${titleContext}` : '';
     const description: string = copy.description(itemName, parkName, locationLabel, totalVideos);
-    const isIndexable: boolean = !this.hasQueryString(url) && isCollectionIndexable(totalVideos);
+    const isIndexable: boolean = !this.hasSignificantQueryString(url) && isCollectionIndexable(totalVideos);
 
     this.apply({
       title: `${copy.titlePrefix} ${itemName}${titleSuffix} — ${SITE_NAME}`,
@@ -2562,7 +2566,7 @@ export class SeoService {
       id: thread.parkId,
       name: thread.parkName ?? targetName
     } as Park;
-    const isIndexable: boolean = !this.hasQueryString(url) && isCommentThreadIndexable(thread.comments.length);
+    const isIndexable: boolean = !this.hasSignificantQueryString(url) && isCommentThreadIndexable(thread.comments.length);
     const jsonLd: unknown = thread.targetType === 'ParkItem'
       ? this.buildParkItemSubpageBreadcrumbJsonLd(
         { id: thread.targetId, parkId: thread.parkId, name: targetName } as ParkItem,
@@ -2672,7 +2676,7 @@ export class SeoService {
         ? copy.titlePrefix
         : copy.officialTitlePrefix
       : copy.interactiveTitlePrefix;
-    const isIndexable: boolean = !this.hasQueryString(url) && isParkMapPageIndexable();
+    const isIndexable: boolean = !this.hasSignificantQueryString(url) && isParkMapPageIndexable();
 
     this.apply({
       title: `${titlePrefix} ${parkName}${titleSuffix} — ${SITE_NAME}`,
@@ -2702,7 +2706,7 @@ export class SeoService {
     const normalizedParkName: string = this.normalizeOptionalText(parkName) ?? copy.parkFallback;
     const title: string = this.buildParkSubpageTitle(copy.title(normalizedParkName), copy.shortTitle(normalizedParkName));
     const description: string = copy.description(normalizedParkName, totalItems);
-    const isIndexable: boolean = !this.hasQueryString(url) && isParkItemListPageIndexable();
+    const isIndexable: boolean = !this.hasSignificantQueryString(url) && isParkItemListPageIndexable();
 
     this.apply({
       title,
@@ -2743,7 +2747,7 @@ export class SeoService {
         this.formatSeoTemperatureLabel(summary.todayMaxCelsius))
       : null;
     const description: string = this.appendSeoDescriptionFragment(baseDescription, todaySentence);
-    const isIndexable: boolean = !this.hasQueryString(url) && isWeatherForecastIndexable(totalDays);
+    const isIndexable: boolean = !this.hasSignificantQueryString(url) && isWeatherForecastIndexable(totalDays);
 
     this.apply({
       title,
@@ -2794,7 +2798,7 @@ export class SeoService {
           copy.nextOpeningSentence(nextOpenDateLabel, null));
       }
     }
-    const isIndexable: boolean = !this.hasQueryString(url)
+    const isIndexable: boolean = !this.hasSignificantQueryString(url)
       && isParkOpeningHoursIndexable(hasScheduleData ?? totalDays > 0);
 
     this.apply({
@@ -2839,7 +2843,7 @@ export class SeoService {
     if (summary && summary.parkingOfferCount > 0) {
       description = this.appendSeoDescriptionFragment(description, copy.parkingSentence);
     }
-    const isIndexable: boolean = !this.hasQueryString(url) && offerCount > 0;
+    const isIndexable: boolean = !this.hasSignificantQueryString(url) && offerCount > 0;
 
     this.apply({
       title,
@@ -2920,7 +2924,7 @@ export class SeoService {
     const indexableLanguages: string[] = indexableZoneCountByLanguage
       ? resolveIndexableParkZoneListLanguages(indexableZoneCountByLanguage, allLanguages)
       : (isParkZoneListIndexable(indexableZoneCount ?? zoneCount) ? allLanguages : []);
-    const isIndexable: boolean = !this.hasQueryString(url) && indexableLanguages.includes(normalizedLanguage);
+    const isIndexable: boolean = !this.hasSignificantQueryString(url) && indexableLanguages.includes(normalizedLanguage);
 
     this.apply({
       title,
@@ -2958,7 +2962,7 @@ export class SeoService {
     const indexableLanguages: string[] = zoneDescriptionLengthByLanguage
       ? resolveIndexableParkZoneLanguages(totalItems, zoneDescriptionLengthByLanguage, allLanguages)
       : (isParkZoneIndexable(totalItems, zoneDescriptionLength) ? allLanguages : []);
-    const isIndexable: boolean = !this.hasQueryString(url) && indexableLanguages.includes(normalizedLanguage);
+    const isIndexable: boolean = !this.hasSignificantQueryString(url) && indexableLanguages.includes(normalizedLanguage);
 
     this.apply({
       title,
@@ -3000,7 +3004,7 @@ export class SeoService {
       reference.descriptionLengthByLanguage ?? {},
       SEO_LANGUAGES.map((language: SeoLanguageDefinition): string => language.language)
     );
-    const isIndexable: boolean = !this.hasQueryString(url) && indexableLanguages.includes(normalizedLanguage);
+    const isIndexable: boolean = !this.hasSignificantQueryString(url) && indexableLanguages.includes(normalizedLanguage);
 
     this.apply({
       title: `${copy.title(referenceName, kindLabel)} — ${SITE_NAME}`,
@@ -3038,7 +3042,7 @@ export class SeoService {
         SEO_LANGUAGES.map((language: SeoLanguageDefinition): string => language.language)
       )
       : [];
-    const isIndexable: boolean = !this.hasQueryString(url) && indexableLanguages.includes(normalizedLanguage);
+    const isIndexable: boolean = !this.hasSignificantQueryString(url) && indexableLanguages.includes(normalizedLanguage);
 
     this.apply({
       title,
@@ -3099,7 +3103,7 @@ export class SeoService {
       ? []
       : timeline.summaryLengthsByLanguage
         ? resolveIndexableHistoryTimelineLanguages(totalEvents, timeline.summaryLengthsByLanguage, url, allLanguages)
-        : (!this.hasQueryString(url) && isCollectionIndexable(totalEvents) ? allLanguages : []);
+        : (!this.hasSignificantQueryString(url) && isCollectionIndexable(totalEvents) ? allLanguages : []);
     const isIndexable: boolean = indexableLanguages.includes(normalizedLanguage);
 
     this.apply({
@@ -3638,7 +3642,29 @@ export class SeoService {
   }
 
   private resolveSeoUrl(url: string, canonicalPath: string | null | undefined): string {
-    return this.normalizeOptionalText(canonicalPath) ?? url;
+    const resolvedCanonicalPath: string | null = this.normalizeOptionalText(canonicalPath);
+
+    if (resolvedCanonicalPath !== null) {
+      // A requested URL that differs from the canonical URL only by a wrong
+      // entity slug is answered with a permanent redirect to the canonical
+      // URL during server rendering, instead of a 200 duplicate. The
+      // content-changing query parameters of the requested URL (history
+      // month/day, pagination, filters...) are preserved on the redirect
+      // target, because they select the rendered content; tracking
+      // parameters are dropped.
+      const slugRedirectPath: string | null = resolveSlugRedirectPath(url, resolvedCanonicalPath);
+
+      if (slugRedirectPath !== null) {
+        const redirectUrl: string = this.canonicalUrlService.buildAbsoluteUrl(slugRedirectPath);
+        const significantQueryString: string | null = extractSignificantQueryString(url);
+
+        this.ssrRedirectService.setPermanentRedirect(
+          significantQueryString !== null ? `${redirectUrl}?${significantQueryString}` : redirectUrl
+        );
+      }
+    }
+
+    return resolvedCanonicalPath ?? url;
   }
 
   private buildParkItemSpecSummary(detail: ParkItemDetailViewModel): string {
@@ -5022,8 +5048,8 @@ export class SeoService {
     return this.routePolicy.isFilteredPublicParkRoute(url);
   }
 
-  private hasQueryString(url: string): boolean {
-    return this.routePolicy.hasQueryString(url);
+  private hasSignificantQueryString(url: string): boolean {
+    return this.routePolicy.hasSignificantQueryString(url);
   }
 
   private getPathSegments(url: string): string[] {

@@ -15,20 +15,20 @@ describe('SSR route status helpers', () => {
     expect(resolveSsrRouteStatusCode(url + '/extra')).toBe(404);
   });
 
-  it.each(['/fr/parks', '/fr/parks?page=1', '/en/parks?page=2', '/pl/parks?page=99'])('defers valid parks page metadata to Angular: %s', url => {
+  it.each(['/fr/parks', '/fr/parks?page=1', '/en/parks?page=2', '/pl/parks?page=99', '/fr/parks?utm_source=mail', '/fr/parks?page=2&utm_source=mail&fbclid=abc'])('defers valid parks page metadata to Angular: %s', url => {
     expect(resolveXRobotsTagHeader(url)).toBeNull();
     expect(resolveSsrRouteStatusCode(url)).toBe(200);
   });
 
-  it.each(['/fr/parks?page=0', '/fr/parks?page=02', '/fr/parks?page=1&page=2', '/fr/parks?page=2&size=18', '/fr/parks?utm_source=mail'])('does not extend indexability to other parks queries: %s', url => {
+  it.each(['/fr/parks?page=0', '/fr/parks?page=02', '/fr/parks?page=1&page=2', '/fr/parks?page=2&size=18', '/fr/parks?utm_source=mail&search=parc'])('does not extend indexability to other parks queries: %s', url => {
     expect(resolveXRobotsTagHeader(url)).toBe('noindex, follow');
   });
-  it.each(['/fr/manufacturers', '/fr/manufacturers?page=1', '/en/manufacturers?page=2', '/pl/manufacturers?page=99'])('defers valid manufacturers page metadata to Angular: %s', url => {
+  it.each(['/fr/manufacturers', '/fr/manufacturers?page=1', '/en/manufacturers?page=2', '/pl/manufacturers?page=99', '/fr/manufacturers?utm_medium=social'])('defers valid manufacturers page metadata to Angular: %s', url => {
     expect(resolveXRobotsTagHeader(url)).toBeNull();
     expect(resolveSsrRouteStatusCode(url)).toBe(200);
   });
 
-  it.each(['/fr/manufacturers?page=0', '/fr/manufacturers?page=02', '/fr/manufacturers?page=1&page=2', '/fr/manufacturers?page=2&size=18', '/fr/manufacturers?utm_source=mail'])('does not extend indexability to other manufacturers queries: %s', url => {
+  it.each(['/fr/manufacturers?page=0', '/fr/manufacturers?page=02', '/fr/manufacturers?page=1&page=2', '/fr/manufacturers?page=2&size=18'])('does not extend indexability to other manufacturers queries: %s', url => {
     expect(resolveXRobotsTagHeader(url)).toBe('noindex, follow');
   });
   it.each([404, 503])('keeps manufacturers errors excluded with status %s', status => {
@@ -68,12 +68,30 @@ describe('SSR route status helpers', () => {
     expect(resolveSsrRouteStatusCode('/route-inconnue')).toBe(404);
   });
 
-  it('keeps unsupported language code redirects successful', () => {
-    expect(resolveSsrRouteStatusCode('/zz/home')).toBe(200);
+  it('marks unsupported language prefixes as 404, including case variants', () => {
+    expect(resolveSsrRouteStatusCode('/zz/home')).toBe(404);
     expect(resolveSsrRouteStatusCode('/zz/page-qui-nexiste-pas-123456')).toBe(
-      200,
+      404,
     );
-    expect(shouldApplyNoindexFollowHeader('/zz/home')).toBe(false);
+    expect(resolveSsrRouteStatusCode('/FR/home')).toBe(404);
+    expect(resolveSsrRouteStatusCode('/Fr/parks')).toBe(404);
+    expect(shouldApplyNoindexFollowHeader('/zz/home')).toBe(true);
+  });
+
+  it('keeps tracking-only queries transparent on public pages and the root', () => {
+    expect(resolveXRobotsTagHeader('/fr/park/123/parc-test?utm_source=mail&fbclid=abc')).toBeNull();
+    expect(resolveXRobotsTagHeader('/fr/home?utm_campaign=noel&gclid=xyz')).toBeNull();
+    expect(resolveXRobotsTagHeader('/?utm_source=mail')).toBeNull();
+    expect(resolveXRobotsTagHeader('/fr/park/123/parc-test?utm_source=mail&foo=bar')).toBe('noindex, follow');
+    expect(resolveXRobotsTagHeader('/?page=2')).toBe('noindex, follow');
+  });
+
+  it('serves park history comparison pages with a noindex directive instead of a 404', () => {
+    const url: string = '/fr/park/123/parc-test/history/compare/2020/2024';
+
+    expect(resolveSsrRouteStatusCode(url)).toBe(200);
+    expect(isSsrNotFoundRoute(url)).toBe(false);
+    expect(resolveXRobotsTagHeader(url)).toBe('noindex, follow');
   });
 
   it('marks explicit not found pages as 404', () => {

@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 
 import { SeoService } from './seo.service';
+import { SsrRedirectService } from '../ssr/ssr-redirect.service';
 import { ParkDetailViewModel } from '@features/public/parks/models/park-detail-view.model';
 import { ParkReferenceDetailViewModel } from '@features/public/parks/models/park-reference-detail-view.model';
 import {
@@ -116,6 +117,62 @@ describe('SeoService', () => {
       expect.objectContaining({ position: 3, name: 'Résultats', item: 'http://localhost:4200/fr/park-fit/results' }),
       expect.objectContaining({ position: 4, name: 'Comparaison', item: 'http://localhost:4200/fr/park-fit/compare' })
     ]);
+  });
+
+  it('requests a permanent redirect when the requested park slug is wrong', () => {
+    const parkId = '81643366-3581-44a0-8b9b-78d5dcd513cf';
+    const park: ParkDetailViewModel = buildParkDetail({ name: 'Europa-Park' });
+    const redirectSpy = vi.spyOn(TestBed.inject(SsrRedirectService), 'setPermanentRedirect');
+
+    service.applyParkDetailSeo(park, 'fr', `/fr/park/${parkId}/slug-faux`, `/fr/park/${parkId}/europa-park`);
+
+    expect(redirectSpy).toHaveBeenCalledTimes(1);
+    expect(redirectSpy).toHaveBeenCalledWith(`http://localhost:4200/fr/park/${parkId}/europa-park`);
+  });
+
+  it('preserves content query parameters on the slug redirect of a historical snapshot', () => {
+    const parkId = '81643366-3581-44a0-8b9b-78d5dcd513cf';
+    const redirectSpy = vi.spyOn(TestBed.inject(SsrRedirectService), 'setPermanentRedirect');
+
+    service.applyParkHistoricalSnapshotSeo(
+      'Europa-Park en 2024',
+      'Description du snapshot.',
+      'Europa-Park',
+      true,
+      `/fr/park/${parkId}/slug-faux/history/2024?month=6&day=15`,
+      `/fr/park/${parkId}/europa-park/history/2024`
+    );
+
+    expect(redirectSpy).toHaveBeenCalledTimes(1);
+    expect(redirectSpy).toHaveBeenCalledWith(
+      `http://localhost:4200/fr/park/${parkId}/europa-park/history/2024?month=6&day=15`
+    );
+  });
+
+  it('drops tracking parameters from the slug redirect target while keeping content ones', () => {
+    const parkId = '81643366-3581-44a0-8b9b-78d5dcd513cf';
+    const park: ParkDetailViewModel = buildParkDetail({ name: 'Europa-Park' });
+    const redirectSpy = vi.spyOn(TestBed.inject(SsrRedirectService), 'setPermanentRedirect');
+
+    service.applyParkDetailSeo(
+      park,
+      'fr',
+      `/fr/park/${parkId}/slug-faux?utm_source=mail&page=2`,
+      `/fr/park/${parkId}/europa-park`
+    );
+
+    expect(redirectSpy).toHaveBeenCalledTimes(1);
+    expect(redirectSpy).toHaveBeenCalledWith(`http://localhost:4200/fr/park/${parkId}/europa-park?page=2`);
+  });
+
+  it('does not request a redirect when the requested park slug is already canonical', () => {
+    const parkId = '81643366-3581-44a0-8b9b-78d5dcd513cf';
+    const park: ParkDetailViewModel = buildParkDetail({ name: 'Europa-Park' });
+    const redirectSpy = vi.spyOn(TestBed.inject(SsrRedirectService), 'setPermanentRedirect');
+
+    service.applyParkDetailSeo(park, 'fr', `/fr/park/${parkId}/europa-park?utm_source=mail`, `/fr/park/${parkId}/europa-park`);
+
+    expect(redirectSpy).not.toHaveBeenCalled();
   });
 
   it('uses the park primary photo as the Open Graph image', () => {
@@ -2714,13 +2771,16 @@ describe('SeoService', () => {
     expect(readCanonicalHref()).toBeNull();
   });
 
-  it('keeps a clean canonical for validated tracking variants without granting indexability', () => {
+  it('treats a tracking variant of a validated parks page as the page itself', () => {
     service.applyParkListSeo('fr', '/fr/parks?page=2&utm_source=mail', 2);
     expect(readCanonicalHref()).toBe('http://localhost:4200/fr/parks?page=2');
     expect(readMetaContent('meta[property="og:url"]')).toBe('http://localhost:4200/fr/parks?page=2');
-    expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
+    expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
     expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
-    expect(readJsonLdScripts()).toEqual([]);
+    expect(readJsonLdScripts()[0]).toMatchObject({
+      '@type': 'BreadcrumbList',
+      itemListElement: [expect.objectContaining({ item: 'http://localhost:4200/fr/home' }), expect.objectContaining({ item: 'http://localhost:4200/fr/parks' }), expect.objectContaining({ item: 'http://localhost:4200/fr/parks?page=2' })]
+    });
   });
 
   it.each(['fr', 'en', 'de', 'nl', 'it', 'es', 'pl', 'pt'])('gives validated manufacturers page 2 its own canonical in %s', language => {
@@ -2747,13 +2807,16 @@ describe('SeoService', () => {
     expect(readCanonicalHref()).toBeNull();
   });
 
-  it('keeps a clean canonical for validated tracking variants without granting indexability', () => {
+  it('treats a tracking variant of a validated manufacturers page as the page itself', () => {
     service.applyManufacturersListSeo('fr', '/fr/manufacturers?page=2&utm_source=mail', 2);
     expect(readCanonicalHref()).toBe('http://localhost:4200/fr/manufacturers?page=2');
     expect(readMetaContent('meta[property="og:url"]')).toBe('http://localhost:4200/fr/manufacturers?page=2');
-    expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
+    expect(readMetaContent('meta[name="robots"]')).toBe('index,follow');
     expect(documentRef.head.querySelectorAll('link[rel="alternate"]')).toHaveLength(0);
-    expect(readJsonLdScripts()).toEqual([]);
+    expect(readJsonLdScripts()[0]).toMatchObject({
+      '@type': 'BreadcrumbList',
+      itemListElement: [expect.objectContaining({ item: 'http://localhost:4200/fr/home' }), expect.objectContaining({ item: 'http://localhost:4200/fr/manufacturers' }), expect.objectContaining({ item: 'http://localhost:4200/fr/manufacturers?page=2' })]
+    });
   });
 
   it('applies noindex map metadata to public park map pages', () => {

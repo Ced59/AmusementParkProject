@@ -75,7 +75,7 @@ Le format observé sur une fiche de référence riche fournit un seuil de vigila
 - description du parc : viser environ 280 à 500 mots visibles dans la langue de rédaction, avec au moins 3 intertitres `<h2>` spécifiques et 5 paragraphes `<p>` développés ;
 - description d’un parkItem publiable : viser environ 120 à 200 mots visibles dans la langue de rédaction, avec au moins 2 intertitres `<h2>` spécifiques et 3 paragraphes `<p>` développés ;
 - conserver la même hiérarchie, les mêmes faits et une profondeur comparable dans les huit langues ; une langue naturellement plus compacte peut compter moins de mots, mais aucun axe ni paragraphe ne doit disparaître ;
-- pour une zone ou une entité réellement peu documentée, un format plus court reste possible seulement après recherche, sans remplissage, avec la limite consignée dans le registre des lacunes.
+**Format court.** Les bandes de longueur sont des signaux d'audit, jamais des objectifs. Quand la matière documentée d'une entité est mince, le format court est un format complet : il ne constitue ni une lacune ni une exception, il n'a pas à être justifié par une recherche supplémentaire et il ne se compense pas par des paragraphes généraux. Le critère n'est pas le nombre de mots mais le test de la phrase « pleine » : chaque phrase doit contenir au moins un élément nommable — un fait, un objet, un lieu, un geste, un nom propre — propre à l'entité. Une phrase qui échoue à ce test se supprime ; elle ne se remplace pas par une autre phrase générale. Une fiche courte dont toutes les phrases sont pleines est livrable en l'état ; une fiche dans la bande dont une phrase est vide ne l'est pas.
 
 Ces nombres sont des signaux d’audit. Atteindre 120 mots avec des généralités, répéter une idée ou étirer une phrase reste un échec éditorial. À l’inverse, une exception sourcée et précisément justifiée vaut mieux qu’un texte artificiel.
 
@@ -88,6 +88,8 @@ La description d’une vidéo est courte mais spécifique : elle dit ce que la v
 Le titre localisé, le type déclaré (`OnRide`, `OffRide`, `Walkthrough`, …) et le rattachement (le parc ou l’élément filmé) doivent décrire la même vidéo ; toute incohérence entre ces trois signaux bloque le lot jusqu’à correction.
 
 ### Architecture éditoriale attendue
+
+**L'architecture est un défaut, pas un gabarit.** La structure ci-dessous sert de point de départ pour une fiche isolée. À l'intérieur d'un même parc, deux fiches ne doivent pas suivre le même plan : mêmes angles dans le même ordre (identité, puis expérience, puis mémoire, par exemple) valent clonage, même si aucune phrase n'est répétée. Varier l'ordre et le choix des angles d'une fiche à l'autre ; quand une fiche n'a de matière que pour un angle, elle garde cet angle seul plutôt que de rejouer le plan complet. Le contrôle anti-gabarit de l'étape 9 compare aussi les plans : la suite des angles de chaque fiche du parc est relevée et deux plans identiques bloquent le lot comme un paragraphe cloné.
 
 La structure visuelle peut rester cohérente d’une fiche à l’autre, mais chaque contenu développe des angles propres :
 
@@ -126,7 +128,11 @@ Cette charte s’applique à tout texte public produit dans les étapes suivante
 
 La règle porte sur chaque contenu, pas seulement sur les familles de doublons. Des phrases comme « appartient à l'univers de … et à l'identité du parc », « prolonge l'atmosphère de … par son architecture et son offre » ou leurs équivalents traduits ne décrivent pas la scène ni l'expérience : elles sont mécaniques même si elles n'apparaissent qu'une fois. Retirer le nom de l'entité et du land doit laisser une observation concrète, singulière et vérifiable ; sinon le texte est à réécrire.
 
+**Mots-valises.** Les mots qui résument sans montrer — présence, univers, promesse, ambiance, identité, atmosphère, prolonge, s'inscrit, complète, incarne — ne sont admis que si la même phrase nomme l'élément concret et vérifiable qui les justifie : un objet, un lieu, un nom propre, un fait. « Les étangs donnent au lieu une présence particulière » est interdit ; la phrase doit dire ce que les étangs font là (les pédalos y circulent, le mini-golf les borde) ou perdre le mot. Un mot-valise non ancré se réécrit ou se supprime, dans les huit langues.
+
 Une description ne déroule jamais la séquence d’un dispositif. Vitesse, durée, capacité, nombre de sièges ou de véhicules, détail du tracé, enchaînement des inversions, rotations, accélérations, retenues et principe de fonctionnement appartiennent aux champs structurés. Les convertir en phrases complètes ne les rend pas éditoriaux.
+
+**Nommer le type n'est pas de la technique.** Le type d'une attraction, dit dans les mots du visiteur — reverse bungee, mini grande roue, tour de chute, bateau à bascule, train de la mine — fait partie de ce que le visiteur voit et cherche ; il se nomme dès la première phrase de la fiche. Restent interdits dans la prose : les mesures chiffrées (vitesse, durée, capacité, nombre de sièges ou de véhicules) et l'enchaînement mécanique du dispositif. Une fiche qui ne dit jamais ce qu'est l'attraction, et ne parle que de sensations, échoue au même titre qu'une fiche technique.
 
 Un nom physique reste possible lorsqu’il désigne naturellement ce que le visiteur voit ou le sujet même du lieu : un train dans un chemin de fer, un bateau sur une rivière, des voies dans un diorama. En revanche, l’accumulation de termes comme « rails », « tracé », « structure », « véhicule », « siège », « rotation », « accélération » ou leurs équivalents traduits est un signal bloquant. Relire alors le paragraphe en retirant le nom de l’entité : s’il ne reste qu’une explication de mouvement ou de construction, le réécrire autour du décor, du récit, de l’atmosphère, des sensations et de l’héritage.
 
@@ -179,7 +185,9 @@ La présence de huit textes et de noms différents ne suffit pas. Avant Apply pu
 
 Un même fait peut naturellement employer un vocabulaire proche, mais deux entités distinctes ne doivent pas partager un paragraphe passe-partout. Les traductions allemande et néerlandaise, comme toutes les autres, ne peuvent pas servir de versions de secours plus génériques que le français ou l’anglais.
 
-Le détecteur automatisé de phrases ou longues séquences répétées est un filet de sécurité, pas une preuve de qualité. Avant chaque lot puis à l'étape 9, Codex relit **chaque champ public dans les huit langues** et atteste qu'aucune phrase ne pourrait être transférée à une autre entité par simple remplacement du nom, de la zone, de la catégorie ou du type d'offre.
+**Test de transférabilité, paragraphe par paragraphe.** Avant chaque `Preview`, l'opérateur applique le test à chaque paragraphe de chaque fiche du lot, pas au corpus en bloc : retirer le nom de l'entité ; si le paragraphe peut décrire une autre entité de même catégorie par simple remplacement du nom, il est réécrit avant `Preview`. Le résultat est consigné paragraphe par paragraphe dans le registre du lot (fiche, paragraphe, verdict : propre / réécrit). Une attestation globale du type « aucune phrase transférable » ne vaut pas contrôle et ne remplace pas ce relevé.
+
+**L'architecture est un défaut, pas un gabarit.** La structure ci-dessous sert de point de départ pour une fiche isolée. À l'intérieur d'un même parc, deux fiches ne doivent pas suivre le même plan : mêmes angles dans le même ordre (identité, puis expérience, puis mémoire, par exemple) valent clonage, même si aucune phrase n'est répétée. Varier l'ordre et le choix des angles d'une fiche à l'autre ; quand une fiche n'a de matière que pour un angle, elle garde cet angle seul plutôt que de rejouer le plan complet. Le contrôle anti-gabarit de l'étape 9 compare aussi les plans : la suite des angles de chaque fiche du parc est relevée et deux plans identiques bloquent le lot comme un paragraphe cloné.
 
 ## Règles par type de description
 

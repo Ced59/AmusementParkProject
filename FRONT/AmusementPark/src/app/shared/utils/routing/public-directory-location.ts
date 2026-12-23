@@ -1,5 +1,7 @@
 import type { ParamMap } from '@angular/router';
 
+import { isTrackingQueryParam } from './public-tracking-query-params';
+
 export const PUBLIC_PARKS_PAGE_SIZE = 9;
 export const PUBLIC_MANUFACTURERS_PAGE_SIZE = 24;
 export type PublicDirectoryKind = 'parks' | 'manufacturers';
@@ -17,7 +19,9 @@ export function resolvePublicDirectoryLocation(params: Pick<ParamMap, 'keys' | '
     && /^[1-9][0-9]{0,5}$/.test(rawPage)
     && Number.isSafeInteger(page);
 
-  return { page, isValid, isIndexable: isValid && params.keys.every(key => key === 'page') };
+  // Tracking parameters (utm_*, fbclid...) never change the directory
+  // content: they stay transparent for indexability, like an absent query.
+  return { page, isValid, isIndexable: isValid && params.keys.every(key => key === 'page' || isTrackingQueryParam(key)) };
 }
 
 export function buildPublicDirectoryPagePath(language: string, directory: PublicDirectoryKind, page: number): string {

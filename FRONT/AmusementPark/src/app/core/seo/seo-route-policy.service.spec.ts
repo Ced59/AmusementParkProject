@@ -49,6 +49,17 @@ describe('SeoRoutePolicyService', (): void => {
     expect(service.isFilteredPublicParkRoute('/fr/park/id/slug?ref=home')).toBe(
       false,
     );
+    expect(
+      service.isFilteredPublicParkRoute('/fr/park/id/slug/items?utm_source=mail&fbclid=abc'),
+    ).toBe(false);
+  });
+
+  it('treats only content parameters as significant query strings', (): void => {
+    expect(service.hasSignificantQueryString('/fr/park/id/slug')).toBe(false);
+    expect(service.hasSignificantQueryString('/fr/park/id/slug?utm_source=mail')).toBe(false);
+    expect(service.hasSignificantQueryString('/fr/park/id/slug?fbclid=abc&gclid=xyz')).toBe(false);
+    expect(service.hasSignificantQueryString('/fr/park/id/slug?page=2')).toBe(true);
+    expect(service.hasSignificantQueryString('/fr/park/id/slug?utm_source=mail&sort=date')).toBe(true);
   });
 
   it('resolves localized static routes and absolute URLs', (): void => {
