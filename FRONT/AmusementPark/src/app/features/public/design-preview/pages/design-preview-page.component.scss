@@ -59,7 +59,7 @@
 
 .design-preview__notice {
   border: 2px dashed currentColor;
-  border-radius: 1rem;
+  border-radius: var(--v2-radius-md);
   padding: 2rem;
   max-width: 65ch;
 }
