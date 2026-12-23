@@ -15,8 +15,15 @@ describe('public directory pagination URLs', () => {
     expect(resolvePublicDirectoryLocation(convertToParamMap({ page: ['1', '2'] })).isValid).toBe(false);
     expect(resolvePublicDirectoryLocation(convertToParamMap({ page: '2', search: 'parc' })))
       .toEqual({ page: 2, isValid: true, isIndexable: false });
+  });
+
+  it('keeps tracking parameters transparent for indexability', () => {
     expect(resolvePublicDirectoryLocation(convertToParamMap({ utm_source: 'newsletter' })))
-      .toEqual({ page: 1, isValid: true, isIndexable: false });
+      .toEqual({ page: 1, isValid: true, isIndexable: true });
+    expect(resolvePublicDirectoryLocation(convertToParamMap({ page: '2', utm_source: 'mail', fbclid: 'abc' })))
+      .toEqual({ page: 2, isValid: true, isIndexable: true });
+    expect(resolvePublicDirectoryLocation(convertToParamMap({ page: '2', utm_source: 'mail', search: 'parc' })))
+      .toEqual({ page: 2, isValid: true, isIndexable: false });
   });
 
   it('links page one to the directory root', () => {

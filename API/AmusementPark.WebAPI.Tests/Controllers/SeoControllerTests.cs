@@ -22,7 +22,7 @@ public sealed class SeoControllerTests
     [Theory]
     [InlineData("https://amusement-parks.fun")]
     [InlineData("https://amusement-parks.fun/")]
-    public void GetRobotsTxt_ShouldAdvertiseBothPublicSitemapsOnTheCanonicalOrigin(string publicBaseUrl)
+    public void GetRobotsTxt_ShouldAdvertiseOnlyTheSitemapIndexOnTheCanonicalOrigin(string publicBaseUrl)
     {
         SeoController controller = CreateController(new SeoSettings
         {
@@ -38,8 +38,8 @@ public sealed class SeoControllerTests
         Assert.Equal(new[]
         {
             "Sitemap: https://amusement-parks.fun/sitemap.xml",
-            "Sitemap: https://amusement-parks.fun/sitemap-static-fr.txt",
         }, sitemapLines);
+        Assert.DoesNotContain("sitemap-static-fr", content, StringComparison.Ordinal);
     }
 
     [Fact]

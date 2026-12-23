@@ -78,6 +78,11 @@ Langues servies : `en`, `fr`, `es`, `de`, `it`, `pl`, `nl`, `pt`.
 | Météo, horaires ou tarifs sans donnée publique | `noindex,follow` | Sous-page utile à la navigation mais sans contenu autonome exploitable. |
 | `/:lang/not-found` | `noindex,follow` | Page 404 publique. |
 | route wildcard publique | `noindex,follow` | Affiche la vraie page 404 publique. |
+| `/:lang/park/:id/:slug/history/compare/:fromYear/:toYear` | `noindex,follow` (HTTP 200) | Page de comparaison historique reelle et rendue, mais sans valeur SEO autonome : sa meta `noindex,follow` fait foi et l'en-tete `X-Robots-Tag` dit la meme chose. Elle ne repond plus 404. |
+| Segment de langue non supporte (`/:xx/...`, variantes de casse type `/:FR/...`) | HTTP 404, `noindex,follow` | Aucune page reelle sous ce prefixe : la page 404 publique est servie, jamais l'accueil anglais sous la mauvaise URL. |
+| Slug d'entite incorrect (fiche parc, zone, element, video, article d'histoire, reference, attraction autonome et leurs sous-pages) | HTTP 301 vers l'URL canonique | Quand l'URL demandee a exactement la meme forme que l'URL canonique et ne differe que par un slug suivant un identifiant d'entite, le serveur repond une redirection permanente vers l'URL canonique au lieu d'un 200 duplique ; les parametres d'URL qui changent le contenu (mois/jour, pagination, filtres) sont conserves sur la destination, les parametres de suivi sont abandonnes. Tout ecart de structure (sous-page, annee, page differente) ne redirige pas : le canonical pointe alors volontairement vers une autre page. |
+
+Precision sur les lignes `?*` du tableau : elles ne visent que les parametres qui changent reellement le contenu (filtres, tri, pagination non validee, options d'historique). Les parametres de suivi (`utm_*`, `fbclid`, `gclid` et les identifiants de clic equivalents) ne changent jamais le contenu : une URL qui ne porte que des parametres de suivi suit exactement la regle de la page sans query string (indexation, alternates hreflang, JSON-LD et canonical normaux, en meta comme en en-tete `X-Robots-Tag`).
 
 ## Routes privees / techniques non indexables
 
@@ -100,7 +105,7 @@ Langues servies : `en`, `fr`, `es`, `de`, `it`, `pl`, `nl`, `pt`.
 - Les pages publiques indexables dynamiques doivent etre rendues en SSR sur cache miss pour eviter que les robots ne voient uniquement le shell `<app-root>`.
 - Les pages privees recoivent `robots=noindex,nofollow`.
 - La page 404 publique recoit `robots=noindex,follow`.
-- `robots.txt` reference `/sitemap.xml`, autorise `/api/images/` et exclut le reste de `/api/`, admin et compte/auth.
+- `robots.txt` ne reference que `/sitemap.xml` (l'ancienne declaration du fichier texte `sitemap-static-fr.txt` est retiree ; le fichier lui-meme reste servi mais n'est plus annonce), autorise `/api/images/binary/` et exclut le reste de `/api/`.
 
 ## Deploiement du lot collections et meteo
 
@@ -237,3 +242,25 @@ Exemple, article d'histoire racontant un evenement de 1987, enregistre le 1er ja
 | `"datePublished": "1987-05-20T00:00:00.000Z"`, ni `author` ni `publisher` | `"datePublished": "2026-01-01T00:00:00Z"`, `"dateModified": "2026-01-02T00:00:00Z"`, `author` et `publisher` = `Organization` « Amusement Parks Fun » |
 
 Le lot 5 est termine avec cette PR (PR 1 fondation marque et fiche parc, PR 2 sous-pages et listes, PR 3 JSON-LD avance).
+
+## Lot URL et signaux propres (lot 6)
+
+Objectif : supprimer les signaux contradictoires ou dégradés que le site émettait sur ses propres URL, sans toucher aux seuils d'indexation des lots 1 à 3 ni aux titres et JSON-LD du lot 5. Aucun compteur d'URL ne change et **aucune régénération du snapshot sitemap n'est requise**.
+
+- **Paramètres de suivi transparents** : avant ce lot, toute query string sur une page publique connue forçait `X-Robots-Tag: noindex, follow` côté serveur et `noindex` en meta côté client, avec suppression des alternates hreflang et du JSON-LD — y compris pour un simple `?utm_source=...` ou `?fbclid=...` issu d'un partage. Désormais, seuls les paramètres qui changent réellement le contenu dégradent la page : pagination et filtres des annuaires et du plan du site (règles inchangées), options d'historique (`month`, `day`, `includeParkItems`), paramètres inconnus. La liste des paramètres de suivi transparents est partagée (`public-tracking-query-params.ts`) : préfixe `utm_` et identifiants de clic connus (`fbclid`, `gclid`, `dclid`, `gbraid`, `wbraid`, `msclkid`, `twclid`, `ttclid`, `li_fat_id`, `igshid`, `mc_cid`, `mc_eid`, `yclid`, `_yclid`, `gad_source`, `srsltid`). Elle gouverne les trois mêmes endroits qu'avant : l'en-tête SSR, les résolveurs de localisation des annuaires et du plan du site, et les portes d'indexabilité du service SEO.
+- **Slug incorrect : 301 au lieu de 200** : les pages d'entité connaissent leur URL canonique (construite depuis le nom réel de l'entité) et l'URL demandée. Quand les deux ont exactement la même forme et ne diffèrent que par un ou plusieurs slugs suivant un identifiant d'entité (UUID, ou GUID 32 hexadécimaux pour les vidéos), le rendu serveur signale une redirection permanente et le serveur répond `301` vers l'URL canonique, sans mettre la mauvaise URL en cache. La règle est volontairement étroite : un écart de structure ne redirige jamais — par exemple une sous-page dont la fonctionnalité est indisponible garde son canonical vers la fiche parc et son 200 en `noindex`. En navigation cliente (SPA), aucun déplacement n'est forcé : le canonical émis reste l'URL correcte. La destination de la redirection conserve les paramètres d'URL qui changent le contenu (mois/jour d'un snapshot historique, pagination, filtres...) : ils choisissent le contenu rendu, le visiteur redirigé doit recevoir le même contenu que celui demandé ; les paramètres de suivi, eux, sont abandonnés.
+- **Langue invalide : 404 au lieu de l'accueil anglais** : un segment de langue non supporté, y compris une variante de casse (`/FR/...`), servait l'accueil anglais en 200 sous la mauvaise URL. La garde de langue envoie désormais tout segment invalide vers la page 404 publique, et le statut SSR de ces URL est 404 dès le départ.
+- **robots.txt** : seule la déclaration `/sitemap.xml` subsiste ; la ligne `sitemap-static-fr.txt` est retirée (le fichier reste servi, il n'est plus annoncé).
+- **Comparaison historique réparée** : `history/compare/:fromYear/:toYear` répondait 404 alors que la page existe et se rend. La route est reconnue : HTTP 200, `noindex,follow` en meta et en en-tête, comme sa propre directive l'a toujours dit.
+- **Racine et `Vary: Cookie`** : la réponse de `/` dépend du cookie de préférence de langue (redirection 302 vers l'accueil préféré, ou sélecteur de langue). Elle porte désormais `Vary: Cookie`, pour que les caches partagés ne servent pas une variante à la place de l'autre.
+- **Trailing slash** : inchangé. Le slash final est déjà normalisé en production (proxy et routeur) et le canonical émis est toujours sans slash ; aucune redirection applicative n'est ajoutée.
+
+Exemples relevés en production avant le lot, et comportement attendu après déploiement :
+
+| Cas | Avant | Après |
+|---|---|---|
+| Fiche Europa-Park avec `?utm_source=test&fbclid=abc` | 200 + `X-Robots-Tag: noindex, follow`, meta dégradées | 200, aucun en-tête robots, meta/hreflang/JSON-LD normaux, canonical propre |
+| Fiche Europa-Park, slug faux | 200, page servie sans redirection | 301 vers `/fr/park/<id>/europa-park` |
+| `/zz/home` et `/FR/home` | 200, accueil anglais servi | 404, page 404 publique |
+| Comparaison Fleury `history/compare/2020/2024` | 404 + `noindex, follow` | 200 + `noindex, follow` |
+| `robots.txt` | deux lignes `Sitemap:` (`/sitemap.xml` et `/sitemap-static-fr.txt`) | une seule ligne `Sitemap: .../sitemap.xml` |

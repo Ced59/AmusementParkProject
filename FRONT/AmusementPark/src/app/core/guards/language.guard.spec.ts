@@ -51,14 +51,14 @@ describe('languageGuard', () => {
     expect(translationService.useLang).toHaveBeenCalledWith('fr');
   });
 
-  it('redirects unsupported language codes to English home', async () => {
+  it('redirects unsupported language codes to English not found', async () => {
     translationService.isValidLang.mockReturnValue(false);
 
     const result: boolean | UrlTree = await runGuard(
       convertToParamMap({ lang: 'xx' }),
     );
 
-    expect(router.serializeUrl(result as UrlTree)).toBe('/en/home');
+    expect(router.serializeUrl(result as UrlTree)).toBe('/en/not-found');
     expect(translationService.useLang).not.toHaveBeenCalled();
   });
 
