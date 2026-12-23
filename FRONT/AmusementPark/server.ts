@@ -179,6 +179,8 @@ const seoDocumentBrowserCacheControl = process.env['SSR_SEO_DOCUMENT_BROWSER_CAC
 const immutableBuildAssetCacheControl = 'public, max-age=31536000, immutable';
 const revalidatedStaticAssetCacheControl = 'no-cache, max-age=0, must-revalidate';
 const cacheInvalidationToken = process.env['SSR_CACHE_INVALIDATION_TOKEN'] ?? '';
+const designPreviewToken = process.env['SSR_DESIGN_PREVIEW_TOKEN'] ?? '';
+const designPreviewCookieMaxAgeSeconds = 30 * 24 * 60 * 60;
 const stalePageCacheSeconds = normalizeInteger(process.env['SSR_STALE_PAGE_CACHE_SECONDS'], 600, 0, 31_536_000);
 const targetedRefreshEnabled = (process.env['SSR_TARGETED_REFRESH_ENABLED'] ?? 'true').toLowerCase() !== 'false';
 const targetedRefreshMaxUrls = normalizeInteger(process.env['SSR_TARGETED_REFRESH_MAX_URLS'], 24, 0, Number.MAX_SAFE_INTEGER);
@@ -520,6 +522,19 @@ export function app(): express.Express {
     void handleInternalCacheInvalidationRequest(req, res);
   });
 
+  // Design v2 preview (redesign lot 0): the activation/deactivation links
+  // exist only when SSR_DESIGN_PREVIEW_TOKEN is configured on the server.
+  // The token never appears in the repository; the links are the owner's
+  // private switch for the cookie-seeded preview (per-variant SSR cache
+  // entries, public traffic untouched).
+  server.get('/design-preview/activate', (req: Request, res: Response) => {
+    handleDesignPreviewToggle(req, res, true);
+  });
+
+  server.get('/design-preview/deactivate', (req: Request, res: Response) => {
+    handleDesignPreviewToggle(req, res, false);
+  });
+
   server.use(redirectHttpToHttps);
   server.use(applySecurityHeaders);
 
@@ -756,6 +771,49 @@ function authorizeInternalCacheRequest(req: Request, res: Response): boolean {
   }
 
   return true;
+}
+
+function handleDesignPreviewToggle(req: Request, res: Response, activate: boolean): void {
+  if (!designPreviewToken) {
+    res.status(404).type('text/plain').send('Not found');
+    return;
+  }
+
+  const providedToken: unknown = req.query['token'];
+  const token: string = typeof providedToken === 'string' ? providedToken : '';
+  if (token !== designPreviewToken) {
+    res.status(403).type('text/plain').send('Forbidden');
+    return;
+  }
+
+  const next: string = resolveDesignPreviewRedirectTarget(req.query['next']);
+  const domainAttribute: string = resolveDesignPreviewCookieDomain(req);
+  const cookieValue: string = activate
+    ? `amusementpark_design=v2; Max-Age=${designPreviewCookieMaxAgeSeconds}; Path=/; SameSite=Lax${domainAttribute}`
+    : `amusementpark_design=; Max-Age=0; Path=/; SameSite=Lax${domainAttribute}`;
+
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Set-Cookie', cookieValue);
+  res.redirect(302, next);
+}
+
+function resolveDesignPreviewRedirectTarget(next: unknown): string {
+  // Only same-site paths are accepted, so the link can never become an
+  // open redirect; anything else falls back to the home page.
+  if (typeof next === 'string' && next.startsWith('/') && !next.startsWith('//')) {
+    return next;
+  }
+
+  return '/';
+}
+
+function resolveDesignPreviewCookieDomain(req: Request): string {
+  const hostname: string = (req.headers.host ?? '').split(':')[0]?.toLowerCase() ?? '';
+  if (hostname === 'amusement-parks.fun' || hostname.endsWith('.amusement-parks.fun')) {
+    return '; Domain=.amusement-parks.fun';
+  }
+
+  return '';
 }
 
 function buildTechnicalStatsSnapshot(): Record<string, unknown> {
@@ -2345,11 +2403,20 @@ function buildPageCacheKey(req: Request): string | null {
     variants.push(`theme=${storedTheme}`);
   }
 
+  // The design v2 preview (lot 0 of the "fun" redesign) is seeded from its
+  // own cookie, set only through the secret activation link below. Requests
+  // without the cookie never read or write a v2 entry, so the public cache
+  // stays on the current design until the global switch (lot 9).
+  if (readStoredDesign(req)) {
+    variants.push('design=v2');
+  }
+
   return variants.length > 0 ? `${baseKey}#${variants.join('&')}` : baseKey;
 }
 
 const consentCookiePrefix = 'amusementpark_cookie_consent=';
 const themeCookiePrefix = 'amusementpark_theme=';
+const designCookiePrefix = 'amusementpark_design=';
 
 function readCookieValue(req: Request, prefix: string): string | null {
   const cookieHeader: string | undefined = req.headers.cookie;
@@ -2380,6 +2447,11 @@ function hasStoredConsentDecision(req: Request): boolean {
 function readStoredTheme(req: Request): string | null {
   const theme: string | null = readCookieValue(req, themeCookiePrefix);
   return theme === 'light' || theme === 'dark' ? theme : null;
+}
+
+function readStoredDesign(req: Request): string | null {
+  const design: string | null = readCookieValue(req, designCookiePrefix);
+  return design === 'v2' ? design : null;
 }
 
 function buildSsrFetchRequest(req: Request, url: string): globalThis.Request {
@@ -3310,6 +3382,9 @@ function refreshTargetedCacheKey(cacheKey: string): Promise<void> {
     refreshCookies.push('amusementpark_theme=light');
   } else if (originalUrl.hash.includes('theme=dark')) {
     refreshCookies.push('amusementpark_theme=dark');
+  }
+  if (originalUrl.hash.includes('design=v2')) {
+    refreshCookies.push('amusementpark_design=v2');
   }
   if (refreshCookies.length > 0) {
     refreshHeaders['Cookie'] = refreshCookies.join('; ');
