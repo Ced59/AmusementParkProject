@@ -18,6 +18,7 @@ import { isPlatformBrowser } from '@angular/common';
 export class DesignService {
   private readonly designCookieName: string = 'amusementpark_design';
   private readonly designV2ClassName: string = 'design-v2';
+  private readonly previewMarkerDismissedStorageKey: string = 'apf-design-preview-marker-dismissed';
   private readonly serverDesignV2: boolean;
 
   constructor(
@@ -53,6 +54,37 @@ export class DesignService {
 
   getCurrentDesign(): 'v1' | 'v2' {
     return this.isDesignV2Active() ? 'v2' : 'v1';
+  }
+
+  /**
+   * The preview marker is a fixed pill that must never stay over the
+   * shells it validates (above all the mobile bottom navigation): one
+   * click on it hides it for the rest of the browser session. The
+   * dismissal lives in sessionStorage only — it never survives the
+   * session and never affects the preview itself, just the marker.
+   */
+  isPreviewMarkerDismissed(): boolean {
+    if (!isPlatformBrowser(this.platformId)) {
+      return false;
+    }
+
+    try {
+      return sessionStorage.getItem(this.previewMarkerDismissedStorageKey) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  dismissPreviewMarker(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
+    try {
+      sessionStorage.setItem(this.previewMarkerDismissedStorageKey, '1');
+    } catch {
+      // The marker simply stays visible when storage is unavailable.
+    }
   }
 
   private applyDesignClass(active: boolean): void {

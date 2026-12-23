@@ -1858,6 +1858,10 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
       title: 'Page not found — Amusement Parks Fun',
       description: 'The requested page does not exist or is no longer available on Amusement Parks Fun.',
     },
+    designPreview: {
+      title: 'New design showcase — Amusement Parks Fun',
+      description: 'This preview-only screen presents the building blocks of the new design: shells, buttons, cards and states, in the dark and light themes.',
+    },
     account: {
       title: 'Private account — Amusement Parks Fun',
       description: 'Private account page for Amusement Parks Fun users.',
@@ -1916,6 +1920,10 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
       title: 'Page introuvable — Amusement Parks Fun',
       description: 'La page demandée n’existe pas ou n’est plus disponible sur Amusement Parks Fun.',
     },
+    designPreview: {
+      title: 'Vitrine du nouveau design — Amusement Parks Fun',
+      description: "Cet écran réservé à l'aperçu présente les briques du nouveau design : coquilles, boutons, cartes et états, dans les thèmes sombre et clair.",
+    },
     account: {
       title: 'Compte privé — Amusement Parks Fun',
       description: 'Page privée de compte utilisateur Amusement Parks Fun.',
@@ -1939,6 +1947,7 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
     versions: { title: 'Historial de versiones — Amusement Parks Fun', description: 'Sigue el historial público de versiones de Amusement Parks Fun con una nota breve por lanzamiento.' },
     privacy: { title: 'Política de privacidad — Amusement Parks Fun', description: 'Consulta cómo Amusement Parks Fun gestiona privacidad, cookies, datos de autenticación y consentimiento analítico.' },
     notFound: { title: 'Página no encontrada — Amusement Parks Fun', description: 'La página solicitada no existe o ya no está disponible en Amusement Parks Fun.' },
+    designPreview: { title: 'Escaparate del nuevo diseño — Amusement Parks Fun', description: 'Esta pantalla, visible solo en la vista previa, presenta los bloques del nuevo diseño: marcos, botones, tarjetas y estados, en los temas oscuro y claro.' },
     account: { title: 'Cuenta — Amusement Parks Fun', description: 'Página privada de cuenta de usuario de Amusement Parks Fun.' },
     admin: { title: 'Administración — Amusement Parks Fun', description: 'Página privada de administración de Amusement Parks Fun.' },
   },
@@ -1955,6 +1964,7 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
     versions: { title: 'Versionsverlauf — Amusement Parks Fun', description: 'Verfolge den öffentlichen Versionsverlauf von Amusement Parks Fun mit kurzen Hinweisen je Version.' },
     privacy: { title: 'Datenschutzerklärung — Amusement Parks Fun', description: 'Lies, wie Amusement Parks Fun Datenschutz, Cookies, Anmeldedaten und Analytics-Zustimmung verarbeitet.' },
     notFound: { title: 'Seite nicht gefunden — Amusement Parks Fun', description: 'Die angeforderte Seite existiert nicht oder ist auf Amusement Parks Fun nicht mehr verfügbar.' },
+    designPreview: { title: 'Vitrine des neuen Designs — Amusement Parks Fun', description: 'Dieser nur in der Vorschau sichtbare Bildschirm zeigt die Bausteine des neuen Designs: Rahmen, Buttons, Karten und Zustände, im dunklen und im hellen Thema.' },
     account: { title: 'Konto — Amusement Parks Fun', description: 'Private Kontoseite für Benutzer von Amusement Parks Fun.' },
     admin: { title: 'Adminbereich — Amusement Parks Fun', description: 'Private Administrationsseite von Amusement Parks Fun.' },
   },
@@ -1971,6 +1981,7 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
     versions: { title: 'Cronologia versioni — Amusement Parks Fun', description: 'Segui la cronologia pubblica delle versioni di Amusement Parks Fun con brevi note per ogni rilascio.' },
     privacy: { title: 'Informativa sulla privacy — Amusement Parks Fun', description: 'Leggi come Amusement Parks Fun gestisce privacy, cookie, dati di autenticazione e consenso analytics.' },
     notFound: { title: 'Pagina non trovata — Amusement Parks Fun', description: 'La pagina richiesta non esiste o non è più disponibile su Amusement Parks Fun.' },
+    designPreview: { title: 'Vetrina del nuovo design — Amusement Parks Fun', description: 'Questa schermata, visibile solo in anteprima, presenta gli elementi del nuovo design: cornici, pulsanti, schede e stati, nei temi scuro e chiaro.' },
     account: { title: 'Area account — Amusement Parks Fun', description: 'Pagina privata dell’account utente Amusement Parks Fun.' },
     admin: { title: 'Amministrazione — Amusement Parks Fun', description: 'Pagina privata di amministrazione Amusement Parks Fun.' },
   },
@@ -1987,6 +1998,7 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
     versions: { title: 'Historia wersji — Amusement Parks Fun', description: 'Śledź publiczną historię wersji Amusement Parks Fun z krótkimi notatkami dla każdego wydania.' },
     privacy: { title: 'Polityka prywatności — Amusement Parks Fun', description: 'Sprawdź, jak Amusement Parks Fun zarządza prywatnością, cookies, danymi logowania i zgodą analityczną.' },
     notFound: { title: 'Nie znaleziono strony — Amusement Parks Fun', description: 'Żądana strona nie istnieje albo nie jest już dostępna w Amusement Parks Fun.' },
+    designPreview: { title: 'Witryna nowego designu — Amusement Parks Fun', description: 'Ten ekran, widoczny tylko w podglądzie, prezentuje elementy nowego designu: ramki, przyciski, karty i stany, w motywie ciemnym i jasnym.' },
     account: { title: 'Konto użytkownika — Amusement Parks Fun', description: 'Prywatna strona konta użytkownika Amusement Parks Fun.' },
     admin: { title: 'Administracja — Amusement Parks Fun', description: 'Prywatna strona administracyjna Amusement Parks Fun.' },
   },
@@ -2003,6 +2015,7 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
     versions: { title: 'Versiegeschiedenis — Amusement Parks Fun', description: 'Volg de publieke versiegeschiedenis van Amusement Parks Fun met korte notities per release.' },
     privacy: { title: 'Privacybeleid — Amusement Parks Fun', description: 'Lees hoe Amusement Parks Fun omgaat met privacy, cookies, authenticatiegegevens en analytics-toestemming.' },
     notFound: { title: 'Pagina niet gevonden — Amusement Parks Fun', description: 'De gevraagde pagina bestaat niet of is niet meer beschikbaar op Amusement Parks Fun.' },
+    designPreview: { title: 'Vitrine van het nieuwe design — Amusement Parks Fun', description: 'Dit scherm, alleen zichtbaar in de preview, toont de bouwstenen van het nieuwe design: schillen, knoppen, kaarten en toestanden, in het donkere en het lichte thema.' },
     account: { title: 'Gebruikersaccount — Amusement Parks Fun', description: 'Privé-accountpagina voor gebruikers van Amusement Parks Fun.' },
     admin: { title: 'Administratie — Amusement Parks Fun', description: 'Privé-administratiepagina van Amusement Parks Fun.' },
   },
@@ -2019,6 +2032,7 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
     versions: { title: 'Histórico de versões — Amusement Parks Fun', description: 'Acompanhe o histórico público de versões do Amusement Parks Fun com notas curtas por lançamento.' },
     privacy: { title: 'Política de privacidade — Amusement Parks Fun', description: 'Leia como o Amusement Parks Fun trata privacidade, cookies, dados de autenticação e consentimento analítico.' },
     notFound: { title: 'Página não encontrada — Amusement Parks Fun', description: 'A página solicitada não existe ou já não está disponível no Amusement Parks Fun.' },
+    designPreview: { title: 'Montra do novo design — Amusement Parks Fun', description: 'Este ecrã, visível apenas na pré-visualização, apresenta os blocos do novo design: molduras, botões, cartões e estados, nos temas escuro e claro.' },
     account: { title: 'Conta — Amusement Parks Fun', description: 'Página privada da conta de usuário do Amusement Parks Fun.' },
     admin: { title: 'Administração — Amusement Parks Fun', description: 'Página privada de administração do Amusement Parks Fun.' },
   },
@@ -2114,8 +2128,10 @@ export class SeoService {
     }
 
     const staticRouteKey: string | null = this.resolveStaticRouteKey(url);
-    if (staticRouteKey === 'notFound' || staticRouteKey === 'sitemap' || staticRouteKey === 'parks' || staticRouteKey === 'manufacturers') {
+    if (staticRouteKey === 'notFound' || staticRouteKey === 'sitemap' || staticRouteKey === 'parks' || staticRouteKey === 'manufacturers' || staticRouteKey === 'designPreview') {
       // Paginated public lists become indexable only after their requested page has loaded.
+      // The design preview is an owner-only technical page: it keeps its
+      // own title here and stays noindex for good.
       this.applyNoindexFallbackSeo(staticRouteKey, language);
       return;
     }

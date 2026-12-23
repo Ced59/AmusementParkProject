@@ -1,6 +1,20 @@
 {
-  "version": "6.1.17",
+  "version": "6.1.18",
   "history": [
+    {
+      "version": "6.1.18",
+      "releasedAt": "2026-12-23",
+      "labels": {
+        "fr": "Les correctifs des audits visuels affinent l'aperçu du nouveau design « fun » : pastille qui dégage la navigation mobile, contrastes de la vitrine et titre de page corrigés",
+        "en": "Visual audit fixes refine the new 'fun' design preview: marker clearing the mobile navigation, showcase contrasts and page title corrected",
+        "de": "Korrekturen aus den visuellen Audits verfeinern die Vorschau des neuen „Fun“-Designs: Markierung gibt die mobile Navigation frei, Kontraste der Vitrine und Seitentitel korrigiert",
+        "nl": "Correcties uit de visuele audits verfijnen de voorbeeldweergave van het nieuwe 'fun'-ontwerp: markering maakt de mobiele navigatie vrij, contrasten van de vitrine en paginatitel gecorrigeerd",
+        "it": "Le correzioni degli audit visivi perfezionano l'anteprima del nuovo design «fun»: indicatore che libera la navigazione mobile, contrasti della vetrina e titolo della pagina corretti",
+        "es": "Las correcciones de las auditorías visuales perfeccionan la vista previa del nuevo diseño «fun»: marcador que despeja la navegación móvil, contrastes de la vitrina y título de página corregidos",
+        "pl": "Poprawki z audytów wizualnych udoskonalają podgląd nowego wyglądu „fun”: znacznik zwalnia mobilną nawigację, poprawiono kontrasty witryny i tytuł strony",
+        "pt": "As correções das auditorias visuais aperfeiçoam a pré-visualização do novo design «fun»: marcador que liberta a navegação móvel, contrastes da vitrine e título da página corrigidos"
+      }
+    },
     {
       "version": "6.1.17",
       "releasedAt": "2026-12-23",
