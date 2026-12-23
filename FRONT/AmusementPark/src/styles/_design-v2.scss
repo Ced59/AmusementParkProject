@@ -1716,3 +1716,969 @@ body.design-v2 .methodology-state {
 body.design-v2 .methodology-state--error {
   border-color: var(--v2-coral);
 }
+
+// --- Lot 3: park detail page (G3) ---
+//
+// Same discipline as lots 1 and 2: no template is touched, the v2 look
+// is painted by restyling the existing classes of the park detail page
+// (banner hero, glance band, stats, description, content summary,
+// sidebar cards, location map, nearby parks). Every rule is scoped by
+// `body.design-v2` AND by the `.park-detail` page root, so the screens
+// of the later lots that reuse the same shared components (park
+// subpages, item detail, standalone attraction, history, shared
+// passports) keep the v1 look in the preview until their own lot
+// lands. The page state of the detail page lives outside the
+// `.park-detail` root, so it is scoped by the page component element
+// instead, which only this page renders.
+
+// Page state (loading, error) of the detail page: the dashed ticket
+// notice, like the lot 2 list states.
+body.design-v2 app-park-detail-page .app-page-state .app-empty-state,
+body.design-v2 app-park-detail-page .app-page-state .public-empty-state {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 app-park-detail-page .app-page-state--error .app-empty-state {
+  border-color: var(--v2-coral);
+}
+
+body.design-v2 app-park-detail-page .app-page-state h3 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 app-park-detail-page .app-page-state p {
+  color: var(--v2-text-muted);
+}
+
+// Buttons (appUiButton directive classes) on the detail page: primary
+// becomes the ticket button, ghost the outline pill, soft the quiet
+// surface pill — the lot 2 pattern, scoped to this page.
+body.design-v2 .park-detail .app-button--primary {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .park-detail .app-button--ghost {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: transparent;
+  color: var(--v2-text);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+body.design-v2 .park-detail .app-button--soft {
+  border: 2px solid transparent;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+// The active collection toggle reads as the pressed sun pill.
+body.design-v2 .park-detail .collection-actions__button--active {
+  background: var(--v2-sun);
+  border-color: transparent;
+  color: var(--v2-on-sun);
+}
+
+// Watch panel: the expanded follow panel takes the ticket card skin.
+body.design-v2 .park-detail .watch-action__panel {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .watch-action__heading h3 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-detail .watch-action__heading p,
+body.design-v2 .park-detail .watch-action__privacy,
+body.design-v2 .park-detail .collection-actions__error,
+body.design-v2 .park-detail .watch-action__error {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-detail .watch-action__radar {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+// Kicker: the small section label becomes a sun sticker; its tone
+// variants keep a hue of their own (sky stays sky, rose turns coral).
+body.design-v2 .park-detail .app-kicker {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transform: rotate(-1.5deg);
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .park-detail .app-kicker--sky {
+  background: var(--v2-sky);
+  color: var(--v2-night);
+}
+
+body.design-v2 .park-detail .app-kicker--rose {
+  background: var(--v2-coral);
+  color: var(--v2-on-coral);
+}
+
+body.design-v2 .park-detail .app-kicker--soft,
+body.design-v2 .park-detail .app-kicker--ghost {
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  transform: none;
+  box-shadow: none;
+}
+
+// Section headers: poster titles over muted subtitles.
+body.design-v2 .park-detail .app-section-header__title {
+  font-family: var(--v2-font-display);
+  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.08;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .app-section-header__subtitle {
+  color: var(--v2-text-muted);
+}
+
+// --- Lot 3: banner hero ---
+//
+// The hero photograph is the same image as today (and as every page
+// of this park); only the paint changes: night gradient veil, poster
+// name, rounded logo frame and night-glass meta chips, so the
+// identity block stays legible on any photograph in both themes.
+
+body.design-v2 .park-detail .park-banner {
+  background: var(--v2-bg-2);
+  border-top: 4px solid var(--v2-sun);
+  border-bottom: 2px solid var(--v2-line);
+}
+
+body.design-v2 .park-detail .park-banner__hero {
+  background: color-mix(in srgb, var(--v2-sun) 16%, var(--v2-night));
+  color: #f7f3e8;
+}
+
+body.design-v2 .park-detail .park-banner__hero::after {
+  background: linear-gradient(to top, rgba(14, 26, 51, 0.92) 0%, rgba(14, 26, 51, 0.55) 42%, rgba(14, 26, 51, 0) 72%);
+}
+
+body.design-v2 .park-detail .park-banner__photo {
+  background: var(--v2-night);
+}
+
+body.design-v2 .park-detail .park-banner__photo-placeholder {
+  background: color-mix(in srgb, var(--v2-sun) 16%, var(--v2-night));
+}
+
+body.design-v2 .park-detail .park-logo-frame {
+  border: 2px solid rgba(247, 243, 232, 0.85);
+  border-radius: var(--v2-radius-md);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-detail .park-logo-frame .image-display__placeholder {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .park-detail .park-banner__name {
+  color: #f7f3e8;
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+// Meta chips over the hero (location, real category, status): night
+// glass pills in both themes; the tone keeps its hue (gold reads as
+// the sun, sky stays sky, rose and primary turn coral).
+body.design-v2 .park-detail .park-banner__meta .app-chip {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: rgba(14, 26, 51, 0.82);
+  color: #f7f3e8;
+  font-weight: 700;
+}
+
+body.design-v2 .park-detail .park-banner__meta .app-chip--gold {
+  color: var(--v2-sun);
+}
+
+body.design-v2 .park-detail .park-banner__meta .app-chip--sky {
+  color: var(--v2-sky);
+}
+
+body.design-v2 .park-detail .park-banner__meta .app-chip--rose,
+body.design-v2 .park-detail .park-banner__meta .app-chip--primary {
+  color: #ff8a7a;
+}
+
+body.design-v2 .park-detail .park-banner__meta .app-chip--lime {
+  color: #cde86b;
+}
+
+body.design-v2 .park-detail .park-banner__meta .app-chip--purple {
+  color: #c4a7ff;
+}
+
+// The actions row is closed by the perforated ticket line.
+body.design-v2 .park-detail .park-banner__actions {
+  border-top: 2px dashed var(--v2-line);
+}
+
+// Rating and comments, in the banner social row: sun stars, display
+// score, and the comments entry as a quiet surface pill.
+body.design-v2 .park-detail .rating-stars__star-filled {
+  color: var(--v2-sun);
+}
+
+body.design-v2 .park-detail .rating-stars__star-empty {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-detail .rating-stars__score {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .rating-stars__score-label,
+body.design-v2 .park-detail .rating-stars__context,
+body.design-v2 .park-detail .rating-stars__meta,
+body.design-v2 .park-detail .rating-stars__message {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-detail .comment-summary-link {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .comment-summary-link__icon {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .park-detail .comment-summary-link__arrow {
+  color: var(--v2-text-muted);
+}
+
+// --- Lot 3: glance band ("En un coup d'œil") ---
+//
+// The three glance tiles become small media tickets: surface body,
+// sun icon bubble, coral arrow; the muted tile (missing data) stays
+// quiet on the second surface.
+
+body.design-v2 .park-detail .park-glance__title {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-detail .park-glance__title::before {
+  background: var(--v2-sun);
+}
+
+body.design-v2 .park-detail .park-glance__tile {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail a.park-glance__tile:hover,
+body.design-v2 .park-detail a.park-glance__tile:focus-visible {
+  background: var(--v2-surface-2);
+  border-color: var(--v2-sun);
+}
+
+body.design-v2 .park-detail .park-glance__icon {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  border-radius: var(--v2-radius-md);
+}
+
+body.design-v2 .park-detail .park-glance__tile--muted {
+  color: var(--v2-text-muted);
+  box-shadow: none;
+}
+
+body.design-v2 .park-detail .park-glance__tile--muted .park-glance__icon {
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-detail .park-glance__copy small {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-detail .park-glance__arrow {
+  color: var(--v2-coral);
+}
+
+// Lifecycle notice (closed or seasonal park): the dashed ticket
+// notice in sun, the warning hue of the v2 palette.
+body.design-v2 .park-detail .park-lifecycle-notice {
+  border: 2px dashed var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .park-lifecycle-notice i {
+  color: var(--v2-sun);
+}
+
+body.design-v2 .park-detail .park-lifecycle-notice strong {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .park-lifecycle-notice p {
+  color: var(--v2-text-muted);
+}
+
+// Live panel: ticket card chrome, surface rows, sun wait pill for a
+// walk-on attraction; the wait semantics themselves are untouched.
+body.design-v2 .park-detail .live-panel {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .live-panel__heading h2 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .live-overview__copy,
+body.design-v2 .park-detail .live-panel__freshness,
+body.design-v2 .park-detail .live-panel__footer,
+body.design-v2 .park-detail .live-item__identity {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-detail .live-item {
+  background: var(--v2-surface-2);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .live-item__wait,
+body.design-v2 .park-detail .live-overview__wait {
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  font-weight: 700;
+}
+
+body.design-v2 .park-detail .live-item__wait--zero,
+body.design-v2 .park-detail .live-overview__wait--zero {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-detail .live-panel__empty {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .live-panel__empty--error {
+  border-color: var(--v2-coral);
+}
+
+body.design-v2 .park-detail .live-filter {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-weight: 600;
+}
+
+// --- Lot 3: main column ---
+
+// Stat cards: ticket stubs with a coloured top rule per tone, as on
+// the lot 2 pages.
+body.design-v2 .park-detail .app-stat-card {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .app-stat-card--sky {
+  border-top-color: var(--v2-sky);
+}
+
+body.design-v2 .park-detail .app-stat-card--rose,
+body.design-v2 .park-detail .app-stat-card--accent {
+  border-top-color: var(--v2-coral);
+}
+
+body.design-v2 .park-detail .app-stat-card__value {
+  font-family: var(--v2-font-display);
+  font-size: 1.9rem;
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .app-stat-card__label,
+body.design-v2 .park-detail .app-stat-card__hint {
+  color: var(--v2-text-muted);
+}
+
+// Main photo (parks whose hero is the logo): the media ticket, its
+// caption as the perforated stub. The photograph is the real
+// representative image, exactly as today.
+body.design-v2 .park-detail .park-main-photo__link {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-detail .park-main-photo__link:hover,
+body.design-v2 .park-detail .park-main-photo__link:focus-visible {
+  border-color: var(--v2-sun);
+}
+
+body.design-v2 .park-detail .park-main-photo__caption {
+  background: var(--v2-surface-2);
+  border-top: 2px dashed var(--v2-line);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .park-main-photo__caption span {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-detail .park-main-photo__caption strong {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .park-main-photo__caption strong i {
+  color: var(--v2-coral);
+}
+
+// Description: the editorial ticket card.
+body.design-v2 .park-detail .park-desc {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .park-desc__title {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .park-desc__text {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-detail .park-desc__text a {
+  color: var(--v2-sky);
+}
+
+// Content summary: one card per real content family of the park
+// (attractions, zones when the park has official ones, media…) — the
+// left rule and the icon bubble rotate through the three brand hues.
+body.design-v2 .park-detail .summary-card {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-left: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .summary-card:nth-child(3n + 2) {
+  border-left-color: var(--v2-sky);
+}
+
+body.design-v2 .park-detail .summary-card:nth-child(3n + 3) {
+  border-left-color: var(--v2-coral);
+}
+
+body.design-v2 .park-detail .summary-card:hover {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-detail .summary-card__icon {
+  background: var(--v2-surface-2);
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-sun);
+}
+
+body.design-v2 .park-detail .summary-card:nth-child(3n + 2) .summary-card__icon {
+  color: var(--v2-sky);
+}
+
+body.design-v2 .park-detail .summary-card:nth-child(3n + 3) .summary-card__icon {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .park-detail .summary-card__label {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-detail .summary-card__count {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .summary-card__arrow {
+  color: var(--v2-text-muted);
+}
+
+// --- Lot 3: sidebar cards ---
+//
+// Every sidebar card takes the ticket card skin; the card header is
+// closed by the perforated line, its icon bubble in sun (coral for
+// the gold variant). The opening hours and weather cards render their
+// own inner surface in v1: it is neutralised here so the host card
+// carries the whole look.
+
+body.design-v2 .park-detail .park-side-card {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .info-card__header {
+  border-bottom: 2px dashed var(--v2-line);
+}
+
+body.design-v2 .park-detail .info-card__header-icon {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  border-radius: var(--v2-radius-md);
+}
+
+body.design-v2 .park-detail .info-card__header-icon--gold {
+  background: var(--v2-coral);
+  color: var(--v2-on-coral);
+}
+
+body.design-v2 .park-detail .info-card__title {
+  font-family: var(--v2-font-display);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .info-card__header p {
+  color: var(--v2-text-muted);
+}
+
+// Practical rows: quiet separators, coral row icons, reference links
+// as surface pills.
+body.design-v2 .park-detail .park-info-row {
+  border-bottom-color: var(--v2-line);
+}
+
+body.design-v2 .park-detail .park-info-row dt {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-detail .park-info-row dt i {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .park-detail .park-info-row dd {
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .park-info-row dd a {
+  color: var(--v2-text);
+  text-decoration-color: var(--v2-sun);
+}
+
+body.design-v2 .park-detail .park-info-row__link {
+  background: var(--v2-surface-2);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .park-info-row__link i {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .park-detail .park-info-row__link:hover,
+body.design-v2 .park-detail .park-info-row__link:focus-visible {
+  background: var(--v2-surface);
+  border-color: var(--v2-sun);
+  color: var(--v2-text);
+}
+
+// Location: the static map sits in a rounded slot; its tiles follow
+// the lot 2 world map treatment (natural in the light theme, night
+// tint in the dark theme). The map behaviour is untouched.
+body.design-v2 .park-detail .park-location-card .app-map-slot {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  overflow: hidden;
+}
+
+body.design-v2 .park-detail .park-location-card .app-map-slot__placeholder {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-detail .park-location-card__map-placeholder {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-detail .park-location-card .leaflet-container {
+  background: var(--v2-bg-2);
+  font-family: var(--v2-font-body);
+}
+
+body.design-v2.light-mode .park-detail .park-location-card .leaflet-tile-pane {
+  filter: saturate(1.08);
+}
+
+body.design-v2:not(.light-mode) .park-detail .park-location-card .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) saturate(0.72) brightness(0.92) contrast(0.96);
+}
+
+body.design-v2 .park-detail .park-location-card__coordinates div {
+  border-bottom-color: var(--v2-line);
+}
+
+body.design-v2 .park-detail .park-location-card__coordinates dt {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-detail .park-location-card__coordinates dd {
+  color: var(--v2-text);
+}
+
+// Pricing call-to-action: the sun ticket of the page, with a night
+// icon bubble.
+body.design-v2 .park-detail .park-pricing-cta {
+  background: var(--v2-sun);
+  border: 2px solid transparent;
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-hard);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-detail .park-pricing-cta:hover,
+body.design-v2 .park-detail .park-pricing-cta:focus-visible {
+  background: var(--v2-sun);
+  border-color: var(--v2-night);
+}
+
+body.design-v2 .park-detail .park-pricing-cta__icon {
+  background: var(--v2-night);
+  color: var(--v2-sun);
+  border-radius: var(--v2-radius-md);
+}
+
+body.design-v2 .park-detail .park-pricing-cta__copy strong {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-detail .park-pricing-cta__copy small {
+  color: rgba(14, 26, 51, 0.75);
+}
+
+body.design-v2 .park-detail .park-pricing-cta__arrow {
+  color: var(--v2-on-sun);
+}
+
+// Opening hours and weather: the inner v1 surface is neutralised, the
+// host side card carries the look; icon bubbles keep their hue
+// family (gold becomes sun, cyan becomes sky).
+body.design-v2 .park-detail .park-opening-hours-card,
+body.design-v2 .park-detail .park-weather-card {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .park-opening-hours-card__icon {
+  background: var(--v2-sun);
+  border: 0;
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-detail .park-weather-card__icon {
+  background: var(--v2-sky);
+  border: 0;
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-night);
+}
+
+body.design-v2 .park-detail .park-opening-hours-card h2,
+body.design-v2 .park-detail .park-weather-card h2 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .park-opening-hours-card__header p,
+body.design-v2 .park-detail .park-opening-hours-card__visitor,
+body.design-v2 .park-detail .park-weather-card__values span,
+body.design-v2 .park-detail .park-weather-card__source {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-detail .park-opening-hours-card__status {
+  border: 2px solid var(--v2-coral);
+  border-radius: var(--v2-radius-pill);
+  background: color-mix(in srgb, var(--v2-coral) 14%, transparent);
+  color: var(--v2-coral);
+}
+
+body.design-v2 .park-detail .park-opening-hours-card__status--open {
+  border-color: var(--v2-sun);
+  background: color-mix(in srgb, var(--v2-sun) 18%, transparent);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .park-opening-hours-card__rows > div {
+  border-bottom-color: var(--v2-line);
+}
+
+body.design-v2 .park-detail .park-opening-hours-card dt {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-detail .park-opening-hours-card dd {
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .park-opening-hours-card__link {
+  color: var(--v2-sun);
+}
+
+body.design-v2 .park-detail .park-weather-card__values strong {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .park-weather-card__link {
+  color: var(--v2-sky);
+}
+
+// --- Lot 3: share panel ---
+//
+// The share panel closes the identity block: sky top rule over the
+// ticket card, the native share action as the sun ticket button.
+
+body.design-v2 .park-detail .public-share-panel {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sky);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .public-share-panel__header h2 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .public-share-panel__header p {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-detail .public-share-panel__secondary {
+  border-top: 2px dashed var(--v2-line);
+}
+
+body.design-v2 .park-detail .public-share-button {
+  background: var(--v2-surface-2);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  color: var(--v2-text);
+  font-weight: 600;
+}
+
+body.design-v2 .park-detail .public-share-button--primary {
+  background: var(--v2-sun);
+  border-color: transparent;
+  box-shadow: var(--v2-shadow-hard);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+// --- Lot 3: nearby parks ---
+//
+// The nearby section reuses the shared park card: it takes the same
+// media ticket treatment as the lot 2 lists, scoped to this page.
+// The standalone toggle becomes a pill switch with a sun track, and
+// the distance panel a ticket card.
+
+body.design-v2 .park-detail .park-nearby__switch {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .park-nearby__switch-track {
+  background: var(--v2-text-muted);
+}
+
+body.design-v2 .park-detail .park-nearby__switch-thumb {
+  background: var(--v2-surface);
+  box-shadow: 0 0 0 1px var(--v2-line);
+}
+
+body.design-v2 .park-detail .park-nearby__switch--checked .park-nearby__switch-track {
+  background: var(--v2-sun);
+}
+
+body.design-v2 .park-detail .park-nearby__switch--checked .park-nearby__switch-thumb {
+  background: var(--v2-night);
+  box-shadow: none;
+}
+
+body.design-v2 .park-detail .app-distance-panel {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .app-distance-panel__icon {
+  background: var(--v2-sun);
+  border-radius: 50%;
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-detail .app-distance-panel__value {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .app-distance-panel__note,
+body.design-v2 .park-detail .app-distance-panel__duration {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-detail .park-nearby .app-page-state .app-empty-state,
+body.design-v2 .park-detail .park-nearby .app-page-state .public-empty-state {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .park-nearby .app-page-state--error .app-empty-state {
+  border-color: var(--v2-coral);
+}
+
+body.design-v2 .park-detail .park-nearby .app-page-state h3 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-detail .park-nearby .app-page-state p {
+  color: var(--v2-text-muted);
+}
+
+// Nearby park cards: the media ticket of the lists, compact form.
+body.design-v2 .park-detail .ui-park-card {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+  overflow: hidden;
+}
+
+body.design-v2 .park-detail .ui-park-card__title {
+  font-family: var(--v2-font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .ui-park-card__eyebrow {
+  color: var(--v2-text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+body.design-v2 .park-detail .ui-park-card__description {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-detail .ui-park-card__details {
+  border-top: 2px dashed var(--v2-line);
+}
+
+body.design-v2 .park-detail .ui-park-card__label {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-detail .ui-park-card__footer {
+  border-top: 2px dashed var(--v2-line);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-detail .ui-park-card__badges .app-chip {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: rgba(14, 26, 51, 0.88);
+  color: #f7f3e8;
+  font-weight: 700;
+}
