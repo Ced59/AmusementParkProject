@@ -138,6 +138,49 @@ test('lot 1 showcase page is client-rendered, noindex and never linked', () => {
   }
 });
 
+test('lot 2 skins the home page and the public lists in the v2 scope', () => {
+  // Home: poster hero over the unchanged photograph, hero stats and
+  // floating cards, search suggestions.
+  for (const homeSelector of [
+    '.home-hero__title',
+    '.home-hero--has-photo .home-hero__title-line--accent',
+    '.home-hero-stat',
+    '.home-hero-card',
+    '.home-search-suggestion'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${homeSelector}`), `missing v2 home rule: ${homeSelector}`);
+  }
+
+  // Lists: shared cards and toolbar surfaces, scoped to the lot 2 page
+  // roots so the later lots keep the v1 look until their turn.
+  for (const listSelector of [
+    '.parks-page .ui-park-card',
+    '.home-page .ui-featured-park-card',
+    '.home-page .ui-search-result-card',
+    '.parks-page .app-search-panel',
+    '.parks-page .app-pagination .p-paginator',
+    '.parks-page .app-page-state .app-empty-state',
+    '.manufacturer-card',
+    '.rating-ranking-list__item'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${listSelector}`), `missing v2 list rule: ${listSelector}`);
+  }
+
+  // World map: shell, filters, clusters and popups are repainted; the
+  // dark theme tints the tile pane while the light theme keeps the
+  // natural tiles.
+  for (const mapSelector of [
+    '.parks-map .app-map-shell',
+    '.parks-map__filter--active',
+    '.parks-map .app-leaflet-marker-cluster',
+    '.parks-map .leaflet-popup-content-wrapper'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${mapSelector}`), `missing v2 map rule: ${mapSelector}`);
+  }
+  assert.ok(designStyles.includes('body.design-v2:not(.light-mode) .parks-map .leaflet-tile-pane'));
+  assert.ok(designStyles.includes('body.design-v2.light-mode .parks-map .leaflet-tile-pane'));
+});
+
 test('every v2 style rule is scoped under the design-v2 class', () => {
   const topLevelSelectors = designStyles
     .split('\n')
