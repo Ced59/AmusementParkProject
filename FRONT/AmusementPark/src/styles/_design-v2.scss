@@ -1,0 +1,160 @@
+// Design v2 foundations (redesign lot 0, "fun" design migration).
+//
+// Everything in this file is scoped under `body.design-v2`. That class is
+// only ever present for the owner's preview (cookie-seeded, see
+// DesignService and the /design-preview routes in server.ts), so every
+// rule below is inert for the public: without the class, the shipped CSS
+// changes nothing on any existing screen. Later lots restyle screens by
+// building on these tokens and primitives; lot 0 ships the foundations
+// only, plus the discreet preview marker.
+
+body.design-v2 {
+  // Brand constants of the validated mockups.
+  --v2-night: #0e1a33;
+  --v2-sun: #ffc21f;
+  --v2-coral: #ff5a49;
+  --v2-sky: #39b6ff;
+
+  // Typography: rounded display face for headings (falls back to the
+  // bundled display faces until the Fredoka files are bundled), body text
+  // on the site's existing text face.
+  --v2-font-display: "Fredoka", "Bebas Neue", "Plus Jakarta Sans", Arial, sans-serif;
+  --v2-font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+
+  // Generous radii are a signature of the new design (the current tokens
+  // pin every radius to 0.125rem).
+  --v2-radius-sm: 0.75rem;
+  --v2-radius-md: 1rem;
+  --v2-radius-lg: 1.5rem;
+  --v2-radius-xl: 2rem;
+  --v2-radius-pill: 999px;
+
+  // Dark theme values (the default theme of the site).
+  --v2-bg: #0e1a33;
+  --v2-bg-2: #122441;
+  --v2-surface: #1a2c4d;
+  --v2-surface-2: #22355a;
+  --v2-text: #f7f3e8;
+  --v2-text-muted: #b9c4d8;
+  --v2-line: rgba(247, 243, 232, 0.16);
+  --v2-on-sun: #0e1a33;
+  --v2-on-coral: #ffffff;
+  --v2-shadow-card: 0 12px 32px rgba(2, 6, 17, 0.45);
+  --v2-shadow-hard: 0 4px 0 rgba(2, 6, 17, 0.55);
+}
+
+body.design-v2.light-mode {
+  // Light theme values: warm cream surfaces, night ink.
+  --v2-bg: #fdf6e9;
+  --v2-bg-2: #fdeed3;
+  --v2-surface: #ffffff;
+  --v2-surface-2: #fff3d6;
+  --v2-text: #0e1a33;
+  --v2-text-muted: #5a6478;
+  --v2-line: rgba(14, 26, 51, 0.14);
+  --v2-on-sun: #0e1a33;
+  --v2-on-coral: #ffffff;
+  --v2-shadow-card: 0 12px 28px rgba(14, 26, 51, 0.14);
+  --v2-shadow-hard: 0 4px 0 rgba(14, 26, 51, 0.9);
+}
+
+// --- Primitives (base styles only; screens adopt them from lot 1 on) ---
+
+// Ticket-shaped primary button: pill, display face, hard offset shadow.
+body.design-v2 .apf-ticket-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.6rem;
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--v2-shadow-hard);
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+}
+
+body.design-v2 .apf-ticket-button:hover {
+  transform: translateY(-1px);
+}
+
+body.design-v2 .apf-ticket-button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(2, 6, 17, 0.55);
+}
+
+// Ticket card: the ride-ticket look of the mockups, with a perforated
+// divider slot for a stub section.
+body.design-v2 .apf-ticket-card {
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  overflow: hidden;
+}
+
+body.design-v2 .apf-ticket-card__divider {
+  border-top: 2px dashed var(--v2-line);
+}
+
+// Tilted sticker, used for key facts on heroes and cards.
+body.design-v2 .apf-sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  transform: rotate(-3deg);
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .apf-sticker--coral {
+  background: var(--v2-coral);
+  color: var(--v2-on-coral);
+  transform: rotate(2deg);
+}
+
+// Category badge: the category always comes from the real item type in
+// the data model (never an invented intensity score).
+body.design-v2 .apf-category-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.8rem;
+  border-radius: var(--v2-radius-pill);
+  border: 2px solid var(--v2-line);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-family: var(--v2-font-body);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+// Discreet preview marker (lot 0 validation hook): rendered only while
+// the design v2 preview is active.
+body.design-v2 .apf-design-preview-marker {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 1200;
+  padding: 0.4rem 1rem;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-coral);
+  color: var(--v2-on-coral);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  transform: rotate(-2deg);
+  box-shadow: var(--v2-shadow-hard);
+  pointer-events: none;
+}

@@ -1,6 +1,20 @@
 {
-  "version": "6.1.12",
+  "version": "6.1.13",
   "history": [
+    {
+      "version": "6.1.13",
+      "releasedAt": "2026-12-23",
+      "labels": {
+        "fr": "Les fondations du nouveau design « fun » sont en place, visibles uniquement en aperçu pour le moment",
+        "en": "The foundations of the new 'fun' design are in place, visible in preview only for now",
+        "de": "Die Grundlagen des neuen „Fun“-Designs sind da, vorerst nur in der Vorschau sichtbar",
+        "nl": "De basis van het nieuwe 'fun'-ontwerp staat klaar, voorlopig alleen zichtbaar in de voorbeeldweergave",
+        "it": "Le fondamenta del nuovo design «fun» sono pronte, per ora visibili solo in anteprima",
+        "es": "Los cimientos del nuevo diseño «fun» están listos, por ahora visibles solo en vista previa",
+        "pl": "Podwaliny nowego wyglądu „fun” są gotowe, na razie widoczne tylko w podglądzie",
+        "pt": "As fundações do novo design «fun» estão prontas, por agora visíveis apenas em pré-visualização"
+      }
+    },
     {
       "version": "6.1.12",
       "releasedAt": "2026-12-23",

@@ -36,6 +36,21 @@
   }
 })();
 </script>
+<script data-app-design-init>
+(() => {
+  // Design v2 preview (redesign lot 0): the class must be present before
+  // the first paint so the owner's preview never flashes the current
+  // design. Without the preview cookie this script changes nothing.
+  try {
+    const designMatch = /(?:^|;\s*)amusementpark_design=(v2)(?:;|$)/.exec(document.cookie || '');
+    if (designMatch) {
+      for (const element of [document.documentElement, document.body]) {
+        element.classList.toggle('design-v2', true);
+      }
+    }
+  } catch {}
+})();
+</script>
 <app-root ngCspNonce="__AMUSEMENTPARK_CSP_NONCE__"></app-root>
 </body>
 </html>
