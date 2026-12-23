@@ -154,6 +154,21 @@ internal class SqliteVisitSessions(
                 correctedInstant = VisitLocalDate.atTimeOfDay(localDate, hour, minute, offset)
             }
         }
+        // Round-trip guard: the committed instant must read back as
+        // exactly the entered wall time on the entry's local day. A wall
+        // time inside the spring-forward gap does not exist: the
+        // iteration oscillates between the two offsets and any result
+        // would display a DIFFERENT time than the one entered, so the
+        // correction is refused and nothing is written. (An ambiguous
+        // fall-back time passes: it exists, and the iteration settles on
+        // one of its two occurrences.)
+        val settledOffset = clock.utcOffsetMinutesAt(correctedInstant)
+        val enteredWallTime = hour.toString().padStart(2, '0') + ":" +
+            minute.toString().padStart(2, '0')
+        if (VisitLocalDate.of(correctedInstant, settledOffset) != localDate ||
+            VisitLocalDate.timeOfDay(correctedInstant, settledOffset) != enteredWallTime) {
+            return@guardedCorrection VisitCorrectionResult.Refused
+        }
         // A correction states when an entry DID happen: an instant later
         // than the injected clock's now is a future time and is refused
         // without any write, as its OWN outcome (owner decision,

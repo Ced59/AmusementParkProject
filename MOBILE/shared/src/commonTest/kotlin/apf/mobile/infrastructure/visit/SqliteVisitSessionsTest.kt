@@ -30,13 +30,22 @@ class SqliteVisitSessionsTest {
         override fun utcOffsetMinutesAt(instant: Instant): Int = offsetMinutes
     }
 
-    /** Europe/Paris spring forward: +01:00 before 2026-03-29T01:00:00Z,
-     * +02:00 from then on (02:00 local becomes 03:00 local). */
-    private class DstClock(var instant: Instant) : VisitClock {
+    /** One daylight-saving transition: [beforeMinutes] before
+     * [transition], [afterMinutes] from then on. Europe/Paris spring
+     * forward 2026 is (2026-03-29T01:00:00Z, +01:00, +02:00) — 02:00
+     * local becomes 03:00 local; fall back 2026 is
+     * (2026-10-25T01:00:00Z, +02:00, +01:00) — 03:00 local becomes
+     * 02:00 local again. */
+    private class DstClock(
+        var instant: Instant,
+        private val transition: Instant,
+        private val beforeMinutes: Int,
+        private val afterMinutes: Int,
+    ) : VisitClock {
         override fun now(): Instant = instant
         override fun timeZoneId(): String = "Europe/Paris"
         override fun utcOffsetMinutesAt(instant: Instant): Int =
-            if (instant < Instant.parse("2026-03-29T01:00:00Z")) 60 else 120
+            if (instant < transition) beforeMinutes else afterMinutes
     }
 
     private var sequence = 0
@@ -291,7 +300,8 @@ class SqliteVisitSessionsTest {
         // Spring-forward morning in Europe/Paris: the entry is recorded
         // at 00:30 local (+01:00) on 2026-03-29, before the 01:00 UTC
         // change; "now" is later that morning, at +02:00.
-        val clock = DstClock(Instant.parse("2026-03-28T23:30:00Z"))
+        val clock = DstClock(Instant.parse("2026-03-28T23:30:00Z"),
+            Instant.parse("2026-03-29T01:00:00Z"), 60, 120)
         val sessions = port(db, clock)
         val started = (sessions.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
         val entry = (sessions.recordEntry(started.id, "la-warotte", "La Warotte",
@@ -309,6 +319,47 @@ class SqliteVisitSessionsTest {
         assertEquals("03:30", VisitLocalDate.timeOfDay(corrected.occurredAtUtc,
             clock.utcOffsetMinutesAt(corrected.occurredAtUtc)))
         assertEquals(listOf(corrected), (sessions.entries(started.id) as CatalogResult.Data).value)
+    }
+
+    @Test fun correctEntryTimeRefusesANonexistentWallTimeInTheSpringForwardGap() = runTest {
+        val db = FakeVisitSqliteConnection()
+        val clock = DstClock(Instant.parse("2026-03-28T23:30:00Z"),
+            Instant.parse("2026-03-29T01:00:00Z"), 60, 120)
+        val sessions = port(db, clock)
+        val started = (sessions.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
+        val entry = (sessions.recordEntry(started.id, "la-warotte", "La Warotte",
+            VisitEntryKind.RIDE, newGesture()) as CatalogResult.Data).value
+        clock.instant = Instant.parse("2026-03-29T06:00:00Z")
+        // 02:30 local does not exist on 2026-03-29 in Europe/Paris (the
+        // clock jumps 02:00 → 03:00): the offset iteration oscillates
+        // and no instant displays as 02:30 that day. The correction is
+        // refused and the stored journal is exactly as before — never a
+        // silent commit of an instant displaying 03:30 (IMP-030 review,
+        // non-convergence finding).
+        assertEquals(VisitCorrectionResult.Refused, sessions.correctEntryTime(entry.id, 2, 30))
+        assertEquals(listOf(entry), (sessions.entries(started.id) as CatalogResult.Data).value)
+    }
+
+    @Test fun correctEntryTimeAcceptsAnAmbiguousFallBackWallTime() = runTest {
+        val db = FakeVisitSqliteConnection()
+        // Fall-back morning: 2026-10-25, +02:00 before 01:00 UTC, +01:00
+        // after — 02:30 local occurs twice that day.
+        val clock = DstClock(Instant.parse("2026-10-24T22:30:00Z"),
+            Instant.parse("2026-10-25T01:00:00Z"), 120, 60)
+        val sessions = port(db, clock)
+        val started = (sessions.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
+        // 2026-10-24T22:30:00Z = 00:30 local (+02:00) on 2026-10-25.
+        val entry = (sessions.recordEntry(started.id, "la-warotte", "La Warotte",
+            VisitEntryKind.RIDE, newGesture()) as CatalogResult.Data).value
+        clock.instant = Instant.parse("2026-10-25T12:00:00Z")
+        // 02:30 exists: the iteration settles on its first occurrence
+        // (00:30 UTC, still at +02:00), whose wall time reads exactly
+        // 02:30 — the round-trip guard accepts it.
+        val corrected = (sessions.correctEntryTime(entry.id, 2, 30)
+            as VisitCorrectionResult.Corrected).entry
+        assertEquals(Instant.parse("2026-10-25T00:30:00Z"), corrected.occurredAtUtc)
+        assertEquals("02:30", VisitLocalDate.timeOfDay(corrected.occurredAtUtc,
+            clock.utcOffsetMinutesAt(corrected.occurredAtUtc)))
     }
 
     @Test fun recordEntryRefusedWithoutActiveSession() = runTest {

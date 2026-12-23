@@ -57,7 +57,10 @@ interface VisitSessions {
      * wall time of its own local day (MOB-VIS-05), converted with the
      * session zone offset in force at the CORRECTED instant (resolved by
      * iteration, so a correction crossing a daylight-saving change still
-     * stores the wall time that was entered). The corrected entry is
+     * stores the wall time that was entered). A wall time that does not
+     * exist on that day (inside the spring-forward gap) is refused: no
+     * instant displays as that time, and committing another instant
+     * would silently store a different time than the one entered. The corrected entry is
      * committed before it is returned, so after a restart the timeline
      * order and the counters agree with the stored journal. The result is
      * the dedicated [VisitCorrectionResult], NOT a [CatalogResult]: a
