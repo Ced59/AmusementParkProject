@@ -82,8 +82,11 @@ class VisitSessionStateHolderTest {
             entryStore[entryStore.indexOf(entry)] = corrected
             return VisitCorrectionResult.Corrected(corrected)
         }
+        /** Fails ONLY the entries read (the post-correction reload, or
+         * the load recovery), never the correction itself. */
+        var failEntries = false
         override suspend fun entries(sessionId: String): CatalogResult<List<VisitJournalEntry>> {
-            if (fail) return CatalogResult.InvalidResponse
+            if (fail || failEntries) return CatalogResult.InvalidResponse
             if (session?.id != sessionId) return CatalogResult.InvalidResponse
             // The store reads (instant, insertion row): entryStore is in
             // insertion order and sortedBy is stable, so entries tied at
@@ -332,6 +335,52 @@ class VisitSessionStateHolderTest {
         holder.undoLastEntry("la-warotte")
         assertEquals(listOf(first.id), port.entryStore.map { it.id })
         assertEquals(listOf(first.id), holder.state.value.entries.map { it.id })
+        holder.close()
+    }
+
+    @Test fun failedReloadAfterCorrectionStaysRetryableAndBlocksUndoUntilRecovered() = runTest {
+        val port = Port()
+        var gestures = 0
+        val holder = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this) {
+            "33333333-4444-5555-6666-" + (++gestures).toString().padStart(12, '0')
+        }
+        holder.load()
+        holder.start()
+        port.entryInstant = Instant.parse("2026-12-19T10:00:00Z")
+        holder.recordEntry("la-warotte", "La Warotte", VisitEntryKind.RIDE)
+        port.entryInstant = Instant.parse("2026-12-19T11:00:00Z")
+        holder.recordEntry("la-warotte", "La Warotte", VisitEntryKind.RIDE)
+        val first = holder.state.value.entries[0]
+        val second = holder.state.value.entries[1]
+        // The second ride is corrected onto 08:00 UTC, but the reload of
+        // the stored journal fails: the correction is committed in the
+        // store, the shown order is the stale local one (IMP-030 review,
+        // reload retry).
+        port.failEntries = true
+        holder.correctEntryTime(second.id, 9, 0)
+        assertTrue(holder.state.value.failed)
+        assertFalse(holder.state.value.correctionInFuture)
+        // Not latched as loaded: the failure stays retryable by load().
+        assertFalse(holder.state.value.loaded)
+        assertEquals(2, port.entryStore.size)
+        // While the shown order is stale, undo refuses to guess which
+        // entry is last: nothing is removed.
+        holder.undoLastEntry("la-warotte")
+        assertEquals(2, port.entryStore.size)
+        assertEquals(2, holder.state.value.entryCount)
+        // The retry recovers the stored journal — the corrected ride
+        // (08:00 UTC) now chronologically precedes the first one
+        // (10:00 UTC) — and the state is loaded again.
+        port.failEntries = false
+        holder.load()
+        assertTrue(holder.state.value.loaded)
+        assertFalse(holder.state.value.failed)
+        assertEquals(listOf(second.id, first.id), holder.state.value.entries.map { it.id })
+        // Undo now targets the stored-last entry, the first one — the
+        // entry the stale shown order would NOT have picked.
+        holder.undoLastEntry("la-warotte")
+        assertEquals(listOf(second.id), port.entryStore.map { it.id })
+        assertEquals(listOf(second.id), holder.state.value.entries.map { it.id })
         holder.close()
     }
 

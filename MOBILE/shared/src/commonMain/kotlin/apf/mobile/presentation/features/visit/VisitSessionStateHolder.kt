@@ -125,11 +125,14 @@ internal class VisitSessionStateHolder(
 
     /** Undoes the latest recorded entry of [itemId], by its exact stored
      * ID (IMP-029): another entry of the same item, recorded earlier, is
-     * never touched. */
+     * never touched. « Latest » is read from the shown order, so the undo
+     * is refused while the journal is not known to be in stored order
+     * (`loaded` cleared by a failed post-correction reload): deleting on
+     * a stale order could remove the wrong entry. */
     fun undoLastEntry(itemId: String) {
         val current = state.value.session ?: return
         val last = state.value.entriesOf(itemId).lastOrNull() ?: return
-        if (!available() || current.state != VisitSessionState.ACTIVE) return
+        if (!available() || !state.value.loaded || current.state != VisitSessionState.ACTIVE) return
         mutable.update { it.copy(busy = true, failed = false) }
         execute {
             when (val result = sessions.removeEntry(last.id)) {
@@ -191,13 +194,18 @@ internal class VisitSessionStateHolder(
                                 correctionInFuture = false)
                         }
                         // The correction IS committed; only the reload
-                        // failed. Keep the corrected entry in place and
-                        // flag the generic failure so a later load()
-                        // re-reads the stored journal.
+                        // failed. Keep the corrected entry in place, flag
+                        // the generic failure, and clear `loaded`: the
+                        // shown order may now be stale, so the next load()
+                        // MUST retry the read instead of returning early
+                        // (the IMP-028 rule — a transient failure never
+                        // latches), and undoLastEntry refuses to act on
+                        // the stale order until the stored journal has
+                        // been recovered by that reload.
                         else -> mutable.update {
                             it.copy(entries = it.entries.map { entry ->
                                 if (entry.id == result.entry.id) result.entry else entry
-                            }, failed = true, correctionInFuture = false)
+                            }, failed = true, correctionInFuture = false, loaded = false)
                         }
                     }
                 }
