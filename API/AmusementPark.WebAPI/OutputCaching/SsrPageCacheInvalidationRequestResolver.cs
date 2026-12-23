@@ -643,7 +643,7 @@ public sealed class SsrPageCacheInvalidationRequestResolver : ISsrPageCacheInval
             AddDiscoveryPaths(paths);
         }
 
-        SsrPageCacheInvalidationRequest request = WithoutRefresh(BuildRequest(paths, prefixes, includeSeoDocuments));
+        SsrPageCacheInvalidationRequest request = BuildRequest(paths, prefixes, includeSeoDocuments);
         return requiresHardPurge ? ForceHardPurge(request) : request;
     }
 
