@@ -1,6 +1,20 @@
 {
-  "version": "6.1.27",
+  "version": "6.1.29",
   "history": [
+    {
+      "version": "6.1.29",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "Dans l’aperçu du nouveau design, le fil d’Ariane et ses pastilles respirent mieux, l’espace avant le pied de page est réduit sur mobile, les chiffres de la page d’accueil tiennent sur une seule ligne, et le calendrier des horaires comme les courbes météo gagnent un style plus moderne et plus vivant",
+        "en": "In the new design preview, the breadcrumb trail and its pills breathe better, the space before the footer is reduced on mobile, the home page figures fit on a single line, and the opening hours calendar and the weather curves get a fresher, livelier style",
+        "de": "In der Vorschau des neuen Designs wirken die Brotkrumen-Navigation und ihre Pills luftiger, der Abstand vor der Fußzeile ist auf Mobilgeräten kleiner, die Zahlen der Startseite passen in eine Zeile, und der Öffnungszeiten-Kalender sowie die Wetterkurven erhalten einen moderneren, lebhafteren Stil",
+        "nl": "In de preview van het nieuwe ontwerp ogen het kruimelpad en zijn pills luchtiger, is de ruimte voor de voettekst op mobiel kleiner, passen de cijfers van de startpagina op één regel, en krijgen de openingsurenkalender en de weerscurven een modernere, levendigere stijl",
+        "it": "Nell’anteprima del nuovo design, il percorso di navigazione e le sue pillole respirano meglio, lo spazio prima del piè di pagina è ridotto su mobile, le cifre della pagina iniziale stanno su una sola riga, e il calendario degli orari di apertura e le curve meteo acquistano uno stile più moderno e vivace",
+        "es": "En la vista previa del nuevo diseño, la ruta de navegación y sus píldoras respiran mejor, el espacio antes del pie de página se reduce en móvil, las cifras de la página de inicio caben en una sola línea, y el calendario de horarios y las curvas del tiempo ganan un estilo más moderno y vivo",
+        "pl": "W podglądzie nowego projektu ścieżka nawigacji i jej pigułki zyskują więcej oddechu, odstęp przed stopką jest mniejszy na urządzeniach mobilnych, liczby na stronie głównej mieszczą się w jednej linii, a kalendarz godzin otwarcia i wykresy pogody zyskują nowocześniejszy, żywszy styl",
+        "pt": "Na pré-visualização do novo design, o trilho de navegação e as suas pílulas respiram melhor, o espaço antes do rodapé é reduzido no telemóvel, os números da página inicial cabem numa só linha, e o calendário de horários e as curvas meteorológicas ganham um estilo mais moderno e vivo"
+      }
+    },
     {
       "version": "6.1.27",
       "releasedAt": "2026-12-24",
