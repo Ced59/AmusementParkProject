@@ -6124,3 +6124,296 @@ body.design-v2 {
     }
   }
 }
+
+// --- Lot 6.1.29 redesign: opening-hours calendar and weather
+// curves, one modernity step further (presentation only — data,
+// behaviour and component logic are untouched) ---
+
+// Calendar: the day button becomes the card. Up to now the tone
+// and state classes sit on the table cell while the button inside
+// carried the lot 4 paint, so the selected day's sun fill and the
+// tone bars landed on the cell, hidden behind the button, and the
+// tone dots kept their v1 colours. The cell is now a transparent
+// slot; every state is painted on the button itself, where the
+// visitor's finger actually lands.
+body.design-v2 .park-opening-hours-page .park-opening-hours-month__table td {
+  border-color: transparent;
+  background: transparent;
+  outline: none;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell {
+  border: 2px solid var(--v2-line);
+  border-bottom: 4px solid var(--v2-cell-tone, var(--v2-line));
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  box-shadow: 0 2px 0 rgba(2, 6, 17, 0.18);
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out, background-color 140ms ease-out, border-color 140ms ease-out;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(2, 6, 17, 0.35);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+// One heat scale for the whole calendar — legend dots, tone dots
+// and the cells' bottom bar all read the same way: a short
+// opening is sky, a standard day is sun, a long day is coral,
+// and a closed day is a hollow ring on a quiet cell. (The lot 4
+// legend used a different mapping than the v1 cell dots; the two
+// now agree.)
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--short {
+  --v2-cell-tone: var(--v2-sky);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--standard {
+  --v2-cell-tone: var(--v2-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--long {
+  --v2-cell-tone: var(--v2-coral);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--short .park-opening-hours-cell__tone {
+  background: var(--v2-sky);
+  box-shadow: 0 0 0 2px var(--v2-surface-2);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--standard .park-opening-hours-cell__tone {
+  background: var(--v2-sun);
+  box-shadow: 0 0 0 2px var(--v2-surface-2);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--long .park-opening-hours-cell__tone {
+  background: var(--v2-coral);
+  box-shadow: 0 0 0 2px var(--v2-surface-2);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-legend-dot--short {
+  background: var(--v2-sky);
+  border: 0;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-legend-dot--standard {
+  background: var(--v2-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-legend-dot--long {
+  background: var(--v2-coral);
+}
+
+// Closed days go quiet (no fill, no bar, muted ink, hollow dot)
+// and days without data read as an empty dashed slot.
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--closed {
+  --v2-cell-tone: transparent;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--closed .park-opening-hours-cell {
+  background: transparent;
+  box-shadow: none;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--closed .park-opening-hours-cell__tone {
+  background: transparent;
+  border: 2px solid var(--v2-line);
+  box-shadow: none;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--closed .park-opening-hours-cell__status {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--undefined .park-opening-hours-cell {
+  border-style: dashed;
+  border-bottom-width: 2px;
+  background: transparent;
+  box-shadow: none;
+}
+
+// Today: a sun ring on the button itself (the v1 gold outline sat
+// on the cell) and the today pill in the exact v2 sun.
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--today .park-opening-hours-cell {
+  border-color: var(--v2-sun);
+  box-shadow: 0 0 0 2px var(--v2-sun), 0 8px 20px rgba(2, 6, 17, 0.35);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__today {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  border-radius: var(--v2-radius-pill);
+  padding: 0.14rem 0.45rem;
+}
+
+// Selected day: the button itself takes the sun fill (the lot 4
+// paint targeted the cell and stayed hidden), with every child
+// flipped to the on-sun ink; the today pill turns night so it
+// stays readable on the sun.
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--selected .park-opening-hours-cell {
+  background: var(--v2-sun);
+  border-color: var(--v2-sun);
+  color: var(--v2-on-sun);
+  box-shadow: 0 8px 20px rgba(2, 6, 17, 0.35);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--selected .park-opening-hours-cell__date,
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--selected .park-opening-hours-cell__status,
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--selected .park-opening-hours-cell__hours {
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--selected .park-opening-hours-cell__today {
+  background: var(--v2-night);
+  color: #f7f3e8;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--selected .park-opening-hours-cell__event {
+  border-color: color-mix(in srgb, var(--v2-on-sun) 55%, transparent);
+  background: color-mix(in srgb, var(--v2-on-sun) 14%, var(--v2-sun));
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--selected .park-opening-hours-cell__tone {
+  box-shadow: 0 0 0 2px var(--v2-sun);
+}
+
+// Cell typography: a slightly larger date, hours in full ink.
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__date {
+  font-size: 1.05rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__hours {
+  color: var(--v2-text);
+}
+
+// Month header: the open/closed summary becomes a badge pill,
+// and the weekday header gets air and tracking.
+body.design-v2 .park-opening-hours-page .park-opening-hours-month__header p {
+  padding: 0.35rem 0.85rem;
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-month__table th {
+  letter-spacing: 0.07em;
+  padding-bottom: 0.55rem;
+}
+
+// Month navigation: the ghost pills take the card surface so the
+// group reads as one control, with the same lift as the cells;
+// disabled steps stay quiet.
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__nav .app-button--ghost {
+  background: var(--v2-surface);
+  box-shadow: 0 2px 0 rgba(2, 6, 17, 0.18);
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out, background-color 140ms ease-out;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__nav .app-button--ghost:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: var(--v2-surface-2);
+  box-shadow: 0 6px 16px rgba(2, 6, 17, 0.3);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__nav .app-button--ghost:disabled {
+  box-shadow: none;
+  opacity: 0.55;
+}
+
+// Legend entries become small chips, like the other v2 pills.
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__legend span {
+  padding: 0.3rem 0.75rem;
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+}
+
+// The day detail follows the selection: a sun top rule ties the
+// card to the sun-filled cell it describes.
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail {
+  border-top: 4px solid var(--v2-sun);
+}
+
+// Weather curves: thicker lines with a soft glow in their own
+// colour, larger points that grow under the finger or the
+// cursor, larger value labels, and a lighter grid — the chart
+// keeps every datum, only the paint moves.
+body.design-v2 .park-weather-page .park-weather-chart__line {
+  stroke-width: 5;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__line--max {
+  filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--v2-coral) 40%, transparent));
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__line--min {
+  filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--v2-sky) 40%, transparent));
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__point {
+  r: 6px;
+  stroke-width: 3.5;
+  transition: r 140ms ease-out;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__point:hover {
+  r: 8px;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__value {
+  font-size: 17px;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__grid line {
+  stroke-opacity: 0.38;
+}
+
+// The matrix below the curves: values in full ink (the lot 4
+// paint muted every cell), a zebra wash so a column stays easy
+// to follow across rows, and larger condition icons.
+body.design-v2 .park-weather-page .park-weather-chart__cell {
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__row:nth-child(even) {
+  background: color-mix(in srgb, var(--v2-surface-2) 45%, transparent);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__row--days strong {
+  font-size: 0.95rem;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__cell--condition i {
+  font-size: 1.45rem;
+}
+
+// The board legend becomes two pills carrying their line swatch.
+body.design-v2 .park-weather-page .park-weather-board__legend-item {
+  padding: 0.32rem 0.8rem;
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+}
+
+// Historical comparisons, same spirit: the summary answers the
+// hover, the day row reads as a column header, and the rows take
+// the same zebra wash as the forecast matrix.
+body.design-v2 .park-weather-page .park-weather-history__summary {
+  transition: background-color 140ms ease-out;
+}
+
+body.design-v2 .park-weather-page .park-weather-history__summary:hover {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-weather-page .park-weather-history-grid__row--days .park-weather-history-grid__cell {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-weather-page .park-weather-history-grid__row:nth-child(even) {
+  background: color-mix(in srgb, var(--v2-surface-2) 45%, transparent);
+}

@@ -908,3 +908,51 @@ test('lot 6.1.29 corrective: trail band repainted, breadcrumb pills breathe, mob
   assert.match(designStyles, /body\.design-v2 \.home-page \.home-hero-stat span \{\s*font-size: clamp\(0\.5rem, 2\.2cqw, 0\.625rem\);\s*white-space: nowrap;\s*overflow-wrap: normal;/);
   assert.match(designStyles, /@media \(max-width: 680px\) \{\s*\.home-page \.home-hero-stat \{\s*padding-inline: 0\.75rem;/);
 });
+
+test('lot 6.1.29 redesign: the calendar day button becomes the card, one heat scale, weather curves glow', () => {
+  // Calendar: the tone and state classes sit on the table cell
+  // while the button inside carried the lot 4 paint, so the
+  // selected fill and the tone bars stayed hidden behind the
+  // button and the tone dots kept their v1 colours. The cell is
+  // now a transparent slot and every state is painted on the
+  // button itself, with a hover lift and a press feedback.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-month__table td \{\s*border-color: transparent;\s*background: transparent;\s*outline: none;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell \{\s*border: 2px solid var\(--v2-line\);\s*border-bottom: 4px solid var\(--v2-cell-tone, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell:hover \{\s*transform: translateY\(-2px\);/);
+
+  // One heat scale everywhere: short = sky, standard = sun,
+  // long = coral, closed = hollow and quiet — legend dots, cell
+  // tone dots and the cells' bottom bar all read the same way.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--short \{\s*--v2-cell-tone: var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--standard \{\s*--v2-cell-tone: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--long \{\s*--v2-cell-tone: var\(--v2-coral\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-legend-dot--standard \{\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-legend-dot--long \{\s*background: var\(--v2-coral\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--closed \.park-opening-hours-cell__tone \{\s*background: transparent;\s*border: 2px solid var\(--v2-line\);/);
+
+  // Today takes a sun ring on the button and the selected day
+  // takes the sun fill itself, its today pill flipped to night.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--today \.park-opening-hours-cell \{\s*border-color: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--selected \.park-opening-hours-cell \{\s*background: var\(--v2-sun\);\s*border-color: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--selected \.park-opening-hours-cell__today \{\s*background: var\(--v2-night\);/);
+
+  // Month navigation and legend become surfaced pills and chips;
+  // the day detail follows the selection with a sun top rule.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__nav \.app-button--ghost \{\s*background: var\(--v2-surface\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__legend span \{\s*padding: 0\.3rem 0\.75rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-day-detail \{\s*border-top: 4px solid var\(--v2-sun\);/);
+
+  // Weather curves: thicker glowing lines, larger points that
+  // grow on hover, larger values, a lighter grid; the matrix
+  // values return to full ink with a zebra wash, and the board
+  // legend and history take the same pill and zebra language.
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__line \{\s*stroke-width: 5;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__line--max \{\s*filter: drop-shadow\(0 4px 8px color-mix\(in srgb, var\(--v2-coral\) 40%, transparent\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__point \{\s*r: 6px;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__point:hover \{\s*r: 8px;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__grid line \{\s*stroke-opacity: 0\.38;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__cell \{\s*color: var\(--v2-text\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__row:nth-child\(even\) \{\s*background: color-mix\(in srgb, var\(--v2-surface-2\) 45%, transparent\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-board__legend-item \{\s*padding: 0\.32rem 0\.8rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-history__summary:hover \{\s*background: var\(--v2-surface-2\);/);
+});
