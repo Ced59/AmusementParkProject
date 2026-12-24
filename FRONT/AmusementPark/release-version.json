@@ -1,6 +1,34 @@
 {
-  "version": "6.1.25",
+  "version": "6.1.27",
   "history": [
+    {
+      "version": "6.1.27",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "Dans l’aperçu du nouveau design, les cartes de la liste des parcs sont terminées : la carte dépliée ne montre plus les coordonnées GPS brutes, et l’adresse comme les autres informations pratiques prennent le nouveau style, assorti au reste de la carte ; la barre de navigation mobile du bas est elle aussi entièrement au nouveau design, onglet actif compris",
+        "en": "In the new design preview, the park list cards are finished: the expanded card no longer shows the raw GPS coordinates, and the address and other practical details take on the new style, matching the rest of the card; the mobile bottom navigation bar is now fully in the new design too, active tab included",
+        "de": "In der Vorschau des neuen Designs sind die Karten der Parkliste fertig: Die aufgeklappte Karte zeigt die rohen GPS-Koordinaten nicht mehr, und die Adresse sowie die übrigen praktischen Angaben erhalten den neuen Stil, passend zum Rest der Karte; auch die untere mobile Navigationsleiste trägt nun vollständig das neue Design, aktive Registerkarte eingeschlossen",
+        "nl": "In de preview van het nieuwe ontwerp zijn de kaarten van de parkenlijst af: de uitgeklapte kaart toont de ruwe GPS-coördinaten niet meer, en het adres en de andere praktische gegevens krijgen de nieuwe stijl, passend bij de rest van de kaart; ook de mobiele navigatiebalk onderaan is nu volledig in het nieuwe ontwerp, inclusief het actieve tabblad",
+        "it": "Nell’anteprima del nuovo design, le schede dell’elenco dei parchi sono complete: la scheda espansa non mostra più le coordinate GPS grezze, e l’indirizzo e le altre informazioni pratiche assumono il nuovo stile, in armonia con il resto della scheda; anche la barra di navigazione mobile in basso è ora interamente nel nuovo design, scheda attiva compresa",
+        "es": "En la vista previa del nuevo diseño, las tarjetas de la lista de parques están terminadas: la tarjeta desplegada ya no muestra las coordenadas GPS brutas, y la dirección y los demás datos prácticos adoptan el nuevo estilo, a juego con el resto de la tarjeta; la barra de navegación móvil inferior también luce ahora por completo el nuevo diseño, pestaña activa incluida",
+        "pl": "W podglądzie nowego projektu karty z listy parków są ukończone: rozwinięta karta nie pokazuje już surowych współrzędnych GPS, a adres i pozostałe informacje praktyczne zyskują nowy styl, dopasowany do reszty karty; dolny mobilny pasek nawigacji również w całości nosi nowy projekt, z aktywną zakładką włącznie",
+        "pt": "Na pré-visualização do novo design, os cartões da lista de parques estão concluídos: o cartão expandido já não mostra as coordenadas GPS brutas, e a morada e as outras informações práticas ganham o novo estilo, a condizer com o resto do cartão; a barra de navegação móvel inferior também veste agora por completo o novo design, separador ativo incluído"
+      }
+    },
+    {
+      "version": "6.1.26",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "L’aperçu du nouveau design « fun » habille les pages intérieures des parcs : zones, attractions, photos, carte, météo, horaires, tarifs, commentaires et vidéos prennent les cartes-billets, les badges et la grande photo du parc en en-tête",
+        "en": "The new 'fun' design preview dresses the park inner pages: zones, attractions, photos, map, weather, opening hours, pricing, comments and videos get the ticket cards, badges and the large park photo header",
+        "de": "Die Vorschau des neuen „Fun“-Designs kleidet die inneren Parkseiten ein: Zonen, Attraktionen, Fotos, Karte, Wetter, Öffnungszeiten, Preise, Kommentare und Videos erhalten die Ticketkarten, Abzeichen und das große Parkfoto im Kopfbereich",
+        "nl": "De preview van het nieuwe 'fun'-ontwerp kleedt de binnenpagina's van de parken aan: zones, attracties, foto's, kaart, weer, openingstijden, tarieven, reacties en video's krijgen de ticketkaarten, badges en de grote parkfoto als kop",
+        "it": "L’anteprima del nuovo design «fun» veste le pagine interne dei parchi: zone, attrazioni, foto, mappa, meteo, orari, tariffe, commenti e video ricevono le schede-biglietto, i distintivi e la grande foto del parco in intestazione",
+        "es": "La vista previa del nuevo diseño «fun» viste las páginas interiores de los parques: zonas, atracciones, fotos, mapa, tiempo, horarios, tarifas, comentarios y vídeos reciben las tarjetas-billete, las insignias y la gran foto del parque en la cabecera",
+        "pl": "Podgląd nowego projektu „fun” ubiera wewnętrzne strony parków: strefy, atrakcje, zdjęcia, mapa, pogoda, godziny otwarcia, cennik, komentarze i filmy otrzymują karty-bilety, odznaki i duże zdjęcie parku w nagłówku",
+        "pt": "A pré-visualização do novo design «fun» veste as páginas internas dos parques: zonas, atrações, fotografias, mapa, meteorologia, horários, tarifas, comentários e vídeos recebem os cartões-bilhete, os distintivos e a grande fotografia do parque no cabeçalho"
+      }
+    },
     {
       "version": "6.1.25",
       "releasedAt": "2026-12-24",
