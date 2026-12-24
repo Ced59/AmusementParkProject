@@ -1,6 +1,20 @@
 {
-  "version": "6.1.16",
+  "version": "6.1.19",
   "history": [
+    {
+      "version": "6.1.19",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "La petite carte d’information d’un parc s’affiche à nouveau correctement sur la carte mondiale et dans la liste des parcs",
+        "en": "A park's small information card now displays correctly again on the world map and in the parks list",
+        "de": "Die kleine Infokarte eines Parks wird auf der Weltkarte und in der Parkliste wieder korrekt angezeigt",
+        "nl": "De kleine informatiekaart van een park wordt weer correct weergegeven op de wereldkaart en in de parklijst",
+        "it": "La piccola scheda informativa di un parco viene di nuovo visualizzata correttamente sulla mappa del mondo e nell’elenco dei parchi",
+        "es": "La pequeña tarjeta de información de un parque vuelve a mostrarse correctamente en el mapa mundial y en la lista de parques",
+        "pl": "Mała karta informacyjna parku znów wyświetla się poprawnie na mapie świata i na liście parków",
+        "pt": "O pequeno cartão de informações de um parque volta a ser apresentado corretamente no mapa do mundo e na lista de parques"
+      }
+    },
     {
       "version": "6.1.16",
       "releasedAt": "2026-12-23",
