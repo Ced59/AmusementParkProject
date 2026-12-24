@@ -42,6 +42,8 @@
       "monthLoading": "Maand wordt geladen...",
       "monthLoadError": "Deze maand kon niet worden geladen.",
       "today": "Vandaag",
+      "tomorrow": "Morgen",
+      "spotlightLabel": "Vandaag en morgen",
       "open": "Open",
       "closed": "Gesloten",
       "closedCompact": "Dicht",

@@ -92,6 +92,9 @@ describe('ParkOpeningHoursPageComponent', () => {
           unavailableMessage:
             'Les horaires actuels sont uniquement proposés pour les parcs ouverts.',
           backToPark: 'Retour à {{name}}',
+          today: "Aujourd'hui",
+          tomorrow: 'Demain',
+          spotlightLabel: "Aujourd'hui et demain",
           dayDuration: "{{duration}} d'ouverture",
           durationHourPart: '{{value}} h',
           durationMinutePart: '{{value}} min',
@@ -497,6 +500,317 @@ describe('ParkOpeningHoursPageComponent', () => {
       expect(component.selectedDayDurationLabel(details)).toBe(
         "7 h d'ouverture",
       );
+    });
+  });
+
+  describe('design v2 spotlight card (lot 6.1.32)', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    // The card is a v2-only block: each scenario flips the variant
+    // snapshot taken at construction before driving the load flow.
+    const enableDesignV2 = (): void => {
+      (component as unknown as { isDesignV2: boolean }).isDesignV2 = true;
+    };
+
+    it('shows today and tomorrow when both days are defined', () => {
+      vi.setSystemTime(new Date('2026-07-15T12:00:00Z'));
+      enableDesignV2();
+      parksApiService.getParkDetailSummary.mockReturnValue(
+        of(createSummary('park-1')),
+      );
+      parksApiService.getParkOpeningHours.mockReturnValue(
+        of(
+          createCalendar([
+            createOpenDay('2026-07-15', '10:00', '18:00'),
+            createOpenDay('2026-07-16', '09:00', '20:00'),
+            createClosedDay('2026-07-17'),
+          ]),
+        ),
+      );
+
+      fixture.detectChanges();
+      paramMapSubject.next(convertToParamMap({ id: 'park-1', lang: 'fr' }));
+      fixture.detectChanges();
+
+      const spotlight = component['spotlightDays']();
+
+      expect(spotlight).not.toBeNull();
+      expect(spotlight!.map((entry) => entry.localDate)).toEqual([
+        '2026-07-15',
+        '2026-07-16',
+      ]);
+      expect(spotlight![0].isToday).toBe(true);
+      expect(spotlight![0].status).toBe('open');
+      expect(component.spotlightGaugePercent(spotlight![0])).toBe(67);
+      expect(component.spotlightDurationLabel(spotlight![0])).toBe(
+        "8 h d'ouverture",
+      );
+      expect(spotlight![1].isToday).toBe(false);
+      expect(spotlight![1].tone).toBe('long');
+      expect(component.spotlightGaugePercent(spotlight![1])).toBe(92);
+    });
+
+    it('omits tomorrow when the park has not defined it', () => {
+      vi.setSystemTime(new Date('2026-07-15T12:00:00Z'));
+      enableDesignV2();
+      parksApiService.getParkDetailSummary.mockReturnValue(
+        of(createSummary('park-1')),
+      );
+      parksApiService.getParkOpeningHours.mockReturnValue(
+        of(
+          createCalendar([
+            createOpenDay('2026-07-15', '10:00', '18:00'),
+            { ...createClosedDay('2026-07-16'), isDefined: false },
+          ]),
+        ),
+      );
+
+      fixture.detectChanges();
+      paramMapSubject.next(convertToParamMap({ id: 'park-1', lang: 'fr' }));
+      fixture.detectChanges();
+
+      const spotlight = component['spotlightDays']();
+
+      expect(spotlight).toHaveLength(1);
+      expect(spotlight![0].localDate).toBe('2026-07-15');
+      expect(spotlight![0].isToday).toBe(true);
+    });
+
+    it('omits today when the park has not defined it', () => {
+      vi.setSystemTime(new Date('2026-07-15T12:00:00Z'));
+      enableDesignV2();
+      parksApiService.getParkDetailSummary.mockReturnValue(
+        of(createSummary('park-1')),
+      );
+      parksApiService.getParkOpeningHours.mockReturnValue(
+        of(
+          createCalendar([
+            { ...createClosedDay('2026-07-15'), isDefined: false },
+            createOpenDay('2026-07-16', '10:00', '18:00'),
+          ]),
+        ),
+      );
+
+      fixture.detectChanges();
+      paramMapSubject.next(convertToParamMap({ id: 'park-1', lang: 'fr' }));
+      fixture.detectChanges();
+
+      const spotlight = component['spotlightDays']();
+
+      expect(spotlight).toHaveLength(1);
+      expect(spotlight![0].localDate).toBe('2026-07-16');
+      expect(spotlight![0].isToday).toBe(false);
+    });
+
+    it('has no spotlight when neither day is defined', () => {
+      vi.setSystemTime(new Date('2026-07-15T12:00:00Z'));
+      enableDesignV2();
+      parksApiService.getParkDetailSummary.mockReturnValue(
+        of(createSummary('park-1')),
+      );
+      parksApiService.getParkOpeningHours.mockReturnValue(
+        of(createCalendar([createOpenDay('2026-07-10', '10:00', '18:00')])),
+      );
+
+      fixture.detectChanges();
+      paramMapSubject.next(convertToParamMap({ id: 'park-1', lang: 'fr' }));
+      fixture.detectChanges();
+
+      expect(component['spotlightDays']()).toBeNull();
+    });
+
+    it('shows a closed today without a gauge or a duration label', () => {
+      vi.setSystemTime(new Date('2026-07-15T12:00:00Z'));
+      enableDesignV2();
+      parksApiService.getParkDetailSummary.mockReturnValue(
+        of(createSummary('park-1')),
+      );
+      parksApiService.getParkOpeningHours.mockReturnValue(
+        of(
+          createCalendar([
+            createClosedDay('2026-07-15'),
+            createOpenDay('2026-07-16', '10:00', '18:00'),
+          ]),
+        ),
+      );
+
+      fixture.detectChanges();
+      paramMapSubject.next(convertToParamMap({ id: 'park-1', lang: 'fr' }));
+      fixture.detectChanges();
+
+      const spotlight = component['spotlightDays']();
+
+      expect(spotlight).toHaveLength(2);
+      expect(spotlight![0].status).toBe('closed');
+      expect(component.spotlightGaugePercent(spotlight![0])).toBe(0);
+      expect(component.spotlightDurationLabel(spotlight![0])).toBeNull();
+      expect(spotlight![1].status).toBe('open');
+    });
+
+    it('loads the next month when tomorrow is its first day within the park coverage', () => {
+      vi.setSystemTime(new Date('2026-08-31T12:00:00Z'));
+      enableDesignV2();
+      parksApiService.getParkDetailSummary.mockReturnValue(
+        of(createSummary('park-1')),
+      );
+      parksApiService.getParkOpeningHours.mockImplementation(
+        (
+          parkId: string,
+          fromDate?: string | null,
+        ): Observable<ParkOpeningHoursCalendar> => {
+          if (fromDate?.startsWith('2026-09')) {
+            return of(
+              createCalendar(
+                [createOpenDay('2026-09-01', '10:00', '19:00')],
+                {
+                  parkId,
+                  firstDate: '2026-08-01',
+                  lastDate: '2026-09-30',
+                  fromDate: '2026-09-01',
+                  toDate: '2026-09-30',
+                },
+              ),
+            );
+          }
+
+          return of(
+            createCalendar([createOpenDay('2026-08-31', '10:00', '18:00')], {
+              parkId,
+              firstDate: '2026-08-01',
+              lastDate: '2026-09-30',
+              fromDate: '2026-08-01',
+              toDate: '2026-08-31',
+            }),
+          );
+        },
+      );
+
+      fixture.detectChanges();
+      paramMapSubject.next(convertToParamMap({ id: 'park-1', lang: 'fr' }));
+      fixture.detectChanges();
+
+      expect(parksApiService.getParkOpeningHours).toHaveBeenCalledWith(
+        'park-1',
+        '2026-09-01',
+        '2026-09-30',
+        expect.anything(),
+      );
+      const spotlight = component['spotlightDays']();
+      expect(spotlight!.map((entry) => entry.localDate)).toEqual([
+        '2026-08-31',
+        '2026-09-01',
+      ]);
+    });
+
+    it('keeps the card stable while the visitor browses other months', () => {
+      vi.setSystemTime(new Date('2026-07-15T12:00:00Z'));
+      enableDesignV2();
+      parksApiService.getParkDetailSummary.mockReturnValue(
+        of(createSummary('park-1')),
+      );
+      parksApiService.getParkOpeningHours.mockImplementation(
+        (
+          parkId: string,
+          fromDate?: string | null,
+        ): Observable<ParkOpeningHoursCalendar> => {
+          if (fromDate?.startsWith('2026-08')) {
+            return of(
+              createCalendar([createOpenDay('2026-08-10', '10:00', '18:00')], {
+                parkId,
+                firstDate: '2026-07-01',
+                lastDate: '2026-08-31',
+                fromDate: '2026-08-01',
+                toDate: '2026-08-31',
+              }),
+            );
+          }
+
+          return of(
+            createCalendar(
+              [
+                createOpenDay('2026-07-15', '10:00', '18:00'),
+                createOpenDay('2026-07-16', '09:00', '20:00'),
+              ],
+              {
+                parkId,
+                firstDate: '2026-07-01',
+                lastDate: '2026-08-31',
+                fromDate: '2026-07-01',
+                toDate: '2026-07-31',
+              },
+            ),
+          );
+        },
+      );
+
+      fixture.detectChanges();
+      paramMapSubject.next(convertToParamMap({ id: 'park-1', lang: 'fr' }));
+      fixture.detectChanges();
+
+      const pageData = component['state']().data;
+      expect(pageData).toBeDefined();
+      component.showNextMonth(pageData!);
+      fixture.detectChanges();
+
+      expect(component['state']().data?.calendar.fromDate).toBe('2026-08-01');
+      expect(
+        component['spotlightDays']()!.map((entry) => entry.localDate),
+      ).toEqual(['2026-07-15', '2026-07-16']);
+    });
+
+    it('renders the spotlight card only in the v2 variant', () => {
+      vi.setSystemTime(new Date('2026-07-15T12:00:00Z'));
+      parksApiService.getParkDetailSummary.mockReturnValue(
+        of(createSummary('park-1')),
+      );
+      parksApiService.getParkOpeningHours.mockReturnValue(
+        of(
+          createCalendar([
+            createOpenDay('2026-07-15', '10:00', '18:00'),
+            createClosedDay('2026-07-16'),
+          ]),
+        ),
+      );
+
+      fixture.detectChanges();
+      paramMapSubject.next(convertToParamMap({ id: 'park-1', lang: 'fr' }));
+      fixture.detectChanges();
+
+      // In v1 the card is not even resolved, let alone rendered.
+      expect(component['spotlightDays']()).toBeNull();
+      expect(
+        (fixture.nativeElement as HTMLElement).querySelector(
+          '.park-opening-hours-spotlight',
+        ),
+      ).toBeNull();
+
+      // The already-built DesignService only reads the body class, so
+      // a component created with the class on snapshots the v2 variant.
+      document.body.classList.add('design-v2');
+      try {
+        const v2Fixture: ComponentFixture<ParkOpeningHoursPageComponent> =
+          TestBed.createComponent(ParkOpeningHoursPageComponent);
+        v2Fixture.detectChanges();
+        paramMapSubject.next(convertToParamMap({ id: 'park-1', lang: 'fr' }));
+        v2Fixture.detectChanges();
+
+        const card: HTMLElement | null = (
+          v2Fixture.nativeElement as HTMLElement
+        ).querySelector('.park-opening-hours-spotlight');
+
+        expect(card).not.toBeNull();
+        expect(
+          card!.querySelectorAll('.park-opening-hours-spotlight__day'),
+        ).toHaveLength(2);
+        expect(card!.textContent).toContain("Aujourd'hui");
+        expect(card!.textContent).toContain('Demain');
+        expect(card!.textContent).toContain('Fermé');
+        v2Fixture.destroy();
+      } finally {
+        document.body.classList.remove('design-v2');
+      }
     });
   });
 });

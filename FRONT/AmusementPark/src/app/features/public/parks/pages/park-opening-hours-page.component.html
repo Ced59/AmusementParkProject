@@ -61,6 +61,47 @@
         <p>{{ 'parkOpeningHours.page.disclaimer' | translate:{ name: data.park.name } }}</p>
       </section>
 
+      @if (isDesignV2) {
+        @if (spotlightDays(); as spotlight) {
+          <section class="park-opening-hours-spotlight" [attr.aria-label]="'parkOpeningHours.page.spotlightLabel' | translate">
+            @for (entry of spotlight; track entry.localDate) {
+              <article
+                class="park-opening-hours-spotlight__day"
+                [class.park-opening-hours-spotlight__day--today]="entry.isToday"
+                [class.park-opening-hours-spotlight__day--closed]="entry.status === 'closed'">
+                <header class="park-opening-hours-spotlight__header">
+                  <span class="park-opening-hours-spotlight__when">{{ (entry.isToday ? 'parkOpeningHours.page.today' : 'parkOpeningHours.page.tomorrow') | translate }}</span>
+                  <span
+                    class="park-opening-hours-spotlight__status"
+                    [class.park-opening-hours-spotlight__status--open]="entry.status === 'open'"
+                    [class.park-opening-hours-spotlight__status--closed]="entry.status === 'closed'">{{ (entry.status === 'open' ? 'parkOpeningHours.page.open' : 'parkOpeningHours.page.closed') | translate }}</span>
+                </header>
+
+                <p class="park-opening-hours-spotlight__date">{{ formatSpotlightDate(entry.localDate) }}</p>
+
+                @if (entry.status === 'open') {
+                  <p class="park-opening-hours-spotlight__hours">{{ formatRanges(entry.day) }}</p>
+
+                  <div class="park-opening-hours-spotlight__gauge">
+                    <span class="park-opening-hours-spotlight__gauge-track">
+                      <span
+                        class="park-opening-hours-spotlight__gauge-fill"
+                        [class.park-opening-hours-spotlight__gauge-fill--short]="entry.tone === 'short'"
+                        [class.park-opening-hours-spotlight__gauge-fill--standard]="entry.tone === 'standard'"
+                        [class.park-opening-hours-spotlight__gauge-fill--long]="entry.tone === 'long'"
+                        [style.width.%]="spotlightGaugePercent(entry)"></span>
+                    </span>
+                    @if (spotlightDurationLabel(entry); as durationLabel) {
+                      <span class="park-opening-hours-spotlight__gauge-label">{{ durationLabel }}</span>
+                    }
+                  </div>
+                }
+              </article>
+            }
+          </section>
+        }
+      }
+
       @if (data.calendar.weeklyRules?.length) {
         <app-park-opening-hours-card [calendar]="data.calendar" />
       }

@@ -1046,3 +1046,42 @@ test('lot 6.1.30 calendar redesign: summary pills, round month arrows, duration 
   assert.match(designStyles, /\.park-opening-hours-cell--today \.park-opening-hours-cell__date::after \{\s*display: inline-block;\s*width: 8px;\s*height: 8px;/);
   assert.match(designStyles, /\.park-opening-hours-cell__selected-tag \{\s*display: none;/);
 });
+
+test('lot 6.1.32 hours spotlight card, calendar overlap fixes and summary cards', () => {
+  // The featured today / tomorrow card joins the weather panel
+  // family: sky gradient, night border, one panel per day, and a
+  // lone day spans the whole card.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-spotlight \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*gap: 1rem;\s*padding: 1\.4rem;\s*border: 2px solid var\(--v2-night\);\s*border-radius: var\(--v2-radius-lg\);\s*background: linear-gradient\(120deg, color-mix\(in srgb, var\(--v2-sky\) 45%, var\(--v2-night\)\), var\(--v2-sky\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-spotlight__day \{\s*display: grid;\s*align-content: start;\s*gap: 0\.55rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-spotlight__day:only-child \{\s*grid-column: 1 \/ -1;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-spotlight__status--open \{\s*border-color: var\(--v2-night\);\s*background: var\(--v2-sun\);\s*color: var\(--v2-on-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-spotlight__gauge-fill \{\s*display: block;\s*height: 100%;\s*border-radius: var\(--v2-radius-pill\);\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-spotlight__gauge-fill--short \{\s*background: var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-spotlight__gauge-fill--long \{\s*background: var\(--v2-coral\);/);
+
+  // Overlap fix 1: the lot 4 inset shadow on the table cells is
+  // cleared, so no tone strip paints under the button-card anymore.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-month__table td \{\s*box-shadow: none;/);
+
+  // Overlap fix 2: on days carrying an event icon, the tile gauge
+  // stops before the icon instead of running underneath it.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell:has\(\.park-opening-hours-cell__event\) \.park-opening-hours-cell__gauge \{\s*right: 1\.85rem;/);
+
+  // Overlap fix 3: the detailed gauge labels become a
+  // 1fr / auto / 1fr grid and the centre label never wraps.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-day-detail__gauge-labels \{\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\) auto minmax\(0, 1fr\);\s*align-items: start;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-day-detail__gauge-labels strong \{\s*white-space: nowrap;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-day-detail__gauge-labels span:last-child \{\s*text-align: right;/);
+
+  // Mobile air: taller tiles, wider row spacing, deeper gauge
+  // reserve; the spotlight stacks its two days.
+  assert.match(designStyles, /\.park-opening-hours-page \.park-opening-hours-month__table \{\s*border-spacing: 0\.28rem 0\.45rem;/);
+  assert.match(designStyles, /\.park-opening-hours-page \.park-opening-hours-cell \{\s*min-height: 5\.4rem;/);
+  assert.match(designStyles, /\.park-opening-hours-page \.park-opening-hours-spotlight \{\s*grid-template-columns: minmax\(0, 1fr\);\s*padding: 1rem;/);
+
+  // The bottom information blocks become individual v2 cards; the
+  // summary section itself is no longer a painted block.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-summary \{\s*border: 0;\s*background: transparent;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-summary > div \{\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface\);\s*box-shadow: var\(--v2-shadow-card\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-summary span \{\s*color: var\(--v2-text-muted\);\s*font-family: var\(--v2-font-display\);\s*font-weight: 600;/);
+});

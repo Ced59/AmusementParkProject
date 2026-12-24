@@ -1,6 +1,20 @@
 {
-  "version": "6.1.31",
+  "version": "6.1.32",
   "history": [
+    {
+      "version": "6.1.32",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "Dans l’aperçu du nouveau design, la page des horaires d’un parc s’ouvre sur une carte qui dit l’essentiel : aujourd’hui et demain, ouverts ou fermés, avec leurs heures et la longueur de chaque journée ; le calendrier gagne en netteté, les journées ne se marchent plus dessus, et les informations du bas de page rejoignent le nouveau design",
+        "en": "In the new design preview, a park's opening hours page opens with a card that says what matters: today and tomorrow, open or closed, with their times and the length of each day; the calendar gets crisper, the days no longer step on each other, and the information at the bottom of the page joins the new design",
+        "de": "In der Vorschau des neuen Designs beginnt die Öffnungszeiten-Seite eines Parks mit einer Karte, die das Wesentliche sagt: heute und morgen, geöffnet oder geschlossen, mit ihren Zeiten und der Länge jedes Tages; der Kalender wird übersichtlicher, die Tage überlagern sich nicht mehr, und die Angaben am Seitenende erhalten das neue Design",
+        "nl": "In de preview van het nieuwe ontwerp opent de pagina met openingsuren van een park met een kaart die de essentie zegt: vandaag en morgen, open of gesloten, met hun uren en de lengte van elke dag; de kalender wordt overzichtelijker, de dagen overlappen elkaar niet meer, en de informatie onderaan de pagina sluit aan bij het nieuwe ontwerp",
+        "it": "Nell’anteprima del nuovo design, la pagina degli orari di un parco si apre con una scheda che dice l’essenziale: oggi e domani, aperti o chiusi, con i loro orari e la lunghezza di ogni giornata; il calendario diventa più nitido, le giornate non si accavallano più, e le informazioni in fondo alla pagina raggiungono il nuovo design",
+        "es": "En la vista previa del nuevo diseño, la página de horarios de un parque se abre con una tarjeta que dice lo esencial: hoy y mañana, abiertos o cerrados, con sus horas y la duración de cada jornada; el calendario gana en claridad, los días ya no se pisan, y la información del final de la página se suma al nuevo diseño",
+        "pl": "W podglądzie nowego projektu strona godzin otwarcia parku zaczyna się od karty, która mówi to, co najważniejsze: dziś i jutro, otwarte czy zamknięte, z ich godzinami i długością każdego dnia; kalendarz staje się czytelniejszy, dni nie nachodzą już na siebie, a informacje na dole strony dołączają do nowego projektu",
+        "pt": "Na pré-visualização do novo design, a página de horários de um parque abre com um cartão que diz o essencial: hoje e amanhã, abertos ou fechados, com as suas horas e a duração de cada dia; o calendário fica mais nítido, os dias já não se sobrepõem, e as informações no fundo da página juntam-se ao novo design"
+      }
+    },
     {
       "version": "6.1.31",
       "releasedAt": "2026-12-24",
