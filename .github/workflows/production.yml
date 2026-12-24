@@ -48,6 +48,9 @@ jobs:
     outputs:
       web: ${{ steps.scope.outputs.web }}
       web_ci: ${{ steps.scope.outputs.web_ci }}
+      web_front: ${{ steps.scope.outputs.web_front }}
+      web_back: ${{ steps.scope.outputs.web_back }}
+      contract: ${{ steps.scope.outputs.contract }}
       mobile: ${{ steps.scope.outputs.mobile }}
       mobile_ios: ${{ steps.scope.outputs.mobile_ios }}
       scope: ${{ steps.scope.outputs.scope }}
@@ -74,14 +77,17 @@ jobs:
 
       # Contract producers and consumers must pass the same metadata-only check.
       # This job has read-only permissions and never receives signing or API credentials.
+      # Q2: the check only depends on the API, the shared pack contracts, the
+      # contract tooling and the classifier itself, so it only runs when one
+      # of those paths changed instead of on every Web or mobile change.
       - name: Setup .NET for catalogue contract verification
-        if: steps.scope.outputs.web == 'true' || steps.scope.outputs.mobile == 'true'
+        if: steps.scope.outputs.contract == 'true'
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Verify versioned public OpenAPI and generated Kotlin models
-        if: steps.scope.outputs.web == 'true' || steps.scope.outputs.mobile == 'true'
+        if: steps.scope.outputs.contract == 'true'
         timeout-minutes: 12
         run: python3 MOBILE/tools/export_catalog_contract.py
 
@@ -395,7 +401,7 @@ jobs:
     name: Backend build and tests
     runs-on: ubuntu-latest
     needs: classify
-    if: needs.classify.outputs.web_ci == 'true'
+    if: needs.classify.outputs.web_back == 'true'
     permissions:
       contents: read
       packages: read
@@ -420,6 +426,11 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
+          cache: true
+          cache-dependency-path: |
+            API/**/*.csproj
+            API/Directory.Build.props
+            API/Directory.Build.targets
 
       - name: Restore backend
         run: dotnet restore AmusementPark.sln
@@ -437,12 +448,42 @@ jobs:
             exit 0
           fi
 
+          # The test projects are independent processes with isolated test
+          # hosts (in-memory or ephemeral loopback ports only), so run them
+          # concurrently instead of serially. Each project keeps its own TRX
+          # results directory so the parallel loggers cannot collide, and
+          # every project still has to pass for the step to succeed.
+          pids=()
           for test_project in "${test_projects[@]}"; do
-            dotnet test "${test_project}" --configuration "${BACKEND_BUILD_CONFIGURATION}" --no-build --logger trx --results-directory TestResults
+            project_name="$(basename "${test_project}" .csproj)"
+            dotnet test "${test_project}" --configuration "${BACKEND_BUILD_CONFIGURATION}" --no-build --logger trx --results-directory "TestResults/${project_name}" &
+            pids+=("$!")
           done
+
+          status=0
+          for pid in "${pids[@]}"; do
+            if ! wait "${pid}"; then
+              status=1
+            fi
+          done
+          exit "${status}"
+
+      # Q5: cache the MinIO/mc binaries compiled by the fixture script. The
+      # key covers the script itself, which carries the pinned upstream
+      # commits; the script re-verifies the pinned versions before reusing
+      # restored binaries and recompiles on any mismatch.
+      - name: Cache compiled MinIO and mc fixture binaries
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/apf-offline-fixture-bin
+          key: apf-offline-fixture-bin-${{ hashFiles('tools/ci/test-offline-pack-integration.sh') }}
+          restore-keys: |
+            apf-offline-fixture-bin-
 
       - name: Test offline pack Mongo and MinIO integration
         timeout-minutes: 20
+        env:
+          APF_OFFLINE_FIXTURE_BIN_DIR: ${{ runner.temp }}/apf-offline-fixture-bin
         run: bash tools/ci/test-offline-pack-integration.sh
 
       - name: Upload backend test results
@@ -460,7 +501,7 @@ jobs:
     needs:
       - classify
       - release-version
-    if: needs.classify.outputs.web_ci == 'true'
+    if: needs.classify.outputs.web_front == 'true'
     env:
       SITE_VERSION: ${{ needs.release-version.outputs.version }}
     defaults:
@@ -660,6 +701,11 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
+          cache: true
+          cache-dependency-path: |
+            API/**/*.csproj
+            API/Directory.Build.props
+            API/Directory.Build.targets
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -741,8 +787,8 @@ jobs:
             exit 1
           fi
 
-  docker-images:
-    name: Build Docker images
+  docker-images-api:
+    name: Build Docker API image
     runs-on: ubuntu-latest
     env:
       BACKEND_BUILD_CONFIGURATION: ${{ (github.event_name != 'pull_request' || secrets.SIXLABORS_LICENSE_KEY != '') && 'Release' || 'Debug' }}
@@ -750,12 +796,24 @@ jobs:
       - classify
       - release-version
       - backend
-      - frontend
       - dependency-security
-    if: needs.classify.outputs.web == 'true'
+    # Q3: the two images are built by parallel jobs, each gated on its
+    # classified side for pull requests. On master pushes and manual
+    # dispatch the deployment transaction still ships the image pair, so
+    # both image jobs always run there; a suite skipped as not selected is
+    # accepted exactly like in the deploy gate below.
+    if: >-
+      ${{
+        !cancelled() && !failure() &&
+        needs.classify.result == 'success' &&
+        needs.classify.outputs.web == 'true' &&
+        (needs.classify.outputs.web_back == 'true' || github.event_name != 'pull_request') &&
+        (needs.backend.result == 'success' || needs.backend.result == 'skipped') &&
+        needs.release-version.result == 'success' &&
+        needs.dependency-security.result == 'success'
+      }}
     outputs:
       api_image: ${{ steps.image-names.outputs.api_image }}
-      front_image: ${{ steps.image-names.outputs.front_image }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -770,9 +828,7 @@ jobs:
           owner="${GITHUB_REPOSITORY_OWNER,,}"
           sha_tag="${GITHUB_SHA}"
           echo "api_image=${REGISTRY}/${owner}/amusementpark-api:${sha_tag}" >> "${GITHUB_OUTPUT}"
-          echo "front_image=${REGISTRY}/${owner}/amusementpark-front:${sha_tag}" >> "${GITHUB_OUTPUT}"
           echo "api_latest=${REGISTRY}/${owner}/amusementpark-api:latest" >> "${GITHUB_OUTPUT}"
-          echo "front_latest=${REGISTRY}/${owner}/amusementpark-front:latest" >> "${GITHUB_OUTPUT}"
 
       - name: Login to GHCR
         if: github.event_name != 'pull_request'
@@ -800,6 +856,53 @@ jobs:
             ${{ steps.image-names.outputs.api_latest }}
           cache-from: type=gha,scope=api
           cache-to: type=gha,scope=api,mode=max
+
+  docker-images-front:
+    name: Build Docker frontend image
+    runs-on: ubuntu-latest
+    needs:
+      - classify
+      - release-version
+      - frontend
+      - dependency-security
+    if: >-
+      ${{
+        !cancelled() && !failure() &&
+        needs.classify.result == 'success' &&
+        needs.classify.outputs.web == 'true' &&
+        (needs.classify.outputs.web_front == 'true' || github.event_name != 'pull_request') &&
+        (needs.frontend.result == 'success' || needs.frontend.result == 'skipped') &&
+        needs.release-version.result == 'success' &&
+        needs.dependency-security.result == 'success'
+      }}
+    outputs:
+      front_image: ${{ steps.image-names.outputs.front_image }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Compute image names
+        id: image-names
+        shell: bash
+        run: |
+          set -euo pipefail
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          sha_tag="${GITHUB_SHA}"
+          echo "front_image=${REGISTRY}/${owner}/amusementpark-front:${sha_tag}" >> "${GITHUB_OUTPUT}"
+          echo "front_latest=${REGISTRY}/${owner}/amusementpark-front:latest" >> "${GITHUB_OUTPUT}"
+
+      - name: Login to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
 
       - name: Build and push frontend SSR image
         uses: docker/build-push-action@v7
@@ -833,7 +936,8 @@ jobs:
       - backend
       - frontend
       - dependency-security
-      - docker-images
+      - docker-images-api
+      - docker-images-front
     steps:
       - name: Require every applicable check
         env:
@@ -841,6 +945,9 @@ jobs:
           PRODUCTION_DEPLOY_CONFIGURED: ${{ vars.PRODUCTION_DEPLOY_ENABLED == 'true' }}
           WEB: ${{ needs.classify.outputs.web }}
           WEB_CI: ${{ needs.classify.outputs.web_ci }}
+          WEB_FRONT: ${{ needs.classify.outputs.web_front }}
+          WEB_BACK: ${{ needs.classify.outputs.web_back }}
+          EVENT_NAME: ${{ github.event_name }}
           MOBILE: ${{ needs.classify.outputs.mobile }}
           MOBILE_RESULT: ${{ needs.mobile-policy.result }}
           MOBILE_ANDROID_RESULT: ${{ needs.mobile-android.result }}
@@ -850,7 +957,8 @@ jobs:
           BACKEND_RESULT: ${{ needs.backend.result }}
           FRONTEND_RESULT: ${{ needs.frontend.result }}
           SECURITY_RESULT: ${{ needs.dependency-security.result }}
-          DOCKER_RESULT: ${{ needs.docker-images.result }}
+          DOCKER_API_RESULT: ${{ needs.docker-images-api.result }}
+          DOCKER_FRONT_RESULT: ${{ needs.docker-images-front.result }}
         shell: bash
         run: |
           set -euo pipefail
@@ -868,10 +976,23 @@ jobs:
           require "$MOBILE" "$MOBILE_IOS_POLICY_RESULT" mobile-ios-policy
           require "$WEB_CI" "$RELEASE_RESULT" release-version
           require "$WEB_CI" "$DEPLOY_TEST_RESULT" deployment-configuration-tests
-          require "$WEB_CI" "$BACKEND_RESULT" backend
-          require "$WEB_CI" "$FRONTEND_RESULT" frontend
+          require "$WEB_BACK" "$BACKEND_RESULT" backend
+          require "$WEB_FRONT" "$FRONTEND_RESULT" frontend
           require "$WEB_CI" "$SECURITY_RESULT" dependency-security
-          require "$WEB" "$DOCKER_RESULT" docker-images
+          # The image jobs mirror their own selection exactly: side-gated on
+          # pull requests, always selected for a Web change otherwise.
+          docker_api_selected="false"
+          docker_front_selected="false"
+          if [[ "$WEB" == "true" ]]; then
+            if [[ "$EVENT_NAME" != "pull_request" || "$WEB_BACK" == "true" ]]; then
+              docker_api_selected="true"
+            fi
+            if [[ "$EVENT_NAME" != "pull_request" || "$WEB_FRONT" == "true" ]]; then
+              docker_front_selected="true"
+            fi
+          fi
+          require "$docker_api_selected" "$DOCKER_API_RESULT" docker-images-api
+          require "$docker_front_selected" "$DOCKER_FRONT_RESULT" docker-images-front
 
   deploy-production:
     name: Deploy to VPS
@@ -879,7 +1000,8 @@ jobs:
     needs:
       - classify
       - required-ci
-      - docker-images
+      - docker-images-api
+      - docker-images-front
       - dependency-security
       - deployment-configuration-tests
     concurrency:
@@ -894,7 +1016,8 @@ jobs:
         !cancelled() && !failure() &&
         needs.classify.result == 'success' &&
         needs.required-ci.result == 'success' &&
-        needs.docker-images.result == 'success' &&
+        needs.docker-images-api.result == 'success' &&
+        needs.docker-images-front.result == 'success' &&
         needs.dependency-security.result == 'success' &&
         needs.deployment-configuration-tests.result == 'success' &&
         needs.classify.outputs.web == 'true' &&
@@ -907,8 +1030,8 @@ jobs:
       }}
     environment: production
     env:
-      API_IMAGE: ${{ needs.docker-images.outputs.api_image }}
-      FRONT_IMAGE: ${{ needs.docker-images.outputs.front_image }}
+      API_IMAGE: ${{ needs.docker-images-api.outputs.api_image }}
+      FRONT_IMAGE: ${{ needs.docker-images-front.outputs.front_image }}
       PUBLIC_DOMAIN: ${{ vars.PUBLIC_DOMAIN || 'amusement-parks.fun' }}
       PUBLIC_BASE_URL: ${{ vars.PUBLIC_BASE_URL || 'https://amusement-parks.fun' }}
       PUBLIC_WWW_BASE_URL: ${{ vars.PUBLIC_WWW_BASE_URL || 'https://www.amusement-parks.fun' }}
