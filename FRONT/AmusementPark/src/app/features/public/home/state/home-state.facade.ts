@@ -126,10 +126,16 @@ export class HomeStateFacade {
     });
   }
 
-  loadFeaturedParks(currentLanguage: string): void {
+  loadFeaturedParks(currentLanguage: string, includeHeroSpotlight: boolean = true): void {
     // Spotlight (random-visible) et parcs mis en avant (home-featured, source
     // de la photo du hero) sont demandés en parallèle, sans attendre l'autre.
-    this.loadHeroParks(currentLanguage);
+    // La variante v2 ne rend plus le spotlight : son appel propre
+    // (getRandomVisibleParks) n'est alors pas déclenché du tout. L'appel
+    // des parcs mis en avant reste commun aux deux variantes, notamment
+    // parce qu'il fournit aussi la photo du hero.
+    if (includeHeroSpotlight) {
+      this.loadHeroParks(currentLanguage);
+    }
     this.loadHomeFeaturedParks(currentLanguage);
   }
 
