@@ -1,6 +1,20 @@
 {
-  "version": "6.1.22",
+  "version": "6.1.23",
   "history": [
+    {
+      "version": "6.1.23",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "L’aperçu du nouveau design « fun » refond le haut de l’accueil : les chiffres clés passent au-dessus de la recherche, les résultats s’affichent juste en dessous et les pastilles respirent",
+        "en": "The new 'fun' design preview rebuilds the top of the home page: key figures move above the search, results appear right below it and the badges breathe",
+        "de": "Die Vorschau des neuen „Fun“-Designs baut den oberen Bereich der Startseite um: Kennzahlen stehen über der Suche, Ergebnisse erscheinen direkt darunter und die Abzeichen bekommen Luft",
+        "nl": "De preview van het nieuwe 'fun'-ontwerp vernieuwt de bovenkant van de homepagina: kerncijfers boven de zoekbalk, resultaten direct eronder en badges met meer ruimte",
+        "it": "L’anteprima del nuovo design «fun» rifà la parte alta della home page: le cifre chiave sopra la ricerca, i risultati subito sotto e i distintivi che respirano",
+        "es": "La vista previa del nuevo diseño «fun» rehace la parte superior de la página de inicio: las cifras clave sobre la búsqueda, los resultados justo debajo y las insignias con aire",
+        "pl": "Podgląd nowego projektu „fun” przebudowuje górę strony głównej: kluczowe liczby nad wyszukiwarką, wyniki tuż pod nią i odznaki z oddechem",
+        "pt": "A pré-visualização do novo design «fun» refaz o topo da página inicial: os números-chave acima da pesquisa, os resultados logo abaixo e os distintivos a respirar"
+      }
+    },
     {
       "version": "6.1.22",
       "releasedAt": "2026-12-24",
