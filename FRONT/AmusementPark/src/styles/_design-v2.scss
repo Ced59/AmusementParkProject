@@ -4434,9 +4434,9 @@ body.design-v2 .park-zones-page .park-subpage-hero-banner--has-photo .park-subpa
 body.design-v2 .park-items-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p,
 body.design-v2 .park-images-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p,
 body.design-v2 .park-map-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p,
-body.design-v2 .park-weather-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p,
-body.design-v2 .park-opening-hours-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p,
-body.design-v2 .park-pricing-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p,
+body.design-v2 .park-weather-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p:not(.park-weather-hero__kicker),
+body.design-v2 .park-opening-hours-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p:not(.park-opening-hours-hero__kicker),
+body.design-v2 .park-pricing-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p:not(.park-pricing-hero__kicker),
 body.design-v2 app-park-videos-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p,
 body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p {
   color: rgba(247, 243, 232, 0.88);
@@ -5459,6 +5459,121 @@ body.design-v2 .park-weather-page .park-weather-history__state {
 
 body.design-v2 .park-weather-page .park-weather-history__state--error {
   color: var(--v2-coral);
+}
+
+// Weather, continued: the chart scaffolding (grid, axis labels, point
+// halos, matrix rules, sticky labels, condition icons) and the history
+// comparison details mirror the component recipes with v2 tokens, so
+// no warm v1 tone survives on the board in either theme.
+body.design-v2 .park-weather-page .park-weather-board__icon {
+  border-color: color-mix(in srgb, var(--v2-sky) 30%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-sky) 13%, var(--v2-surface));
+  color: var(--v2-sky);
+}
+
+body.design-v2 .park-weather-page .park-weather-board__main > span:not(.park-weather-board__park),
+body.design-v2 .park-weather-page .park-weather-board__main p {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-weather-page .park-weather-board__main h2 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+}
+
+body.design-v2 .park-weather-page .park-weather-board__park i {
+  color: var(--v2-sky);
+}
+
+body.design-v2 .park-weather-page .park-weather-board__legend-item--max::before {
+  background: var(--v2-coral);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart-scroll {
+  scrollbar-color: color-mix(in srgb, var(--v2-sky) 40%, var(--v2-line)) transparent;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__grid line {
+  stroke: color-mix(in srgb, var(--v2-line) 55%, var(--v2-text-muted));
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__grid text {
+  fill: var(--v2-text-muted);
+  font-family: var(--v2-font-display);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__point {
+  stroke: color-mix(in srgb, var(--v2-surface) 92%, transparent);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__matrix {
+  border-top-color: var(--v2-line);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__row {
+  border-bottom-color: var(--v2-line);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__row-label {
+  background: color-mix(in srgb, var(--v2-surface) 92%, transparent);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__row--days strong {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__cell--condition i {
+  color: var(--v2-sky);
+}
+
+body.design-v2 .park-weather-page .park-weather-history__summary span {
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-weather-page .park-weather-history__summary span i {
+  color: var(--v2-sky);
+}
+
+body.design-v2 .park-weather-page .park-weather-history__summary small,
+body.design-v2 .park-weather-page .park-weather-history__chevron {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-weather-page .park-weather-history[open] .park-weather-history__summary {
+  border-bottom-color: var(--v2-line);
+}
+
+body.design-v2 .park-weather-page .park-weather-history-scroll {
+  scrollbar-color: color-mix(in srgb, var(--v2-sky) 40%, var(--v2-line)) transparent;
+}
+
+body.design-v2 .park-weather-page .park-weather-history-grid__row {
+  border-bottom-color: var(--v2-line);
+}
+
+body.design-v2 .park-weather-page .park-weather-history-grid__label {
+  background: color-mix(in srgb, var(--v2-surface) 90%, transparent);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-weather-page .park-weather-history-grid__cell i {
+  color: var(--v2-sky);
+}
+
+body.design-v2 .park-weather-page .park-weather-history-grid__cell small,
+body.design-v2 .park-weather-page .park-weather-history-grid__cell em,
+body.design-v2 .park-weather-page .park-weather-history-grid__cell--empty {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-weather-page .park-weather-history-grid__cell strong {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+}
+
+body.design-v2 .park-weather-page .park-weather-attribution a {
+  color: var(--v2-sky);
 }
 
 // Opening hours: disclaimer strip, weekly rules card, month calendar
