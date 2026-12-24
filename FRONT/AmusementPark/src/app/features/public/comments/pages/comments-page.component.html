@@ -7,7 +7,7 @@
     errorMessageKey: 'comments.errors.load'
   }">
   @if (thread(); as currentThread) {
-    <main class="comments-page public-page">
+    <main class="comments-page public-page" [class.comments-page--park]="currentThread.targetType === 'Park'">
       <nav class="comments-breadcrumb" [attr.aria-label]="'comments.breadcrumb.label' | translate">
         <a [routerLink]="homeLink()">{{ 'comments.breadcrumb.home' | translate }}</a>
         <i class="pi pi-chevron-right" aria-hidden="true"></i>

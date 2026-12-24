@@ -1,6 +1,20 @@
 {
-  "version": "6.1.25",
+  "version": "6.1.26",
   "history": [
+    {
+      "version": "6.1.26",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "L’aperçu du nouveau design « fun » habille les pages intérieures des parcs : zones, attractions, photos, carte, météo, horaires, tarifs, commentaires et vidéos prennent les cartes-billets, les badges et la grande photo du parc en en-tête",
+        "en": "The new 'fun' design preview dresses the park inner pages: zones, attractions, photos, map, weather, opening hours, pricing, comments and videos get the ticket cards, badges and the large park photo header",
+        "de": "Die Vorschau des neuen „Fun“-Designs kleidet die inneren Parkseiten ein: Zonen, Attraktionen, Fotos, Karte, Wetter, Öffnungszeiten, Preise, Kommentare und Videos erhalten die Ticketkarten, Abzeichen und das große Parkfoto im Kopfbereich",
+        "nl": "De preview van het nieuwe 'fun'-ontwerp kleedt de binnenpagina's van de parken aan: zones, attracties, foto's, kaart, weer, openingstijden, tarieven, reacties en video's krijgen de ticketkaarten, badges en de grote parkfoto als kop",
+        "it": "L’anteprima del nuovo design «fun» veste le pagine interne dei parchi: zone, attrazioni, foto, mappa, meteo, orari, tariffe, commenti e video ricevono le schede-biglietto, i distintivi e la grande foto del parco in intestazione",
+        "es": "La vista previa del nuevo diseño «fun» viste las páginas interiores de los parques: zonas, atracciones, fotos, mapa, tiempo, horarios, tarifas, comentarios y vídeos reciben las tarjetas-billete, las insignias y la gran foto del parque en la cabecera",
+        "pl": "Podgląd nowego projektu „fun” ubiera wewnętrzne strony parków: strefy, atrakcje, zdjęcia, mapa, pogoda, godziny otwarcia, cennik, komentarze i filmy otrzymują karty-bilety, odznaki i duże zdjęcie parku w nagłówku",
+        "pt": "A pré-visualização do novo design «fun» veste as páginas internas dos parques: zonas, atrações, fotografias, mapa, meteorologia, horários, tarifas, comentários e vídeos recebem os cartões-bilhete, os distintivos e a grande fotografia do parque no cabeçalho"
+      }
+    },
     {
       "version": "6.1.25",
       "releasedAt": "2026-12-24",

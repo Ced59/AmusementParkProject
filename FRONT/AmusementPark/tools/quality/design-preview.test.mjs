@@ -657,6 +657,167 @@ test('home 6.1.24 extensions: v2 drops the spotlight and its API call, mobile ra
   assert.match(designStyles, /\.home-page \.home-carousel-dots__dot--active \{\s*background: var\(--v2-coral\);/);
 });
 
+test('lot 4 skins the eleven park subpages in the v2 scope', () => {
+  // Shared building blocks first: buttons, kickers and the subpage
+  // hero on every subpage scope of this lot.
+  for (const scope of [
+    '.park-zones-page',
+    '.park-zone-page',
+    '.park-items-page',
+    '.park-images-page',
+    '.park-map-page',
+    '.park-weather-page',
+    '.park-opening-hours-page',
+    '.park-pricing-page',
+    'app-park-videos-page',
+    'app-park-video-page',
+    '.comments-page--park'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${scope} .app-button--primary`), `missing v2 primary button rule: ${scope}`);
+    assert.ok(designStyles.includes(`body.design-v2 ${scope} .app-kicker`), `missing v2 kicker rule: ${scope}`);
+  }
+
+  // The shared subpage hero is skinned through the page roots of this
+  // lot only, never globally: the history heroes (lot 6) and the item
+  // images hero (lot 5) reuse the component and keep the v1 skin.
+  for (const heroScope of [
+    '.park-zones-page',
+    '.park-items-page',
+    '.park-images-page',
+    '.park-map-page',
+    '.park-weather-page',
+    '.park-opening-hours-page',
+    '.park-pricing-page',
+    'app-park-videos-page',
+    '.comments-page--park'
+  ]) {
+    assert.ok(
+      designStyles.includes(`body.design-v2 ${heroScope} .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content h1`),
+      `missing v2 subpage hero title rule: ${heroScope}`
+    );
+  }
+  const globalHero = designStyles
+    .split('\n')
+    .filter((line) => /^\S.*\{\s*$/.test(line))
+    .map((line) => line.trim())
+    .filter((selector) => selector.startsWith('body.design-v2 .park-subpage-hero-banner'));
+  assert.deepEqual(globalHero, []);
+
+  // Zones and zone: ticket cards, the zone hero panel, stat stubs and
+  // the Leaflet treatment.
+  for (const zoneSelector of [
+    '.park-zones-page .zone-card',
+    '.park-zones-page .zones-search__field',
+    '.park-zone-page .zone-hero',
+    '.park-zone-page .app-stat-card',
+    '.park-zone-page .zone-map'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${zoneSelector}`), `missing v2 zone rule: ${zoneSelector}`);
+  }
+  assert.ok(designStyles.includes('body.design-v2:not(.light-mode) .park-zone-page .leaflet-tile-pane'));
+  assert.ok(designStyles.includes('body.design-v2.light-mode .park-map-page .leaflet-tile-pane'));
+
+  // Items: workbench, shared search panel, item cards and pagination.
+  for (const itemsSelector of [
+    '.park-items-page .results-workbench',
+    '.park-items-page .app-search-panel',
+    '.park-items-page .ui-item-card',
+    '.park-zone-page .ui-item-card',
+    '.park-items-page .app-pagination .p-paginator'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${itemsSelector}`), `missing v2 items rule: ${itemsSelector}`);
+  }
+
+  // Images and map: segmented tabs, the photo carousel scoped to the
+  // park images page, official map cards and the items map panel.
+  for (const mediaSelector of [
+    '.park-images-page .ui-segmented-tabs__tab.is-active',
+    '.park-images-page .photo-carousel-panel',
+    '.park-images-page .photo-carousel-axis--active',
+    '.park-map-page .official-map-card',
+    '.park-map-page .park-items-map'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${mediaSelector}`), `missing v2 media rule: ${mediaSelector}`);
+  }
+
+  // Weather and opening hours: board and chart inks, weekly card,
+  // calendar tones and the day detail.
+  for (const practicalSelector of [
+    '.park-weather-page .park-weather-board',
+    '.park-weather-page .park-weather-chart__line--max',
+    '.park-opening-hours-page .park-opening-hours-card',
+    '.park-opening-hours-page .park-opening-hours-cell--selected',
+    '.park-opening-hours-page .park-opening-hours-day-detail'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${practicalSelector}`), `missing v2 practical rule: ${practicalSelector}`);
+  }
+
+  // Pricing: breadcrumb pills, price ticket cards and history chart.
+  for (const pricingSelector of [
+    '.park-pricing-page .park-pricing-breadcrumb a',
+    '.park-pricing-page .park-price-card',
+    '.park-pricing-page .park-pricing-history-chart__line--gate'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${pricingSelector}`), `missing v2 pricing rule: ${pricingSelector}`);
+  }
+
+  // Videos: the shared views are scoped by the park page hosts, so
+  // the item video pages (lot 5) keep the v1 skin.
+  for (const videoSelector of [
+    'app-park-videos-page .public-video-list__tab.is-active',
+    'app-park-videos-page .public-video-card',
+    'app-park-video-page .public-video-watch__header',
+    'app-park-video-page .public-video-watch__nav'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${videoSelector}`), `missing v2 video rule: ${videoSelector}`);
+  }
+  const itemVideoRules = designStyles
+    .split('\n')
+    .filter((line) => /^\S.*\{\s*$/.test(line))
+    .map((line) => line.trim())
+    .filter((selector) => selector.includes('app-park-item-video'));
+  assert.deepEqual(itemVideoRules, []);
+
+  // Comments: the shared page is isolated by the park-only marker
+  // class, bound in the template from the thread target; no v2 rule
+  // may target the bare comments page (item comments, lot 5).
+  const commentsTemplate = readFileSync(
+    resolve(frontRoot, 'src/app/features/public/comments/pages/comments-page.component.html'),
+    'utf8'
+  );
+  assert.ok(commentsTemplate.includes(`[class.comments-page--park]="currentThread.targetType === 'Park'"`));
+  for (const commentSelector of [
+    '.comments-page--park .comment-editor',
+    '.comments-page--park .comment-card',
+    '.comments-page--park .comment-card--official'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${commentSelector}`), `missing v2 comment rule: ${commentSelector}`);
+  }
+  const bareComments = designStyles
+    .split('\n')
+    .filter((line) => /^\S.*\{\s*$/.test(line))
+    .map((line) => line.trim())
+    .filter((selector) => selector.includes('.comments-page') && !selector.includes('.comments-page--park'));
+  assert.deepEqual(bareComments, []);
+
+  // The share panel treatment reaches every subpage that renders it
+  // (the pricing page renders none).
+  for (const shareScope of [
+    '.park-zones-page',
+    '.park-zone-page',
+    '.park-items-page',
+    '.park-images-page',
+    '.park-map-page',
+    '.park-weather-page',
+    '.park-opening-hours-page',
+    'app-park-videos-page',
+    'app-park-video-page',
+    '.comments-page--park'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${shareScope} .public-share-panel,`), `missing v2 share panel rule: ${shareScope}`);
+  }
+});
+
 test('every v2 style rule is scoped under the design-v2 class', () => {
   const topLevelSelectors = designStyles
     .split('\n')
