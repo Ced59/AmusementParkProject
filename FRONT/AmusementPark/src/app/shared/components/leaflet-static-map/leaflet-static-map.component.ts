@@ -139,7 +139,7 @@ export class LeafletStaticMapComponent implements AfterViewInit, OnChanges, OnDe
       return;
     }
 
-    this.scheduleMapSizeRefresh(50);
+    this.scheduleMapSizeRefresh(50, { updateViewport: true });
   }
 
   private resolveLeafletNamespace(leafletModule: LeafletModule): LeafletNamespace {
@@ -188,6 +188,7 @@ export class LeafletStaticMapComponent implements AfterViewInit, OnChanges, OnDe
 
     this.ngZone.runOutsideAngular((): void => {
       this.map?.on('popupopen', () => this.bindInternalPopupNavigationLinks());
+      this.map?.on('moveend', () => this.reflowOpenPopup());
     });
 
     if (typeof ResizeObserver !== 'undefined') {
@@ -224,13 +225,24 @@ export class LeafletStaticMapComponent implements AfterViewInit, OnChanges, OnDe
     return window.innerWidth <= LeafletStaticMapComponent.ReducedMobileTileMaxViewportWidth;
   }
 
+  /**
+   * The static map is revealed by an @defer viewport trigger, often
+   * while the page is still laying out around it: a single early size
+   * refresh can lock in a container size smaller than the final one
+   * and leave a band of the slot without tiles. Mirror the dynamic
+   * map: a stabilization ladder that keeps invalidating the size and
+   * re-applying the viewport until the layout has settled.
+   */
   private scheduleMapSizeStabilization(): void {
     if (!this.map) {
       return;
     }
 
-    this.scheduleMapSizeRefresh(50, { updateViewport: true });
-    this.scheduleMapSizeRefresh(250);
+    const stabilizationDelays: number[] = [50, 160, 360, 800, 1400];
+
+    for (const delayMs of stabilizationDelays) {
+      this.scheduleMapSizeRefresh(delayMs, { updateViewport: true });
+    }
   }
 
   private scheduleMapSizeRefresh(delayMs: number, options: MapSizeRefreshOptions = {}): void {
@@ -261,6 +273,22 @@ export class LeafletStaticMapComponent implements AfterViewInit, OnChanges, OnDe
     }
 
     this.mapSizeRefreshTimeoutIds = [];
+  }
+
+  /**
+   * A selection animates a setView after the popup opened; when the
+   * move ends the popup can extend past the container edge. Reflow it
+   * through the public Leaflet update, which re-runs the auto-pan
+   * with the shared layout padding, mirroring the dynamic map.
+   */
+  private reflowOpenPopup(): void {
+    for (const marker of this.leafletMarkers.values()) {
+      const popup: import('leaflet').Popup | undefined = marker.getPopup();
+
+      if (popup?.isOpen()) {
+        popup.update();
+      }
+    }
   }
 
   private renderMarkers(): void {

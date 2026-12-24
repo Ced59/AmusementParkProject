@@ -382,6 +382,92 @@ test('lot 2 corrective: home search panel geometry, map clusters and controls, p
   assert.ok(designStyles.includes('body.design-v2 .parks-page .app-search-panel .app-select'));
 });
 
+test('recette corrective: shell controls, badges and card geometry breathe in the v2 scope', () => {
+  // Menu pills no longer touch the v1 separator bars.
+  assert.match(designStyles, /body\.design-v2 \.app-public-nav__links \{\s*gap: 0\.5rem;/);
+  assert.ok(designStyles.includes('body.design-v2 .app-public-nav__links > li > a'));
+
+  // Footer version badge and the page jump button take explicit v2
+  // surfaces instead of the v1 white soft chip / white pill.
+  const footerBadgeRule = designStyles.match(/body\.design-v2 \.app-public-footer__badges \.chip \{[^}]*background: #1a2c4d;[^}]*\}/)?.[0];
+  assert.ok(footerBadgeRule, 'footer version badge must carry the night surface');
+  assert.ok(designStyles.includes('body.design-v2 .page-jump-button'));
+
+  // Theme switcher: full v2 pill control, larger icon.
+  const themeButtonRule = designStyles.match(/body\.design-v2 \.theme-icon-button \{[^}]*border-radius: var\(--v2-radius-pill\);[^}]*\}/)?.[0];
+  assert.ok(themeButtonRule, 'theme switcher must take the v2 pill treatment');
+
+  // Primary hover keeps night ink on sun in every migrated scope.
+  assert.ok(designStyles.includes('body.design-v2 .home-page .app-button--primary.app-button--primary:hover'));
+  assert.ok(designStyles.includes('body.design-v2 .park-detail .app-button--primary.app-button--primary:hover'));
+
+  // Card chip rows (type and counts) take explicit v2 pairs, and the
+  // park card description clamps with an ellipsis instead of a hard cut.
+  assert.ok(designStyles.includes('body.design-v2 .home-page .ui-featured-park-card__chips .app-chip--rose'));
+  assert.match(designStyles, /body\.design-v2 \.home-page \.ui-park-card__description,\s*body\.design-v2 \.parks-page \.ui-park-card__description,\s*body\.design-v2 \.park-detail \.ui-park-card__description \{\s*display: -webkit-box;\s*-webkit-box-orient: vertical;\s*-webkit-line-clamp: 3;/);
+
+  // Card footers breathe below the perforated line.
+  assert.ok(designStyles.includes('body.design-v2 .home-page .ui-featured-park-card__footer'));
+});
+
+test('recette corrective: home hero, search panels and list heroes geometry', () => {
+  // Stats: real card row (gap, no strip separators, breathing
+  // padding, centred content) extended to the search width on
+  // desktop, exactly like the v1 search width computation.
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-hero__stats \{\s*gap: 1rem;/);
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-hero-stat \{\s*align-content: center;\s*gap: 0\.35rem;\s*padding: 1\.1rem 1\.25rem;/);
+  assert.match(designStyles, /@media \(min-width: 1101px\) \{\s*\.home-page \.home-hero__stats \{\s*width: calc\(\(100% \+ 0\.54 \* var\(--home-hero-column-gap\)\) \/ 0\.54\);/);
+
+  // Hero title lines get room and the outlined line a night shadow.
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-hero__title-line \{\s*max-width: 20ch;/);
+  assert.ok(designStyles.includes('drop-shadow(0 2px 10px rgba(14, 26, 51, 0.55))'));
+
+  // Home search panel: v2-owned grid, field wrappers as the visible
+  // fields, borderless inner inputs, comfortable submit padding.
+  assert.match(designStyles, /grid-template-columns: minmax\(0, 1fr\) minmax\(11rem, 0\.42fr\) auto;/);
+  assert.ok(designStyles.includes('.home-page .home-command-center .app-search-panel__search-field'));
+  assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel__submit \.app-button \{\s*padding: 0\.8rem 1\.75rem;/);
+
+  // Parks toolbar: zeroed grid floors in both layouts.
+  assert.match(designStyles, /@media \(min-width: 1180px\) \{\s*\.parks-page \.parks-toolbar \.app-search-panel__grid \{\s*grid-template-columns: minmax\(0, 1fr\);/);
+  assert.match(designStyles, /grid-template-columns: minmax\(0, 1\.45fr\) repeat\(5, minmax\(0, 1fr\)\) auto;/);
+
+  // The v1 panel top rule is gone and the selects draw a v2 chevron.
+  assert.ok(designStyles.includes('body.design-v2 .parks-page .app-search-panel::before'));
+  assert.match(designStyles, /body\.design-v2 \.home-page \.app-search-panel \.app-select,\s*body\.design-v2 \.parks-page \.app-search-panel \.app-select \{\s*appearance: none;/);
+
+  // List heroes: stretched parks stats, wider lead, painted and
+  // capped manufacturers hero.
+  assert.match(designStyles, /body\.design-v2 \.parks-hero__top \{\s*align-items: stretch;/);
+  assert.match(designStyles, /body\.design-v2 \.parks-hero__lead \{\s*max-width: 68ch;/);
+  assert.match(designStyles, /body\.design-v2 \.manufacturers-hero \{\s*max-width: 72rem;/);
+});
+
+test('recette corrective: maps, park detail, forced panels and share panel', () => {
+  // Attribution shifted clear of the page jump button; the location
+  // marker head becomes round like the world map one.
+  assert.match(designStyles, /body\.design-v2 \.parks-map \.leaflet-control-attribution,\s*body\.design-v2 \.park-detail \.park-location-card \.leaflet-control-attribution \{\s*margin-right: 4\.25rem;/);
+  assert.ok(designStyles.includes('body.design-v2 .park-detail .park-location-card .app-leaflet-marker__head'));
+
+  // Sidebar values wrap balanced.
+  assert.match(designStyles, /body\.design-v2 \.park-detail \.park-info-row dd \{\s*text-wrap: balance;/);
+
+  // Forced panels: explicit hex pairs for badges and the disabled
+  // button, in the dark panel and the light panel alike.
+  assert.match(designStyles, /body\.design-v2 \.apf-theme-panel--dark \.apf-category-badge \{\s*background: #22355a;/);
+  assert.match(designStyles, /body\.design-v2 \.apf-theme-panel--light \.apf-category-badge \{\s*background: #fff3d6;/);
+  assert.ok(designStyles.includes('body.design-v2 .apf-theme-panel--dark .apf-ticket-button:disabled'));
+  assert.ok(designStyles.includes('body.design-v2 .apf-theme-panel--light .apf-ticket-button:disabled'));
+
+  // Share panel: complete v2 treatment in the home and parks list
+  // scopes too (lot 3 only painted it inside park detail), hover
+  // states and QR block included.
+  assert.ok(designStyles.includes('body.design-v2 .home-page .public-share-panel,'));
+  assert.ok(designStyles.includes('body.design-v2 .parks-page .public-share-panel,'));
+  assert.ok(designStyles.includes('body.design-v2 .home-page .public-share-button:hover'));
+  assert.ok(designStyles.includes('body.design-v2 .parks-page .public-share-panel__qr'));
+});
+
 test('every v2 style rule is scoped under the design-v2 class', () => {
   const topLevelSelectors = designStyles
     .split('\n')

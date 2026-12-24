@@ -1,6 +1,20 @@
 {
-  "version": "6.1.19",
+  "version": "6.1.21",
   "history": [
+    {
+      "version": "6.1.21",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "L’aperçu du nouveau design « fun » corrige les finitions de l’accueil, des listes et des cartes : espacements, contrastes, champs de recherche et partages",
+        "en": "The new 'fun' design preview polishes the home page, lists and maps: spacing, contrast, search fields and sharing",
+        "de": "Die Vorschau des neuen „Fun“-Designs verfeinert Startseite, Listen und Karten: Abstände, Kontraste, Suchfelder und Teilen",
+        "nl": "De preview van het nieuwe 'fun'-ontwerp verfijnt de homepagina, lijsten en kaarten: spatiëring, contrast, zoekvelden en delen",
+        "it": "L’anteprima del nuovo design «fun» rifinisce la home page, gli elenchi e le mappe: spaziature, contrasti, campi di ricerca e condivisione",
+        "es": "La vista previa del nuevo diseño «fun» pule la página de inicio, las listas y los mapas: espaciados, contrastes, campos de búsqueda y compartir",
+        "pl": "Podgląd nowego projektu „fun” dopracowuje stronę główną, listy i mapy: odstępy, kontrasty, pola wyszukiwania i udostępnianie",
+        "pt": "A pré-visualização do novo design «fun» aperfeiçoa a página inicial, as listas e os mapas: espaçamentos, contrastes, campos de pesquisa e partilha"
+      }
+    },
     {
       "version": "6.1.19",
       "releasedAt": "2026-12-24",
