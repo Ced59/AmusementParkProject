@@ -1,6 +1,34 @@
 {
-  "version": "6.1.18",
+  "version": "6.1.19",
   "history": [
+    {
+      "version": "6.1.19",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "La petite carte d’information d’un parc s’affiche à nouveau correctement sur la carte mondiale et dans la liste des parcs",
+        "en": "A park's small information card now displays correctly again on the world map and in the parks list",
+        "de": "Die kleine Infokarte eines Parks wird auf der Weltkarte und in der Parkliste wieder korrekt angezeigt",
+        "nl": "De kleine informatiekaart van een park wordt weer correct weergegeven op de wereldkaart en in de parklijst",
+        "it": "La piccola scheda informativa di un parco viene di nuovo visualizzata correttamente sulla mappa del mondo e nell’elenco dei parchi",
+        "es": "La pequeña tarjeta de información de un parque vuelve a mostrarse correctamente en el mapa mundial y en la lista de parques",
+        "pl": "Mała karta informacyjna parku znów wyświetla się poprawnie na mapie świata i na liście parków",
+        "pt": "O pequeno cartão de informações de um parque volta a ser apresentado corretamente no mapa do mundo e na lista de parques"
+      }
+    },
+    {
+      "version": "6.1.20",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "L'aperçu du nouveau design « fun » corrige les contrastes de l'accueil en thème clair, le panneau de recherche et les chiffres des regroupements sur la carte",
+        "en": "The new 'fun' design preview fixes the home page contrasts in the light theme, the search panel and the cluster numbers on the map",
+        "de": "Die Vorschau des neuen „Fun“-Designs korrigiert die Kontraste der Startseite im hellen Thema, das Suchfeld und die Clusterzahlen auf der Karte",
+        "nl": "De voorbeeldweergave van het nieuwe 'fun'-ontwerp corrigeert de contrasten van de startpagina in het lichte thema, het zoekpaneel en de clusternummers op de kaart",
+        "it": "L'anteprima del nuovo design «fun» corregge i contrasti della pagina iniziale nel tema chiaro, il pannello di ricerca e i numeri dei raggruppamenti sulla mappa",
+        "es": "La vista previa del nuevo diseño «fun» corrige los contrastes de la página de inicio en el tema claro, el panel de búsqueda y los números de agrupaciones en el mapa",
+        "pl": "Podgląd nowego wyglądu „fun” poprawia kontrasty strony głównej w jasnym motywie, panel wyszukiwania i liczby skupień na mapie",
+        "pt": "A pré-visualização do novo design «fun» corrige os contrastes da página inicial no tema claro, o painel de pesquisa e os números de agrupamentos no mapa"
+      }
+    },
     {
       "version": "6.1.18",
       "releasedAt": "2026-12-23",
