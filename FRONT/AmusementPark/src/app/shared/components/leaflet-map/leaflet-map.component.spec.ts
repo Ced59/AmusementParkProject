@@ -30,6 +30,8 @@ type LeafletMapComponentInternals = {
     };
   }) => void;
   handleMapViewportChange: () => void;
+  handlePopupClose: () => void;
+  hasOpenMarkerPopup: () => boolean;
   focusSelectedMarker: () => boolean;
   openPendingSelectedMarkerPopup: () => void;
   buildTileLayerOptions: () => Record<string, unknown>;
@@ -457,6 +459,215 @@ describe('LeafletMapComponent', () => {
     internals.handleMapViewportChange();
 
     expect(scheduleMarkerRefreshSpy).toHaveBeenCalledWith(40);
+  });
+
+  it('does not refresh markers after a viewport move while a marker popup is open on a clustered map', () => {
+    const internals: LeafletMapComponentInternals =
+      component as unknown as LeafletMapComponentInternals;
+    const map: LeafletTestMap = {
+      fitBounds: vi.fn().mockName('map.fitBounds'),
+      getZoom: vi.fn().mockName('map.getZoom'),
+      invalidateSize: vi.fn().mockName('map.invalidateSize'),
+      setView: vi.fn().mockName('map.setView'),
+      setZoom: vi.fn().mockName('map.setZoom'),
+      remove: vi.fn().mockName('map.remove'),
+    };
+    const popup: { isOpen: Mock; update: Mock } = {
+      isOpen: vi.fn().mockName('popup.isOpen'),
+      update: vi.fn().mockName('popup.update'),
+    };
+    const marker: {
+      getLatLng: Mock;
+      getPopup: Mock;
+      openPopup: Mock;
+    } = {
+      getLatLng: vi.fn().mockName('marker.getLatLng'),
+      getPopup: vi.fn().mockName('marker.getPopup'),
+      openPopup: vi.fn().mockName('marker.openPopup'),
+    };
+
+    component.markers = Array.from({ length: 90 }, (_, index: number): MapMarker => ({
+      id: `park-${index}`,
+      lat: 48.85,
+      lng: 2.35,
+    }));
+    component.stabilizeDynamicMarkerViewport = false;
+    map.getZoom.mockReturnValue(10);
+    marker.getPopup.mockReturnValue(popup);
+    popup.isOpen.mockReturnValue(true);
+    internals.map = map;
+    internals.leafletMarkers = new Map([['park-0', marker]]);
+
+    const scheduleMarkerRefreshSpy: Mock = vi.spyOn(
+      internals,
+      'scheduleMarkerRefresh',
+    );
+
+    internals.handleMapViewportChange();
+
+    expect(internals.hasOpenMarkerPopup()).toBe(true);
+    expect(scheduleMarkerRefreshSpy).not.toHaveBeenCalled();
+
+    popup.isOpen.mockReturnValue(false);
+
+    internals.handleMapViewportChange();
+
+    expect(internals.hasOpenMarkerPopup()).toBe(false);
+    expect(scheduleMarkerRefreshSpy).toHaveBeenCalledWith(40);
+  });
+
+  it('does not refresh markers after a viewport move while a marker popup is open on a stabilized dynamic map', () => {
+    const internals: LeafletMapComponentInternals =
+      component as unknown as LeafletMapComponentInternals;
+    const map: LeafletTestMap = {
+      fitBounds: vi.fn().mockName('map.fitBounds'),
+      getZoom: vi.fn().mockName('map.getZoom'),
+      invalidateSize: vi.fn().mockName('map.invalidateSize'),
+      setView: vi.fn().mockName('map.setView'),
+      setZoom: vi.fn().mockName('map.setZoom'),
+      remove: vi.fn().mockName('map.remove'),
+    };
+    const marker: {
+      getLatLng: Mock;
+      getPopup: Mock;
+      openPopup: Mock;
+    } = {
+      getLatLng: vi.fn().mockName('marker.getLatLng'),
+      getPopup: vi.fn().mockName('marker.getPopup'),
+      openPopup: vi.fn().mockName('marker.openPopup'),
+    };
+
+    component.markers = [{ id: 'park', lat: 48.85, lng: 2.35 }];
+    component.stabilizeDynamicMarkerViewport = true;
+    map.getZoom.mockReturnValue(13);
+    marker.getPopup.mockReturnValue({
+      isOpen: vi.fn().mockReturnValue(true),
+      update: vi.fn(),
+    });
+    internals.map = map;
+    internals.leafletMarkers = new Map([['park', marker]]);
+
+    const scheduleMarkerRefreshSpy: Mock = vi.spyOn(
+      internals,
+      'scheduleMarkerRefresh',
+    );
+
+    internals.handleMapViewportChange();
+
+    expect(scheduleMarkerRefreshSpy).not.toHaveBeenCalled();
+  });
+
+  it('refreshes markers once the open popup closes on a stabilized dynamic map', () => {
+    const internals: LeafletMapComponentInternals =
+      component as unknown as LeafletMapComponentInternals;
+    const map: LeafletTestMap = {
+      fitBounds: vi.fn().mockName('map.fitBounds'),
+      getZoom: vi.fn().mockName('map.getZoom'),
+      invalidateSize: vi.fn().mockName('map.invalidateSize'),
+      setView: vi.fn().mockName('map.setView'),
+      setZoom: vi.fn().mockName('map.setZoom'),
+      remove: vi.fn().mockName('map.remove'),
+    };
+
+    component.markers = [{ id: 'park', lat: 48.85, lng: 2.35 }];
+    component.stabilizeDynamicMarkerViewport = true;
+    map.getZoom.mockReturnValue(13);
+    internals.map = map;
+    internals.markerLayer = { clearLayers: vi.fn() };
+
+    const refreshMarkersSpy: Mock = vi.spyOn(internals, 'refreshMarkers');
+
+    vi.useFakeTimers();
+    try {
+      internals.handlePopupClose();
+
+      expect(refreshMarkersSpy).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(40);
+
+      expect(refreshMarkersSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('cancels the post-close marker refresh when another popup opens in the meantime', () => {
+    const internals: LeafletMapComponentInternals =
+      component as unknown as LeafletMapComponentInternals;
+    const map: LeafletTestMap = {
+      fitBounds: vi.fn().mockName('map.fitBounds'),
+      getZoom: vi.fn().mockName('map.getZoom'),
+      invalidateSize: vi.fn().mockName('map.invalidateSize'),
+      setView: vi.fn().mockName('map.setView'),
+      setZoom: vi.fn().mockName('map.setZoom'),
+      remove: vi.fn().mockName('map.remove'),
+    };
+    const marker: {
+      getLatLng: Mock;
+      getPopup: Mock;
+      openPopup: Mock;
+    } = {
+      getLatLng: vi.fn().mockName('marker.getLatLng'),
+      getPopup: vi.fn().mockName('marker.getPopup'),
+      openPopup: vi.fn().mockName('marker.openPopup'),
+    };
+
+    component.markers = [{ id: 'park', lat: 48.85, lng: 2.35 }];
+    component.stabilizeDynamicMarkerViewport = true;
+    map.getZoom.mockReturnValue(13);
+    internals.map = map;
+    internals.markerLayer = { clearLayers: vi.fn() };
+
+    const refreshMarkersSpy: Mock = vi.spyOn(internals, 'refreshMarkers');
+
+    vi.useFakeTimers();
+    try {
+      internals.handlePopupClose();
+
+      marker.getPopup.mockReturnValue({
+        isOpen: vi.fn().mockReturnValue(true),
+        update: vi.fn(),
+      });
+      internals.leafletMarkers = new Map([['park', marker]]);
+
+      vi.advanceTimersByTime(40);
+
+      expect(refreshMarkersSpy).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not refresh markers after a popup closes on a simple map', () => {
+    const internals: LeafletMapComponentInternals =
+      component as unknown as LeafletMapComponentInternals;
+    const map: LeafletTestMap = {
+      fitBounds: vi.fn().mockName('map.fitBounds'),
+      getZoom: vi.fn().mockName('map.getZoom'),
+      invalidateSize: vi.fn().mockName('map.invalidateSize'),
+      setView: vi.fn().mockName('map.setView'),
+      setZoom: vi.fn().mockName('map.setZoom'),
+      remove: vi.fn().mockName('map.remove'),
+    };
+
+    component.markers = [{ id: 'park', lat: 48.85, lng: 2.35 }];
+    component.stabilizeDynamicMarkerViewport = false;
+    map.getZoom.mockReturnValue(13);
+    internals.map = map;
+    internals.markerLayer = { clearLayers: vi.fn() };
+
+    const refreshMarkersSpy: Mock = vi.spyOn(internals, 'refreshMarkers');
+
+    vi.useFakeTimers();
+    try {
+      internals.handlePopupClose();
+
+      vi.advanceTimersByTime(40);
+
+      expect(refreshMarkersSpy).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('clears pending marker popup when there is no selected marker', () => {

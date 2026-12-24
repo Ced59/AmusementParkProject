@@ -279,6 +279,7 @@ export class LeafletMapComponent implements AfterViewInit, OnChanges, OnDestroy 
     this.ngZone.runOutsideAngular((): void => {
       this.map?.on('moveend zoomend', () => this.handleMapViewportChange());
       this.map?.on('popupopen', () => this.bindInternalPopupNavigationLinks());
+      this.map?.on('popupclose', () => this.handlePopupClose());
     });
 
     if (this.editable) {
@@ -627,11 +628,59 @@ export class LeafletMapComponent implements AfterViewInit, OnChanges, OnDestroy 
   }
 
   private handleMapViewportChange(): void {
+    if (this.hasOpenMarkerPopup()) {
+      return;
+    }
+
     if (!this.shouldRefreshMarkersAfterMapViewportChange()) {
       return;
     }
 
     this.scheduleMarkerRefresh(40);
+  }
+
+  /**
+   * Opening a popup auto-pans the map and selecting a marker animates a
+   * setView; both end in a moveend whose marker rebuild would destroy the
+   * popup that was just opened. While a popup is open the viewport rebuild
+   * is suspended, and this close handler runs the deferred rebuild once no
+   * popup remains open (a marker-to-marker click opens the next popup
+   * first, which correctly cancels the catch-up).
+   */
+  private handlePopupClose(): void {
+    if (!this.shouldRefreshMarkersAfterMapViewportChange()) {
+      return;
+    }
+
+    this.scheduleMarkerRefreshAfterPopupClose();
+  }
+
+  private scheduleMarkerRefreshAfterPopupClose(): void {
+    if (!this.map || !this.markerLayer) {
+      return;
+    }
+
+    this.clearMarkerRefreshTimer();
+
+    this.markerRefreshTimeoutId = window.setTimeout((): void => {
+      this.markerRefreshTimeoutId = null;
+
+      if (this.hasOpenMarkerPopup()) {
+        return;
+      }
+
+      this.refreshMarkers();
+    }, 40);
+  }
+
+  private hasOpenMarkerPopup(): boolean {
+    for (const marker of this.leafletMarkers.values()) {
+      if (marker.getPopup()?.isOpen()) {
+        return true;
+      }
+    }
+
+    return false;
   }
 
   private shouldRefreshMarkersAfterMapViewportChange(): boolean {
