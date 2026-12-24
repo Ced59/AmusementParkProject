@@ -7,6 +7,12 @@
       "precipitationProbability": "{{value}}% Regenrisiko",
       "viewSevenDays": "7-Tage-Vorhersage"
     },
+    "board": {
+      "today": "Heute",
+      "rain": "Regen",
+      "minMaxCaption": "Min. / Max. des Tages",
+      "dayLabel": "{{date}}: {{condition}}, {{range}}"
+    },
     "conditions": {
       "clear": "Klarer Himmel",
       "partlyCloudy": "Teilweise bewolkt",

@@ -6417,3 +6417,594 @@ body.design-v2 .park-weather-page .park-weather-history-grid__row--days .park-we
 body.design-v2 .park-weather-page .park-weather-history-grid__row:nth-child(even) {
   background: color-mix(in srgb, var(--v2-surface-2) 45%, transparent);
 }
+
+// ==========================================================================
+// Lot 6.1.30 — Redesign « vraiment moderne » validé sur maquettes :
+// météo en courbes lissées remplies avec lecture interactive et
+// comparaisons historiques en cartes ; calendrier en tuiles à jauge
+// de durée, pastilles de résumé et détail déployé sous la grille.
+// ==========================================================================
+
+// --- Météo : le panneau vedette devient une carte « ciel » à dégradé,
+// détachée du graphique ; le board n'est plus qu'un empilement.
+body.design-v2 .park-weather-page .park-weather-board--v2 {
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.design-v2 .park-weather-page .park-weather-board__summary--panel {
+  padding: 1.4rem;
+  border: 2px solid var(--v2-night);
+  border-radius: var(--v2-radius-lg);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--v2-sky) 45%, var(--v2-night)), var(--v2-sky));
+  color: #ffffff;
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-weather-page .park-weather-board__summary--panel .park-weather-board__icon {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+body.design-v2 .park-weather-page .park-weather-board__summary--panel .park-weather-board__park,
+body.design-v2 .park-weather-page .park-weather-board__summary--panel .park-weather-board__main p {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+body.design-v2 .park-weather-page .park-weather-board__summary--panel .park-weather-board__main h2,
+body.design-v2 .park-weather-page .park-weather-board__summary--panel .park-weather-board__temperature {
+  color: #ffffff;
+}
+
+body.design-v2 .park-weather-page .park-weather-board__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+
+body.design-v2 .park-weather-page .park-weather-board__chip {
+  padding: 0.42rem 0.8rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-radius: var(--v2-radius-pill);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+body.design-v2 .park-weather-page .park-weather-board__temps {
+  display: grid;
+  justify-items: end;
+  gap: 0.15rem;
+}
+
+body.design-v2 .park-weather-page .park-weather-board__temps-caption {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+// --- Météo : le graphique devient sa propre carte.
+body.design-v2 .park-weather-page .park-weather-board--v2 .park-weather-chart-scroll {
+  padding: 1rem 0.85rem 0.7rem;
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+}
+
+// Remplissage en dégradé sous chaque courbe lissée.
+body.design-v2 .park-weather-page .park-weather-chart__area {
+  stroke: none;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__area--max {
+  fill: url("#park-weather-fill-max");
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__area--min {
+  fill: url("#park-weather-fill-min");
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__fill-stop--max-start {
+  stop-color: var(--v2-coral);
+  stop-opacity: 0.38;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__fill-stop--max-end {
+  stop-color: var(--v2-coral);
+  stop-opacity: 0.03;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__fill-stop--min-start {
+  stop-color: var(--v2-sky);
+  stop-opacity: 0.34;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__fill-stop--min-end {
+  stop-color: var(--v2-sky);
+  stop-opacity: 0.03;
+}
+
+// Lecture du jour sélectionné : ligne pointillée, anneaux sur les
+// points, bulle soleil accrochée en haut du graphique.
+body.design-v2 .park-weather-page .park-weather-chart__selection-line {
+  stroke: var(--v2-text-muted);
+  stroke-width: 2;
+  stroke-dasharray: 3 5;
+  opacity: 0.8;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__ring {
+  fill: none;
+  stroke-width: 2.5;
+  opacity: 0.55;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__ring--max {
+  stroke: var(--v2-coral);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__ring--min {
+  stroke: var(--v2-sky);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__point--selected {
+  r: 7px;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__bubble-box {
+  fill: var(--v2-sun);
+  stroke: var(--v2-night);
+  stroke-width: 2;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__bubble-title {
+  fill: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-size: 15.5px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__bubble-values {
+  fill: var(--v2-on-sun);
+  font-size: 14.5px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__bubble-value--min {
+  fill: color-mix(in srgb, var(--v2-sky) 45%, var(--v2-night));
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__bubble-value--max {
+  fill: color-mix(in srgb, var(--v2-coral) 55%, var(--v2-night));
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__day-label {
+  fill: var(--v2-text-muted);
+  font-size: 13.5px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__day-label--selected {
+  fill: var(--v2-text);
+  font-weight: 900;
+}
+
+// --- Météo : rangée des 7 jours en cartes, alignée sur les colonnes
+// du graphique (même convention que la matrice qu'elle remplace).
+body.design-v2 .park-weather-page .park-weather-days {
+  display: grid;
+  grid-template-columns: repeat(var(--weather-day-count, 7), var(--weather-day-width));
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+  margin-left: var(--weather-axis-width);
+  padding-top: 0.7rem;
+}
+
+body.design-v2 .park-weather-page .park-weather-day {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 0.6rem 0.3rem;
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out;
+}
+
+body.design-v2 .park-weather-page .park-weather-day:focus-visible {
+  outline: 3px solid var(--v2-coral);
+  outline-offset: 2px;
+}
+
+body.design-v2 .park-weather-page .park-weather-day > i {
+  color: var(--v2-sky);
+  font-size: 1.65rem;
+}
+
+body.design-v2 .park-weather-page .park-weather-day__date {
+  color: var(--v2-text-muted);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+body.design-v2 .park-weather-page .park-weather-day__temps {
+  display: inline-flex;
+  gap: 0.3rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+body.design-v2 .park-weather-page .park-weather-day__temp--min {
+  color: var(--v2-sky);
+}
+
+body.design-v2.light-mode .park-weather-page .park-weather-day__temp--min {
+  color: color-mix(in srgb, var(--v2-sky) 60%, var(--v2-night));
+}
+
+body.design-v2 .park-weather-page .park-weather-day__temp--max {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .park-weather-page .park-weather-day--today {
+  border-color: var(--v2-night);
+}
+
+body.design-v2 .park-weather-page .park-weather-day--selected {
+  border-color: var(--v2-night);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-weather-page .park-weather-day--selected .park-weather-day__date {
+  color: color-mix(in srgb, var(--v2-on-sun) 65%, var(--v2-sun));
+}
+
+body.design-v2 .park-weather-page .park-weather-day--selected > i {
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-weather-page .park-weather-day--selected .park-weather-day__temp--min {
+  color: color-mix(in srgb, var(--v2-sky) 45%, var(--v2-night));
+}
+
+body.design-v2 .park-weather-page .park-weather-day--selected .park-weather-day__temp--max {
+  color: color-mix(in srgb, var(--v2-coral) 55%, var(--v2-night));
+}
+
+body.design-v2 .park-weather-page .park-weather-day__today {
+  position: absolute;
+  top: -0.55rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.12rem 0.5rem;
+  border: 1.5px solid var(--v2-night);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-size: 0.6rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+body.design-v2 .park-weather-page .park-weather-day--selected .park-weather-day__today {
+  background: var(--v2-night);
+  color: var(--v2-sun);
+}
+
+// --- Météo : comparaisons historiques en cartes pour le jour lu,
+// avec pastille d'écart signée (corail = plus doux, ciel = plus froid).
+body.design-v2 .park-weather-page .park-weather-history-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.8rem;
+  padding: 1rem;
+}
+
+body.design-v2 .park-weather-page .park-weather-history-card {
+  position: relative;
+  padding: 1.1rem;
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-weather-page .park-weather-history-card__title {
+  margin: 0;
+  padding-right: 4.6rem;
+  color: var(--v2-text-muted);
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+body.design-v2 .park-weather-page .park-weather-history-card__delta {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  padding: 0.3rem 0.75rem;
+  border: 2px solid var(--v2-night);
+  border-radius: var(--v2-radius-pill);
+  font-family: var(--v2-font-display);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+body.design-v2 .park-weather-page .park-weather-history-card__delta--up {
+  background: var(--v2-coral);
+  color: var(--v2-on-coral);
+}
+
+body.design-v2 .park-weather-page .park-weather-history-card__delta--down {
+  background: var(--v2-sky);
+  color: var(--v2-night);
+}
+
+body.design-v2 .park-weather-page .park-weather-history-card__condition {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.8rem 0 0.2rem;
+  font-weight: 700;
+}
+
+body.design-v2 .park-weather-page .park-weather-history-card__condition i {
+  color: var(--v2-sky);
+  font-size: 1.3rem;
+}
+
+body.design-v2 .park-weather-page .park-weather-history-card__condition small {
+  margin-left: auto;
+  color: var(--v2-text-muted);
+  font-weight: 700;
+}
+
+body.design-v2 .park-weather-page .park-weather-history-card__range {
+  display: block;
+  font-family: var(--v2-font-display);
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+body.design-v2 .park-weather-page .park-weather-history-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  margin: 0.35rem 0 0;
+  color: var(--v2-text-muted);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+body.design-v2 .park-weather-page .park-weather-history-card__meta em {
+  font-style: normal;
+}
+
+// --- Horaires : le détail du jour se déploie sous la grille,
+// en pleine largeur, comme sur la maquette.
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__content {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+// --- Horaires : résumé du mois en pastilles.
+body.design-v2 .park-opening-hours-page .park-opening-hours-month__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-month__pill {
+  padding: 0.55rem 1rem;
+  border: 2px solid var(--v2-night);
+  border-radius: var(--v2-radius-pill);
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-month__pill--open {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-month__pill--closed {
+  border-color: var(--v2-line);
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
+}
+
+// --- Horaires : flèches de mois en boutons ronds ; le libellé reste
+// lu par les lecteurs d'écran (masquage visuel uniquement).
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__nav .app-button--ghost:first-child,
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__nav .app-button--ghost:last-child {
+  position: relative;
+  justify-content: center;
+  width: 2.875rem;
+  min-width: 2.875rem;
+  height: 2.875rem;
+  padding: 0;
+  border-radius: 50%;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__nav .app-button--ghost:first-child > span,
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__nav .app-button--ghost:last-child > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// --- Horaires : jauge de durée au bas de chaque tuile ouverte,
+// sur l'échelle de 12 h ; la couleur suit le ton de la journée et
+// passe en encre sur la tuile sélectionnée (fond soleil plein).
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--short .park-opening-hours-cell,
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--standard .park-opening-hours-cell,
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--long .park-opening-hours-cell {
+  padding-bottom: 1.15rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__gauge {
+  position: absolute;
+  right: 0.55rem;
+  bottom: 0.5rem;
+  left: 0.55rem;
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--v2-radius-pill);
+  background: color-mix(in srgb, var(--v2-line) 60%, transparent);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__gauge-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-cell-tone, var(--v2-sun));
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--selected .park-opening-hours-cell__gauge {
+  background: color-mix(in srgb, var(--v2-on-sun) 22%, transparent);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--selected .park-opening-hours-cell__gauge-fill {
+  background: var(--v2-on-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__selected-tag {
+  justify-self: start;
+  padding: 0.12rem 0.5rem;
+  border: 1.5px solid var(--v2-on-sun);
+  border-radius: var(--v2-radius-pill);
+  color: var(--v2-on-sun);
+  font-size: 0.6rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+// Aujourd'hui : anneau soleil épais, comme sur la maquette.
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--today .park-opening-hours-cell {
+  border-width: 3px;
+}
+
+// --- Horaires : jauge détaillée du panneau du jour sélectionné.
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__gauge {
+  margin-top: 1.1rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__gauge-track {
+  display: block;
+  height: 16px;
+  overflow: hidden;
+  border-radius: var(--v2-radius-pill);
+  background: color-mix(in srgb, var(--v2-line) 60%, transparent);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__gauge-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__gauge-fill--short {
+  background: var(--v2-sky);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__gauge-fill--long {
+  background: var(--v2-coral);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__gauge-labels {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  color: var(--v2-text-muted);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__gauge-labels strong {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+// --- Horaires : la légende des tons devient la légende des jauges
+// (échantillons en barres, durées dans les libellés v2).
+body.design-v2 .park-opening-hours-page .park-opening-hours-legend-dot {
+  width: 2.125rem;
+  height: 9px;
+  border-radius: var(--v2-radius-pill);
+}
+
+body.design-v2 {
+  @media (max-width: 720px) {
+    // Panneau météo : dès que le résumé du composant passe en
+    // 2 colonnes (720 px), le conteneur des températures occupe
+    // toute la rangée, comme la température seule le faisait avant
+    // d'être regroupée dans ce conteneur — sinon il élargit la
+    // première colonne et écrase le bloc principal.
+    .park-weather-page .park-weather-board__temps {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 680px) {
+    // Panneau météo : les températures repassent à gauche sous le texte.
+    .park-weather-page .park-weather-board__temps {
+      justify-items: start;
+    }
+
+    // Aujourd'hui : la pastille du calendrier devient un point soleil
+    // accolé au numéro, et la pastille « Sélectionné » disparaît,
+    // comme sur la maquette validée.
+    .park-opening-hours-page .park-opening-hours-cell__today {
+      display: none;
+    }
+
+    .park-opening-hours-page .park-opening-hours-cell--today .park-opening-hours-cell__date::after {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-left: 5px;
+      border: 1.5px solid var(--v2-on-sun);
+      border-radius: 50%;
+      background: var(--v2-sun);
+      content: "";
+      vertical-align: 0.35em;
+    }
+
+    .park-opening-hours-page .park-opening-hours-cell__selected-tag {
+      display: none;
+    }
+  }
+}

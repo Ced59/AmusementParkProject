@@ -956,3 +956,93 @@ test('lot 6.1.29 redesign: the calendar day button becomes the card, one heat sc
   assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-board__legend-item \{\s*padding: 0\.32rem 0\.8rem;/);
   assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-history__summary:hover \{\s*background: var\(--v2-surface-2\);/);
 });
+
+test('lot 6.1.30 weather redesign: sky featured panel, filled smooth curves, reading bubble, day cards, history cards', () => {
+  // The board becomes a plain stack: the featured day is its own
+  // sky-gradient panel and the chart is its own card.
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-board--v2 \{\s*padding: 0;\s*overflow: visible;\s*border: 0;\s*background: transparent;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-board__summary--panel \{\s*padding: 1\.4rem;\s*border: 2px solid var\(--v2-night\);\s*border-radius: var\(--v2-radius-lg\);\s*background: linear-gradient\(120deg, color-mix\(in srgb, var\(--v2-sky\) 45%, var\(--v2-night\)\), var\(--v2-sky\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-board__chip \{\s*padding: 0\.42rem 0\.8rem;\s*border: 1\.5px solid rgba\(255, 255, 255, 0\.45\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-board--v2 \.park-weather-chart-scroll \{\s*padding: 1rem 0\.85rem 0\.7rem;\s*border: 2px solid var\(--v2-line\);/);
+
+  // Gradient fills under the smoothed curves: coral for the max
+  // series, sky for the min series, fading to almost nothing.
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__area--max \{\s*fill: url\("#park-weather-fill-max"\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__area--min \{\s*fill: url\("#park-weather-fill-min"\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__fill-stop--max-start \{\s*stop-color: var\(--v2-coral\);\s*stop-opacity: 0\.38;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__fill-stop--min-start \{\s*stop-color: var\(--v2-sky\);\s*stop-opacity: 0\.34;/);
+
+  // Interactive reading: dashed selection line, rings on the
+  // selected points, sun bubble anchored on the curves.
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__selection-line \{\s*stroke: var\(--v2-text-muted\);\s*stroke-width: 2;\s*stroke-dasharray: 3 5;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__ring \{\s*fill: none;\s*stroke-width: 2\.5;\s*opacity: 0\.55;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__point--selected \{\s*r: 7px;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__bubble-box \{\s*fill: var\(--v2-sun\);\s*stroke: var\(--v2-night\);\s*stroke-width: 2;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__day-label--selected \{\s*fill: var\(--v2-text\);\s*font-weight: 900;/);
+
+  // The 7-day row is a row of cards aligned on the chart columns;
+  // the selected day takes the full sun fill and today is tagged.
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-days \{\s*display: grid;\s*grid-template-columns: repeat\(var\(--weather-day-count, 7\), var\(--weather-day-width\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-day--selected \{\s*border-color: var\(--v2-night\);\s*background: var\(--v2-sun\);\s*color: var\(--v2-on-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-day__today \{\s*position: absolute;\s*top: -0\.55rem;/);
+
+  // Historical comparisons become cards with a signed delta chip:
+  // coral when the forecast day is warmer, sky when it is colder.
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-history-cards \{\s*display: grid;\s*grid-template-columns: repeat\(auto-fit, minmax\(13rem, 1fr\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-history-card__delta \{\s*position: absolute;\s*top: 0\.9rem;\s*right: 0\.9rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-history-card__delta--up \{\s*background: var\(--v2-coral\);\s*color: var\(--v2-on-coral\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-history-card__delta--down \{\s*background: var\(--v2-sky\);\s*color: var\(--v2-night\);/);
+});
+
+test('lot 6.1.30 weather regression: the temperature wrapper spans the summary grid from the 720px two-column switch', () => {
+  // The component switches the board summary to two columns at
+  // 720px; the temperature used to span that grid itself, but it is
+  // now nested in the .park-weather-board__temps wrapper. The
+  // wrapper must take the full-row placement at the same 720px
+  // width, otherwise it is auto-placed in the first column, widens
+  // it and squeezes the park name, condition and chips.
+  const mediaStart = designStyles.indexOf('@media (max-width: 720px)');
+  assert.ok(mediaStart >= 0, 'the v2 styles must carry a 720px block for the weather board summary');
+  const mediaBody = designStyles.slice(mediaStart, mediaStart + 700);
+  assert.match(mediaBody, /\.park-weather-page \.park-weather-board__temps \{\s*grid-column: 1 \/ -1;/);
+});
+
+test('lot 6.1.30 calendar redesign: summary pills, round month arrows, duration gauges, deployed detail', () => {
+  // The selected day detail deploys under the grid, full width.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__content \{\s*grid-template-columns: minmax\(0, 1fr\);/);
+
+  // Month summary as two pills: sun for open days, quiet ghost
+  // for closed days.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-month__pill--open \{\s*background: var\(--v2-sun\);\s*color: var\(--v2-on-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-month__pill--closed \{\s*border-color: var\(--v2-line\);\s*background: var\(--v2-surface-2\);/);
+
+  // Previous / next month become round icon buttons; their text
+  // label is only visually hidden (screen readers keep it).
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__nav \.app-button--ghost:first-child,\s*body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__nav \.app-button--ghost:last-child \{\s*position: relative;\s*justify-content: center;\s*width: 2\.875rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__nav \.app-button--ghost:first-child > span,\s*body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__nav \.app-button--ghost:last-child > span \{\s*position: absolute;\s*width: 1px;\s*height: 1px;/);
+
+  // Duration gauge at the bottom of each open tile, filled with
+  // the day tone; on the selected (sun) tile the fill turns to ink.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell__gauge \{\s*position: absolute;\s*right: 0\.55rem;\s*bottom: 0\.5rem;\s*left: 0\.55rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell__gauge-fill \{\s*display: block;\s*height: 100%;\s*border-radius: var\(--v2-radius-pill\);\s*background: var\(--v2-cell-tone, var\(--v2-sun\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--selected \.park-opening-hours-cell__gauge-fill \{\s*background: var\(--v2-on-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell__selected-tag \{\s*justify-self: start;\s*padding: 0\.12rem 0\.5rem;/);
+
+  // Today: thick sun ring on the tile.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--today \.park-opening-hours-cell \{\s*border-width: 3px;/);
+
+  // Detailed gauge in the deployed day panel, tone-coloured,
+  // with its opening / duration / closing labels.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-day-detail__gauge-track \{\s*display: block;\s*height: 16px;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-day-detail__gauge-fill--short \{\s*background: var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-day-detail__gauge-fill--long \{\s*background: var\(--v2-coral\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-day-detail__gauge-labels strong \{\s*color: var\(--v2-text\);\s*font-family: var\(--v2-font-display\);/);
+
+  // The tone legend becomes the gauge legend: bar samples.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-legend-dot \{\s*width: 2\.125rem;\s*height: 9px;\s*border-radius: var\(--v2-radius-pill\);/);
+
+  // Narrow mobile: the today pill shrinks to a sun dot next to
+  // the day number and the selected tag disappears.
+  assert.match(designStyles, /\.park-opening-hours-cell--today \.park-opening-hours-cell__date::after \{\s*display: inline-block;\s*width: 8px;\s*height: 8px;/);
+  assert.match(designStyles, /\.park-opening-hours-cell__selected-tag \{\s*display: none;/);
+});

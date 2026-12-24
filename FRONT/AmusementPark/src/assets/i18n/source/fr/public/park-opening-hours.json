@@ -69,7 +69,16 @@
       "emptyTitle": "Aucune date ni horaire renseigné",
       "emptyMessage": "Aucun planning d'ouverture n'est encore disponible pour ce parc.",
       "errorTitle": "Dates et horaires indisponibles",
-      "errorMessage": "Impossible de charger les horaires d'ouverture."
+      "errorMessage": "Impossible de charger les horaires d'ouverture.",
+      "selected": "Sélectionné",
+      "gaugeShort": "Courte · 6 h ou moins",
+      "gaugeStandard": "Standard · environ 8 h",
+      "gaugeLong": "Longue · 10 h et plus",
+      "dayDuration": "{{duration}} d'ouverture",
+      "durationHourPart": "{{value}} h",
+      "durationMinutePart": "{{value}} min",
+      "gaugeOpens": "Ouverture · {{time}}",
+      "gaugeCloses": "Fermeture · {{time}}"
     }
   }
 }

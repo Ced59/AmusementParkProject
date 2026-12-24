@@ -14,6 +14,7 @@ import { SsrHttpStatusService } from '@core/ssr/ssr-http-status.service';
 import { applySsrPublicDataErrorStatus } from '@core/ssr/ssr-public-error-status';
 import { anonymousHttpOptions } from '@core/http/auth/anonymous-http-options';
 import { TranslationService } from '@app/services/translation.service';
+import { DesignService } from '@app/services/design/design.service';
 import { PageStateComponent } from '@shared/components/page-state/page-state.component';
 import { SignalScreenStateStore } from '@shared/state/signal-screen-state.store';
 import { resolveParkSummarySocialImageId } from '@shared/utils/images/park-social-image.helpers';
@@ -64,6 +65,7 @@ interface ParkOpeningHoursSelectedDayDetails {
   day: ParkOpeningHoursDay | null;
   isToday: boolean;
   status: 'open' | 'closed' | 'notDefined';
+  tone: ParkOpeningHoursDayTone;
   note: string | null;
 }
 
@@ -89,6 +91,10 @@ export class ParkOpeningHoursPageComponent implements OnInit {
   protected readonly selectedDayLocalDate = signal<string | null>(null);
   protected readonly monthLoading = signal<boolean>(false);
   protected readonly monthLoadFailed = signal<boolean>(false);
+  // Variante design v2 (lot 6.1.30) : jauges de durée et détail déployé.
+  // Le cliché de la variante est pris à la construction, comme sur la
+  // page d'accueil ; en v1, rien de tout cela n'est lu ni rendu.
+  protected readonly isDesignV2: boolean = this.designService.isDesignV2Active();
 
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
   private readonly monthCalendarCache = new Map<string, ParkOpeningHoursCalendar>();
@@ -109,7 +115,8 @@ export class ParkOpeningHoursPageComponent implements OnInit {
     private readonly ngxTranslateService: NgxTranslateService,
     private readonly parksApiService: ParksApiService,
     private readonly seoService: SeoService,
-    private readonly ssrHttpStatusService: SsrHttpStatusService
+    private readonly ssrHttpStatusService: SsrHttpStatusService,
+    private readonly designService: DesignService
   ) {
     effect((): void => {
       const language: string = this.currentLanguage();
@@ -351,8 +358,77 @@ export class ParkOpeningHoursPageComponent implements OnInit {
       day,
       isToday: localDate === this.resolveTodayLocalDate(calendar.timeZoneId),
       status,
+      tone: this.dayTone(day),
       note: this.publicDayNote(day)
     };
+  }
+
+  // Largeur de la jauge d'une tuile-jour (v2) : part de la journée
+  // d'ouverture totale sur l'échelle de 12 h de la maquette validée
+  // (6 h → 50 %, 8 h → 67 %, 10 h → 83 %), bornée à 100 %.
+  cellGaugePercent(cell: ParkOpeningHoursCalendarCell): number {
+    if (!cell.day || cell.tone === 'closed' || cell.tone === 'empty') {
+      return 0;
+    }
+
+    return this.gaugePercent(this.resolveOpeningDurationMinutes(cell.day));
+  }
+
+  // Largeur de la jauge détaillée du panneau du jour sélectionné (v2),
+  // sur la même échelle que les tuiles.
+  selectedDayGaugePercent(details: ParkOpeningHoursSelectedDayDetails): number {
+    if (!details.day || details.status !== 'open') {
+      return 0;
+    }
+
+    return this.gaugePercent(this.resolveOpeningDurationMinutes(details.day));
+  }
+
+  // Libellé de durée totale du panneau de détail (v2), du type
+  // « 8 h d'ouverture » ; null hors jour ouvert.
+  selectedDayDurationLabel(details: ParkOpeningHoursSelectedDayDetails): string | null {
+    if (!details.day || details.status !== 'open') {
+      return null;
+    }
+
+    return this.ngxTranslateService.instant('parkOpeningHours.page.dayDuration', {
+      duration: this.formatOpeningDuration(this.resolveOpeningDurationMinutes(details.day))
+    });
+  }
+
+  // Plage unique du jour sélectionné : les étiquettes Ouverture /
+  // Fermeture de la jauge détaillée n'ont de sens que pour une seule
+  // plage ; à plusieurs plages, seule la durée totale est étiquetée.
+  selectedDaySingleRange(details: ParkOpeningHoursSelectedDayDetails): ParkOpeningHoursTimeRange | null {
+    if (!details.day || details.day.timeRanges.length !== 1) {
+      return null;
+    }
+
+    return details.day.timeRanges[0];
+  }
+
+  private gaugePercent(durationMinutes: number): number {
+    if (durationMinutes <= 0) {
+      return 0;
+    }
+
+    return Math.min(100, Math.round((durationMinutes * 100) / (12 * 60)));
+  }
+
+  private formatOpeningDuration(totalMinutes: number): string {
+    const hours: number = Math.floor(totalMinutes / 60);
+    const minutes: number = totalMinutes % 60;
+    const parts: string[] = [];
+
+    if (hours > 0) {
+      parts.push(this.ngxTranslateService.instant('parkOpeningHours.page.durationHourPart', { value: hours }));
+    }
+
+    if (minutes > 0) {
+      parts.push(this.ngxTranslateService.instant('parkOpeningHours.page.durationMinutePart', { value: minutes }));
+    }
+
+    return parts.join(' ');
   }
 
   selectedDayStatusLabelKey(details: ParkOpeningHoursSelectedDayDetails): string {
