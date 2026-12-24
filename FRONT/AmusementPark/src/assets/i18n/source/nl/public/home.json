@@ -154,9 +154,9 @@
     "heroTitlePerfect": "sensatie",
     "stats": {
       "ariaLabel": "Statistieken van de publieke catalogus",
-      "parks": "Geregistreerde parken",
+      "parks": "Parken",
       "attractions": "Attracties",
-      "countries": "Landen gedekt",
+      "countries": "Landen",
       "errorMessage": "De publieke statistieken konden niet worden geladen."
     },
     "heroCards": {

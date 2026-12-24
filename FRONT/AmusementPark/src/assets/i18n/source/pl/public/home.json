@@ -154,9 +154,9 @@
     "heroTitlePerfect": "dreszcz",
     "stats": {
       "ariaLabel": "Statystyki katalogu publicznego",
-      "parks": "Parki w katalogu",
+      "parks": "Parki",
       "attractions": "Atrakcje",
-      "countries": "Obsługiwane kraje",
+      "countries": "Kraje",
       "errorMessage": "Nie udało się wczytać statystyk publicznych."
     },
     "heroCards": {

@@ -7139,9 +7139,9 @@
     "heroTitlePerfect": "perfecta",
     "stats": {
       "ariaLabel": "Estadísticas del catálogo público",
-      "parks": "Parques registrados",
+      "parks": "Parques",
       "attractions": "Atracciones",
-      "countries": "Países cubiertos",
+      "countries": "Países",
       "errorMessage": "No se pudieron cargar las estadísticas públicas."
     },
     "heroCards": {

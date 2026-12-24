@@ -154,9 +154,9 @@
     "heroTitlePerfect": "Nervenkitzel",
     "stats": {
       "ariaLabel": "Statistiken des öffentlichen Katalogs",
-      "parks": "Erfasste Parks",
+      "parks": "Parks",
       "attractions": "Attraktionen",
-      "countries": "Länder abgedeckt",
+      "countries": "Länder",
       "errorMessage": "Die öffentlichen Statistiken konnten nicht geladen werden."
     },
     "heroCards": {

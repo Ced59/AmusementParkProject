@@ -154,9 +154,9 @@
     "heroTitlePerfect": "parfait",
     "stats": {
       "ariaLabel": "Statistiques du catalogue public",
-      "parks": "Parcs référencés",
+      "parks": "Parcs",
       "attractions": "Attractions",
-      "countries": "Pays couverts",
+      "countries": "Pays",
       "errorMessage": "Les statistiques publiques n’ont pas pu être chargées."
     },
     "heroCards": {
