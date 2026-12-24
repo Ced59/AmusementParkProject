@@ -1,6 +1,20 @@
 {
-  "version": "6.1.23",
+  "version": "6.1.24",
   "history": [
+    {
+      "version": "6.1.24",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "L’aperçu du nouveau design « fun » compacte la recherche de l’accueil : les suggestions flottent sous le champ, le bouton Effacer rejoint la barre et la loupe ne couvre plus le texte saisi ; il retire la sélection tournante redondante et signale le défilement des cartes sur mobile",
+        "en": "The new 'fun' design preview compacts the home search: suggestions float below the field, the clear button joins the bar and the magnifier no longer covers the typed text; it also removes the redundant rotating selection and signals card swiping on mobile",
+        "de": "Die Vorschau des neuen „Fun“-Designs macht die Suche der Startseite kompakter: Vorschläge schweben unter dem Feld, die Schaltfläche „Löschen“ sitzt in der Leiste und die Lupe verdeckt den eingegebenen Text nicht mehr; sie entfernt außerdem die doppelte wechselnde Auswahl und zeigt auf Mobilgeräten, dass Karten gewischt werden können",
+        "nl": "De preview van het nieuwe 'fun'-ontwerp maakt de zoekfunctie op de startpagina compacter: suggesties zweven onder het veld, de knop Wissen staat in de balk en het vergrootglas bedekt de getypte tekst niet meer; de preview verwijdert ook de dubbele wisselende selectie en maakt op mobiel duidelijk dat kaarten te swipen zijn",
+        "it": "L’anteprima del nuovo design «fun» rende più compatta la ricerca della pagina iniziale: i suggerimenti fluttuano sotto il campo, il pulsante Cancella entra nella barra e la lente non copre più il testo digitato; l’anteprima rimuove anche la selezione rotante ridondante e segnala lo scorrimento delle schede su mobile",
+        "es": "La vista previa del nuevo diseño «fun» compacta la búsqueda de la página de inicio: las sugerencias flotan bajo el campo, el botón Borrar se une a la barra y la lupa ya no cubre el texto escrito; también elimina la selección rotativa redundante e indica el desplazamiento de las tarjetas en el móvil",
+        "pl": "Podgląd nowego projektu „fun” upraszcza wyszukiwarkę na stronie głównej: podpowiedzi unoszą się pod polem, przycisk Wyczyść trafia do paska, a lupa nie zasłania już wpisywanego tekstu; podgląd usuwa także zbędną rotacyjną selekcję i sygnalizuje przesuwanie kart na urządzeniach mobilnych",
+        "pt": "A pré-visualização do novo design «fun» torna a pesquisa da página inicial mais compacta: as sugestões flutuam sob o campo, o botão Limpar junta-se à barra e a lupa já não cobre o texto digitado; a pré-visualização também remove a seleção rotativa redundante e sinaliza o deslize dos cartões em dispositivos móveis"
+      }
+    },
     {
       "version": "6.1.23",
       "releasedAt": "2026-12-24",

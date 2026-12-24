@@ -8,8 +8,8 @@ import { HOME_LATEST_CONTENT_DATA_PORT, HomeLatestContentDataPort } from '../sta
 import { HomeLatestContentComponent } from './home-latest-content.component';
 
 const homeLatestContentDataPort: HomeLatestContentDataPort = {
-  getLatestParks: (): Observable<HomeFeaturedParkModel[]> => of([createPark()]),
-  getLatestArticles: (): Observable<HomeLatestArticleModel[]> => of([createArticle()])
+  getLatestParks: (): Observable<HomeFeaturedParkModel[]> => of([createPark('park-1'), createPark('park-2')]),
+  getLatestArticles: (): Observable<HomeLatestArticleModel[]> => of([createArticle('event-1'), createArticle('event-2')])
 };
 
 describe('HomeLatestContentComponent', () => {
@@ -27,8 +27,30 @@ describe('HomeLatestContentComponent', () => {
     const fixture: ComponentFixture<HomeLatestContentComponent> = TestBed.createComponent(HomeLatestContentComponent);
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelectorAll('app-ui-featured-park-card').length).toBe(1);
-    expect(fixture.nativeElement.querySelectorAll('app-ui-article-card').length).toBe(1);
+    expect(fixture.nativeElement.querySelectorAll('app-ui-featured-park-card').length).toBe(2);
+    expect(fixture.nativeElement.querySelectorAll('app-ui-article-card').length).toBe(2);
+    expect(fixture.nativeElement.querySelectorAll('.home-carousel-dots').length).toBe(0);
+  });
+
+  it('renders scroll progress dots for both rails in v2', () => {
+    document.cookie = 'amusementpark_design=v2; path=/';
+    try {
+      const fixture: ComponentFixture<HomeLatestContentComponent> = TestBed.createComponent(HomeLatestContentComponent);
+      fixture.detectChanges();
+
+      const dotGroups: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('.home-carousel-dots');
+      expect(dotGroups.length).toBe(2);
+      dotGroups.forEach((group: HTMLElement) => {
+        const dots: NodeListOf<HTMLElement> = group.querySelectorAll('.home-carousel-dots__dot');
+        expect(dots.length).toBe(2);
+        expect(dots[0].classList.contains('home-carousel-dots__dot--active')).toBe(true);
+        expect(dots[1].classList.contains('home-carousel-dots__dot--active')).toBe(false);
+      });
+    } finally {
+      document.cookie = 'amusementpark_design=; Max-Age=0; path=/';
+      document.documentElement.classList.remove('design-v2');
+      document.body.classList.remove('design-v2');
+    }
   });
 
   it('uses horizontal snap rails on mobile without compacting the cards', () => {
@@ -44,9 +66,9 @@ describe('HomeLatestContentComponent', () => {
   });
 });
 
-function createPark(): HomeFeaturedParkModel {
+function createPark(id: string): HomeFeaturedParkModel {
   return {
-    id: 'park-1',
+    id,
     name: 'Park',
     countryCode: 'FR',
     type: 'ThemePark',
@@ -61,15 +83,15 @@ function createPark(): HomeFeaturedParkModel {
   };
 }
 
-function createArticle(): HomeLatestArticleModel {
+function createArticle(eventId: string): HomeLatestArticleModel {
   return {
-    eventId: 'event-1',
+    eventId,
     entityType: 'Park',
     parkId: 'park-1',
     parkName: 'Park',
     parkItemId: null,
     parkItemName: null,
-    slug: 'article',
+    slug: `article-${eventId}`,
     titles: [{ languageCode: 'en', value: 'Latest article' }],
     summaries: [{ languageCode: 'en', value: 'Article summary' }],
     mainImageId: null

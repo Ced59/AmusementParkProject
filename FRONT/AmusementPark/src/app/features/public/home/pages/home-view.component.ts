@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, Signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, Signal, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -72,6 +72,7 @@ export class HomeViewComponent {
    * layout renders exactly as before when the variant is inactive.
    */
   protected readonly isDesignV2: boolean = this.designService.isDesignV2Active();
+  protected readonly featuredCarouselIndex = signal(0);
 
   private readonly maxParkAutocompleteSuggestions: number = 3;
 
@@ -112,6 +113,19 @@ export class HomeViewComponent {
 
   protected get hasActiveSearch(): boolean {
     return this.hasPerformedSearch() || this.searchTerm().trim().length > 0;
+  }
+
+  protected onFeaturedCarouselScroll(event: Event): void {
+    const scroller: HTMLElement = event.currentTarget as HTMLElement;
+    const lastIndex: number = Math.max(0, scroller.childElementCount - 1);
+    const maxScrollLeft: number = scroller.scrollWidth - scroller.clientWidth;
+    if (lastIndex === 0 || maxScrollLeft <= 0) {
+      this.featuredCarouselIndex.set(0);
+      return;
+    }
+
+    const progress: number = Math.abs(scroller.scrollLeft) / maxScrollLeft;
+    this.featuredCarouselIndex.set(Math.min(lastIndex, Math.round(progress * lastIndex)));
   }
 
   protected get parkAutocompleteSuggestions(): string[] {

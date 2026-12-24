@@ -5,6 +5,7 @@ import { debounce, switchMap } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { TranslationService } from '@app/services/translation.service';
+import { DesignService } from '@app/services/design/design.service';
 import { HomeStateFacade } from '@features/public/home/state/home-state.facade';
 import { ParkCardModel } from '@shared/models/parks/park-card.model';
 import { UiSearchPanelSelectFilterModel } from '@ui/forms/models/ui-search-panel.model';
@@ -22,6 +23,9 @@ import { PUBLIC_SEARCH_CATEGORY_OPTIONS, PublicSearchCategoryOption } from '@sha
 })
 export class HomeComponent implements OnInit {
   protected readonly currentLang = signal<string>('en');
+  // Snapshot de la variante dès la construction : en v2, le spotlight
+  // n'est ni rendu ni chargé ; en v1, son appel reste strictement identique.
+  private readonly isDesignV2: boolean = this.designService.isDesignV2Active();
   protected readonly searchTerm = signal<string>('');
   protected readonly selectedCategory = signal<string>('');
 
@@ -57,7 +61,8 @@ export class HomeComponent implements OnInit {
     private readonly stateFacade: HomeStateFacade,
     private readonly translationService: TranslationService,
     private readonly router: Router,
-    private readonly seoService: SeoService
+    private readonly seoService: SeoService,
+    private readonly designService: DesignService
   ) {
   }
 
@@ -67,10 +72,10 @@ export class HomeComponent implements OnInit {
     this.translationService.languageChanged.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((language: string) => {
       this.currentLang.set(language);
       this.seoService.applyHomeSeo(language, this.router.url);
-      this.stateFacade.loadFeaturedParks(language);
+      this.stateFacade.loadFeaturedParks(language, !this.isDesignV2);
     });
     this.stateFacade.loadHomeStats();
-    this.stateFacade.loadFeaturedParks(this.currentLang());
+    this.stateFacade.loadFeaturedParks(this.currentLang(), !this.isDesignV2);
 
     this.searchSubject.pipe(
       debounce((trigger: HomeSearchTrigger) => trigger.immediate ? of(0) : timer(300)),

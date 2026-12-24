@@ -139,6 +139,15 @@ describe('HomeStateFacade', () => {
     expect(facade.heroParks().map((park) => park.id)).toEqual(['park-1']);
   });
 
+  it('does not request the random spotlight parks when the spotlight is disabled', () => {
+    facade.loadFeaturedParks('en', false);
+
+    expect(parksPort.calls).toEqual([]);
+    expect(homePort.featuredCalls).toEqual([{ excludedParkIds: [], limit: 3 }]);
+    expect(facade.heroParks()).toEqual([]);
+    expect(facade.featuredParks().map((park) => park.id)).toEqual(['park-2']);
+  });
+
   it('excludes spotlight parks from the featured list once both are loaded', () => {
     homePort.featuredResponse$ = of([
       createFeaturedPark('park-1', 'photo-1'),

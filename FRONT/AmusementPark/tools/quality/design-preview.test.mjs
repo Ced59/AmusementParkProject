@@ -360,10 +360,11 @@ test('lot 2 corrective: photo-hero ink is re-asserted over the compiled v1 photo
 });
 
 test('lot 2 corrective: home search panel geometry, map clusters and controls, parks hero and toolbar', () => {
-  // Home search panel, desktop only: real padding inside the v2 card,
-  // no duplicate pill paint on the submit wrapper, natural button
+  // Home search panel, desktop only: real padding inside the v2 card
+  // (tightened by the 6.1.24 compaction, with the panel gap), no
+  // duplicate pill paint on the submit wrapper, natural button
   // height — the compact mobile panel is untouched.
-  assert.match(designStyles, /@media \(min-width: 681px\) \{\s*\.home-page \.home-command-center \.app-search-panel \{\s*padding: 1\.1rem 1\.25rem 1\.25rem;/);
+  assert.match(designStyles, /@media \(min-width: 681px\) \{\s*\.home-page \.home-command-center \.app-search-panel \{\s*gap: 0\.8rem;\s*padding: 0\.85rem 1rem 0\.95rem;/);
   assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel__submit \{\s*background: transparent;\s*box-shadow: none;/);
   assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel__submit \.app-button \{\s*height: auto;/);
 
@@ -422,9 +423,11 @@ test('recette corrective: home hero, search panels and list heroes geometry', ()
   assert.match(designStyles, /body\.design-v2 \.home-page \.home-hero__title-line \{\s*max-width: 20ch;/);
   assert.ok(designStyles.includes('drop-shadow(0 2px 10px rgba(14, 26, 51, 0.55))'));
 
-  // Home search panel: v2-owned grid, field wrappers as the visible
-  // fields, borderless inner inputs, comfortable submit padding.
-  assert.match(designStyles, /grid-template-columns: minmax\(0, 1fr\) minmax\(11rem, 0\.42fr\) auto;/);
+  // Home search panel: v2-owned grid (four tracks since 6.1.24,
+  // the clear action rides on the bar row), field wrappers as the
+  // visible fields, borderless inner inputs, comfortable submit
+  // padding.
+  assert.match(designStyles, /grid-template-columns: minmax\(0, 1fr\) minmax\(11rem, 0\.42fr\) auto auto;/);
   assert.ok(designStyles.includes('.home-page .home-command-center .app-search-panel__search-field'));
   assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel__submit \.app-button \{\s*padding: 0\.8rem 1\.75rem;/);
 
@@ -485,7 +488,8 @@ test('hero/search refonte: the template emits each block once, in the variant or
 
   // Each reordered block has exactly one template definition and is
   // emitted through outlets: v1 keeps its historical positions, v2
-  // gets title, actions, stats, search, results, selection.
+  // gets title, actions, stats, search and results. Since 6.1.24 the
+  // spotlight block is emitted by the v1 hero position only.
   for (const blockName of ['heroActionsBlock', 'heroStatsBlock', 'heroSpotlightBlock', 'suggestionsShellBlock', 'searchResultsBlock']) {
     assert.equal(homeTemplate.split(`<ng-template #${blockName}>`).length - 1, 1, `single definition for ${blockName}`);
     assert.ok(homeTemplate.includes(`[ngTemplateOutlet]="${blockName}"`), `outlet for ${blockName}`);
@@ -524,11 +528,95 @@ test('hero/search refonte: order geometry, one search block and breathing pills 
 
   // One search block on desktop: the grid is the bar (one framed
   // surface), the fields are borderless with a single divider, the
-  // submit pill is inset at the right end and the clear action is a
-  // real pill button on the panel footer row.
+  // submit pill is inset at the right end and (since 6.1.24) the
+  // clear action is a real pill button on the same row.
   assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel__grid \{\s*gap: 0;\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
   assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel__select-field \{\s*border: 0;\s*border-inline-start: 1px solid var\(--v2-line\);\s*background: transparent;/);
-  assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel__clear \.app-button \{\s*min-height: 2\.75rem;\s*padding: 0\.6rem 1\.35rem;/);
+  assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel__clear \.app-button \{\s*flex: 1 1 auto;\s*height: auto;\s*min-height: 0;\s*padding: 0\.6rem 1\.1rem;\s*border: 2px solid var\(--v2-line\);/);
+});
+
+test('search panel 6.1.24: clear on the bar row, compact panel, floating autocomplete, icon clears the text', () => {
+  // Four tracks on desktop: field, filter, submit, clear — the
+  // clear action no longer wraps to its own footer row, and the
+  // field wrappers and the panel itself shed their surplus padding.
+  assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel__grid \{\s*grid-template-columns: minmax\(0, 1fr\) minmax\(11rem, 0\.42fr\) auto auto;/);
+  assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel__search-field,\s*\.home-page \.home-command-center \.app-search-panel__select-field \{\s*padding: 0\.55rem 0\.9rem;/);
+  assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel \{\s*gap: 0\.8rem;\s*padding: 0\.85rem 1rem 0\.95rem;/);
+
+  // The dropdown can only float if its two v1 clipping ancestors
+  // let it paint outside, and the hero stacking context must stay
+  // above the sections that follow it on the page.
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-hero \{\s*overflow: visible;\s*z-index: 3;/);
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-command-center \.app-search-panel \{\s*overflow: visible;/);
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-command-center \.app-search-panel__search-field \{\s*position: relative;/);
+
+  // The suggestions are a floating v2 card under the field, never
+  // in the flow, and the empty state stays hidden even though the
+  // container now carries its own paint.
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-search-autocomplete-list \{\s*position: absolute;\s*top: calc\(100% \+ 0\.4rem\);\s*inset-inline: 0;\s*z-index: 6;/);
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-search-autocomplete-list\[hidden\] \{\s*display: none;/);
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-search-autocomplete__label \{\s*color: var\(--v2-coral\);/);
+
+  // The typed text starts after the field icon instead of sliding
+  // under the magnifier.
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-command-center \.app-search-panel \.ui-field-input--with-icon \.app-input \{\s*padding-inline-start: 1\.6rem;/);
+});
+
+test('home 6.1.24 extensions: v2 drops the spotlight and its API call, mobile rails advertise swipe', () => {
+  const homeTemplate = readFileSync(
+    resolve(frontRoot, 'src/app/features/public/home/pages/home-view.component.html'),
+    'utf8',
+  );
+  const homeParent = readFileSync(
+    resolve(frontRoot, 'src/app/features/public/home/pages/home.component.ts'),
+    'utf8',
+  );
+  const homeFacade = readFileSync(
+    resolve(frontRoot, 'src/app/features/public/home/state/home-state.facade.ts'),
+    'utf8',
+  );
+  const latestTemplate = readFileSync(
+    resolve(frontRoot, 'src/app/features/public/home/pages/home-latest-content.component.html'),
+    'utf8',
+  );
+
+  // The spotlight (« Aperçu des parcs mis en avant », heroSpotlightBlock)
+  // keeps exactly one outlet: the v1 position inside the hero. The v2
+  // page-level branch emits results and suggestions only.
+  assert.equal(homeTemplate.split('[ngTemplateOutlet]="heroSpotlightBlock"').length - 1, 1);
+  assert.ok(homeTemplate.includes('@if (!isDesignV2) {\n        <ng-container [ngTemplateOutlet]="heroSpotlightBlock"></ng-container>'));
+  const v2BranchStart = homeTemplate.indexOf('@if (isDesignV2) {\n    <ng-container [ngTemplateOutlet]="searchResultsBlock"></ng-container>');
+  const v2BranchEnd = homeTemplate.indexOf('} @else {', v2BranchStart);
+  assert.ok(v2BranchStart >= 0 && v2BranchEnd > v2BranchStart);
+  assert.ok(!homeTemplate.slice(v2BranchStart, v2BranchEnd).includes('heroSpotlightBlock'));
+
+  // Its dedicated API call is isolated the same way: the parent
+  // snapshots the variant at construction and asks the facade for the
+  // spotlight only in v1, on the initial load and on language change.
+  // The featured-parks call stays shared (it also feeds the hero photo).
+  assert.ok(homeParent.includes("import { DesignService } from '@app/services/design/design.service';"));
+  assert.ok(homeParent.includes('private readonly isDesignV2: boolean = this.designService.isDesignV2Active();'));
+  assert.equal(homeParent.split('loadFeaturedParks(language, !this.isDesignV2)').length - 1, 1);
+  assert.equal(homeParent.split('loadFeaturedParks(this.currentLang(), !this.isDesignV2)').length - 1, 1);
+  assert.ok(homeFacade.includes('loadFeaturedParks(currentLanguage: string, includeHeroSpotlight: boolean = true)'));
+  assert.ok(homeFacade.includes('if (includeHeroSpotlight) {\n      this.loadHeroParks(currentLanguage);\n    }'));
+  assert.ok(homeFacade.includes('this.parksApiService.getRandomVisibleParks(4'));
+  assert.ok(homeFacade.includes('this.homeApiService.getFeaturedParks([], 3'));
+
+  // Swipe affordance: every home rail renders v2 progress dots and
+  // reports its native scroll position; the v2 mobile geometry leaves
+  // the next card peeking at the edge and shows the dots only there.
+  assert.ok(homeTemplate.includes('(scroll)="onFeaturedCarouselScroll($event)"'));
+  assert.ok(homeTemplate.includes('home-carousel-dots'));
+  assert.ok(latestTemplate.includes('(scroll)="onLatestParksCarouselScroll($event)"'));
+  assert.ok(latestTemplate.includes('(scroll)="onLatestArticlesCarouselScroll($event)"'));
+  assert.equal(latestTemplate.split('home-carousel-dots').length - 1, 6);
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-carousel-dots \{\s*display: none;/);
+  assert.ok(designStyles.includes('.home-page .home-featured__grid > app-ui-featured-park-card,'));
+  assert.ok(designStyles.includes('.home-page .home-latest__grid > app-ui-article-card'));
+  assert.match(designStyles, /flex: 0 0 min\(78%, 20rem\);/);
+  assert.match(designStyles, /\.home-page \.home-carousel-dots \{\s*display: flex;\s*justify-content: center;/);
+  assert.match(designStyles, /\.home-page \.home-carousel-dots__dot--active \{\s*background: var\(--v2-coral\);/);
 });
 
 test('every v2 style rule is scoped under the design-v2 class', () => {

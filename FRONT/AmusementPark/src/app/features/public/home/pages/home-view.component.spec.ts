@@ -279,6 +279,10 @@ describe('HomeViewComponent', () => {
       const fixture: ComponentFixture<HomeViewComponent> = createComponent(
         createSearchResults(2),
       );
+      fixture.componentInstance.featuredParks = signal<HomeFeaturedParkCardModel[]>([
+        createFeaturedParkCard('park-featured-1', 'Featured Park 1', 'photo-featured-1'),
+        createFeaturedParkCard('park-featured-2', 'Featured Park 2', 'photo-featured-2'),
+      ]).asReadonly();
 
       fixture.detectChanges();
 
@@ -300,17 +304,31 @@ describe('HomeViewComponent', () => {
       expect(statsIndex).toBeGreaterThan(actionsIndex);
       expect(searchIndex).toBeGreaterThan(statsIndex);
 
-      // The spotlight stack leaves the hero and follows the results.
-      expect(fixture.nativeElement.querySelector('.home-hero .home-hero__spotlight')).toBeNull();
-      const spotlight: HTMLElement = fixture.nativeElement.querySelector(
-        '.home-page > .home-hero__spotlight',
-      );
-      expect(spotlight).not.toBeNull();
+      // The spotlight stack is not rendered anywhere in v2.
+      expect(fixture.nativeElement.querySelector('.home-hero__spotlight')).toBeNull();
       const results: HTMLElement = fixture.nativeElement.querySelector('.home-results');
       expect(results).not.toBeNull();
-      expect(
-        results.compareDocumentPosition(spotlight) & Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
+
+      // The featured rail exposes one progress dot per card, with the
+      // first position active before any scrolling.
+      const dots: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll(
+        '.home-featured .home-carousel-dots__dot',
+      );
+      expect(dots.length).toBe(2);
+      expect(dots[0].classList.contains('home-carousel-dots__dot--active')).toBe(true);
+      expect(dots[1].classList.contains('home-carousel-dots__dot--active')).toBe(false);
+
+      // Scrolling the native rail moves the active dot to the end.
+      const featuredGrid: HTMLElement = fixture.nativeElement.querySelector('.home-featured__grid');
+      Object.defineProperties(featuredGrid, {
+        scrollWidth: { configurable: true, value: 600 },
+        clientWidth: { configurable: true, value: 300 },
+        scrollLeft: { configurable: true, value: 300 },
+      });
+      featuredGrid.dispatchEvent(new Event('scroll'));
+      fixture.detectChanges();
+      expect(dots[0].classList.contains('home-carousel-dots__dot--active')).toBe(false);
+      expect(dots[1].classList.contains('home-carousel-dots__dot--active')).toBe(true);
     } finally {
       document.cookie = 'amusementpark_design=; Max-Age=0; path=/';
       document.documentElement.classList.remove('design-v2');

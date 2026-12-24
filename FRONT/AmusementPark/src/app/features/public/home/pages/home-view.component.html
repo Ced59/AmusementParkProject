@@ -98,7 +98,6 @@
   @if (isDesignV2) {
     <ng-container [ngTemplateOutlet]="searchResultsBlock"></ng-container>
     <ng-container [ngTemplateOutlet]="suggestionsShellBlock"></ng-container>
-    <ng-container [ngTemplateOutlet]="heroSpotlightBlock"></ng-container>
   } @else {
     <ng-container [ngTemplateOutlet]="suggestionsShellBlock"></ng-container>
     <ng-container [ngTemplateOutlet]="searchResultsBlock"></ng-container>
@@ -126,11 +125,20 @@
         emptyTitleKey: 'home.featured.emptyTitle',
         emptyMessageKey: 'home.featured.emptyMessage'
       }">
-      <div class="home-featured__grid">
+      <div class="home-featured__grid" (scroll)="onFeaturedCarouselScroll($event)">
         @for (park of featuredParks(); track park.id ?? park.name) {
           <app-ui-featured-park-card [park]="park"></app-ui-featured-park-card>
         }
       </div>
+      @if (isDesignV2 && featuredParks().length > 1) {
+        <div class="home-carousel-dots" aria-hidden="true">
+          @for (park of featuredParks(); track park.id ?? park.name; let index = $index) {
+            <span
+              class="home-carousel-dots__dot"
+              [class.home-carousel-dots__dot--active]="featuredCarouselIndex() === index"></span>
+          }
+        </div>
+      }
     </app-page-state>
   </section>
 

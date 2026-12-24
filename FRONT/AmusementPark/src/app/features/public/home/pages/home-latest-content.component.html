@@ -21,11 +21,20 @@
         emptyTitleKey: 'home.latestParks.emptyTitle',
         emptyMessageKey: 'home.latestParks.emptyMessage'
       }">
-      <div class="home-latest__grid">
+      <div class="home-latest__grid" (scroll)="onLatestParksCarouselScroll($event)">
         @for (park of latestParks(); track park.id ?? park.name) {
           <app-ui-featured-park-card [park]="park"></app-ui-featured-park-card>
         }
       </div>
+      @if (isDesignV2 && latestParks().length > 1) {
+        <div class="home-carousel-dots" aria-hidden="true">
+          @for (park of latestParks(); track park.id ?? park.name; let index = $index) {
+            <span
+              class="home-carousel-dots__dot"
+              [class.home-carousel-dots__dot--active]="latestParksCarouselIndex() === index"></span>
+          }
+        </div>
+      }
     </app-page-state>
   </section>
 
@@ -47,11 +56,20 @@
         emptyTitleKey: 'home.latestArticles.emptyTitle',
         emptyMessageKey: 'home.latestArticles.emptyMessage'
       }">
-      <div class="home-latest__grid">
+      <div class="home-latest__grid" (scroll)="onLatestArticlesCarouselScroll($event)">
         @for (article of latestArticles(); track article.id ?? article.title) {
           <app-ui-article-card [article]="article"></app-ui-article-card>
         }
       </div>
+      @if (isDesignV2 && latestArticles().length > 1) {
+        <div class="home-carousel-dots" aria-hidden="true">
+          @for (article of latestArticles(); track article.id ?? article.title; let index = $index) {
+            <span
+              class="home-carousel-dots__dot"
+              [class.home-carousel-dots__dot--active]="latestArticlesCarouselIndex() === index"></span>
+          }
+        </div>
+      }
     </app-page-state>
   </section>
 </div>
