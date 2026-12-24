@@ -448,25 +448,9 @@ jobs:
             exit 0
           fi
 
-          # The test projects are independent processes with isolated test
-          # hosts (in-memory or ephemeral loopback ports only), so run them
-          # concurrently instead of serially. Each project keeps its own TRX
-          # results directory so the parallel loggers cannot collide, and
-          # every project still has to pass for the step to succeed.
-          pids=()
           for test_project in "${test_projects[@]}"; do
-            project_name="$(basename "${test_project}" .csproj)"
-            dotnet test "${test_project}" --configuration "${BACKEND_BUILD_CONFIGURATION}" --no-build --logger trx --results-directory "TestResults/${project_name}" &
-            pids+=("$!")
+            dotnet test "${test_project}" --configuration "${BACKEND_BUILD_CONFIGURATION}" --no-build --logger trx --results-directory TestResults
           done
-
-          status=0
-          for pid in "${pids[@]}"; do
-            if ! wait "${pid}"; then
-              status=1
-            fi
-          done
-          exit "${status}"
 
       # Q5: cache the MinIO/mc binaries compiled by the fixture script. The
       # key covers the script itself, which carries the pinned upstream
