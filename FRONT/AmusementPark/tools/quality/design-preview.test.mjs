@@ -181,6 +181,88 @@ test('lot 2 skins the home page and the public lists in the v2 scope', () => {
   assert.ok(designStyles.includes('body.design-v2.light-mode .parks-map .leaflet-tile-pane'));
 });
 
+test('lot 3 skins the park detail page in the v2 scope', () => {
+  // Banner hero: poster name over the unchanged photograph, rounded
+  // logo frame, night-glass meta chips, glance tiles and the action
+  // row closed by the perforated line.
+  for (const bannerSelector of [
+    '.park-detail .park-banner',
+    '.park-detail .park-banner__hero::after',
+    '.park-detail .park-banner__name',
+    '.park-detail .park-logo-frame',
+    '.park-detail .park-banner__meta .app-chip--gold',
+    '.park-detail .park-banner__actions',
+    '.park-detail .park-glance__tile',
+    '.park-detail .park-glance__icon',
+    '.park-detail .rating-stars__star-filled',
+    '.park-detail .comment-summary-link'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${bannerSelector}`), `missing v2 banner rule: ${bannerSelector}`);
+  }
+
+  // Main column: stat stubs, main photo ticket, description card and
+  // the content summary cards (attractions, official zones, media).
+  for (const mainSelector of [
+    '.park-detail .app-stat-card',
+    '.park-detail .park-main-photo__link',
+    '.park-detail .park-main-photo__caption',
+    '.park-detail .park-desc',
+    '.park-detail .park-desc__title',
+    '.park-detail .summary-card',
+    '.park-detail .summary-card__count'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${mainSelector}`), `missing v2 main rule: ${mainSelector}`);
+  }
+
+  // Sidebar: ticket side cards, practical rows, location map slot,
+  // sun pricing ticket, opening hours and weather cards.
+  for (const sideSelector of [
+    '.park-detail .park-side-card',
+    '.park-detail .info-card__header',
+    '.park-detail .park-info-row__link',
+    '.park-detail .park-location-card .app-map-slot',
+    '.park-detail .park-pricing-cta',
+    '.park-detail .park-pricing-cta__icon',
+    '.park-detail .park-opening-hours-card__status--open',
+    '.park-detail .park-weather-card__icon'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${sideSelector}`), `missing v2 sidebar rule: ${sideSelector}`);
+  }
+
+  // Location map tiles follow the lot 2 treatment per theme.
+  assert.ok(designStyles.includes('body.design-v2:not(.light-mode) .park-detail .park-location-card .leaflet-tile-pane'));
+  assert.ok(designStyles.includes('body.design-v2.light-mode .park-detail .park-location-card .leaflet-tile-pane'));
+
+  // Lifecycle notice, live panel, share panel and nearby parks.
+  for (const closingSelector of [
+    '.park-detail .park-lifecycle-notice',
+    '.park-detail .live-panel',
+    '.park-detail .public-share-panel',
+    '.park-detail .public-share-button--primary',
+    '.park-detail .park-nearby__switch--checked .park-nearby__switch-track',
+    '.park-detail .app-distance-panel',
+    '.park-detail .ui-park-card'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${closingSelector}`), `missing v2 closing rule: ${closingSelector}`);
+  }
+
+  // The detail page state lives outside the .park-detail root: it is
+  // scoped by the page component element, which only this page uses.
+  assert.ok(designStyles.includes('body.design-v2 app-park-detail-page .app-page-state .app-empty-state'));
+
+  // Later lots keep the v1 look in the preview: no v2 rule may target
+  // the shared components of the park detail family without the
+  // .park-detail page root (the standalone attraction page reuses the
+  // nearby section, the item detail the share panel).
+  const unscoped = designStyles
+    .split('\n')
+    .filter((line) => /^\S.*\{\s*$/.test(line))
+    .map((line) => line.trim())
+    .filter((selector) => selector.includes('.park-nearby') || selector.includes('.public-share-panel'))
+    .filter((selector) => !selector.includes('.park-detail'));
+  assert.deepEqual(unscoped, []);
+});
+
 test('every v2 style rule is scoped under the design-v2 class', () => {
   const topLevelSelectors = designStyles
     .split('\n')
