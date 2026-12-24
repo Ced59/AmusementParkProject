@@ -994,6 +994,19 @@ test('lot 6.1.30 weather redesign: sky featured panel, filled smooth curves, rea
   assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-history-card__delta--down \{\s*background: var\(--v2-sky\);\s*color: var\(--v2-night\);/);
 });
 
+test('lot 6.1.30 weather regression: the temperature wrapper spans the summary grid from the 720px two-column switch', () => {
+  // The component switches the board summary to two columns at
+  // 720px; the temperature used to span that grid itself, but it is
+  // now nested in the .park-weather-board__temps wrapper. The
+  // wrapper must take the full-row placement at the same 720px
+  // width, otherwise it is auto-placed in the first column, widens
+  // it and squeezes the park name, condition and chips.
+  const mediaStart = designStyles.indexOf('@media (max-width: 720px)');
+  assert.ok(mediaStart >= 0, 'the v2 styles must carry a 720px block for the weather board summary');
+  const mediaBody = designStyles.slice(mediaStart, mediaStart + 700);
+  assert.match(mediaBody, /\.park-weather-page \.park-weather-board__temps \{\s*grid-column: 1 \/ -1;/);
+});
+
 test('lot 6.1.30 calendar redesign: summary pills, round month arrows, duration gauges, deployed detail', () => {
   // The selected day detail deploys under the grid, full width.
   assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__content \{\s*grid-template-columns: minmax\(0, 1fr\);/);

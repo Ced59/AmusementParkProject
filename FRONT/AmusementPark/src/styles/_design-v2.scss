@@ -6967,6 +6967,17 @@ body.design-v2 .park-opening-hours-page .park-opening-hours-legend-dot {
 }
 
 body.design-v2 {
+  @media (max-width: 720px) {
+    // Panneau météo : dès que le résumé du composant passe en
+    // 2 colonnes (720 px), le conteneur des températures occupe
+    // toute la rangée, comme la température seule le faisait avant
+    // d'être regroupée dans ce conteneur — sinon il élargit la
+    // première colonne et écrase le bloc principal.
+    .park-weather-page .park-weather-board__temps {
+      grid-column: 1 / -1;
+    }
+  }
+
   @media (max-width: 680px) {
     // Panneau météo : les températures repassent à gauche sous le texte.
     .park-weather-page .park-weather-board__temps {
