@@ -877,3 +877,34 @@ test('every v2 style rule is scoped under the design-v2 class', () => {
   }
   assert.match(stylesEntry, /@use "styles\/design-v2";/);
 });
+
+test('lot 6.1.29 corrective: trail band repainted, breadcrumb pills breathe, mobile footer gap, home stats on one line', () => {
+  // Point 1 — the park trail band: lot 1 repainted the pills but
+  // never the band, which kept the v1 topbar paint (the old
+  // theme's near-black green in the dark theme). The band now
+  // takes the v2 page background and the v2 line.
+  assert.match(designStyles, /body\.design-v2 \.app-public-park-trail \{\s*background: var\(--v2-bg\);\s*border-bottom-color: var\(--v2-line\);/);
+
+  // Point 2 — breadcrumb pills: the v1 trail items carry no
+  // inline padding (0.35rem 0), so the v2 pill border hugged the
+  // label. The trail pills and the in-page breadcrumb pills of
+  // the pricing and comments pages take the badge padding.
+  assert.match(designStyles, /body\.design-v2 \.app-public-park-trail__item \{\s*padding: 0\.45rem 1rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-pricing-page \.park-pricing-breadcrumb a,\s*body\.design-v2 \.park-pricing-page \.park-pricing-breadcrumb \[aria-current="page"\],\s*body\.design-v2 \.comments-page--park \.comments-breadcrumb a,\s*body\.design-v2 \.comments-page--park \.comments-breadcrumb span \{\s*padding: 0\.45rem 1rem;/);
+
+  // Point 3 — mobile footer gap: the v1 mobile main margin (a
+  // bottom-navigation clearance parked before the footer) no
+  // longer stacks with the v2 main bottom padding; the real
+  // end-of-page clearance stays on the v1 body bottom padding,
+  // which this lot does not touch.
+  assert.match(designStyles, /@media \(max-width: 680px\) \{\s*\.app-public-layout__main \{\s*margin-bottom: 0;\s*padding-block-end: 2rem;/);
+
+  // Point 4 — home hero stats: the stats row is a size container
+  // and the three cards share one fluid value size and one fluid
+  // label size (container units), capped at the previous sizes
+  // so the desktop rendering is unchanged; neither wraps.
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-hero__stats \{\s*container-type: inline-size;/);
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-hero-stat strong \{\s*font-size: clamp\(1\.05rem, 6\.5cqw, 1\.6rem\);\s*white-space: nowrap;\s*overflow-wrap: normal;/);
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-hero-stat span \{\s*font-size: clamp\(0\.5rem, 2\.2cqw, 0\.625rem\);\s*white-space: nowrap;\s*overflow-wrap: normal;/);
+  assert.match(designStyles, /@media \(max-width: 680px\) \{\s*\.home-page \.home-hero-stat \{\s*padding-inline: 0\.75rem;/);
+});

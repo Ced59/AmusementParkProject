@@ -6038,3 +6038,89 @@ body.design-v2 .manufacturers-page .manufacturer-card__facts span {
   background: var(--v2-surface-2);
   color: var(--v2-text);
 }
+
+// --- Lot 6.1.29 corrective: the owner's recipe on the 6.1.27
+// preview (trail band, breadcrumb pills, mobile footer gap, home
+// hero stats) ---
+
+// The park trail band itself: lot 1 repainted the pills but never
+// the band carrying them, so the band kept the v1 topbar paint —
+// in the dark theme the old theme's near-black green (#151a17),
+// visibly darker and greener than every v2 night surface around
+// it. Verdict: a v1 remnant, not a v2 choice. The band now takes
+// the v2 page background — the page gradient's own starting tone,
+// so the sticky band blends with the page top in both themes —
+// and the v2 line for its bottom rule.
+body.design-v2 .app-public-park-trail {
+  background: var(--v2-bg);
+  border-bottom-color: var(--v2-line);
+}
+
+// Breadcrumb pills breathe: the v1 trail items carry no inline
+// padding at all (0.35rem 0), so the v2 pill border hugged the
+// icon and the label. The pills take the category badges'
+// padding, and the in-page breadcrumb pills of the pricing and
+// comments pages — the same zero-padding v1 links under their
+// lot 4 pill paint — take it too.
+body.design-v2 .app-public-park-trail__item {
+  padding: 0.45rem 1rem;
+}
+
+body.design-v2 .park-pricing-page .park-pricing-breadcrumb a,
+body.design-v2 .park-pricing-page .park-pricing-breadcrumb [aria-current="page"],
+body.design-v2 .comments-page--park .comments-breadcrumb a,
+body.design-v2 .comments-page--park .comments-breadcrumb span {
+  padding: 0.45rem 1rem;
+}
+
+// Mobile, the gap between the last content block and the footer
+// stacked two spacings: the v2 main bottom padding (3.5rem) and
+// the v1 mobile main margin, which parks a bottom-navigation
+// clearance (bottom-nav height + 1.35rem) before the footer —
+// where it clears nothing, because the fixed navigation is
+// cleared at the very end of the page by the v1 body bottom
+// padding (max(5.8rem, bottom-nav height + 1rem) at the same
+// breakpoint), which v2 leaves untouched. The v2 main now ends
+// 2rem after its content on small screens; the end-of-page
+// clearance is unchanged.
+body.design-v2 {
+  @media (max-width: 680px) {
+    .app-public-layout__main {
+      margin-bottom: 0;
+      padding-block-end: 2rem;
+    }
+  }
+}
+
+// Home hero stats: the value and the label of a card wrapped
+// mid-word on phones (the parks count broke inside its own
+// thousands group). The stats row becomes a size container and
+// the three cards share one fluid size computed from the row
+// itself: the three values always share one size and the three
+// labels another, at every width, and neither wraps. The
+// clamps' maxima are the previous sizes, so the desktop
+// rendering is unchanged; on small screens the cards also give
+// back some inline padding to the text.
+body.design-v2 .home-page .home-hero__stats {
+  container-type: inline-size;
+}
+
+body.design-v2 .home-page .home-hero-stat strong {
+  font-size: clamp(1.05rem, 6.5cqw, 1.6rem);
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+body.design-v2 .home-page .home-hero-stat span {
+  font-size: clamp(0.5rem, 2.2cqw, 0.625rem);
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+body.design-v2 {
+  @media (max-width: 680px) {
+    .home-page .home-hero-stat {
+      padding-inline: 0.75rem;
+    }
+  }
+}
