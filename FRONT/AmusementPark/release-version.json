@@ -1,6 +1,20 @@
 {
-  "version": "6.1.30",
+  "version": "6.1.31",
   "history": [
+    {
+      "version": "6.1.31",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "Dans l’aperçu du nouveau design, les chiffres de la page d’accueil tiennent mieux dans leurs cartes : les libellés des parcs et des pays sont raccourcis à un seul mot",
+        "en": "In the new design preview, the home page figures sit better in their cards: the parks and countries labels are shortened to a single word",
+        "de": "In der Vorschau des neuen Designs sitzen die Zahlen der Startseite besser in ihren Karten: die Beschriftungen für Parks und Länder sind auf ein einziges Wort gekürzt",
+        "nl": "In de preview van het nieuwe ontwerp zitten de cijfers van de startpagina beter in hun kaarten: de labels voor parken en landen zijn ingekort tot één woord",
+        "it": "Nell’anteprima del nuovo design, le cifre della pagina iniziale stanno meglio nelle loro schede: le etichette di parchi e paesi sono accorciate a una sola parola",
+        "es": "En la vista previa del nuevo diseño, las cifras de la página de inicio encajan mejor en sus tarjetas: las etiquetas de parques y países se acortan a una sola palabra",
+        "pl": "W podglądzie nowego projektu liczby na stronie głównej lepiej mieszczą się w swoich kartach: etykiety parków i krajów skrócono do jednego słowa",
+        "pt": "Na pré-visualização do novo design, os números da página inicial encaixam melhor nos seus cartões: os rótulos de parques e países foram encurtados para uma só palavra"
+      }
+    },
     {
       "version": "6.1.30",
       "releasedAt": "2026-12-24",

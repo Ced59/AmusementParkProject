@@ -7139,9 +7139,9 @@
     "heroTitlePerfect": "thrill",
     "stats": {
       "ariaLabel": "Public catalog statistics",
-      "parks": "Listed parks",
+      "parks": "Parks",
       "attractions": "Attractions",
-      "countries": "Countries covered",
+      "countries": "Countries",
       "errorMessage": "Public statistics could not be loaded."
     },
     "heroCards": {
