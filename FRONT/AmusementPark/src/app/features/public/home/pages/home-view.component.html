@@ -69,7 +69,17 @@
         <div
           uiSearchPanelAutocomplete
           class="home-search-autocomplete-list"
-          [hidden]="parkAutocompleteSuggestions.length === 0">
+          [hidden]="parkAutocompleteSuggestions.length === 0 || autocompleteDismissed()">
+          @if (isDesignV2) {
+            <button
+              type="button"
+              class="home-search-autocomplete-list__close"
+              [attr.aria-label]="'home.search.autocompleteClose' | translate"
+              (click)="onAutocompleteDismissed()">
+              <i class="pi pi-times" aria-hidden="true"></i>
+            </button>
+          }
+
           @for (autocompleteSuggestion of parkAutocompleteSuggestions; track autocompleteSuggestion) {
             <button
               class="home-search-autocomplete"

@@ -74,6 +74,12 @@ export class HomeViewComponent {
   protected readonly isDesignV2: boolean = this.designService.isDesignV2Active();
   protected readonly featuredCarouselIndex = signal(0);
 
+  // Design v2 only: the floating autocomplete dropdown can be dismissed
+  // with its close cross. The dismissal lasts until the next keystroke:
+  // typing again reopens the dropdown with the fresh suggestions. The
+  // v1 in-flow list has no cross and never reads this state.
+  protected readonly autocompleteDismissed = signal<boolean>(false);
+
   private readonly maxParkAutocompleteSuggestions: number = 3;
 
   protected readonly heroCardStyles: { tone: string; iconClass: string; tagKey: string }[] = [
@@ -386,7 +392,12 @@ export class HomeViewComponent {
   }
 
   onSearchInput(value: string): void {
+    this.autocompleteDismissed.set(false);
     this.searchInputChanged.emit(value);
+  }
+
+  protected onAutocompleteDismissed(): void {
+    this.autocompleteDismissed.set(true);
   }
 
   onSearchSubmit(): void {

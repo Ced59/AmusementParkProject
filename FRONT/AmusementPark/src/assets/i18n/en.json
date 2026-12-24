@@ -7118,6 +7118,7 @@
       "hintMessage": "Type a park or attraction name, or choose a category to begin.",
       "openResult": "Open",
       "autocompleteLabel": "Complete with",
+      "autocompleteClose": "Hide suggestions",
       "suggestionsTitle": "Quick suggestions",
       "kicker": "Quick search",
       "commandTitle": "Find where to go faster",

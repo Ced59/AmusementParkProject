@@ -3131,7 +3131,7 @@ body.design-v2 {
 body.design-v2 {
   @media (min-width: 681px) {
     .home-page .home-command-center .app-search-panel__grid {
-      grid-template-columns: minmax(0, 1fr) minmax(11rem, 0.42fr) auto auto;
+      grid-template-columns: minmax(0, 1fr) minmax(11rem, 0.42fr) minmax(10rem, auto) auto;
       gap: 0.85rem;
       align-items: stretch;
       width: 100%;
@@ -3663,6 +3663,13 @@ body.design-v2 .home-page .home-hero--has-photo .home-hero__title-line--outline 
 // the sun submit pill inset at the right end, and (since 6.1.24)
 // the clear action as a real pill button on the same row, at the
 // bar's right end: the panel keeps a single row, no footer row.
+// 6.1.25: the row never actually happened — the v1 command-centre
+// rule parks the clear action at `grid-column: 1 / -1` (its own full
+// row under the bar, the v1 design) and no v2 rule reset it, so the
+// styled pill rendered alone on row two and the submit kept the v1
+// 12px compact size in its auto track. The clear placement is now
+// reset into the fourth track and the submit button gets its real
+// v2 size.
 body.design-v2 {
   @media (min-width: 681px) {
     .home-page .home-command-center .app-search-panel__grid {
@@ -3691,12 +3698,16 @@ body.design-v2 {
     .home-page .home-command-center .app-search-panel__submit .app-button {
       flex: 1 1 auto;
       height: auto;
+      font-size: 0.95rem;
     }
 
     .home-page .home-command-center .app-search-panel__clear {
+      grid-column: auto;
+      justify-self: stretch;
       display: flex;
       align-items: stretch;
       min-height: 0;
+      margin-top: 0;
       padding: 0.45rem 0.45rem 0.45rem 0;
       border: 0;
       background: transparent;
@@ -3780,9 +3791,40 @@ body.design-v2 .home-page .home-search-autocomplete-list[hidden] {
 body.design-v2 .home-page .home-search-autocomplete {
   min-height: 2.5rem;
   padding: 0.45rem 0.7rem;
+  padding-inline-end: 2.25rem;
   border: 0;
   border-radius: var(--v2-radius-sm);
   background: transparent;
+  color: var(--v2-text);
+}
+
+// The dropdown's close cross (6.1.25): the floating list no longer
+// has to be waited out or clicked through — a small cross in its
+// top-right corner dismisses it until the next keystroke. The
+// suggestion rows keep a clear end padding so their text never
+// slides under the cross.
+body.design-v2 .home-page .home-search-autocomplete-list__close {
+  position: absolute;
+  top: 0.35rem;
+  inset-inline-end: 0.35rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: transparent;
+  color: var(--v2-text-muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+body.design-v2 .home-page .home-search-autocomplete-list__close:hover,
+body.design-v2 .home-page .home-search-autocomplete-list__close:focus-visible {
+  background: var(--v2-surface-2);
   color: var(--v2-text);
 }
 
@@ -3834,6 +3876,90 @@ body.design-v2 {
 
     .home-page .home-carousel-dots__dot--active {
       background: var(--v2-coral);
+    }
+  }
+}
+
+// Home search panel (mobile, 6.1.25): under 681px the v2 treatment
+// stopped at the card paint — every interior rule of the panel (the
+// fused bar, the framed fields, the pill actions) is scoped to the
+// desktop block above, so the phone kept the v1 interior: the joined
+// command-centre bar whose fields are welded by 2px heading borders,
+// an 11px compact submit and the clear action as an underlined text
+// link. That is what the owner's phone showed — not a stale cache:
+// no v2 rule covered the mobile interior. The v2 language now
+// applies there too, with the validated stacking untouched (field on
+// its own row, select and submit sharing the next row, clear action
+// on its own row): framed fields like the desktop ones, real gaps
+// instead of the welded frame, a full-size sun submit and the clear
+// action as a real pill button. The panel header and the field
+// labels stay visually hidden on mobile, as in the current compact
+// layout.
+body.design-v2 {
+  @media (max-width: 680px) {
+    .home-page .home-command-center .app-search-panel {
+      gap: 0.9rem;
+      padding: 1rem;
+    }
+
+    .home-page .home-command-center .app-search-panel__grid {
+      gap: 0.85rem;
+    }
+
+    .home-page .home-command-center .app-search-panel__search-field,
+    .home-page .home-command-center .app-search-panel__select-field {
+      padding: 0.55rem 0.9rem;
+      border: 2px solid var(--v2-line);
+      border-radius: var(--v2-radius-md);
+      background: var(--v2-surface-2);
+    }
+
+    .home-page .home-command-center .app-search-panel .app-input,
+    .home-page .home-command-center .app-search-panel .app-select {
+      min-height: 2rem;
+      padding: 0.15rem 0;
+      border: 0;
+      background: transparent;
+      color: var(--v2-text);
+      box-shadow: none;
+    }
+
+    .home-page .home-command-center .app-search-panel__submit {
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .home-page .home-command-center .app-search-panel__submit .app-button {
+      min-height: 2.75rem;
+      padding: 0.7rem 1.4rem;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    .home-page .home-command-center .app-search-panel__clear {
+      min-height: 0;
+      margin-top: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .home-page .home-command-center .app-search-panel__clear .app-button {
+      width: 100%;
+      min-height: 2.75rem;
+      padding: 0.6rem 1.1rem;
+      border: 2px solid var(--v2-line);
+      border-radius: var(--v2-radius-pill);
+      background: transparent;
+      color: var(--v2-text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .home-page .home-command-center .app-search-panel__clear .app-button:hover {
+      border-color: var(--v2-sun);
+      color: var(--v2-sun);
     }
   }
 }

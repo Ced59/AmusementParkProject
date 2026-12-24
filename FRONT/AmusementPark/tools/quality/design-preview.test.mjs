@@ -427,7 +427,7 @@ test('recette corrective: home hero, search panels and list heroes geometry', ()
   // the clear action rides on the bar row), field wrappers as the
   // visible fields, borderless inner inputs, comfortable submit
   // padding.
-  assert.match(designStyles, /grid-template-columns: minmax\(0, 1fr\) minmax\(11rem, 0\.42fr\) auto auto;/);
+  assert.match(designStyles, /grid-template-columns: minmax\(0, 1fr\) minmax\(11rem, 0\.42fr\) minmax\(10rem, auto\) auto;/);
   assert.ok(designStyles.includes('.home-page .home-command-center .app-search-panel__search-field'));
   assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel__submit \.app-button \{\s*padding: 0\.8rem 1\.75rem;/);
 
@@ -539,7 +539,7 @@ test('search panel 6.1.24: clear on the bar row, compact panel, floating autocom
   // Four tracks on desktop: field, filter, submit, clear — the
   // clear action no longer wraps to its own footer row, and the
   // field wrappers and the panel itself shed their surplus padding.
-  assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel__grid \{\s*grid-template-columns: minmax\(0, 1fr\) minmax\(11rem, 0\.42fr\) auto auto;/);
+  assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel__grid \{\s*grid-template-columns: minmax\(0, 1fr\) minmax\(11rem, 0\.42fr\) minmax\(10rem, auto\) auto;/);
   assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel__search-field,\s*\.home-page \.home-command-center \.app-search-panel__select-field \{\s*padding: 0\.55rem 0\.9rem;/);
   assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel \{\s*gap: 0\.8rem;\s*padding: 0\.85rem 1rem 0\.95rem;/);
 
@@ -560,6 +560,44 @@ test('search panel 6.1.24: clear on the bar row, compact panel, floating autocom
   // The typed text starts after the field icon instead of sliding
   // under the magnifier.
   assert.match(designStyles, /body\.design-v2 \.home-page \.home-command-center \.app-search-panel \.ui-field-input--with-icon \.app-input \{\s*padding-inline-start: 1\.6rem;/);
+});
+
+test('search panel 6.1.25: clear really on the bar row, full-size submit, dismissible dropdown, v2 mobile interior', () => {
+  const homeTemplate = readFileSync(
+    resolve(frontRoot, 'src/app/features/public/home/pages/home-view.component.html'),
+    'utf8',
+  );
+  const homeView = readFileSync(
+    resolve(frontRoot, 'src/app/features/public/home/pages/home-view.component.ts'),
+    'utf8',
+  );
+
+  // Desktop: the v1 command-centre placement of the clear action
+  // (grid-column: 1 / -1 — its own full row under the bar) is
+  // explicitly reset into the grid's fourth track, and the submit
+  // button leaves the v1 compact size for its real v2 size.
+  assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel__clear \{\s*grid-column: auto;\s*justify-self: stretch;/);
+  assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel__submit \.app-button \{\s*flex: 1 1 auto;\s*height: auto;\s*font-size: 0\.95rem;/);
+
+  // The floating dropdown carries a close cross, rendered only in
+  // v2; the hidden state honours the dismissal, and the next
+  // keystroke reopens the dropdown.
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-search-autocomplete-list__close \{\s*position: absolute;\s*top: 0\.35rem;\s*inset-inline-end: 0\.35rem;/);
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-search-autocomplete \{\s*min-height: 2\.5rem;\s*padding: 0\.45rem 0\.7rem;\s*padding-inline-end: 2\.25rem;/);
+  assert.ok(homeTemplate.includes('class="home-search-autocomplete-list__close"'));
+  assert.ok(homeTemplate.includes('[hidden]="parkAutocompleteSuggestions.length === 0 || autocompleteDismissed()"'));
+  assert.ok(homeView.includes('protected readonly autocompleteDismissed = signal<boolean>(false);'));
+  assert.ok(homeView.includes('this.autocompleteDismissed.set(false);\n    this.searchInputChanged.emit(value);'));
+
+  // Mobile: the v2 language covers the panel interior too — airy
+  // panel, full-size sun submit, and the clear action as a real
+  // pill button with no underline left.
+  const mobileStart = designStyles.indexOf('@media (max-width: 680px) {\n    .home-page .home-command-center .app-search-panel {');
+  assert.ok(mobileStart >= 0);
+  const mobileBlock = designStyles.slice(mobileStart, mobileStart + 4000);
+  assert.match(mobileBlock, /\.home-page \.home-command-center \.app-search-panel \{\s*gap: 0\.9rem;\s*padding: 1rem;/);
+  assert.match(mobileBlock, /\.home-page \.home-command-center \.app-search-panel__submit \.app-button \{\s*min-height: 2\.75rem;\s*padding: 0\.7rem 1\.4rem;\s*font-size: 0\.95rem;/);
+  assert.match(mobileBlock, /\.home-page \.home-command-center \.app-search-panel__clear \.app-button \{\s*width: 100%;\s*min-height: 2\.75rem;\s*padding: 0\.6rem 1\.1rem;\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-pill\);\s*background: transparent;\s*color: var\(--v2-text\);\s*font-size: 0\.85rem;\s*font-weight: 600;\s*text-decoration: none;/);
 });
 
 test('home 6.1.24 extensions: v2 drops the spotlight and its API call, mobile rails advertise swipe', () => {
