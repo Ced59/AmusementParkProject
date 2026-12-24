@@ -313,7 +313,11 @@ body.design-v2 .app-public-park-trail__separator {
 }
 
 // Mobile bottom navigation: surface bar, active item carried by a sun
-// icon pill so the state reads at a glance.
+// icon pill so the state reads at a glance. Since 6.1.27 the active
+// item also drops the v1 active paint it kept behind the pill — the
+// old surface block and the orange top rule — so the tab sits on the
+// bar surface itself; hover and focus carry no v1 background (the
+// global v2 focus ring applies), the active state was the only one.
 body.design-v2 .app-mobile-bottom-nav {
   background: var(--v2-surface);
   border-top: 2px solid var(--v2-line);
@@ -327,6 +331,8 @@ body.design-v2 .app-mobile-bottom-nav__item {
 body.design-v2 .app-mobile-bottom-nav__item.active {
   color: var(--v2-text);
   font-weight: 700;
+  background: transparent;
+  border-top-color: transparent;
 }
 
 body.design-v2 .app-mobile-bottom-nav__item.active .app-mobile-bottom-nav__icon {
@@ -3962,4 +3968,62 @@ body.design-v2 {
       color: var(--v2-sun);
     }
   }
+}
+
+// --- Lot 6.1.27 corrective: park card detail blocks, distance metrics,
+// manufacturer fact pills ---
+//
+// The lots 2 and 3 repainted the park card itself — surface, title,
+// eyebrow, labels, footer — but never the detail blocks inside it
+// (address, coordinates, distance, travel time). Those kept the v1
+// block paint from _cards.scss (old surface, thin border, small
+// radius): dark greenish square-cornered rectangles inside the v2
+// ticket, exactly what the owner flagged on the parks list. The same
+// shared v1 rule also paints the distance panel metrics (park detail,
+// nearby section) and, in the same spirit, the manufacturer fact
+// pills kept their v1 border, translucent surface and small radius
+// inside the v2 manufacturer card. All three are repainted here.
+
+body.design-v2 .home-page .ui-park-card__detail,
+body.design-v2 .parks-page .ui-park-card__detail,
+body.design-v2 .park-detail .ui-park-card__detail {
+  padding: 0.85rem 0.95rem;
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .home-page .ui-park-card__detail strong,
+body.design-v2 .parks-page .ui-park-card__detail strong,
+body.design-v2 .park-detail .ui-park-card__detail strong {
+  color: var(--v2-text);
+}
+
+// Raw GPS coordinates leave the parks list card in v2: they are of
+// no use to visitors there. The block keeps rendering everywhere in
+// v1, and on the park detail surfaces (where the nearby cards are
+// compact and never render it, the location section keeps its own).
+body.design-v2 .parks-page .ui-park-card__detail--coordinates {
+  display: none;
+}
+
+body.design-v2 .park-detail .app-distance-panel__metric {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-detail .app-distance-panel__metric span {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-detail .app-distance-panel__metric strong {
+  color: var(--v2-text);
+}
+
+body.design-v2 .manufacturers-page .manufacturer-card__facts span {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
 }

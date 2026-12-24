@@ -657,6 +657,43 @@ test('home 6.1.24 extensions: v2 drops the spotlight and its API call, mobile ra
   assert.match(designStyles, /\.home-page \.home-carousel-dots__dot--active \{\s*background: var\(--v2-coral\);/);
 });
 
+test('lot 6.1.27 corrective: park card detail blocks repainted, coordinates leave the list card', () => {
+  const parkCardTemplate = readFileSync(
+    resolve(frontRoot, 'src/app/ui/cards/park-card/ui-park-card.component.html'),
+    'utf8',
+  );
+
+  // The detail blocks (address, distance, travel time) kept the v1
+  // block paint through lots 2 and 3: the v2 file repainted the card,
+  // its labels and its footer, never the blocks themselves. They now
+  // take the v2 surface, line and radius in the three card scopes,
+  // and their value ink follows the v2 text color.
+  assert.match(designStyles, /body\.design-v2 \.home-page \.ui-park-card__detail,\s*body\.design-v2 \.parks-page \.ui-park-card__detail,\s*body\.design-v2 \.park-detail \.ui-park-card__detail \{\s*padding: 0\.85rem 0\.95rem;\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.home-page \.ui-park-card__detail strong,\s*body\.design-v2 \.parks-page \.ui-park-card__detail strong,\s*body\.design-v2 \.park-detail \.ui-park-card__detail strong \{\s*color: var\(--v2-text\);/);
+
+  // Raw GPS coordinates leave the parks list card in v2 only: the
+  // block carries its own modifier class (no v1 rule uses it, so v1
+  // renders exactly as before) and the hide rule is scoped to the
+  // parks page root alone — park detail keeps the block.
+  assert.ok(parkCardTemplate.includes('ui-park-card__detail ui-park-card__detail--coordinates'));
+  assert.match(designStyles, /body\.design-v2 \.parks-page \.ui-park-card__detail--coordinates \{\s*display: none;/);
+  assert.ok(!designStyles.includes('.park-detail .ui-park-card__detail--coordinates'));
+  assert.ok(!designStyles.includes('.home-page .ui-park-card__detail--coordinates'));
+
+  // Same shared v1 block rule, adjacent surfaces: the distance panel
+  // metrics inside the park detail nearby section and the fact pills
+  // inside the manufacturer card are repainted with their hosts.
+  assert.match(designStyles, /body\.design-v2 \.park-detail \.app-distance-panel__metric \{\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.manufacturers-page \.manufacturer-card__facts span \{\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-pill\);/);
+
+  // Mobile bottom navigation (lot 1 shell): the v2 active rule only
+  // repainted the ink and the icon pill, so the v1 active background
+  // (old surface block) and orange top rule showed behind the pill.
+  // The active item now sits on the bar surface; no v1 hover or
+  // focus background exists on these items to migrate.
+  assert.match(designStyles, /body\.design-v2 \.app-mobile-bottom-nav__item\.active \{\s*color: var\(--v2-text\);\s*font-weight: 700;\s*background: transparent;\s*border-top-color: transparent;/);
+});
+
 test('every v2 style rule is scoped under the design-v2 class', () => {
   const topLevelSelectors = designStyles
     .split('\n')
