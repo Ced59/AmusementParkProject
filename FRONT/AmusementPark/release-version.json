@@ -1,6 +1,20 @@
 {
-  "version": "6.1.24",
+  "version": "6.1.25",
   "history": [
+    {
+      "version": "6.1.25",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "L’aperçu du nouveau design « fun » finit la recherche de l’accueil : la bulle de suggestions se referme d’une croix, le bouton Effacer tient sur la barre à côté d’un bouton Rechercher plein format, et la recherche mobile adopte le même design aéré",
+        "en": "The new 'fun' design preview finishes the home search: the suggestion bubble closes with a cross, the clear button stays on the bar next to a full-size search button, and the mobile search gets the same airy design",
+        "de": "Die Vorschau des neuen „Fun“-Designs vollendet die Suche der Startseite: Die Vorschlagsblase schließt mit einem Kreuz, die Schaltfläche „Löschen“ bleibt in der Leiste neben einer großen Suchschaltfläche, und die mobile Suche erhält dasselbe luftige Design",
+        "nl": "De preview van het nieuwe 'fun'-ontwerp voltooit de zoekfunctie op de startpagina: de suggestieballon sluit met een kruisje, de knop Wissen blijft in de balk naast een volwaardige zoekknop, en de mobiele zoekfunctie krijgt hetzelfde luchtige ontwerp",
+        "it": "L’anteprima del nuovo design «fun» completa la ricerca della pagina iniziale: la bolla dei suggerimenti si chiude con una croce, il pulsante Cancella resta nella barra accanto a un pulsante di ricerca a piena grandezza e la ricerca mobile adotta lo stesso design arioso",
+        "es": "La vista previa del nuevo diseño «fun» completa la búsqueda de la página de inicio: la burbuja de sugerencias se cierra con una cruz, el botón Borrar permanece en la barra junto a un botón de búsqueda de tamaño completo y la búsqueda móvil adopta el mismo diseño aireado",
+        "pl": "Podgląd nowego projektu „fun” dopracowuje wyszukiwarkę na stronie głównej: dymek podpowiedzi zamyka się krzyżykiem, przycisk Wyczyść zostaje w pasku obok pełnowymiarowego przycisku wyszukiwania, a wyszukiwarka mobilna otrzymuje ten sam przewiewny projekt",
+        "pt": "A pré-visualização do novo design «fun» conclui a pesquisa da página inicial: a bolha de sugestões fecha-se com uma cruz, o botão Limpar fica na barra ao lado de um botão de pesquisa em tamanho completo e a pesquisa móvel adota o mesmo design arejado"
+      }
+    },
     {
       "version": "6.1.24",
       "releasedAt": "2026-12-24",

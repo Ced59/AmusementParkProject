@@ -133,6 +133,7 @@
       "hintMessage": "Wpisz nazwę parku lub atrakcji albo wybierz kategorię, aby zacząć.",
       "openResult": "Otwórz",
       "autocompleteLabel": "Uzupełnij",
+      "autocompleteClose": "Ukryj sugestie",
       "suggestionsTitle": "Szybkie sugestie",
       "kicker": "Szybkie wyszukiwanie",
       "commandTitle": "Szybciej znajdź, dokąd pojechać",

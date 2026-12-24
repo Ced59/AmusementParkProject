@@ -357,6 +357,58 @@ describe('HomeViewComponent', () => {
     expect(hero.classList.contains('home-hero--has-photo')).toBe(false);
     expect(hero.querySelector('.home-hero__photo')).toBeNull();
   });
+
+  it('dismisses the v2 autocomplete dropdown with its close cross until the next keystroke', () => {
+    document.cookie = 'amusementpark_design=v2; path=/';
+    try {
+      const fixture: ComponentFixture<HomeViewComponent> = createComponent(
+        [createSearchResult('park_1', 'Park', 'Boudewijn Seapark')],
+        'Boud',
+      );
+      fixture.detectChanges();
+
+      const list: HTMLElement = fixture.nativeElement.querySelector(
+        '.home-search-autocomplete-list',
+      );
+      expect(list).not.toBeNull();
+      expect(list.hidden).toBe(false);
+
+      const closeButton: HTMLButtonElement = fixture.nativeElement.querySelector(
+        'button.home-search-autocomplete-list__close',
+      );
+      expect(closeButton).not.toBeNull();
+      closeButton.click();
+      fixture.detectChanges();
+      expect(list.hidden).toBe(true);
+
+      // The next keystroke reopens the dropdown with the suggestions.
+      fixture.componentInstance.onSearchInput('Boud');
+      fixture.detectChanges();
+      expect(list.hidden).toBe(false);
+    } finally {
+      document.cookie = 'amusementpark_design=; Max-Age=0; path=/';
+      document.documentElement.classList.remove('design-v2');
+      document.body.classList.remove('design-v2');
+    }
+  });
+
+  it('renders no autocomplete close cross in v1', () => {
+    const fixture: ComponentFixture<HomeViewComponent> = createComponent(
+      [createSearchResult('park_1', 'Park', 'Boudewijn Seapark')],
+      'Boud',
+    );
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector(
+        'button.home-search-autocomplete-list__close',
+      ),
+    ).toBeNull();
+    const list: HTMLElement = fixture.nativeElement.querySelector(
+      '.home-search-autocomplete-list',
+    );
+    expect(list.hidden).toBe(false);
+  });
 });
 
 function createComponent(

@@ -7118,6 +7118,7 @@
       "hintMessage": "Gib einen Park oder eine Attraktion ein oder wähle eine Kategorie aus.",
       "openResult": "Öffnen",
       "autocompleteLabel": "Ergänzen mit",
+      "autocompleteClose": "Vorschläge ausblenden",
       "suggestionsTitle": "Schnelle Vorschläge",
       "kicker": "Schnellsuche",
       "commandTitle": "Finde schneller, wohin es gehen soll",
