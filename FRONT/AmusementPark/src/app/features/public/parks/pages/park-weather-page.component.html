@@ -45,6 +45,157 @@
       </header>
       </app-park-subpage-hero>
 
+      @if (isDesignV2) {
+      <section
+        class="park-weather-board park-weather-board--v2"
+        [attr.aria-label]="'parkWeather.page.forecastLabel' | translate"
+        [style.--weather-day-count]="data.weather.days.length">
+        @if (selectedDay(data.weather.days); as selected) {
+          <header class="park-weather-board__summary park-weather-board__summary--panel">
+            <div class="park-weather-board__icon" aria-hidden="true">
+              <i [class]="iconClass(selected)"></i>
+            </div>
+
+            <div class="park-weather-board__main">
+              <span class="park-weather-board__park">
+                <i class="pi pi-map-marker" aria-hidden="true"></i>
+                {{ data.park.name }}
+              </span>
+              <h2>{{ conditionKey(selected) | translate }}</h2>
+              <p>{{ formatDate(selected.localDate) }}@if (selectedDayIndex() === 0) { · {{ 'parkWeather.board.today' | translate }} }</p>
+
+              <div class="park-weather-board__chips">
+                @if (rainChipLabel(selected); as rainChip) {
+                  <span class="park-weather-board__chip">{{ rainChip }}</span>
+                }
+
+                @if (windChipLabel(selected); as windChip) {
+                  <span class="park-weather-board__chip">{{ windChip }}</span>
+                }
+              </div>
+            </div>
+
+            @if (temperatureRange(selected)) {
+              <div class="park-weather-board__temps">
+                <strong class="park-weather-board__temperature">{{ temperatureRange(selected) }}</strong>
+                <span class="park-weather-board__temps-caption">{{ 'parkWeather.board.minMaxCaption' | translate }}</span>
+              </div>
+            }
+          </header>
+        }
+
+        <div class="park-weather-board__legend" aria-hidden="true">
+          <span class="park-weather-board__legend-item park-weather-board__legend-item--max">{{ 'parkWeather.chart.maximum' | translate }}</span>
+          <span class="park-weather-board__legend-item park-weather-board__legend-item--min">{{ 'parkWeather.chart.minimum' | translate }}</span>
+        </div>
+
+        <div class="park-weather-chart-scroll">
+          <div class="park-weather-chart">
+            <svg class="park-weather-chart__plot" viewBox="0 0 760 252" role="img" [attr.aria-label]="'parkWeather.page.forecastLabel' | translate">
+              <defs>
+                <linearGradient id="park-weather-fill-max" x1="0" y1="0" x2="0" y2="1">
+                  <stop class="park-weather-chart__fill-stop park-weather-chart__fill-stop--max-start" offset="0"></stop>
+                  <stop class="park-weather-chart__fill-stop park-weather-chart__fill-stop--max-end" offset="1"></stop>
+                </linearGradient>
+                <linearGradient id="park-weather-fill-min" x1="0" y1="0" x2="0" y2="1">
+                  <stop class="park-weather-chart__fill-stop park-weather-chart__fill-stop--min-start" offset="0"></stop>
+                  <stop class="park-weather-chart__fill-stop park-weather-chart__fill-stop--min-end" offset="1"></stop>
+                </linearGradient>
+              </defs>
+
+              <g class="park-weather-chart__grid" aria-hidden="true">
+                @for (axis of chartAxisValues(data.weather.days); track axis) {
+                  <line x1="64" [attr.y1]="temperatureY(axis, data.weather.days)" x2="724" [attr.y2]="temperatureY(axis, data.weather.days)"></line>
+                  <text x="12" [attr.y]="temperatureY(axis, data.weather.days) + 5">{{ chartTemperatureLabel(axis) }}</text>
+                }
+              </g>
+
+              <path class="park-weather-chart__area park-weather-chart__area--max" [attr.d]="temperatureAreaPath(data.weather.days, 'max')" aria-hidden="true"></path>
+              <path class="park-weather-chart__area park-weather-chart__area--min" [attr.d]="temperatureAreaPath(data.weather.days, 'min')" aria-hidden="true"></path>
+
+              @if (selectionLineX(data.weather.days); as lineX) {
+                <line class="park-weather-chart__selection-line" [attr.x1]="lineX" [attr.x2]="lineX" y1="60" y2="216" aria-hidden="true"></line>
+              }
+
+              <path class="park-weather-chart__line park-weather-chart__line--max" [attr.d]="temperaturePath(data.weather.days, 'max')"></path>
+              <path class="park-weather-chart__line park-weather-chart__line--min" [attr.d]="temperaturePath(data.weather.days, 'min')"></path>
+
+              @for (day of data.weather.days; track day.localDate; let index = $index) {
+                @if (isTemperatureAvailable(day.temperatureMaxCelsius)) {
+                  @if (isSelectedDay(data.weather.days, index)) {
+                    <circle class="park-weather-chart__ring park-weather-chart__ring--max" [attr.cx]="chartDayX(index, data.weather.days)" [attr.cy]="temperatureY(day.temperatureMaxCelsius, data.weather.days)" r="11.5" aria-hidden="true"></circle>
+                  }
+
+                  <circle class="park-weather-chart__point park-weather-chart__point--max" [class.park-weather-chart__point--selected]="isSelectedDay(data.weather.days, index)" [attr.cx]="chartDayX(index, data.weather.days)" [attr.cy]="temperatureY(day.temperatureMaxCelsius, data.weather.days)" r="5"></circle>
+
+                  @if (!isSelectedDay(data.weather.days, index)) {
+                    <text class="park-weather-chart__value park-weather-chart__value--max" [attr.x]="chartDayX(index, data.weather.days)" [attr.y]="temperatureY(day.temperatureMaxCelsius, data.weather.days) - 12">{{ chartTemperatureLabel(day.temperatureMaxCelsius) }}</text>
+                  }
+                }
+
+                @if (isTemperatureAvailable(day.temperatureMinCelsius)) {
+                  @if (isSelectedDay(data.weather.days, index)) {
+                    <circle class="park-weather-chart__ring park-weather-chart__ring--min" [attr.cx]="chartDayX(index, data.weather.days)" [attr.cy]="temperatureY(day.temperatureMinCelsius, data.weather.days)" r="11.5" aria-hidden="true"></circle>
+                  }
+
+                  <circle class="park-weather-chart__point park-weather-chart__point--min" [class.park-weather-chart__point--selected]="isSelectedDay(data.weather.days, index)" [attr.cx]="chartDayX(index, data.weather.days)" [attr.cy]="temperatureY(day.temperatureMinCelsius, data.weather.days)" r="5"></circle>
+
+                  @if (!isSelectedDay(data.weather.days, index)) {
+                    <text class="park-weather-chart__value park-weather-chart__value--min" [attr.x]="chartDayX(index, data.weather.days)" [attr.y]="temperatureY(day.temperatureMinCelsius, data.weather.days) + 22">{{ chartTemperatureLabel(day.temperatureMinCelsius) }}</text>
+                  }
+                }
+              }
+
+              @if (selectionBubble(data.weather.days); as bubble) {
+                <g class="park-weather-chart__bubble" aria-hidden="true">
+                  <rect class="park-weather-chart__bubble-box" [attr.x]="bubble.x" y="2" [attr.width]="bubble.width" height="54" rx="14"></rect>
+                  <text class="park-weather-chart__bubble-title" [attr.x]="bubble.centerX" y="24">{{ bubble.title }}</text>
+                  <text class="park-weather-chart__bubble-values" [attr.x]="bubble.centerX" y="45">
+                    @if (bubble.minLabel) {
+                      <tspan class="park-weather-chart__bubble-value park-weather-chart__bubble-value--min">{{ bubble.minLabel }}</tspan>
+                    }
+                    @if (bubble.minLabel && bubble.maxLabel) {
+                      <tspan> / </tspan>
+                    }
+                    @if (bubble.maxLabel) {
+                      <tspan class="park-weather-chart__bubble-value park-weather-chart__bubble-value--max">{{ bubble.maxLabel }}</tspan>
+                    }
+                  </text>
+                </g>
+              }
+
+              @for (day of data.weather.days; track day.localDate; let index = $index) {
+                <text class="park-weather-chart__day-label" [class.park-weather-chart__day-label--selected]="isSelectedDay(data.weather.days, index)" [attr.x]="chartDayX(index, data.weather.days)" y="242" aria-hidden="true">{{ formatShortDate(day.localDate) }}</text>
+              }
+            </svg>
+
+            <div class="park-weather-days" role="group" [attr.aria-label]="'parkWeather.page.forecastLabel' | translate">
+              @for (day of data.weather.days; track day.localDate; let index = $index) {
+                <button
+                  type="button"
+                  class="park-weather-day"
+                  [class.park-weather-day--selected]="isSelectedDay(data.weather.days, index)"
+                  [class.park-weather-day--today]="index === 0"
+                  [attr.aria-pressed]="isSelectedDay(data.weather.days, index)"
+                  [attr.aria-label]="dayCardAriaLabel(day)"
+                  (click)="selectDay(index)">
+                  @if (index === 0) {
+                    <span class="park-weather-day__today">{{ 'parkWeather.board.today' | translate }}</span>
+                  }
+                  <span class="park-weather-day__date">{{ formatShortDate(day.localDate) }}</span>
+                  <i [class]="iconClass(day)" aria-hidden="true"></i>
+                  <span class="park-weather-day__temps">
+                    <span class="park-weather-day__temp park-weather-day__temp--min">{{ chartTemperatureLabel(day.temperatureMinCelsius) }}</span>
+                    <span aria-hidden="true">/</span>
+                    <span class="park-weather-day__temp park-weather-day__temp--max">{{ chartTemperatureLabel(day.temperatureMaxCelsius) }}</span>
+                  </span>
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      </section>
+      } @else {
       <section
         class="park-weather-board"
         [attr.aria-label]="'parkWeather.page.forecastLabel' | translate"
@@ -151,6 +302,7 @@
           </div>
         </div>
       </section>
+      }
 
       <details class="park-weather-history" (toggle)="onHistoricalComparisonToggle($event, data.park.id)">
         <summary class="park-weather-history__summary">
@@ -176,6 +328,41 @@
               <span>{{ 'parkWeather.history.empty' | translate }}</span>
             </div>
           } @else if (historicalComparisonState().data; as history) {
+            @if (isDesignV2) {
+              <div class="park-weather-history-cards">
+                @if (selectedDay(data.weather.days); as forecastDay) {
+                  @for (comparison of history.years; track comparison.yearsBack) {
+                    <article class="park-weather-history-card">
+                      <h3 class="park-weather-history-card__title">
+                        {{ comparisonYearLabelKey(comparison.yearsBack) | translate:{ count: comparison.yearsBack } }}
+                      </h3>
+
+                      @if (historyDelta(forecastDay, historicalComparisonDay(comparison, forecastDay.localDate)); as delta) {
+                        <span
+                          class="park-weather-history-card__delta"
+                          [class.park-weather-history-card__delta--up]="delta.tone === 'up'"
+                          [class.park-weather-history-card__delta--down]="delta.tone === 'down'">{{ delta.label }}</span>
+                      }
+
+                      @if (historicalComparisonDay(comparison, forecastDay.localDate); as historicalDay) {
+                        <p class="park-weather-history-card__condition">
+                          <i [class]="iconClass(historicalDay)" aria-hidden="true"></i>
+                          <span>{{ conditionKey(historicalDay) | translate }}</span>
+                          <small>{{ formatShortDate(historicalDay.localDate) }}</small>
+                        </p>
+                        <strong class="park-weather-history-card__range">{{ temperatureRange(historicalDay) || '-' }}</strong>
+                        <p class="park-weather-history-card__meta">
+                          <em>{{ 'parkWeather.history.rain' | translate:{ value: precipitationSumLabel(historicalDay) } }}</em>
+                          <em>{{ 'parkWeather.history.wind' | translate:{ value: windSpeedLabel(historicalDay) } }}</em>
+                        </p>
+                      } @else {
+                        <strong class="park-weather-history-card__range">-</strong>
+                      }
+                    </article>
+                  }
+                }
+              </div>
+            } @else {
             <div class="park-weather-history-scroll">
               <div class="park-weather-history-grid" [style.--weather-day-count]="data.weather.days.length">
                 <div class="park-weather-history-grid__row park-weather-history-grid__row--days">
@@ -209,6 +396,7 @@
                 }
               </div>
             </div>
+            }
           }
         }
       </details>

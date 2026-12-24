@@ -107,6 +107,12 @@ describe('ParkWeatherPageComponent', () => {
             'La météo de visite est uniquement proposée pour les parcs ouverts.',
         },
         today: { title: 'Météo du jour' },
+        board: {
+          today: "Aujourd'hui",
+          rain: 'Pluie',
+          minMaxCaption: 'min / max du jour',
+          dayLabel: '{{date}} : {{condition}}, {{range}}',
+        },
         conditions: { cloudy: 'Nuageux', unknown: 'Météo indisponible' },
         chart: {
           maximum: 'Max',
@@ -279,6 +285,175 @@ describe('ParkWeatherPageComponent', () => {
       null,
       '/en/park/park-1/bellewaerde',
     );
+  });
+
+  describe('design v2 interactive reading (lot 6.1.30)', () => {
+    it('selects the first forecast day by default and follows selectDay', () => {
+      const component = fixture.componentInstance;
+      const days = createForecast().days;
+
+      expect(component.selectedDay(days)?.localDate).toBe('2026-06-20');
+      expect(component.isSelectedDay(days, 0)).toBe(true);
+      expect(component.isSelectedDay(days, 1)).toBe(false);
+
+      component.selectDay(1);
+
+      expect(component.selectedDay(days)?.localDate).toBe('2026-06-21');
+      expect(component.isSelectedDay(days, 1)).toBe(true);
+    });
+
+    it('clamps the selection when the index leaves the forecast range', () => {
+      const component = fixture.componentInstance;
+      const days = createForecast().days;
+
+      component.selectDay(99);
+
+      expect(component.selectedDay(days)?.localDate).toBe('2026-06-21');
+      expect(component.selectedDay([])).toBeNull();
+    });
+
+    it('draws a straight line for two points and a smooth curve beyond', () => {
+      const component = fixture.componentInstance;
+      const days = createForecast().days;
+
+      const line: string = component.temperaturePath(days, 'max');
+      expect(line.startsWith('M ')).toBe(true);
+      expect(line).toContain(' L ');
+      expect(line).not.toContain(' C ');
+
+      const threeDays = [
+        ...days,
+        {
+          localDate: '2026-06-22',
+          dataKind: 'Forecast',
+          weatherCode: 3,
+          temperatureMinCelsius: 15,
+          temperatureMaxCelsius: 21,
+          precipitationProbabilityMaxPercent: 8,
+          precipitationSumMillimeters: 0,
+          windSpeedMaxKilometersPerHour: 9.4,
+          fetchedAtUtc: '2026-06-20T08:00:00Z',
+        },
+      ];
+      const curve: string = component.temperaturePath(threeDays, 'max');
+
+      expect(curve).toContain(' C ');
+      // The smoothed path still passes through the middle data point.
+      expect(curve).toContain(
+        `${component.chartDayX(1, threeDays)} ${component.temperatureY(24, threeDays)}`,
+      );
+    });
+
+    it('closes the area path on the chart baseline and stays empty without data', () => {
+      const component = fixture.componentInstance;
+      const days = createForecast().days;
+
+      const area: string = component.temperatureAreaPath(days, 'max');
+
+      expect(area.endsWith('Z')).toBe(true);
+      expect(area).toContain(
+        `L ${component.chartDayX(1, days)} 216 L ${component.chartDayX(0, days)} 216 Z`,
+      );
+
+      const emptyDays = days.map((day) => ({
+        ...day,
+        temperatureMinCelsius: null,
+        temperatureMaxCelsius: null,
+      }));
+      expect(component.temperaturePath(emptyDays, 'max')).toBe('');
+      expect(component.temperatureAreaPath(emptyDays, 'max')).toBe('');
+      expect(component.selectionLineX(emptyDays)).toBeNull();
+      expect(component.selectionBubble(emptyDays)).toBeNull();
+    });
+
+    it('anchors the reading bubble on the selected day inside the chart', () => {
+      const component = fixture.componentInstance;
+      const days = createForecast().days;
+
+      const bubble = component.selectionBubble(days);
+
+      expect(bubble).not.toBeNull();
+      expect(bubble!.title).toContain('Nuageux');
+      expect(bubble!.minLabel).toContain('18');
+      expect(bubble!.maxLabel).toContain('28');
+      expect(bubble!.x).toBeGreaterThanOrEqual(2);
+      expect(bubble!.x + bubble!.width).toBeLessThanOrEqual(758);
+      expect(component.selectionLineX(days)).toBe(
+        component.chartDayX(0, days),
+      );
+
+      component.selectDay(1);
+
+      expect(component.selectionLineX(days)).toBe(
+        component.chartDayX(1, days),
+      );
+      expect(component.selectionBubble(days)!.title).toContain('21');
+    });
+
+    it('builds the day card aria label from date, condition and range', () => {
+      const component = fixture.componentInstance;
+      const label: string = component.dayCardAriaLabel(createForecast().days[0]);
+
+      expect(label).toContain('Nuageux');
+      expect(label).toContain('18');
+      expect(label).toContain('28');
+    });
+
+    it('shows the featured panel chips only for present values', () => {
+      const component = fixture.componentInstance;
+      const day = createForecast().days[0];
+
+      expect(component.rainChipLabel(day)).toBe('Pluie 22% · 0 mm');
+      expect(component.windChipLabel(day)).toContain('Vent ');
+      expect(component.windChipLabel(day)).toContain('km/h');
+
+      const bareDay = {
+        ...day,
+        precipitationProbabilityMaxPercent: null,
+        precipitationSumMillimeters: null,
+        windSpeedMaxKilometersPerHour: null,
+      };
+      expect(component.rainChipLabel(bareDay)).toBeNull();
+      expect(component.windChipLabel(bareDay)).toBeNull();
+    });
+
+    it('signs the historical delta on the max temperature with a min fallback', () => {
+      const component = fixture.componentInstance;
+      const forecastDay = createForecast().days[0];
+      const historicalDay = {
+        forecastLocalDate: '2026-06-20',
+        localDate: '2025-06-20',
+        weatherCode: 3,
+        temperatureMinCelsius: 15,
+        temperatureMaxCelsius: 25,
+        precipitationSumMillimeters: 0,
+        windSpeedMaxKilometersPerHour: 10,
+      };
+
+      expect(component.historyDelta(forecastDay, historicalDay)).toEqual({
+        label: '+3°',
+        tone: 'up',
+      });
+      expect(
+        component.historyDelta(forecastDay, {
+          ...historicalDay,
+          temperatureMaxCelsius: 31,
+        }),
+      ).toEqual({ label: '−3°', tone: 'down' });
+      expect(component.historyDelta(forecastDay, null)).toBeNull();
+      expect(
+        component.historyDelta(forecastDay, {
+          ...historicalDay,
+          temperatureMaxCelsius: 28,
+        }),
+      ).toBeNull();
+      expect(
+        component.historyDelta(
+          { ...forecastDay, temperatureMaxCelsius: null },
+          { ...historicalDay, temperatureMaxCelsius: null },
+        ),
+      ).toEqual({ label: '+3°', tone: 'up' });
+    });
   });
 });
 

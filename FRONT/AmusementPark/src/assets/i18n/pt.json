@@ -8081,7 +8081,16 @@
       "emptyTitle": "Sem datas ou horários indicados",
       "emptyMessage": "Ainda não existe calendário de abertura para este parque.",
       "errorTitle": "Datas e horários indisponíveis",
-      "errorMessage": "Não foi possível carregar os horários de abertura."
+      "errorMessage": "Não foi possível carregar os horários de abertura.",
+      "selected": "Selecionado",
+      "gaugeShort": "Curto · 6 h ou menos",
+      "gaugeStandard": "Padrão · cerca de 8 h",
+      "gaugeLong": "Longo · 10 h e mais",
+      "dayDuration": "{{duration}} de abertura",
+      "durationHourPart": "{{value}} h",
+      "durationMinutePart": "{{value}} min",
+      "gaugeOpens": "Abertura · {{time}}",
+      "gaugeCloses": "Encerramento · {{time}}"
     }
   },
   "parkPricing": {
@@ -8212,6 +8221,12 @@
       "title": "Meteorologia de hoje",
       "precipitationProbability": "{{value}}% risco de chuva",
       "viewSevenDays": "Previsão a 7 dias"
+    },
+    "board": {
+      "today": "Hoje",
+      "rain": "Chuva",
+      "minMaxCaption": "mín. / máx. do dia",
+      "dayLabel": "{{date}}: {{condition}}, {{range}}"
     },
     "conditions": {
       "clear": "Ceu limpo",

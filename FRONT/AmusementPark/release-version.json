@@ -1,6 +1,20 @@
 {
-  "version": "6.1.29",
+  "version": "6.1.30",
   "history": [
+    {
+      "version": "6.1.30",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "Dans l’aperçu du nouveau design, la météo du parc se lit en courbes douces que l’on suit du doigt, avec le jour en avant et les comparaisons des années passées en cartes, et le calendrier des horaires devient des tuiles dont une jauge dit la longueur de chaque journée, le détail du jour choisi juste en dessous",
+        "en": "In the new design preview, the park weather reads as smooth curves you can follow with a finger, with the day up front and past years compared as cards, and the opening hours calendar becomes tiles whose gauge tells the length of each day, with the chosen day's details right below",
+        "de": "In der Vorschau des neuen Designs liest sich das Parkwetter als weiche Kurven, denen man mit dem Finger folgt, mit dem Tag im Vordergrund und den Vergleichen früherer Jahre als Karten, und der Öffnungszeiten-Kalender wird zu Kacheln, deren Balken die Länge jedes Tages zeigt, mit den Details des gewählten Tages direkt darunter",
+        "nl": "In de preview van het nieuwe ontwerp leest het parkweer als vloeiende curven die je met je vinger volgt, met de dag op de voorgrond en de vergelijkingen met vorige jaren als kaarten, en wordt de openingsurenkalender een tegelrooster waarvan een balk de lengte van elke dag toont, met de details van de gekozen dag er net onder",
+        "it": "Nell’anteprima del nuovo design, la meteo del parco si legge in curve morbide da seguire con un dito, con il giorno in primo piano e i confronti degli anni passati in schede, e il calendario degli orari diventa una griglia di tessere la cui barra indica la lunghezza di ogni giornata, con il dettaglio del giorno scelto subito sotto",
+        "es": "En la vista previa del nuevo diseño, el tiempo del parque se lee en curvas suaves que se siguen con el dedo, con el día en primer plano y las comparaciones de años pasados en tarjetas, y el calendario de horarios se convierte en baldosas cuya barra indica la duración de cada jornada, con el detalle del día elegido justo debajo",
+        "pl": "W podglądzie nowego projektu pogoda parku czyta się jak łagodne wykresy, za którymi podąża się palcem, z dniem na pierwszym planie i porównaniami z poprzednich lat w formie kart, a kalendarz godzin otwarcia staje się siatką kafelków, których pasek pokazuje długość każdego dnia, ze szczegółami wybranego dnia tuż pod spodem",
+        "pt": "Na pré-visualização do novo design, a meteorologia do parque lê-se em curvas suaves que se seguem com o dedo, com o dia em destaque e as comparações de anos anteriores em cartões, e o calendário de horários torna-se uma grelha de mosaicos cuja barra indica a duração de cada dia, com o detalhe do dia escolhido logo abaixo"
+      }
+    },
     {
       "version": "6.1.29",
       "releasedAt": "2026-12-24",

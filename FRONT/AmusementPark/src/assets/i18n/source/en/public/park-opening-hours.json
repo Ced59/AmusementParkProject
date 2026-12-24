@@ -69,7 +69,16 @@
       "emptyTitle": "No dates or hours listed",
       "emptyMessage": "No opening schedule is available for this park yet.",
       "errorTitle": "Dates and hours unavailable",
-      "errorMessage": "The opening schedule could not be loaded."
+      "errorMessage": "The opening schedule could not be loaded.",
+      "selected": "Selected",
+      "gaugeShort": "Short · 6 h or less",
+      "gaugeStandard": "Standard · about 8 h",
+      "gaugeLong": "Long · 10 h and more",
+      "dayDuration": "{{duration}} open",
+      "durationHourPart": "{{value}} h",
+      "durationMinutePart": "{{value}} min",
+      "gaugeOpens": "Opens · {{time}}",
+      "gaugeCloses": "Closes · {{time}}"
     }
   }
 }

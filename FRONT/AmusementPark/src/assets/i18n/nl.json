@@ -8081,7 +8081,16 @@
       "emptyTitle": "Geen data of tijden vermeld",
       "emptyMessage": "Er is nog geen openingsschema beschikbaar voor dit park.",
       "errorTitle": "Data en tijden niet beschikbaar",
-      "errorMessage": "Het openingsschema kon niet worden geladen."
+      "errorMessage": "Het openingsschema kon niet worden geladen.",
+      "selected": "Geselecteerd",
+      "gaugeShort": "Kort · 6 uur of minder",
+      "gaugeStandard": "Standaard · ongeveer 8 uur",
+      "gaugeLong": "Lang · 10 uur en meer",
+      "dayDuration": "{{duration}} geopend",
+      "durationHourPart": "{{value}} uur",
+      "durationMinutePart": "{{value}} min",
+      "gaugeOpens": "Opening · {{time}}",
+      "gaugeCloses": "Sluiting · {{time}}"
     }
   },
   "parkPricing": {
@@ -8212,6 +8221,12 @@
       "title": "Weer vandaag",
       "precipitationProbability": "{{value}}% kans op regen",
       "viewSevenDays": "7-daagse verwachting"
+    },
+    "board": {
+      "today": "Vandaag",
+      "rain": "Regen",
+      "minMaxCaption": "min / max van de dag",
+      "dayLabel": "{{date}}: {{condition}}, {{range}}"
     },
     "conditions": {
       "clear": "Heldere hemel",

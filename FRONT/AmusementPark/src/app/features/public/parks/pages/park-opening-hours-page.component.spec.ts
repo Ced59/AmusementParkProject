@@ -92,6 +92,9 @@ describe('ParkOpeningHoursPageComponent', () => {
           unavailableMessage:
             'Les horaires actuels sont uniquement proposés pour les parcs ouverts.',
           backToPark: 'Retour à {{name}}',
+          dayDuration: "{{duration}} d'ouverture",
+          durationHourPart: '{{value}} h',
+          durationMinutePart: '{{value}} min',
         },
       },
     });
@@ -382,6 +385,119 @@ describe('ParkOpeningHoursPageComponent', () => {
     fixture.detectChanges();
 
     expect(component['state']().data?.park.id).toBe('park-2');
+  });
+
+  describe('design v2 duration gauges (lot 6.1.30)', () => {
+    it('scales the tile gauge on the validated 12 h scale', () => {
+      const group = component.monthGroup(
+        createCalendar([
+          createOpenDay('2026-07-01', '11:00', '17:00'),
+          createOpenDay('2026-07-02', '11:00', '19:00'),
+          createOpenDay('2026-07-03', '10:00', '20:00'),
+          createClosedDay('2026-07-04'),
+        ]),
+      );
+      const cells = group.weeks.flatMap((week) => week.cells);
+      const cellFor = (localDate: string) =>
+        cells.find((cell) => cell.localDate === localDate)!;
+
+      expect(component.cellGaugePercent(cellFor('2026-07-01'))).toBe(50);
+      expect(component.cellGaugePercent(cellFor('2026-07-02'))).toBe(67);
+      expect(component.cellGaugePercent(cellFor('2026-07-03'))).toBe(83);
+      expect(component.cellGaugePercent(cellFor('2026-07-04'))).toBe(0);
+    });
+
+    it('caps the gauge at 100 percent beyond twelve hours', () => {
+      const group = component.monthGroup(
+        createCalendar([createOpenDay('2026-07-01', '08:00', '23:00')]),
+      );
+      const cell = group.weeks
+        .flatMap((week) => week.cells)
+        .find((candidate) => candidate.localDate === '2026-07-01')!;
+
+      expect(component.cellGaugePercent(cell)).toBe(100);
+    });
+
+    it('exposes the tone and the detailed gauge on the selected day', () => {
+      const calendar = createCalendar([
+        createOpenDay('2026-07-01', '10:00', '20:00'),
+        createOpenDay('2026-07-02', '11:00', '19:30'),
+        createClosedDay('2026-07-03'),
+      ]);
+
+      component.selectDay({
+        key: '2026-07-01',
+        localDate: '2026-07-01',
+        dayNumber: 1,
+        day: calendar.days[0],
+        tone: 'long',
+        isToday: false,
+      });
+      const longDetails = component.selectedDayDetails(calendar);
+
+      expect(longDetails.tone).toBe('long');
+      expect(component.selectedDayGaugePercent(longDetails)).toBe(83);
+      expect(component.selectedDayDurationLabel(longDetails)).toBe(
+        "10 h d'ouverture",
+      );
+      expect(component.selectedDaySingleRange(longDetails)).toEqual(
+        calendar.days[0].timeRanges[0],
+      );
+
+      component.selectDay({
+        key: '2026-07-02',
+        localDate: '2026-07-02',
+        dayNumber: 2,
+        day: calendar.days[1],
+        tone: 'standard',
+        isToday: false,
+      });
+      const standardDetails = component.selectedDayDetails(calendar);
+
+      expect(component.selectedDayDurationLabel(standardDetails)).toBe(
+        "8 h 30 min d'ouverture",
+      );
+
+      component.selectDay({
+        key: '2026-07-03',
+        localDate: '2026-07-03',
+        dayNumber: 3,
+        day: calendar.days[2],
+        tone: 'closed',
+        isToday: false,
+      });
+      const closedDetails = component.selectedDayDetails(calendar);
+
+      expect(component.selectedDayGaugePercent(closedDetails)).toBe(0);
+      expect(component.selectedDayDurationLabel(closedDetails)).toBeNull();
+      expect(component.selectedDaySingleRange(closedDetails)).toBeNull();
+    });
+
+    it('drops the gauge end labels when the day has several ranges', () => {
+      const twoRangeDay: ParkOpeningHoursDay = {
+        ...createOpenDay('2026-07-01', '10:00', '12:00'),
+        timeRanges: [
+          createRange('10:00', '12:00'),
+          createRange('14:00', '19:00'),
+        ],
+      };
+      const calendar = createCalendar([twoRangeDay]);
+
+      component.selectDay({
+        key: '2026-07-01',
+        localDate: '2026-07-01',
+        dayNumber: 1,
+        day: twoRangeDay,
+        tone: 'standard',
+        isToday: false,
+      });
+      const details = component.selectedDayDetails(calendar);
+
+      expect(component.selectedDaySingleRange(details)).toBeNull();
+      expect(component.selectedDayDurationLabel(details)).toBe(
+        "7 h d'ouverture",
+      );
+    });
   });
 });
 

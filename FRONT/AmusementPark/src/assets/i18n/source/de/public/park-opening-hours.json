@@ -69,7 +69,16 @@
       "emptyTitle": "Keine Daten oder Zeiten erfasst",
       "emptyMessage": "Für diesen Park ist noch kein Öffnungsplan verfügbar.",
       "errorTitle": "Daten und Zeiten nicht verfügbar",
-      "errorMessage": "Der Öffnungsplan konnte nicht geladen werden."
+      "errorMessage": "Der Öffnungsplan konnte nicht geladen werden.",
+      "selected": "Ausgewählt",
+      "gaugeShort": "Kurz · 6 Std. oder weniger",
+      "gaugeStandard": "Standard · etwa 8 Std.",
+      "gaugeLong": "Lang · 10 Std. und mehr",
+      "dayDuration": "{{duration}} geöffnet",
+      "durationHourPart": "{{value}} Std.",
+      "durationMinutePart": "{{value}} Min.",
+      "gaugeOpens": "Öffnung · {{time}}",
+      "gaugeCloses": "Schließung · {{time}}"
     }
   }
 }

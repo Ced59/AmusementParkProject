@@ -7,6 +7,12 @@
       "precipitationProbability": "{{value}}% kans op regen",
       "viewSevenDays": "7-daagse verwachting"
     },
+    "board": {
+      "today": "Vandaag",
+      "rain": "Regen",
+      "minMaxCaption": "min / max van de dag",
+      "dayLabel": "{{date}}: {{condition}}, {{range}}"
+    },
     "conditions": {
       "clear": "Heldere hemel",
       "partlyCloudy": "Half bewolkt",

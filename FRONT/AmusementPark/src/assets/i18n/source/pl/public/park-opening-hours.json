@@ -69,7 +69,16 @@
       "emptyTitle": "Brak podanych dat lub godzin",
       "emptyMessage": "Dla tego parku nie ma jeszcze harmonogramu otwarcia.",
       "errorTitle": "Daty i godziny niedostepne",
-      "errorMessage": "Nie udało się załadować harmonogramu otwarcia."
+      "errorMessage": "Nie udało się załadować harmonogramu otwarcia.",
+      "selected": "Wybrano",
+      "gaugeShort": "Krótki · 6 godz. lub mniej",
+      "gaugeStandard": "Standardowy · ok. 8 godz.",
+      "gaugeLong": "Długi · 10 godz. i więcej",
+      "dayDuration": "{{duration}} otwarcia",
+      "durationHourPart": "{{value}} godz.",
+      "durationMinutePart": "{{value}} min",
+      "gaugeOpens": "Otwarcie · {{time}}",
+      "gaugeCloses": "Zamknięcie · {{time}}"
     }
   }
 }

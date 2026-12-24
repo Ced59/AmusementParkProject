@@ -7,6 +7,12 @@
       "precipitationProbability": "{{value}}% ryzyka deszczu",
       "viewSevenDays": "Prognoza na 7 dni"
     },
+    "board": {
+      "today": "Dzisiaj",
+      "rain": "Deszcz",
+      "minMaxCaption": "min. / maks. dnia",
+      "dayLabel": "{{date}}: {{condition}}, {{range}}"
+    },
     "conditions": {
       "clear": "Czyste niebo",
       "partlyCloudy": "Czesciowe zachmurzenie",
