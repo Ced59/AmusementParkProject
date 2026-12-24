@@ -1,6 +1,20 @@
 {
-  "version": "6.1.18",
+  "version": "6.1.20",
   "history": [
+    {
+      "version": "6.1.20",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "L'aperçu du nouveau design « fun » corrige les contrastes de l'accueil en thème clair, le panneau de recherche et les chiffres des regroupements sur la carte",
+        "en": "The new 'fun' design preview fixes the home page contrasts in the light theme, the search panel and the cluster numbers on the map",
+        "de": "Die Vorschau des neuen „Fun“-Designs korrigiert die Kontraste der Startseite im hellen Thema, das Suchfeld und die Clusterzahlen auf der Karte",
+        "nl": "De voorbeeldweergave van het nieuwe 'fun'-ontwerp corrigeert de contrasten van de startpagina in het lichte thema, het zoekpaneel en de clusternummers op de kaart",
+        "it": "L'anteprima del nuovo design «fun» corregge i contrasti della pagina iniziale nel tema chiaro, il pannello di ricerca e i numeri dei raggruppamenti sulla mappa",
+        "es": "La vista previa del nuevo diseño «fun» corrige los contrastes de la página de inicio en el tema claro, el panel de búsqueda y los números de agrupaciones en el mapa",
+        "pl": "Podgląd nowego wyglądu „fun” poprawia kontrasty strony głównej w jasnym motywie, panel wyszukiwania i liczby skupień na mapie",
+        "pt": "A pré-visualização do novo design «fun» corrige os contrastes da página inicial no tema claro, o painel de pesquisa e os números de agrupamentos no mapa"
+      }
+    },
     {
       "version": "6.1.18",
       "releasedAt": "2026-12-23",

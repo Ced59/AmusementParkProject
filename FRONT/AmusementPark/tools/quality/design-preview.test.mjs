@@ -326,6 +326,62 @@ test('audit fix lot: the showcase route carries its own noindex title instead of
   assert.match(seoService, /title: 'New design showcase — Amusement Parks Fun'/);
 });
 
+test('lot 2 corrective: photo-hero ink is re-asserted over the compiled v1 photo rules', () => {
+  // The v1 home component paints the photo-hero texts in cream ink
+  // from an encapsulated stylesheet whose [_ngcontent] selectors
+  // outrank the lot 2 global rules, while the v2 surface backgrounds
+  // apply: in the light theme the stats and the inactive featured
+  // entries kept cream ink on the white surface. The corrective rules
+  // must exist, scoped to the photo context, with the doubled-class
+  // selectors that outrank the compiled component ones.
+  for (const inkSelector of [
+    '.home-page .home-hero--has-photo .home-hero-stat.home-hero-stat strong',
+    '.home-page .home-hero--has-photo .home-hero-stat.home-hero-stat span',
+    '.home-page .home-hero--has-photo .home-hero-card.home-hero-card',
+    '.home-page .home-hero--has-photo .home-hero-card__content.home-hero-card__content strong',
+    '.home-page .home-hero--has-photo .home-hero-card__content.home-hero-card__content span',
+    '.home-page .home-hero--has-photo .home-hero-card__tag',
+    '.home-page .home-hero--has-photo .home-hero__kicker'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${inkSelector}`), `missing photo-hero ink rule: ${inkSelector}`);
+  }
+
+  // The first entry drops its v1 translucent dark backdrop and the
+  // hover keeps a v2 surface, so the re-asserted ink stays readable.
+  assert.ok(designStyles.includes('.home-page .home-hero--has-photo .home-hero-card--1.home-hero-card--1'));
+  assert.ok(designStyles.includes('.home-page .home-hero--has-photo .home-hero-card.home-hero-card:hover'));
+
+  // The ghost "how it works" action takes the night-glass treatment
+  // on a photo hero instead of the theme ink straight on the photo.
+  const ghostRule = designStyles.match(/body\.design-v2 \.home-page \.home-hero--has-photo \.app-button--ghost \{([\s\S]*?)\}/)?.[1];
+  assert.ok(ghostRule, 'photo-hero ghost rule must exist');
+  assert.match(ghostRule, /background: rgba\(14, 26, 51, 0\.88\)/);
+  assert.match(ghostRule, /color: #f7f3e8/);
+});
+
+test('lot 2 corrective: home search panel geometry, map clusters and controls, parks hero and toolbar', () => {
+  // Home search panel, desktop only: real padding inside the v2 card,
+  // no duplicate pill paint on the submit wrapper, natural button
+  // height — the compact mobile panel is untouched.
+  assert.match(designStyles, /@media \(min-width: 681px\) \{\s*\.home-page \.home-command-center \.app-search-panel \{\s*padding: 1\.1rem 1\.25rem 1\.25rem;/);
+  assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel__submit \{\s*background: transparent;\s*box-shadow: none;/);
+  assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel__submit \.app-button \{\s*height: auto;/);
+
+  // Large clusters step their count down so three digits stay inside
+  // the circle; the zoom bar takes the constant cream control surface.
+  assert.ok(designStyles.includes('body.design-v2 .parks-map .app-leaflet-marker-cluster--large .app-leaflet-marker-cluster__count'));
+  const zoomRule = designStyles.match(/body\.design-v2 \.parks-map \.leaflet-bar a \{[^}]*background: #f7f3e8;[^}]*\}/)?.[0];
+  assert.ok(zoomRule, 'zoom controls must take the cream control surface');
+
+  // Parks hero: tightened padding on desktop widths only.
+  assert.match(designStyles, /@media \(min-width: 961px\) \{\s*\.parks-hero\.app-surface \{\s*padding: 2rem 2\.25rem 1\.75rem;/);
+
+  // Parks toolbar: the filter row cannot push a field out of the
+  // panel — grid children may shrink and fields stay inside.
+  assert.ok(designStyles.includes('body.design-v2 .parks-page .app-search-panel__grid > *'));
+  assert.ok(designStyles.includes('body.design-v2 .parks-page .app-search-panel .app-select'));
+});
+
 test('every v2 style rule is scoped under the design-v2 class', () => {
   const topLevelSelectors = designStyles
     .split('\n')

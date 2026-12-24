@@ -2731,3 +2731,157 @@ body.design-v2 .park-detail .ui-park-card__badges .app-chip {
   color: #f7f3e8;
   font-weight: 700;
 }
+
+// --- Lot 2 corrective: audit fixes (home, lists, world map) ---
+//
+// Real-navigation audits of the shipped lot 2 (production 6.1.16,
+// desktop 1920px and mobile 540px) found one shared root cause plus a
+// few local geometry issues.
+//
+// Shared cause (home hero stats and featured entries): when the hero
+// carries a photograph, the v1 home component paints its hero texts
+// in cream "on photo" ink from its encapsulated stylesheet. Angular
+// compiles those selectors with [_ngcontent] attributes, which
+// outrank the v2 global rules — while the v2 surface backgrounds do
+// apply. The lot 2 surface stubs therefore kept the cream ink on the
+// light-theme white surface: invisible in the light theme, fine on
+// the dark surface. The rules below re-assert the v2 ink in the photo
+// context only, with selectors built to outrank the compiled
+// component ones (page root + photo class + doubled class). Without a
+// photo, and in the dark theme, the rendering is unchanged.
+
+// Hero stats on a photo hero: v2 ink on the v2 surface stub.
+body.design-v2 .home-page .home-hero--has-photo .home-hero-stat.home-hero-stat strong {
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-page .home-hero--has-photo .home-hero-stat.home-hero-stat span {
+  color: var(--v2-text-muted);
+}
+
+// Featured hero entries on a photo hero: same re-asserted ink. The
+// first entry also gives up the v1 translucent dark backdrop so every
+// entry reads as the same surface ticket, and the hover keeps a v2
+// surface instead of the v1 dark wash.
+body.design-v2 .home-page .home-hero--has-photo .home-hero-card.home-hero-card {
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-page .home-hero--has-photo .home-hero-card.home-hero-card:hover {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .home-page .home-hero--has-photo .home-hero-card--1.home-hero-card--1 {
+  background: var(--v2-surface);
+}
+
+body.design-v2 .home-page .home-hero--has-photo .home-hero-card__content.home-hero-card__content strong {
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-page .home-hero--has-photo .home-hero-card__content.home-hero-card__content span {
+  color: var(--v2-text-muted);
+}
+
+// Entry tag on a photo hero: the sun pill keeps its night ink (the v1
+// photo rule repainted it pale pink) and grows a step for legibility.
+body.design-v2 .home-page .home-hero--has-photo .home-hero-card__tag {
+  color: var(--v2-on-sun);
+  font-size: 0.72rem;
+}
+
+// Same mechanism on the hero kicker: the sun sticker keeps its night
+// ink instead of the v1 photo salmon.
+body.design-v2 .home-page .home-hero--has-photo .home-hero__kicker {
+  color: var(--v2-on-sun);
+}
+
+// "How it works" ghost action on a photo hero: the transparent ghost
+// kept the theme ink (night in the light theme) straight on the
+// photograph. It takes the night-glass treatment of the lot 3 chips,
+// readable on any photograph in both themes.
+body.design-v2 .home-page .home-hero--has-photo .app-button--ghost {
+  background: rgba(14, 26, 51, 0.88);
+  border-color: rgba(247, 243, 232, 0.4);
+  color: #f7f3e8;
+}
+
+// Home search panel (desktop): the v1 command centre is a borderless
+// bar (padding 0) whose submit button forms the bar's right edge. As
+// a v2 card it needs its own breathing room, or the sun submit pill
+// sits flush on the card's right border, past its rounded corner, and
+// the clear action is clipped by the bottom border. The panel gains
+// real padding, the submit wrapper gives up its duplicate pill paint
+// (the button itself carries the pill) and the button keeps its
+// natural height instead of stretching to the field row. Desktop
+// only: the compact mobile panel was audited correct and is untouched.
+body.design-v2 {
+  @media (min-width: 681px) {
+    .home-page .home-command-center .app-search-panel {
+      padding: 1.1rem 1.25rem 1.25rem;
+    }
+
+    .home-page .home-command-center .app-search-panel__submit {
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .home-page .home-command-center .app-search-panel__submit .app-button {
+      height: auto;
+    }
+  }
+}
+
+// World map clusters: three-digit counts (169, 227 at world zoom)
+// outgrew the large bubble at the audited font settings. The count
+// keeps line-height 1 and the large bubble steps its digits down a
+// notch so the number stays inside the circle; the circle size itself
+// is the marker factory's, untouched.
+body.design-v2 .parks-map .app-leaflet-marker-cluster {
+  line-height: 1;
+}
+
+body.design-v2 .parks-map .app-leaflet-marker-cluster__count {
+  line-height: 1;
+}
+
+body.design-v2 .parks-map .app-leaflet-marker-cluster--large .app-leaflet-marker-cluster__count {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+// World map zoom controls: the v2 surface treatment made them dark
+// chips lost on the dark-treated tiles of the dark theme. They take
+// the constant cream surface of map controls, with night ink, so they
+// stay readable on the tiles of both themes.
+body.design-v2 .parks-map .leaflet-bar a {
+  background: #f7f3e8;
+  color: var(--v2-night);
+}
+
+// Parks hero (desktop): the v1 hero is transparent, so its generous
+// surface padding reads as page whitespace; as a v2 panel the same
+// padding became a large empty beige box with the title and stats
+// floating in it. The panel is tightened on desktop widths only; the
+// stacked mobile hero was audited correct and keeps its spacing.
+body.design-v2 {
+  @media (min-width: 961px) {
+    .parks-hero.app-surface {
+      padding: 2rem 2.25rem 1.75rem;
+    }
+  }
+}
+
+// Parks toolbar: the filter row must never push a field out of the
+// panel — grid children may shrink below their content and the fields
+// stay inside the panel width, in the sidebar layout and the wide
+// grid alike.
+body.design-v2 .parks-page .app-search-panel__grid > * {
+  min-width: 0;
+}
+
+body.design-v2 .parks-page .app-search-panel .app-input,
+body.design-v2 .parks-page .app-search-panel .app-select {
+  max-width: 100%;
+}
