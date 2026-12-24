@@ -880,6 +880,12 @@ export class ParkOpeningHoursPageComponent implements OnInit {
   // est renseigné (isDefined) ; si aucun des deux ne l'est, la carte
   // n'existe pas.
   private captureSpotlight(anchorCalendar: ParkOpeningHoursCalendar): void {
+    // Carte vedette v2 uniquement : en v1, rien n'est résolu, et
+    // surtout aucun chargement de mois supplémentaire n'est déclenché.
+    if (!this.isDesignV2) {
+      return;
+    }
+
     this.spotlightAnchorCalendar = anchorCalendar;
     const entries: ParkOpeningHoursSpotlightDay[] = this.resolveSpotlightDays(anchorCalendar);
     this.spotlightDays.set(entries.length > 0 ? entries : null);

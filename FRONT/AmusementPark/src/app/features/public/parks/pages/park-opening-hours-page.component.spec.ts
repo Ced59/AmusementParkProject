@@ -508,8 +508,15 @@ describe('ParkOpeningHoursPageComponent', () => {
       vi.useFakeTimers();
     });
 
+    // The card is a v2-only block: each scenario flips the variant
+    // snapshot taken at construction before driving the load flow.
+    const enableDesignV2 = (): void => {
+      (component as unknown as { isDesignV2: boolean }).isDesignV2 = true;
+    };
+
     it('shows today and tomorrow when both days are defined', () => {
       vi.setSystemTime(new Date('2026-07-15T12:00:00Z'));
+      enableDesignV2();
       parksApiService.getParkDetailSummary.mockReturnValue(
         of(createSummary('park-1')),
       );
@@ -547,6 +554,7 @@ describe('ParkOpeningHoursPageComponent', () => {
 
     it('omits tomorrow when the park has not defined it', () => {
       vi.setSystemTime(new Date('2026-07-15T12:00:00Z'));
+      enableDesignV2();
       parksApiService.getParkDetailSummary.mockReturnValue(
         of(createSummary('park-1')),
       );
@@ -572,6 +580,7 @@ describe('ParkOpeningHoursPageComponent', () => {
 
     it('omits today when the park has not defined it', () => {
       vi.setSystemTime(new Date('2026-07-15T12:00:00Z'));
+      enableDesignV2();
       parksApiService.getParkDetailSummary.mockReturnValue(
         of(createSummary('park-1')),
       );
@@ -597,6 +606,7 @@ describe('ParkOpeningHoursPageComponent', () => {
 
     it('has no spotlight when neither day is defined', () => {
       vi.setSystemTime(new Date('2026-07-15T12:00:00Z'));
+      enableDesignV2();
       parksApiService.getParkDetailSummary.mockReturnValue(
         of(createSummary('park-1')),
       );
@@ -613,6 +623,7 @@ describe('ParkOpeningHoursPageComponent', () => {
 
     it('shows a closed today without a gauge or a duration label', () => {
       vi.setSystemTime(new Date('2026-07-15T12:00:00Z'));
+      enableDesignV2();
       parksApiService.getParkDetailSummary.mockReturnValue(
         of(createSummary('park-1')),
       );
@@ -640,6 +651,7 @@ describe('ParkOpeningHoursPageComponent', () => {
 
     it('loads the next month when tomorrow is its first day within the park coverage', () => {
       vi.setSystemTime(new Date('2026-08-31T12:00:00Z'));
+      enableDesignV2();
       parksApiService.getParkDetailSummary.mockReturnValue(
         of(createSummary('park-1')),
       );
@@ -694,6 +706,7 @@ describe('ParkOpeningHoursPageComponent', () => {
 
     it('keeps the card stable while the visitor browses other months', () => {
       vi.setSystemTime(new Date('2026-07-15T12:00:00Z'));
+      enableDesignV2();
       parksApiService.getParkDetailSummary.mockReturnValue(
         of(createSummary('park-1')),
       );
@@ -765,8 +778,8 @@ describe('ParkOpeningHoursPageComponent', () => {
       paramMapSubject.next(convertToParamMap({ id: 'park-1', lang: 'fr' }));
       fixture.detectChanges();
 
-      // The days resolve in v1 too, but the card is a v2-only block.
-      expect(component['spotlightDays']()).toHaveLength(2);
+      // In v1 the card is not even resolved, let alone rendered.
+      expect(component['spotlightDays']()).toBeNull();
       expect(
         (fixture.nativeElement as HTMLElement).querySelector(
           '.park-opening-hours-spotlight',
