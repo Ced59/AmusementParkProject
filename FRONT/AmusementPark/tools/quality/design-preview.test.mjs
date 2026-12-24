@@ -263,6 +263,69 @@ test('lot 3 skins the park detail page in the v2 scope', () => {
   assert.deepEqual(unscoped, []);
 });
 
+test('audit fix lot: the preview marker never covers the mobile bottom navigation and is dismissible', () => {
+  const appTemplate = readFileSync(resolve(frontRoot, 'src/app/app.component.html'), 'utf8');
+  const designService = readFileSync(resolve(frontRoot, 'src/app/services/design/design.service.ts'), 'utf8');
+
+  // The marker is a real button wired to the session dismissal, not a
+  // passive overlay: pointer-events must stay enabled on it.
+  assert.match(appTemplate, /<button[^>]*class="apf-design-preview-marker"/);
+  assert.match(appTemplate, /\(click\)="dismissDesignPreviewMarker\(\)"/);
+  assert.match(appTemplate, /!isDesignPreviewMarkerDismissed/);
+  assert.match(designService, /sessionStorage\.getItem\(this\.previewMarkerDismissedStorageKey\)/);
+  assert.match(designService, /sessionStorage\.setItem\(this\.previewMarkerDismissedStorageKey, '1'\)/);
+
+  const markerRule = designStyles.match(/body\.design-v2 \.apf-design-preview-marker \{([\s\S]*?)\}/)?.[1];
+  assert.ok(markerRule, 'marker rule must exist');
+  assert.doesNotMatch(markerRule, /pointer-events: none/);
+  assert.match(markerRule, /cursor: pointer/);
+
+  // On small screens the marker parks above the bottom navigation,
+  // whose height is the shared --bottom-nav-height token.
+  assert.match(designStyles, /@media \(max-width: 680px\) \{\s*\.apf-design-preview-marker \{\s*bottom: calc\(var\(--bottom-nav-height\)/);
+});
+
+test('audit fix lot: forced-theme panels apply their own theme to every text element', () => {
+  // The v1 base stylesheet colors h1-h4, p and strong from the ambient
+  // theme variables; the panels must re-assert their token ink or the
+  // primitives inside keep the site theme's colors.
+  for (const panelTextSelector of [
+    '.apf-theme-panel h1',
+    '.apf-theme-panel h2',
+    '.apf-theme-panel h3',
+    '.apf-theme-panel h4',
+    '.apf-theme-panel strong',
+    '.apf-theme-panel p'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${panelTextSelector}`), `missing panel text rule: ${panelTextSelector}`);
+  }
+});
+
+test('audit fix lot: the constant night footer and the disabled ticket button keep readable ink', () => {
+  // The slogan base and the legal line take the footer ink, not the
+  // ambient theme variables the v1 footer uses.
+  assert.ok(designStyles.includes('body.design-v2 .app-public-footer__slogan-base'));
+  assert.ok(designStyles.includes('body.design-v2 .app-public-footer__copy'));
+
+  // The disabled ticket button uses explicit muted colors; a global
+  // opacity washed its label below contrast in both themes.
+  const disabledRule = designStyles.match(/body\.design-v2 \.apf-ticket-button:disabled,\s*body\.design-v2 \.apf-ticket-button--disabled \{([\s\S]*?)\}/)?.[1];
+  assert.ok(disabledRule, 'disabled ticket button rule must exist');
+  assert.doesNotMatch(disabledRule, /opacity/);
+  assert.match(disabledRule, /background: var\(--v2-surface-2\)/);
+  assert.match(disabledRule, /color: var\(--v2-text-muted\)/);
+});
+
+test('audit fix lot: the showcase route carries its own noindex title instead of the not-found one', () => {
+  const routePolicy = readFileSync(resolve(frontRoot, 'src/app/core/seo/seo-route-policy.service.ts'), 'utf8');
+  const seoService = readFileSync(resolve(frontRoot, 'src/app/core/seo/seo.service.ts'), 'utf8');
+
+  assert.match(routePolicy, /\['design-preview', 'designPreview'\]/);
+  assert.match(seoService, /staticRouteKey === 'designPreview'/);
+  assert.match(seoService, /title: 'Vitrine du nouveau design — Amusement Parks Fun'/);
+  assert.match(seoService, /title: 'New design showcase — Amusement Parks Fun'/);
+});
+
 test('every v2 style rule is scoped under the design-v2 class', () => {
   const topLevelSelectors = designStyles
     .split('\n')

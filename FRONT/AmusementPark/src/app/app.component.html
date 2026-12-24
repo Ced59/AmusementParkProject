@@ -6,6 +6,10 @@
 
 <app-page-jump-button></app-page-jump-button>
 
-@if (isDesignPreviewActive) {
-  <div class="apf-design-preview-marker" role="status">Aperçu du nouveau design</div>
+@if (isDesignPreviewActive && !isDesignPreviewMarkerDismissed) {
+  <button
+    type="button"
+    class="apf-design-preview-marker"
+    title="Masquer ce marqueur pour la session"
+    (click)="dismissDesignPreviewMarker()">Aperçu du nouveau design</button>
 }
