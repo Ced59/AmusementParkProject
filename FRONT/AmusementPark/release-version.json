@@ -1,6 +1,20 @@
 {
-  "version": "6.1.25",
+  "version": "6.1.28",
   "history": [
+    {
+      "version": "6.1.28",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "L’aperçu du nouveau design « fun » affiche sur les cartes de la liste des parcs le nombre d’attractions, de restaurants et de services de chaque parc, à la place des coordonnées GPS",
+        "en": "The new 'fun' design preview shows each park's attraction, restaurant and service counts on the parks list cards, replacing the GPS coordinates",
+        "de": "Die Vorschau des neuen „Fun“-Designs zeigt auf den Karten der Parkliste die Zahl der Attraktionen, Restaurants und Services jedes Parks anstelle der GPS-Koordinaten",
+        "nl": "De preview van het nieuwe 'fun'-ontwerp toont op de kaarten van de parkenlijst het aantal attracties, restaurants en diensten van elk park, in plaats van de gps-coördinaten",
+        "it": "L’anteprima del nuovo design «fun» mostra sulle schede dell’elenco dei parchi il numero di attrazioni, ristoranti e servizi di ogni parco, al posto delle coordinate GPS",
+        "es": "La vista previa del nuevo diseño «fun» muestra en las tarjetas de la lista de parques el número de atracciones, restaurantes y servicios de cada parque, en lugar de las coordenadas GPS",
+        "pl": "Podgląd nowego projektu „fun” pokazuje na kartach listy parków liczbę atrakcji, restauracji i usług każdego parku zamiast współrzędnych GPS",
+        "pt": "A pré-visualização do novo design «fun» mostra nos cartões da lista de parques o número de atrações, restaurantes e serviços de cada parque, em vez das coordenadas GPS"
+      }
+    },
     {
       "version": "6.1.25",
       "releasedAt": "2026-12-24",

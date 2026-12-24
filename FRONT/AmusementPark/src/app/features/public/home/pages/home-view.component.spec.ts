@@ -228,7 +228,7 @@ describe('HomeViewComponent', () => {
       status: 'Operating', statusLabelKey: null, statusIconClass: null,
       statusTone: 'lime', latitude: null, longitude: null, logoImageId: null,
       websiteUrl: null, locationLine: 'Paris · France', addressLine: null,
-      coordinatesLine: null, shortDescription: null,
+      coordinatesLine: null, shortDescription: null, metrics: [],
       isClosedDefinitively: false, isOpenToVisitors: true,
     };
     fixture.componentInstance.heroFeaturedParks = signal<ParkCardModel[]>([park]).asReadonly();
@@ -253,7 +253,7 @@ describe('HomeViewComponent', () => {
       statusTone: 'lime', latitude: null, longitude: null, logoImageId: 'logo-spotlight',
       photoImageId: null,
       websiteUrl: null, locationLine: 'Paris · France', addressLine: null,
-      coordinatesLine: null, shortDescription: null,
+      coordinatesLine: null, shortDescription: null, metrics: [],
       isClosedDefinitively: false, isOpenToVisitors: true,
     };
     fixture.componentInstance.heroFeaturedParks = signal<ParkCardModel[]>([spotlightPark]).asReadonly();
@@ -344,7 +344,7 @@ describe('HomeViewComponent', () => {
       statusTone: 'lime', latitude: null, longitude: null, logoImageId: 'logo-spotlight',
       photoImageId: 'photo-spotlight',
       websiteUrl: null, locationLine: 'Paris · France', addressLine: null,
-      coordinatesLine: null, shortDescription: null,
+      coordinatesLine: null, shortDescription: null, metrics: [],
       isClosedDefinitively: false, isOpenToVisitors: true,
     };
     fixture.componentInstance.heroFeaturedParks = signal<ParkCardModel[]>([spotlightPark]).asReadonly();

@@ -1,5 +1,12 @@
+import { ParkItemCategory } from '@app/models/parks/park-item-category';
 import { ParkStatus } from '@app/models/parks/park-status';
 import { UiPrimitiveTone } from '@ui/primitives/models/ui-primitive-variant.model';
+
+export interface ParkCardMetricModel {
+  category: ParkItemCategory;
+  count: number;
+  labelKey: string;
+}
 
 export interface ParkCardModel {
   id: string | null;
@@ -21,6 +28,7 @@ export interface ParkCardModel {
   distanceLine?: string | null;
   travelDurationLine?: string | null;
   shortDescription: string | null;
+  metrics: ParkCardMetricModel[];
   isClosedDefinitively: boolean;
   isOpenToVisitors: boolean;
 }

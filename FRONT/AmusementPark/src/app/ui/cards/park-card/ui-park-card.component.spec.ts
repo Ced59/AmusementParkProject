@@ -13,7 +13,7 @@ describe('UiParkCardComponent accessible website actions', () => {
     status: 'Operating', statusLabelKey: null, statusIconClass: null, statusTone: 'soft',
     latitude: null, longitude: null, logoImageId: null, websiteUrl: 'https://example.com',
     locationLine: null, addressLine: null, coordinatesLine: null, shortDescription: null,
-    isClosedDefinitively: false, isOpenToVisitors: true
+    metrics: [], isClosedDefinitively: false, isOpenToVisitors: true
   };
 
   beforeEach(async () => {
@@ -74,5 +74,62 @@ describe('UiParkCardComponent accessible website actions', () => {
       expect(card.querySelector('.ui-park-card__eyebrow')?.textContent).toBe('Quarteira · Portugalia');
       expect(card.textContent).not.toMatch(/\bPT\b/);
     }
+  });
+});
+
+describe('UiParkCardComponent category counters', () => {
+  let fixture: ComponentFixture<UiParkCardComponent>;
+  const attractionCountKey = 'home.counts.attraction';
+  const restaurantCountKey = 'home.counts.restaurant';
+  const parkWithMetrics: ParkCardModel = {
+    id: 'park-1', name: 'Example Park', countryCode: null, city: null,
+    status: 'Operating', statusLabelKey: null, statusIconClass: null, statusTone: 'soft',
+    latitude: null, longitude: null, logoImageId: null, websiteUrl: null,
+    locationLine: null, addressLine: null, coordinatesLine: null, shortDescription: null,
+    metrics: [
+      { category: 'Attraction', count: 26, labelKey: attractionCountKey },
+      { category: 'Restaurant', count: 5, labelKey: restaurantCountKey }
+    ],
+    isClosedDefinitively: false, isOpenToVisitors: true
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [UiParkCardComponent], providers: provideCommonTestDependencies()
+    }).compileComponents();
+    const translate: TranslateService = TestBed.inject(TranslateService);
+    translate.setTranslation('fr', {
+      home: {
+        counts: {
+          attraction: { one: 'attraction', other: 'attractions' },
+          restaurant: { one: 'restaurant', other: 'restaurants' }
+        }
+      }
+    });
+    translate.use('fr');
+    fixture = TestBed.createComponent(UiParkCardComponent);
+  });
+
+  it('renders one chip per counter on the full card', () => {
+    fixture.componentRef.setInput('park', parkWithMetrics);
+    fixture.detectChanges();
+    const chips: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('.ui-park-card__metrics .app-chip');
+    expect(chips.length).toBe(2);
+    expect(chips[0].textContent).toContain('26');
+    expect(chips[0].textContent).toContain('attractions');
+    expect(chips[1].textContent).toContain('5');
+    expect(chips[1].textContent).toContain('restaurants');
+  });
+
+  it('renders no counter row in compact mode or without counters', () => {
+    fixture.componentRef.setInput('park', parkWithMetrics);
+    fixture.componentRef.setInput('compact', true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.ui-park-card__metrics')).toBeNull();
+
+    fixture.componentRef.setInput('compact', false);
+    fixture.componentRef.setInput('park', { ...parkWithMetrics, metrics: [] });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.ui-park-card__metrics')).toBeNull();
   });
 });
