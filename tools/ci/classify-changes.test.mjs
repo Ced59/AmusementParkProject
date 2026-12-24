@@ -237,7 +237,7 @@ const cases = [
       "web": "true",
       "web_ci": "true",
       "web_front": "true",
-      "web_back": "true",
+      "web_back": "false",
       "contract": "false",
       "mobile": "false",
       "scope": "web"
@@ -410,8 +410,19 @@ test('Q1: front-only and back-only changes select only their own Web side', () =
   assert.equal(mixedSides.web_back, 'true');
 });
 
+test('release version file selects the front side only: a front lot with a version bump skips the back', () => {
+  assert.deepEqual(classify(['FRONT/AmusementPark/release-version.json'], 'push'),
+    {web:'true',web_ci:'true',web_front:'true',web_back:'false',contract:'false',mobile:'false',mobile_ios:'false',scope:'web'});
+  const designLot = classify(['FRONT/AmusementPark/src/styles/_design-v2.scss', 'FRONT/AmusementPark/release-version.json'], 'pull_request');
+  assert.equal(designLot.web_front, 'true');
+  assert.equal(designLot.web_back, 'false');
+  const backLot = classify(['API/Foo.cs', 'FRONT/AmusementPark/release-version.json'], 'push');
+  assert.equal(backLot.web_front, 'true');
+  assert.equal(backLot.web_back, 'true');
+});
+
 test('Q1: shared, deployment, workflow, CI and unknown Web paths select both sides conservatively', () => {
-  for (const path of ['deploy/compose.prod.yml', 'deploy/scripts/deploy.sh', 'tools/ci/ci-images.sh', 'tools/ci/test-offline-pack-integration.sh', '.github/workflows/production.yml', 'FRONT/AmusementPark/release-version.json', 'AmusementPark.sln', '.github/scripts/classify-npm-audit-report.mjs', 'docs/scripts/tool.py']) {
+  for (const path of ['deploy/compose.prod.yml', 'deploy/scripts/deploy.sh', 'tools/ci/ci-images.sh', 'tools/ci/test-offline-pack-integration.sh', '.github/workflows/production.yml', 'AmusementPark.sln', '.github/scripts/classify-npm-audit-report.mjs', 'docs/scripts/tool.py']) {
     const result = classify([path], 'push');
     assert.equal(result.web_front, 'true', path);
     assert.equal(result.web_back, 'true', path);
