@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, Signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+
+import { DesignService } from '@app/services/design/design.service';
 
 import { HomeStatsModel } from '@app/models/home/home-stats.model';
 import { SearchResultItem } from '@app/models/search/search-result-item';
@@ -35,6 +38,7 @@ import { LogoMatteDirective } from '@shared/directives/logo-matte/logo-matte.dir
   styleUrls: ['./home.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NgTemplateOutlet,
     RouterLink,
     PageStateComponent,
     PaginationComponent,
@@ -52,8 +56,22 @@ import { LogoMatteDirective } from '@shared/directives/logo-matte/logo-matte.dir
   ]
 })
 export class HomeViewComponent {
-  constructor(private readonly translateService: TranslateService) {
+  constructor(
+    private readonly translateService: TranslateService,
+    private readonly designService: DesignService
+  ) {
   }
+
+  /**
+   * Design variant of the current render, snapshotted once per render.
+   * The DesignService resolves it from the preview cookie (server-side
+   * on SSR, from the applied document class in the browser), so the
+   * server markup and the hydrated client always agree. Only the
+   * order of the hero/search blocks changes with the variant; every
+   * block keeps a single template definition below and the public v1
+   * layout renders exactly as before when the variant is inactive.
+   */
+  protected readonly isDesignV2: boolean = this.designService.isDesignV2Active();
 
   private readonly maxParkAutocompleteSuggestions: number = 3;
 

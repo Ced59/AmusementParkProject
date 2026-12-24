@@ -3497,3 +3497,223 @@ body.design-v2 .parks-page .public-share-panel__qr-loading,
 body.design-v2 .park-detail .public-share-panel__qr-loading {
   color: var(--v2-text-muted);
 }
+
+// --- Refonte hero + recherche (home): the validated order, one
+// search block, breathing pills ---
+//
+// After the 6.1.21 acceptance pass the owner validated a rebuilt
+// hero/search zone on the mockup: hero title, action row, stats
+// band, then the search panel as the hero's last block; the results
+// section immediately after the hero; and the featured-park stack
+// (the "Sélection" rows) out of the hero, as a page-level section
+// after the results. The home template defines each block once and
+// emits it in the variant's position (HomeViewComponent.isDesignV2),
+// so the rules below only paint the v2 positions; the public v1
+// layout and its DOM order are untouched.
+//
+// What this fixes, from the acceptance screenshots:
+// - the stats band and the action row sat between the search panel
+//   and its results, above a large empty band closed by three rules
+//   (hero, shell, results). The shell and the results lose their v1
+//   rules in this scope and the results panel is the block that
+//   directly follows the hero.
+// - the spotlight rows were stretched by the hero grid (the stack
+//   min-height was coupled to the taller content column) and the
+//   last row overlapped the widened search panel. At page level the
+//   stack sizes to its own content and the overlap cannot happen.
+// - the category pills (hero tags, suggestion and result categories,
+//   status and card chips) carried a painted background with almost
+//   no inner padding; they take the mockup pill geometry (0.625rem
+//   by 1.125rem padding, 2.375rem minimum height).
+// - the outlined title word kept a cream stroke straight on the
+//   photograph and stayed unreadable over a bright sky; it pairs
+//   the cream fill with a night stroke instead.
+// - the clear action was a small underlined caption wrapped under
+//   the search grid; it becomes a real pill button on the panel's
+//   own footer row.
+
+// The stats band now sits between the action row and the search
+// panel: the v1 strip margin (which separated it from the actions
+// below the search) is folded into the action row's own margin.
+body.design-v2 .home-page .home-hero__stats {
+  margin-top: 0;
+}
+
+body.design-v2 {
+  @media (max-width: 680px) {
+    .home-page .home-hero__stats {
+      margin-top: 1rem;
+    }
+  }
+}
+
+// Results directly after the hero: the v1 top rule of the results
+// panel and the shell's bottom rule go away in this scope, so a
+// single sun rule (the hero's) separates the search from its
+// results and no empty ruled band remains.
+body.design-v2 .home-page .home-results {
+  border-top: 0;
+}
+
+body.design-v2 .home-page .home-command-center-shell {
+  padding-block: 0;
+  border-bottom: 0;
+}
+
+// The featured-park stack as a page-level section: the hero column
+// furniture (left rule, left padding, mobile top rule) is removed
+// and the stack sizes to its own rows instead of the hero height.
+body.design-v2 .home-page > .home-hero__spotlight {
+  padding-top: 0;
+  padding-left: 0;
+  border-top: 0;
+  border-left: 0;
+}
+
+body.design-v2 .home-page > .home-hero__spotlight .home-floating-stack {
+  min-height: 0;
+  gap: 0.85rem;
+}
+
+// Hero card tags (Sélection, Sensations, Famille): the mockup pill
+// geometry, on their own line under the card text on small screens
+// instead of squeezed against the card's right edge.
+body.design-v2 .home-page .home-hero-card__tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: 2.375rem;
+  padding: 0.625rem 1.125rem;
+  font-size: 0.72rem;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+body.design-v2 {
+  @media (max-width: 680px) {
+    .home-page .home-hero-card__tag {
+      grid-column: 2 / 4;
+      grid-row: 2;
+      justify-self: start;
+      white-space: normal;
+      text-align: center;
+    }
+
+    .home-page .home-hero-card--1 .home-hero-card__tag {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      justify-self: start;
+    }
+  }
+}
+
+// Suggestion and result categories, result status chip and the
+// featured card chip rows: the same pill geometry, so no painted
+// label in this zone touches its own edges.
+body.design-v2 .home-page .home-search-suggestion__category {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 10rem;
+  min-height: 2.375rem;
+  padding: 0.625rem 1.125rem;
+  font-size: 0.72rem;
+  line-height: 1.15;
+}
+
+body.design-v2 .home-page .ui-search-result-card__category {
+  min-height: 2.375rem;
+  padding: 0.625rem 1.125rem;
+  line-height: 1.15;
+}
+
+body.design-v2 .home-page .ui-search-result-card .app-chip {
+  min-height: 2.375rem;
+  padding: 0.625rem 1.125rem;
+}
+
+body.design-v2 .home-page .ui-featured-park-card__chips .app-chip {
+  min-height: 2.375rem;
+  padding: 0.625rem 1.125rem;
+}
+
+body.design-v2 .home-page .ui-park-card__badges .app-chip,
+body.design-v2 .home-page .ui-featured-park-card__badges .app-chip {
+  padding: 0.625rem 1.125rem;
+}
+
+// The outlined title word on a photo hero: cream fill, night
+// stroke. The cream stroke alone vanished over a bright sky; the
+// night outline keeps every letter readable on light and dark
+// photographs alike, in both themes.
+body.design-v2 .home-page .home-hero--has-photo .home-hero__title-line--outline {
+  color: #f7f3e8;
+  -webkit-text-stroke: 2px var(--v2-night);
+}
+
+// Home search panel (desktop): one block. The recette geometry had
+// turned the v1 joined bar into two separately framed boxes with a
+// gap, a pill button of a different height and the clear action
+// wrapped underneath. The grid itself becomes the bar: one framed
+// surface, the two fields borderless on it with a single divider,
+// the sun submit pill inset at the right end, and the clear action
+// as a real pill button on the panel's footer row, separated by a
+// hairline drawn as an inset shadow (straight at any radius).
+body.design-v2 {
+  @media (min-width: 681px) {
+    .home-page .home-command-center .app-search-panel__grid {
+      gap: 0;
+      border: 2px solid var(--v2-line);
+      border-radius: var(--v2-radius-md);
+      background: var(--v2-surface-2);
+    }
+
+    .home-page .home-command-center .app-search-panel__search-field {
+      border: 0;
+      background: transparent;
+    }
+
+    .home-page .home-command-center .app-search-panel__select-field {
+      border: 0;
+      border-inline-start: 1px solid var(--v2-line);
+      background: transparent;
+    }
+
+    .home-page .home-command-center .app-search-panel__submit {
+      display: flex;
+      padding: 0.45rem;
+    }
+
+    .home-page .home-command-center .app-search-panel__submit .app-button {
+      flex: 1 1 auto;
+      height: auto;
+    }
+
+    .home-page .home-command-center .app-search-panel__clear {
+      grid-column: 1 / -1;
+      justify-self: stretch;
+      width: auto;
+      margin-top: 0;
+      padding: 0.55rem 1rem 0.65rem;
+      border: 0;
+      background: transparent;
+      box-shadow: inset 0 1px 0 var(--v2-line);
+    }
+
+    .home-page .home-command-center .app-search-panel__clear .app-button {
+      min-height: 2.75rem;
+      padding: 0.6rem 1.35rem;
+      border: 0;
+      background: transparent;
+      color: var(--v2-text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .home-page .home-command-center .app-search-panel__clear .app-button:hover {
+      color: var(--v2-sun);
+    }
+  }
+}

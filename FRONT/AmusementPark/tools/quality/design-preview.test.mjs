@@ -468,6 +468,69 @@ test('recette corrective: maps, park detail, forced panels and share panel', () 
   assert.ok(designStyles.includes('body.design-v2 .parks-page .public-share-panel__qr'));
 });
 
+test('hero/search refonte: the template emits each block once, in the variant order', () => {
+  const homeTemplate = readFileSync(
+    resolve(frontRoot, 'src/app/features/public/home/pages/home-view.component.html'),
+    'utf8',
+  );
+  const homeComponent = readFileSync(
+    resolve(frontRoot, 'src/app/features/public/home/pages/home-view.component.ts'),
+    'utf8',
+  );
+
+  // The variant comes from the DesignService (preview cookie chain),
+  // snapshotted once per render so SSR and hydration agree.
+  assert.ok(homeComponent.includes("import { DesignService } from '@app/services/design/design.service';"));
+  assert.ok(homeComponent.includes('this.designService.isDesignV2Active()'));
+
+  // Each reordered block has exactly one template definition and is
+  // emitted through outlets: v1 keeps its historical positions, v2
+  // gets title, actions, stats, search, results, selection.
+  for (const blockName of ['heroActionsBlock', 'heroStatsBlock', 'heroSpotlightBlock', 'suggestionsShellBlock', 'searchResultsBlock']) {
+    assert.equal(homeTemplate.split(`<ng-template #${blockName}>`).length - 1, 1, `single definition for ${blockName}`);
+    assert.ok(homeTemplate.includes(`[ngTemplateOutlet]="${blockName}"`), `outlet for ${blockName}`);
+  }
+  assert.ok(homeTemplate.includes('@if (isDesignV2)'));
+  assert.ok(homeTemplate.includes('@if (!isDesignV2)'));
+});
+
+test('hero/search refonte: order geometry, one search block and breathing pills in the v2 scope', () => {
+  // The stats band folds its v1 strip margin in the new position,
+  // and the results and shell lose the v1 rules that closed the
+  // empty band between the search and its results.
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-hero__stats \{\s*margin-top: 0;/);
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-results \{\s*border-top: 0;/);
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-command-center-shell \{\s*padding-block: 0;\s*border-bottom: 0;/);
+
+  // The spotlight stack at page level: hero furniture removed, the
+  // stack sizes to its own rows (no min-height coupling, no overlap
+  // with the widened search panel).
+  assert.match(designStyles, /body\.design-v2 \.home-page > \.home-hero__spotlight \{\s*padding-top: 0;\s*padding-left: 0;\s*border-top: 0;\s*border-left: 0;/);
+  assert.match(designStyles, /body\.design-v2 \.home-page > \.home-hero__spotlight \.home-floating-stack \{\s*min-height: 0;\s*gap: 0\.85rem;/);
+
+  // The mockup pill geometry on every painted label of the zone.
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-hero-card__tag \{\s*display: inline-flex;\s*align-items: center;\s*justify-content: center;\s*max-width: 100%;\s*min-height: 2\.375rem;\s*padding: 0\.625rem 1\.125rem;/);
+  assert.match(designStyles, /body\.design-v2 \.home-page \.ui-search-result-card__category \{\s*min-height: 2\.375rem;\s*padding: 0\.625rem 1\.125rem;/);
+  assert.ok(designStyles.includes('body.design-v2 .home-page .ui-search-result-card .app-chip'));
+  assert.ok(designStyles.includes('body.design-v2 .home-page .home-search-suggestion__category'));
+
+  // On small screens the hero tag takes its own line under the card
+  // text instead of being squeezed against the right edge.
+  assert.match(designStyles, /@media \(max-width: 680px\) \{\s*\.home-page \.home-hero-card__tag \{\s*grid-column: 2 \/ 4;\s*grid-row: 2;/);
+
+  // The outlined title word pairs its cream fill with a night
+  // stroke so it survives a bright photograph.
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-hero--has-photo \.home-hero__title-line--outline \{\s*color: #f7f3e8;\s*-webkit-text-stroke: 2px var\(--v2-night\);/);
+
+  // One search block on desktop: the grid is the bar (one framed
+  // surface), the fields are borderless with a single divider, the
+  // submit pill is inset at the right end and the clear action is a
+  // real pill button on the panel footer row.
+  assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel__grid \{\s*gap: 0;\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel__select-field \{\s*border: 0;\s*border-inline-start: 1px solid var\(--v2-line\);\s*background: transparent;/);
+  assert.match(designStyles, /\.home-page \.home-command-center \.app-search-panel__clear \.app-button \{\s*min-height: 2\.75rem;\s*padding: 0\.6rem 1\.35rem;/);
+});
+
 test('every v2 style rule is scoped under the design-v2 class', () => {
   const topLevelSelectors = designStyles
     .split('\n')

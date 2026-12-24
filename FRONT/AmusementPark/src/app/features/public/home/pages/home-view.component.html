@@ -35,6 +35,11 @@
           </p>
         </div>
 
+        @if (isDesignV2) {
+          <ng-container [ngTemplateOutlet]="heroActionsBlock"></ng-container>
+          <ng-container [ngTemplateOutlet]="heroStatsBlock"></ng-container>
+        }
+
         <div class="home-hero__search">
       <app-ui-search-panel
         id="home-search-panel"
@@ -78,6 +83,71 @@
       </app-ui-search-panel>
         </div>
 
+        @if (!isDesignV2) {
+          <ng-container [ngTemplateOutlet]="heroActionsBlock"></ng-container>
+          <ng-container [ngTemplateOutlet]="heroStatsBlock"></ng-container>
+        }
+      </div>
+
+      @if (!isDesignV2) {
+        <ng-container [ngTemplateOutlet]="heroSpotlightBlock"></ng-container>
+      }
+    </div>
+  </section>
+
+  @if (isDesignV2) {
+    <ng-container [ngTemplateOutlet]="searchResultsBlock"></ng-container>
+    <ng-container [ngTemplateOutlet]="suggestionsShellBlock"></ng-container>
+    <ng-container [ngTemplateOutlet]="heroSpotlightBlock"></ng-container>
+  } @else {
+    <ng-container [ngTemplateOutlet]="suggestionsShellBlock"></ng-container>
+    <ng-container [ngTemplateOutlet]="searchResultsBlock"></ng-container>
+  }
+
+  <section class="public-panel home-featured" appUiSurface="panel" appUiSurfacePadding="regular">
+    <app-ui-section-header
+      kickerIconClass="pi pi-star"
+      kickerLabelKey="home.featured.title"
+      titleKey="home.featured.title"
+      subtitleKey="home.featured.subtitle">
+      <a uiSectionActions appUiButton="ghost" [routerLink]="['/', currentLang(), 'parks']">
+        <span>{{ 'home.ctaBrowseParks' | translate }}</span>
+        <i class="pi pi-arrow-right" aria-hidden="true"></i>
+      </a>
+    </app-ui-section-header>
+
+    <app-page-state
+      [state]="featuredState().kind"
+      [messages]="{
+        loadingTitleKey: 'home.featured.loadingTitle',
+        loadingMessageKey: 'home.featured.loadingMessage',
+        errorTitleKey: 'home.featured.errorTitle',
+        errorMessageKey: 'home.featured.errorMessage',
+        emptyTitleKey: 'home.featured.emptyTitle',
+        emptyMessageKey: 'home.featured.emptyMessage'
+      }">
+      <div class="home-featured__grid">
+        @for (park of featuredParks(); track park.id ?? park.name) {
+          <app-ui-featured-park-card [park]="park"></app-ui-featured-park-card>
+        }
+      </div>
+    </app-page-state>
+  </section>
+
+  @defer (on viewport; hydrate on viewport; prefetch on idle) {
+    <app-home-latest-content></app-home-latest-content>
+  } @placeholder {
+    <div class="home-latest-deferred-placeholder" aria-hidden="true"></div>
+  }
+
+  <app-public-share-panel
+    targetType="Home"
+    titleKey="shareSocial.home.title"
+    descriptionKey="shareSocial.home.description"
+    textKey="shareSocial.home.text">
+  </app-public-share-panel>
+
+  <ng-template #heroActionsBlock>
         <div class="home-hero__actions">
           <a appUiButton="primary" [routerLink]="['/', currentLang(), 'parks']">
             <i class="pi pi-map" aria-hidden="true"></i>
@@ -89,7 +159,9 @@
             <span>{{ 'home.ctaLearnMore' | translate }}</span>
           </a>
         </div>
+  </ng-template>
 
+  <ng-template #heroStatsBlock>
         <div class="home-hero__stats" [attr.aria-label]="'home.stats.ariaLabel' | translate">
           <article class="home-hero-stat home-hero-stat--orange">
             <strong>{{ formatStatValue(homeStats()?.parksCount) }}</strong>
@@ -106,8 +178,9 @@
             <span>{{ 'home.stats.countries' | translate }}</span>
           </article>
         </div>
-      </div>
+  </ng-template>
 
+  <ng-template #heroSpotlightBlock>
       <div class="home-hero__spotlight" [attr.aria-label]="'home.heroCards.ariaLabel' | translate">
         <div class="home-floating-stack">
           @if (heroFeaturedParks().length > 0) {
@@ -212,9 +285,9 @@
           }
         </div>
       </div>
-    </div>
-  </section>
+  </ng-template>
 
+  <ng-template #suggestionsShellBlock>
   <div class="home-command-center-shell">
 
 
@@ -281,8 +354,9 @@
       </section>
     }
   </div>
+  </ng-template>
 
-
+  <ng-template #searchResultsBlock>
   @if (hasPerformedSearch()) {
     <section class="public-panel home-results" appUiSurface="panel" appUiSurfacePadding="regular" data-pagination-scroll-target>
       <app-ui-section-header
@@ -318,47 +392,5 @@
       </app-page-state>
     </section>
   }
-
-  <section class="public-panel home-featured" appUiSurface="panel" appUiSurfacePadding="regular">
-    <app-ui-section-header
-      kickerIconClass="pi pi-star"
-      kickerLabelKey="home.featured.title"
-      titleKey="home.featured.title"
-      subtitleKey="home.featured.subtitle">
-      <a uiSectionActions appUiButton="ghost" [routerLink]="['/', currentLang(), 'parks']">
-        <span>{{ 'home.ctaBrowseParks' | translate }}</span>
-        <i class="pi pi-arrow-right" aria-hidden="true"></i>
-      </a>
-    </app-ui-section-header>
-
-    <app-page-state
-      [state]="featuredState().kind"
-      [messages]="{
-        loadingTitleKey: 'home.featured.loadingTitle',
-        loadingMessageKey: 'home.featured.loadingMessage',
-        errorTitleKey: 'home.featured.errorTitle',
-        errorMessageKey: 'home.featured.errorMessage',
-        emptyTitleKey: 'home.featured.emptyTitle',
-        emptyMessageKey: 'home.featured.emptyMessage'
-      }">
-      <div class="home-featured__grid">
-        @for (park of featuredParks(); track park.id ?? park.name) {
-          <app-ui-featured-park-card [park]="park"></app-ui-featured-park-card>
-        }
-      </div>
-    </app-page-state>
-  </section>
-
-  @defer (on viewport; hydrate on viewport; prefetch on idle) {
-    <app-home-latest-content></app-home-latest-content>
-  } @placeholder {
-    <div class="home-latest-deferred-placeholder" aria-hidden="true"></div>
-  }
-
-  <app-public-share-panel
-    targetType="Home"
-    titleKey="shareSocial.home.title"
-    descriptionKey="shareSocial.home.description"
-    textKey="shareSocial.home.text">
-  </app-public-share-panel>
+  </ng-template>
 </section>

@@ -273,6 +273,51 @@ describe('HomeViewComponent', () => {
     expect(searchPanel.classList.contains('app-search-panel--compact-mobile')).toBe(true);
   });
 
+  it('renders the validated v2 order when the design preview cookie is set', () => {
+    document.cookie = 'amusementpark_design=v2; path=/';
+    try {
+      const fixture: ComponentFixture<HomeViewComponent> = createComponent(
+        createSearchResults(2),
+      );
+
+      fixture.detectChanges();
+
+      // Hero content: actions and stats move above the search panel.
+      const content: HTMLElement = fixture.nativeElement.querySelector('.home-hero__content');
+      const contentClasses: string[] = Array.from(content.children).map(
+        (child: Element) => child.className,
+      );
+      const actionsIndex: number = contentClasses.findIndex((className: string) =>
+        className.includes('home-hero__actions'),
+      );
+      const statsIndex: number = contentClasses.findIndex((className: string) =>
+        className.includes('home-hero__stats'),
+      );
+      const searchIndex: number = contentClasses.findIndex((className: string) =>
+        className.includes('home-hero__search'),
+      );
+      expect(actionsIndex).toBeGreaterThanOrEqual(0);
+      expect(statsIndex).toBeGreaterThan(actionsIndex);
+      expect(searchIndex).toBeGreaterThan(statsIndex);
+
+      // The spotlight stack leaves the hero and follows the results.
+      expect(fixture.nativeElement.querySelector('.home-hero .home-hero__spotlight')).toBeNull();
+      const spotlight: HTMLElement = fixture.nativeElement.querySelector(
+        '.home-page > .home-hero__spotlight',
+      );
+      expect(spotlight).not.toBeNull();
+      const results: HTMLElement = fixture.nativeElement.querySelector('.home-results');
+      expect(results).not.toBeNull();
+      expect(
+        results.compareDocumentPosition(spotlight) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    } finally {
+      document.cookie = 'amusementpark_design=; Max-Age=0; path=/';
+      document.documentElement.classList.remove('design-v2');
+      document.body.classList.remove('design-v2');
+    }
+  });
+
   it('falls back to the plain hero background when no featured park has a photo', () => {
     const fixture: ComponentFixture<HomeViewComponent> = createComponent([]);
     const spotlightPark: ParkCardModel = {
