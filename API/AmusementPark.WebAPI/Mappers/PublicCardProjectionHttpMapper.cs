@@ -36,7 +36,7 @@ public static class PublicCardProjectionHttpMapper
         value.BiographyPreviews = value.Biography.Select(text => new
         {
             Text = text,
-            Preview = PublicCardTextHttpMapper.ToCardDescription(text.Value, 180, "...", false),
+            Preview = PublicCardTextHttpMapper.ToCardDescription(text.Value, 180, "…"),
         }).Where(static item => item.Preview is not null || Regex.IsMatch(item.Text.Value ?? string.Empty, @"<[iI][mM][gG](?=[^A-Za-z0-9_]|$)"))
         .Select(static item => new LocalizedTextDto { LanguageCode = item.Text.LanguageCode, Value = item.Preview }).ToList();
         value.Biography = new();

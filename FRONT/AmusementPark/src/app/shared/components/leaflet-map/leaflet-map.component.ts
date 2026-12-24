@@ -629,6 +629,15 @@ export class LeafletMapComponent implements AfterViewInit, OnChanges, OnDestroy 
 
   private handleMapViewportChange(): void {
     if (this.hasOpenMarkerPopup()) {
+      // The marker rebuild stays suspended while a popup is open, but
+      // the move that just ended (for example the animated setView of
+      // a marker selection) may have left the popup extending past
+      // the container edge, its top clipped. Reflow the open popup
+      // through the public Leaflet update: it re-runs the auto-pan
+      // with the existing layout padding so the whole popup — park
+      // name and type line included — fits inside the map again,
+      // without changing the zoom or the marker data.
+      this.refreshOpenPopupLayout();
       return;
     }
 

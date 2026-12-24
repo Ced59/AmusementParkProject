@@ -32,9 +32,9 @@ describe('public card transport equivalence', () => {
 
   it.each(languages)('preserves the manufacturer preview and its exact rich-text fallback in %s', language => {
     const preview = (ManufacturersPageComponent.prototype as unknown as { biographyPreview: (source: AttractionManufacturer) => string | null }).biographyPreview;
-    const context = { currentLang: () => language };
+    const context = { currentLang: () => language, naturalTextTruncator: truncator };
     const source: AttractionManufacturer = { name: 'Maker', biography: full };
-    const compact = [{ languageCode: 'fr', value: `${prefix}, ${'b'.repeat(75)}...` }, { languageCode: 'en', value: '1 2> 3' }];
+    const compact = [{ languageCode: 'fr', value: `${prefix}, ${'b'.repeat(77)}…` }, { languageCode: 'en', value: '1 2> 3' }];
     expect(preview.call(context, { ...source, biography: [], biographyPreviews: compact })).toEqual(preview.call(context, source));
     const imageOnly: AttractionManufacturer = { name: 'Maker', biography: [{ languageCode: 'fr', value: '<img src="x">' }, { languageCode: 'en', value: 'English' }] };
     expect(preview.call(context, { ...imageOnly, biography: [], biographyPreviews: [{ languageCode: 'fr', value: null! }, { languageCode: 'en', value: 'English' }] })).toEqual(preview.call(context, imageOnly));

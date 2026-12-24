@@ -23,7 +23,7 @@ public sealed class PublicCardProjectionHttpMapperTests
         Assert.Equal(prefix + "...", Assert.Single(park.ShortDescriptions!).Value);
         Assert.Equal(prefix + "…", Assert.Single(home.ShortDescriptions!).Value);
         Assert.Equal(prefix + "…", Assert.Single(article.ShortSummaries!).Value);
-        Assert.Equal(prefix + ", " + new string('b', 75) + "...", Assert.Single(manufacturer.BiographyPreviews!).Value);
+        Assert.Equal(prefix + ", " + new string('b', 77) + "…", Assert.Single(manufacturer.BiographyPreviews!).Value);
         Assert.Equal("fr", Assert.Single(manufacturer.BiographyPreviews!).LanguageCode);
         Assert.Contains("<p>", full[0].Value);
     }

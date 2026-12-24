@@ -507,6 +507,7 @@ describe('LeafletMapComponent', () => {
 
     expect(internals.hasOpenMarkerPopup()).toBe(true);
     expect(scheduleMarkerRefreshSpy).not.toHaveBeenCalled();
+    expect(popup.update).toHaveBeenCalled();
 
     popup.isOpen.mockReturnValue(false);
 

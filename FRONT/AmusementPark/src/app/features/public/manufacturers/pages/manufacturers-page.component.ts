@@ -12,6 +12,7 @@ import { PaginationComponent } from '@shared/components/pagination/pagination.co
 import { ImageDisplayComponent } from '@shared/components/image-display/image-display.component';
 import { PaginationContract } from '@shared/models/contracts';
 import { LocalizedPluralPipe } from '@shared/pipes';
+import { NaturalTextTruncatorService } from '@shared/services/text/natural-text-truncator.service';
 import { resolveLocalizedText, resolveLocalizedValue, stripHtml } from '@shared/utils/localization/localized-text.helpers';
 import { buildPublicParkReferenceRouteCommands } from '@shared/utils/routing/public-detail-route.helpers';
 import { findNearestLanguageActivatedRoute, resolveLanguageFromActivatedRoute, resolveLanguageFromParamMap } from '@shared/utils/routing/route-language.utils';
@@ -68,7 +69,8 @@ export class ManufacturersPageComponent implements OnInit {
     private readonly stateFacade: PublicManufacturersStateFacade,
     private readonly translationService: TranslationService,
     private readonly seoService: SeoService,
-    private readonly destroyRef: DestroyRef
+    private readonly destroyRef: DestroyRef,
+    private readonly naturalTextTruncator: NaturalTextTruncatorService
   ) {
     effect(() => this.applyResolvedPageSeo());
   }
@@ -153,11 +155,11 @@ export class ManufacturersPageComponent implements OnInit {
       return resolveLocalizedValue(manufacturer.biographyPreviews, this.currentLang()) ?? null;
     }
     const text: string = stripHtml(resolveLocalizedText(manufacturer.biography, this.currentLang(), ''));
-    if (!text) {
-      return null;
-    }
 
-    return text.length > 180 ? `${text.slice(0, 177).trim()}...` : text;
+    // Same natural truncation as the server card projection (and as
+    // the park, home and article cards): cut on a word boundary and
+    // close with a real ellipsis instead of slicing a word in two.
+    return this.naturalTextTruncator.truncate(text, { maxLength: 180, ellipsis: '…' });
   }
 
   protected locationLine(manufacturer: AttractionManufacturer): string | null {

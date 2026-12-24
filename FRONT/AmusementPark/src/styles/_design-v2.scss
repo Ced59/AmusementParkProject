@@ -109,7 +109,7 @@ body.design-v2 .apf-sticker {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.35rem 0.9rem;
+  padding: 0.45rem 1.05rem;
   border-radius: var(--v2-radius-pill);
   background: var(--v2-sun);
   color: var(--v2-on-sun);
@@ -131,7 +131,7 @@ body.design-v2 .apf-category-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.25rem 0.8rem;
+  padding: 0.42rem 1rem;
   border-radius: var(--v2-radius-pill);
   border: 2px solid var(--v2-line);
   background: var(--v2-surface-2);
@@ -466,7 +466,7 @@ body.design-v2 .apf-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.4rem 1rem;
+  padding: 0.5rem 1.15rem;
   border-radius: var(--v2-radius-pill);
   border: 2px solid var(--v2-line);
   background: var(--v2-surface);
@@ -2884,4 +2884,616 @@ body.design-v2 .parks-page .app-search-panel__grid > * {
 body.design-v2 .parks-page .app-search-panel .app-input,
 body.design-v2 .parks-page .app-search-panel .app-select {
   max-width: 100%;
+}
+
+// --- Recette corrective: owner acceptance fixes (home, lists, map,
+// park detail, shells) ---
+//
+// The owner's acceptance pass on production 6.1.19/6.1.20 (desktop
+// 1920px, both themes, with screenshots) found defects the previous
+// lots had missed. Shared root causes, addressed once here:
+//
+// - The v2 search-panel paint styled the panel shell and the bare
+//   inputs, but the home command centre frames its fields through
+//   wrapper divs (the v1 "framed field" composition: a bordered box
+//   around a borderless input), and the v2 input rule then painted a
+//   second frame inside it. The wrappers are the visible field now:
+//   they take the v2 field treatment and the inner inputs go back to
+//   borderless, on the home panel and the parks toolbar alike.
+// - Several shared components (theme switcher, page jump button,
+//   share panel) were only painted inside one page scope or not at
+//   all, so they kept the v1 look on the migrated pages. They are
+//   completed below in every migrated page scope that renders them.
+// - Badges and chips painted by tone classes kept the v1 translucent
+//   tone fills (rose ink on a brownish tint in the dark theme): the
+//   card chip rows take explicit v2 pairs instead.
+
+// Menu: a real gap between the sun pills and the v1 separator bars,
+// which the pills used to touch.
+body.design-v2 .app-public-nav__links {
+  gap: 0.5rem;
+  padding-block: 0.35rem;
+}
+
+body.design-v2 .app-public-nav__links > li > a,
+body.design-v2 .app-public-nav__tree-trigger {
+  border-inline-end: 0;
+}
+
+// Footer version badge: the v2 footer rule set the cream ink but no
+// background, so the v1 soft chip kept its white surface in the light
+// theme — cream on white. The badge sits on the constant night band:
+// it takes the night surface explicitly, in both themes.
+body.design-v2 .app-public-footer__badges .chip {
+  background: #1a2c4d;
+}
+
+// Page jump button: the v1 floating button kept its white surface and
+// cyan ink, reading as an empty white pill over the footer and over
+// the map attribution. It takes the v2 control treatment.
+body.design-v2 .page-jump-button {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .page-jump-button:hover {
+  border-color: var(--v2-sun);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+// Theme switcher: a plain dark square with a near-invisible icon in
+// the dark theme. It takes the same pill control treatment as the
+// header language and account controls, with a larger icon.
+body.design-v2 .theme-icon-button {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .theme-icon-button:hover {
+  border-color: var(--v2-sun);
+  color: var(--v2-sun);
+}
+
+body.design-v2 .theme-icon-button i {
+  font-size: 1.25rem;
+}
+
+// Primary buttons: the v1 hover repaints the label white
+// (--app-on-accent-hover is #ffffff in the light theme) over the v2
+// sun background. The hover is re-asserted with doubled specificity
+// on every migrated page scope, park detail included.
+body.design-v2 .home-page .app-button--primary.app-button--primary:hover,
+body.design-v2 .parks-page .app-button--primary.app-button--primary:hover,
+body.design-v2 .manufacturers-page .app-button--primary.app-button--primary:hover,
+body.design-v2 .rankings-page .app-button--primary.app-button--primary:hover,
+body.design-v2 .park-detail .app-button--primary.app-button--primary:hover {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+// Kickers keep the sticker look with more air around the label.
+body.design-v2 .home-page .app-kicker,
+body.design-v2 .parks-page .app-kicker,
+body.design-v2 .manufacturers-page .app-kicker,
+body.design-v2 .rankings-page .app-kicker,
+body.design-v2 .park-detail .app-kicker {
+  padding: 0.5rem 1.1rem;
+}
+
+// Photo badges on the cards: same night glass, more padding.
+body.design-v2 .home-page .ui-park-card__badges .app-chip,
+body.design-v2 .parks-page .ui-park-card__badges .app-chip,
+body.design-v2 .park-detail .ui-park-card__badges .app-chip,
+body.design-v2 .home-page .ui-featured-park-card__badges .app-chip,
+body.design-v2 .parks-page .ui-featured-park-card__badges .app-chip {
+  padding: 0.45rem 0.95rem;
+}
+
+// Card chip rows (park type and metric counts, e.g. "26 ATTRACTIONS"):
+// the v1 tone fills are translucent tints of the ambient surface —
+// rose ink on a brownish tint in the dark theme — and were never
+// repainted by the earlier lots (only the photo badges were). The
+// row takes explicit v2 pairs: quiet surface for the counts, coral
+// and sun for the type tones.
+body.design-v2 .home-page .ui-featured-park-card__chips .app-chip,
+body.design-v2 .parks-page .ui-featured-park-card__chips .app-chip {
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-weight: 700;
+}
+
+body.design-v2 .home-page .ui-featured-park-card__chips .app-chip--rose,
+body.design-v2 .parks-page .ui-featured-park-card__chips .app-chip--rose {
+  background: var(--v2-coral);
+  border-color: transparent;
+  color: var(--v2-on-coral);
+}
+
+body.design-v2 .home-page .ui-featured-park-card__chips .app-chip--lime,
+body.design-v2 .parks-page .ui-featured-park-card__chips .app-chip--lime {
+  background: var(--v2-sun);
+  border-color: transparent;
+  color: var(--v2-on-sun);
+}
+
+// Card descriptions: the park card description had no clamp at all in
+// v1, so the fixed-height card cut it mid-word with no ellipsis. It
+// clamps to three lines with the native ellipsis in the v2 scopes;
+// the compact parks sidebar keeps its two-line density.
+body.design-v2 .home-page .ui-park-card__description,
+body.design-v2 .parks-page .ui-park-card__description,
+body.design-v2 .park-detail .ui-park-card__description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+body.design-v2 {
+  @media (min-width: 1180px) {
+    .parks-page .parks-layout .ui-park-card__description {
+      -webkit-line-clamp: 2;
+    }
+  }
+}
+
+// Card footers: the "DÉCOUVRIR" button touched the perforated ticket
+// line above it. The footer content starts one spacing step below
+// the perforation.
+body.design-v2 .home-page .ui-park-card__footer,
+body.design-v2 .parks-page .ui-park-card__footer,
+body.design-v2 .park-detail .ui-park-card__footer,
+body.design-v2 .home-page .ui-featured-park-card__footer,
+body.design-v2 .parks-page .ui-featured-park-card__footer {
+  padding-top: 1rem;
+}
+
+// --- Recette corrective: home hero (search panel, stats, title) ---
+
+// Hero spacing: the v1 hero bottom padding left a large empty band
+// under the widened content; it tightens in the v2 scope.
+body.design-v2 .home-page .home-hero {
+  padding-bottom: 1.75rem;
+}
+
+// Hero title: the v1 line cap (13ch, overflow-wrap anywhere) cut the
+// first line on wide screens. The lines get room to hold their words,
+// and the outlined line — cream stroke straight on the photograph —
+// gains a night drop shadow so it stays readable over a bright sky
+// in the light theme.
+body.design-v2 .home-page .home-hero__title {
+  line-height: 1.06;
+}
+
+body.design-v2 .home-page .home-hero__title-line {
+  max-width: 20ch;
+}
+
+body.design-v2 .home-page .home-hero--has-photo .home-hero__title-line--outline {
+  -webkit-text-stroke-width: 2.5px;
+  filter: drop-shadow(0 2px 10px rgba(14, 26, 51, 0.55));
+}
+
+// Hero stats: the v1 stats are a divided strip (no gap, hairline
+// separators, content packed in the top-left corner); the earlier
+// lots painted each stat as a card without touching that geometry,
+// so the cards touched edge to edge and stayed empty inside. The
+// strip becomes a real card row: a clear gap, the separator hack
+// removed, breathing padding, and the value/label pair centred in
+// its card. On desktop the row also takes the same full useful
+// width as the search panel above it (the v1 width computation for
+// the search, whose comment guarantees the spotlight column has
+// already ended at that height — the stats sit lower still).
+body.design-v2 .home-page .home-hero__stats {
+  gap: 1rem;
+  border-top: 0;
+  border-bottom: 0;
+}
+
+body.design-v2 .home-page .home-hero-stat {
+  align-content: center;
+  gap: 0.35rem;
+  padding: 1.1rem 1.25rem;
+}
+
+body.design-v2 .home-page .home-hero-stat + .home-hero-stat {
+  padding-left: 1.25rem;
+  border-left: 0;
+}
+
+body.design-v2 {
+  @media (min-width: 1101px) {
+    .home-page .home-hero__stats {
+      width: calc((100% + 0.54 * var(--home-hero-column-gap)) / 0.54);
+    }
+  }
+}
+
+// Search panels, home command centre: deterministic geometry and the
+// full v2 field treatment. The grid template is v2-owned (the v1
+// command-centre template has no gap and joins the fields into one
+// frame), the field wrappers become the visible v2 fields, the
+// inner inputs return to borderless inside them, and the submit
+// button keeps a comfortable inline padding with its label on one
+// line, fully inside the panel with the clear action.
+body.design-v2 {
+  @media (min-width: 681px) {
+    .home-page .home-command-center .app-search-panel__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(11rem, 0.42fr) auto;
+      gap: 0.85rem;
+      align-items: stretch;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .home-page .home-command-center .app-search-panel__grid > * {
+      min-width: 0;
+    }
+
+    .home-page .home-command-center .app-search-panel__search-field,
+    .home-page .home-command-center .app-search-panel__select-field {
+      padding: 0.7rem 1rem;
+      border: 2px solid var(--v2-line);
+      border-radius: var(--v2-radius-md);
+      background: var(--v2-surface-2);
+    }
+
+    .home-page .home-command-center .app-search-panel .app-input,
+    .home-page .home-command-center .app-search-panel .app-select {
+      min-height: 2rem;
+      padding: 0.15rem 0;
+      border: 0;
+      background: transparent;
+      color: var(--v2-text);
+      box-shadow: none;
+    }
+
+    .home-page .home-command-center .app-search-panel__submit .app-button {
+      padding: 0.8rem 1.75rem;
+      white-space: nowrap;
+    }
+  }
+}
+
+// Search panel labels inside the home command centre keep the v2
+// muted ink at a readable size (the v1 label is a 10px caption).
+body.design-v2 .home-page .home-command-center .app-field__label {
+  color: var(--v2-text-muted);
+  font-size: 0.72rem;
+}
+
+// The v1 panel top rule (a 3px primary bar from the base panel style)
+// is not part of the v2 panel: it is removed in both search panels.
+body.design-v2 .home-page .app-search-panel::before,
+body.design-v2 .parks-page .app-search-panel::before {
+  content: none;
+}
+
+// Selects in the search panels: the native arrow is replaced by a
+// chevron drawn in the field ink, and the opened list takes the v2
+// surface and ink instead of the browser's dark default in the dark
+// theme.
+body.design-v2 .home-page .app-search-panel .app-select,
+body.design-v2 .parks-page .app-search-panel .app-select {
+  appearance: none;
+  padding-inline-end: 2.25rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 1.3rem) 50%,
+    calc(100% - 0.95rem) 50%;
+  background-size: 0.35rem 0.35rem;
+  background-repeat: no-repeat;
+}
+
+body.design-v2 .home-page .app-search-panel .app-select option,
+body.design-v2 .parks-page .app-search-panel .app-select option {
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+// Field focus in the search panels: the v2 sky border, without the
+// v1 focus shadow (the global v2 focus-visible outline still applies).
+body.design-v2 .home-page .app-search-panel .app-input:focus,
+body.design-v2 .home-page .app-search-panel .app-select:focus,
+body.design-v2 .parks-page .app-search-panel .app-input:focus,
+body.design-v2 .parks-page .app-search-panel .app-select:focus {
+  border-color: var(--v2-sky);
+  box-shadow: none;
+}
+
+// The search icon inside the field takes the muted v2 ink.
+body.design-v2 .home-page .app-search-panel .ui-field-input__control > i,
+body.design-v2 .parks-page .app-search-panel .ui-field-input__control > i {
+  color: var(--v2-text-muted);
+}
+
+// Parks toolbar geometry: the v1 base grid floors (18rem + 12rem
+// tracks) overflow the panel as soon as the useful width shrinks.
+// The v2 grid floors are zeroed so the tracks always fit the panel:
+// one column in the desktop sidebar layout, a deterministic
+// six-track row in the wide layout below it.
+body.design-v2 {
+  @media (min-width: 1180px) {
+    .parks-page .parks-toolbar .app-search-panel__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (min-width: 681px) and (max-width: 1179px) {
+    .parks-page .app-search-panel__grid {
+      grid-template-columns: minmax(0, 1.45fr) repeat(5, minmax(0, 1fr)) auto;
+    }
+  }
+}
+
+// --- Recette corrective: list heroes ---
+
+// Parks hero: the stats column was bottom-aligned in a short block
+// at the right of a wide empty panel. The top row stretches, the
+// stat cards fill the hero height, and the lead reads at a proper
+// measure.
+body.design-v2 .parks-hero__top {
+  align-items: stretch;
+}
+
+body.design-v2 .parks-hero__lead {
+  max-width: 68ch;
+}
+
+body.design-v2 .parks-hero__stats {
+  height: 100%;
+}
+
+// Manufacturers hero: the v1 hero surface (a beige band) was never
+// repainted by the earlier lots — only its headings were. It takes
+// the v2 panel treatment and a capped width, so the composition no
+// longer trails into a wide empty right side.
+body.design-v2 .manufacturers-hero {
+  max-width: 72rem;
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-xl);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .manufacturers-hero p {
+  max-width: 62ch;
+  color: var(--v2-text-muted);
+}
+
+// --- Recette corrective: maps ---
+
+// The OpenStreetMap attribution sits at the map's bottom right,
+// exactly where the fixed page jump button lands: it is shifted
+// clear of the button in both map scopes.
+body.design-v2 .parks-map .leaflet-control-attribution,
+body.design-v2 .park-detail .park-location-card .leaflet-control-attribution {
+  margin-right: 4.25rem;
+}
+
+// Location mini-map marker: the world map heads are round and
+// night-ringed, but that treatment was scoped to the parks map, so
+// the static location marker kept the v1 square white head with a
+// tiny pictogram — reading as a broken image. It takes the same
+// round treatment and a larger symbol.
+body.design-v2 .park-detail .park-location-card .app-leaflet-marker__head {
+  border-color: var(--v2-night);
+  border-radius: 50%;
+  box-shadow: 0 6px 14px rgba(2, 6, 17, 0.35);
+}
+
+body.design-v2 .park-detail .park-location-card .app-leaflet-marker__symbol {
+  color: var(--v2-night);
+  font-size: 1.35rem;
+}
+
+// --- Recette corrective: park detail sidebar ---
+
+// Practical info values wrap balanced instead of stranding the city
+// alone on the last line.
+body.design-v2 .park-detail .park-info-row dd {
+  text-wrap: balance;
+}
+
+// --- Recette corrective: showcase forced-theme panels ---
+
+// The two audits disagreed on the forced panels (badges possibly
+// blue on blue in the dark panel, the disabled button possibly
+// washed out in the light one) because those elements resolve their
+// colours through the panel variables and the ambient page theme
+// combined. The pairs below are explicit hex values, by
+// construction: inside a forced panel, badges, chips, the ticket
+// card and the disabled button no longer depend on any variable
+// resolution order.
+body.design-v2 .apf-theme-panel--dark .apf-category-badge {
+  background: #22355a;
+  border-color: rgba(247, 243, 232, 0.35);
+  color: #f7f3e8;
+}
+
+body.design-v2 .apf-theme-panel--light .apf-category-badge {
+  background: #fff3d6;
+  border-color: rgba(14, 26, 51, 0.35);
+  color: #0e1a33;
+}
+
+body.design-v2 .apf-theme-panel--dark .apf-chip {
+  background: #1a2c4d;
+  border-color: rgba(247, 243, 232, 0.35);
+  color: #f7f3e8;
+}
+
+body.design-v2 .apf-theme-panel--light .apf-chip {
+  background: #ffffff;
+  border-color: rgba(14, 26, 51, 0.35);
+  color: #0e1a33;
+}
+
+body.design-v2 .apf-theme-panel--dark .apf-ticket-card {
+  background: #1a2c4d;
+  border-color: rgba(247, 243, 232, 0.35);
+  color: #f7f3e8;
+}
+
+body.design-v2 .apf-theme-panel--light .apf-ticket-card {
+  background: #ffffff;
+  border-color: rgba(14, 26, 51, 0.35);
+  color: #0e1a33;
+}
+
+// Disabled ticket button: explicit pairs per theme (the variable
+// pair surface-2/text-muted nearly matches the page background in
+// the light theme), with a dashed border that reads as a state, on
+// the page and inside both forced panels.
+body.design-v2:not(.light-mode) .apf-ticket-button:disabled,
+body.design-v2:not(.light-mode) .apf-ticket-button--disabled,
+body.design-v2 .apf-theme-panel--dark .apf-ticket-button:disabled,
+body.design-v2 .apf-theme-panel--dark .apf-ticket-button--disabled {
+  background: #22355a;
+  border: 2px dashed rgba(247, 243, 232, 0.4);
+  color: #b9c4d8;
+  box-shadow: none;
+}
+
+body.design-v2.light-mode .apf-ticket-button:disabled,
+body.design-v2.light-mode .apf-ticket-button--disabled,
+body.design-v2 .apf-theme-panel--light .apf-ticket-button:disabled,
+body.design-v2 .apf-theme-panel--light .apf-ticket-button--disabled {
+  background: #efe6cf;
+  border: 2px dashed rgba(14, 26, 51, 0.4);
+  color: #5a6478;
+  box-shadow: none;
+}
+
+// --- Recette corrective: share panel ---
+
+// The share panel was painted only inside the park detail scope by
+// lot 3, and even there its hover states and its QR block kept the
+// v1 component styles; on the home page and the parks list — both
+// migrated pages that render the same component — it kept the full
+// v1 design. It takes the complete v2 treatment in every migrated
+// page scope that renders it: panel, header, network buttons with
+// hover and focus states, the secondary group and the QR block.
+body.design-v2 .home-page .public-share-panel,
+body.design-v2 .parks-page .public-share-panel,
+body.design-v2 .park-detail .public-share-panel {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sky);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-page .public-share-panel__header h2,
+body.design-v2 .parks-page .public-share-panel__header h2,
+body.design-v2 .park-detail .public-share-panel__header h2 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-page .public-share-panel__header p,
+body.design-v2 .parks-page .public-share-panel__header p,
+body.design-v2 .park-detail .public-share-panel__header p {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .home-page .public-share-button,
+body.design-v2 .parks-page .public-share-button,
+body.design-v2 .park-detail .public-share-button {
+  padding: 0.62rem 1.1rem;
+  background: var(--v2-surface-2);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  color: var(--v2-text);
+  font-weight: 600;
+}
+
+body.design-v2 .home-page .public-share-button--primary,
+body.design-v2 .parks-page .public-share-button--primary,
+body.design-v2 .park-detail .public-share-button--primary {
+  background: var(--v2-sun);
+  border-color: transparent;
+  box-shadow: var(--v2-shadow-hard);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .home-page .public-share-button:hover,
+body.design-v2 .home-page .public-share-button:focus-visible,
+body.design-v2 .parks-page .public-share-button:hover,
+body.design-v2 .parks-page .public-share-button:focus-visible,
+body.design-v2 .park-detail .public-share-button:hover,
+body.design-v2 .park-detail .public-share-button:focus-visible {
+  background: var(--v2-surface-2);
+  border-color: var(--v2-sun);
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-page .public-share-button--primary:hover,
+body.design-v2 .home-page .public-share-button--primary:focus-visible,
+body.design-v2 .parks-page .public-share-button--primary:hover,
+body.design-v2 .parks-page .public-share-button--primary:focus-visible,
+body.design-v2 .park-detail .public-share-button--primary:hover,
+body.design-v2 .park-detail .public-share-button--primary:focus-visible {
+  background: var(--v2-sun);
+  border-color: transparent;
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .home-page .public-share-panel__secondary,
+body.design-v2 .parks-page .public-share-panel__secondary,
+body.design-v2 .park-detail .public-share-panel__secondary {
+  border-top: 2px dashed var(--v2-line);
+}
+
+body.design-v2 .home-page .public-share-panel__qr,
+body.design-v2 .parks-page .public-share-panel__qr,
+body.design-v2 .park-detail .public-share-panel__qr {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-page .public-share-panel__qr h3,
+body.design-v2 .parks-page .public-share-panel__qr h3,
+body.design-v2 .park-detail .public-share-panel__qr h3 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .home-page .public-share-panel__qr code,
+body.design-v2 .parks-page .public-share-panel__qr code,
+body.design-v2 .park-detail .public-share-panel__qr code {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-night);
+  color: #f7f3e8;
+}
+
+body.design-v2 .home-page .public-share-panel__qr-error,
+body.design-v2 .parks-page .public-share-panel__qr-error,
+body.design-v2 .park-detail .public-share-panel__qr-error {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .home-page .public-share-panel__qr-loading,
+body.design-v2 .parks-page .public-share-panel__qr-loading,
+body.design-v2 .park-detail .public-share-panel__qr-loading {
+  color: var(--v2-text-muted);
 }
