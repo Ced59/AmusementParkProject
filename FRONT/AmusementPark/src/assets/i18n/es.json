@@ -8054,6 +8054,8 @@
       "monthLoading": "Cargando mes...",
       "monthLoadError": "No se pudo cargar este mes.",
       "today": "Hoy",
+      "tomorrow": "Mañana",
+      "spotlightLabel": "Hoy y mañana",
       "open": "Abierto",
       "closed": "Cerrado",
       "closedCompact": "Cerrado",

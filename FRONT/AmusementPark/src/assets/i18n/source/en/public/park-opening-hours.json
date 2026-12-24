@@ -42,6 +42,8 @@
       "monthLoading": "Loading month...",
       "monthLoadError": "This month could not be loaded.",
       "today": "Today",
+      "tomorrow": "Tomorrow",
+      "spotlightLabel": "Today and tomorrow",
       "open": "Open",
       "closed": "Closed",
       "closedCompact": "Closed",

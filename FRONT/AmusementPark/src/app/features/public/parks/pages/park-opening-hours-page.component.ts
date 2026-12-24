@@ -69,6 +69,17 @@ interface ParkOpeningHoursSelectedDayDetails {
   note: string | null;
 }
 
+// Un jour de la carte vedette « Aujourd'hui + Demain » (v2, lot
+// 6.1.32) : le jour est toujours renseigné (isDefined), la carte ne
+// montre jamais un jour absent des données du parc.
+interface ParkOpeningHoursSpotlightDay {
+  localDate: string;
+  day: ParkOpeningHoursDay;
+  isToday: boolean;
+  status: 'open' | 'closed';
+  tone: ParkOpeningHoursDayTone;
+}
+
 type ParkOpeningHoursDayTone = 'empty' | 'closed' | 'short' | 'standard' | 'long';
 
 @Component({
@@ -95,6 +106,11 @@ export class ParkOpeningHoursPageComponent implements OnInit {
   // Le cliché de la variante est pris à la construction, comme sur la
   // page d'accueil ; en v1, rien de tout cela n'est lu ni rendu.
   protected readonly isDesignV2: boolean = this.designService.isDesignV2Active();
+  // Carte vedette « Aujourd'hui + Demain » (v2, lot 6.1.32) : résolue
+  // une seule fois au chargement initial pour rester stable pendant la
+  // navigation de mois ; null quand aucun des deux jours n'est
+  // renseigné par le parc (donnée absente = non affichée).
+  protected readonly spotlightDays = signal<ParkOpeningHoursSpotlightDay[] | null>(null);
 
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
   private readonly monthCalendarCache = new Map<string, ParkOpeningHoursCalendar>();
@@ -107,6 +123,7 @@ export class ParkOpeningHoursPageComponent implements OnInit {
     todayLocalDate: string;
     group: ParkOpeningHoursMonthGroup;
   } | null = null;
+  private spotlightAnchorCalendar: ParkOpeningHoursCalendar | null = null;
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -396,6 +413,40 @@ export class ParkOpeningHoursPageComponent implements OnInit {
     });
   }
 
+  // Date courte d'un jour de la carte vedette (v2, lot 6.1.32) :
+  // jour de semaine, jour et mois, sans l'année (« jeudi 25
+  // décembre »), dans la langue de la page.
+  formatSpotlightDate(localDate: string): string {
+    return new Intl.DateTimeFormat(this.currentLanguage(), {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric'
+    }).format(new Date(`${localDate}T12:00:00`));
+  }
+
+  // Largeur de la jauge d'un jour de la carte vedette (v2, lot
+  // 6.1.32), sur la même échelle de 12 h que les tuiles et le panneau
+  // de détail ; 0 pour un jour fermé.
+  spotlightGaugePercent(entry: ParkOpeningHoursSpotlightDay): number {
+    if (entry.status !== 'open') {
+      return 0;
+    }
+
+    return this.gaugePercent(this.resolveOpeningDurationMinutes(entry.day));
+  }
+
+  // Libellé de durée totale d'un jour de la carte vedette (v2, lot
+  // 6.1.32), du type « 8 h d'ouverture » ; null hors jour ouvert.
+  spotlightDurationLabel(entry: ParkOpeningHoursSpotlightDay): string | null {
+    if (entry.status !== 'open') {
+      return null;
+    }
+
+    return this.ngxTranslateService.instant('parkOpeningHours.page.dayDuration', {
+      duration: this.formatOpeningDuration(this.resolveOpeningDurationMinutes(entry.day))
+    });
+  }
+
   // Plage unique du jour sélectionné : les étiquettes Ouverture /
   // Fermeture de la jauge détaillée n'ont de sens que pour une seule
   // plage ; à plusieurs plages, seule la durée totale est étiquetée.
@@ -674,6 +725,8 @@ export class ParkOpeningHoursPageComponent implements OnInit {
     this.monthLoadFailed.set(false);
     this.selectedMonthKey.set(requestedMonthKey);
     this.selectedDayLocalDate.set(null);
+    this.spotlightDays.set(null);
+    this.spotlightAnchorCalendar = null;
     this.stateStore.setLoading(previousData);
     this.unavailablePark.set(null);
     this.unavailableParkImageId.set(null);
@@ -731,6 +784,7 @@ export class ParkOpeningHoursPageComponent implements OnInit {
         this.selectedMonthKey.set(requestedMonthKey);
         this.selectDefaultDay(pageData.calendar);
         this.stateStore.setReady(pageData);
+        this.captureSpotlight(pageData.calendar);
       },
       error: (error: unknown) => {
         console.error('Error loading park opening hours page', error);
@@ -746,12 +800,14 @@ export class ParkOpeningHoursPageComponent implements OnInit {
     if (cachedCalendar) {
       this.selectDefaultDay(cachedCalendar);
       this.stateStore.setReady({ ...pageData, calendar: cachedCalendar });
+      this.captureSpotlight(cachedCalendar);
       return;
     }
 
     const parkId: string | null = pageData.park.id?.trim() ?? null;
     if (!parkId) {
       this.stateStore.setReady(pageData);
+      this.captureSpotlight(pageData.calendar);
       return;
     }
 
@@ -797,6 +853,10 @@ export class ParkOpeningHoursPageComponent implements OnInit {
           this.monthLoadFailed.set(false);
           this.selectDefaultDay(calendar);
           this.stateStore.setReady({ ...pageData, calendar });
+
+          if (initialLoad) {
+            this.captureSpotlight(calendar);
+          }
         },
         error: (error: unknown) => {
           if (requestId !== this.monthLoadSequence) {
@@ -812,6 +872,121 @@ export class ParkOpeningHoursPageComponent implements OnInit {
           }
         }
       });
+  }
+
+  // Résolution de la carte vedette (v2, lot 6.1.32) : aujourd'hui et
+  // demain dans le fuseau du parc, cherchés dans le calendrier initial
+  // et les mois déjà en cache. Un jour n'entre dans la carte que s'il
+  // est renseigné (isDefined) ; si aucun des deux ne l'est, la carte
+  // n'existe pas.
+  private captureSpotlight(anchorCalendar: ParkOpeningHoursCalendar): void {
+    this.spotlightAnchorCalendar = anchorCalendar;
+    const entries: ParkOpeningHoursSpotlightDay[] = this.resolveSpotlightDays(anchorCalendar);
+    this.spotlightDays.set(entries.length > 0 ? entries : null);
+    this.loadMissingSpotlightMonth(anchorCalendar, entries);
+  }
+
+  private resolveSpotlightDays(anchorCalendar: ParkOpeningHoursCalendar): ParkOpeningHoursSpotlightDay[] {
+    const todayLocalDate: string = this.resolveTodayLocalDate(anchorCalendar.timeZoneId);
+    const tomorrowLocalDate: string = this.addDaysToLocalDate(todayLocalDate, 1);
+    const calendars: ParkOpeningHoursCalendar[] = [anchorCalendar, ...this.monthCalendarCache.values()];
+    const entries: ParkOpeningHoursSpotlightDay[] = [];
+
+    const todayDay: ParkOpeningHoursDay | undefined = this.findDefinedDay(calendars, todayLocalDate);
+    if (todayDay) {
+      entries.push(this.createSpotlightDay(todayDay, true));
+    }
+
+    const tomorrowDay: ParkOpeningHoursDay | undefined = this.findDefinedDay(calendars, tomorrowLocalDate);
+    if (tomorrowDay) {
+      entries.push(this.createSpotlightDay(tomorrowDay, false));
+    }
+
+    return entries;
+  }
+
+  private findDefinedDay(calendars: readonly ParkOpeningHoursCalendar[], localDate: string): ParkOpeningHoursDay | undefined {
+    for (const calendar of calendars) {
+      const day: ParkOpeningHoursDay | undefined = calendar.days.find(
+        (candidate: ParkOpeningHoursDay): boolean => candidate.localDate === localDate
+      );
+      if (day?.isDefined) {
+        return day;
+      }
+    }
+
+    return undefined;
+  }
+
+  private createSpotlightDay(day: ParkOpeningHoursDay, isToday: boolean): ParkOpeningHoursSpotlightDay {
+    return {
+      localDate: day.localDate,
+      day,
+      isToday,
+      status: day.isClosed ? 'closed' : 'open',
+      tone: this.dayTone(day)
+    };
+  }
+
+  // Quand le jour manquant (en pratique demain, le 1er du mois
+  // suivant) est dans la couverture du parc mais que son mois n'a pas
+  // été chargé, ce mois est chargé une fois pour que la carte dise la
+  // vérité au lieu de taire le jour. Un échec laisse la carte en
+  // l'état : ce chargement supplémentaire ne doit jamais casser la
+  // page.
+  private loadMissingSpotlightMonth(anchorCalendar: ParkOpeningHoursCalendar, entries: readonly ParkOpeningHoursSpotlightDay[]): void {
+    const todayLocalDate: string = this.resolveTodayLocalDate(anchorCalendar.timeZoneId);
+    const candidateDates: string[] = [todayLocalDate, this.addDaysToLocalDate(todayLocalDate, 1)];
+    const searchedCalendars: ParkOpeningHoursCalendar[] = [anchorCalendar, ...this.monthCalendarCache.values()];
+    const missingLocalDate: string | undefined = candidateDates.find((localDate: string): boolean =>
+      !entries.some((entry: ParkOpeningHoursSpotlightDay): boolean => entry.localDate === localDate)
+      && !!anchorCalendar.firstDate
+      && !!anchorCalendar.lastDate
+      && localDate >= anchorCalendar.firstDate
+      && localDate <= anchorCalendar.lastDate
+      && !searchedCalendars.some((calendar: ParkOpeningHoursCalendar): boolean => calendar.fromDate <= localDate && localDate <= calendar.toDate)
+    );
+
+    if (!missingLocalDate) {
+      return;
+    }
+
+    const monthKey: string = missingLocalDate.slice(0, 7);
+    if (this.monthCalendarCache.has(monthKey)) {
+      return;
+    }
+
+    const parkId: string = anchorCalendar.parkId;
+    const range: { from: string; to: string } = this.resolveMonthRange(monthKey);
+
+    this.parksApiService.getParkOpeningHours(parkId, range.from, range.to, anonymousHttpOptions())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (calendar: ParkOpeningHoursCalendar): void => {
+          if (this.currentParkId !== parkId || this.spotlightAnchorCalendar !== anchorCalendar) {
+            return;
+          }
+
+          this.cacheCalendar(monthKey, calendar);
+          const refreshedEntries: ParkOpeningHoursSpotlightDay[] = this.resolveSpotlightDays(anchorCalendar);
+          this.spotlightDays.set(refreshedEntries.length > 0 ? refreshedEntries : null);
+        },
+        error: (): void => undefined
+      });
+  }
+
+  private addDaysToLocalDate(localDate: string, offset: number): string {
+    const [yearText, monthText, dayText] = localDate.split('-');
+    const date: Date = new Date(Date.UTC(
+      Number.parseInt(yearText, 10),
+      Number.parseInt(monthText, 10) - 1,
+      Number.parseInt(dayText, 10) + offset,
+      12, 0, 0
+    ));
+    const year: string = date.getUTCFullYear().toString().padStart(4, '0');
+    const month: string = (date.getUTCMonth() + 1).toString().padStart(2, '0');
+    const day: string = date.getUTCDate().toString().padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
   private hasOpeningHoursCoverage(calendar: ParkOpeningHoursCalendar): boolean {

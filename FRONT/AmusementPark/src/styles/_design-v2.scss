@@ -7008,3 +7008,247 @@ body.design-v2 {
     }
   }
 }
+
+// --- Lot 6.1.32 — Horaires : carte vedette « Aujourd'hui + Demain »,
+// grille mensuelle nette et blocs d'information du bas de page.
+// Trois défauts de la recette sont corrigés ici : l'ombre inset du
+// lot 4 restée peinte sur les cellules du tableau (bande ciel ou
+// soleil sous le bouton devenu la carte au lot 6.1.29, d'où l'effet
+// de double cadre sous chaque tuile), l'icône d'événement et la
+// jauge logées dans le même coin bas des tuiles, et le libellé
+// central de la jauge détaillée écrasé entre Ouverture et Fermeture.
+
+// La carte vedette, dans la famille du panneau météo validé :
+// dégradé ciel bordé de nuit, identique dans les deux thèmes, un
+// panneau par jour posé dessus. Un jour seul prend toute la largeur.
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 1.4rem;
+  border: 2px solid var(--v2-night);
+  border-radius: var(--v2-radius-lg);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--v2-sky) 45%, var(--v2-night)), var(--v2-sky));
+  box-shadow: var(--v2-shadow-card);
+  color: #fff;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__day {
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: 1.05rem 1.15rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-radius: var(--v2-radius-md);
+  background: rgba(2, 6, 17, 0.22);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__day:only-child {
+  grid-column: 1 / -1;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__day--closed {
+  background: rgba(2, 6, 17, 0.36);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__when {
+  font-family: var(--v2-font-display);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__status {
+  padding: 0.3rem 0.7rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-radius: var(--v2-radius-pill);
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__status--open {
+  border-color: var(--v2-night);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__date {
+  margin: 0;
+  font-family: var(--v2-font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__hours {
+  margin: 0;
+  font-family: var(--v2-font-display);
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__gauge {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__gauge-track {
+  display: block;
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--v2-radius-pill);
+  background: rgba(2, 6, 17, 0.35);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__gauge-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__gauge-fill--short {
+  background: var(--v2-sky);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__gauge-fill--long {
+  background: var(--v2-coral);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__gauge-label {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+// La cellule du tableau redevient un logement neutre : le lot 6.1.29
+// avait neutralisé son fond et sa bordure, mais pas l'ombre inset du
+// lot 4, qui continuait de peindre une bande de ton au bas de la
+// cellule, sous le bouton et par-dessus sa propre bordure de ton.
+body.design-v2 .park-opening-hours-page .park-opening-hours-month__table td {
+  box-shadow: none;
+}
+
+// L'icône d'événement occupe le coin bas-droit des tuiles (position
+// héritée de la v1) : la jauge s'arrête avant elle les jours
+// porteurs d'une information, au lieu de passer dessous.
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell:has(.park-opening-hours-cell__event) .park-opening-hours-cell__gauge {
+  right: 1.85rem;
+}
+
+// Les étiquettes de la jauge détaillée passent en grille
+// 1fr / auto / 1fr : le libellé central garde sa largeur propre, sans
+// retour à la ligne, et les étiquettes latérales se replient dans
+// leur colonne au lieu de l'écraser.
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__gauge-labels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__gauge-labels strong {
+  white-space: nowrap;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__gauge-labels span:last-child {
+  text-align: right;
+}
+
+// Les blocs d'information sous le calendrier (« Période renseignée »,
+// « Fuseau horaire », « Dates renseignées pour le mois affiché »)
+// gardaient les surfaces verdâtres de la v1 : la section n'est plus
+// un bloc peint, chaque information devient sa propre carte v2.
+body.design-v2 .park-opening-hours-page .park-opening-hours-summary {
+  border: 0;
+  background: transparent;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-summary > div {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-summary span {
+  color: var(--v2-text-muted);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-summary strong {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+// Audit, même nature : l'intérieur du panneau de détail gardait les
+// gris chauds de la v1 pour ses titres de section et ses textes.
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__section h4 {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__ranges strong {
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__ranges span,
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__message,
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__section p {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 {
+  @media (max-width: 760px) {
+    // Budget vertical mobile des tuiles : les hauteurs du composant
+    // n'avaient pas prévu la jauge du lot 6.1.30 ni la pastille
+    // « Aujourd'hui » ; les tuiles respirent et les rangées
+    // s'écartent, sans toucher au bureau.
+    .park-opening-hours-page .park-opening-hours-month__table {
+      border-spacing: 0.28rem 0.45rem;
+    }
+
+    .park-opening-hours-page .park-opening-hours-month__table td {
+      height: auto;
+    }
+
+    .park-opening-hours-page .park-opening-hours-cell {
+      min-height: 5.4rem;
+    }
+
+    .park-opening-hours-page .park-opening-hours-cell--short .park-opening-hours-cell,
+    .park-opening-hours-page .park-opening-hours-cell--standard .park-opening-hours-cell,
+    .park-opening-hours-page .park-opening-hours-cell--long .park-opening-hours-cell {
+      padding-bottom: 1.4rem;
+    }
+  }
+
+  @media (max-width: 680px) {
+    // La carte vedette empile ses deux jours en mobile.
+    .park-opening-hours-page .park-opening-hours-spotlight {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 1rem;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .park-opening-hours-page .park-opening-hours-month__table {
+      border-spacing: 0.2rem 0.38rem;
+    }
+
+    .park-opening-hours-page .park-opening-hours-cell {
+      min-height: 5rem;
+    }
+  }
+}

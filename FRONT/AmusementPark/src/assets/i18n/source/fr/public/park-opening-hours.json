@@ -42,6 +42,8 @@
       "monthLoading": "Chargement du mois...",
       "monthLoadError": "Impossible de charger ce mois.",
       "today": "Aujourd'hui",
+      "tomorrow": "Demain",
+      "spotlightLabel": "Aujourd'hui et demain",
       "open": "Ouvert",
       "closed": "Fermé",
       "closedCompact": "Fermé",

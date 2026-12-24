@@ -8054,6 +8054,8 @@
       "monthLoading": "Ładowanie miesiąca...",
       "monthLoadError": "Nie udało się załadować tego miesiąca.",
       "today": "Dzisiaj",
+      "tomorrow": "Jutro",
+      "spotlightLabel": "Dziś i jutro",
       "open": "Otwarte",
       "closed": "Zamknięte",
       "closedCompact": "Zamk.",
