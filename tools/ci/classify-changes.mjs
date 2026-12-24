@@ -37,11 +37,14 @@ export function classify(paths, event, pinnedTransition = false) {
   const mobileIOS = mobile && (web || paths.some(p => isMobile(p) && !androidOnly(p)));
   // Q1: split the Web scope per side so the backend and frontend suites only
   // run for the side a change touches. Shared deployment, workflow and CI
-  // inputs, the Web version file and any unknown non-mobile, non-doc path
-  // select both sides: a conservative change never skips a suite it could
-  // affect. The dedicated mobile workflows stay mobile-only.
+  // inputs and any unknown non-mobile, non-doc path select both sides: a
+  // conservative change never skips a suite it could affect. The Web version
+  // file is the exception: the backend never reads it (it feeds the frontend
+  // build and the release tag), so it selects the front side only and a
+  // front lot that bumps the version does not run the backend suite.
+  // The dedicated mobile workflows stay mobile-only.
   const isDedicatedMobileWorkflow = p => p === ".github/workflows/mobile-dev-distribution.yml" || p === ".github/workflows/mobile-qualification.yml" || p === ".github/workflows/mobile-ios-qualification.yml";
-  const isBothSides = p => p.startsWith("deploy/") || p.startsWith("tools/ci/") || p === webVersion || (p.startsWith(".github/workflows/") && !isDedicatedMobileWorkflow(p));
+  const isBothSides = p => p.startsWith("deploy/") || p.startsWith("tools/ci/") || (p.startsWith(".github/workflows/") && !isDedicatedMobileWorkflow(p));
   const isFrontPath = p => p.startsWith("FRONT/");
   const isBackPath = p => p.startsWith("API/") || isSharedPackContract(p);
   let webFront = false;
