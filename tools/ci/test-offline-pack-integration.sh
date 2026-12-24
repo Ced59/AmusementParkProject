@@ -31,15 +31,44 @@ export MINIO_ROOT_PASSWORD="$(openssl rand -hex 24)"
 # Test images come from the private GHCR mirror pinned by digest in
 # tools/ci/ci-images.env (pre-pulled by the workflow); the floating-tag
 # defaults below only serve manual runs outside CI.
-docker run --rm --cpus 2 --memory 4g \
-  -e CGO_ENABLED=0 -e GOMAXPROCS=2 -e GOGC=50 -e GOBIN=/out \
-  -e GOPROXY=https://proxy.golang.org -e GOSUMDB=sum.golang.org -e GOTOOLCHAIN=local \
-  -v "$fixture_dir:/out" "${CI_IMAGE_GOLANG:-golang:1.24.2}" \
-  sh -ec 'go install -p 2 github.com/minio/minio@v0.0.0-20250723155402-7ced9663e6a7; go install -p 2 github.com/minio/mc@v0.0.0-20250721052808-ee72571936f1'
-test -x "$fixture_dir/minio"
-test -x "$fixture_dir/mc"
-docker run --rm -v "$fixture_dir:/fixture:ro" "${CI_IMAGE_GOLANG:-golang:1.24.2}" go version -m /fixture/minio | grep -F 'v0.0.0-20250723155402-7ced9663e6a7'
-docker run --rm -v "$fixture_dir:/fixture:ro" "${CI_IMAGE_GOLANG:-golang:1.24.2}" go version -m /fixture/mc | grep -F 'v0.0.0-20250721052808-ee72571936f1'
+minio_pinned_version='v0.0.0-20250723155402-7ced9663e6a7'
+mc_pinned_version='v0.0.0-20250721052808-ee72571936f1'
+golang_image="${CI_IMAGE_GOLANG:-golang:1.24.2}"
+# Q5: the workflow restores the previously compiled binaries into
+# APF_OFFLINE_FIXTURE_BIN_DIR (actions/cache, keyed on this script, which
+# carries the pinned commits). They are only reused after the exact pinned
+# versions verify; any doubt falls back to the full source compilation, and
+# a fresh compilation refreshes the cache directory for the next run.
+fixture_bin_dir="${APF_OFFLINE_FIXTURE_BIN_DIR:-}"
+fixture_binaries_ready=false
+if [[ -n "$fixture_bin_dir" && -x "$fixture_bin_dir/minio" && -x "$fixture_bin_dir/mc" ]]; then
+  if docker run --rm -v "$fixture_bin_dir:/fixture:ro" "$golang_image" go version -m /fixture/minio | grep -Fq "$minio_pinned_version" \
+    && docker run --rm -v "$fixture_bin_dir:/fixture:ro" "$golang_image" go version -m /fixture/mc | grep -Fq "$mc_pinned_version"; then
+    fixture_binaries_ready=true
+    echo "Reusing cached MinIO and mc binaries matching the pinned upstream commits."
+  else
+    echo "Cached MinIO/mc binaries do not match the pinned upstream commits; rebuilding them from source."
+  fi
+fi
+if [[ "$fixture_binaries_ready" == true ]]; then
+  install -m 0755 "$fixture_bin_dir/minio" "$fixture_dir/minio"
+  install -m 0755 "$fixture_bin_dir/mc" "$fixture_dir/mc"
+else
+  docker run --rm --cpus 2 --memory 4g \
+    -e CGO_ENABLED=0 -e GOMAXPROCS=2 -e GOGC=50 -e GOBIN=/out \
+    -e GOPROXY=https://proxy.golang.org -e GOSUMDB=sum.golang.org -e GOTOOLCHAIN=local \
+    -v "$fixture_dir:/out" "$golang_image" \
+    sh -ec 'go install -p 2 github.com/minio/minio@v0.0.0-20250723155402-7ced9663e6a7; go install -p 2 github.com/minio/mc@v0.0.0-20250721052808-ee72571936f1'
+  test -x "$fixture_dir/minio"
+  test -x "$fixture_dir/mc"
+  docker run --rm -v "$fixture_dir:/fixture:ro" "$golang_image" go version -m /fixture/minio | grep -F "$minio_pinned_version"
+  docker run --rm -v "$fixture_dir:/fixture:ro" "$golang_image" go version -m /fixture/mc | grep -F "$mc_pinned_version"
+  if [[ -n "$fixture_bin_dir" ]]; then
+    mkdir -p "$fixture_bin_dir"
+    install -m 0755 "$fixture_dir/minio" "$fixture_bin_dir/minio"
+    install -m 0755 "$fixture_dir/mc" "$fixture_bin_dir/mc"
+  fi
+fi
 # Constrain generation, not compilation: both services and test process share
 # two CPUs from the actual runner affinity, plus separate service memory ceilings.
 cpu_set="$(python3 -c 'import os; cpus=sorted(os.sched_getaffinity(0)); assert len(cpus)>=2; print(",".join(map(str,cpus[:2])))')"

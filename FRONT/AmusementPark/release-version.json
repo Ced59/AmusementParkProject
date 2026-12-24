@@ -1,6 +1,20 @@
 {
-  "version": "6.1.21",
+  "version": "6.1.22",
   "history": [
+    {
+      "version": "6.1.22",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "Les mises à jour du site sont préparées et déployées plus rapidement",
+        "en": "Site updates are prepared and deployed faster",
+        "de": "Aktualisierungen der Website werden schneller vorbereitet und bereitgestellt",
+        "nl": "Updates van de site worden sneller voorbereid en uitgerold",
+        "it": "Gli aggiornamenti del sito vengono preparati e distribuiti più rapidamente",
+        "es": "Las actualizaciones del sitio se preparan y despliegan más rápido",
+        "pl": "Aktualizacje witryny są przygotowywane i wdrażane szybciej",
+        "pt": "As atualizações do site são preparadas e implementadas mais rapidamente"
+      }
+    },
     {
       "version": "6.1.21",
       "releasedAt": "2026-12-24",
