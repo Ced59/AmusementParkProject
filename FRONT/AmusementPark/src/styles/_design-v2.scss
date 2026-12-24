@@ -142,13 +142,16 @@ body.design-v2 .apf-category-badge {
 }
 
 // Discreet preview marker (lot 0 validation hook): rendered only while
-// the design v2 preview is active.
+// the design v2 preview is active. It is a button: one click hides it
+// for the rest of the session (see DesignService), so it can never stay
+// in the way of the owner's validation.
 body.design-v2 .apf-design-preview-marker {
   position: fixed;
   left: 1rem;
   bottom: 1rem;
   z-index: 1200;
   padding: 0.4rem 1rem;
+  border: 0;
   border-radius: var(--v2-radius-pill);
   background: var(--v2-coral);
   color: var(--v2-on-coral);
@@ -156,7 +159,18 @@ body.design-v2 .apf-design-preview-marker {
   font-weight: 600;
   transform: rotate(-2deg);
   box-shadow: var(--v2-shadow-hard);
-  pointer-events: none;
+  cursor: pointer;
+}
+
+// Small screens: the marker parks above the mobile bottom navigation
+// (whose height is the shared --bottom-nav-height token, safe area
+// included) so it never covers a navigation tab.
+body.design-v2 {
+  @media (max-width: 680px) {
+    .apf-design-preview-marker {
+      bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 0.75rem);
+    }
+  }
 }
 
 // --- Lot 1: public shells (G0) skinned under the v2 scope ---
@@ -347,6 +361,18 @@ body.design-v2 .app-public-footer__slogan-fun {
   color: var(--v2-sun);
 }
 
+// The v1 footer colors the slogan base and the legal line from the
+// ambient theme variables; on the constant night band they must take
+// the footer's own ink, or the light theme leaves them near-black on
+// night (invisible at desktop widths).
+body.design-v2 .app-public-footer__slogan-base {
+  color: #f7f3e8;
+}
+
+body.design-v2 .app-public-footer__copy {
+  color: #b9c4d8;
+}
+
 body.design-v2 .app-public-footer__col-title {
   font-family: var(--v2-font-display);
   font-weight: 600;
@@ -423,9 +449,13 @@ body.design-v2 .apf-ticket-button--outline {
   box-shadow: none;
 }
 
+// Disabled: explicit muted surface and ink instead of a global
+// opacity, which washed the sun background and the label toward the
+// page behind and failed contrast in both themes.
 body.design-v2 .apf-ticket-button:disabled,
 body.design-v2 .apf-ticket-button--disabled {
-  opacity: 0.55;
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
   box-shadow: none;
   cursor: not-allowed;
   transform: none;
@@ -656,6 +686,25 @@ body.design-v2 .apf-theme-panel--light {
   --v2-line: rgba(14, 26, 51, 0.14);
   --v2-shadow-card: 0 12px 28px rgba(14, 26, 51, 0.14);
   --v2-shadow-hard: 0 4px 0 rgba(14, 26, 51, 0.9);
+}
+
+// The v1 base stylesheet colors headings, paragraphs and strong text
+// directly from the AMBIENT theme variables (--app-heading,
+// --app-text-muted): those element rules beat inheritance, so without
+// this override the primitives inside a panel keep the site theme's
+// ink — white on cream in the forced light panel under a dark site
+// theme, near-black on night in the forced dark panel under a light
+// one. Inside a panel, every text element follows the panel theme.
+body.design-v2 .apf-theme-panel h1,
+body.design-v2 .apf-theme-panel h2,
+body.design-v2 .apf-theme-panel h3,
+body.design-v2 .apf-theme-panel h4,
+body.design-v2 .apf-theme-panel strong {
+  color: var(--v2-text);
+}
+
+body.design-v2 .apf-theme-panel p {
+  color: var(--v2-text-muted);
 }
 
 // --- Lot 2: home and public lists (G2) ---

@@ -25,6 +25,9 @@ export class AppComponent implements OnInit {
   // (cookie -> SSR variant -> service -> scoped styles). It renders only
   // for the preview visitor; the public never sees it.
   readonly isDesignPreviewActive: boolean;
+  // Audit fix lot: the marker is dismissible for the session so it can
+  // never stay over the shells being validated.
+  isDesignPreviewMarkerDismissed: boolean;
 
   constructor(
     private readonly translationService: TranslationService,
@@ -32,9 +35,15 @@ export class AppComponent implements OnInit {
     private readonly router: Router,
     private readonly seoService: SeoService,
     private readonly destroyRef: DestroyRef,
-    designService: DesignService
+    private readonly designService: DesignService
   ) {
     this.isDesignPreviewActive = designService.isDesignV2Active();
+    this.isDesignPreviewMarkerDismissed = designService.isPreviewMarkerDismissed();
+  }
+
+  dismissDesignPreviewMarker(): void {
+    this.designService.dismissPreviewMarker();
+    this.isDesignPreviewMarkerDismissed = true;
   }
 
   ngOnInit(): void {

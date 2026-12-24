@@ -18,6 +18,7 @@ describe('DesignService', () => {
     document.cookie = 'amusementpark_design=; Max-Age=0; Path=/';
     document.documentElement.classList.remove('design-v2');
     document.body.classList.remove('design-v2');
+    sessionStorage.clear();
     vi.restoreAllMocks();
   });
 
@@ -50,6 +51,22 @@ describe('DesignService', () => {
 
     expect(service.getCurrentDesign()).toBe('v1');
     expect(document.body.classList.contains('design-v2')).toBe(false);
+  });
+
+  it('keeps the preview marker visible until it is dismissed for the session', () => {
+    expect(service.isPreviewMarkerDismissed()).toBe(false);
+
+    service.dismissPreviewMarker();
+
+    expect(service.isPreviewMarkerDismissed()).toBe(true);
+    expect(sessionStorage.getItem('apf-design-preview-marker-dismissed')).toBe('1');
+  });
+
+  it('never reports the marker as dismissed on the server', () => {
+    const serverService = new DesignService('server' as unknown as object, null);
+
+    expect(serverService.isPreviewMarkerDismissed()).toBe(false);
+    expect(() => serverService.dismissPreviewMarker()).not.toThrow();
   });
 
   it('seeds the server variant from the request cookie so SSR renders the preview state', () => {
