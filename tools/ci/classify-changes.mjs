@@ -14,7 +14,7 @@ function androidOnly(path) {
 }
 export function classify(paths, event, pinnedTransition = false) {
   if (!["pull_request","push","workflow_dispatch"].includes(event)) throw new Error("Unsupported event");
-  if (event === "workflow_dispatch") return {web:"true",web_ci:"true",mobile:"false",mobile_ios:"false",scope:"manual"};
+  if (event === "workflow_dispatch") return {web:"true",web_ci:"true",web_front:"true",web_back:"true",contract:"true",mobile:"false",mobile_ios:"false",scope:"manual"};
   if (!Array.isArray(paths) || paths.some(p => typeof p !== "string" || !p || p.startsWith("/") || p.split("/").some(part=>part===".." || part==="."))) throw new Error("Invalid changed paths");
   const isMobile = p => p.startsWith("MOBILE/") || p === ".github/workflows/mobile-dev-distribution.yml" || p === ".github/workflows/mobile-qualification.yml" || p === ".github/workflows/mobile-ios-qualification.yml" || pinnedTransition && p === ".github/workflows/production.yml";
   // These two policy files are tested on every run. Only their own changes
@@ -35,7 +35,28 @@ export function classify(paths, event, pinnedTransition = false) {
   }
   const webCI = web || !mobile || paths.some(p=>isScopePolicy(p) || isDoc(p) && !isMobileDoc(p));
   const mobileIOS = mobile && (web || paths.some(p => isMobile(p) && !androidOnly(p)));
-  return {web:String(web),web_ci:String(webCI),mobile:String(mobile),mobile_ios:String(mobileIOS),scope:web?(mobile?"mixed":"web"):mobile?"mobile":"docs"};
+  // Q1: split the Web scope per side so the backend and frontend suites only
+  // run for the side a change touches. Shared deployment, workflow and CI
+  // inputs, the Web version file and any unknown non-mobile, non-doc path
+  // select both sides: a conservative change never skips a suite it could
+  // affect. The dedicated mobile workflows stay mobile-only.
+  const isDedicatedMobileWorkflow = p => p === ".github/workflows/mobile-dev-distribution.yml" || p === ".github/workflows/mobile-qualification.yml" || p === ".github/workflows/mobile-ios-qualification.yml";
+  const isBothSides = p => p.startsWith("deploy/") || p.startsWith("tools/ci/") || p === webVersion || (p.startsWith(".github/workflows/") && !isDedicatedMobileWorkflow(p));
+  const isFrontPath = p => p.startsWith("FRONT/");
+  const isBackPath = p => p.startsWith("API/") || isSharedPackContract(p);
+  let webFront = false;
+  let webBack = false;
+  for (const p of paths) {
+    if (isBothSides(p)) { webFront = true; webBack = true; }
+    else if (isFrontPath(p)) { webFront = true; }
+    else if (isBackPath(p)) { webBack = true; }
+    else if (!isMobile(p) && !isDoc(p)) { webFront = true; webBack = true; }
+  }
+  // Q2: the catalogue contract verification only depends on the API, the
+  // shared pack contracts, the contract tooling and this classifier itself.
+  const isContractPath = p => p.startsWith("API/") || isSharedPackContract(p) || isScopePolicy(p) || p === "MOBILE/tools/export_catalog_contract.py";
+  const contract = paths.some(isContractPath);
+  return {web:String(web),web_ci:String(webCI),web_front:String(webFront),web_back:String(webBack),contract:String(contract),mobile:String(mobile),mobile_ios:String(mobileIOS),scope:web?(mobile?"mixed":"web"):mobile?"mobile":"docs"};
 }
 
 export function changedPaths(base, head, cwd = process.cwd()) {
