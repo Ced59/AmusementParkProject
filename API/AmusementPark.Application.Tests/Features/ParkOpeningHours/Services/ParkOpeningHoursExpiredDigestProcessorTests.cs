@@ -185,10 +185,19 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
     {
         ParkOpeningHoursExpiredDigestProcessorTestContext context = new ParkOpeningHoursExpiredDigestProcessorTestContext();
 
+        Dictionary<string, ParkOpeningHoursScheduleSummary> summariesByParkId = summaries
+            .GroupBy(static summary => summary.ParkId, StringComparer.Ordinal)
+            .ToDictionary(static group => group.Key, static group => group.First(), StringComparer.Ordinal);
+
         Mock<IParkOpeningHoursRepository> openingHoursRepository = new Mock<IParkOpeningHoursRepository>(MockBehavior.Strict);
         openingHoursRepository
             .Setup(repository => repository.GetConfiguredSummariesAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(summaries);
+        openingHoursRepository
+            .Setup(repository => repository.GetSummariesByParkIdsAsync(It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IReadOnlyCollection<string> ids, CancellationToken _) => ids
+                .Where(summariesByParkId.ContainsKey)
+                .ToDictionary(id => id, id => summariesByParkId[id], StringComparer.Ordinal));
 
         Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
         parkRepository
@@ -197,10 +206,19 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
                 .Where(parksById.ContainsKey)
                 .Select(id => parksById[id])
                 .ToList());
+        parkRepository
+            .Setup(repository => repository.GetVisibleParkIdsAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => parksById.Values
+                .Where(static park => park.IsVisible)
+                .Select(static park => park.Id!)
+                .ToList());
 
         context.DigestRepository
             .Setup(repository => repository.GetLatestSentAtUtcAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(latestSentAtUtc);
+        context.DigestRepository
+            .Setup(repository => repository.HasAnySendWithParksWithoutDatedHoursSectionAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
         context.DigestRepository
             .Setup(repository => repository.RecordSentAsync(It.IsAny<ParkOpeningHoursExpiredDigest>(), It.IsAny<CancellationToken>()))
             .Callback<ParkOpeningHoursExpiredDigest, CancellationToken>((digest, _) => context.RecordedDigest = digest)

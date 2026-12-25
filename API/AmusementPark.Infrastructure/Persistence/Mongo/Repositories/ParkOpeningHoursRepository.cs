@@ -124,6 +124,7 @@ public sealed class ParkOpeningHoursRepository : IParkOpeningHoursRepository
                 FirstDate = item.FirstDate,
                 LastDate = item.LastDate,
                 HasScheduleData = item.HasScheduleData,
+                WeeklyRules = item.WeeklyRules,
                 DateOverrides = item.DateOverrides,
                 CoverageSegments = item.CoverageSegments,
                 UpdatedAt = item.UpdatedAt,
@@ -156,6 +157,7 @@ public sealed class ParkOpeningHoursRepository : IParkOpeningHoursRepository
                 FirstDate = item.FirstDate,
                 LastDate = item.LastDate,
                 HasScheduleData = item.HasScheduleData,
+                WeeklyRules = item.WeeklyRules,
                 DateOverrides = item.DateOverrides,
                 CoverageSegments = item.CoverageSegments,
                 UpdatedAt = item.UpdatedAt,
@@ -534,6 +536,7 @@ public sealed class ParkOpeningHoursRepository : IParkOpeningHoursRepository
             LastVerifiedAtUtc = document.LastVerifiedAtUtc,
             UpdatedAtUtc = document.UpdatedAt,
             HasScheduleData = document.HasScheduleData,
+            HasWeeklyRules = document.WeeklyRules.Count > 0,
             HasDateOverrides = document.DateOverrides.Count > 0,
             CoverageSegments = document.CoverageSegments
                 .Select(static segment => ToSummary(segment))

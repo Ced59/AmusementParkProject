@@ -16,6 +16,7 @@ public sealed class BrandedEmailTemplateRenderer
         string paragraphs = this.BuildParagraphs(model.Paragraphs);
         string action = this.BuildAction(model.Action);
         string metrics = this.BuildMetrics(model.Metrics);
+        string secondaryMetrics = this.BuildSecondaryMetrics(model);
         string highlight = this.BuildHighlight(model.Highlight);
         string footerNote = Encode(model.FooterNote);
 
@@ -46,6 +47,7 @@ public sealed class BrandedEmailTemplateRenderer
               <td style="padding:28px;">
                 {paragraphs}
                 {metrics}
+                {secondaryMetrics}
                 {highlight}
                 {action}
               </td>
@@ -124,6 +126,25 @@ public sealed class BrandedEmailTemplateRenderer
         }
 
         builder.AppendLine("</table>");
+        return builder.ToString();
+    }
+
+    private string BuildSecondaryMetrics(BrandedEmailTemplateModel model)
+    {
+        if (model.SecondaryMetrics.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        StringBuilder builder = new StringBuilder();
+        if (!string.IsNullOrWhiteSpace(model.SecondaryMetricsTitle))
+        {
+            builder.Append("<h2 style=\"margin:26px 0 0;font-size:21px;line-height:1.25;font-weight:800;color:#160a00;\">");
+            builder.Append(Encode(model.SecondaryMetricsTitle));
+            builder.AppendLine("</h2>");
+        }
+
+        builder.Append(this.BuildMetrics(model.SecondaryMetrics));
         return builder.ToString();
     }
 

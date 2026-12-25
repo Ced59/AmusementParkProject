@@ -67,6 +67,69 @@ public sealed class ParkOpeningHoursNotificationEmailServiceTests
     }
 
     [Fact]
+    public async Task NotifyExpiredDigestAsync_ShouldRenderMissingHoursSectionWithEscapingAndTextAlternative()
+    {
+        EmailMessage? message = null;
+        Mock<IEmailSender> emailSender = new Mock<IEmailSender>(MockBehavior.Strict);
+        emailSender
+            .Setup(sender => sender.SendAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()))
+            .Callback<EmailMessage, CancellationToken>((captured, _) => message = captured)
+            .Returns(Task.CompletedTask);
+        ParkOpeningHoursNotificationEmailService service = CreateService(emailSender.Object, digestEnabled: true);
+
+        ParkOpeningHoursExpiredDigest digest = new ParkOpeningHoursExpiredDigest
+        {
+            SentAtUtc = new DateTime(2026, 12, 21, 8, 0, 0, DateTimeKind.Utc),
+            Parks = new[]
+            {
+                new ParkOpeningHoursExpiredDigestEntry
+                {
+                    ParkId = "park-1",
+                    ParkName = "Parc Exemple",
+                    CountryCode = "FR",
+                    LastDate = new DateOnly(2026, 12, 20),
+                    CoverageEndDate = new DateOnly(2026, 12, 20),
+                    DaysSinceCoverageEnded = 1,
+                },
+            },
+            ParksWithoutDatedHours = new[]
+            {
+                new ParkOpeningHoursExpiredDigestMissingHoursEntry
+                {
+                    ParkId = "park-2",
+                    ParkName = "Parc <Hebdo>",
+                    CountryCode = "FR",
+                    Kind = ParkOpeningHoursMissingHoursKind.WeeklyRulesOnly,
+                },
+                new ParkOpeningHoursExpiredDigestMissingHoursEntry
+                {
+                    ParkId = "park-3",
+                    ParkName = "Parc Vide",
+                    CountryCode = "BE",
+                    Kind = ParkOpeningHoursMissingHoursKind.None,
+                },
+            },
+        };
+
+        await service.NotifyExpiredDigestAsync(digest, CancellationToken.None);
+
+        Assert.NotNull(message);
+        Assert.Equal("admin@amusement-parks.fun", message!.To);
+        Assert.Contains("Parc Exemple (FR)", message.HtmlBody);
+        Assert.Contains("Aucun horaire daté", message.HtmlBody);
+        Assert.Contains("Parc &lt;Hebdo&gt; (FR)", message.HtmlBody);
+        Assert.DoesNotContain("Parc <Hebdo>", message.HtmlBody);
+        Assert.Contains("Règle hebdomadaire seule", message.HtmlBody);
+        Assert.Contains("Parc Vide (BE)", message.HtmlBody);
+        Assert.Contains("Aucun horaire renseigné", message.HtmlBody);
+        Assert.NotNull(message.TextBody);
+        Assert.Contains("Aucun horaire daté", message.TextBody);
+        Assert.Contains("Parc <Hebdo> (FR) : Règle hebdomadaire seule", message.TextBody);
+        Assert.Contains("Parc Vide (BE) : Aucun horaire renseigné", message.TextBody);
+        emailSender.VerifyAll();
+    }
+
+    [Fact]
     public async Task NotifyExpiredDigestAsync_WhenDisabled_ShouldNotSend()
     {
         Mock<IEmailSender> emailSender = new Mock<IEmailSender>(MockBehavior.Strict);

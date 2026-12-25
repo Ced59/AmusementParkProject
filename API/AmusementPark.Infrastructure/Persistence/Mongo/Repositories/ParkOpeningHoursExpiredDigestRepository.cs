@@ -33,6 +33,16 @@ public sealed class ParkOpeningHoursExpiredDigestRepository : IParkOpeningHoursE
         return latest?.SentAtUtc;
     }
 
+    public async Task<bool> HasAnySendWithParksWithoutDatedHoursSectionAsync(CancellationToken cancellationToken)
+    {
+        // The marker is the raw presence of the element in the stored document:
+        // sends predating the 6.2.1 fix do not carry it, every later send does.
+        FilterDefinition<ParkOpeningHoursExpiredDigestDocument> filter = Builders<ParkOpeningHoursExpiredDigestDocument>.Filter
+            .Exists("parksWithoutDatedHours");
+        long count = await this.collection.CountDocumentsAsync(filter, new CountOptions { Limit = 1 }, cancellationToken);
+        return count > 0;
+    }
+
     public async Task RecordSentAsync(ParkOpeningHoursExpiredDigest digest, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(digest);
@@ -42,6 +52,7 @@ public sealed class ParkOpeningHoursExpiredDigestRepository : IParkOpeningHoursE
             SentAtUtc = digest.SentAtUtc,
             ParkCount = digest.Parks.Count,
             Parks = digest.Parks.Select(ToDocument).ToList(),
+            ParksWithoutDatedHours = digest.ParksWithoutDatedHours.Select(ToDocument).ToList(),
         };
         await this.collection.InsertOneAsync(document, new InsertOneOptions(), cancellationToken);
         await this.PurgeOldestBeyondRetentionAsync(cancellationToken);
@@ -87,6 +98,17 @@ public sealed class ParkOpeningHoursExpiredDigestRepository : IParkOpeningHoursE
             CoverageEndDate = entry.CoverageEndDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             DaysSinceCoverageEnded = entry.DaysSinceCoverageEnded,
             LastVerifiedAtUtc = entry.LastVerifiedAtUtc,
+        };
+    }
+
+    private static ParkOpeningHoursExpiredDigestMissingHoursParkDocument ToDocument(ParkOpeningHoursExpiredDigestMissingHoursEntry entry)
+    {
+        return new ParkOpeningHoursExpiredDigestMissingHoursParkDocument
+        {
+            ParkId = entry.ParkId,
+            ParkName = entry.ParkName,
+            CountryCode = entry.CountryCode,
+            Kind = entry.Kind.ToString(),
         };
     }
 }
