@@ -17,7 +17,7 @@ public sealed class ParkOpeningHoursExpiredDigestDocument : MongoDocumentBase
 
     /// <summary>
     /// Parks of the "no dated hours" section. The mere presence of this element is the
-    /// schema marker of the 6.2.1 perimeter fix: documents written by 6.2.0 do not
+    /// schema marker of the 6.2.2 perimeter fix: documents written by 6.2.0 do not
     /// carry it at all, while every send since the fix writes it, even when empty.
     /// </summary>
     [BsonElement("parksWithoutDatedHours")]

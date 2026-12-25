@@ -36,7 +36,7 @@ public sealed class ParkOpeningHoursExpiredDigestRepository : IParkOpeningHoursE
     public async Task<bool> HasAnySendWithParksWithoutDatedHoursSectionAsync(CancellationToken cancellationToken)
     {
         // The marker is the raw presence of the element in the stored document:
-        // sends predating the 6.2.1 fix do not carry it, every later send does.
+        // sends predating the 6.2.2 fix do not carry it, every later send does.
         FilterDefinition<ParkOpeningHoursExpiredDigestDocument> filter = Builders<ParkOpeningHoursExpiredDigestDocument>.Filter
             .Exists("parksWithoutDatedHours");
         long count = await this.collection.CountDocumentsAsync(filter, new CountOptions { Limit = 1 }, cancellationToken);

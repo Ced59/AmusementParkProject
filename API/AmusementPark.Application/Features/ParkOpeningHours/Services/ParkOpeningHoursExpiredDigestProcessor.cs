@@ -67,7 +67,7 @@ public sealed class ParkOpeningHoursExpiredDigestProcessor
             return false;
         }
 
-        // One-shot migration tied to the 6.2.1 perimeter fix: a recent send that predates
+        // One-shot migration tied to the 6.2.2 perimeter fix: a recent send that predates
         // the "no dated hours" section must not suppress the first corrected digest.
         // Once a corrected send is recorded, this returns true forever and only the
         // weekly cadence and the minimum interval govern, as in 6.2.0.
