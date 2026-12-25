@@ -114,6 +114,19 @@ Conserver le fuseau, la source et la vérification réelle. Un jour absent reste
 
 Le lot `openingHours` représente le planning complet : conserver aussi les règles datées, hebdomadaires et exceptions existantes lorsqu’elles restent valides. Vérifier le round-trip dans l’export final. À l’audit, rapporter les jours de semaine renseignés et absents séparément de la couverture civile ; ne pas présenter des horaires habituels comme un calendrier annuel complet, ni les substituer à des dates officielles effectivement disponibles.
 
+## Rythme hebdomadaire borné par la source
+
+Exception encadrée à la section précédente : si la source officielle publie le rythme hebdomadaire avec des dates de début et de fin de validité explicites (par exemple « du 5 septembre 2026 au 28 juin 2027, ouvert les mercredis, samedis et dimanches de 10 h à 19 h »), ce rythme peut être converti en règles datées `regularRules`. Cette conversion est une transcription de ce que la source affirme sur la période, pas une extrapolation.
+
+Conditions cumulatives :
+
+- expansion strictement à l’intérieur des bornes publiées : aucun jour daté avant la date de début ni après la date de fin, même si le rythme semble se poursuivre au-delà ;
+- exceptions énoncées par la source pour la période respectées : représenter les fermetures ou ouvertures particulières mentionnées en `dateOverrides` ou dans les règles, ne jamais les ignorer ;
+- jours de semaine et plages horaires repris tels que publiés, sans jour ajouté : un jour absent du rythme reste inconnu, jamais fermé ;
+- formulation exacte de la source conservée dans la note interne : citer le passage qui borne la période, avec l’URL et la date de vérification, dans `metadata.notes` ou `openingHours.notes` — jamais dans `labels` ou `reasons`.
+
+Si la source ne borne pas explicitement la période (rythme présenté comme habituel, sans dates), aucune conversion : le rythme reste dans `weeklyRules` selon la section précédente. En cas de doute sur les bornes, traiter la source comme non bornée.
+
 ## Forme des horaires
 
 - `timeZoneId` obligatoire et cohérent avec le pays.
@@ -184,6 +197,7 @@ Section principale : `openingHours`.
 - Aucun commentaire général n’est répété sur les jours normaux du calendrier.
 - Les `daysOfWeek` utilisent uniquement les valeurs canoniques de `park-graph-upsert-enums.md`.
 - Le calendrier n’est pas extrapolé au-delà des sources.
+- Toute conversion d’un rythme hebdomadaire en règles datées reste dans les bornes explicites de la source, ses exceptions énoncées sont respectées et sa formulation exacte est citée dans la note interne avec l’URL et la date de vérification.
 - Le calendrier couvre tout l’horizon futur réellement accessible dans la source officielle, sans arrêt arbitraire après une semaine ou un mois affiché.
 - La plage inclusive, le nombre de jours, les dates non couvertes et les chevauchements ont été calculés ; aucune lacune ou collision silencieuse ne subsiste dans l’horizon annoncé.
 - Les fermetures exceptionnelles ne sont pas confondues avec une fermeture définitive du parc.
