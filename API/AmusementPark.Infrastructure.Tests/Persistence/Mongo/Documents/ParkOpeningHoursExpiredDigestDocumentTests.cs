@@ -45,11 +45,10 @@ public sealed class ParkOpeningHoursExpiredDigestDocumentTests
     }
 
     [Fact]
-    public void DigestDocument_ShouldRoundTripPerimeterVersionAndParksWithoutDatedHours()
+    public void DigestDocument_ShouldRoundTripParksWithoutDatedHours()
     {
         ParkOpeningHoursExpiredDigestDocument source = new ParkOpeningHoursExpiredDigestDocument
         {
-            PerimeterVersion = 2,
             SentAtUtc = new DateTime(2026, 12, 25, 8, 0, 0, DateTimeKind.Utc),
             ParkCount = 0,
             Parks = new List<ParkOpeningHoursExpiredDigestParkDocument>(),
@@ -75,7 +74,6 @@ public sealed class ParkOpeningHoursExpiredDigestDocumentTests
         BsonDocument bson = source.ToBsonDocument();
         ParkOpeningHoursExpiredDigestDocument roundTripped = BsonSerializer.Deserialize<ParkOpeningHoursExpiredDigestDocument>(bson);
 
-        Assert.Equal(2, roundTripped.PerimeterVersion);
         Assert.Equal(2, roundTripped.ParksWithoutDatedHours.Count);
         Assert.Equal("park-2", roundTripped.ParksWithoutDatedHours[0].ParkId);
         Assert.Equal("Koaland", roundTripped.ParksWithoutDatedHours[0].ParkName);
@@ -85,11 +83,26 @@ public sealed class ParkOpeningHoursExpiredDigestDocumentTests
     }
 
     [Fact]
-    public void DigestDocument_WhenWrittenBeforePerimeterVersioning_ShouldDeserializeAsVersionOneWithoutMissingHoursParks()
+    public void DigestDocument_WhenSectionIsEmpty_ShouldStillSerializeTheSchemaMarker()
     {
         ParkOpeningHoursExpiredDigestDocument source = new ParkOpeningHoursExpiredDigestDocument
         {
-            PerimeterVersion = 2,
+            SentAtUtc = new DateTime(2026, 12, 25, 8, 0, 0, DateTimeKind.Utc),
+            ParkCount = 0,
+            Parks = new List<ParkOpeningHoursExpiredDigestParkDocument>(),
+            ParksWithoutDatedHours = new List<ParkOpeningHoursExpiredDigestMissingHoursParkDocument>(),
+        };
+
+        BsonDocument bson = source.ToBsonDocument();
+
+        Assert.True(bson.Contains("parksWithoutDatedHours"));
+    }
+
+    [Fact]
+    public void DigestDocument_WhenWrittenBeforeTheParksWithoutDatedHoursSection_ShouldDeserializeWithAnEmptySection()
+    {
+        ParkOpeningHoursExpiredDigestDocument source = new ParkOpeningHoursExpiredDigestDocument
+        {
             SentAtUtc = new DateTime(2026, 12, 25, 8, 0, 0, DateTimeKind.Utc),
             ParkCount = 1,
             Parks = new List<ParkOpeningHoursExpiredDigestParkDocument>
@@ -117,11 +130,9 @@ public sealed class ParkOpeningHoursExpiredDigestDocumentTests
         };
 
         BsonDocument bson = source.ToBsonDocument();
-        bson.Remove("perimeterVersion");
         bson.Remove("parksWithoutDatedHours");
         ParkOpeningHoursExpiredDigestDocument legacy = BsonSerializer.Deserialize<ParkOpeningHoursExpiredDigestDocument>(bson);
 
-        Assert.Equal(1, legacy.PerimeterVersion);
         Assert.Empty(legacy.ParksWithoutDatedHours);
         Assert.Single(legacy.Parks);
     }

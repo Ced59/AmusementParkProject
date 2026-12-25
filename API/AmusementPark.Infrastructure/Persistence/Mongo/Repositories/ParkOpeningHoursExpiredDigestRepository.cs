@@ -22,23 +22,25 @@ public sealed class ParkOpeningHoursExpiredDigestRepository : IParkOpeningHoursE
         this.collection = database.GetCollection<ParkOpeningHoursExpiredDigestDocument>(collectionName);
     }
 
-    public async Task<ParkOpeningHoursExpiredDigestLatestSend?> GetLatestSendAsync(CancellationToken cancellationToken)
+    public async Task<DateTime?> GetLatestSentAtUtcAsync(CancellationToken cancellationToken)
     {
         ParkOpeningHoursExpiredDigestDocument? latest = await this.collection
             .Find(FilterDefinition<ParkOpeningHoursExpiredDigestDocument>.Empty)
             .SortByDescending(static document => document.SentAtUtc)
             .Limit(1)
             .FirstOrDefaultAsync(cancellationToken);
-        if (latest is null)
-        {
-            return null;
-        }
 
-        return new ParkOpeningHoursExpiredDigestLatestSend
-        {
-            SentAtUtc = latest.SentAtUtc,
-            PerimeterVersion = latest.PerimeterVersion,
-        };
+        return latest?.SentAtUtc;
+    }
+
+    public async Task<bool> HasAnySendWithParksWithoutDatedHoursSectionAsync(CancellationToken cancellationToken)
+    {
+        // The marker is the raw presence of the element in the stored document:
+        // sends predating the 6.2.1 fix do not carry it, every later send does.
+        FilterDefinition<ParkOpeningHoursExpiredDigestDocument> filter = Builders<ParkOpeningHoursExpiredDigestDocument>.Filter
+            .Exists("parksWithoutDatedHours");
+        long count = await this.collection.CountDocumentsAsync(filter, new CountOptions { Limit = 1 }, cancellationToken);
+        return count > 0;
     }
 
     public async Task RecordSentAsync(ParkOpeningHoursExpiredDigest digest, CancellationToken cancellationToken)
@@ -47,7 +49,6 @@ public sealed class ParkOpeningHoursExpiredDigestRepository : IParkOpeningHoursE
 
         ParkOpeningHoursExpiredDigestDocument document = new ParkOpeningHoursExpiredDigestDocument
         {
-            PerimeterVersion = digest.PerimeterVersion,
             SentAtUtc = digest.SentAtUtc,
             ParkCount = digest.Parks.Count,
             Parks = digest.Parks.Select(ToDocument).ToList(),

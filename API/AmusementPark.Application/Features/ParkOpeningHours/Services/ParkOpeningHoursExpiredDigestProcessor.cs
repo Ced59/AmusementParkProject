@@ -50,7 +50,6 @@ public sealed class ParkOpeningHoursExpiredDigestProcessor
         ParkOpeningHoursExpiredDigest digest = new ParkOpeningHoursExpiredDigest
         {
             SentAtUtc = utcNow,
-            PerimeterVersion = ParkOpeningHoursExpiredDigest.CurrentPerimeterVersion,
             Parks = entries,
             ParksWithoutDatedHours = missingHoursEntries,
         };
@@ -62,15 +61,17 @@ public sealed class ParkOpeningHoursExpiredDigestProcessor
 
     private async Task<bool> IsSuppressedByLatestSendAsync(DateTime utcNow, CancellationToken cancellationToken)
     {
-        ParkOpeningHoursExpiredDigestLatestSend? latestSend = await this.digestRepository.GetLatestSendAsync(cancellationToken);
-        if (latestSend is null)
+        DateTime? latestSentAtUtc = await this.digestRepository.GetLatestSentAtUtcAsync(cancellationToken);
+        if (!latestSentAtUtc.HasValue || latestSentAtUtc.Value <= utcNow.AddDays(-MinimumIntervalDays))
         {
             return false;
         }
 
-        bool isRecent = latestSend.SentAtUtc > utcNow.AddDays(-MinimumIntervalDays);
-        bool usesCurrentPerimeter = latestSend.PerimeterVersion >= ParkOpeningHoursExpiredDigest.CurrentPerimeterVersion;
-        return isRecent && usesCurrentPerimeter;
+        // One-shot migration tied to the 6.2.1 perimeter fix: a recent send that predates
+        // the "no dated hours" section must not suppress the first corrected digest.
+        // Once a corrected send is recorded, this returns true forever and only the
+        // weekly cadence and the minimum interval govern, as in 6.2.0.
+        return await this.digestRepository.HasAnySendWithParksWithoutDatedHoursSectionAsync(cancellationToken);
     }
 
     private async Task<IReadOnlyCollection<ParkOpeningHoursExpiredDigestMissingHoursEntry>> BuildMissingHoursEntriesAsync(DateTime utcNow, CancellationToken cancellationToken)

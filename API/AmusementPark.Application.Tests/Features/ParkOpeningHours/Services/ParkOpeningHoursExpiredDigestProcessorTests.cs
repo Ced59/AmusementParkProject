@@ -60,14 +60,13 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
         ParkOpeningHoursExpiredDigestProcessorTestContext context = CreateContext(
             new[] { expired, holed, hidden, closed, needsUpdate, upToDate, notConfigured },
             parksById,
-            latestSend: null);
+            latestSentAtUtc: null);
 
         bool sent = await context.Processor.ProcessAsync(ReferenceUtcNow, CancellationToken.None);
 
         Assert.True(sent);
         Assert.NotNull(context.SentDigest);
         Assert.Equal(ReferenceUtcNow, context.SentDigest!.SentAtUtc);
-        Assert.Equal(ParkOpeningHoursExpiredDigest.CurrentPerimeterVersion, context.SentDigest.PerimeterVersion);
         List<ParkOpeningHoursExpiredDigestEntry> entries = context.SentDigest.Parks.ToList();
         Assert.Equal(2, entries.Count);
         Assert.Equal("park-holed", entries[0].ParkId);
@@ -113,7 +112,7 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
         ParkOpeningHoursExpiredDigestProcessorTestContext context = CreateContext(
             new[] { weeklyRulesOnly, emptySchedule },
             parksById,
-            latestSend: null);
+            latestSentAtUtc: null);
 
         bool sent = await context.Processor.ProcessAsync(ReferenceUtcNow, CancellationToken.None);
 
@@ -135,12 +134,13 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
     }
 
     [Fact]
-    public async Task ProcessAsync_WhenLatestDigestIsLessThanSevenDaysOldWithCurrentPerimeter_ShouldNotSend()
+    public async Task ProcessAsync_WhenLatestDigestIsLessThanSevenDaysOldAndCorrectedSendRecorded_ShouldNotSend()
     {
         ParkOpeningHoursExpiredDigestProcessorTestContext context = CreateContext(
             Array.Empty<ParkOpeningHoursScheduleSummary>(),
             new Dictionary<string, Park>(StringComparer.Ordinal),
-            latestSend: CreateLatestSend(ReferenceUtcNow.AddDays(-3), ParkOpeningHoursExpiredDigest.CurrentPerimeterVersion));
+            latestSentAtUtc: ReferenceUtcNow.AddDays(-3),
+            hasSendWithParksWithoutDatedHoursSection: true);
 
         bool sent = await context.Processor.ProcessAsync(ReferenceUtcNow, CancellationToken.None);
 
@@ -155,7 +155,7 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
     }
 
     [Fact]
-    public async Task ProcessAsync_WhenLatestDigestUsesOlderPerimeterVersion_ShouldSendEvenIfRecent()
+    public async Task ProcessAsync_WhenLatestDigestPredatesParksWithoutDatedHoursSection_ShouldSendEvenIfRecent()
     {
         ParkOpeningHoursScheduleSummary expired = CreateSummary(
             "park-expired",
@@ -168,14 +168,53 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
         ParkOpeningHoursExpiredDigestProcessorTestContext context = CreateContext(
             new[] { expired },
             parksById,
-            latestSend: CreateLatestSend(ReferenceUtcNow.AddDays(-3), ParkOpeningHoursExpiredDigest.CurrentPerimeterVersion - 1));
+            latestSentAtUtc: ReferenceUtcNow.AddDays(-3),
+            hasSendWithParksWithoutDatedHoursSection: false);
 
         bool sent = await context.Processor.ProcessAsync(ReferenceUtcNow, CancellationToken.None);
 
         Assert.True(sent);
         Assert.NotNull(context.SentDigest);
         Assert.Single(context.SentDigest!.Parks);
-        Assert.Equal(ParkOpeningHoursExpiredDigest.CurrentPerimeterVersion, context.SentDigest.PerimeterVersion);
+    }
+
+    [Fact]
+    public async Task ProcessAsync_WhenCorrectedSendWasRecordedByTheFix_ShouldNotSendAgainOnRestart()
+    {
+        Park park = new Park { Id = "park-no-schedule", Name = "No Schedule Park", CountryCode = "FR", IsVisible = true, Status = ParkStatus.Operating };
+        Dictionary<string, Park> parksById = new Dictionary<string, Park>(StringComparer.Ordinal)
+        {
+            ["park-no-schedule"] = park,
+        };
+        ParkOpeningHoursExpiredDigestProcessorTestContext context = CreateContext(
+            Array.Empty<ParkOpeningHoursScheduleSummary>(),
+            parksById,
+            latestSentAtUtc: ReferenceUtcNow.AddDays(-3),
+            hasSendWithParksWithoutDatedHoursSection: false);
+
+        bool firstSent = await context.Processor.ProcessAsync(ReferenceUtcNow, CancellationToken.None);
+
+        Assert.True(firstSent);
+        Assert.Single(context.SentDigest!.ParksWithoutDatedHours);
+
+        context.DigestRepository
+            .Setup(repository => repository.GetLatestSentAtUtcAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ReferenceUtcNow);
+        context.DigestRepository
+            .Setup(repository => repository.HasAnySendWithParksWithoutDatedHoursSectionAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        context.SentDigest = null;
+
+        bool secondSent = await context.Processor.ProcessAsync(ReferenceUtcNow.AddDays(1), CancellationToken.None);
+
+        Assert.False(secondSent);
+        Assert.Null(context.SentDigest);
+        context.NotificationService.Verify(
+            service => service.NotifyExpiredDigestAsync(It.IsAny<ParkOpeningHoursExpiredDigest>(), It.IsAny<CancellationToken>()),
+            Times.Once);
+        context.DigestRepository.Verify(
+            repository => repository.RecordSentAsync(It.IsAny<ParkOpeningHoursExpiredDigest>(), It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     [Fact]
@@ -192,7 +231,7 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
         ParkOpeningHoursExpiredDigestProcessorTestContext context = CreateContext(
             new[] { expired },
             parksById,
-            latestSend: CreateLatestSend(ReferenceUtcNow.AddDays(-8), ParkOpeningHoursExpiredDigest.CurrentPerimeterVersion));
+            latestSentAtUtc: ReferenceUtcNow.AddDays(-8));
 
         bool sent = await context.Processor.ProcessAsync(ReferenceUtcNow, CancellationToken.None);
 
@@ -213,7 +252,7 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
         {
             ["park-expired"] = park,
         };
-        ParkOpeningHoursExpiredDigestProcessorTestContext context = CreateContext(new[] { expired }, parksById, latestSend: null);
+        ParkOpeningHoursExpiredDigestProcessorTestContext context = CreateContext(new[] { expired }, parksById, latestSentAtUtc: null);
 
         bool firstSent = await context.Processor.ProcessAsync(ReferenceUtcNow, CancellationToken.None);
 
@@ -222,8 +261,8 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
 
         park.Status = ParkStatus.TemporarilyClosed;
         context.DigestRepository
-            .Setup(repository => repository.GetLatestSendAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(CreateLatestSend(ReferenceUtcNow, ParkOpeningHoursExpiredDigest.CurrentPerimeterVersion));
+            .Setup(repository => repository.GetLatestSentAtUtcAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ReferenceUtcNow);
         context.SentDigest = null;
 
         bool secondSent = await context.Processor.ProcessAsync(ReferenceUtcNow.AddDays(7), CancellationToken.None);
@@ -246,7 +285,7 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
         ParkOpeningHoursExpiredDigestProcessorTestContext context = CreateContext(
             Array.Empty<ParkOpeningHoursScheduleSummary>(),
             parksById,
-            latestSend: null);
+            latestSentAtUtc: null);
 
         bool firstSent = await context.Processor.ProcessAsync(ReferenceUtcNow, CancellationToken.None);
 
@@ -255,8 +294,8 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
 
         park.Status = ParkStatus.TemporarilyClosed;
         context.DigestRepository
-            .Setup(repository => repository.GetLatestSendAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(CreateLatestSend(ReferenceUtcNow, ParkOpeningHoursExpiredDigest.CurrentPerimeterVersion));
+            .Setup(repository => repository.GetLatestSentAtUtcAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ReferenceUtcNow);
         context.SentDigest = null;
 
         bool secondSent = await context.Processor.ProcessAsync(ReferenceUtcNow.AddDays(7), CancellationToken.None);
@@ -279,7 +318,7 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
         {
             ["park-up-to-date"] = new Park { Id = "park-up-to-date", Name = "Up To Date Park", CountryCode = "FR", IsVisible = true, Status = ParkStatus.Operating },
         };
-        ParkOpeningHoursExpiredDigestProcessorTestContext context = CreateContext(new[] { upToDate }, parksById, latestSend: null);
+        ParkOpeningHoursExpiredDigestProcessorTestContext context = CreateContext(new[] { upToDate }, parksById, latestSentAtUtc: null);
 
         bool sent = await context.Processor.ProcessAsync(ReferenceUtcNow, CancellationToken.None);
 
@@ -293,7 +332,8 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
     private static ParkOpeningHoursExpiredDigestProcessorTestContext CreateContext(
         IReadOnlyCollection<ParkOpeningHoursScheduleSummary> summaries,
         IReadOnlyDictionary<string, Park> parksById,
-        ParkOpeningHoursExpiredDigestLatestSend? latestSend)
+        DateTime? latestSentAtUtc,
+        bool hasSendWithParksWithoutDatedHoursSection = true)
     {
         ParkOpeningHoursExpiredDigestProcessorTestContext context = new ParkOpeningHoursExpiredDigestProcessorTestContext();
 
@@ -326,8 +366,11 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
                 .ToList());
 
         context.DigestRepository
-            .Setup(repository => repository.GetLatestSendAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(latestSend);
+            .Setup(repository => repository.GetLatestSentAtUtcAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(latestSentAtUtc);
+        context.DigestRepository
+            .Setup(repository => repository.HasAnySendWithParksWithoutDatedHoursSectionAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(hasSendWithParksWithoutDatedHoursSection);
         context.DigestRepository
             .Setup(repository => repository.RecordSentAsync(It.IsAny<ParkOpeningHoursExpiredDigest>(), It.IsAny<CancellationToken>()))
             .Callback<ParkOpeningHoursExpiredDigest, CancellationToken>((digest, _) => context.RecordedDigest = digest)
@@ -345,15 +388,6 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
             context.NotificationService.Object,
             context.DigestRepository.Object);
         return context;
-    }
-
-    private static ParkOpeningHoursExpiredDigestLatestSend CreateLatestSend(DateTime sentAtUtc, int perimeterVersion)
-    {
-        return new ParkOpeningHoursExpiredDigestLatestSend
-        {
-            SentAtUtc = sentAtUtc,
-            PerimeterVersion = perimeterVersion,
-        };
     }
 
     private static ParkOpeningHoursScheduleSummary CreateSummary(
