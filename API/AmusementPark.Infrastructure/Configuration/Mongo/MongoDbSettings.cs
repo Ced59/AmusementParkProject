@@ -254,6 +254,8 @@ public sealed class MongoDbSettings
 
     public string ParkOpeningHoursCollectionName { get; set; } = "parkOpeningHours";
 
+    public string ParkOpeningHoursExpiredDigestsCollectionName { get; set; } = "parkOpeningHoursExpiredDigests";
+
     public string ParkPricingCollectionName { get; set; } = "parkPricing";
 
     public string StandaloneAttractionWeatherDailySnapshotsCollectionName { get; set; } =

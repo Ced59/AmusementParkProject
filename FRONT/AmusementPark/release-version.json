@@ -1,6 +1,20 @@
 {
-  "version": "6.1.33",
+  "version": "6.2.0",
   "history": [
+    {
+      "version": "6.2.0",
+      "releasedAt": "2026-12-25",
+      "labels": {
+        "fr": "Améliorations de l’administration et de la maintenance du site",
+        "en": "Site administration and maintenance improvements",
+        "de": "Verbesserungen bei Verwaltung und Wartung der Website",
+        "nl": "Verbeteringen in het beheer en onderhoud van de site",
+        "it": "Miglioramenti all’amministrazione e alla manutenzione del sito",
+        "es": "Mejoras en la administración y el mantenimiento del sitio",
+        "pl": "Ulepszenia w administracji i utrzymaniu serwisu",
+        "pt": "Melhorias na administração e manutenção do site"
+      }
+    },
     {
       "version": "6.1.33",
       "releasedAt": "2026-12-25",

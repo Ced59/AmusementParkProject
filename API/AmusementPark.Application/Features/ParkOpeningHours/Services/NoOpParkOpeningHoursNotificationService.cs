@@ -8,4 +8,9 @@ public sealed class NoOpParkOpeningHoursNotificationService : IParkOpeningHoursN
     {
         return Task.CompletedTask;
     }
+
+    public Task NotifyExpiredDigestAsync(ParkOpeningHoursExpiredDigest digest, CancellationToken cancellationToken)
+    {
+        return Task.CompletedTask;
+    }
 }

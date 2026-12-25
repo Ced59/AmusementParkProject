@@ -482,6 +482,8 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IParkWeatherNotificationService, ParkWeatherNotificationEmailService>();
         services.AddScoped<IParkOpeningHoursNotificationService, ParkOpeningHoursNotificationEmailService>();
         services.AddHostedService<ParkOpeningHoursCoverageNotificationBackgroundService>();
+        services.AddScoped<IParkOpeningHoursExpiredDigestRepository, ParkOpeningHoursExpiredDigestRepository>();
+        services.AddHostedService<ParkOpeningHoursExpiredDigestBackgroundService>();
 
         if (string.Equals(emailSettings.Mode, "Smtp", StringComparison.OrdinalIgnoreCase))
         {
