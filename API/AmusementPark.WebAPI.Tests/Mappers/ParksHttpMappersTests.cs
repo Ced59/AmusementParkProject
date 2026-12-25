@@ -155,6 +155,45 @@ public sealed class ParksHttpMappersTests
         Assert.Equal(1, dto.Unassigned?.TotalItems);
     }
 
+    [Fact]
+    public void ToHttp_WhenListResultHasCountsByCategory_ShouldExposeOrderedPositiveCounts()
+    {
+        ParkListResult result = new ParkListResult
+        {
+            Park = new Park { Id = "park-1", Name = "Example Park", IsVisible = true },
+            CountsByCategory = new Dictionary<ParkItemCategory, int>
+            {
+                [ParkItemCategory.Service] = 3,
+                [ParkItemCategory.Attraction] = 26,
+                [ParkItemCategory.Restaurant] = 0,
+                [ParkItemCategory.Hotel] = 2,
+            },
+        };
+
+        ParkDto dto = result.ToHttp();
+
+        Assert.NotNull(dto.CountsByCategory);
+        Assert.Equal(
+            new List<string> { "Attraction", "Hotel", "Service" },
+            dto.CountsByCategory!.Select(static count => count.Category).ToList());
+        Assert.Equal(
+            new List<int> { 26, 2, 3 },
+            dto.CountsByCategory.Select(static count => count.Count).ToList());
+    }
+
+    [Fact]
+    public void ToHttp_WhenListResultHasNoCountsByCategory_ShouldLeaveDtoCountsNull()
+    {
+        ParkListResult result = new ParkListResult
+        {
+            Park = new Park { Id = "park-1", Name = "Example Park", IsVisible = true },
+        };
+
+        ParkDto dto = result.ToHttp();
+
+        Assert.Null(dto.CountsByCategory);
+    }
+
     private static ParkItem CreateItem(string? zoneId, ParkItemCategory category, ParkItemType type)
     {
         return new ParkItem
