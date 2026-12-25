@@ -22,6 +22,16 @@ public sealed class EmailNotificationSettings
 
     public int OpeningHoursCoverageNotificationMinute { get; set; } = 30;
 
+    public bool OpeningHoursExpiredDigestEnabled { get; set; } = true;
+
+    public DayOfWeek OpeningHoursExpiredDigestDayOfWeek { get; set; } = DayOfWeek.Monday;
+
+    public string OpeningHoursExpiredDigestTimeZoneId { get; set; } = "Europe/Paris";
+
+    public int OpeningHoursExpiredDigestHour { get; set; } = 8;
+
+    public int OpeningHoursExpiredDigestMinute { get; set; } = 0;
+
     public static EmailNotificationSettings Bind(IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(configuration);
@@ -34,6 +44,18 @@ public sealed class EmailNotificationSettings
         if (string.IsNullOrWhiteSpace(settings.OpeningHoursCoverageNotificationTimeZoneId))
         {
             settings.OpeningHoursCoverageNotificationTimeZoneId = "Europe/Paris";
+        }
+
+        settings.OpeningHoursExpiredDigestHour = Math.Clamp(settings.OpeningHoursExpiredDigestHour, 0, 23);
+        settings.OpeningHoursExpiredDigestMinute = Math.Clamp(settings.OpeningHoursExpiredDigestMinute, 0, 59);
+        if (!Enum.IsDefined(settings.OpeningHoursExpiredDigestDayOfWeek))
+        {
+            settings.OpeningHoursExpiredDigestDayOfWeek = DayOfWeek.Monday;
+        }
+
+        if (string.IsNullOrWhiteSpace(settings.OpeningHoursExpiredDigestTimeZoneId))
+        {
+            settings.OpeningHoursExpiredDigestTimeZoneId = "Europe/Paris";
         }
 
         return settings;

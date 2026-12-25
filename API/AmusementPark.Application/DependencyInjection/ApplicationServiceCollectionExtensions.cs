@@ -152,6 +152,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddSingleton<ParkOpeningHoursCoverageSegmentBuilder>();
         services.AddSingleton<ParkOpeningHoursAdminStatusResolver>();
         services.AddScoped<ParkOpeningHoursCoverageNotificationProcessor>();
+        services.AddScoped<ParkOpeningHoursExpiredDigestProcessor>();
         services.AddSingleton<ParkOpeningHoursCalendarBuilder>();
         services.AddSingleton<ParkFitSearchParkEvaluator>();
         services.AddScoped<ParkFitCandidatePortfolioLoader>();

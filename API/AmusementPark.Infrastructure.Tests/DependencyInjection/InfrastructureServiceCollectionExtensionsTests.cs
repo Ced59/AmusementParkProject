@@ -1,12 +1,14 @@
 using AmusementPark.Application.Features.BackgroundJobs.Ports;
 using AmusementPark.Application.Features.History.Ports;
 using AmusementPark.Application.Features.LiveData.Ports;
+using AmusementPark.Application.Features.ParkOpeningHours.Ports;
 using AmusementPark.Application.Features.Passport.Ports;
 using AmusementPark.Application.Features.TechnicalStats.Ports;
 using AmusementPark.Application.Features.Watchlists.Ports;
 using AmusementPark.Infrastructure.Configuration.BackgroundJobs;
 using AmusementPark.Infrastructure.DependencyInjection;
 using AmusementPark.Infrastructure.Services.BackgroundJobs;
+using AmusementPark.Infrastructure.Services.Email;
 using AmusementPark.Infrastructure.Services.History;
 using AmusementPark.Infrastructure.Services.LiveData;
 using AmusementPark.Infrastructure.Services.Passport;
@@ -53,6 +55,25 @@ public sealed class InfrastructureServiceCollectionExtensionsTests
             services,
             static service => service.ServiceType == typeof(IHostedService)
                 && service.ImplementationType == typeof(LivePollingBackgroundService));
+    }
+
+    [Fact]
+    public void AddInfrastructure_WhenCalled_ShouldRegisterExpiredOpeningHoursDigestServices()
+    {
+        ServiceCollection services = new ServiceCollection();
+        IConfiguration configuration = new ConfigurationBuilder().Build();
+
+        services.AddInfrastructure(configuration);
+
+        ServiceDescriptor repository = Assert.Single(
+            services,
+            static service => service.ServiceType == typeof(IParkOpeningHoursExpiredDigestRepository));
+        Assert.Equal(typeof(ParkOpeningHoursExpiredDigestRepository), repository.ImplementationType);
+        Assert.Equal(ServiceLifetime.Scoped, repository.Lifetime);
+        Assert.Contains(
+            services,
+            static service => service.ServiceType == typeof(IHostedService)
+                && service.ImplementationType == typeof(ParkOpeningHoursExpiredDigestBackgroundService));
     }
 
     [Fact]
