@@ -57,7 +57,7 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
             ["park-up-to-date"] = new Park { Id = "park-up-to-date", Name = "Up To Date Park", CountryCode = "FR", IsVisible = true, Status = ParkStatus.Operating },
         };
 
-        TestContext context = CreateContext(
+        ParkOpeningHoursExpiredDigestProcessorTestContext context = CreateContext(
             new[] { expired, holed, hidden, closed, needsUpdate, upToDate, notConfigured },
             parksById,
             latestSentAtUtc: null);
@@ -85,7 +85,7 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
     [Fact]
     public async Task ProcessAsync_WhenLatestDigestIsLessThanSevenDaysOld_ShouldNotSend()
     {
-        TestContext context = CreateContext(
+        ParkOpeningHoursExpiredDigestProcessorTestContext context = CreateContext(
             Array.Empty<ParkOpeningHoursScheduleSummary>(),
             new Dictionary<string, Park>(StringComparer.Ordinal),
             latestSentAtUtc: ReferenceUtcNow.AddDays(-3));
@@ -113,7 +113,7 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
         {
             ["park-expired"] = new Park { Id = "park-expired", Name = "Expired Park", CountryCode = "FR", IsVisible = true, Status = ParkStatus.Operating },
         };
-        TestContext context = CreateContext(new[] { expired }, parksById, latestSentAtUtc: ReferenceUtcNow.AddDays(-8));
+        ParkOpeningHoursExpiredDigestProcessorTestContext context = CreateContext(new[] { expired }, parksById, latestSentAtUtc: ReferenceUtcNow.AddDays(-8));
 
         bool sent = await context.Processor.ProcessAsync(ReferenceUtcNow, CancellationToken.None);
 
@@ -134,7 +134,7 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
         {
             ["park-expired"] = park,
         };
-        TestContext context = CreateContext(new[] { expired }, parksById, latestSentAtUtc: null);
+        ParkOpeningHoursExpiredDigestProcessorTestContext context = CreateContext(new[] { expired }, parksById, latestSentAtUtc: null);
 
         bool firstSent = await context.Processor.ProcessAsync(ReferenceUtcNow, CancellationToken.None);
 
@@ -167,7 +167,7 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
         {
             ["park-up-to-date"] = new Park { Id = "park-up-to-date", Name = "Up To Date Park", CountryCode = "FR", IsVisible = true, Status = ParkStatus.Operating },
         };
-        TestContext context = CreateContext(new[] { upToDate }, parksById, latestSentAtUtc: null);
+        ParkOpeningHoursExpiredDigestProcessorTestContext context = CreateContext(new[] { upToDate }, parksById, latestSentAtUtc: null);
 
         bool sent = await context.Processor.ProcessAsync(ReferenceUtcNow, CancellationToken.None);
 
@@ -178,12 +178,12 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
             Times.Never);
     }
 
-    private static TestContext CreateContext(
+    private static ParkOpeningHoursExpiredDigestProcessorTestContext CreateContext(
         IReadOnlyCollection<ParkOpeningHoursScheduleSummary> summaries,
         IReadOnlyDictionary<string, Park> parksById,
         DateTime? latestSentAtUtc)
     {
-        TestContext context = new TestContext();
+        ParkOpeningHoursExpiredDigestProcessorTestContext context = new ParkOpeningHoursExpiredDigestProcessorTestContext();
 
         Mock<IParkOpeningHoursRepository> openingHoursRepository = new Mock<IParkOpeningHoursRepository>(MockBehavior.Strict);
         openingHoursRepository
@@ -238,16 +238,4 @@ public sealed class ParkOpeningHoursExpiredDigestProcessorTests
         };
     }
 
-    private sealed class TestContext
-    {
-        public ParkOpeningHoursExpiredDigestProcessor Processor { get; set; } = null!;
-
-        public Mock<IParkOpeningHoursExpiredDigestRepository> DigestRepository { get; } = new Mock<IParkOpeningHoursExpiredDigestRepository>(MockBehavior.Strict);
-
-        public Mock<IParkOpeningHoursNotificationService> NotificationService { get; } = new Mock<IParkOpeningHoursNotificationService>(MockBehavior.Strict);
-
-        public ParkOpeningHoursExpiredDigest? SentDigest { get; set; }
-
-        public ParkOpeningHoursExpiredDigest? RecordedDigest { get; set; }
-    }
 }
