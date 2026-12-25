@@ -7252,3 +7252,162 @@ body.design-v2 {
     }
   }
 }
+
+// --- Lot 6.1.33 — Horaires : navigation de mois sur une rangée,
+// intérieur des tuiles-jours restructuré, titre du mois qui
+// respire et audit des paddings de la page.
+// Trois retours de la recette 6.1.32 sont traités ici.
+// 1) La navigation de mois gardait la disposition mobile héritée
+// de la v1 (une seule colonne sous 760 px, boutons pleine
+// largeur) : en v2, les flèches rondes se retrouvaient chacune
+// seule sur sa rangée, la pilule « Mois actuel » entre les deux.
+// La v2 pose une seule rangée à toutes les largeurs : flèche
+// précédente, pilule centrale flexible, flèche suivante.
+// 2) Dans les tuiles, la pastille de ton, l'icône d'événement et
+// la jauge flottaient en absolu avec les cotes de la v1, pensées
+// pour un rayon de 8 px et une bordure de 1 px. Avec le rayon
+// v2 (1 rem) et la bordure de 2 px, la pastille (décalage de
+// 0,28 rem en mobile) et l'icône (0,22 rem) tombent sur la
+// courbe du coin et la chevauchent ; et la jauge, pleine largeur
+// à 0,5 rem du bas dans la même couleur que la bordure basse de
+// ton, se lisait comme une bande soudée au bord inférieur — le
+// raccourcissement devant l'icône (6.1.32) traitait la collision
+// horizontale, pas la structure. Le bouton-jour devient une
+// colonne : chaque élément a sa place réservée, la jauge rentre
+// dans le flux et s'épingle au bas de l'intérieur, raccourcie
+// devant l'icône quand elle est présente ; la pastille et
+// l'icône rentrent franchement (0,6 rem des coins), à distance
+// du trait de bordure, et le padding intérieur est unifié —
+// l'ancienne réserve basse de la jauge absolue disparaît.
+// 3) Le titre du mois collait à la navigation au-dessus et aux
+// pastilles de résumé en dessous : les écarts deviennent francs,
+// et sa première lettre passe en capitale à l'affichage dans
+// toutes les langues — le libellé produit par Intl reste
+// inchangé (légende du tableau et libellés d'écran compris).
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__nav {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__nav .app-button--ghost:nth-child(2) {
+  justify-content: center;
+  width: 100%;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__content {
+  margin-top: 0.5rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-month {
+  gap: 1.2rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-month__header {
+  gap: 0.65rem 1rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-month__header h2::first-letter {
+  text-transform: uppercase;
+}
+
+// Intérieur des tuiles : colonne, padding unifié, jauge dans le
+// flux épinglée au bas de l'intérieur de la carte.
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell {
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--short .park-opening-hours-cell,
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--standard .park-opening-hours-cell,
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--long .park-opening-hours-cell {
+  padding-bottom: 0.6rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__today,
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__selected-tag {
+  align-self: flex-start;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__gauge {
+  position: static;
+  margin-top: auto;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell:has(.park-opening-hours-cell__event) .park-opening-hours-cell__gauge {
+  margin-right: 1.35rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__tone {
+  top: 0.6rem;
+  right: 0.6rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__event {
+  right: 0.6rem;
+  bottom: 0.6rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  font-size: 0.6rem;
+}
+
+// Audit des paddings de la page : les contenus qui collaient
+// encore aux bords reçoivent les marges intérieures du système
+// (bandeau d'avertissement, carte des règles hebdomadaires,
+// pastilles de légende, panneau de détail et sa pastille de
+// statut, cartes d'information du résumé).
+body.design-v2 .park-opening-hours-page .park-opening-hours-disclaimer {
+  padding: 1.1rem 1.25rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-card {
+  padding: 1.25rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__legend span {
+  padding: 0.45rem 0.9rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail {
+  padding: 1.25rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__status {
+  padding: 0.35rem 0.75rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-summary > div {
+  padding: 1.15rem 1.25rem;
+}
+
+body.design-v2 {
+  @media (max-width: 760px) {
+    // Bas de page mobile : la page Horaires ajoutait en v1 un
+    // padding-bottom propre de 7 rem (dégagement de la barre
+    // basse d'alors), qui s'empile en v2 sur le padding partagé
+    // des pages éditoriales (48 px) et sur celui du main, alors
+    // que le dégagement de la barre basse v2 est déjà porté par
+    // le body — d'où le grand vide entre le panneau de partage
+    // et le pied de page, propre à cette page (les autres
+    // sous-pages n'ajoutent rien). Retour à la valeur partagée ;
+    // en bureau, la page n'ajoute rien et est déjà alignée.
+    .park-opening-hours-page {
+      padding-bottom: 48px;
+    }
+
+    // Tuiles mobile : même logique qu'en bureau, resserrée en
+    // largeur seulement ; la réserve basse spéciale de
+    // l'ancienne jauge absolue disparaît aussi.
+    .park-opening-hours-page .park-opening-hours-cell {
+      padding: 0.55rem 0.45rem;
+    }
+
+    .park-opening-hours-page .park-opening-hours-cell--short .park-opening-hours-cell,
+    .park-opening-hours-page .park-opening-hours-cell--standard .park-opening-hours-cell,
+    .park-opening-hours-page .park-opening-hours-cell--long .park-opening-hours-cell {
+      padding-bottom: 0.55rem;
+    }
+  }
+}

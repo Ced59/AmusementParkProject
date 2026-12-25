@@ -1,6 +1,20 @@
 {
-  "version": "6.1.32",
+  "version": "6.1.33",
   "history": [
+    {
+      "version": "6.1.33",
+      "releasedAt": "2026-12-25",
+      "labels": {
+        "fr": "Dans l’aperçu du nouveau design, la navigation du calendrier des horaires tient sur une seule ligne, chaque journée garde ses pastilles, son icône et sa jauge bien à leur place dans sa tuile, le nom du mois respire et commence par une majuscule, et les espacements de toute la page sont harmonisés",
+        "en": "In the new design preview, the opening hours calendar navigation fits on a single row, every day keeps its dots, icon and gauge neatly in place inside its tile, the month name breathes and starts with a capital letter, and the spacing across the whole page is harmonised",
+        "de": "In der Vorschau des neuen Designs passt die Navigation des Öffnungszeiten-Kalenders in eine einzige Zeile, jeder Tag behält seine Punkte, sein Symbol und seinen Balken ordentlich an ihrem Platz in der Kachel, der Monatsname wirkt luftiger und beginnt mit einem Großbuchstaben, und die Abstände auf der ganzen Seite sind harmonisiert",
+        "nl": "In de preview van het nieuwe ontwerp past de navigatie van de openingsurenkalender op één enkele rij, elke dag houdt zijn punten, pictogram en balk netjes op hun plaats in de tegel, de maandnaam oogt luchtiger en begint met een hoofdletter, en de afstanden op de hele pagina zijn geharmoniseerd",
+        "it": "Nell’anteprima del nuovo design, la navigazione del calendario degli orari sta su un’unica riga, ogni giornata tiene i suoi punti, la sua icona e la sua barra ben al loro posto nella tessera, il nome del mese respira e inizia con una maiuscola, e le spaziature di tutta la pagina sono armonizzate",
+        "es": "En la vista previa del nuevo diseño, la navegación del calendario de horarios cabe en una sola fila, cada día mantiene sus puntos, su icono y su barra bien en su sitio dentro de su baldosa, el nombre del mes respira y empieza con mayúscula, y los espaciados de toda la página quedan armonizados",
+        "pl": "W podglądzie nowego projektu nawigacja kalendarza godzin otwarcia mieści się w jednym wierszu, każdy dzień trzyma swoje kropki, ikonę i pasek porządnie na miejscu w kafelku, nazwa miesiąca zyskuje oddech i zaczyna się wielką literą, a odstępy na całej stronie są ujednolicone",
+        "pt": "Na pré-visualização do novo design, a navegação do calendário de horários cabe numa única linha, cada dia mantém os seus pontos, o seu ícone e a sua barra bem no lugar dentro do mosaico, o nome do mês respira e começa com maiúscula, e os espaçamentos de toda a página ficam harmonizados"
+      }
+    },
     {
       "version": "6.1.32",
       "releasedAt": "2026-12-24",

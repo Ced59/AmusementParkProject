@@ -1085,3 +1085,64 @@ test('lot 6.1.32 hours spotlight card, calendar overlap fixes and summary cards'
   assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-summary > div \{\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface\);\s*box-shadow: var\(--v2-shadow-card\);/);
   assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-summary span \{\s*color: var\(--v2-text-muted\);\s*font-family: var\(--v2-font-display\);\s*font-weight: 600;/);
 });
+
+test('lot 6.1.33 hours: month navigation on one row, tile interior restructured, month title breathes, page paddings audited', () => {
+  // The month navigation keeps the v1 mobile stacking (one
+  // column, full-width buttons) no more: one row at every width —
+  // round previous arrow, flexible current-month pill centred,
+  // round next arrow.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__nav \{\s*grid-template-columns: auto minmax\(0, 1fr\) auto;\s*align-items: center;\s*gap: 0\.75rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__nav \.app-button--ghost:nth-child\(2\) \{\s*justify-content: center;\s*width: 100%;/);
+
+  // The month title breathes: air above the month block, between
+  // the title and its summary pills, and between the header and
+  // the grid; its first letter is capitalised at display time in
+  // every language (the Intl label itself is untouched).
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__content \{\s*margin-top: 0\.5rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-month \{\s*gap: 1\.2rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-month__header \{\s*gap: 0\.65rem 1rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-month__header h2::first-letter \{\s*text-transform: uppercase;/);
+
+  // Tile interior restructured: the day button becomes a column
+  // with one unified padding, the old absolute-gauge bottom
+  // reserve is neutralised, and the gauge joins the flow, pinned
+  // to the bottom of the tile interior and shortened in front of
+  // the event icon when one is present — nothing is positioned
+  // over the tile border anymore.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell \{\s*display: flex;\s*flex-direction: column;\s*padding: 0\.6rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--short \.park-opening-hours-cell,\s*body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--standard \.park-opening-hours-cell,\s*body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--long \.park-opening-hours-cell \{\s*padding-bottom: 0\.6rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell__today,\s*body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell__selected-tag \{\s*align-self: flex-start;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell__gauge \{\s*position: static;\s*margin-top: auto;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell:has\(\.park-opening-hours-cell__event\) \.park-opening-hours-cell__gauge \{\s*margin-right: 1\.35rem;/);
+
+  // The tone dot and the event icon move frankly inside the
+  // tile (0.6rem from the corners): with the v2 radius (1rem)
+  // and 2px border, the v1 offsets (0.28rem / 0.22rem on mobile)
+  // dropped them on the corner curve, straddling the border.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell__tone \{\s*top: 0\.6rem;\s*right: 0\.6rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell__event \{\s*right: 0\.6rem;\s*bottom: 0\.6rem;\s*width: 1\.1rem;\s*height: 1\.1rem;/);
+
+  // Padding audit across the page: disclaimer strip, weekly
+  // rules card, legend chips, day detail panel and its status
+  // pill, summary information cards.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-disclaimer \{\s*padding: 1\.1rem 1\.25rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-card \{\s*padding: 1\.25rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__legend span \{\s*padding: 0\.45rem 0\.9rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-day-detail \{\s*padding: 1\.25rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-day-detail__status \{\s*padding: 0\.35rem 0\.75rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-summary > div \{\s*padding: 1\.15rem 1\.25rem;/);
+
+  // Mobile tiles follow the same logic, narrower on the sides
+  // only, and the old absolute-gauge reserve disappears there
+  // too.
+  assert.match(designStyles, /\.park-opening-hours-page \.park-opening-hours-cell \{\s*padding: 0\.55rem 0\.45rem;/);
+
+  // Page bottom on mobile: the hours page was the only subpage
+  // adding its own v1 padding-bottom (7rem, the old bottom-nav
+  // clearance), stacked in v2 over the shared editorial padding
+  // (48px) and the main padding while the v2 bottom-nav
+  // clearance already lives on the body — a page-specific void
+  // before the footer. Back to the shared value.
+  assert.match(designStyles, /\.park-opening-hours-page \{\s*padding-bottom: 48px;/);
+  assert.match(designStyles, /\.park-opening-hours-page \.park-opening-hours-cell--long \.park-opening-hours-cell \{\s*padding-bottom: 0\.55rem;/);
+});
