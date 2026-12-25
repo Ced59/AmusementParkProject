@@ -115,17 +115,59 @@ public sealed class ParkOpeningHoursNotificationEmailServiceTests
 
         Assert.NotNull(message);
         Assert.Equal("admin@amusement-parks.fun", message!.To);
+        // Le moteur de template encode le HTML avec WebUtility.HtmlEncode : les accents
+        // y deviennent des entités numériques (&#233; pour é, &#232; pour è). Les
+        // assertions HTML ci-dessous utilisent donc ces formes encodées ; le texte
+        // brut, lui, conserve les accents tels quels.
         Assert.Contains("Parc Exemple (FR)", message.HtmlBody);
-        Assert.Contains("Aucun horaire daté", message.HtmlBody);
+        Assert.Contains("Aucun horaire dat&#233;", message.HtmlBody);
         Assert.Contains("Parc &lt;Hebdo&gt; (FR)", message.HtmlBody);
         Assert.DoesNotContain("Parc <Hebdo>", message.HtmlBody);
-        Assert.Contains("Règle hebdomadaire seule", message.HtmlBody);
+        Assert.Contains("R&#232;gle hebdomadaire seule", message.HtmlBody);
         Assert.Contains("Parc Vide (BE)", message.HtmlBody);
-        Assert.Contains("Aucun horaire renseigné", message.HtmlBody);
+        Assert.Contains("Aucun horaire renseign&#233;", message.HtmlBody);
         Assert.NotNull(message.TextBody);
         Assert.Contains("Aucun horaire daté", message.TextBody);
         Assert.Contains("Parc <Hebdo> (FR) : Règle hebdomadaire seule", message.TextBody);
         Assert.Contains("Parc Vide (BE) : Aucun horaire renseigné", message.TextBody);
+        emailSender.VerifyAll();
+    }
+
+    [Fact]
+    public async Task NotifyExpiredDigestAsync_WhenOnlyMissingHoursParks_ShouldSend()
+    {
+        EmailMessage? message = null;
+        Mock<IEmailSender> emailSender = new Mock<IEmailSender>(MockBehavior.Strict);
+        emailSender
+            .Setup(sender => sender.SendAsync(It.IsAny<EmailMessage>(), It.IsAny<CancellationToken>()))
+            .Callback<EmailMessage, CancellationToken>((captured, _) => message = captured)
+            .Returns(Task.CompletedTask);
+        ParkOpeningHoursNotificationEmailService service = CreateService(emailSender.Object, digestEnabled: true);
+
+        ParkOpeningHoursExpiredDigest digest = new ParkOpeningHoursExpiredDigest
+        {
+            SentAtUtc = new DateTime(2026, 12, 21, 8, 0, 0, DateTimeKind.Utc),
+            Parks = Array.Empty<ParkOpeningHoursExpiredDigestEntry>(),
+            ParksWithoutDatedHours = new[]
+            {
+                new ParkOpeningHoursExpiredDigestMissingHoursEntry
+                {
+                    ParkId = "park-1",
+                    ParkName = "Parc Sans Dates",
+                    CountryCode = "FR",
+                    Kind = ParkOpeningHoursMissingHoursKind.None,
+                },
+            },
+        };
+
+        await service.NotifyExpiredDigestAsync(digest, CancellationToken.None);
+
+        Assert.NotNull(message);
+        Assert.Contains("Récapitulatif hebdomadaire des horaires expirés", message!.Subject);
+        Assert.Contains("Aucun horaire dat&#233;", message.HtmlBody);
+        Assert.Contains("Parc Sans Dates (FR)", message.HtmlBody);
+        Assert.NotNull(message.TextBody);
+        Assert.Contains("Parc Sans Dates (FR) : Aucun horaire renseigné", message.TextBody);
         emailSender.VerifyAll();
     }
 
