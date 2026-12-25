@@ -41,7 +41,7 @@ public sealed class ParkOpeningHoursExpiredDigestProcessor
         }
 
         IReadOnlyCollection<ParkOpeningHoursExpiredDigestEntry> entries = await this.BuildEntriesAsync(utcNow, cancellationToken);
-        IReadOnlyCollection<ParkOpeningHoursExpiredDigestMissingHoursEntry> missingHoursEntries = Array.Empty<ParkOpeningHoursExpiredDigestMissingHoursEntry>(); // BISECT TEMPORAIRE (à retirer)
+        IReadOnlyCollection<ParkOpeningHoursExpiredDigestMissingHoursEntry> missingHoursEntries = await this.BuildMissingHoursEntriesAsync(utcNow, cancellationToken);
         if (entries.Count == 0 && missingHoursEntries.Count == 0)
         {
             return false;
@@ -67,8 +67,11 @@ public sealed class ParkOpeningHoursExpiredDigestProcessor
             return false;
         }
 
-        // BISECT TEMPORAIRE (à retirer) : sémantique de garde 6.2.0 pure.
-        return true;
+        // One-shot migration tied to the 6.2.1 perimeter fix: a recent send that predates
+        // the "no dated hours" section must not suppress the first corrected digest.
+        // Once a corrected send is recorded, this returns true forever and only the
+        // weekly cadence and the minimum interval govern, as in 6.2.0.
+        return await this.digestRepository.HasAnySendWithParksWithoutDatedHoursSectionAsync(cancellationToken);
     }
 
     private async Task<IReadOnlyCollection<ParkOpeningHoursExpiredDigestMissingHoursEntry>> BuildMissingHoursEntriesAsync(DateTime utcNow, CancellationToken cancellationToken)
