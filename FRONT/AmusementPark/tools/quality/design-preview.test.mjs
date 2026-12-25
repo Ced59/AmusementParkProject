@@ -657,7 +657,168 @@ test('home 6.1.24 extensions: v2 drops the spotlight and its API call, mobile ra
   assert.match(designStyles, /\.home-page \.home-carousel-dots__dot--active \{\s*background: var\(--v2-coral\);/);
 });
 
-test('lot 6.1.28: the parks list card shows its category counters only in v2', () => {
+test('lot 4 skins the eleven park subpages in the v2 scope', () => {
+  // Shared building blocks first: buttons, kickers and the subpage
+  // hero on every subpage scope of this lot.
+  for (const scope of [
+    '.park-zones-page',
+    '.park-zone-page',
+    '.park-items-page',
+    '.park-images-page',
+    '.park-map-page',
+    '.park-weather-page',
+    '.park-opening-hours-page',
+    '.park-pricing-page',
+    'app-park-videos-page',
+    'app-park-video-page',
+    '.comments-page--park'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${scope} .app-button--primary`), `missing v2 primary button rule: ${scope}`);
+    assert.ok(designStyles.includes(`body.design-v2 ${scope} .app-kicker`), `missing v2 kicker rule: ${scope}`);
+  }
+
+  // The shared subpage hero is skinned through the page roots of this
+  // lot only, never globally: the history heroes (lot 6) and the item
+  // images hero (lot 5) reuse the component and keep the v1 skin.
+  for (const heroScope of [
+    '.park-zones-page',
+    '.park-items-page',
+    '.park-images-page',
+    '.park-map-page',
+    '.park-weather-page',
+    '.park-opening-hours-page',
+    '.park-pricing-page',
+    'app-park-videos-page',
+    '.comments-page--park'
+  ]) {
+    assert.ok(
+      designStyles.includes(`body.design-v2 ${heroScope} .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content h1`),
+      `missing v2 subpage hero title rule: ${heroScope}`
+    );
+  }
+  const globalHero = designStyles
+    .split('\n')
+    .filter((line) => /^\S.*\{\s*$/.test(line))
+    .map((line) => line.trim())
+    .filter((selector) => selector.startsWith('body.design-v2 .park-subpage-hero-banner'));
+  assert.deepEqual(globalHero, []);
+
+  // Zones and zone: ticket cards, the zone hero panel, stat stubs and
+  // the Leaflet treatment.
+  for (const zoneSelector of [
+    '.park-zones-page .zone-card',
+    '.park-zones-page .zones-search__field',
+    '.park-zone-page .zone-hero',
+    '.park-zone-page .app-stat-card',
+    '.park-zone-page .zone-map'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${zoneSelector}`), `missing v2 zone rule: ${zoneSelector}`);
+  }
+  assert.ok(designStyles.includes('body.design-v2:not(.light-mode) .park-zone-page .leaflet-tile-pane'));
+  assert.ok(designStyles.includes('body.design-v2.light-mode .park-map-page .leaflet-tile-pane'));
+
+  // Items: workbench, shared search panel, item cards and pagination.
+  for (const itemsSelector of [
+    '.park-items-page .results-workbench',
+    '.park-items-page .app-search-panel',
+    '.park-items-page .ui-item-card',
+    '.park-zone-page .ui-item-card',
+    '.park-items-page .app-pagination .p-paginator'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${itemsSelector}`), `missing v2 items rule: ${itemsSelector}`);
+  }
+
+  // Images and map: segmented tabs, the photo carousel scoped to the
+  // park images page, official map cards and the items map panel.
+  for (const mediaSelector of [
+    '.park-images-page .ui-segmented-tabs__tab.is-active',
+    '.park-images-page .photo-carousel-panel',
+    '.park-images-page .photo-carousel-axis--active',
+    '.park-map-page .official-map-card',
+    '.park-map-page .park-items-map'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${mediaSelector}`), `missing v2 media rule: ${mediaSelector}`);
+  }
+
+  // Weather and opening hours: board and chart inks, weekly card,
+  // calendar tones and the day detail.
+  for (const practicalSelector of [
+    '.park-weather-page .park-weather-board',
+    '.park-weather-page .park-weather-chart__line--max',
+    '.park-opening-hours-page .park-opening-hours-card',
+    '.park-opening-hours-page .park-opening-hours-cell--selected',
+    '.park-opening-hours-page .park-opening-hours-day-detail'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${practicalSelector}`), `missing v2 practical rule: ${practicalSelector}`);
+  }
+
+  // Pricing: breadcrumb pills, price ticket cards and history chart.
+  for (const pricingSelector of [
+    '.park-pricing-page .park-pricing-breadcrumb a',
+    '.park-pricing-page .park-price-card',
+    '.park-pricing-page .park-pricing-history-chart__line--gate'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${pricingSelector}`), `missing v2 pricing rule: ${pricingSelector}`);
+  }
+
+  // Videos: the shared views are scoped by the park page hosts, so
+  // the item video pages (lot 5) keep the v1 skin.
+  for (const videoSelector of [
+    'app-park-videos-page .public-video-list__tab.is-active',
+    'app-park-videos-page .public-video-card',
+    'app-park-video-page .public-video-watch__header',
+    'app-park-video-page .public-video-watch__nav'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${videoSelector}`), `missing v2 video rule: ${videoSelector}`);
+  }
+  const itemVideoRules = designStyles
+    .split('\n')
+    .filter((line) => /^\S.*\{\s*$/.test(line))
+    .map((line) => line.trim())
+    .filter((selector) => selector.includes('app-park-item-video'));
+  assert.deepEqual(itemVideoRules, []);
+
+  // Comments: the shared page is isolated by the park-only marker
+  // class, bound in the template from the thread target; no v2 rule
+  // may target the bare comments page (item comments, lot 5).
+  const commentsTemplate = readFileSync(
+    resolve(frontRoot, 'src/app/features/public/comments/pages/comments-page.component.html'),
+    'utf8'
+  );
+  assert.ok(commentsTemplate.includes(`[class.comments-page--park]="currentThread.targetType === 'Park'"`));
+  for (const commentSelector of [
+    '.comments-page--park .comment-editor',
+    '.comments-page--park .comment-card',
+    '.comments-page--park .comment-card--official'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${commentSelector}`), `missing v2 comment rule: ${commentSelector}`);
+  }
+  const bareComments = designStyles
+    .split('\n')
+    .filter((line) => /^\S.*\{\s*$/.test(line))
+    .map((line) => line.trim())
+    .filter((selector) => selector.includes('.comments-page') && !selector.includes('.comments-page--park'));
+  assert.deepEqual(bareComments, []);
+
+  // The share panel treatment reaches every subpage that renders it
+  // (the pricing page renders none).
+  for (const shareScope of [
+    '.park-zones-page',
+    '.park-zone-page',
+    '.park-items-page',
+    '.park-images-page',
+    '.park-map-page',
+    '.park-weather-page',
+    '.park-opening-hours-page',
+    'app-park-videos-page',
+    'app-park-video-page',
+    '.comments-page--park'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${shareScope} .public-share-panel,`), `missing v2 share panel rule: ${shareScope}`);
+  }
+});
+
+test('lot 6.2.2: the parks list card shows its category counters only in v2', () => {
   const cardStyles = readFileSync(resolve(frontRoot, 'src/styles/_cards.scss'), 'utf8');
   const cardTemplate = readFileSync(
     resolve(frontRoot, 'src/app/ui/cards/park-card/ui-park-card.component.html'),
@@ -697,4 +858,321 @@ test('every v2 style rule is scoped under the design-v2 class', () => {
     assert.ok(selector.startsWith('body.design-v2'), `unscoped v2 selector: ${selector}`);
   }
   assert.match(stylesEntry, /@use "styles\/design-v2";/);
+});
+test('lot 6.1.27 corrective: park card detail blocks repainted, coordinates leave the list card', () => {
+  const parkCardTemplate = readFileSync(
+    resolve(frontRoot, 'src/app/ui/cards/park-card/ui-park-card.component.html'),
+    'utf8',
+  );
+
+  // The detail blocks (address, distance, travel time) kept the v1
+  // block paint through lots 2 and 3: the v2 file repainted the card,
+  // its labels and its footer, never the blocks themselves. They now
+  // take the v2 surface, line and radius in the three card scopes,
+  // and their value ink follows the v2 text color.
+  assert.match(designStyles, /body\.design-v2 \.home-page \.ui-park-card__detail,\s*body\.design-v2 \.parks-page \.ui-park-card__detail,\s*body\.design-v2 \.park-detail \.ui-park-card__detail \{\s*padding: 0\.85rem 0\.95rem;\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.home-page \.ui-park-card__detail strong,\s*body\.design-v2 \.parks-page \.ui-park-card__detail strong,\s*body\.design-v2 \.park-detail \.ui-park-card__detail strong \{\s*color: var\(--v2-text\);/);
+
+  // Raw GPS coordinates leave the parks list card in v2 only: the
+  // block carries its own modifier class (no v1 rule uses it, so v1
+  // renders exactly as before) and the hide rule is scoped to the
+  // parks page root alone — park detail keeps the block.
+  assert.ok(parkCardTemplate.includes('ui-park-card__detail ui-park-card__detail--coordinates'));
+  assert.match(designStyles, /body\.design-v2 \.parks-page \.ui-park-card__detail--coordinates \{\s*display: none;/);
+  assert.ok(!designStyles.includes('.park-detail .ui-park-card__detail--coordinates'));
+  assert.ok(!designStyles.includes('.home-page .ui-park-card__detail--coordinates'));
+
+  // Same shared v1 block rule, adjacent surfaces: the distance panel
+  // metrics inside the park detail nearby section and the fact pills
+  // inside the manufacturer card are repainted with their hosts.
+  assert.match(designStyles, /body\.design-v2 \.park-detail \.app-distance-panel__metric \{\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.manufacturers-page \.manufacturer-card__facts span \{\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-pill\);/);
+
+  // Mobile bottom navigation (lot 1 shell): the v2 active rule only
+  // repainted the ink and the icon pill, so the v1 active background
+  // (old surface block) and orange top rule showed behind the pill.
+  // The active item now sits on the bar surface; no v1 hover or
+  // focus background exists on these items to migrate.
+  assert.match(designStyles, /body\.design-v2 \.app-mobile-bottom-nav__item\.active \{\s*color: var\(--v2-text\);\s*font-weight: 700;\s*background: transparent;\s*border-top-color: transparent;/);
+});
+
+test('every v2 style rule is scoped under the design-v2 class', () => {
+  const topLevelSelectors = designStyles
+    .split('\n')
+    .filter((line) => /^\S.*\{\s*$/.test(line))
+    .map((line) => line.trim());
+  assert.ok(topLevelSelectors.length > 0);
+  for (const selector of topLevelSelectors) {
+    assert.ok(selector.startsWith('body.design-v2'), `unscoped v2 selector: ${selector}`);
+  }
+  assert.match(stylesEntry, /@use "styles\/design-v2";/);
+});
+
+test('lot 6.1.29 corrective: trail band repainted, breadcrumb pills breathe, mobile footer gap, home stats on one line', () => {
+  // Point 1 — the park trail band: lot 1 repainted the pills but
+  // never the band, which kept the v1 topbar paint (the old
+  // theme's near-black green in the dark theme). The band now
+  // takes the v2 page background and the v2 line.
+  assert.match(designStyles, /body\.design-v2 \.app-public-park-trail \{\s*background: var\(--v2-bg\);\s*border-bottom-color: var\(--v2-line\);/);
+
+  // Point 2 — breadcrumb pills: the v1 trail items carry no
+  // inline padding (0.35rem 0), so the v2 pill border hugged the
+  // label. The trail pills and the in-page breadcrumb pills of
+  // the pricing and comments pages take the badge padding.
+  assert.match(designStyles, /body\.design-v2 \.app-public-park-trail__item \{\s*padding: 0\.45rem 1rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-pricing-page \.park-pricing-breadcrumb a,\s*body\.design-v2 \.park-pricing-page \.park-pricing-breadcrumb \[aria-current="page"\],\s*body\.design-v2 \.comments-page--park \.comments-breadcrumb a,\s*body\.design-v2 \.comments-page--park \.comments-breadcrumb span \{\s*padding: 0\.45rem 1rem;/);
+
+  // Point 3 — mobile footer gap: the v1 mobile main margin (a
+  // bottom-navigation clearance parked before the footer) no
+  // longer stacks with the v2 main bottom padding; the real
+  // end-of-page clearance stays on the v1 body bottom padding,
+  // which this lot does not touch.
+  assert.match(designStyles, /@media \(max-width: 680px\) \{\s*\.app-public-layout__main \{\s*margin-bottom: 0;\s*padding-block-end: 2rem;/);
+
+  // Point 4 — home hero stats: the stats row is a size container
+  // and the three cards share one fluid value size and one fluid
+  // label size (container units), capped at the previous sizes
+  // so the desktop rendering is unchanged; neither wraps.
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-hero__stats \{\s*container-type: inline-size;/);
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-hero-stat strong \{\s*font-size: clamp\(1\.05rem, 6\.5cqw, 1\.6rem\);\s*white-space: nowrap;\s*overflow-wrap: normal;/);
+  assert.match(designStyles, /body\.design-v2 \.home-page \.home-hero-stat span \{\s*font-size: clamp\(0\.5rem, 2\.2cqw, 0\.625rem\);\s*white-space: nowrap;\s*overflow-wrap: normal;/);
+  assert.match(designStyles, /@media \(max-width: 680px\) \{\s*\.home-page \.home-hero-stat \{\s*padding-inline: 0\.75rem;/);
+});
+
+test('lot 6.1.29 redesign: the calendar day button becomes the card, one heat scale, weather curves glow', () => {
+  // Calendar: the tone and state classes sit on the table cell
+  // while the button inside carried the lot 4 paint, so the
+  // selected fill and the tone bars stayed hidden behind the
+  // button and the tone dots kept their v1 colours. The cell is
+  // now a transparent slot and every state is painted on the
+  // button itself, with a hover lift and a press feedback.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-month__table td \{\s*border-color: transparent;\s*background: transparent;\s*outline: none;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell \{\s*border: 2px solid var\(--v2-line\);\s*border-bottom: 4px solid var\(--v2-cell-tone, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell:hover \{\s*transform: translateY\(-2px\);/);
+
+  // One heat scale everywhere: short = sky, standard = sun,
+  // long = coral, closed = hollow and quiet — legend dots, cell
+  // tone dots and the cells' bottom bar all read the same way.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--short \{\s*--v2-cell-tone: var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--standard \{\s*--v2-cell-tone: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--long \{\s*--v2-cell-tone: var\(--v2-coral\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-legend-dot--standard \{\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-legend-dot--long \{\s*background: var\(--v2-coral\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--closed \.park-opening-hours-cell__tone \{\s*background: transparent;\s*border: 2px solid var\(--v2-line\);/);
+
+  // Today takes a sun ring on the button and the selected day
+  // takes the sun fill itself, its today pill flipped to night.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--today \.park-opening-hours-cell \{\s*border-color: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--selected \.park-opening-hours-cell \{\s*background: var\(--v2-sun\);\s*border-color: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--selected \.park-opening-hours-cell__today \{\s*background: var\(--v2-night\);/);
+
+  // Month navigation and legend become surfaced pills and chips;
+  // the day detail follows the selection with a sun top rule.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__nav \.app-button--ghost \{\s*background: var\(--v2-surface\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__legend span \{\s*padding: 0\.3rem 0\.75rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-day-detail \{\s*border-top: 4px solid var\(--v2-sun\);/);
+
+  // Weather curves: thicker glowing lines, larger points that
+  // grow on hover, larger values, a lighter grid; the matrix
+  // values return to full ink with a zebra wash, and the board
+  // legend and history take the same pill and zebra language.
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__line \{\s*stroke-width: 5;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__line--max \{\s*filter: drop-shadow\(0 4px 8px color-mix\(in srgb, var\(--v2-coral\) 40%, transparent\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__point \{\s*r: 6px;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__point:hover \{\s*r: 8px;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__grid line \{\s*stroke-opacity: 0\.38;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__cell \{\s*color: var\(--v2-text\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__row:nth-child\(even\) \{\s*background: color-mix\(in srgb, var\(--v2-surface-2\) 45%, transparent\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-board__legend-item \{\s*padding: 0\.32rem 0\.8rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-history__summary:hover \{\s*background: var\(--v2-surface-2\);/);
+});
+
+test('lot 6.1.30 weather redesign: sky featured panel, filled smooth curves, reading bubble, day cards, history cards', () => {
+  // The board becomes a plain stack: the featured day is its own
+  // sky-gradient panel and the chart is its own card.
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-board--v2 \{\s*padding: 0;\s*overflow: visible;\s*border: 0;\s*background: transparent;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-board__summary--panel \{\s*padding: 1\.4rem;\s*border: 2px solid var\(--v2-night\);\s*border-radius: var\(--v2-radius-lg\);\s*background: linear-gradient\(120deg, color-mix\(in srgb, var\(--v2-sky\) 45%, var\(--v2-night\)\), var\(--v2-sky\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-board__chip \{\s*padding: 0\.42rem 0\.8rem;\s*border: 1\.5px solid rgba\(255, 255, 255, 0\.45\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-board--v2 \.park-weather-chart-scroll \{\s*padding: 1rem 0\.85rem 0\.7rem;\s*border: 2px solid var\(--v2-line\);/);
+
+  // Gradient fills under the smoothed curves: coral for the max
+  // series, sky for the min series, fading to almost nothing.
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__area--max \{\s*fill: url\("#park-weather-fill-max"\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__area--min \{\s*fill: url\("#park-weather-fill-min"\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__fill-stop--max-start \{\s*stop-color: var\(--v2-coral\);\s*stop-opacity: 0\.38;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__fill-stop--min-start \{\s*stop-color: var\(--v2-sky\);\s*stop-opacity: 0\.34;/);
+
+  // Interactive reading: dashed selection line, rings on the
+  // selected points, sun bubble anchored on the curves.
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__selection-line \{\s*stroke: var\(--v2-text-muted\);\s*stroke-width: 2;\s*stroke-dasharray: 3 5;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__ring \{\s*fill: none;\s*stroke-width: 2\.5;\s*opacity: 0\.55;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__point--selected \{\s*r: 7px;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__bubble-box \{\s*fill: var\(--v2-sun\);\s*stroke: var\(--v2-night\);\s*stroke-width: 2;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-chart__day-label--selected \{\s*fill: var\(--v2-text\);\s*font-weight: 900;/);
+
+  // The 7-day row is a row of cards aligned on the chart columns;
+  // the selected day takes the full sun fill and today is tagged.
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-days \{\s*display: grid;\s*grid-template-columns: repeat\(var\(--weather-day-count, 7\), var\(--weather-day-width\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-day--selected \{\s*border-color: var\(--v2-night\);\s*background: var\(--v2-sun\);\s*color: var\(--v2-on-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-day__today \{\s*position: absolute;\s*top: -0\.55rem;/);
+
+  // Historical comparisons become cards with a signed delta chip:
+  // coral when the forecast day is warmer, sky when it is colder.
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-history-cards \{\s*display: grid;\s*grid-template-columns: repeat\(auto-fit, minmax\(13rem, 1fr\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-history-card__delta \{\s*position: absolute;\s*top: 0\.9rem;\s*right: 0\.9rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-history-card__delta--up \{\s*background: var\(--v2-coral\);\s*color: var\(--v2-on-coral\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-history-card__delta--down \{\s*background: var\(--v2-sky\);\s*color: var\(--v2-night\);/);
+});
+
+test('lot 6.1.30 weather regression: the temperature wrapper spans the summary grid from the 720px two-column switch', () => {
+  // The component switches the board summary to two columns at
+  // 720px; the temperature used to span that grid itself, but it is
+  // now nested in the .park-weather-board__temps wrapper. The
+  // wrapper must take the full-row placement at the same 720px
+  // width, otherwise it is auto-placed in the first column, widens
+  // it and squeezes the park name, condition and chips.
+  const mediaStart = designStyles.indexOf('@media (max-width: 720px)');
+  assert.ok(mediaStart >= 0, 'the v2 styles must carry a 720px block for the weather board summary');
+  const mediaBody = designStyles.slice(mediaStart, mediaStart + 700);
+  assert.match(mediaBody, /\.park-weather-page \.park-weather-board__temps \{\s*grid-column: 1 \/ -1;/);
+});
+
+test('lot 6.1.30 calendar redesign: summary pills, round month arrows, duration gauges, deployed detail', () => {
+  // The selected day detail deploys under the grid, full width.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__content \{\s*grid-template-columns: minmax\(0, 1fr\);/);
+
+  // Month summary as two pills: sun for open days, quiet ghost
+  // for closed days.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-month__pill--open \{\s*background: var\(--v2-sun\);\s*color: var\(--v2-on-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-month__pill--closed \{\s*border-color: var\(--v2-line\);\s*background: var\(--v2-surface-2\);/);
+
+  // Previous / next month become round icon buttons; their text
+  // label is only visually hidden (screen readers keep it).
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__nav \.app-button--ghost:first-child,\s*body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__nav \.app-button--ghost:last-child \{\s*position: relative;\s*justify-content: center;\s*width: 2\.875rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__nav \.app-button--ghost:first-child > span,\s*body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__nav \.app-button--ghost:last-child > span \{\s*position: absolute;\s*width: 1px;\s*height: 1px;/);
+
+  // Duration gauge at the bottom of each open tile, filled with
+  // the day tone; on the selected (sun) tile the fill turns to ink.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell__gauge \{\s*position: absolute;\s*right: 0\.55rem;\s*bottom: 0\.5rem;\s*left: 0\.55rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell__gauge-fill \{\s*display: block;\s*height: 100%;\s*border-radius: var\(--v2-radius-pill\);\s*background: var\(--v2-cell-tone, var\(--v2-sun\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--selected \.park-opening-hours-cell__gauge-fill \{\s*background: var\(--v2-on-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell__selected-tag \{\s*justify-self: start;\s*padding: 0\.12rem 0\.5rem;/);
+
+  // Today: thick sun ring on the tile.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--today \.park-opening-hours-cell \{\s*border-width: 3px;/);
+
+  // Detailed gauge in the deployed day panel, tone-coloured,
+  // with its opening / duration / closing labels.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-day-detail__gauge-track \{\s*display: block;\s*height: 16px;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-day-detail__gauge-fill--short \{\s*background: var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-day-detail__gauge-fill--long \{\s*background: var\(--v2-coral\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-day-detail__gauge-labels strong \{\s*color: var\(--v2-text\);\s*font-family: var\(--v2-font-display\);/);
+
+  // The tone legend becomes the gauge legend: bar samples.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-legend-dot \{\s*width: 2\.125rem;\s*height: 9px;\s*border-radius: var\(--v2-radius-pill\);/);
+
+  // Narrow mobile: the today pill shrinks to a sun dot next to
+  // the day number and the selected tag disappears.
+  assert.match(designStyles, /\.park-opening-hours-cell--today \.park-opening-hours-cell__date::after \{\s*display: inline-block;\s*width: 8px;\s*height: 8px;/);
+  assert.match(designStyles, /\.park-opening-hours-cell__selected-tag \{\s*display: none;/);
+});
+
+test('lot 6.1.32 hours spotlight card, calendar overlap fixes and summary cards', () => {
+  // The featured today / tomorrow card joins the weather panel
+  // family: sky gradient, night border, one panel per day, and a
+  // lone day spans the whole card.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-spotlight \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);\s*gap: 1rem;\s*padding: 1\.4rem;\s*border: 2px solid var\(--v2-night\);\s*border-radius: var\(--v2-radius-lg\);\s*background: linear-gradient\(120deg, color-mix\(in srgb, var\(--v2-sky\) 45%, var\(--v2-night\)\), var\(--v2-sky\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-spotlight__day \{\s*display: grid;\s*align-content: start;\s*gap: 0\.55rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-spotlight__day:only-child \{\s*grid-column: 1 \/ -1;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-spotlight__status--open \{\s*border-color: var\(--v2-night\);\s*background: var\(--v2-sun\);\s*color: var\(--v2-on-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-spotlight__gauge-fill \{\s*display: block;\s*height: 100%;\s*border-radius: var\(--v2-radius-pill\);\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-spotlight__gauge-fill--short \{\s*background: var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-spotlight__gauge-fill--long \{\s*background: var\(--v2-coral\);/);
+
+  // Overlap fix 1: the lot 4 inset shadow on the table cells is
+  // cleared, so no tone strip paints under the button-card anymore.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-month__table td \{\s*box-shadow: none;/);
+
+  // Overlap fix 2: on days carrying an event icon, the tile gauge
+  // stops before the icon instead of running underneath it.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell:has\(\.park-opening-hours-cell__event\) \.park-opening-hours-cell__gauge \{\s*right: 1\.85rem;/);
+
+  // Overlap fix 3: the detailed gauge labels become a
+  // 1fr / auto / 1fr grid and the centre label never wraps.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-day-detail__gauge-labels \{\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\) auto minmax\(0, 1fr\);\s*align-items: start;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-day-detail__gauge-labels strong \{\s*white-space: nowrap;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-day-detail__gauge-labels span:last-child \{\s*text-align: right;/);
+
+  // Mobile air: taller tiles, wider row spacing, deeper gauge
+  // reserve; the spotlight stacks its two days.
+  assert.match(designStyles, /\.park-opening-hours-page \.park-opening-hours-month__table \{\s*border-spacing: 0\.28rem 0\.45rem;/);
+  assert.match(designStyles, /\.park-opening-hours-page \.park-opening-hours-cell \{\s*min-height: 5\.4rem;/);
+  assert.match(designStyles, /\.park-opening-hours-page \.park-opening-hours-spotlight \{\s*grid-template-columns: minmax\(0, 1fr\);\s*padding: 1rem;/);
+
+  // The bottom information blocks become individual v2 cards; the
+  // summary section itself is no longer a painted block.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-summary \{\s*border: 0;\s*background: transparent;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-summary > div \{\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface\);\s*box-shadow: var\(--v2-shadow-card\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-summary span \{\s*color: var\(--v2-text-muted\);\s*font-family: var\(--v2-font-display\);\s*font-weight: 600;/);
+});
+
+test('lot 6.1.33 hours: month navigation on one row, tile interior restructured, month title breathes, page paddings audited', () => {
+  // The month navigation keeps the v1 mobile stacking (one
+  // column, full-width buttons) no more: one row at every width —
+  // round previous arrow, flexible current-month pill centred,
+  // round next arrow.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__nav \{\s*grid-template-columns: auto minmax\(0, 1fr\) auto;\s*align-items: center;\s*gap: 0\.75rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__nav \.app-button--ghost:nth-child\(2\) \{\s*justify-content: center;\s*width: 100%;/);
+
+  // The month title breathes: air above the month block, between
+  // the title and its summary pills, and between the header and
+  // the grid; its first letter is capitalised at display time in
+  // every language (the Intl label itself is untouched).
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__content \{\s*margin-top: 0\.5rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-month \{\s*gap: 1\.2rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-month__header \{\s*gap: 0\.65rem 1rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-month__header h2::first-letter \{\s*text-transform: uppercase;/);
+
+  // Tile interior restructured: the day button becomes a column
+  // with one unified padding, the old absolute-gauge bottom
+  // reserve is neutralised, and the gauge joins the flow, pinned
+  // to the bottom of the tile interior and shortened in front of
+  // the event icon when one is present — nothing is positioned
+  // over the tile border anymore.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell \{\s*display: flex;\s*flex-direction: column;\s*padding: 0\.6rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--short \.park-opening-hours-cell,\s*body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--standard \.park-opening-hours-cell,\s*body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell--long \.park-opening-hours-cell \{\s*padding-bottom: 0\.6rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell__today,\s*body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell__selected-tag \{\s*align-self: flex-start;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell__gauge \{\s*position: static;\s*margin-top: auto;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell:has\(\.park-opening-hours-cell__event\) \.park-opening-hours-cell__gauge \{\s*margin-right: 1\.35rem;/);
+
+  // The tone dot and the event icon move frankly inside the
+  // tile (0.6rem from the corners): with the v2 radius (1rem)
+  // and 2px border, the v1 offsets (0.28rem / 0.22rem on mobile)
+  // dropped them on the corner curve, straddling the border.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell__tone \{\s*top: 0\.6rem;\s*right: 0\.6rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-cell__event \{\s*right: 0\.6rem;\s*bottom: 0\.6rem;\s*width: 1\.1rem;\s*height: 1\.1rem;/);
+
+  // Padding audit across the page: disclaimer strip, weekly
+  // rules card, legend chips, day detail panel and its status
+  // pill, summary information cards.
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-disclaimer \{\s*padding: 1\.1rem 1\.25rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-card \{\s*padding: 1\.25rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-calendar__legend span \{\s*padding: 0\.45rem 0\.9rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-day-detail \{\s*padding: 1\.25rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-day-detail__status \{\s*padding: 0\.35rem 0\.75rem;/);
+  assert.match(designStyles, /body\.design-v2 \.park-opening-hours-page \.park-opening-hours-summary > div \{\s*padding: 1\.15rem 1\.25rem;/);
+
+  // Mobile tiles follow the same logic, narrower on the sides
+  // only, and the old absolute-gauge reserve disappears there
+  // too.
+  assert.match(designStyles, /\.park-opening-hours-page \.park-opening-hours-cell \{\s*padding: 0\.55rem 0\.45rem;/);
+
+  // Page bottom on mobile: the hours page was the only subpage
+  // adding its own v1 padding-bottom (7rem, the old bottom-nav
+  // clearance), stacked in v2 over the shared editorial padding
+  // (48px) and the main padding while the v2 bottom-nav
+  // clearance already lives on the body — a page-specific void
+  // before the footer. Back to the shared value.
+  assert.match(designStyles, /\.park-opening-hours-page \{\s*padding-bottom: 48px;/);
+  assert.match(designStyles, /\.park-opening-hours-page \.park-opening-hours-cell--long \.park-opening-hours-cell \{\s*padding-bottom: 0\.55rem;/);
 });

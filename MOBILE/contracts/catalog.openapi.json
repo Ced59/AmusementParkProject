@@ -420,6 +420,22 @@
         ],
         "type": "string"
       },
+      "ParkCategoryCountDto": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "count": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "ParkDetailReferenceSummaryDto": {
         "additionalProperties": false,
         "properties": {
@@ -555,6 +571,15 @@
             "type": [
               "null",
               "string"
+            ]
+          },
+          "countsByCategory": {
+            "items": {
+              "$ref": "#/components/schemas/ParkCategoryCountDto"
+            },
+            "type": [
+              "null",
+              "array"
             ]
           },
           "currentLogoImageId": {

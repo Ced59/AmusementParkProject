@@ -313,7 +313,11 @@ body.design-v2 .app-public-park-trail__separator {
 }
 
 // Mobile bottom navigation: surface bar, active item carried by a sun
-// icon pill so the state reads at a glance.
+// icon pill so the state reads at a glance. Since 6.1.27 the active
+// item also drops the v1 active paint it kept behind the pill — the
+// old surface block and the orange top rule — so the tab sits on the
+// bar surface itself; hover and focus carry no v1 background (the
+// global v2 focus ring applies), the active state was the only one.
 body.design-v2 .app-mobile-bottom-nav {
   background: var(--v2-surface);
   border-top: 2px solid var(--v2-line);
@@ -327,6 +331,8 @@ body.design-v2 .app-mobile-bottom-nav__item {
 body.design-v2 .app-mobile-bottom-nav__item.active {
   color: var(--v2-text);
   font-weight: 700;
+  background: transparent;
+  border-top-color: transparent;
 }
 
 body.design-v2 .app-mobile-bottom-nav__item.active .app-mobile-bottom-nav__icon {
@@ -3389,8 +3395,20 @@ body.design-v2 .apf-theme-panel--light .apf-ticket-button--disabled {
 // v1 design. It takes the complete v2 treatment in every migrated
 // page scope that renders it: panel, header, network buttons with
 // hover and focus states, the secondary group and the QR block.
+// Lot 4 extended the same groups to the park subpage scopes (the
+// pricing page renders no share panel, so it is not listed).
 body.design-v2 .home-page .public-share-panel,
 body.design-v2 .parks-page .public-share-panel,
+body.design-v2 .park-zones-page .public-share-panel,
+body.design-v2 .park-zone-page .public-share-panel,
+body.design-v2 .park-items-page .public-share-panel,
+body.design-v2 .park-images-page .public-share-panel,
+body.design-v2 .park-map-page .public-share-panel,
+body.design-v2 .park-weather-page .public-share-panel,
+body.design-v2 .park-opening-hours-page .public-share-panel,
+body.design-v2 app-park-videos-page .public-share-panel,
+body.design-v2 app-park-video-page .public-share-panel,
+body.design-v2 .comments-page--park .public-share-panel,
 body.design-v2 .park-detail .public-share-panel {
   background: var(--v2-surface);
   border: 2px solid var(--v2-line);
@@ -3402,6 +3420,16 @@ body.design-v2 .park-detail .public-share-panel {
 
 body.design-v2 .home-page .public-share-panel__header h2,
 body.design-v2 .parks-page .public-share-panel__header h2,
+body.design-v2 .park-zones-page .public-share-panel__header h2,
+body.design-v2 .park-zone-page .public-share-panel__header h2,
+body.design-v2 .park-items-page .public-share-panel__header h2,
+body.design-v2 .park-images-page .public-share-panel__header h2,
+body.design-v2 .park-map-page .public-share-panel__header h2,
+body.design-v2 .park-weather-page .public-share-panel__header h2,
+body.design-v2 .park-opening-hours-page .public-share-panel__header h2,
+body.design-v2 app-park-videos-page .public-share-panel__header h2,
+body.design-v2 app-park-video-page .public-share-panel__header h2,
+body.design-v2 .comments-page--park .public-share-panel__header h2,
 body.design-v2 .park-detail .public-share-panel__header h2 {
   font-family: var(--v2-font-display);
   font-weight: 600;
@@ -3410,12 +3438,32 @@ body.design-v2 .park-detail .public-share-panel__header h2 {
 
 body.design-v2 .home-page .public-share-panel__header p,
 body.design-v2 .parks-page .public-share-panel__header p,
+body.design-v2 .park-zones-page .public-share-panel__header p,
+body.design-v2 .park-zone-page .public-share-panel__header p,
+body.design-v2 .park-items-page .public-share-panel__header p,
+body.design-v2 .park-images-page .public-share-panel__header p,
+body.design-v2 .park-map-page .public-share-panel__header p,
+body.design-v2 .park-weather-page .public-share-panel__header p,
+body.design-v2 .park-opening-hours-page .public-share-panel__header p,
+body.design-v2 app-park-videos-page .public-share-panel__header p,
+body.design-v2 app-park-video-page .public-share-panel__header p,
+body.design-v2 .comments-page--park .public-share-panel__header p,
 body.design-v2 .park-detail .public-share-panel__header p {
   color: var(--v2-text-muted);
 }
 
 body.design-v2 .home-page .public-share-button,
 body.design-v2 .parks-page .public-share-button,
+body.design-v2 .park-zones-page .public-share-button,
+body.design-v2 .park-zone-page .public-share-button,
+body.design-v2 .park-items-page .public-share-button,
+body.design-v2 .park-images-page .public-share-button,
+body.design-v2 .park-map-page .public-share-button,
+body.design-v2 .park-weather-page .public-share-button,
+body.design-v2 .park-opening-hours-page .public-share-button,
+body.design-v2 app-park-videos-page .public-share-button,
+body.design-v2 app-park-video-page .public-share-button,
+body.design-v2 .comments-page--park .public-share-button,
 body.design-v2 .park-detail .public-share-button {
   padding: 0.62rem 1.1rem;
   background: var(--v2-surface-2);
@@ -3427,6 +3475,16 @@ body.design-v2 .park-detail .public-share-button {
 
 body.design-v2 .home-page .public-share-button--primary,
 body.design-v2 .parks-page .public-share-button--primary,
+body.design-v2 .park-zones-page .public-share-button--primary,
+body.design-v2 .park-zone-page .public-share-button--primary,
+body.design-v2 .park-items-page .public-share-button--primary,
+body.design-v2 .park-images-page .public-share-button--primary,
+body.design-v2 .park-map-page .public-share-button--primary,
+body.design-v2 .park-weather-page .public-share-button--primary,
+body.design-v2 .park-opening-hours-page .public-share-button--primary,
+body.design-v2 app-park-videos-page .public-share-button--primary,
+body.design-v2 app-park-video-page .public-share-button--primary,
+body.design-v2 .comments-page--park .public-share-button--primary,
 body.design-v2 .park-detail .public-share-button--primary {
   background: var(--v2-sun);
   border-color: transparent;
@@ -3440,6 +3498,26 @@ body.design-v2 .home-page .public-share-button:hover,
 body.design-v2 .home-page .public-share-button:focus-visible,
 body.design-v2 .parks-page .public-share-button:hover,
 body.design-v2 .parks-page .public-share-button:focus-visible,
+body.design-v2 .park-zones-page .public-share-button:hover,
+body.design-v2 .park-zones-page .public-share-button:focus-visible,
+body.design-v2 .park-zone-page .public-share-button:hover,
+body.design-v2 .park-zone-page .public-share-button:focus-visible,
+body.design-v2 .park-items-page .public-share-button:hover,
+body.design-v2 .park-items-page .public-share-button:focus-visible,
+body.design-v2 .park-images-page .public-share-button:hover,
+body.design-v2 .park-images-page .public-share-button:focus-visible,
+body.design-v2 .park-map-page .public-share-button:hover,
+body.design-v2 .park-map-page .public-share-button:focus-visible,
+body.design-v2 .park-weather-page .public-share-button:hover,
+body.design-v2 .park-weather-page .public-share-button:focus-visible,
+body.design-v2 .park-opening-hours-page .public-share-button:hover,
+body.design-v2 .park-opening-hours-page .public-share-button:focus-visible,
+body.design-v2 app-park-videos-page .public-share-button:hover,
+body.design-v2 app-park-videos-page .public-share-button:focus-visible,
+body.design-v2 app-park-video-page .public-share-button:hover,
+body.design-v2 app-park-video-page .public-share-button:focus-visible,
+body.design-v2 .comments-page--park .public-share-button:hover,
+body.design-v2 .comments-page--park .public-share-button:focus-visible,
 body.design-v2 .park-detail .public-share-button:hover,
 body.design-v2 .park-detail .public-share-button:focus-visible {
   background: var(--v2-surface-2);
@@ -3451,6 +3529,26 @@ body.design-v2 .home-page .public-share-button--primary:hover,
 body.design-v2 .home-page .public-share-button--primary:focus-visible,
 body.design-v2 .parks-page .public-share-button--primary:hover,
 body.design-v2 .parks-page .public-share-button--primary:focus-visible,
+body.design-v2 .park-zones-page .public-share-button--primary:hover,
+body.design-v2 .park-zones-page .public-share-button--primary:focus-visible,
+body.design-v2 .park-zone-page .public-share-button--primary:hover,
+body.design-v2 .park-zone-page .public-share-button--primary:focus-visible,
+body.design-v2 .park-items-page .public-share-button--primary:hover,
+body.design-v2 .park-items-page .public-share-button--primary:focus-visible,
+body.design-v2 .park-images-page .public-share-button--primary:hover,
+body.design-v2 .park-images-page .public-share-button--primary:focus-visible,
+body.design-v2 .park-map-page .public-share-button--primary:hover,
+body.design-v2 .park-map-page .public-share-button--primary:focus-visible,
+body.design-v2 .park-weather-page .public-share-button--primary:hover,
+body.design-v2 .park-weather-page .public-share-button--primary:focus-visible,
+body.design-v2 .park-opening-hours-page .public-share-button--primary:hover,
+body.design-v2 .park-opening-hours-page .public-share-button--primary:focus-visible,
+body.design-v2 app-park-videos-page .public-share-button--primary:hover,
+body.design-v2 app-park-videos-page .public-share-button--primary:focus-visible,
+body.design-v2 app-park-video-page .public-share-button--primary:hover,
+body.design-v2 app-park-video-page .public-share-button--primary:focus-visible,
+body.design-v2 .comments-page--park .public-share-button--primary:hover,
+body.design-v2 .comments-page--park .public-share-button--primary:focus-visible,
 body.design-v2 .park-detail .public-share-button--primary:hover,
 body.design-v2 .park-detail .public-share-button--primary:focus-visible {
   background: var(--v2-sun);
@@ -3460,12 +3558,32 @@ body.design-v2 .park-detail .public-share-button--primary:focus-visible {
 
 body.design-v2 .home-page .public-share-panel__secondary,
 body.design-v2 .parks-page .public-share-panel__secondary,
+body.design-v2 .park-zones-page .public-share-panel__secondary,
+body.design-v2 .park-zone-page .public-share-panel__secondary,
+body.design-v2 .park-items-page .public-share-panel__secondary,
+body.design-v2 .park-images-page .public-share-panel__secondary,
+body.design-v2 .park-map-page .public-share-panel__secondary,
+body.design-v2 .park-weather-page .public-share-panel__secondary,
+body.design-v2 .park-opening-hours-page .public-share-panel__secondary,
+body.design-v2 app-park-videos-page .public-share-panel__secondary,
+body.design-v2 app-park-video-page .public-share-panel__secondary,
+body.design-v2 .comments-page--park .public-share-panel__secondary,
 body.design-v2 .park-detail .public-share-panel__secondary {
   border-top: 2px dashed var(--v2-line);
 }
 
 body.design-v2 .home-page .public-share-panel__qr,
 body.design-v2 .parks-page .public-share-panel__qr,
+body.design-v2 .park-zones-page .public-share-panel__qr,
+body.design-v2 .park-zone-page .public-share-panel__qr,
+body.design-v2 .park-items-page .public-share-panel__qr,
+body.design-v2 .park-images-page .public-share-panel__qr,
+body.design-v2 .park-map-page .public-share-panel__qr,
+body.design-v2 .park-weather-page .public-share-panel__qr,
+body.design-v2 .park-opening-hours-page .public-share-panel__qr,
+body.design-v2 app-park-videos-page .public-share-panel__qr,
+body.design-v2 app-park-video-page .public-share-panel__qr,
+body.design-v2 .comments-page--park .public-share-panel__qr,
 body.design-v2 .park-detail .public-share-panel__qr {
   border: 2px solid var(--v2-line);
   border-radius: var(--v2-radius-md);
@@ -3475,6 +3593,16 @@ body.design-v2 .park-detail .public-share-panel__qr {
 
 body.design-v2 .home-page .public-share-panel__qr h3,
 body.design-v2 .parks-page .public-share-panel__qr h3,
+body.design-v2 .park-zones-page .public-share-panel__qr h3,
+body.design-v2 .park-zone-page .public-share-panel__qr h3,
+body.design-v2 .park-items-page .public-share-panel__qr h3,
+body.design-v2 .park-images-page .public-share-panel__qr h3,
+body.design-v2 .park-map-page .public-share-panel__qr h3,
+body.design-v2 .park-weather-page .public-share-panel__qr h3,
+body.design-v2 .park-opening-hours-page .public-share-panel__qr h3,
+body.design-v2 app-park-videos-page .public-share-panel__qr h3,
+body.design-v2 app-park-video-page .public-share-panel__qr h3,
+body.design-v2 .comments-page--park .public-share-panel__qr h3,
 body.design-v2 .park-detail .public-share-panel__qr h3 {
   font-family: var(--v2-font-display);
   font-weight: 600;
@@ -3483,6 +3611,16 @@ body.design-v2 .park-detail .public-share-panel__qr h3 {
 
 body.design-v2 .home-page .public-share-panel__qr code,
 body.design-v2 .parks-page .public-share-panel__qr code,
+body.design-v2 .park-zones-page .public-share-panel__qr code,
+body.design-v2 .park-zone-page .public-share-panel__qr code,
+body.design-v2 .park-items-page .public-share-panel__qr code,
+body.design-v2 .park-images-page .public-share-panel__qr code,
+body.design-v2 .park-map-page .public-share-panel__qr code,
+body.design-v2 .park-weather-page .public-share-panel__qr code,
+body.design-v2 .park-opening-hours-page .public-share-panel__qr code,
+body.design-v2 app-park-videos-page .public-share-panel__qr code,
+body.design-v2 app-park-video-page .public-share-panel__qr code,
+body.design-v2 .comments-page--park .public-share-panel__qr code,
 body.design-v2 .park-detail .public-share-panel__qr code {
   border-radius: var(--v2-radius-md);
   background: var(--v2-night);
@@ -3491,12 +3629,32 @@ body.design-v2 .park-detail .public-share-panel__qr code {
 
 body.design-v2 .home-page .public-share-panel__qr-error,
 body.design-v2 .parks-page .public-share-panel__qr-error,
+body.design-v2 .park-zones-page .public-share-panel__qr-error,
+body.design-v2 .park-zone-page .public-share-panel__qr-error,
+body.design-v2 .park-items-page .public-share-panel__qr-error,
+body.design-v2 .park-images-page .public-share-panel__qr-error,
+body.design-v2 .park-map-page .public-share-panel__qr-error,
+body.design-v2 .park-weather-page .public-share-panel__qr-error,
+body.design-v2 .park-opening-hours-page .public-share-panel__qr-error,
+body.design-v2 app-park-videos-page .public-share-panel__qr-error,
+body.design-v2 app-park-video-page .public-share-panel__qr-error,
+body.design-v2 .comments-page--park .public-share-panel__qr-error,
 body.design-v2 .park-detail .public-share-panel__qr-error {
   color: var(--v2-coral);
 }
 
 body.design-v2 .home-page .public-share-panel__qr-loading,
 body.design-v2 .parks-page .public-share-panel__qr-loading,
+body.design-v2 .park-zones-page .public-share-panel__qr-loading,
+body.design-v2 .park-zone-page .public-share-panel__qr-loading,
+body.design-v2 .park-items-page .public-share-panel__qr-loading,
+body.design-v2 .park-images-page .public-share-panel__qr-loading,
+body.design-v2 .park-map-page .public-share-panel__qr-loading,
+body.design-v2 .park-weather-page .public-share-panel__qr-loading,
+body.design-v2 .park-opening-hours-page .public-share-panel__qr-loading,
+body.design-v2 app-park-videos-page .public-share-panel__qr-loading,
+body.design-v2 app-park-video-page .public-share-panel__qr-loading,
+body.design-v2 .comments-page--park .public-share-panel__qr-loading,
 body.design-v2 .park-detail .public-share-panel__qr-loading {
   color: var(--v2-text-muted);
 }
@@ -3964,7 +4122,3297 @@ body.design-v2 {
   }
 }
 
-// --- Lot 6.1.28: category counters on the parks list card ---
+// --- Lot 4: park subpages (G4) --------------------------------------
+// The eleven park subpages (zones, zone, items, images, map, weather,
+// opening hours, pricing, comments, videos, video) in the v2 language:
+// the shared park subpage hero, the park-internal building blocks
+// (buttons, kickers, chips, page states, lifecycle notice, share panel)
+// first, then the per-page skins. Everything stays scoped under the
+// page roots of this lot only: the shared video views are scoped by
+// their park page hosts (app-park-videos-page / app-park-video-page) so
+// the item video pages (lot 5) keep the v1 skin, the shared comments
+// page is scoped by the park-only marker class comments-page--park so
+// the item comments (lot 5) keep the v1 skin, and the shared subpage
+// hero is scoped by the page roots of this lot so the history heroes
+// (lot 6) and the item images hero (lot 5) keep the v1 skin.
+
+// Shared: buttons on every subpage.
+body.design-v2 .park-zones-page .app-button--primary,
+body.design-v2 .park-zone-page .app-button--primary,
+body.design-v2 .park-items-page .app-button--primary,
+body.design-v2 .park-images-page .app-button--primary,
+body.design-v2 .park-map-page .app-button--primary,
+body.design-v2 .park-weather-page .app-button--primary,
+body.design-v2 .park-opening-hours-page .app-button--primary,
+body.design-v2 .park-pricing-page .app-button--primary,
+body.design-v2 app-park-videos-page .app-button--primary,
+body.design-v2 app-park-video-page .app-button--primary,
+body.design-v2 .comments-page--park .app-button--primary {
+  border: 2px solid var(--v2-night);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .park-zones-page .app-button--primary:hover,
+body.design-v2 .park-zone-page .app-button--primary:hover,
+body.design-v2 .park-items-page .app-button--primary:hover,
+body.design-v2 .park-images-page .app-button--primary:hover,
+body.design-v2 .park-map-page .app-button--primary:hover,
+body.design-v2 .park-weather-page .app-button--primary:hover,
+body.design-v2 .park-opening-hours-page .app-button--primary:hover,
+body.design-v2 .park-pricing-page .app-button--primary:hover,
+body.design-v2 app-park-videos-page .app-button--primary:hover,
+body.design-v2 app-park-video-page .app-button--primary:hover,
+body.design-v2 .comments-page--park .app-button--primary:hover {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-zones-page .app-button--ghost,
+body.design-v2 .park-zone-page .app-button--ghost,
+body.design-v2 .park-items-page .app-button--ghost,
+body.design-v2 .park-images-page .app-button--ghost,
+body.design-v2 .park-map-page .app-button--ghost,
+body.design-v2 .park-weather-page .app-button--ghost,
+body.design-v2 .park-opening-hours-page .app-button--ghost,
+body.design-v2 .park-pricing-page .app-button--ghost,
+body.design-v2 app-park-videos-page .app-button--ghost,
+body.design-v2 app-park-video-page .app-button--ghost,
+body.design-v2 .comments-page--park .app-button--ghost {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: transparent;
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+body.design-v2 .park-zones-page .app-button--soft,
+body.design-v2 .park-zone-page .app-button--soft,
+body.design-v2 .park-items-page .app-button--soft,
+body.design-v2 .park-images-page .app-button--soft,
+body.design-v2 .park-map-page .app-button--soft,
+body.design-v2 .park-weather-page .app-button--soft,
+body.design-v2 .park-opening-hours-page .app-button--soft,
+body.design-v2 .park-pricing-page .app-button--soft,
+body.design-v2 app-park-videos-page .app-button--soft,
+body.design-v2 app-park-video-page .app-button--soft,
+body.design-v2 .comments-page--park .app-button--soft {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+// Shared: kickers become sun stickers with the display face, in every
+// subpage scope.
+body.design-v2 .park-zones-page .app-kicker,
+body.design-v2 .park-zone-page .app-kicker,
+body.design-v2 .park-items-page .app-kicker,
+body.design-v2 .park-images-page .app-kicker,
+body.design-v2 .park-map-page .app-kicker,
+body.design-v2 .park-weather-page .app-kicker,
+body.design-v2 .park-opening-hours-page .app-kicker,
+body.design-v2 .park-pricing-page .app-kicker,
+body.design-v2 app-park-videos-page .app-kicker,
+body.design-v2 app-park-video-page .app-kicker,
+body.design-v2 .comments-page--park .app-kicker {
+  border-color: var(--v2-night);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+body.design-v2 .park-zones-page .app-kicker--sky,
+body.design-v2 .park-zone-page .app-kicker--sky,
+body.design-v2 .park-items-page .app-kicker--sky,
+body.design-v2 .park-images-page .app-kicker--sky,
+body.design-v2 .park-map-page .app-kicker--sky,
+body.design-v2 .park-weather-page .app-kicker--sky,
+body.design-v2 .park-opening-hours-page .app-kicker--sky,
+body.design-v2 .park-pricing-page .app-kicker--sky,
+body.design-v2 app-park-videos-page .app-kicker--sky,
+body.design-v2 app-park-video-page .app-kicker--sky,
+body.design-v2 .comments-page--park .app-kicker--sky {
+  background: var(--v2-sky);
+  color: var(--v2-night);
+}
+
+body.design-v2 .park-zones-page .app-kicker--lime,
+body.design-v2 .park-zone-page .app-kicker--lime,
+body.design-v2 .park-items-page .app-kicker--lime,
+body.design-v2 .park-images-page .app-kicker--lime,
+body.design-v2 .park-map-page .app-kicker--lime,
+body.design-v2 .park-weather-page .app-kicker--lime,
+body.design-v2 .park-opening-hours-page .app-kicker--lime,
+body.design-v2 .park-pricing-page .app-kicker--lime,
+body.design-v2 app-park-videos-page .app-kicker--lime,
+body.design-v2 app-park-video-page .app-kicker--lime,
+body.design-v2 .comments-page--park .app-kicker--lime {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+// Shared: section header titles take the display face.
+body.design-v2 .park-zones-page .app-section-header__title,
+body.design-v2 .park-zone-page .app-section-header__title,
+body.design-v2 .park-items-page .app-section-header__title,
+body.design-v2 .park-images-page .app-section-header__title,
+body.design-v2 .park-map-page .app-section-header__title,
+body.design-v2 .park-weather-page .app-section-header__title,
+body.design-v2 .park-opening-hours-page .app-section-header__title,
+body.design-v2 .park-pricing-page .app-section-header__title,
+body.design-v2 app-park-videos-page .app-section-header__title,
+body.design-v2 app-park-video-page .app-section-header__title,
+body.design-v2 .comments-page--park .app-section-header__title,
+body.design-v2 .park-images-page .public-section-header__title,
+body.design-v2 .park-map-page .public-section-header__title,
+body.design-v2 app-park-videos-page .public-section-header__title {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+// Shared: page states (loading, error, empty) on the subpages. The
+// states render outside the page root while the page is not loaded yet,
+// so they are scoped by the page component hosts.
+body.design-v2 app-park-zones-page .app-page-state .app-empty-state,
+body.design-v2 app-park-zone-page .app-page-state .app-empty-state,
+body.design-v2 app-park-items-page .app-page-state .app-empty-state,
+body.design-v2 app-park-images-page .app-page-state .app-empty-state,
+body.design-v2 app-park-map-page .app-page-state .app-empty-state,
+body.design-v2 app-park-weather-page .app-page-state .app-empty-state,
+body.design-v2 app-park-opening-hours-page .app-page-state .app-empty-state,
+body.design-v2 app-park-pricing-page .app-page-state .app-empty-state,
+body.design-v2 app-park-videos-page .app-page-state .app-empty-state,
+body.design-v2 app-park-video-page .app-page-state .app-empty-state {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 app-park-zones-page .app-page-state--error .app-empty-state,
+body.design-v2 app-park-zone-page .app-page-state--error .app-empty-state,
+body.design-v2 app-park-items-page .app-page-state--error .app-empty-state,
+body.design-v2 app-park-images-page .app-page-state--error .app-empty-state,
+body.design-v2 app-park-map-page .app-page-state--error .app-empty-state,
+body.design-v2 app-park-weather-page .app-page-state--error .app-empty-state,
+body.design-v2 app-park-opening-hours-page .app-page-state--error .app-empty-state,
+body.design-v2 app-park-pricing-page .app-page-state--error .app-empty-state,
+body.design-v2 app-park-videos-page .app-page-state--error .app-empty-state,
+body.design-v2 app-park-video-page .app-page-state--error .app-empty-state {
+  border-color: var(--v2-coral);
+}
+
+body.design-v2 app-park-zones-page .app-page-state h3,
+body.design-v2 app-park-zone-page .app-page-state h3,
+body.design-v2 app-park-items-page .app-page-state h3,
+body.design-v2 app-park-images-page .app-page-state h3,
+body.design-v2 app-park-map-page .app-page-state h3,
+body.design-v2 app-park-weather-page .app-page-state h3,
+body.design-v2 app-park-opening-hours-page .app-page-state h3,
+body.design-v2 app-park-pricing-page .app-page-state h3,
+body.design-v2 app-park-videos-page .app-page-state h3,
+body.design-v2 app-park-video-page .app-page-state h3 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 app-park-zones-page .app-page-state p,
+body.design-v2 app-park-zone-page .app-page-state p,
+body.design-v2 app-park-items-page .app-page-state p,
+body.design-v2 app-park-images-page .app-page-state p,
+body.design-v2 app-park-map-page .app-page-state p,
+body.design-v2 app-park-weather-page .app-page-state p,
+body.design-v2 app-park-opening-hours-page .app-page-state p,
+body.design-v2 app-park-pricing-page .app-page-state p,
+body.design-v2 app-park-videos-page .app-page-state p,
+body.design-v2 app-park-video-page .app-page-state p {
+  color: var(--v2-text-muted);
+}
+
+// Shared: the lifecycle notice keeps the lot 3 treatment on the
+// subpages that render it.
+body.design-v2 .park-zones-page .park-lifecycle-notice,
+body.design-v2 .park-images-page .park-lifecycle-notice,
+body.design-v2 .park-map-page .park-lifecycle-notice,
+body.design-v2 .park-weather-page .park-lifecycle-notice,
+body.design-v2 .park-pricing-page .park-lifecycle-notice,
+body.design-v2 app-park-videos-page .park-lifecycle-notice {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-zones-page .park-lifecycle-notice i,
+body.design-v2 .park-images-page .park-lifecycle-notice i,
+body.design-v2 .park-map-page .park-lifecycle-notice i,
+body.design-v2 .park-weather-page .park-lifecycle-notice i,
+body.design-v2 .park-pricing-page .park-lifecycle-notice i,
+body.design-v2 app-park-videos-page .park-lifecycle-notice i {
+  color: var(--v2-coral);
+}
+
+// Shared: the park subpage hero. The same park photo heads every park
+// page; in v2 the orange top rule becomes sun, the photo veil becomes a
+// night gradient, and the projected titles take the display face in
+// cream. Scoped by the page roots of this lot: the history heroes
+// (lot 6) and the item images hero (lot 5) reuse the same component
+// and keep the v1 skin for now.
+body.design-v2 .park-zones-page .park-subpage-hero-banner,
+body.design-v2 .park-items-page .park-subpage-hero-banner,
+body.design-v2 .park-images-page .park-subpage-hero-banner,
+body.design-v2 .park-map-page .park-subpage-hero-banner,
+body.design-v2 .park-weather-page .park-subpage-hero-banner,
+body.design-v2 .park-opening-hours-page .park-subpage-hero-banner,
+body.design-v2 .park-pricing-page .park-subpage-hero-banner,
+body.design-v2 app-park-videos-page .park-subpage-hero-banner,
+body.design-v2 .comments-page--park .park-subpage-hero-banner {
+  border-top: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-zones-page .park-subpage-hero-banner--has-photo,
+body.design-v2 .park-items-page .park-subpage-hero-banner--has-photo,
+body.design-v2 .park-images-page .park-subpage-hero-banner--has-photo,
+body.design-v2 .park-map-page .park-subpage-hero-banner--has-photo,
+body.design-v2 .park-weather-page .park-subpage-hero-banner--has-photo,
+body.design-v2 .park-opening-hours-page .park-subpage-hero-banner--has-photo,
+body.design-v2 .park-pricing-page .park-subpage-hero-banner--has-photo,
+body.design-v2 app-park-videos-page .park-subpage-hero-banner--has-photo,
+body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo {
+  background: var(--v2-night);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-zones-page .park-subpage-hero-banner--has-photo::after,
+body.design-v2 .park-items-page .park-subpage-hero-banner--has-photo::after,
+body.design-v2 .park-images-page .park-subpage-hero-banner--has-photo::after,
+body.design-v2 .park-map-page .park-subpage-hero-banner--has-photo::after,
+body.design-v2 .park-weather-page .park-subpage-hero-banner--has-photo::after,
+body.design-v2 .park-opening-hours-page .park-subpage-hero-banner--has-photo::after,
+body.design-v2 .park-pricing-page .park-subpage-hero-banner--has-photo::after,
+body.design-v2 app-park-videos-page .park-subpage-hero-banner--has-photo::after,
+body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo::after {
+  background: linear-gradient(100deg, rgba(14, 26, 51, 0.88) 0%, rgba(14, 26, 51, 0.62) 46%, rgba(14, 26, 51, 0.28) 78%, rgba(14, 26, 51, 0.42) 100%);
+}
+
+body.design-v2 .park-zones-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content h1,
+body.design-v2 .park-items-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content h1,
+body.design-v2 .park-images-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content h1,
+body.design-v2 .park-map-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content h1,
+body.design-v2 .park-weather-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content h1,
+body.design-v2 .park-opening-hours-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content h1,
+body.design-v2 .park-pricing-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content h1,
+body.design-v2 app-park-videos-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content h1,
+body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content h1 {
+  color: #f7f3e8;
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 14px rgba(2, 6, 17, 0.45);
+}
+
+body.design-v2 .park-zones-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p,
+body.design-v2 .park-items-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p,
+body.design-v2 .park-images-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p,
+body.design-v2 .park-map-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p,
+body.design-v2 .park-weather-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p:not(.park-weather-hero__kicker),
+body.design-v2 .park-opening-hours-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p:not(.park-opening-hours-hero__kicker),
+body.design-v2 .park-pricing-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p:not(.park-pricing-hero__kicker),
+body.design-v2 app-park-videos-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p,
+body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p {
+  color: rgba(247, 243, 232, 0.88);
+}
+
+// Without a photo, the hero titles keep the ink of the page.
+body.design-v2 .park-zones-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content h1,
+body.design-v2 .park-items-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content h1,
+body.design-v2 .park-images-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content h1,
+body.design-v2 .park-map-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content h1,
+body.design-v2 .park-weather-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content h1,
+body.design-v2 .park-opening-hours-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content h1,
+body.design-v2 .park-pricing-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content h1,
+body.design-v2 app-park-videos-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content h1,
+body.design-v2 .comments-page--park .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content h1 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+body.design-v2 .park-zones-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content p,
+body.design-v2 .park-items-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content p,
+body.design-v2 .park-images-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content p,
+body.design-v2 .park-map-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content p,
+body.design-v2 .park-weather-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content p,
+body.design-v2 .park-opening-hours-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content p,
+body.design-v2 .park-pricing-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content p,
+body.design-v2 app-park-videos-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content p,
+body.design-v2 .comments-page--park .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content p {
+  color: var(--v2-text-muted);
+}
+
+// Meta chips projected into the hero become night glass on the photo.
+body.design-v2 .park-zones-page .park-subpage-hero-banner--has-photo .app-chip,
+body.design-v2 .park-items-page .park-subpage-hero-banner--has-photo .app-chip,
+body.design-v2 .park-images-page .park-subpage-hero-banner--has-photo .app-chip,
+body.design-v2 .park-map-page .park-subpage-hero-banner--has-photo .app-chip,
+body.design-v2 .park-weather-page .park-subpage-hero-banner--has-photo .app-chip,
+body.design-v2 .park-opening-hours-page .park-subpage-hero-banner--has-photo .app-chip,
+body.design-v2 .park-pricing-page .park-subpage-hero-banner--has-photo .app-chip,
+body.design-v2 app-park-videos-page .park-subpage-hero-banner--has-photo .app-chip,
+body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo .app-chip {
+  border-color: rgba(247, 243, 232, 0.4);
+  border-radius: var(--v2-radius-pill);
+  background: rgba(14, 26, 51, 0.72);
+  color: #f7f3e8;
+  font-family: var(--v2-font-display);
+  font-weight: 500;
+}
+
+// Ghost buttons projected into a photo hero (back links) become night
+// glass pills so they stay readable on the photo.
+body.design-v2 .park-zones-page .park-subpage-hero-banner--has-photo .app-button--ghost,
+body.design-v2 .park-items-page .park-subpage-hero-banner--has-photo .app-button--ghost,
+body.design-v2 .park-images-page .park-subpage-hero-banner--has-photo .app-button--ghost,
+body.design-v2 .park-map-page .park-subpage-hero-banner--has-photo .app-button--ghost,
+body.design-v2 .park-weather-page .park-subpage-hero-banner--has-photo .app-button--ghost,
+body.design-v2 .park-opening-hours-page .park-subpage-hero-banner--has-photo .app-button--ghost,
+body.design-v2 .park-pricing-page .park-subpage-hero-banner--has-photo .app-button--ghost,
+body.design-v2 app-park-videos-page .park-subpage-hero-banner--has-photo .app-button--ghost,
+body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo .app-button--ghost {
+  border-color: rgba(247, 243, 232, 0.45);
+  background: rgba(14, 26, 51, 0.72);
+  color: #f7f3e8;
+}
+
+// Page-local hero kickers (weather, opening hours, pricing render a
+// plain paragraph instead of the shared kicker) take the same sun
+// sticker treatment.
+body.design-v2 .park-weather-page .park-weather-hero__kicker,
+body.design-v2 .park-opening-hours-page .park-opening-hours-hero__kicker,
+body.design-v2 .park-pricing-page .park-pricing-hero__kicker {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.8rem;
+  border: 2px solid var(--v2-night);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+body.design-v2 .park-weather-page .park-subpage-hero-banner--has-photo .park-weather-hero__kicker,
+body.design-v2 .park-opening-hours-page .park-subpage-hero-banner--has-photo .park-opening-hours-hero__kicker,
+body.design-v2 .park-pricing-page .park-subpage-hero-banner--has-photo .park-pricing-hero__kicker {
+  box-shadow: 0 4px 12px rgba(2, 6, 17, 0.35);
+}
+
+// Shared: chips on the subpages take explicit v2 pairs (the v1 tone
+// fills are translucent tints that read muddy on the night surfaces).
+body.design-v2 .park-zones-page .app-chip,
+body.design-v2 .park-zone-page .app-chip,
+body.design-v2 .park-items-page .app-chip,
+body.design-v2 .park-images-page .app-chip,
+body.design-v2 .park-map-page .app-chip,
+body.design-v2 .park-weather-page .app-chip,
+body.design-v2 .park-opening-hours-page .app-chip,
+body.design-v2 .park-pricing-page .app-chip,
+body.design-v2 app-park-videos-page .app-chip,
+body.design-v2 app-park-video-page .app-chip,
+body.design-v2 .comments-page--park .app-chip {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 500;
+}
+
+body.design-v2 .park-zones-page .app-chip--lime,
+body.design-v2 .park-zone-page .app-chip--lime,
+body.design-v2 .park-items-page .app-chip--lime,
+body.design-v2 .park-images-page .app-chip--lime,
+body.design-v2 .park-map-page .app-chip--lime,
+body.design-v2 .park-weather-page .app-chip--lime,
+body.design-v2 .park-opening-hours-page .app-chip--lime,
+body.design-v2 .park-pricing-page .app-chip--lime,
+body.design-v2 app-park-videos-page .app-chip--lime,
+body.design-v2 app-park-video-page .app-chip--lime,
+body.design-v2 .comments-page--park .app-chip--lime,
+body.design-v2 .park-zones-page .app-chip--primary,
+body.design-v2 .park-zone-page .app-chip--primary,
+body.design-v2 .park-items-page .app-chip--primary,
+body.design-v2 .park-images-page .app-chip--primary,
+body.design-v2 .park-map-page .app-chip--primary,
+body.design-v2 .park-weather-page .app-chip--primary,
+body.design-v2 .park-opening-hours-page .app-chip--primary,
+body.design-v2 .park-pricing-page .app-chip--primary,
+body.design-v2 app-park-videos-page .app-chip--primary,
+body.design-v2 app-park-video-page .app-chip--primary,
+body.design-v2 .comments-page--park .app-chip--primary,
+body.design-v2 .park-zones-page .app-chip--gold,
+body.design-v2 .park-zone-page .app-chip--gold,
+body.design-v2 .park-items-page .app-chip--gold,
+body.design-v2 .park-images-page .app-chip--gold,
+body.design-v2 .park-map-page .app-chip--gold,
+body.design-v2 .park-weather-page .app-chip--gold,
+body.design-v2 .park-opening-hours-page .app-chip--gold,
+body.design-v2 .park-pricing-page .app-chip--gold,
+body.design-v2 app-park-videos-page .app-chip--gold,
+body.design-v2 app-park-video-page .app-chip--gold,
+body.design-v2 .comments-page--park .app-chip--gold {
+  border-color: transparent;
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-zones-page .app-chip--sky,
+body.design-v2 .park-zone-page .app-chip--sky,
+body.design-v2 .park-items-page .app-chip--sky,
+body.design-v2 .park-images-page .app-chip--sky,
+body.design-v2 .park-map-page .app-chip--sky,
+body.design-v2 .park-weather-page .app-chip--sky,
+body.design-v2 .park-opening-hours-page .app-chip--sky,
+body.design-v2 .park-pricing-page .app-chip--sky,
+body.design-v2 app-park-videos-page .app-chip--sky,
+body.design-v2 app-park-video-page .app-chip--sky,
+body.design-v2 .comments-page--park .app-chip--sky {
+  border-color: transparent;
+  background: var(--v2-sky);
+  color: var(--v2-night);
+}
+
+// Zones: the search strip becomes a quiet surface field, and the zone
+// cards become ticket cards closed by the perforated line.
+body.design-v2 .park-zones-page .zones-search__label {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-zones-page .zones-search__field {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-zones-page .zones-search__field input {
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-zones-page .zones-search__field input::placeholder {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-zones-page .zones-search__count {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-zones-page .zone-card {
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-zones-page .zone-card__media {
+  border-radius: var(--v2-radius-md);
+}
+
+body.design-v2 .park-zones-page .zone-card__header h2 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+body.design-v2 .park-zones-page .zone-card__description {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-zones-page .zone-card__chip {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 500;
+}
+
+body.design-v2 .park-zones-page .zone-card__actions {
+  border-top: 2px dashed var(--v2-line);
+}
+
+// Zone: the hero is a ticket panel with the zone photo, the map panel
+// and the items panel follow the same card language.
+body.design-v2 .park-zone-page .zone-hero {
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-zone-page .zone-hero__media {
+  border-radius: var(--v2-radius-md);
+}
+
+body.design-v2 .park-zone-page .zone-hero__content h1 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+body.design-v2 .park-zone-page .zone-hero__description {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-zone-page .app-stat-card {
+  background: var(--v2-surface-2);
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-zone-page .app-stat-card__value {
+  font-family: var(--v2-font-display);
+  font-size: 1.9rem;
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-zone-page .app-stat-card__label,
+body.design-v2 .park-zone-page .app-stat-card__hint {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-zone-page .zone-map,
+body.design-v2 .park-zone-page .zone-items,
+body.design-v2 .park-items-page .results-workbench,
+body.design-v2 .park-images-page .photo-carousel-panel,
+body.design-v2 .park-map-page .park-items-map,
+body.design-v2 app-park-videos-page .public-video-card,
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar,
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail,
+body.design-v2 app-park-video-page .public-video-watch__nav,
+body.design-v2 .park-pricing-page .park-pricing-history-card,
+body.design-v2 .comments-page--park .comment-card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-zone-page .zone-map__header h2,
+body.design-v2 .park-zone-page .zone-items__header h2 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+// Leaflet inside the zone map: same treatment as the world map and the
+// park location card (natural tiles in the light theme, night-tinted
+// tiles in the dark theme, surface popups and controls).
+body.design-v2 .park-zone-page .leaflet-container,
+body.design-v2 .park-map-page .leaflet-container,
+body.design-v2 .park-items-page .leaflet-container {
+  background: var(--v2-bg-2);
+  font-family: var(--v2-font-body);
+}
+
+body.design-v2.light-mode .park-zone-page .leaflet-tile-pane,
+body.design-v2.light-mode .park-map-page .leaflet-tile-pane,
+body.design-v2.light-mode .park-items-page .leaflet-tile-pane {
+  filter: saturate(1.08);
+}
+
+body.design-v2:not(.light-mode) .park-zone-page .leaflet-tile-pane,
+body.design-v2:not(.light-mode) .park-map-page .leaflet-tile-pane,
+body.design-v2:not(.light-mode) .park-items-page .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) saturate(0.72) brightness(0.92) contrast(0.96);
+}
+
+body.design-v2 .park-zone-page .app-leaflet-marker__head,
+body.design-v2 .park-map-page .app-leaflet-marker__head,
+body.design-v2 .park-items-page .app-leaflet-marker__head {
+  border-color: var(--v2-night);
+  border-radius: 50%;
+  box-shadow: 0 6px 14px rgba(2, 6, 17, 0.35);
+}
+
+body.design-v2 .park-zone-page .app-leaflet-marker__symbol,
+body.design-v2 .park-map-page .app-leaflet-marker__symbol,
+body.design-v2 .park-items-page .app-leaflet-marker__symbol {
+  color: var(--v2-night);
+}
+
+body.design-v2 .park-zone-page .app-leaflet-marker-cluster,
+body.design-v2 .park-map-page .app-leaflet-marker-cluster,
+body.design-v2 .park-items-page .app-leaflet-marker-cluster {
+  background: var(--v2-sun);
+  border-color: var(--v2-night);
+  color: var(--v2-night);
+  font-family: var(--v2-font-display);
+}
+
+body.design-v2 .park-zone-page .leaflet-popup-content-wrapper,
+body.design-v2 .park-map-page .leaflet-popup-content-wrapper,
+body.design-v2 .park-items-page .leaflet-popup-content-wrapper {
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  border-radius: var(--v2-radius-md);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-zone-page .leaflet-popup-content,
+body.design-v2 .park-map-page .leaflet-popup-content,
+body.design-v2 .park-items-page .leaflet-popup-content {
+  font-family: var(--v2-font-body);
+}
+
+body.design-v2 .park-zone-page .leaflet-popup-tip,
+body.design-v2 .park-map-page .leaflet-popup-tip,
+body.design-v2 .park-items-page .leaflet-popup-tip {
+  background: var(--v2-surface);
+}
+
+body.design-v2 .park-zone-page .leaflet-bar,
+body.design-v2 .park-map-page .leaflet-bar,
+body.design-v2 .park-items-page .leaflet-bar {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-zone-page .leaflet-bar a,
+body.design-v2 .park-map-page .leaflet-bar a,
+body.design-v2 .park-items-page .leaflet-bar a {
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  border-bottom-color: var(--v2-line);
+}
+
+body.design-v2 .park-zone-page .leaflet-control-attribution,
+body.design-v2 .park-map-page .leaflet-control-attribution,
+body.design-v2 .park-items-page .leaflet-control-attribution {
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-zone-page .leaflet-control-attribution a,
+body.design-v2 .park-map-page .leaflet-control-attribution a,
+body.design-v2 .park-items-page .leaflet-control-attribution a {
+  color: var(--v2-text-muted);
+}
+
+// Map slots (empty or loading placeholders) on the zone and map pages.
+body.design-v2 .park-zone-page .app-map-slot,
+body.design-v2 .park-map-page .app-map-slot {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-zone-page .app-map-slot__placeholder,
+body.design-v2 .park-map-page .app-map-slot__placeholder {
+  color: var(--v2-text-muted);
+}
+
+// Item cards (shared component, also on the item detail page of
+// lot 5): ticket cards scoped to the items and zone pages of this lot.
+body.design-v2 .park-items-page .ui-item-card,
+body.design-v2 .park-zone-page .ui-item-card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-items-page .ui-item-card__visual,
+body.design-v2 .park-zone-page .ui-item-card__visual {
+  border-radius: var(--v2-radius-md);
+}
+
+body.design-v2 .park-items-page .ui-item-card__title,
+body.design-v2 .park-zone-page .ui-item-card__title {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+body.design-v2 .park-items-page .ui-item-card__subtitle,
+body.design-v2 .park-zone-page .ui-item-card__subtitle,
+body.design-v2 .park-items-page .ui-item-card__description,
+body.design-v2 .park-zone-page .ui-item-card__description {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-items-page .ui-item-card__highlight,
+body.design-v2 .park-zone-page .ui-item-card__highlight {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 500;
+}
+
+body.design-v2 .park-items-page .ui-item-card__footer,
+body.design-v2 .park-zone-page .ui-item-card__footer {
+  border-top: 2px dashed var(--v2-line);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-items-page .ui-item-card__icon,
+body.design-v2 .park-zone-page .ui-item-card__icon {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+// Items: the workbench is the ticket panel that carries the hero, the
+// shared search panel and the results grid.
+body.design-v2 .park-items-page .app-search-panel {
+  background: var(--v2-surface-2);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-items-page .app-search-panel__title {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-items-page .app-search-panel__submit {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .park-items-page .app-search-panel__clear {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: transparent;
+  color: var(--v2-text);
+  font-weight: 600;
+}
+
+body.design-v2 .park-items-page .app-search-panel .app-input,
+body.design-v2 .park-items-page .app-search-panel .app-select {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-bg);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-items-page .app-search-panel .app-field__label {
+  color: var(--v2-text-muted);
+  font-weight: 700;
+}
+
+body.design-v2 .park-items-page .items-map-panel {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-items-page .items-map-panel__chip {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 500;
+}
+
+body.design-v2 .park-items-page .items-map-panel__chip--active {
+  border-color: var(--v2-night);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-items-page .unlocated-items-panel {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-items-page .unlocated-items-panel__item {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-items-page .compact-empty-state .public-empty-state {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+// Items pagination follows the shared pill treatment.
+body.design-v2 .park-items-page .app-pagination .p-paginator {
+  background: transparent;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-items-page .app-pagination .p-paginator .p-paginator-page,
+body.design-v2 .park-items-page .app-pagination .p-paginator .p-paginator-first,
+body.design-v2 .park-items-page .app-pagination .p-paginator .p-paginator-prev,
+body.design-v2 .park-items-page .app-pagination .p-paginator .p-paginator-next,
+body.design-v2 .park-items-page .app-pagination .p-paginator .p-paginator-last {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  font-weight: 700;
+}
+
+body.design-v2 .park-items-page .app-pagination .p-paginator .p-paginator-page:hover {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-items-page .app-pagination .p-paginator .p-paginator-page.p-paginator-page-selected,
+body.design-v2 .park-items-page .app-pagination .p-paginator .p-paginator-page.p-highlight {
+  background: var(--v2-sun);
+  border-color: transparent;
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-items-page .app-pagination .p-paginator .p-paginator-current {
+  color: var(--v2-text-muted);
+}
+
+// Shared: segmented tabs (images and map pages) become a pill rail
+// with the active tab carried by the sun pill.
+body.design-v2 .park-images-page .ui-segmented-tabs,
+body.design-v2 .park-map-page .ui-segmented-tabs,
+body.design-v2 app-park-videos-page .public-video-list__tabs {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface);
+}
+
+body.design-v2 .park-images-page .ui-segmented-tabs__tab,
+body.design-v2 .park-map-page .ui-segmented-tabs__tab,
+body.design-v2 app-park-videos-page .public-video-list__tab {
+  border-radius: var(--v2-radius-pill);
+  color: var(--v2-text-muted);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-images-page .ui-segmented-tabs__tab.is-active,
+body.design-v2 .park-map-page .ui-segmented-tabs__tab.is-active,
+body.design-v2 app-park-videos-page .public-video-list__tab.is-active {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+// Images: the photo carousel panel, its year/tag axes, the film strip
+// and the lightbox take the v2 surfaces. The carousel is shared with
+// the item images (lot 5) and the references (lot 6); everything here
+// is scoped to the park images page.
+body.design-v2 .park-images-page .photo-carousel-axis {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 500;
+}
+
+body.design-v2 .park-images-page .photo-carousel-axis--active {
+  border-color: var(--v2-night);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-images-page .photo-carousel-tags__title,
+body.design-v2 .park-images-page .photo-carousel-map__header h3 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-images-page .photo-carousel-map__header p,
+body.design-v2 .park-images-page .photo-carousel-selection-count {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-images-page .photo-carousel__stage {
+  border-radius: var(--v2-radius-md);
+}
+
+body.design-v2 .park-images-page .photo-carousel__nav {
+  border: 2px solid var(--v2-night);
+  border-radius: 50%;
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .park-images-page .photo-carousel__caption {
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-images-page .photo-carousel__credit,
+body.design-v2 .park-images-page .photo-carousel__source-name {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-images-page .photo-carousel-strip__item {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-images-page .photo-carousel-strip__item--active {
+  border-color: var(--v2-sun);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-images-page .photo-carousel-empty,
+body.design-v2 .park-images-page .park-images-empty,
+body.design-v2 app-park-videos-page .public-video-list__empty,
+body.design-v2 .comments-page--park .comments-empty {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-images-page .photo-carousel-map {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-images-page .leaflet-container {
+  background: var(--v2-bg-2);
+  font-family: var(--v2-font-body);
+}
+
+body.design-v2.light-mode .park-images-page .leaflet-tile-pane {
+  filter: saturate(1.08);
+}
+
+body.design-v2:not(.light-mode) .park-images-page .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) saturate(0.72) brightness(0.92) contrast(0.96);
+}
+
+body.design-v2 .park-images-page .photo-lightbox__backdrop {
+  background: rgba(14, 26, 51, 0.92);
+}
+
+body.design-v2 .park-images-page .photo-lightbox__nav,
+body.design-v2 .park-images-page .photo-lightbox__thumb {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+// Map: the official maps become ticket cards and the items map panel
+// follows the surface language; the closed filter inside the hero is
+// a v2 field.
+body.design-v2 .park-map-page .park-map-page__closed-filter {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-bg);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-map-page .official-maps__header h2 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-map-page .official-maps__year {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-map-page .official-map-card {
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sky);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-map-page .official-map-card__preview,
+body.design-v2 .park-map-page .official-map-card__placeholder {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-map-page .official-map-card__filename {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-map-page .official-map-card__meta {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-map-page .official-map-card__actions {
+  border-top: 2px dashed var(--v2-line);
+}
+
+body.design-v2 .park-map-page .park-items-map__heading,
+body.design-v2 .park-map-page .park-items-map__categories-title {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-map-page .park-items-map__zone-filter,
+body.design-v2 .park-map-page .park-items-map__category-button {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 500;
+}
+
+body.design-v2 .park-map-page .park-items-map__zone-filter--active,
+body.design-v2 .park-map-page .park-items-map__category-button--active {
+  border-color: var(--v2-night);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+// Videos (park scope): the shared video views are also used by the
+// item video pages (lot 5), so every rule is scoped by the park page
+// hosts. Tabs become a pill rail, filters a surface panel with v2
+// fields, and the video cards become ticket cards.
+body.design-v2 app-park-videos-page .public-video-list__filters {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 app-park-videos-page .public-video-list__filter-field label {
+  color: var(--v2-text-muted);
+  font-weight: 700;
+}
+
+body.design-v2 app-park-videos-page .public-video-list__filter-field input,
+body.design-v2 app-park-videos-page .public-video-list__filter-field select {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-bg);
+  color: var(--v2-text);
+}
+
+body.design-v2 app-park-videos-page .public-video-card__thumbnail {
+  border-radius: var(--v2-radius-md);
+}
+
+body.design-v2 app-park-videos-page .public-video-card__play {
+  border: 2px solid var(--v2-night);
+  border-radius: 50%;
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 app-park-videos-page .public-video-card__duration {
+  border-radius: var(--v2-radius-pill);
+  background: rgba(14, 26, 51, 0.85);
+  color: #f7f3e8;
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 app-park-videos-page .public-video-card__eyebrow {
+  color: var(--v2-text-muted);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+body.design-v2 app-park-videos-page .public-video-card__title {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 app-park-videos-page .public-video-card__description,
+body.design-v2 app-park-videos-page .public-video-card__details {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 app-park-videos-page .public-video-list__meta {
+  color: var(--v2-text-muted);
+}
+
+// Video watch (park scope): the header is a ticket panel, the player
+// keeps its black stage inside the v2 radius, and the previous/next
+// navigation cards follow the card language.
+body.design-v2 app-park-video-page .public-video-watch__header {
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 app-park-video-page .public-video-watch__headline h1 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+body.design-v2 app-park-video-page .public-video-watch__meta {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 app-park-video-page .public-video-watch__player {
+  border-radius: var(--v2-radius-lg);
+}
+
+body.design-v2 app-park-video-page .public-video-watch__details {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 app-park-video-page .public-video-watch__facts dt {
+  color: var(--v2-text-muted);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 app-park-video-page .public-video-watch__facts dd {
+  color: var(--v2-text);
+}
+
+body.design-v2 app-park-video-page .public-video-watch__tags-label {
+  color: var(--v2-text-muted);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+// Weather: the board becomes a ticket card; the chart lines take the
+// brand pair (maxima in coral, minima in sky) in both themes, and the
+// history disclosure follows the surface language.
+body.design-v2 .park-weather-page .park-weather-board {
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sky);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-weather-page .park-weather-board__park {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-weather-page .park-weather-board__temperature {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-weather-page .park-weather-board__summary,
+body.design-v2 .park-weather-page .park-weather-board__legend-item,
+body.design-v2 .park-weather-page .park-weather-attribution {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-weather-page .park-weather-board__legend-item--max {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .park-weather-page .park-weather-board__legend-item--min {
+  color: var(--v2-sky);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__line--max {
+  stroke: var(--v2-coral);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__line--min {
+  stroke: var(--v2-sky);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__point--max {
+  fill: var(--v2-coral);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__point--min {
+  fill: var(--v2-sky);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__value--max {
+  fill: var(--v2-coral);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__value--min {
+  fill: var(--v2-sky);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__cell,
+body.design-v2 .park-weather-page .park-weather-chart__row-label {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__row--days .park-weather-chart__cell {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-weather-page .park-weather-history {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-weather-page .park-weather-history__summary {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-weather-page .park-weather-history-grid__cell {
+  border-color: var(--v2-line);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-weather-page .park-weather-history-grid__row--days .park-weather-history-grid__cell {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-weather-page .park-weather-history__state {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-weather-page .park-weather-history__state--error {
+  color: var(--v2-coral);
+}
+
+// Weather, continued: the chart scaffolding (grid, axis labels, point
+// halos, matrix rules, sticky labels, condition icons) and the history
+// comparison details mirror the component recipes with v2 tokens, so
+// no warm v1 tone survives on the board in either theme.
+body.design-v2 .park-weather-page .park-weather-board__icon {
+  border-color: color-mix(in srgb, var(--v2-sky) 30%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-sky) 13%, var(--v2-surface));
+  color: var(--v2-sky);
+}
+
+body.design-v2 .park-weather-page .park-weather-board__main > span:not(.park-weather-board__park),
+body.design-v2 .park-weather-page .park-weather-board__main p {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-weather-page .park-weather-board__main h2 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+}
+
+body.design-v2 .park-weather-page .park-weather-board__park i {
+  color: var(--v2-sky);
+}
+
+body.design-v2 .park-weather-page .park-weather-board__legend-item--max::before {
+  background: var(--v2-coral);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart-scroll {
+  scrollbar-color: color-mix(in srgb, var(--v2-sky) 40%, var(--v2-line)) transparent;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__grid line {
+  stroke: color-mix(in srgb, var(--v2-line) 55%, var(--v2-text-muted));
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__grid text {
+  fill: var(--v2-text-muted);
+  font-family: var(--v2-font-display);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__point {
+  stroke: color-mix(in srgb, var(--v2-surface) 92%, transparent);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__matrix {
+  border-top-color: var(--v2-line);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__row {
+  border-bottom-color: var(--v2-line);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__row-label {
+  background: color-mix(in srgb, var(--v2-surface) 92%, transparent);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__row--days strong {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__cell--condition i {
+  color: var(--v2-sky);
+}
+
+body.design-v2 .park-weather-page .park-weather-history__summary span {
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-weather-page .park-weather-history__summary span i {
+  color: var(--v2-sky);
+}
+
+body.design-v2 .park-weather-page .park-weather-history__summary small,
+body.design-v2 .park-weather-page .park-weather-history__chevron {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-weather-page .park-weather-history[open] .park-weather-history__summary {
+  border-bottom-color: var(--v2-line);
+}
+
+body.design-v2 .park-weather-page .park-weather-history-scroll {
+  scrollbar-color: color-mix(in srgb, var(--v2-sky) 40%, var(--v2-line)) transparent;
+}
+
+body.design-v2 .park-weather-page .park-weather-history-grid__row {
+  border-bottom-color: var(--v2-line);
+}
+
+body.design-v2 .park-weather-page .park-weather-history-grid__label {
+  background: color-mix(in srgb, var(--v2-surface) 90%, transparent);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-weather-page .park-weather-history-grid__cell i {
+  color: var(--v2-sky);
+}
+
+body.design-v2 .park-weather-page .park-weather-history-grid__cell small,
+body.design-v2 .park-weather-page .park-weather-history-grid__cell em,
+body.design-v2 .park-weather-page .park-weather-history-grid__cell--empty {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-weather-page .park-weather-history-grid__cell strong {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+}
+
+body.design-v2 .park-weather-page .park-weather-attribution a {
+  color: var(--v2-sky);
+}
+
+// Opening hours: disclaimer strip, weekly rules card, month calendar
+// with v2 day tones, and the day detail card.
+body.design-v2 .park-opening-hours-page .park-opening-hours-disclaimer,
+body.design-v2 .park-pricing-page .park-pricing-disclaimer {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-card {
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-card__icon {
+  border-radius: 50%;
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-card__status {
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-card__status--open {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-card__rows dt {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-card__rows dd {
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-card__link {
+  color: var(--v2-sky);
+  font-weight: 700;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-card__visitor {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-month__header h2 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-month__table th {
+  color: var(--v2-text-muted);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell {
+  border-color: var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--closed {
+  background: transparent;
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--standard {
+  background: var(--v2-surface-2);
+  box-shadow: inset 0 -4px 0 var(--v2-sky);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--long {
+  background: var(--v2-surface-2);
+  box-shadow: inset 0 -4px 0 var(--v2-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--today {
+  border-color: var(--v2-coral);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--selected {
+  border-color: var(--v2-night);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__date {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__event {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--selected .park-opening-hours-cell__event {
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-legend-dot {
+  border-radius: 50%;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-legend-dot--closed {
+  background: transparent;
+  border: 2px solid var(--v2-line);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-legend-dot--short {
+  background: var(--v2-surface-2);
+  border: 2px solid var(--v2-line);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-legend-dot--standard {
+  background: var(--v2-sky);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-legend-dot--long {
+  background: var(--v2-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__legend {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__loading {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__loading--error {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__header h3 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__status {
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__status--open {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__message {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__section--event {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-summary {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
+}
+
+// Pricing: breadcrumb pills like the pagination trails, disclaimer
+// strip, section headers with icon chips, price ticket cards with
+// channels, and the history cards and chart.
+body.design-v2 .park-pricing-page .park-pricing-breadcrumb,
+body.design-v2 .comments-page--park .comments-breadcrumb {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-pricing-page .park-pricing-breadcrumb a,
+body.design-v2 .comments-page--park .comments-breadcrumb a {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+body.design-v2 .park-pricing-page .park-pricing-breadcrumb [aria-current="page"],
+body.design-v2 .comments-page--park .comments-breadcrumb span {
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-weight: 700;
+}
+
+body.design-v2 .park-pricing-page .park-pricing-hero__currency {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-pricing-page .park-pricing-section__header h2 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-pricing-page .park-pricing-section__icon {
+  border-radius: 50%;
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-pricing-page .park-price-card {
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-pricing-page .park-price-card--pass {
+  border-top-color: var(--v2-sky);
+}
+
+body.design-v2 .park-pricing-page .park-price-card--parking {
+  border-top-color: var(--v2-coral);
+}
+
+body.design-v2 .park-pricing-page .park-price-card__header {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-pricing-page .park-price-card__audience,
+body.design-v2 .park-pricing-page .park-price-card__conditions,
+body.design-v2 .park-pricing-page .park-price-card__validity {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-pricing-page .park-price-card__prices {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-pricing-page .park-price-channel {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-pricing-page .park-price-card__buy {
+  border: 2px solid var(--v2-night);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .park-pricing-page .park-pricing-meta,
+body.design-v2 .park-pricing-page .park-pricing-notes {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-pricing-page .park-pricing-history-card__evolution {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-pricing-page .park-pricing-history-card__currency-change {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-pricing-page .park-pricing-history-chart__line--gate {
+  stroke: var(--v2-sun);
+}
+
+body.design-v2 .park-pricing-page .park-pricing-history-chart__line--online {
+  stroke: var(--v2-sky);
+}
+
+body.design-v2 .park-pricing-page .park-pricing-history-chart__point--gate {
+  fill: var(--v2-sun);
+}
+
+body.design-v2 .park-pricing-page .park-pricing-history-chart__point--online {
+  fill: var(--v2-sky);
+}
+
+body.design-v2 .park-pricing-page .park-pricing-history-chart__year {
+  fill: var(--v2-text-muted);
+  font-family: var(--v2-font-display);
+}
+
+body.design-v2 .park-pricing-page .park-pricing-history-table__row {
+  border-color: var(--v2-line);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-pricing-page .park-pricing-history-table__row--header {
+  color: var(--v2-text-muted);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-pricing-page .park-pricing-history__method {
+  color: var(--v2-text-muted);
+}
+
+// Comments (park scope only, via the comments-page--park marker): the
+// item comments of lot 5 render the same component and keep the v1
+// skin. Breadcrumb pills, editor panel, language filter and comment
+// ticket cards.
+body.design-v2 .comments-page--park .comments-hero__scope {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .comments-page--park .comment-editor {
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .comments-page--park .comment-editor__header {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .comments-page--park .comment-editor textarea {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-bg);
+  color: var(--v2-text);
+}
+
+body.design-v2 .comments-page--park .comment-editor__error {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .comments-page--park .comment-editor__official {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .comments-page--park .comments-language-filter {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .comments-page--park .comments-language-filter select {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-bg);
+  color: var(--v2-text);
+}
+
+body.design-v2 .comments-page--park .comment-card--official {
+  border-top: 4px solid var(--v2-sun);
+}
+
+body.design-v2 .comments-page--park .comment-card__author {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .comments-page--park .comment-card__meta {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .comments-page--park .comment-card__body {
+  color: var(--v2-text);
+}
+
+body.design-v2 .comments-page--park .comment-card__actions {
+  border-top: 2px dashed var(--v2-line);
+}
+// --- Lot 6.1.27 corrective: park card detail blocks, distance metrics,
+// manufacturer fact pills ---
+//
+// The lots 2 and 3 repainted the park card itself — surface, title,
+// eyebrow, labels, footer — but never the detail blocks inside it
+// (address, coordinates, distance, travel time). Those kept the v1
+// block paint from _cards.scss (old surface, thin border, small
+// radius): dark greenish square-cornered rectangles inside the v2
+// ticket, exactly what the owner flagged on the parks list. The same
+// shared v1 rule also paints the distance panel metrics (park detail,
+// nearby section) and, in the same spirit, the manufacturer fact
+// pills kept their v1 border, translucent surface and small radius
+// inside the v2 manufacturer card. All three are repainted here.
+
+body.design-v2 .home-page .ui-park-card__detail,
+body.design-v2 .parks-page .ui-park-card__detail,
+body.design-v2 .park-detail .ui-park-card__detail {
+  padding: 0.85rem 0.95rem;
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .home-page .ui-park-card__detail strong,
+body.design-v2 .parks-page .ui-park-card__detail strong,
+body.design-v2 .park-detail .ui-park-card__detail strong {
+  color: var(--v2-text);
+}
+
+// Raw GPS coordinates leave the parks list card in v2: they are of
+// no use to visitors there. The block keeps rendering everywhere in
+// v1, and on the park detail surfaces (where the nearby cards are
+// compact and never render it, the location section keeps its own).
+body.design-v2 .parks-page .ui-park-card__detail--coordinates {
+  display: none;
+}
+
+body.design-v2 .park-detail .app-distance-panel__metric {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-detail .app-distance-panel__metric span {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-detail .app-distance-panel__metric strong {
+  color: var(--v2-text);
+}
+
+body.design-v2 .manufacturers-page .manufacturer-card__facts span {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+// --- Lot 6.1.29 corrective: the owner's recipe on the 6.1.27
+// preview (trail band, breadcrumb pills, mobile footer gap, home
+// hero stats) ---
+
+// The park trail band itself: lot 1 repainted the pills but never
+// the band carrying them, so the band kept the v1 topbar paint —
+// in the dark theme the old theme's near-black green (#151a17),
+// visibly darker and greener than every v2 night surface around
+// it. Verdict: a v1 remnant, not a v2 choice. The band now takes
+// the v2 page background — the page gradient's own starting tone,
+// so the sticky band blends with the page top in both themes —
+// and the v2 line for its bottom rule.
+body.design-v2 .app-public-park-trail {
+  background: var(--v2-bg);
+  border-bottom-color: var(--v2-line);
+}
+
+// Breadcrumb pills breathe: the v1 trail items carry no inline
+// padding at all (0.35rem 0), so the v2 pill border hugged the
+// icon and the label. The pills take the category badges'
+// padding, and the in-page breadcrumb pills of the pricing and
+// comments pages — the same zero-padding v1 links under their
+// lot 4 pill paint — take it too.
+body.design-v2 .app-public-park-trail__item {
+  padding: 0.45rem 1rem;
+}
+
+body.design-v2 .park-pricing-page .park-pricing-breadcrumb a,
+body.design-v2 .park-pricing-page .park-pricing-breadcrumb [aria-current="page"],
+body.design-v2 .comments-page--park .comments-breadcrumb a,
+body.design-v2 .comments-page--park .comments-breadcrumb span {
+  padding: 0.45rem 1rem;
+}
+
+// Mobile, the gap between the last content block and the footer
+// stacked two spacings: the v2 main bottom padding (3.5rem) and
+// the v1 mobile main margin, which parks a bottom-navigation
+// clearance (bottom-nav height + 1.35rem) before the footer —
+// where it clears nothing, because the fixed navigation is
+// cleared at the very end of the page by the v1 body bottom
+// padding (max(5.8rem, bottom-nav height + 1rem) at the same
+// breakpoint), which v2 leaves untouched. The v2 main now ends
+// 2rem after its content on small screens; the end-of-page
+// clearance is unchanged.
+body.design-v2 {
+  @media (max-width: 680px) {
+    .app-public-layout__main {
+      margin-bottom: 0;
+      padding-block-end: 2rem;
+    }
+  }
+}
+
+// Home hero stats: the value and the label of a card wrapped
+// mid-word on phones (the parks count broke inside its own
+// thousands group). The stats row becomes a size container and
+// the three cards share one fluid size computed from the row
+// itself: the three values always share one size and the three
+// labels another, at every width, and neither wraps. The
+// clamps' maxima are the previous sizes, so the desktop
+// rendering is unchanged; on small screens the cards also give
+// back some inline padding to the text.
+body.design-v2 .home-page .home-hero__stats {
+  container-type: inline-size;
+}
+
+body.design-v2 .home-page .home-hero-stat strong {
+  font-size: clamp(1.05rem, 6.5cqw, 1.6rem);
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+body.design-v2 .home-page .home-hero-stat span {
+  font-size: clamp(0.5rem, 2.2cqw, 0.625rem);
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+body.design-v2 {
+  @media (max-width: 680px) {
+    .home-page .home-hero-stat {
+      padding-inline: 0.75rem;
+    }
+  }
+}
+
+// --- Lot 6.1.29 redesign: opening-hours calendar and weather
+// curves, one modernity step further (presentation only — data,
+// behaviour and component logic are untouched) ---
+
+// Calendar: the day button becomes the card. Up to now the tone
+// and state classes sit on the table cell while the button inside
+// carried the lot 4 paint, so the selected day's sun fill and the
+// tone bars landed on the cell, hidden behind the button, and the
+// tone dots kept their v1 colours. The cell is now a transparent
+// slot; every state is painted on the button itself, where the
+// visitor's finger actually lands.
+body.design-v2 .park-opening-hours-page .park-opening-hours-month__table td {
+  border-color: transparent;
+  background: transparent;
+  outline: none;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell {
+  border: 2px solid var(--v2-line);
+  border-bottom: 4px solid var(--v2-cell-tone, var(--v2-line));
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  box-shadow: 0 2px 0 rgba(2, 6, 17, 0.18);
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out, background-color 140ms ease-out, border-color 140ms ease-out;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(2, 6, 17, 0.35);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+// One heat scale for the whole calendar — legend dots, tone dots
+// and the cells' bottom bar all read the same way: a short
+// opening is sky, a standard day is sun, a long day is coral,
+// and a closed day is a hollow ring on a quiet cell. (The lot 4
+// legend used a different mapping than the v1 cell dots; the two
+// now agree.)
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--short {
+  --v2-cell-tone: var(--v2-sky);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--standard {
+  --v2-cell-tone: var(--v2-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--long {
+  --v2-cell-tone: var(--v2-coral);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--short .park-opening-hours-cell__tone {
+  background: var(--v2-sky);
+  box-shadow: 0 0 0 2px var(--v2-surface-2);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--standard .park-opening-hours-cell__tone {
+  background: var(--v2-sun);
+  box-shadow: 0 0 0 2px var(--v2-surface-2);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--long .park-opening-hours-cell__tone {
+  background: var(--v2-coral);
+  box-shadow: 0 0 0 2px var(--v2-surface-2);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-legend-dot--short {
+  background: var(--v2-sky);
+  border: 0;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-legend-dot--standard {
+  background: var(--v2-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-legend-dot--long {
+  background: var(--v2-coral);
+}
+
+// Closed days go quiet (no fill, no bar, muted ink, hollow dot)
+// and days without data read as an empty dashed slot.
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--closed {
+  --v2-cell-tone: transparent;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--closed .park-opening-hours-cell {
+  background: transparent;
+  box-shadow: none;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--closed .park-opening-hours-cell__tone {
+  background: transparent;
+  border: 2px solid var(--v2-line);
+  box-shadow: none;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--closed .park-opening-hours-cell__status {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--undefined .park-opening-hours-cell {
+  border-style: dashed;
+  border-bottom-width: 2px;
+  background: transparent;
+  box-shadow: none;
+}
+
+// Today: a sun ring on the button itself (the v1 gold outline sat
+// on the cell) and the today pill in the exact v2 sun.
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--today .park-opening-hours-cell {
+  border-color: var(--v2-sun);
+  box-shadow: 0 0 0 2px var(--v2-sun), 0 8px 20px rgba(2, 6, 17, 0.35);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__today {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  border-radius: var(--v2-radius-pill);
+  padding: 0.14rem 0.45rem;
+}
+
+// Selected day: the button itself takes the sun fill (the lot 4
+// paint targeted the cell and stayed hidden), with every child
+// flipped to the on-sun ink; the today pill turns night so it
+// stays readable on the sun.
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--selected .park-opening-hours-cell {
+  background: var(--v2-sun);
+  border-color: var(--v2-sun);
+  color: var(--v2-on-sun);
+  box-shadow: 0 8px 20px rgba(2, 6, 17, 0.35);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--selected .park-opening-hours-cell__date,
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--selected .park-opening-hours-cell__status,
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--selected .park-opening-hours-cell__hours {
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--selected .park-opening-hours-cell__today {
+  background: var(--v2-night);
+  color: #f7f3e8;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--selected .park-opening-hours-cell__event {
+  border-color: color-mix(in srgb, var(--v2-on-sun) 55%, transparent);
+  background: color-mix(in srgb, var(--v2-on-sun) 14%, var(--v2-sun));
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--selected .park-opening-hours-cell__tone {
+  box-shadow: 0 0 0 2px var(--v2-sun);
+}
+
+// Cell typography: a slightly larger date, hours in full ink.
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__date {
+  font-size: 1.05rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__hours {
+  color: var(--v2-text);
+}
+
+// Month header: the open/closed summary becomes a badge pill,
+// and the weekday header gets air and tracking.
+body.design-v2 .park-opening-hours-page .park-opening-hours-month__header p {
+  padding: 0.35rem 0.85rem;
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-month__table th {
+  letter-spacing: 0.07em;
+  padding-bottom: 0.55rem;
+}
+
+// Month navigation: the ghost pills take the card surface so the
+// group reads as one control, with the same lift as the cells;
+// disabled steps stay quiet.
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__nav .app-button--ghost {
+  background: var(--v2-surface);
+  box-shadow: 0 2px 0 rgba(2, 6, 17, 0.18);
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out, background-color 140ms ease-out;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__nav .app-button--ghost:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: var(--v2-surface-2);
+  box-shadow: 0 6px 16px rgba(2, 6, 17, 0.3);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__nav .app-button--ghost:disabled {
+  box-shadow: none;
+  opacity: 0.55;
+}
+
+// Legend entries become small chips, like the other v2 pills.
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__legend span {
+  padding: 0.3rem 0.75rem;
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+}
+
+// The day detail follows the selection: a sun top rule ties the
+// card to the sun-filled cell it describes.
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail {
+  border-top: 4px solid var(--v2-sun);
+}
+
+// Weather curves: thicker lines with a soft glow in their own
+// colour, larger points that grow under the finger or the
+// cursor, larger value labels, and a lighter grid — the chart
+// keeps every datum, only the paint moves.
+body.design-v2 .park-weather-page .park-weather-chart__line {
+  stroke-width: 5;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__line--max {
+  filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--v2-coral) 40%, transparent));
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__line--min {
+  filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--v2-sky) 40%, transparent));
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__point {
+  r: 6px;
+  stroke-width: 3.5;
+  transition: r 140ms ease-out;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__point:hover {
+  r: 8px;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__value {
+  font-size: 17px;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__grid line {
+  stroke-opacity: 0.38;
+}
+
+// The matrix below the curves: values in full ink (the lot 4
+// paint muted every cell), a zebra wash so a column stays easy
+// to follow across rows, and larger condition icons.
+body.design-v2 .park-weather-page .park-weather-chart__cell {
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__row:nth-child(even) {
+  background: color-mix(in srgb, var(--v2-surface-2) 45%, transparent);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__row--days strong {
+  font-size: 0.95rem;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__cell--condition i {
+  font-size: 1.45rem;
+}
+
+// The board legend becomes two pills carrying their line swatch.
+body.design-v2 .park-weather-page .park-weather-board__legend-item {
+  padding: 0.32rem 0.8rem;
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+}
+
+// Historical comparisons, same spirit: the summary answers the
+// hover, the day row reads as a column header, and the rows take
+// the same zebra wash as the forecast matrix.
+body.design-v2 .park-weather-page .park-weather-history__summary {
+  transition: background-color 140ms ease-out;
+}
+
+body.design-v2 .park-weather-page .park-weather-history__summary:hover {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-weather-page .park-weather-history-grid__row--days .park-weather-history-grid__cell {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-weather-page .park-weather-history-grid__row:nth-child(even) {
+  background: color-mix(in srgb, var(--v2-surface-2) 45%, transparent);
+}
+
+// ==========================================================================
+// Lot 6.1.30 — Redesign « vraiment moderne » validé sur maquettes :
+// météo en courbes lissées remplies avec lecture interactive et
+// comparaisons historiques en cartes ; calendrier en tuiles à jauge
+// de durée, pastilles de résumé et détail déployé sous la grille.
+// ==========================================================================
+
+// --- Météo : le panneau vedette devient une carte « ciel » à dégradé,
+// détachée du graphique ; le board n'est plus qu'un empilement.
+body.design-v2 .park-weather-page .park-weather-board--v2 {
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.design-v2 .park-weather-page .park-weather-board__summary--panel {
+  padding: 1.4rem;
+  border: 2px solid var(--v2-night);
+  border-radius: var(--v2-radius-lg);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--v2-sky) 45%, var(--v2-night)), var(--v2-sky));
+  color: #ffffff;
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-weather-page .park-weather-board__summary--panel .park-weather-board__icon {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+body.design-v2 .park-weather-page .park-weather-board__summary--panel .park-weather-board__park,
+body.design-v2 .park-weather-page .park-weather-board__summary--panel .park-weather-board__main p {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+body.design-v2 .park-weather-page .park-weather-board__summary--panel .park-weather-board__main h2,
+body.design-v2 .park-weather-page .park-weather-board__summary--panel .park-weather-board__temperature {
+  color: #ffffff;
+}
+
+body.design-v2 .park-weather-page .park-weather-board__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+
+body.design-v2 .park-weather-page .park-weather-board__chip {
+  padding: 0.42rem 0.8rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-radius: var(--v2-radius-pill);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+body.design-v2 .park-weather-page .park-weather-board__temps {
+  display: grid;
+  justify-items: end;
+  gap: 0.15rem;
+}
+
+body.design-v2 .park-weather-page .park-weather-board__temps-caption {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+// --- Météo : le graphique devient sa propre carte.
+body.design-v2 .park-weather-page .park-weather-board--v2 .park-weather-chart-scroll {
+  padding: 1rem 0.85rem 0.7rem;
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+}
+
+// Remplissage en dégradé sous chaque courbe lissée.
+body.design-v2 .park-weather-page .park-weather-chart__area {
+  stroke: none;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__area--max {
+  fill: url("#park-weather-fill-max");
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__area--min {
+  fill: url("#park-weather-fill-min");
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__fill-stop--max-start {
+  stop-color: var(--v2-coral);
+  stop-opacity: 0.38;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__fill-stop--max-end {
+  stop-color: var(--v2-coral);
+  stop-opacity: 0.03;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__fill-stop--min-start {
+  stop-color: var(--v2-sky);
+  stop-opacity: 0.34;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__fill-stop--min-end {
+  stop-color: var(--v2-sky);
+  stop-opacity: 0.03;
+}
+
+// Lecture du jour sélectionné : ligne pointillée, anneaux sur les
+// points, bulle soleil accrochée en haut du graphique.
+body.design-v2 .park-weather-page .park-weather-chart__selection-line {
+  stroke: var(--v2-text-muted);
+  stroke-width: 2;
+  stroke-dasharray: 3 5;
+  opacity: 0.8;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__ring {
+  fill: none;
+  stroke-width: 2.5;
+  opacity: 0.55;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__ring--max {
+  stroke: var(--v2-coral);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__ring--min {
+  stroke: var(--v2-sky);
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__point--selected {
+  r: 7px;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__bubble-box {
+  fill: var(--v2-sun);
+  stroke: var(--v2-night);
+  stroke-width: 2;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__bubble-title {
+  fill: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-size: 15.5px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__bubble-values {
+  fill: var(--v2-on-sun);
+  font-size: 14.5px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__bubble-value--min {
+  fill: color-mix(in srgb, var(--v2-sky) 45%, var(--v2-night));
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__bubble-value--max {
+  fill: color-mix(in srgb, var(--v2-coral) 55%, var(--v2-night));
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__day-label {
+  fill: var(--v2-text-muted);
+  font-size: 13.5px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+body.design-v2 .park-weather-page .park-weather-chart__day-label--selected {
+  fill: var(--v2-text);
+  font-weight: 900;
+}
+
+// --- Météo : rangée des 7 jours en cartes, alignée sur les colonnes
+// du graphique (même convention que la matrice qu'elle remplace).
+body.design-v2 .park-weather-page .park-weather-days {
+  display: grid;
+  grid-template-columns: repeat(var(--weather-day-count, 7), var(--weather-day-width));
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+  margin-left: var(--weather-axis-width);
+  padding-top: 0.7rem;
+}
+
+body.design-v2 .park-weather-page .park-weather-day {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 0.6rem 0.3rem;
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out;
+}
+
+body.design-v2 .park-weather-page .park-weather-day:focus-visible {
+  outline: 3px solid var(--v2-coral);
+  outline-offset: 2px;
+}
+
+body.design-v2 .park-weather-page .park-weather-day > i {
+  color: var(--v2-sky);
+  font-size: 1.65rem;
+}
+
+body.design-v2 .park-weather-page .park-weather-day__date {
+  color: var(--v2-text-muted);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+body.design-v2 .park-weather-page .park-weather-day__temps {
+  display: inline-flex;
+  gap: 0.3rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+body.design-v2 .park-weather-page .park-weather-day__temp--min {
+  color: var(--v2-sky);
+}
+
+body.design-v2.light-mode .park-weather-page .park-weather-day__temp--min {
+  color: color-mix(in srgb, var(--v2-sky) 60%, var(--v2-night));
+}
+
+body.design-v2 .park-weather-page .park-weather-day__temp--max {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .park-weather-page .park-weather-day--today {
+  border-color: var(--v2-night);
+}
+
+body.design-v2 .park-weather-page .park-weather-day--selected {
+  border-color: var(--v2-night);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-weather-page .park-weather-day--selected .park-weather-day__date {
+  color: color-mix(in srgb, var(--v2-on-sun) 65%, var(--v2-sun));
+}
+
+body.design-v2 .park-weather-page .park-weather-day--selected > i {
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-weather-page .park-weather-day--selected .park-weather-day__temp--min {
+  color: color-mix(in srgb, var(--v2-sky) 45%, var(--v2-night));
+}
+
+body.design-v2 .park-weather-page .park-weather-day--selected .park-weather-day__temp--max {
+  color: color-mix(in srgb, var(--v2-coral) 55%, var(--v2-night));
+}
+
+body.design-v2 .park-weather-page .park-weather-day__today {
+  position: absolute;
+  top: -0.55rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.12rem 0.5rem;
+  border: 1.5px solid var(--v2-night);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-size: 0.6rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+body.design-v2 .park-weather-page .park-weather-day--selected .park-weather-day__today {
+  background: var(--v2-night);
+  color: var(--v2-sun);
+}
+
+// --- Météo : comparaisons historiques en cartes pour le jour lu,
+// avec pastille d'écart signée (corail = plus doux, ciel = plus froid).
+body.design-v2 .park-weather-page .park-weather-history-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.8rem;
+  padding: 1rem;
+}
+
+body.design-v2 .park-weather-page .park-weather-history-card {
+  position: relative;
+  padding: 1.1rem;
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-weather-page .park-weather-history-card__title {
+  margin: 0;
+  padding-right: 4.6rem;
+  color: var(--v2-text-muted);
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+body.design-v2 .park-weather-page .park-weather-history-card__delta {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  padding: 0.3rem 0.75rem;
+  border: 2px solid var(--v2-night);
+  border-radius: var(--v2-radius-pill);
+  font-family: var(--v2-font-display);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+body.design-v2 .park-weather-page .park-weather-history-card__delta--up {
+  background: var(--v2-coral);
+  color: var(--v2-on-coral);
+}
+
+body.design-v2 .park-weather-page .park-weather-history-card__delta--down {
+  background: var(--v2-sky);
+  color: var(--v2-night);
+}
+
+body.design-v2 .park-weather-page .park-weather-history-card__condition {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.8rem 0 0.2rem;
+  font-weight: 700;
+}
+
+body.design-v2 .park-weather-page .park-weather-history-card__condition i {
+  color: var(--v2-sky);
+  font-size: 1.3rem;
+}
+
+body.design-v2 .park-weather-page .park-weather-history-card__condition small {
+  margin-left: auto;
+  color: var(--v2-text-muted);
+  font-weight: 700;
+}
+
+body.design-v2 .park-weather-page .park-weather-history-card__range {
+  display: block;
+  font-family: var(--v2-font-display);
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+body.design-v2 .park-weather-page .park-weather-history-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  margin: 0.35rem 0 0;
+  color: var(--v2-text-muted);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+body.design-v2 .park-weather-page .park-weather-history-card__meta em {
+  font-style: normal;
+}
+
+// --- Horaires : le détail du jour se déploie sous la grille,
+// en pleine largeur, comme sur la maquette.
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__content {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+// --- Horaires : résumé du mois en pastilles.
+body.design-v2 .park-opening-hours-page .park-opening-hours-month__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-month__pill {
+  padding: 0.55rem 1rem;
+  border: 2px solid var(--v2-night);
+  border-radius: var(--v2-radius-pill);
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-month__pill--open {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-month__pill--closed {
+  border-color: var(--v2-line);
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
+}
+
+// --- Horaires : flèches de mois en boutons ronds ; le libellé reste
+// lu par les lecteurs d'écran (masquage visuel uniquement).
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__nav .app-button--ghost:first-child,
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__nav .app-button--ghost:last-child {
+  position: relative;
+  justify-content: center;
+  width: 2.875rem;
+  min-width: 2.875rem;
+  height: 2.875rem;
+  padding: 0;
+  border-radius: 50%;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__nav .app-button--ghost:first-child > span,
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__nav .app-button--ghost:last-child > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// --- Horaires : jauge de durée au bas de chaque tuile ouverte,
+// sur l'échelle de 12 h ; la couleur suit le ton de la journée et
+// passe en encre sur la tuile sélectionnée (fond soleil plein).
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--short .park-opening-hours-cell,
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--standard .park-opening-hours-cell,
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--long .park-opening-hours-cell {
+  padding-bottom: 1.15rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__gauge {
+  position: absolute;
+  right: 0.55rem;
+  bottom: 0.5rem;
+  left: 0.55rem;
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--v2-radius-pill);
+  background: color-mix(in srgb, var(--v2-line) 60%, transparent);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__gauge-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-cell-tone, var(--v2-sun));
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--selected .park-opening-hours-cell__gauge {
+  background: color-mix(in srgb, var(--v2-on-sun) 22%, transparent);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--selected .park-opening-hours-cell__gauge-fill {
+  background: var(--v2-on-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__selected-tag {
+  justify-self: start;
+  padding: 0.12rem 0.5rem;
+  border: 1.5px solid var(--v2-on-sun);
+  border-radius: var(--v2-radius-pill);
+  color: var(--v2-on-sun);
+  font-size: 0.6rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+// Aujourd'hui : anneau soleil épais, comme sur la maquette.
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--today .park-opening-hours-cell {
+  border-width: 3px;
+}
+
+// --- Horaires : jauge détaillée du panneau du jour sélectionné.
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__gauge {
+  margin-top: 1.1rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__gauge-track {
+  display: block;
+  height: 16px;
+  overflow: hidden;
+  border-radius: var(--v2-radius-pill);
+  background: color-mix(in srgb, var(--v2-line) 60%, transparent);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__gauge-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__gauge-fill--short {
+  background: var(--v2-sky);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__gauge-fill--long {
+  background: var(--v2-coral);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__gauge-labels {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  color: var(--v2-text-muted);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__gauge-labels strong {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+// --- Horaires : la légende des tons devient la légende des jauges
+// (échantillons en barres, durées dans les libellés v2).
+body.design-v2 .park-opening-hours-page .park-opening-hours-legend-dot {
+  width: 2.125rem;
+  height: 9px;
+  border-radius: var(--v2-radius-pill);
+}
+
+body.design-v2 {
+  @media (max-width: 720px) {
+    // Panneau météo : dès que le résumé du composant passe en
+    // 2 colonnes (720 px), le conteneur des températures occupe
+    // toute la rangée, comme la température seule le faisait avant
+    // d'être regroupée dans ce conteneur — sinon il élargit la
+    // première colonne et écrase le bloc principal.
+    .park-weather-page .park-weather-board__temps {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 680px) {
+    // Panneau météo : les températures repassent à gauche sous le texte.
+    .park-weather-page .park-weather-board__temps {
+      justify-items: start;
+    }
+
+    // Aujourd'hui : la pastille du calendrier devient un point soleil
+    // accolé au numéro, et la pastille « Sélectionné » disparaît,
+    // comme sur la maquette validée.
+    .park-opening-hours-page .park-opening-hours-cell__today {
+      display: none;
+    }
+
+    .park-opening-hours-page .park-opening-hours-cell--today .park-opening-hours-cell__date::after {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-left: 5px;
+      border: 1.5px solid var(--v2-on-sun);
+      border-radius: 50%;
+      background: var(--v2-sun);
+      content: "";
+      vertical-align: 0.35em;
+    }
+
+    .park-opening-hours-page .park-opening-hours-cell__selected-tag {
+      display: none;
+    }
+  }
+}
+
+// --- Lot 6.1.32 — Horaires : carte vedette « Aujourd'hui + Demain »,
+// grille mensuelle nette et blocs d'information du bas de page.
+// Trois défauts de la recette sont corrigés ici : l'ombre inset du
+// lot 4 restée peinte sur les cellules du tableau (bande ciel ou
+// soleil sous le bouton devenu la carte au lot 6.1.29, d'où l'effet
+// de double cadre sous chaque tuile), l'icône d'événement et la
+// jauge logées dans le même coin bas des tuiles, et le libellé
+// central de la jauge détaillée écrasé entre Ouverture et Fermeture.
+
+// La carte vedette, dans la famille du panneau météo validé :
+// dégradé ciel bordé de nuit, identique dans les deux thèmes, un
+// panneau par jour posé dessus. Un jour seul prend toute la largeur.
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 1.4rem;
+  border: 2px solid var(--v2-night);
+  border-radius: var(--v2-radius-lg);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--v2-sky) 45%, var(--v2-night)), var(--v2-sky));
+  box-shadow: var(--v2-shadow-card);
+  color: #fff;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__day {
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: 1.05rem 1.15rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-radius: var(--v2-radius-md);
+  background: rgba(2, 6, 17, 0.22);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__day:only-child {
+  grid-column: 1 / -1;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__day--closed {
+  background: rgba(2, 6, 17, 0.36);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__when {
+  font-family: var(--v2-font-display);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__status {
+  padding: 0.3rem 0.7rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-radius: var(--v2-radius-pill);
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__status--open {
+  border-color: var(--v2-night);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__date {
+  margin: 0;
+  font-family: var(--v2-font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__hours {
+  margin: 0;
+  font-family: var(--v2-font-display);
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__gauge {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__gauge-track {
+  display: block;
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--v2-radius-pill);
+  background: rgba(2, 6, 17, 0.35);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__gauge-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__gauge-fill--short {
+  background: var(--v2-sky);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__gauge-fill--long {
+  background: var(--v2-coral);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-spotlight__gauge-label {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+// La cellule du tableau redevient un logement neutre : le lot 6.1.29
+// avait neutralisé son fond et sa bordure, mais pas l'ombre inset du
+// lot 4, qui continuait de peindre une bande de ton au bas de la
+// cellule, sous le bouton et par-dessus sa propre bordure de ton.
+body.design-v2 .park-opening-hours-page .park-opening-hours-month__table td {
+  box-shadow: none;
+}
+
+// L'icône d'événement occupe le coin bas-droit des tuiles (position
+// héritée de la v1) : la jauge s'arrête avant elle les jours
+// porteurs d'une information, au lieu de passer dessous.
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell:has(.park-opening-hours-cell__event) .park-opening-hours-cell__gauge {
+  right: 1.85rem;
+}
+
+// Les étiquettes de la jauge détaillée passent en grille
+// 1fr / auto / 1fr : le libellé central garde sa largeur propre, sans
+// retour à la ligne, et les étiquettes latérales se replient dans
+// leur colonne au lieu de l'écraser.
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__gauge-labels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__gauge-labels strong {
+  white-space: nowrap;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__gauge-labels span:last-child {
+  text-align: right;
+}
+
+// Les blocs d'information sous le calendrier (« Période renseignée »,
+// « Fuseau horaire », « Dates renseignées pour le mois affiché »)
+// gardaient les surfaces verdâtres de la v1 : la section n'est plus
+// un bloc peint, chaque information devient sa propre carte v2.
+body.design-v2 .park-opening-hours-page .park-opening-hours-summary {
+  border: 0;
+  background: transparent;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-summary > div {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-summary span {
+  color: var(--v2-text-muted);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-summary strong {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+// Audit, même nature : l'intérieur du panneau de détail gardait les
+// gris chauds de la v1 pour ses titres de section et ses textes.
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__section h4 {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__ranges strong {
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__ranges span,
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__message,
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__section p {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 {
+  @media (max-width: 760px) {
+    // Budget vertical mobile des tuiles : les hauteurs du composant
+    // n'avaient pas prévu la jauge du lot 6.1.30 ni la pastille
+    // « Aujourd'hui » ; les tuiles respirent et les rangées
+    // s'écartent, sans toucher au bureau.
+    .park-opening-hours-page .park-opening-hours-month__table {
+      border-spacing: 0.28rem 0.45rem;
+    }
+
+    .park-opening-hours-page .park-opening-hours-month__table td {
+      height: auto;
+    }
+
+    .park-opening-hours-page .park-opening-hours-cell {
+      min-height: 5.4rem;
+    }
+
+    .park-opening-hours-page .park-opening-hours-cell--short .park-opening-hours-cell,
+    .park-opening-hours-page .park-opening-hours-cell--standard .park-opening-hours-cell,
+    .park-opening-hours-page .park-opening-hours-cell--long .park-opening-hours-cell {
+      padding-bottom: 1.4rem;
+    }
+  }
+
+  @media (max-width: 680px) {
+    // La carte vedette empile ses deux jours en mobile.
+    .park-opening-hours-page .park-opening-hours-spotlight {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 1rem;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .park-opening-hours-page .park-opening-hours-month__table {
+      border-spacing: 0.2rem 0.38rem;
+    }
+
+    .park-opening-hours-page .park-opening-hours-cell {
+      min-height: 5rem;
+    }
+  }
+}
+
+// --- Lot 6.1.33 — Horaires : navigation de mois sur une rangée,
+// intérieur des tuiles-jours restructuré, titre du mois qui
+// respire et audit des paddings de la page.
+// Trois retours de la recette 6.1.32 sont traités ici.
+// 1) La navigation de mois gardait la disposition mobile héritée
+// de la v1 (une seule colonne sous 760 px, boutons pleine
+// largeur) : en v2, les flèches rondes se retrouvaient chacune
+// seule sur sa rangée, la pilule « Mois actuel » entre les deux.
+// La v2 pose une seule rangée à toutes les largeurs : flèche
+// précédente, pilule centrale flexible, flèche suivante.
+// 2) Dans les tuiles, la pastille de ton, l'icône d'événement et
+// la jauge flottaient en absolu avec les cotes de la v1, pensées
+// pour un rayon de 8 px et une bordure de 1 px. Avec le rayon
+// v2 (1 rem) et la bordure de 2 px, la pastille (décalage de
+// 0,28 rem en mobile) et l'icône (0,22 rem) tombent sur la
+// courbe du coin et la chevauchent ; et la jauge, pleine largeur
+// à 0,5 rem du bas dans la même couleur que la bordure basse de
+// ton, se lisait comme une bande soudée au bord inférieur — le
+// raccourcissement devant l'icône (6.1.32) traitait la collision
+// horizontale, pas la structure. Le bouton-jour devient une
+// colonne : chaque élément a sa place réservée, la jauge rentre
+// dans le flux et s'épingle au bas de l'intérieur, raccourcie
+// devant l'icône quand elle est présente ; la pastille et
+// l'icône rentrent franchement (0,6 rem des coins), à distance
+// du trait de bordure, et le padding intérieur est unifié —
+// l'ancienne réserve basse de la jauge absolue disparaît.
+// 3) Le titre du mois collait à la navigation au-dessus et aux
+// pastilles de résumé en dessous : les écarts deviennent francs,
+// et sa première lettre passe en capitale à l'affichage dans
+// toutes les langues — le libellé produit par Intl reste
+// inchangé (légende du tableau et libellés d'écran compris).
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__nav {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__nav .app-button--ghost:nth-child(2) {
+  justify-content: center;
+  width: 100%;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__content {
+  margin-top: 0.5rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-month {
+  gap: 1.2rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-month__header {
+  gap: 0.65rem 1rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-month__header h2::first-letter {
+  text-transform: uppercase;
+}
+
+// Intérieur des tuiles : colonne, padding unifié, jauge dans le
+// flux épinglée au bas de l'intérieur de la carte.
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell {
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--short .park-opening-hours-cell,
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--standard .park-opening-hours-cell,
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell--long .park-opening-hours-cell {
+  padding-bottom: 0.6rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__today,
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__selected-tag {
+  align-self: flex-start;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__gauge {
+  position: static;
+  margin-top: auto;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell:has(.park-opening-hours-cell__event) .park-opening-hours-cell__gauge {
+  margin-right: 1.35rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__tone {
+  top: 0.6rem;
+  right: 0.6rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-cell__event {
+  right: 0.6rem;
+  bottom: 0.6rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  font-size: 0.6rem;
+}
+
+// Audit des paddings de la page : les contenus qui collaient
+// encore aux bords reçoivent les marges intérieures du système
+// (bandeau d'avertissement, carte des règles hebdomadaires,
+// pastilles de légende, panneau de détail et sa pastille de
+// statut, cartes d'information du résumé).
+body.design-v2 .park-opening-hours-page .park-opening-hours-disclaimer {
+  padding: 1.1rem 1.25rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-card {
+  padding: 1.25rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-calendar__legend span {
+  padding: 0.45rem 0.9rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail {
+  padding: 1.25rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail__status {
+  padding: 0.35rem 0.75rem;
+}
+
+body.design-v2 .park-opening-hours-page .park-opening-hours-summary > div {
+  padding: 1.15rem 1.25rem;
+}
+
+body.design-v2 {
+  @media (max-width: 760px) {
+    // Bas de page mobile : la page Horaires ajoutait en v1 un
+    // padding-bottom propre de 7 rem (dégagement de la barre
+    // basse d'alors), qui s'empile en v2 sur le padding partagé
+    // des pages éditoriales (48 px) et sur celui du main, alors
+    // que le dégagement de la barre basse v2 est déjà porté par
+    // le body — d'où le grand vide entre le panneau de partage
+    // et le pied de page, propre à cette page (les autres
+    // sous-pages n'ajoutent rien). Retour à la valeur partagée ;
+    // en bureau, la page n'ajoute rien et est déjà alignée.
+    .park-opening-hours-page {
+      padding-bottom: 48px;
+    }
+
+    // Tuiles mobile : même logique qu'en bureau, resserrée en
+    // largeur seulement ; la réserve basse spéciale de
+    // l'ancienne jauge absolue disparaît aussi.
+    .park-opening-hours-page .park-opening-hours-cell {
+      padding: 0.55rem 0.45rem;
+    }
+
+    .park-opening-hours-page .park-opening-hours-cell--short .park-opening-hours-cell,
+    .park-opening-hours-page .park-opening-hours-cell--standard .park-opening-hours-cell,
+    .park-opening-hours-page .park-opening-hours-cell--long .park-opening-hours-cell {
+      padding-bottom: 0.55rem;
+    }
+  }
+}
+
+// --- Lot 6.2.2: category counters on the parks list card ---
 //
 // The list/search API now returns the per-category counts of each park
 // (attractions, restaurants, services, …) and the park card renders

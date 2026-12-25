@@ -1,9 +1,9 @@
 {
-  "version": "6.1.28",
+  "version": "6.2.2",
   "history": [
     {
-      "version": "6.1.28",
-      "releasedAt": "2026-12-24",
+      "version": "6.2.2",
+      "releasedAt": "2026-12-25",
       "labels": {
         "fr": "L’aperçu du nouveau design « fun » affiche sur les cartes de la liste des parcs le nombre d’attractions, de restaurants et de services de chaque parc, à la place des coordonnées GPS",
         "en": "The new 'fun' design preview shows each park's attraction, restaurant and service counts on the parks list cards, replacing the GPS coordinates",
@@ -13,6 +13,118 @@
         "es": "La vista previa del nuevo diseño «fun» muestra en las tarjetas de la lista de parques el número de atracciones, restaurantes y servicios de cada parque, en lugar de las coordenadas GPS",
         "pl": "Podgląd nowego projektu „fun” pokazuje na kartach listy parków liczbę atrakcji, restauracji i usług każdego parku zamiast współrzędnych GPS",
         "pt": "A pré-visualização do novo design «fun» mostra nos cartões da lista de parques o número de atrações, restaurantes e serviços de cada parque, em vez das coordenadas GPS"
+      }
+    },
+    {
+      "version": "6.2.0",
+      "releasedAt": "2026-12-25",
+      "labels": {
+        "fr": "Améliorations de l’administration et de la maintenance du site",
+        "en": "Site administration and maintenance improvements",
+        "de": "Verbesserungen bei Verwaltung und Wartung der Website",
+        "nl": "Verbeteringen in het beheer en onderhoud van de site",
+        "it": "Miglioramenti all’amministrazione e alla manutenzione del sito",
+        "es": "Mejoras en la administración y el mantenimiento del sitio",
+        "pl": "Ulepszenia w administracji i utrzymaniu serwisu",
+        "pt": "Melhorias na administração e manutenção do site"
+      }
+    },
+    {
+      "version": "6.1.33",
+      "releasedAt": "2026-12-25",
+      "labels": {
+        "fr": "Dans l’aperçu du nouveau design, la navigation du calendrier des horaires tient sur une seule ligne, chaque journée garde ses pastilles, son icône et sa jauge bien à leur place dans sa tuile, le nom du mois respire et commence par une majuscule, et les espacements de toute la page sont harmonisés",
+        "en": "In the new design preview, the opening hours calendar navigation fits on a single row, every day keeps its dots, icon and gauge neatly in place inside its tile, the month name breathes and starts with a capital letter, and the spacing across the whole page is harmonised",
+        "de": "In der Vorschau des neuen Designs passt die Navigation des Öffnungszeiten-Kalenders in eine einzige Zeile, jeder Tag behält seine Punkte, sein Symbol und seinen Balken ordentlich an ihrem Platz in der Kachel, der Monatsname wirkt luftiger und beginnt mit einem Großbuchstaben, und die Abstände auf der ganzen Seite sind harmonisiert",
+        "nl": "In de preview van het nieuwe ontwerp past de navigatie van de openingsurenkalender op één enkele rij, elke dag houdt zijn punten, pictogram en balk netjes op hun plaats in de tegel, de maandnaam oogt luchtiger en begint met een hoofdletter, en de afstanden op de hele pagina zijn geharmoniseerd",
+        "it": "Nell’anteprima del nuovo design, la navigazione del calendario degli orari sta su un’unica riga, ogni giornata tiene i suoi punti, la sua icona e la sua barra ben al loro posto nella tessera, il nome del mese respira e inizia con una maiuscola, e le spaziature di tutta la pagina sono armonizzate",
+        "es": "En la vista previa del nuevo diseño, la navegación del calendario de horarios cabe en una sola fila, cada día mantiene sus puntos, su icono y su barra bien en su sitio dentro de su baldosa, el nombre del mes respira y empieza con mayúscula, y los espaciados de toda la página quedan armonizados",
+        "pl": "W podglądzie nowego projektu nawigacja kalendarza godzin otwarcia mieści się w jednym wierszu, każdy dzień trzyma swoje kropki, ikonę i pasek porządnie na miejscu w kafelku, nazwa miesiąca zyskuje oddech i zaczyna się wielką literą, a odstępy na całej stronie są ujednolicone",
+        "pt": "Na pré-visualização do novo design, a navegação do calendário de horários cabe numa única linha, cada dia mantém os seus pontos, o seu ícone e a sua barra bem no lugar dentro do mosaico, o nome do mês respira e começa com maiúscula, e os espaçamentos de toda a página ficam harmonizados"
+      }
+    },
+    {
+      "version": "6.1.32",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "Dans l’aperçu du nouveau design, la page des horaires d’un parc s’ouvre sur une carte qui dit l’essentiel : aujourd’hui et demain, ouverts ou fermés, avec leurs heures et la longueur de chaque journée ; le calendrier gagne en netteté, les journées ne se marchent plus dessus, et les informations du bas de page rejoignent le nouveau design",
+        "en": "In the new design preview, a park's opening hours page opens with a card that says what matters: today and tomorrow, open or closed, with their times and the length of each day; the calendar gets crisper, the days no longer step on each other, and the information at the bottom of the page joins the new design",
+        "de": "In der Vorschau des neuen Designs beginnt die Öffnungszeiten-Seite eines Parks mit einer Karte, die das Wesentliche sagt: heute und morgen, geöffnet oder geschlossen, mit ihren Zeiten und der Länge jedes Tages; der Kalender wird übersichtlicher, die Tage überlagern sich nicht mehr, und die Angaben am Seitenende erhalten das neue Design",
+        "nl": "In de preview van het nieuwe ontwerp opent de pagina met openingsuren van een park met een kaart die de essentie zegt: vandaag en morgen, open of gesloten, met hun uren en de lengte van elke dag; de kalender wordt overzichtelijker, de dagen overlappen elkaar niet meer, en de informatie onderaan de pagina sluit aan bij het nieuwe ontwerp",
+        "it": "Nell’anteprima del nuovo design, la pagina degli orari di un parco si apre con una scheda che dice l’essenziale: oggi e domani, aperti o chiusi, con i loro orari e la lunghezza di ogni giornata; il calendario diventa più nitido, le giornate non si accavallano più, e le informazioni in fondo alla pagina raggiungono il nuovo design",
+        "es": "En la vista previa del nuevo diseño, la página de horarios de un parque se abre con una tarjeta que dice lo esencial: hoy y mañana, abiertos o cerrados, con sus horas y la duración de cada jornada; el calendario gana en claridad, los días ya no se pisan, y la información del final de la página se suma al nuevo diseño",
+        "pl": "W podglądzie nowego projektu strona godzin otwarcia parku zaczyna się od karty, która mówi to, co najważniejsze: dziś i jutro, otwarte czy zamknięte, z ich godzinami i długością każdego dnia; kalendarz staje się czytelniejszy, dni nie nachodzą już na siebie, a informacje na dole strony dołączają do nowego projektu",
+        "pt": "Na pré-visualização do novo design, a página de horários de um parque abre com um cartão que diz o essencial: hoje e amanhã, abertos ou fechados, com as suas horas e a duração de cada dia; o calendário fica mais nítido, os dias já não se sobrepõem, e as informações no fundo da página juntam-se ao novo design"
+      }
+    },
+    {
+      "version": "6.1.31",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "Dans l’aperçu du nouveau design, les chiffres de la page d’accueil tiennent mieux dans leurs cartes : les libellés des parcs et des pays sont raccourcis à un seul mot",
+        "en": "In the new design preview, the home page figures sit better in their cards: the parks and countries labels are shortened to a single word",
+        "de": "In der Vorschau des neuen Designs sitzen die Zahlen der Startseite besser in ihren Karten: die Beschriftungen für Parks und Länder sind auf ein einziges Wort gekürzt",
+        "nl": "In de preview van het nieuwe ontwerp zitten de cijfers van de startpagina beter in hun kaarten: de labels voor parken en landen zijn ingekort tot één woord",
+        "it": "Nell’anteprima del nuovo design, le cifre della pagina iniziale stanno meglio nelle loro schede: le etichette di parchi e paesi sono accorciate a una sola parola",
+        "es": "En la vista previa del nuevo diseño, las cifras de la página de inicio encajan mejor en sus tarjetas: las etiquetas de parques y países se acortan a una sola palabra",
+        "pl": "W podglądzie nowego projektu liczby na stronie głównej lepiej mieszczą się w swoich kartach: etykiety parków i krajów skrócono do jednego słowa",
+        "pt": "Na pré-visualização do novo design, os números da página inicial encaixam melhor nos seus cartões: os rótulos de parques e países foram encurtados para uma só palavra"
+      }
+    },
+    {
+      "version": "6.1.30",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "Dans l’aperçu du nouveau design, la météo du parc se lit en courbes douces que l’on suit du doigt, avec le jour en avant et les comparaisons des années passées en cartes, et le calendrier des horaires devient des tuiles dont une jauge dit la longueur de chaque journée, le détail du jour choisi juste en dessous",
+        "en": "In the new design preview, the park weather reads as smooth curves you can follow with a finger, with the day up front and past years compared as cards, and the opening hours calendar becomes tiles whose gauge tells the length of each day, with the chosen day's details right below",
+        "de": "In der Vorschau des neuen Designs liest sich das Parkwetter als weiche Kurven, denen man mit dem Finger folgt, mit dem Tag im Vordergrund und den Vergleichen früherer Jahre als Karten, und der Öffnungszeiten-Kalender wird zu Kacheln, deren Balken die Länge jedes Tages zeigt, mit den Details des gewählten Tages direkt darunter",
+        "nl": "In de preview van het nieuwe ontwerp leest het parkweer als vloeiende curven die je met je vinger volgt, met de dag op de voorgrond en de vergelijkingen met vorige jaren als kaarten, en wordt de openingsurenkalender een tegelrooster waarvan een balk de lengte van elke dag toont, met de details van de gekozen dag er net onder",
+        "it": "Nell’anteprima del nuovo design, la meteo del parco si legge in curve morbide da seguire con un dito, con il giorno in primo piano e i confronti degli anni passati in schede, e il calendario degli orari diventa una griglia di tessere la cui barra indica la lunghezza di ogni giornata, con il dettaglio del giorno scelto subito sotto",
+        "es": "En la vista previa del nuevo diseño, el tiempo del parque se lee en curvas suaves que se siguen con el dedo, con el día en primer plano y las comparaciones de años pasados en tarjetas, y el calendario de horarios se convierte en baldosas cuya barra indica la duración de cada jornada, con el detalle del día elegido justo debajo",
+        "pl": "W podglądzie nowego projektu pogoda parku czyta się jak łagodne wykresy, za którymi podąża się palcem, z dniem na pierwszym planie i porównaniami z poprzednich lat w formie kart, a kalendarz godzin otwarcia staje się siatką kafelków, których pasek pokazuje długość każdego dnia, ze szczegółami wybranego dnia tuż pod spodem",
+        "pt": "Na pré-visualização do novo design, a meteorologia do parque lê-se em curvas suaves que se seguem com o dedo, com o dia em destaque e as comparações de anos anteriores em cartões, e o calendário de horários torna-se uma grelha de mosaicos cuja barra indica a duração de cada dia, com o detalhe do dia escolhido logo abaixo"
+      }
+    },
+    {
+      "version": "6.1.29",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "Dans l’aperçu du nouveau design, le fil d’Ariane et ses pastilles respirent mieux, l’espace avant le pied de page est réduit sur mobile, les chiffres de la page d’accueil tiennent sur une seule ligne, et le calendrier des horaires comme les courbes météo gagnent un style plus moderne et plus vivant",
+        "en": "In the new design preview, the breadcrumb trail and its pills breathe better, the space before the footer is reduced on mobile, the home page figures fit on a single line, and the opening hours calendar and the weather curves get a fresher, livelier style",
+        "de": "In der Vorschau des neuen Designs wirken die Brotkrumen-Navigation und ihre Pills luftiger, der Abstand vor der Fußzeile ist auf Mobilgeräten kleiner, die Zahlen der Startseite passen in eine Zeile, und der Öffnungszeiten-Kalender sowie die Wetterkurven erhalten einen moderneren, lebhafteren Stil",
+        "nl": "In de preview van het nieuwe ontwerp ogen het kruimelpad en zijn pills luchtiger, is de ruimte voor de voettekst op mobiel kleiner, passen de cijfers van de startpagina op één regel, en krijgen de openingsurenkalender en de weerscurven een modernere, levendigere stijl",
+        "it": "Nell’anteprima del nuovo design, il percorso di navigazione e le sue pillole respirano meglio, lo spazio prima del piè di pagina è ridotto su mobile, le cifre della pagina iniziale stanno su una sola riga, e il calendario degli orari di apertura e le curve meteo acquistano uno stile più moderno e vivace",
+        "es": "En la vista previa del nuevo diseño, la ruta de navegación y sus píldoras respiran mejor, el espacio antes del pie de página se reduce en móvil, las cifras de la página de inicio caben en una sola línea, y el calendario de horarios y las curvas del tiempo ganan un estilo más moderno y vivo",
+        "pl": "W podglądzie nowego projektu ścieżka nawigacji i jej pigułki zyskują więcej oddechu, odstęp przed stopką jest mniejszy na urządzeniach mobilnych, liczby na stronie głównej mieszczą się w jednej linii, a kalendarz godzin otwarcia i wykresy pogody zyskują nowocześniejszy, żywszy styl",
+        "pt": "Na pré-visualização do novo design, o trilho de navegação e as suas pílulas respiram melhor, o espaço antes do rodapé é reduzido no telemóvel, os números da página inicial cabem numa só linha, e o calendário de horários e as curvas meteorológicas ganham um estilo mais moderno e vivo"
+      }
+    },
+    {
+      "version": "6.1.27",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "Dans l’aperçu du nouveau design, les cartes de la liste des parcs sont terminées : la carte dépliée ne montre plus les coordonnées GPS brutes, et l’adresse comme les autres informations pratiques prennent le nouveau style, assorti au reste de la carte ; la barre de navigation mobile du bas est elle aussi entièrement au nouveau design, onglet actif compris",
+        "en": "In the new design preview, the park list cards are finished: the expanded card no longer shows the raw GPS coordinates, and the address and other practical details take on the new style, matching the rest of the card; the mobile bottom navigation bar is now fully in the new design too, active tab included",
+        "de": "In der Vorschau des neuen Designs sind die Karten der Parkliste fertig: Die aufgeklappte Karte zeigt die rohen GPS-Koordinaten nicht mehr, und die Adresse sowie die übrigen praktischen Angaben erhalten den neuen Stil, passend zum Rest der Karte; auch die untere mobile Navigationsleiste trägt nun vollständig das neue Design, aktive Registerkarte eingeschlossen",
+        "nl": "In de preview van het nieuwe ontwerp zijn de kaarten van de parkenlijst af: de uitgeklapte kaart toont de ruwe GPS-coördinaten niet meer, en het adres en de andere praktische gegevens krijgen de nieuwe stijl, passend bij de rest van de kaart; ook de mobiele navigatiebalk onderaan is nu volledig in het nieuwe ontwerp, inclusief het actieve tabblad",
+        "it": "Nell’anteprima del nuovo design, le schede dell’elenco dei parchi sono complete: la scheda espansa non mostra più le coordinate GPS grezze, e l’indirizzo e le altre informazioni pratiche assumono il nuovo stile, in armonia con il resto della scheda; anche la barra di navigazione mobile in basso è ora interamente nel nuovo design, scheda attiva compresa",
+        "es": "En la vista previa del nuevo diseño, las tarjetas de la lista de parques están terminadas: la tarjeta desplegada ya no muestra las coordenadas GPS brutas, y la dirección y los demás datos prácticos adoptan el nuevo estilo, a juego con el resto de la tarjeta; la barra de navegación móvil inferior también luce ahora por completo el nuevo diseño, pestaña activa incluida",
+        "pl": "W podglądzie nowego projektu karty z listy parków są ukończone: rozwinięta karta nie pokazuje już surowych współrzędnych GPS, a adres i pozostałe informacje praktyczne zyskują nowy styl, dopasowany do reszty karty; dolny mobilny pasek nawigacji również w całości nosi nowy projekt, z aktywną zakładką włącznie",
+        "pt": "Na pré-visualização do novo design, os cartões da lista de parques estão concluídos: o cartão expandido já não mostra as coordenadas GPS brutas, e a morada e as outras informações práticas ganham o novo estilo, a condizer com o resto do cartão; a barra de navegação móvel inferior também veste agora por completo o novo design, separador ativo incluído"
+      }
+    },
+    {
+      "version": "6.1.26",
+      "releasedAt": "2026-12-24",
+      "labels": {
+        "fr": "L’aperçu du nouveau design « fun » habille les pages intérieures des parcs : zones, attractions, photos, carte, météo, horaires, tarifs, commentaires et vidéos prennent les cartes-billets, les badges et la grande photo du parc en en-tête",
+        "en": "The new 'fun' design preview dresses the park inner pages: zones, attractions, photos, map, weather, opening hours, pricing, comments and videos get the ticket cards, badges and the large park photo header",
+        "de": "Die Vorschau des neuen „Fun“-Designs kleidet die inneren Parkseiten ein: Zonen, Attraktionen, Fotos, Karte, Wetter, Öffnungszeiten, Preise, Kommentare und Videos erhalten die Ticketkarten, Abzeichen und das große Parkfoto im Kopfbereich",
+        "nl": "De preview van het nieuwe 'fun'-ontwerp kleedt de binnenpagina's van de parken aan: zones, attracties, foto's, kaart, weer, openingstijden, tarieven, reacties en video's krijgen de ticketkaarten, badges en de grote parkfoto als kop",
+        "it": "L’anteprima del nuovo design «fun» veste le pagine interne dei parchi: zone, attrazioni, foto, mappa, meteo, orari, tariffe, commenti e video ricevono le schede-biglietto, i distintivi e la grande foto del parco in intestazione",
+        "es": "La vista previa del nuevo diseño «fun» viste las páginas interiores de los parques: zonas, atracciones, fotos, mapa, tiempo, horarios, tarifas, comentarios y vídeos reciben las tarjetas-billete, las insignias y la gran foto del parque en la cabecera",
+        "pl": "Podgląd nowego projektu „fun” ubiera wewnętrzne strony parków: strefy, atrakcje, zdjęcia, mapa, pogoda, godziny otwarcia, cennik, komentarze i filmy otrzymują karty-bilety, odznaki i duże zdjęcie parku w nagłówku",
+        "pt": "A pré-visualização do novo design «fun» veste as páginas internas dos parques: zonas, atrações, fotografias, mapa, meteorologia, horários, tarifas, comentários e vídeos recebem os cartões-bilhete, os distintivos e a grande fotografia do parque no cabeçalho"
       }
     },
     {
