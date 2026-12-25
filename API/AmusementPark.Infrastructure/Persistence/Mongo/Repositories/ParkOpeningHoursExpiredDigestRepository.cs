@@ -22,15 +22,23 @@ public sealed class ParkOpeningHoursExpiredDigestRepository : IParkOpeningHoursE
         this.collection = database.GetCollection<ParkOpeningHoursExpiredDigestDocument>(collectionName);
     }
 
-    public async Task<DateTime?> GetLatestSentAtUtcAsync(CancellationToken cancellationToken)
+    public async Task<ParkOpeningHoursExpiredDigestLatestSend?> GetLatestSendAsync(CancellationToken cancellationToken)
     {
         ParkOpeningHoursExpiredDigestDocument? latest = await this.collection
             .Find(FilterDefinition<ParkOpeningHoursExpiredDigestDocument>.Empty)
             .SortByDescending(static document => document.SentAtUtc)
             .Limit(1)
             .FirstOrDefaultAsync(cancellationToken);
+        if (latest is null)
+        {
+            return null;
+        }
 
-        return latest?.SentAtUtc;
+        return new ParkOpeningHoursExpiredDigestLatestSend
+        {
+            SentAtUtc = latest.SentAtUtc,
+            PerimeterVersion = latest.PerimeterVersion,
+        };
     }
 
     public async Task RecordSentAsync(ParkOpeningHoursExpiredDigest digest, CancellationToken cancellationToken)
@@ -39,9 +47,11 @@ public sealed class ParkOpeningHoursExpiredDigestRepository : IParkOpeningHoursE
 
         ParkOpeningHoursExpiredDigestDocument document = new ParkOpeningHoursExpiredDigestDocument
         {
+            PerimeterVersion = digest.PerimeterVersion,
             SentAtUtc = digest.SentAtUtc,
             ParkCount = digest.Parks.Count,
             Parks = digest.Parks.Select(ToDocument).ToList(),
+            ParksWithoutDatedHours = digest.ParksWithoutDatedHours.Select(ToDocument).ToList(),
         };
         await this.collection.InsertOneAsync(document, new InsertOneOptions(), cancellationToken);
         await this.PurgeOldestBeyondRetentionAsync(cancellationToken);
@@ -87,6 +97,17 @@ public sealed class ParkOpeningHoursExpiredDigestRepository : IParkOpeningHoursE
             CoverageEndDate = entry.CoverageEndDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             DaysSinceCoverageEnded = entry.DaysSinceCoverageEnded,
             LastVerifiedAtUtc = entry.LastVerifiedAtUtc,
+        };
+    }
+
+    private static ParkOpeningHoursExpiredDigestMissingHoursParkDocument ToDocument(ParkOpeningHoursExpiredDigestMissingHoursEntry entry)
+    {
+        return new ParkOpeningHoursExpiredDigestMissingHoursParkDocument
+        {
+            ParkId = entry.ParkId,
+            ParkName = entry.ParkName,
+            CountryCode = entry.CountryCode,
+            Kind = entry.Kind.ToString(),
         };
     }
 }

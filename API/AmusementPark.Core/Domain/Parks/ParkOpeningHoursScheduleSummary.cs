@@ -18,6 +18,8 @@ public sealed class ParkOpeningHoursScheduleSummary
 
     public bool HasScheduleData { get; init; }
 
+    public bool HasWeeklyRules { get; init; }
+
     public bool HasDateOverrides { get; init; }
 
     public IReadOnlyCollection<ParkOpeningHoursCoverageSegmentSummary> CoverageSegments { get; init; } = Array.Empty<ParkOpeningHoursCoverageSegmentSummary>();

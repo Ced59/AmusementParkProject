@@ -35,14 +35,14 @@ public sealed class ParkOpeningHoursExpiredDigestProcessor
 
     internal async Task<bool> ProcessAsync(DateTime utcNow, CancellationToken cancellationToken)
     {
-        DateTime? latestSentAtUtc = await this.digestRepository.GetLatestSentAtUtcAsync(cancellationToken);
-        if (latestSentAtUtc.HasValue && latestSentAtUtc.Value > utcNow.AddDays(-MinimumIntervalDays))
+        if (await this.IsSuppressedByLatestSendAsync(utcNow, cancellationToken))
         {
             return false;
         }
 
         IReadOnlyCollection<ParkOpeningHoursExpiredDigestEntry> entries = await this.BuildEntriesAsync(utcNow, cancellationToken);
-        if (entries.Count == 0)
+        IReadOnlyCollection<ParkOpeningHoursExpiredDigestMissingHoursEntry> missingHoursEntries = await this.BuildMissingHoursEntriesAsync(utcNow, cancellationToken);
+        if (entries.Count == 0 && missingHoursEntries.Count == 0)
         {
             return false;
         }
@@ -50,12 +50,79 @@ public sealed class ParkOpeningHoursExpiredDigestProcessor
         ParkOpeningHoursExpiredDigest digest = new ParkOpeningHoursExpiredDigest
         {
             SentAtUtc = utcNow,
+            PerimeterVersion = ParkOpeningHoursExpiredDigest.CurrentPerimeterVersion,
             Parks = entries,
+            ParksWithoutDatedHours = missingHoursEntries,
         };
 
         await this.notificationService.NotifyExpiredDigestAsync(digest, cancellationToken);
         await this.digestRepository.RecordSentAsync(digest, cancellationToken);
         return true;
+    }
+
+    private async Task<bool> IsSuppressedByLatestSendAsync(DateTime utcNow, CancellationToken cancellationToken)
+    {
+        ParkOpeningHoursExpiredDigestLatestSend? latestSend = await this.digestRepository.GetLatestSendAsync(cancellationToken);
+        if (latestSend is null)
+        {
+            return false;
+        }
+
+        bool isRecent = latestSend.SentAtUtc > utcNow.AddDays(-MinimumIntervalDays);
+        bool usesCurrentPerimeter = latestSend.PerimeterVersion >= ParkOpeningHoursExpiredDigest.CurrentPerimeterVersion;
+        return isRecent && usesCurrentPerimeter;
+    }
+
+    private async Task<IReadOnlyCollection<ParkOpeningHoursExpiredDigestMissingHoursEntry>> BuildMissingHoursEntriesAsync(DateTime utcNow, CancellationToken cancellationToken)
+    {
+        IReadOnlyCollection<string> visibleParkIds = await this.parkRepository.GetVisibleParkIdsAsync(cancellationToken);
+        List<string> parkIds = visibleParkIds
+            .Where(static parkId => !string.IsNullOrWhiteSpace(parkId))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        if (parkIds.Count == 0)
+        {
+            return Array.Empty<ParkOpeningHoursExpiredDigestMissingHoursEntry>();
+        }
+
+        IReadOnlyCollection<Park> parks = await this.parkRepository.GetByIdsAsync(parkIds, cancellationToken);
+        List<Park> operatingVisibleParks = parks
+            .Where(static park => !string.IsNullOrWhiteSpace(park.Id) && park.IsVisible && park.Status == ParkStatus.Operating)
+            .ToList();
+        if (operatingVisibleParks.Count == 0)
+        {
+            return Array.Empty<ParkOpeningHoursExpiredDigestMissingHoursEntry>();
+        }
+
+        List<string> operatingVisibleParkIds = operatingVisibleParks
+            .Select(static park => park.Id!)
+            .ToList();
+        IReadOnlyDictionary<string, ParkOpeningHoursScheduleSummary> summariesByParkId = await this.openingHoursRepository.GetSummariesByParkIdsAsync(operatingVisibleParkIds, cancellationToken);
+
+        List<ParkOpeningHoursExpiredDigestMissingHoursEntry> entries = new List<ParkOpeningHoursExpiredDigestMissingHoursEntry>();
+        foreach (Park park in operatingVisibleParks)
+        {
+            summariesByParkId.TryGetValue(park.Id!, out ParkOpeningHoursScheduleSummary? summary);
+            if (this.statusResolver.Resolve(summary, utcNow) != ParkOpeningHoursAdminStatus.NotConfigured)
+            {
+                continue;
+            }
+
+            ParkOpeningHoursExpiredDigestMissingHoursEntry entry = new ParkOpeningHoursExpiredDigestMissingHoursEntry
+            {
+                ParkId = park.Id!,
+                ParkName = string.IsNullOrWhiteSpace(park.Name) ? park.Id! : park.Name!,
+                CountryCode = park.CountryCode,
+                Kind = summary is not null && summary.HasWeeklyRules
+                    ? ParkOpeningHoursMissingHoursKind.WeeklyRulesOnly
+                    : ParkOpeningHoursMissingHoursKind.None,
+            };
+            entries.Add(entry);
+        }
+
+        return entries
+            .OrderBy(static entry => entry.ParkName, StringComparer.OrdinalIgnoreCase)
+            .ToList();
     }
 
     private async Task<IReadOnlyCollection<ParkOpeningHoursExpiredDigestEntry>> BuildEntriesAsync(DateTime utcNow, CancellationToken cancellationToken)

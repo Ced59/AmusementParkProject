@@ -19,6 +19,10 @@ public sealed class BrandedEmailTemplateModel
 
     public IReadOnlyCollection<BrandedEmailMetric> Metrics { get; init; } = Array.Empty<BrandedEmailMetric>();
 
+    public string? SecondaryMetricsTitle { get; init; }
+
+    public IReadOnlyCollection<BrandedEmailMetric> SecondaryMetrics { get; init; } = Array.Empty<BrandedEmailMetric>();
+
     public BrandedEmailHighlight? Highlight { get; init; }
 
     public string FooterNote { get; init; } = "Amusement Park";
