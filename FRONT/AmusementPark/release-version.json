@@ -1,6 +1,20 @@
 {
-  "version": "6.2.2",
+  "version": "6.2.3",
   "history": [
+    {
+      "version": "6.2.3",
+      "releasedAt": "2026-12-25",
+      "labels": {
+        "fr": "L’aperçu du nouveau design « fun » habille la fiche de chaque attraction, restaurant ou service, avec ses photos, ses vidéos et ses commentaires",
+        "en": "The new 'fun' design preview dresses up each attraction, restaurant and service page, with its photos, videos and comments",
+        "de": "Die Vorschau des neuen „Fun“-Designs kleidet die Seite jeder Attraktion, jedes Restaurants und Services neu ein, mit Fotos, Videos und Kommentaren",
+        "nl": "De preview van het nieuwe 'fun'-ontwerp geeft de pagina van elke attractie, elk restaurant en elke dienst een nieuw jasje, met foto's, video's en reacties",
+        "it": "L’anteprima del nuovo design «fun» veste la scheda di ogni attrazione, ristorante o servizio, con le sue foto, i suoi video e i suoi commenti",
+        "es": "La vista previa del nuevo diseño «fun» viste la ficha de cada atracción, restaurante o servicio, con sus fotos, sus vídeos y sus comentarios",
+        "pl": "Podgląd nowego projektu „fun” ubiera stronę każdej atrakcji, restauracji i usługi, wraz ze zdjęciami, filmami i komentarzami",
+        "pt": "A pré-visualização do novo design «fun» veste a página de cada atração, restaurante ou serviço, com as suas fotos, vídeos e comentários"
+      }
+    },
     {
       "version": "6.2.2",
       "releasedAt": "2026-12-25",

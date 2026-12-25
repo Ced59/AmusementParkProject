@@ -848,6 +848,85 @@ test('lot 6.2.2: the parks list card shows its category counters only in v2', ()
   assert.ok(cardMapper.includes('entry.count > 0'));
 });
 
+test('lot 5 skins the park item detail page and its subpages in the v2 scope', () => {
+  // Shared blocks first: the item detail scope joins the shared
+  // selector lists (buttons, kicker, section headers, rating,
+  // lifecycle, live panel, page states, related item cards).
+  for (const sharedSelector of [
+    '.park-item-detail .app-button--primary',
+    '.park-item-detail .app-kicker',
+    '.park-item-detail .app-section-header__title',
+    '.park-item-detail .rating-stars__star-filled',
+    '.park-item-detail .comment-summary-link',
+    '.park-item-detail .park-lifecycle-notice',
+    '.park-item-detail .live-panel',
+    '.park-item-detail .ui-item-card',
+    'app-park-item-detail-page .app-page-state .public-empty-state'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${sharedSelector}`), `missing v2 item detail rule: ${sharedSelector}`);
+  }
+
+  // The share panel treatment reaches the detail page and the item
+  // subpages, like every migrated scope before them.
+  for (const scope of ['.park-item-detail', '.park-item-subpage']) {
+    assert.ok(designStyles.includes(`body.design-v2 ${scope} .public-share-panel,`), `missing v2 share panel rule: ${scope}`);
+  }
+
+  // Hero: one ticket surface whose top rule keeps the element's real
+  // tone colour (--item-tone, already set by the v1 styles from the
+  // item type) instead of a category colour invented by the skin.
+  assert.match(
+    designStyles,
+    /\.park-item-detail \.item-detail-hero \{\s*background: var\(--v2-surface\);\s*border: 2px solid var\(--v2-line\);\s*border-top: 6px solid var\(--item-tone, var\(--v2-sun\)\);/
+  );
+  for (const heroSelector of [
+    '.park-item-detail .item-detail-hero__photo',
+    '.park-item-detail .item-detail-hero__sibling',
+    '.park-item-detail .item-spec',
+    '.park-item-detail .item-main-photo',
+    '.park-item-detail .passport-ride'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${heroSelector}`), `missing v2 item hero rule: ${heroSelector}`);
+  }
+
+  // Access conditions keep their own real tone (--access-tone, set by
+  // the v1 styles per condition type) as their side rule.
+  assert.match(designStyles, /\.park-item-detail \.access-condition-card \{[^}]*border-left: 6px solid var\(--access-tone, var\(--v2-sky\)\);/);
+
+  // Subpages: one shared scope, carried by a host class on the three
+  // item subpage components and by a class binding on the comments
+  // page when its thread targets a park item (the park thread keeps
+  // its own lot 4 marker, asserted above).
+  for (const pageFile of [
+    'src/app/features/public/park-items/pages/park-item-images-page.component.ts',
+    'src/app/features/public/park-items/pages/park-item-videos-page.component.ts',
+    'src/app/features/public/park-items/pages/park-item-video-page.component.ts'
+  ]) {
+    const pageSource = readFileSync(resolve(frontRoot, pageFile), 'utf8');
+    assert.ok(pageSource.includes(`host: { class: 'park-item-subpage' }`), `missing park-item-subpage host class: ${pageFile}`);
+  }
+  const commentsTemplate = readFileSync(
+    resolve(frontRoot, 'src/app/features/public/comments/pages/comments-page.component.html'),
+    'utf8'
+  );
+  assert.ok(commentsTemplate.includes(`[class.park-item-subpage]="currentThread.targetType === 'ParkItem'"`));
+
+  // Subpage specifics: the photo carousel, the video list and watch
+  // views, and the comments skin behind the item marker only.
+  for (const subpageSelector of [
+    '.park-item-subpage .photo-carousel__thumb--active',
+    '.park-item-subpage .photo-carousel-lightbox',
+    '.park-item-subpage .public-video-list__tab.is-active',
+    '.park-item-subpage .public-video-card__play',
+    '.park-item-subpage .public-video-watch__player',
+    '.park-item-subpage .comment-editor',
+    '.park-item-subpage .comment-card--official',
+    '.park-item-subpage .leaflet-container'
+  ]) {
+    assert.ok(designStyles.includes(`body.design-v2 ${subpageSelector}`), `missing v2 item subpage rule: ${subpageSelector}`);
+  }
+});
+
 test('every v2 style rule is scoped under the design-v2 class', () => {
   const topLevelSelectors = designStyles
     .split('\n')

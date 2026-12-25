@@ -25,6 +25,7 @@ import { ParkLifecycleNoticeComponent } from '@features/public/parks/ui/park-lif
 
 @Component({
   selector: 'app-park-item-videos-page',
+  host: { class: 'park-item-subpage' },
   templateUrl: './park-item-videos-page.component.html',
   styleUrls: ['./park-item-videos-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

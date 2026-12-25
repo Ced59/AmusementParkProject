@@ -18,6 +18,7 @@ import { ParkItemImagesViewComponent } from '../ui/park-item-images-view.compone
 
 @Component({
   selector: 'app-park-item-images-page',
+  host: { class: 'park-item-subpage' },
   templateUrl: './park-item-images-page.component.html',
   styleUrls: ['./park-item-images-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
