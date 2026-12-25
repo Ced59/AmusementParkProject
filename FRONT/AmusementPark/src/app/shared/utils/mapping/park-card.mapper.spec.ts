@@ -124,4 +124,49 @@ describe('mapParkToCardModel', () => {
         .shortDescription,
     ).toBeNull();
   });
+
+  it('maps category counters in display order with their count labels', () => {
+    const result = mapParkToCardModel(
+      createPark({
+        countsByCategory: [
+          { category: 'Service', count: 3 },
+          { category: 'Attraction', count: 26 },
+          { category: 'Restaurant', count: 5 },
+        ],
+      }),
+      'en',
+    );
+
+    expect(result.metrics.map((metric) => metric.category)).toEqual([
+      'Attraction',
+      'Restaurant',
+      'Service',
+    ]);
+    expect(result.metrics.map((metric) => metric.count)).toEqual([26, 5, 3]);
+    // The label keys point at the home counts plural groups, like the
+    // featured park mapper builds them.
+    expect(result.metrics[0].labelKey).toBe('home.counts.attraction');
+    expect(result.metrics[1].labelKey).toBe('home.counts.restaurant');
+    expect(result.metrics[2].labelKey).toBe('home.counts.service');
+  });
+
+  it('omits absent, null and zero category counters instead of showing them', () => {
+    expect(mapParkToCardModel(createPark(), 'en').metrics).toEqual([]);
+    expect(
+      mapParkToCardModel(createPark({ countsByCategory: null }), 'en').metrics,
+    ).toEqual([]);
+    const metrics = mapParkToCardModel(
+      createPark({
+        countsByCategory: [
+          { category: 'Attraction', count: 0 },
+          { category: 'Hotel', count: 2 },
+        ],
+      }),
+      'en',
+    ).metrics;
+    expect(metrics).toHaveLength(1);
+    expect(metrics[0].category).toBe('Hotel');
+    expect(metrics[0].count).toBe(2);
+    expect(metrics[0].labelKey).toBe('home.counts.hotel');
+  });
 });

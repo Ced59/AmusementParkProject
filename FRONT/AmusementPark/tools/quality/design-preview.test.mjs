@@ -818,6 +818,36 @@ test('lot 4 skins the eleven park subpages in the v2 scope', () => {
   }
 });
 
+test('lot 6.2.2: the parks list card shows its category counters only in v2', () => {
+  const cardStyles = readFileSync(resolve(frontRoot, 'src/styles/_cards.scss'), 'utf8');
+  const cardTemplate = readFileSync(
+    resolve(frontRoot, 'src/app/ui/cards/park-card/ui-park-card.component.html'),
+    'utf8'
+  );
+  const cardMapper = readFileSync(
+    resolve(frontRoot, 'src/app/shared/utils/mapping/park-card.mapper.ts'),
+    'utf8'
+  );
+
+  // The counters ride along in the card markup, but v1 never shows
+  // them: its presentation stays exactly as it is until the global
+  // switch, and only the v2 scope turns the row on, on the parks list.
+  assert.match(cardStyles, /\.ui-park-card__metrics \{\s*display: none;\s*\}/);
+  assert.match(designStyles, /body\.design-v2 \.parks-page \.ui-park-card__metrics \{\s*display: flex;/);
+  assert.ok(designStyles.includes('body.design-v2 .parks-page .ui-park-card__metrics .app-chip'));
+  assert.ok(designStyles.includes('border-radius: var(--v2-radius-pill);'));
+
+  // Same presentation as the home featured card counts: one soft chip
+  // per counter, count first, pluralized category label.
+  assert.ok(cardTemplate.includes('class="ui-park-card__metrics"'));
+  assert.ok(cardTemplate.includes('metric.labelKey | localizedPlural:metric.count'));
+
+  // The display rule is the owner's: a counter exists only when the
+  // park really has items in the category — absent or zero is omitted.
+  assert.ok(cardMapper.includes('park.countsByCategory'));
+  assert.ok(cardMapper.includes('entry.count > 0'));
+});
+
 test('every v2 style rule is scoped under the design-v2 class', () => {
   const topLevelSelectors = designStyles
     .split('\n')

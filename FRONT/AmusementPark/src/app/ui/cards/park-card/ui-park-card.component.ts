@@ -5,14 +5,14 @@ import { TranslateModule } from '@ngx-translate/core';
 import { ImageDisplayComponent } from '@shared/components/image-display/image-display.component';
 import { LogoMatteDirective } from '@shared/directives/logo-matte/logo-matte.directive';
 import { ParkCardModel } from '@shared/models/parks/park-card.model';
-import { SafeExternalUrlPipe } from '@shared/pipes';
+import { LocalizedPluralPipe, SafeExternalUrlPipe } from '@shared/pipes';
 import { UiButtonDirective, UiChipComponent } from '@ui/primitives';
 
 @Component({
   selector: 'app-ui-park-card',
   templateUrl: './ui-park-card.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ImageDisplayComponent, LogoMatteDirective, RouterLink, TranslateModule, SafeExternalUrlPipe, UiButtonDirective, UiChipComponent]
+  imports: [ImageDisplayComponent, LogoMatteDirective, RouterLink, TranslateModule, SafeExternalUrlPipe, LocalizedPluralPipe, UiButtonDirective, UiChipComponent]
 })
 export class UiParkCardComponent {
   readonly logoResponsiveWidths: readonly number[] = [128, 192, 320];
@@ -46,6 +46,10 @@ export class UiParkCardComponent {
 
   protected get hasCoordinates(): boolean {
     return !!this.park?.coordinatesLine && !this.compact;
+  }
+
+  protected get hasMetrics(): boolean {
+    return !this.compact && (this.park?.metrics.length ?? 0) > 0;
   }
 
   protected get canOpenWebsite(): boolean {

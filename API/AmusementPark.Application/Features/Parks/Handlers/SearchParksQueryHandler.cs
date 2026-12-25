@@ -104,7 +104,7 @@ public sealed class SearchParksQueryHandler : IQueryHandler<SearchParksQuery, Ap
             query.SortField,
             query.SortDescending);
 
-        PagedResult<ParkListResult> result = await this.EnrichAsync(page, query.IncludeHidden, query.IncludeHidden, query.IncludeHidden, cancellationToken);
+        PagedResult<ParkListResult> result = await this.EnrichAsync(page, query.IncludeHidden, query.IncludeHidden, query.IncludeHidden, ResolveClosedFilter(query), cancellationToken);
         return ApplicationResult<PagedResult<ParkListResult>>.Success(result);
     }
 
@@ -161,7 +161,7 @@ public sealed class SearchParksQueryHandler : IQueryHandler<SearchParksQuery, Ap
             cancellationToken,
             repositorySortField,
             query.SortDescending);
-        PagedResult<ParkListResult> enrichedPage = await this.EnrichAsync(allParks, true, true, query.IncludeHidden, cancellationToken);
+        PagedResult<ParkListResult> enrichedPage = await this.EnrichAsync(allParks, true, true, query.IncludeHidden, ResolveClosedFilter(query), cancellationToken);
         List<ParkListResult> filteredItems = ApplyOpeningHoursFilter(enrichedPage.Items, query.OpeningHoursFilter);
         List<ParkListResult> sortedItems = RequiresApplicationLevelSort(query.SortField)
             ? SortApplicationLevel(filteredItems, query.SortField, query.SortDescending)
@@ -179,7 +179,7 @@ public sealed class SearchParksQueryHandler : IQueryHandler<SearchParksQuery, Ap
         return query.Status.HasValue ? ClosedEntityFilter.All : query.ClosedFilter;
     }
 
-    private async Task<PagedResult<ParkListResult>> EnrichAsync(PagedResult<Park> page, bool includeCounts, bool includeOpeningHours, bool includeDataCompleteness, CancellationToken cancellationToken)
+    private async Task<PagedResult<ParkListResult>> EnrichAsync(PagedResult<Park> page, bool includeCounts, bool includeOpeningHours, bool includeDataCompleteness, ClosedEntityFilter closedFilter, CancellationToken cancellationToken)
     {
         List<string> parkIds = page.Items
             .Select(static park => park.Id)
@@ -203,6 +203,13 @@ public sealed class SearchParksQueryHandler : IQueryHandler<SearchParksQuery, Ap
         IReadOnlyDictionary<string, ParkItemVisibilityCounts> counts = loadCounts
             ? await this.parkItemRepository.GetVisibilityCountsByParkIdsAsync(parkIds, cancellationToken)
             : new Dictionary<string, ParkItemVisibilityCounts>(StringComparer.Ordinal);
+        // Compteurs par catégorie pour les cartes de liste : un seul appel groupé
+        // pour toute la page (jamais un appel par parc), avec la même visibilité
+        // que les compteurs globaux et le filtre de fermeture de la requête.
+        IReadOnlyDictionary<string, IReadOnlyDictionary<ParkItemCategory, int>> countsByCategoryByParkId = parkIds.Count > 0
+            ? await this.parkItemRepository.GetCountsByCategoryForParkIdsAsync(parkIds, includeCounts, closedFilter, cancellationToken)
+                ?? new Dictionary<string, IReadOnlyDictionary<ParkItemCategory, int>>(StringComparer.Ordinal)
+            : new Dictionary<string, IReadOnlyDictionary<ParkItemCategory, int>>(StringComparer.Ordinal);
         IReadOnlyDictionary<string, ParkOpeningHoursScheduleSummary> openingHoursSummaries = loadOpeningHours
             ? await this.parkOpeningHoursRepository.GetSummariesByParkIdsAsync(parkIds, cancellationToken)
             : new Dictionary<string, ParkOpeningHoursScheduleSummary>(StringComparer.Ordinal);
@@ -247,6 +254,9 @@ public sealed class SearchParksQueryHandler : IQueryHandler<SearchParksQuery, Ap
                 ParkDataCompletenessContext? dataCompletenessContext = !string.IsNullOrWhiteSpace(park.Id) && dataCompletenessContexts.TryGetValue(park.Id, out ParkDataCompletenessContext? resolvedContext)
                     ? resolvedContext
                     : null;
+                IReadOnlyDictionary<ParkItemCategory, int>? countsByCategory = !string.IsNullOrWhiteSpace(park.Id) && countsByCategoryByParkId.TryGetValue(park.Id, out IReadOnlyDictionary<ParkItemCategory, int>? resolvedCountsByCategory)
+                    ? resolvedCountsByCategory
+                    : null;
 
                 string? photoImageId = !string.IsNullOrWhiteSpace(park.Id) && photoIdsByParkId.TryGetValue(park.Id, out string? resolvedPhotoId)
                     ? resolvedPhotoId
@@ -258,6 +268,7 @@ public sealed class SearchParksQueryHandler : IQueryHandler<SearchParksQuery, Ap
                     PhotoImageId = photoImageId,
                     ParkItemsTotalCount = loadCounts ? itemCounts?.TotalCount ?? 0 : null,
                     ParkItemsVisibleCount = loadCounts ? itemCounts?.VisibleCount ?? 0 : null,
+                    CountsByCategory = countsByCategory,
                     OpeningHours = includeOpeningHours ? this.ToOpeningHoursSummaryResult(openingHoursSummary) : null,
                     DataCompleteness = includeDataCompleteness ? park.CalculateDataCompletenessScore(dataCompletenessContext) : null,
                 };

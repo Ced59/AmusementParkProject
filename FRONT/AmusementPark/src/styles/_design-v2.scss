@@ -7411,3 +7411,31 @@ body.design-v2 {
     }
   }
 }
+
+// --- Lot 6.2.2: category counters on the parks list card ---
+//
+// The list/search API now returns the per-category counts of each park
+// (attractions, restaurants, services, …) and the park card renders
+// them as chips under the detail blocks, in the same presentation as
+// the home featured card counts: quiet surface, line border, pill
+// radius, bold ink. The block stays hidden in v1 (see _cards.scss) and
+// appears only in this scope. A counter is rendered only when the park
+// really has items in the category (the mapper keeps count > 0 only),
+// so a park without data shows no chip at all. Since 6.1.27 the raw
+// coordinates block no longer renders on this card in v2; these
+// counters take its place in the expanded zone.
+
+body.design-v2 .parks-page .ui-park-card__metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+body.design-v2 .parks-page .ui-park-card__metrics .app-chip {
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-weight: 700;
+}
