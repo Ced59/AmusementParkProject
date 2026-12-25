@@ -274,6 +274,13 @@ a.public-feature-card:hover {
   gap: 0.65rem;
 }
 
+// Category counters (6.1.28): the data rides along with the card, but
+// only the v2 design shows the chips (see _design-v2.scss). The v1
+// presentation stays exactly as it is until the global switch.
+.ui-park-card__metrics {
+  display: none;
+}
+
 .ui-park-card__detail,
 .ui-info-card__metric,
 .app-distance-panel__metric {

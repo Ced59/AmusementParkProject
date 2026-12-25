@@ -2,6 +2,7 @@ import { LocalizedItem } from '../shared/localized-item';
 import { ParkType } from './park-type';
 import { ParkStatus } from './park-status';
 import { AdminReviewStatus } from '@app/models/admin/admin-review-status';
+import { ParkCategoryCount } from './park-category-count';
 import { ParkOpeningHoursAdminSummary } from './park-opening-hours';
 import { ParkAudienceClassification } from './park-audience-classification';
 import { DataCompletenessScore } from '../shared/data-completeness-score';
@@ -35,6 +36,7 @@ export interface Park {
   photoImageId?: string | null;
   parkItemsTotalCount?: number | null;
   parkItemsVisibleCount?: number | null;
+  countsByCategory?: ParkCategoryCount[] | null;
   openingHours?: ParkOpeningHoursAdminSummary | null;
   dataCompleteness?: DataCompletenessScore | null;
   descriptions?: LocalizedItem<string>[];

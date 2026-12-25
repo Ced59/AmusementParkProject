@@ -12,6 +12,8 @@ public sealed class ParkListResult
 
     public int? ParkItemsVisibleCount { get; init; }
 
+    public IReadOnlyDictionary<ParkItemCategory, int>? CountsByCategory { get; init; }
+
     public ParkOpeningHoursAdminSummaryResult? OpeningHours { get; init; }
 
     public DataCompletenessScore? DataCompleteness { get; init; }

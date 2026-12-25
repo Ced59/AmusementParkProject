@@ -1,7 +1,10 @@
 import { Park } from '@app/models/parks/park';
-import { ParkCardModel } from '@shared/models/parks/park-card.model';
+import { ParkCategoryCount } from '@app/models/parks/park-category-count';
+import { ParkItemCategory } from '@app/models/parks/park-item-category';
+import { ParkCardMetricModel, ParkCardModel } from '@shared/models/parks/park-card.model';
 import { CountryDisplayService } from '@shared/services/countries/country-display.service';
 import { NaturalTextTruncatorService } from '@shared/services/text/natural-text-truncator.service';
+import { normalizeTranslationSegment } from '@shared/utils/display/display-label.helpers';
 import { buildParkAddressLine, buildParkLocationLine } from '@shared/utils/display/park-presentation.helpers';
 import { resolveLocalizedCountryName } from '@shared/utils/display/country-display.helpers';
 import { resolveLocalizedValue, stripHtml } from '@shared/utils/localization';
@@ -44,9 +47,37 @@ export function mapParkToCardModel(
     addressLine: buildParkAddressLine(park),
     coordinatesLine: hasCoordinates ? `${park.latitude.toFixed(3)}, ${park.longitude.toFixed(3)}` : null,
     shortDescription,
+    metrics: buildCardMetrics(park.countsByCategory),
     isClosedDefinitively: statusPresentation.status === 'ClosedDefinitively',
     isOpenToVisitors: statusPresentation.isOpenToVisitors
   };
+}
+
+// Category counters shown on the card, in the same spirit as the home
+// featured cards: a counter only exists when the park really has items
+// in that category — an absent count or a zero is omitted, never shown.
+const PARK_CARD_METRIC_CATEGORY_ORDER: readonly ParkItemCategory[] = [
+  'Attraction',
+  'Restaurant',
+  'Service',
+  'Hotel',
+  'Show',
+  'Shop',
+  'Animal',
+  'Transport',
+  'Other'
+];
+
+function buildCardMetrics(countsByCategory: ParkCategoryCount[] | null | undefined): ParkCardMetricModel[] {
+  return (countsByCategory ?? [])
+    .filter((entry: ParkCategoryCount) => Number.isFinite(entry.count) && entry.count > 0)
+    .sort((left: ParkCategoryCount, right: ParkCategoryCount) =>
+      PARK_CARD_METRIC_CATEGORY_ORDER.indexOf(left.category) - PARK_CARD_METRIC_CATEGORY_ORDER.indexOf(right.category))
+    .map((entry: ParkCategoryCount) => ({
+      category: entry.category,
+      count: entry.count,
+      labelKey: `home.counts.${normalizeTranslationSegment(entry.category, 'other')}`
+    }));
 }
 
 function buildShortDescription(value: string | null, textTruncator: NaturalTextTruncatorService | null): string | null {

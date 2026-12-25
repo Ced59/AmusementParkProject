@@ -158,9 +158,24 @@ internal static class ParksHttpMappers
         dto.PhotoImageId = value.PhotoImageId;
         dto.ParkItemsTotalCount = value.ParkItemsTotalCount;
         dto.ParkItemsVisibleCount = value.ParkItemsVisibleCount;
+        dto.CountsByCategory = value.CountsByCategory is null ? null : ToCategoryCountDtos(value.CountsByCategory);
         dto.OpeningHours = value.OpeningHours?.ToHttp();
         dto.DataCompleteness = value.DataCompleteness?.ToHttp();
         return dto;
+    }
+
+    private static List<ParkCategoryCountDto> ToCategoryCountDtos(IReadOnlyDictionary<ParkItemCategory, int> counts)
+    {
+        return counts
+            .Where(static pair => pair.Value > 0)
+            .OrderBy(static pair => pair.Key == ParkItemCategory.Attraction ? 0 : 1)
+            .ThenBy(static pair => pair.Key.ToString(), StringComparer.Ordinal)
+            .Select(static pair => new ParkCategoryCountDto
+            {
+                Category = pair.Key.ToString(),
+                Count = pair.Value,
+            })
+            .ToList();
     }
 
     public static ParkDetailSummaryDto ToDetailSummaryHttp(this ParkDetailSummaryResult value)

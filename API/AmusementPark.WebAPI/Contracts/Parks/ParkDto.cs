@@ -65,6 +65,9 @@ public sealed class ParkDto
 
     public int? ParkItemsVisibleCount { get; set; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<ParkCategoryCountDto>? CountsByCategory { get; set; }
+
     public ParkOpeningHoursAdminSummaryDto? OpeningHours { get; set; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

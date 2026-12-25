@@ -185,6 +185,13 @@ public sealed class GetParksPageQueryHandlerTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<string, IReadOnlyDictionary<ParkItemCategory, int>>(StringComparer.Ordinal));
         parkItemRepository
+            .Setup(repository => repository.GetCountsByCategoryForParkIdsAsync(
+                It.Is<IReadOnlyCollection<string>>(parkIds => parkIds.SequenceEqual(new[] { "park-a", "park-b", "park-c" })),
+                true,
+                ClosedEntityFilter.All,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, IReadOnlyDictionary<ParkItemCategory, int>>(StringComparer.Ordinal));
+        parkItemRepository
             .Setup(repository => repository.GetByParkIdsAsync(
                 It.Is<IReadOnlyCollection<string>>(parkIds => parkIds.SequenceEqual(new[] { "park-a", "park-b", "park-c" })),
                 true,
@@ -242,6 +249,13 @@ public sealed class GetParksPageQueryHandlerTests
                 It.Is<IReadOnlyCollection<string>>(ids => ids.SequenceEqual(new[] { "park-a", "park-b" })),
                 ImageCategory.Park, true, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<string, string> { ["park-a"] = "photo-a" });
+        parkItemRepository
+            .Setup(repository => repository.GetCountsByCategoryForParkIdsAsync(
+                It.Is<IReadOnlyCollection<string>>(ids => ids.SequenceEqual(new[] { "park-a", "park-b" })),
+                false,
+                ClosedEntityFilter.OpenOnly,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, IReadOnlyDictionary<ParkItemCategory, int>>(StringComparer.Ordinal));
 
         GetParksPageQueryHandler handler = new GetParksPageQueryHandler(
             parkRepository.Object,
@@ -259,9 +273,68 @@ public sealed class GetParksPageQueryHandlerTests
         Assert.Equal("photo-a", result.Value!.Items.First().PhotoImageId);
         Assert.Null(result.Value.Items.Last().PhotoImageId);
         Assert.Null(result.Value.Items.First().ParkItemsTotalCount);
+        Assert.Null(result.Value.Items.First().CountsByCategory);
         parkRepository.VerifyAll();
         imageRepository.VerifyAll();
-        parkItemRepository.VerifyNoOtherCalls();
+        parkItemRepository.VerifyAll();
+        openingHoursRepository.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task HandleAsync_PublicPage_ShouldPopulateCountsByCategoryWithOneBatchedCall()
+    {
+        Mock<IParkRepository> parkRepository = new Mock<IParkRepository>(MockBehavior.Strict);
+        Mock<IParkItemRepository> parkItemRepository = new Mock<IParkItemRepository>(MockBehavior.Strict);
+        Mock<IParkOpeningHoursRepository> openingHoursRepository = new Mock<IParkOpeningHoursRepository>(MockBehavior.Strict);
+        List<Park> parks = new List<Park> { CreatePark("park-a", "Alpha"), CreatePark("park-b", "Beta") };
+        parkRepository
+            .Setup(repository => repository.GetPageAsync(
+                1, 12, false, null, null, null, null, null,
+                ClosedEntityFilter.OpenOnly, It.IsAny<CancellationToken>(),
+                ParkAdminSortField.Default, false, null))
+            .ReturnsAsync(new PagedResult<Park>(parks, 1, 12, 2));
+        parkItemRepository
+            .Setup(repository => repository.GetCountsByCategoryForParkIdsAsync(
+                It.Is<IReadOnlyCollection<string>>(ids => ids.SequenceEqual(new[] { "park-a", "park-b" })),
+                false,
+                ClosedEntityFilter.OpenOnly,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, IReadOnlyDictionary<ParkItemCategory, int>>(StringComparer.Ordinal)
+            {
+                ["park-a"] = new Dictionary<ParkItemCategory, int>
+                {
+                    [ParkItemCategory.Attraction] = 26,
+                    [ParkItemCategory.Restaurant] = 5,
+                    [ParkItemCategory.Service] = 3,
+                },
+            });
+
+        GetParksPageQueryHandler handler = new GetParksPageQueryHandler(
+            parkRepository.Object,
+            parkItemRepository.Object,
+            openingHoursRepository.Object,
+            new ParkOpeningHoursAdminStatusResolver(),
+            new PagedQueryValidator());
+
+        ApplicationResult<PagedResult<ParkListResult>> result = await handler.HandleAsync(
+            new GetParksPageQuery(new PagedQuery(1, 12)));
+
+        Assert.True(result.IsSuccess);
+        ParkListResult first = result.Value!.Items.First();
+        Assert.NotNull(first.CountsByCategory);
+        Assert.Equal(26, first.CountsByCategory![ParkItemCategory.Attraction]);
+        Assert.Equal(5, first.CountsByCategory[ParkItemCategory.Restaurant]);
+        Assert.Equal(3, first.CountsByCategory[ParkItemCategory.Service]);
+        Assert.Null(result.Value.Items.Last().CountsByCategory);
+        parkItemRepository.Verify(
+            repository => repository.GetCountsByCategoryForParkIdsAsync(
+                It.IsAny<IReadOnlyCollection<string>>(),
+                It.IsAny<bool>(),
+                It.IsAny<ClosedEntityFilter>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+        parkRepository.VerifyAll();
+        parkItemRepository.VerifyAll();
         openingHoursRepository.VerifyNoOtherCalls();
     }
 
