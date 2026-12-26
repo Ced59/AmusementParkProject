@@ -1789,30 +1789,36 @@ body.design-v2 .methodology-state--error {
 // Page state (loading, error) of the detail page: the dashed ticket
 // notice, like the lot 2 list states.
 body.design-v2 app-park-detail-page .app-page-state .app-empty-state,
-body.design-v2 app-park-detail-page .app-page-state .public-empty-state {
+body.design-v2 app-park-detail-page .app-page-state .public-empty-state,
+body.design-v2 app-park-item-detail-page .app-page-state .app-empty-state,
+body.design-v2 app-park-item-detail-page .app-page-state .public-empty-state {
   border: 2px dashed var(--v2-line);
   border-radius: var(--v2-radius-lg);
   background: var(--v2-surface);
   color: var(--v2-text);
 }
 
-body.design-v2 app-park-detail-page .app-page-state--error .app-empty-state {
+body.design-v2 app-park-detail-page .app-page-state--error .app-empty-state,
+body.design-v2 app-park-item-detail-page .app-page-state--error .app-empty-state {
   border-color: var(--v2-coral);
 }
 
-body.design-v2 app-park-detail-page .app-page-state h3 {
+body.design-v2 app-park-detail-page .app-page-state h3,
+body.design-v2 app-park-item-detail-page .app-page-state h3 {
   font-family: var(--v2-font-display);
   font-weight: 600;
 }
 
-body.design-v2 app-park-detail-page .app-page-state p {
+body.design-v2 app-park-detail-page .app-page-state p,
+body.design-v2 app-park-item-detail-page .app-page-state p {
   color: var(--v2-text-muted);
 }
 
 // Buttons (appUiButton directive classes) on the detail page: primary
 // becomes the ticket button, ghost the outline pill, soft the quiet
 // surface pill — the lot 2 pattern, scoped to this page.
-body.design-v2 .park-detail .app-button--primary {
+body.design-v2 .park-detail .app-button--primary,
+body.design-v2 .park-item-detail .app-button--primary {
   border: 0;
   border-radius: var(--v2-radius-pill);
   background: var(--v2-sun);
@@ -1822,7 +1828,8 @@ body.design-v2 .park-detail .app-button--primary {
   box-shadow: var(--v2-shadow-hard);
 }
 
-body.design-v2 .park-detail .app-button--ghost {
+body.design-v2 .park-detail .app-button--ghost,
+body.design-v2 .park-item-detail .app-button--ghost {
   border: 2px solid var(--v2-line);
   border-radius: var(--v2-radius-pill);
   background: transparent;
@@ -1831,7 +1838,8 @@ body.design-v2 .park-detail .app-button--ghost {
   box-shadow: none;
 }
 
-body.design-v2 .park-detail .app-button--soft {
+body.design-v2 .park-detail .app-button--soft,
+body.design-v2 .park-item-detail .app-button--soft {
   border: 2px solid transparent;
   border-radius: var(--v2-radius-pill);
   background: var(--v2-surface-2);
@@ -1841,14 +1849,16 @@ body.design-v2 .park-detail .app-button--soft {
 }
 
 // The active collection toggle reads as the pressed sun pill.
-body.design-v2 .park-detail .collection-actions__button--active {
+body.design-v2 .park-detail .collection-actions__button--active,
+body.design-v2 .park-item-detail .collection-actions__button--active {
   background: var(--v2-sun);
   border-color: transparent;
   color: var(--v2-on-sun);
 }
 
 // Watch panel: the expanded follow panel takes the ticket card skin.
-body.design-v2 .park-detail .watch-action__panel {
+body.design-v2 .park-detail .watch-action__panel,
+body.design-v2 .park-item-detail .watch-action__panel {
   background: var(--v2-surface);
   border: 2px solid var(--v2-line);
   border-radius: var(--v2-radius-lg);
@@ -1856,7 +1866,8 @@ body.design-v2 .park-detail .watch-action__panel {
   color: var(--v2-text);
 }
 
-body.design-v2 .park-detail .watch-action__heading h3 {
+body.design-v2 .park-detail .watch-action__heading h3,
+body.design-v2 .park-item-detail .watch-action__heading h3 {
   font-family: var(--v2-font-display);
   font-weight: 600;
 }
@@ -1864,18 +1875,24 @@ body.design-v2 .park-detail .watch-action__heading h3 {
 body.design-v2 .park-detail .watch-action__heading p,
 body.design-v2 .park-detail .watch-action__privacy,
 body.design-v2 .park-detail .collection-actions__error,
-body.design-v2 .park-detail .watch-action__error {
+body.design-v2 .park-detail .watch-action__error,
+body.design-v2 .park-item-detail .watch-action__heading p,
+body.design-v2 .park-item-detail .watch-action__privacy,
+body.design-v2 .park-item-detail .collection-actions__error,
+body.design-v2 .park-item-detail .watch-action__error {
   color: var(--v2-text-muted);
 }
 
-body.design-v2 .park-detail .watch-action__radar {
+body.design-v2 .park-detail .watch-action__radar,
+body.design-v2 .park-item-detail .watch-action__radar {
   background: var(--v2-sun);
   color: var(--v2-on-sun);
 }
 
 // Kicker: the small section label becomes a sun sticker; its tone
 // variants keep a hue of their own (sky stays sky, rose turns coral).
-body.design-v2 .park-detail .app-kicker {
+body.design-v2 .park-detail .app-kicker,
+body.design-v2 .park-item-detail .app-kicker {
   border: 0;
   border-radius: var(--v2-radius-pill);
   background: var(--v2-sun);
@@ -1888,18 +1905,22 @@ body.design-v2 .park-detail .app-kicker {
   box-shadow: var(--v2-shadow-hard);
 }
 
-body.design-v2 .park-detail .app-kicker--sky {
+body.design-v2 .park-detail .app-kicker--sky,
+body.design-v2 .park-item-detail .app-kicker--sky {
   background: var(--v2-sky);
   color: var(--v2-night);
 }
 
-body.design-v2 .park-detail .app-kicker--rose {
+body.design-v2 .park-detail .app-kicker--rose,
+body.design-v2 .park-item-detail .app-kicker--rose {
   background: var(--v2-coral);
   color: var(--v2-on-coral);
 }
 
 body.design-v2 .park-detail .app-kicker--soft,
-body.design-v2 .park-detail .app-kicker--ghost {
+body.design-v2 .park-detail .app-kicker--ghost,
+body.design-v2 .park-item-detail .app-kicker--soft,
+body.design-v2 .park-item-detail .app-kicker--ghost {
   background: var(--v2-surface-2);
   color: var(--v2-text);
   transform: none;
@@ -1907,7 +1928,8 @@ body.design-v2 .park-detail .app-kicker--ghost {
 }
 
 // Section headers: poster titles over muted subtitles.
-body.design-v2 .park-detail .app-section-header__title {
+body.design-v2 .park-detail .app-section-header__title,
+body.design-v2 .park-item-detail .app-section-header__title {
   font-family: var(--v2-font-display);
   font-size: clamp(1.7rem, 3.4vw, 2.4rem);
   font-weight: 600;
@@ -1915,7 +1937,8 @@ body.design-v2 .park-detail .app-section-header__title {
   color: var(--v2-text);
 }
 
-body.design-v2 .park-detail .app-section-header__subtitle {
+body.design-v2 .park-detail .app-section-header__subtitle,
+body.design-v2 .park-item-detail .app-section-header__subtitle {
   color: var(--v2-text-muted);
 }
 
@@ -2005,15 +2028,18 @@ body.design-v2 .park-detail .park-banner__actions {
 
 // Rating and comments, in the banner social row: sun stars, display
 // score, and the comments entry as a quiet surface pill.
-body.design-v2 .park-detail .rating-stars__star-filled {
+body.design-v2 .park-detail .rating-stars__star-filled,
+body.design-v2 .park-item-detail .rating-stars__star-filled {
   color: var(--v2-sun);
 }
 
-body.design-v2 .park-detail .rating-stars__star-empty {
+body.design-v2 .park-detail .rating-stars__star-empty,
+body.design-v2 .park-item-detail .rating-stars__star-empty {
   color: var(--v2-text-muted);
 }
 
-body.design-v2 .park-detail .rating-stars__score {
+body.design-v2 .park-detail .rating-stars__score,
+body.design-v2 .park-item-detail .rating-stars__score {
   font-family: var(--v2-font-display);
   font-weight: 600;
   color: var(--v2-text);
@@ -2022,22 +2048,29 @@ body.design-v2 .park-detail .rating-stars__score {
 body.design-v2 .park-detail .rating-stars__score-label,
 body.design-v2 .park-detail .rating-stars__context,
 body.design-v2 .park-detail .rating-stars__meta,
-body.design-v2 .park-detail .rating-stars__message {
+body.design-v2 .park-detail .rating-stars__message,
+body.design-v2 .park-item-detail .rating-stars__score-label,
+body.design-v2 .park-item-detail .rating-stars__context,
+body.design-v2 .park-item-detail .rating-stars__meta,
+body.design-v2 .park-item-detail .rating-stars__message {
   color: var(--v2-text-muted);
 }
 
-body.design-v2 .park-detail .comment-summary-link {
+body.design-v2 .park-detail .comment-summary-link,
+body.design-v2 .park-item-detail .comment-summary-link {
   background: var(--v2-surface);
   border: 2px solid var(--v2-line);
   border-radius: var(--v2-radius-pill);
   color: var(--v2-text);
 }
 
-body.design-v2 .park-detail .comment-summary-link__icon {
+body.design-v2 .park-detail .comment-summary-link__icon,
+body.design-v2 .park-item-detail .comment-summary-link__icon {
   color: var(--v2-coral);
 }
 
-body.design-v2 .park-detail .comment-summary-link__arrow {
+body.design-v2 .park-detail .comment-summary-link__arrow,
+body.design-v2 .park-item-detail .comment-summary-link__arrow {
   color: var(--v2-text-muted);
 }
 
@@ -2097,30 +2130,35 @@ body.design-v2 .park-detail .park-glance__arrow {
 
 // Lifecycle notice (closed or seasonal park): the dashed ticket
 // notice in sun, the warning hue of the v2 palette.
-body.design-v2 .park-detail .park-lifecycle-notice {
+body.design-v2 .park-detail .park-lifecycle-notice,
+body.design-v2 .park-item-detail .park-lifecycle-notice {
   border: 2px dashed var(--v2-sun);
   border-radius: var(--v2-radius-lg);
   background: var(--v2-surface);
   color: var(--v2-text);
 }
 
-body.design-v2 .park-detail .park-lifecycle-notice i {
+body.design-v2 .park-detail .park-lifecycle-notice i,
+body.design-v2 .park-item-detail .park-lifecycle-notice i {
   color: var(--v2-sun);
 }
 
-body.design-v2 .park-detail .park-lifecycle-notice strong {
+body.design-v2 .park-detail .park-lifecycle-notice strong,
+body.design-v2 .park-item-detail .park-lifecycle-notice strong {
   font-family: var(--v2-font-display);
   font-weight: 600;
   color: var(--v2-text);
 }
 
-body.design-v2 .park-detail .park-lifecycle-notice p {
+body.design-v2 .park-detail .park-lifecycle-notice p,
+body.design-v2 .park-item-detail .park-lifecycle-notice p {
   color: var(--v2-text-muted);
 }
 
 // Live panel: ticket card chrome, surface rows, sun wait pill for a
 // walk-on attraction; the wait semantics themselves are untouched.
-body.design-v2 .park-detail .live-panel {
+body.design-v2 .park-detail .live-panel,
+body.design-v2 .park-item-detail .live-panel {
   background: var(--v2-surface);
   border: 2px solid var(--v2-line);
   border-radius: var(--v2-radius-lg);
@@ -2128,7 +2166,8 @@ body.design-v2 .park-detail .live-panel {
   color: var(--v2-text);
 }
 
-body.design-v2 .park-detail .live-panel__heading h2 {
+body.design-v2 .park-detail .live-panel__heading h2,
+body.design-v2 .park-item-detail .live-panel__heading h2 {
   font-family: var(--v2-font-display);
   font-weight: 600;
   color: var(--v2-text);
@@ -2137,11 +2176,16 @@ body.design-v2 .park-detail .live-panel__heading h2 {
 body.design-v2 .park-detail .live-overview__copy,
 body.design-v2 .park-detail .live-panel__freshness,
 body.design-v2 .park-detail .live-panel__footer,
-body.design-v2 .park-detail .live-item__identity {
+body.design-v2 .park-detail .live-item__identity,
+body.design-v2 .park-item-detail .live-overview__copy,
+body.design-v2 .park-item-detail .live-panel__freshness,
+body.design-v2 .park-item-detail .live-panel__footer,
+body.design-v2 .park-item-detail .live-item__identity {
   color: var(--v2-text-muted);
 }
 
-body.design-v2 .park-detail .live-item {
+body.design-v2 .park-detail .live-item,
+body.design-v2 .park-item-detail .live-item {
   background: var(--v2-surface-2);
   border: 2px solid var(--v2-line);
   border-radius: var(--v2-radius-md);
@@ -2149,7 +2193,9 @@ body.design-v2 .park-detail .live-item {
 }
 
 body.design-v2 .park-detail .live-item__wait,
-body.design-v2 .park-detail .live-overview__wait {
+body.design-v2 .park-detail .live-overview__wait,
+body.design-v2 .park-item-detail .live-item__wait,
+body.design-v2 .park-item-detail .live-overview__wait {
   border-radius: var(--v2-radius-pill);
   background: var(--v2-surface);
   color: var(--v2-text);
@@ -2157,23 +2203,28 @@ body.design-v2 .park-detail .live-overview__wait {
 }
 
 body.design-v2 .park-detail .live-item__wait--zero,
-body.design-v2 .park-detail .live-overview__wait--zero {
+body.design-v2 .park-detail .live-overview__wait--zero,
+body.design-v2 .park-item-detail .live-item__wait--zero,
+body.design-v2 .park-item-detail .live-overview__wait--zero {
   background: var(--v2-sun);
   color: var(--v2-on-sun);
 }
 
-body.design-v2 .park-detail .live-panel__empty {
+body.design-v2 .park-detail .live-panel__empty,
+body.design-v2 .park-item-detail .live-panel__empty {
   border: 2px dashed var(--v2-line);
   border-radius: var(--v2-radius-lg);
   background: var(--v2-surface);
   color: var(--v2-text);
 }
 
-body.design-v2 .park-detail .live-panel__empty--error {
+body.design-v2 .park-detail .live-panel__empty--error,
+body.design-v2 .park-item-detail .live-panel__empty--error {
   border-color: var(--v2-coral);
 }
 
-body.design-v2 .park-detail .live-filter {
+body.design-v2 .park-detail .live-filter,
+body.design-v2 .park-item-detail .live-filter {
   border: 2px solid var(--v2-line);
   border-radius: var(--v2-radius-pill);
   background: var(--v2-surface-2);
@@ -3409,6 +3460,8 @@ body.design-v2 .park-opening-hours-page .public-share-panel,
 body.design-v2 app-park-videos-page .public-share-panel,
 body.design-v2 app-park-video-page .public-share-panel,
 body.design-v2 .comments-page--park .public-share-panel,
+body.design-v2 .park-item-detail .public-share-panel,
+body.design-v2 .park-item-subpage .public-share-panel,
 body.design-v2 .park-detail .public-share-panel {
   background: var(--v2-surface);
   border: 2px solid var(--v2-line);
@@ -3430,6 +3483,8 @@ body.design-v2 .park-opening-hours-page .public-share-panel__header h2,
 body.design-v2 app-park-videos-page .public-share-panel__header h2,
 body.design-v2 app-park-video-page .public-share-panel__header h2,
 body.design-v2 .comments-page--park .public-share-panel__header h2,
+body.design-v2 .park-item-detail .public-share-panel__header h2,
+body.design-v2 .park-item-subpage .public-share-panel__header h2,
 body.design-v2 .park-detail .public-share-panel__header h2 {
   font-family: var(--v2-font-display);
   font-weight: 600;
@@ -3448,6 +3503,8 @@ body.design-v2 .park-opening-hours-page .public-share-panel__header p,
 body.design-v2 app-park-videos-page .public-share-panel__header p,
 body.design-v2 app-park-video-page .public-share-panel__header p,
 body.design-v2 .comments-page--park .public-share-panel__header p,
+body.design-v2 .park-item-detail .public-share-panel__header p,
+body.design-v2 .park-item-subpage .public-share-panel__header p,
 body.design-v2 .park-detail .public-share-panel__header p {
   color: var(--v2-text-muted);
 }
@@ -3464,6 +3521,8 @@ body.design-v2 .park-opening-hours-page .public-share-button,
 body.design-v2 app-park-videos-page .public-share-button,
 body.design-v2 app-park-video-page .public-share-button,
 body.design-v2 .comments-page--park .public-share-button,
+body.design-v2 .park-item-detail .public-share-button,
+body.design-v2 .park-item-subpage .public-share-button,
 body.design-v2 .park-detail .public-share-button {
   padding: 0.62rem 1.1rem;
   background: var(--v2-surface-2);
@@ -3485,6 +3544,8 @@ body.design-v2 .park-opening-hours-page .public-share-button--primary,
 body.design-v2 app-park-videos-page .public-share-button--primary,
 body.design-v2 app-park-video-page .public-share-button--primary,
 body.design-v2 .comments-page--park .public-share-button--primary,
+body.design-v2 .park-item-detail .public-share-button--primary,
+body.design-v2 .park-item-subpage .public-share-button--primary,
 body.design-v2 .park-detail .public-share-button--primary {
   background: var(--v2-sun);
   border-color: transparent;
@@ -3518,7 +3579,11 @@ body.design-v2 app-park-video-page .public-share-button:hover,
 body.design-v2 app-park-video-page .public-share-button:focus-visible,
 body.design-v2 .comments-page--park .public-share-button:hover,
 body.design-v2 .comments-page--park .public-share-button:focus-visible,
+body.design-v2 .park-item-detail .public-share-button:hover,
+body.design-v2 .park-item-subpage .public-share-button:hover,
 body.design-v2 .park-detail .public-share-button:hover,
+body.design-v2 .park-item-detail .public-share-button:focus-visible,
+body.design-v2 .park-item-subpage .public-share-button:focus-visible,
 body.design-v2 .park-detail .public-share-button:focus-visible {
   background: var(--v2-surface-2);
   border-color: var(--v2-sun);
@@ -3549,7 +3614,11 @@ body.design-v2 app-park-video-page .public-share-button--primary:hover,
 body.design-v2 app-park-video-page .public-share-button--primary:focus-visible,
 body.design-v2 .comments-page--park .public-share-button--primary:hover,
 body.design-v2 .comments-page--park .public-share-button--primary:focus-visible,
+body.design-v2 .park-item-detail .public-share-button--primary:hover,
+body.design-v2 .park-item-subpage .public-share-button--primary:hover,
 body.design-v2 .park-detail .public-share-button--primary:hover,
+body.design-v2 .park-item-detail .public-share-button--primary:focus-visible,
+body.design-v2 .park-item-subpage .public-share-button--primary:focus-visible,
 body.design-v2 .park-detail .public-share-button--primary:focus-visible {
   background: var(--v2-sun);
   border-color: transparent;
@@ -3568,6 +3637,8 @@ body.design-v2 .park-opening-hours-page .public-share-panel__secondary,
 body.design-v2 app-park-videos-page .public-share-panel__secondary,
 body.design-v2 app-park-video-page .public-share-panel__secondary,
 body.design-v2 .comments-page--park .public-share-panel__secondary,
+body.design-v2 .park-item-detail .public-share-panel__secondary,
+body.design-v2 .park-item-subpage .public-share-panel__secondary,
 body.design-v2 .park-detail .public-share-panel__secondary {
   border-top: 2px dashed var(--v2-line);
 }
@@ -3584,6 +3655,8 @@ body.design-v2 .park-opening-hours-page .public-share-panel__qr,
 body.design-v2 app-park-videos-page .public-share-panel__qr,
 body.design-v2 app-park-video-page .public-share-panel__qr,
 body.design-v2 .comments-page--park .public-share-panel__qr,
+body.design-v2 .park-item-detail .public-share-panel__qr,
+body.design-v2 .park-item-subpage .public-share-panel__qr,
 body.design-v2 .park-detail .public-share-panel__qr {
   border: 2px solid var(--v2-line);
   border-radius: var(--v2-radius-md);
@@ -3603,6 +3676,8 @@ body.design-v2 .park-opening-hours-page .public-share-panel__qr h3,
 body.design-v2 app-park-videos-page .public-share-panel__qr h3,
 body.design-v2 app-park-video-page .public-share-panel__qr h3,
 body.design-v2 .comments-page--park .public-share-panel__qr h3,
+body.design-v2 .park-item-detail .public-share-panel__qr h3,
+body.design-v2 .park-item-subpage .public-share-panel__qr h3,
 body.design-v2 .park-detail .public-share-panel__qr h3 {
   font-family: var(--v2-font-display);
   font-weight: 600;
@@ -3621,6 +3696,8 @@ body.design-v2 .park-opening-hours-page .public-share-panel__qr code,
 body.design-v2 app-park-videos-page .public-share-panel__qr code,
 body.design-v2 app-park-video-page .public-share-panel__qr code,
 body.design-v2 .comments-page--park .public-share-panel__qr code,
+body.design-v2 .park-item-detail .public-share-panel__qr code,
+body.design-v2 .park-item-subpage .public-share-panel__qr code,
 body.design-v2 .park-detail .public-share-panel__qr code {
   border-radius: var(--v2-radius-md);
   background: var(--v2-night);
@@ -3639,6 +3716,8 @@ body.design-v2 .park-opening-hours-page .public-share-panel__qr-error,
 body.design-v2 app-park-videos-page .public-share-panel__qr-error,
 body.design-v2 app-park-video-page .public-share-panel__qr-error,
 body.design-v2 .comments-page--park .public-share-panel__qr-error,
+body.design-v2 .park-item-detail .public-share-panel__qr-error,
+body.design-v2 .park-item-subpage .public-share-panel__qr-error,
 body.design-v2 .park-detail .public-share-panel__qr-error {
   color: var(--v2-coral);
 }
@@ -3655,6 +3734,8 @@ body.design-v2 .park-opening-hours-page .public-share-panel__qr-loading,
 body.design-v2 app-park-videos-page .public-share-panel__qr-loading,
 body.design-v2 app-park-video-page .public-share-panel__qr-loading,
 body.design-v2 .comments-page--park .public-share-panel__qr-loading,
+body.design-v2 .park-item-detail .public-share-panel__qr-loading,
+body.design-v2 .park-item-subpage .public-share-panel__qr-loading,
 body.design-v2 .park-detail .public-share-panel__qr-loading {
   color: var(--v2-text-muted);
 }
@@ -4147,6 +4228,7 @@ body.design-v2 .park-opening-hours-page .app-button--primary,
 body.design-v2 .park-pricing-page .app-button--primary,
 body.design-v2 app-park-videos-page .app-button--primary,
 body.design-v2 app-park-video-page .app-button--primary,
+body.design-v2 .park-item-subpage .app-button--primary,
 body.design-v2 .comments-page--park .app-button--primary {
   border: 2px solid var(--v2-night);
   border-radius: var(--v2-radius-pill);
@@ -4168,6 +4250,7 @@ body.design-v2 .park-opening-hours-page .app-button--primary:hover,
 body.design-v2 .park-pricing-page .app-button--primary:hover,
 body.design-v2 app-park-videos-page .app-button--primary:hover,
 body.design-v2 app-park-video-page .app-button--primary:hover,
+body.design-v2 .park-item-subpage .app-button--primary:hover,
 body.design-v2 .comments-page--park .app-button--primary:hover {
   background: var(--v2-sun);
   color: var(--v2-on-sun);
@@ -4183,6 +4266,7 @@ body.design-v2 .park-opening-hours-page .app-button--ghost,
 body.design-v2 .park-pricing-page .app-button--ghost,
 body.design-v2 app-park-videos-page .app-button--ghost,
 body.design-v2 app-park-video-page .app-button--ghost,
+body.design-v2 .park-item-subpage .app-button--ghost,
 body.design-v2 .comments-page--park .app-button--ghost {
   border: 2px solid var(--v2-line);
   border-radius: var(--v2-radius-pill);
@@ -4203,6 +4287,7 @@ body.design-v2 .park-opening-hours-page .app-button--soft,
 body.design-v2 .park-pricing-page .app-button--soft,
 body.design-v2 app-park-videos-page .app-button--soft,
 body.design-v2 app-park-video-page .app-button--soft,
+body.design-v2 .park-item-subpage .app-button--soft,
 body.design-v2 .comments-page--park .app-button--soft {
   border: 2px solid var(--v2-line);
   border-radius: var(--v2-radius-pill);
@@ -4225,6 +4310,7 @@ body.design-v2 .park-opening-hours-page .app-kicker,
 body.design-v2 .park-pricing-page .app-kicker,
 body.design-v2 app-park-videos-page .app-kicker,
 body.design-v2 app-park-video-page .app-kicker,
+body.design-v2 .park-item-subpage .app-kicker,
 body.design-v2 .comments-page--park .app-kicker {
   border-color: var(--v2-night);
   border-radius: var(--v2-radius-pill);
@@ -4246,6 +4332,7 @@ body.design-v2 .park-opening-hours-page .app-kicker--sky,
 body.design-v2 .park-pricing-page .app-kicker--sky,
 body.design-v2 app-park-videos-page .app-kicker--sky,
 body.design-v2 app-park-video-page .app-kicker--sky,
+body.design-v2 .park-item-subpage .app-kicker--sky,
 body.design-v2 .comments-page--park .app-kicker--sky {
   background: var(--v2-sky);
   color: var(--v2-night);
@@ -4277,9 +4364,11 @@ body.design-v2 .park-opening-hours-page .app-section-header__title,
 body.design-v2 .park-pricing-page .app-section-header__title,
 body.design-v2 app-park-videos-page .app-section-header__title,
 body.design-v2 app-park-video-page .app-section-header__title,
+body.design-v2 .park-item-subpage .app-section-header__title,
 body.design-v2 .comments-page--park .app-section-header__title,
 body.design-v2 .park-images-page .public-section-header__title,
 body.design-v2 .park-map-page .public-section-header__title,
+body.design-v2 .park-item-subpage .public-section-header__title,
 body.design-v2 app-park-videos-page .public-section-header__title {
   color: var(--v2-text);
   font-family: var(--v2-font-display);
@@ -4299,6 +4388,7 @@ body.design-v2 app-park-weather-page .app-page-state .app-empty-state,
 body.design-v2 app-park-opening-hours-page .app-page-state .app-empty-state,
 body.design-v2 app-park-pricing-page .app-page-state .app-empty-state,
 body.design-v2 app-park-videos-page .app-page-state .app-empty-state,
+body.design-v2 .park-item-subpage .app-page-state .app-empty-state,
 body.design-v2 app-park-video-page .app-page-state .app-empty-state {
   border: 2px dashed var(--v2-line);
   border-radius: var(--v2-radius-lg);
@@ -4315,6 +4405,7 @@ body.design-v2 app-park-weather-page .app-page-state--error .app-empty-state,
 body.design-v2 app-park-opening-hours-page .app-page-state--error .app-empty-state,
 body.design-v2 app-park-pricing-page .app-page-state--error .app-empty-state,
 body.design-v2 app-park-videos-page .app-page-state--error .app-empty-state,
+body.design-v2 .park-item-subpage .app-page-state--error .app-empty-state,
 body.design-v2 app-park-video-page .app-page-state--error .app-empty-state {
   border-color: var(--v2-coral);
 }
@@ -4328,6 +4419,7 @@ body.design-v2 app-park-weather-page .app-page-state h3,
 body.design-v2 app-park-opening-hours-page .app-page-state h3,
 body.design-v2 app-park-pricing-page .app-page-state h3,
 body.design-v2 app-park-videos-page .app-page-state h3,
+body.design-v2 .park-item-subpage .app-page-state h3,
 body.design-v2 app-park-video-page .app-page-state h3 {
   font-family: var(--v2-font-display);
   font-weight: 600;
@@ -4342,6 +4434,7 @@ body.design-v2 app-park-weather-page .app-page-state p,
 body.design-v2 app-park-opening-hours-page .app-page-state p,
 body.design-v2 app-park-pricing-page .app-page-state p,
 body.design-v2 app-park-videos-page .app-page-state p,
+body.design-v2 .park-item-subpage .app-page-state p,
 body.design-v2 app-park-video-page .app-page-state p {
   color: var(--v2-text-muted);
 }
@@ -4353,6 +4446,7 @@ body.design-v2 .park-images-page .park-lifecycle-notice,
 body.design-v2 .park-map-page .park-lifecycle-notice,
 body.design-v2 .park-weather-page .park-lifecycle-notice,
 body.design-v2 .park-pricing-page .park-lifecycle-notice,
+body.design-v2 .park-item-subpage .park-lifecycle-notice,
 body.design-v2 app-park-videos-page .park-lifecycle-notice {
   border: 2px solid var(--v2-line);
   border-radius: var(--v2-radius-md);
@@ -4365,6 +4459,7 @@ body.design-v2 .park-images-page .park-lifecycle-notice i,
 body.design-v2 .park-map-page .park-lifecycle-notice i,
 body.design-v2 .park-weather-page .park-lifecycle-notice i,
 body.design-v2 .park-pricing-page .park-lifecycle-notice i,
+body.design-v2 .park-item-subpage .park-lifecycle-notice i,
 body.design-v2 app-park-videos-page .park-lifecycle-notice i {
   color: var(--v2-coral);
 }
@@ -4383,6 +4478,7 @@ body.design-v2 .park-weather-page .park-subpage-hero-banner,
 body.design-v2 .park-opening-hours-page .park-subpage-hero-banner,
 body.design-v2 .park-pricing-page .park-subpage-hero-banner,
 body.design-v2 app-park-videos-page .park-subpage-hero-banner,
+body.design-v2 .park-item-subpage .park-subpage-hero-banner,
 body.design-v2 .comments-page--park .park-subpage-hero-banner {
   border-top: 4px solid var(--v2-sun);
   border-radius: var(--v2-radius-lg);
@@ -4397,6 +4493,7 @@ body.design-v2 .park-weather-page .park-subpage-hero-banner--has-photo,
 body.design-v2 .park-opening-hours-page .park-subpage-hero-banner--has-photo,
 body.design-v2 .park-pricing-page .park-subpage-hero-banner--has-photo,
 body.design-v2 app-park-videos-page .park-subpage-hero-banner--has-photo,
+body.design-v2 .park-item-subpage .park-subpage-hero-banner--has-photo,
 body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo {
   background: var(--v2-night);
   box-shadow: var(--v2-shadow-card);
@@ -4410,6 +4507,7 @@ body.design-v2 .park-weather-page .park-subpage-hero-banner--has-photo::after,
 body.design-v2 .park-opening-hours-page .park-subpage-hero-banner--has-photo::after,
 body.design-v2 .park-pricing-page .park-subpage-hero-banner--has-photo::after,
 body.design-v2 app-park-videos-page .park-subpage-hero-banner--has-photo::after,
+body.design-v2 .park-item-subpage .park-subpage-hero-banner--has-photo::after,
 body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo::after {
   background: linear-gradient(100deg, rgba(14, 26, 51, 0.88) 0%, rgba(14, 26, 51, 0.62) 46%, rgba(14, 26, 51, 0.28) 78%, rgba(14, 26, 51, 0.42) 100%);
 }
@@ -4422,6 +4520,7 @@ body.design-v2 .park-weather-page .park-subpage-hero-banner--has-photo .park-sub
 body.design-v2 .park-opening-hours-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content h1,
 body.design-v2 .park-pricing-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content h1,
 body.design-v2 app-park-videos-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content h1,
+body.design-v2 .park-item-subpage .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content h1,
 body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content h1 {
   color: #f7f3e8;
   font-family: var(--v2-font-display);
@@ -4438,6 +4537,7 @@ body.design-v2 .park-weather-page .park-subpage-hero-banner--has-photo .park-sub
 body.design-v2 .park-opening-hours-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p:not(.park-opening-hours-hero__kicker),
 body.design-v2 .park-pricing-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p:not(.park-pricing-hero__kicker),
 body.design-v2 app-park-videos-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p,
+body.design-v2 .park-item-subpage .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p,
 body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p {
   color: rgba(247, 243, 232, 0.88);
 }
@@ -4451,6 +4551,7 @@ body.design-v2 .park-weather-page .park-subpage-hero-banner:not(.park-subpage-he
 body.design-v2 .park-opening-hours-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content h1,
 body.design-v2 .park-pricing-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content h1,
 body.design-v2 app-park-videos-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content h1,
+body.design-v2 .park-item-subpage .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content h1,
 body.design-v2 .comments-page--park .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content h1 {
   color: var(--v2-text);
   font-family: var(--v2-font-display);
@@ -4466,6 +4567,7 @@ body.design-v2 .park-weather-page .park-subpage-hero-banner:not(.park-subpage-he
 body.design-v2 .park-opening-hours-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content p,
 body.design-v2 .park-pricing-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content p,
 body.design-v2 app-park-videos-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content p,
+body.design-v2 .park-item-subpage .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content p,
 body.design-v2 .comments-page--park .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content p {
   color: var(--v2-text-muted);
 }
@@ -4479,6 +4581,7 @@ body.design-v2 .park-weather-page .park-subpage-hero-banner--has-photo .app-chip
 body.design-v2 .park-opening-hours-page .park-subpage-hero-banner--has-photo .app-chip,
 body.design-v2 .park-pricing-page .park-subpage-hero-banner--has-photo .app-chip,
 body.design-v2 app-park-videos-page .park-subpage-hero-banner--has-photo .app-chip,
+body.design-v2 .park-item-subpage .park-subpage-hero-banner--has-photo .app-chip,
 body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo .app-chip {
   border-color: rgba(247, 243, 232, 0.4);
   border-radius: var(--v2-radius-pill);
@@ -4498,6 +4601,7 @@ body.design-v2 .park-weather-page .park-subpage-hero-banner--has-photo .app-butt
 body.design-v2 .park-opening-hours-page .park-subpage-hero-banner--has-photo .app-button--ghost,
 body.design-v2 .park-pricing-page .park-subpage-hero-banner--has-photo .app-button--ghost,
 body.design-v2 app-park-videos-page .park-subpage-hero-banner--has-photo .app-button--ghost,
+body.design-v2 .park-item-subpage .park-subpage-hero-banner--has-photo .app-button--ghost,
 body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo .app-button--ghost {
   border-color: rgba(247, 243, 232, 0.45);
   background: rgba(14, 26, 51, 0.72);
@@ -4542,6 +4646,7 @@ body.design-v2 .park-opening-hours-page .app-chip,
 body.design-v2 .park-pricing-page .app-chip,
 body.design-v2 app-park-videos-page .app-chip,
 body.design-v2 app-park-video-page .app-chip,
+body.design-v2 .park-item-subpage .app-chip,
 body.design-v2 .comments-page--park .app-chip {
   border: 2px solid var(--v2-line);
   border-radius: var(--v2-radius-pill);
@@ -4562,6 +4667,7 @@ body.design-v2 .park-pricing-page .app-chip--lime,
 body.design-v2 app-park-videos-page .app-chip--lime,
 body.design-v2 app-park-video-page .app-chip--lime,
 body.design-v2 .comments-page--park .app-chip--lime,
+body.design-v2 .park-item-subpage .app-chip--lime,
 body.design-v2 .park-zones-page .app-chip--primary,
 body.design-v2 .park-zone-page .app-chip--primary,
 body.design-v2 .park-items-page .app-chip--primary,
@@ -4599,6 +4705,7 @@ body.design-v2 .park-opening-hours-page .app-chip--sky,
 body.design-v2 .park-pricing-page .app-chip--sky,
 body.design-v2 app-park-videos-page .app-chip--sky,
 body.design-v2 app-park-video-page .app-chip--sky,
+body.design-v2 .park-item-subpage .app-chip--sky,
 body.design-v2 .comments-page--park .app-chip--sky {
   border-color: transparent;
   background: var(--v2-sky);
@@ -4726,6 +4833,10 @@ body.design-v2 .park-opening-hours-page .park-opening-hours-calendar,
 body.design-v2 .park-opening-hours-page .park-opening-hours-day-detail,
 body.design-v2 app-park-video-page .public-video-watch__nav,
 body.design-v2 .park-pricing-page .park-pricing-history-card,
+body.design-v2 .park-item-subpage .photo-carousel-panel,
+body.design-v2 .park-item-subpage .public-video-card,
+body.design-v2 .park-item-subpage .public-video-watch__nav,
+body.design-v2 .park-item-subpage .comment-card,
 body.design-v2 .comments-page--park .comment-card {
   border: 2px solid var(--v2-line);
   border-radius: var(--v2-radius-lg);
@@ -4754,18 +4865,24 @@ body.design-v2 .park-items-page .leaflet-container {
 
 body.design-v2.light-mode .park-zone-page .leaflet-tile-pane,
 body.design-v2.light-mode .park-map-page .leaflet-tile-pane,
+body.design-v2.light-mode .park-item-detail .leaflet-tile-pane,
+body.design-v2.light-mode .park-item-subpage .leaflet-tile-pane,
 body.design-v2.light-mode .park-items-page .leaflet-tile-pane {
   filter: saturate(1.08);
 }
 
 body.design-v2:not(.light-mode) .park-zone-page .leaflet-tile-pane,
 body.design-v2:not(.light-mode) .park-map-page .leaflet-tile-pane,
+body.design-v2:not(.light-mode) .park-item-detail .leaflet-tile-pane,
+body.design-v2:not(.light-mode) .park-item-subpage .leaflet-tile-pane,
 body.design-v2:not(.light-mode) .park-items-page .leaflet-tile-pane {
   filter: invert(100%) hue-rotate(180deg) saturate(0.72) brightness(0.92) contrast(0.96);
 }
 
 body.design-v2 .park-zone-page .app-leaflet-marker__head,
 body.design-v2 .park-map-page .app-leaflet-marker__head,
+body.design-v2 .park-item-detail .app-leaflet-marker__head,
+body.design-v2 .park-item-subpage .app-leaflet-marker__head,
 body.design-v2 .park-items-page .app-leaflet-marker__head {
   border-color: var(--v2-night);
   border-radius: 50%;
@@ -4774,6 +4891,8 @@ body.design-v2 .park-items-page .app-leaflet-marker__head {
 
 body.design-v2 .park-zone-page .app-leaflet-marker__symbol,
 body.design-v2 .park-map-page .app-leaflet-marker__symbol,
+body.design-v2 .park-item-detail .app-leaflet-marker__symbol,
+body.design-v2 .park-item-subpage .app-leaflet-marker__symbol,
 body.design-v2 .park-items-page .app-leaflet-marker__symbol {
   color: var(--v2-night);
 }
@@ -4854,6 +4973,7 @@ body.design-v2 .park-map-page .app-map-slot__placeholder {
 // Item cards (shared component, also on the item detail page of
 // lot 5): ticket cards scoped to the items and zone pages of this lot.
 body.design-v2 .park-items-page .ui-item-card,
+body.design-v2 .park-item-detail .ui-item-card,
 body.design-v2 .park-zone-page .ui-item-card {
   border: 2px solid var(--v2-line);
   border-radius: var(--v2-radius-lg);
@@ -4863,11 +4983,13 @@ body.design-v2 .park-zone-page .ui-item-card {
 }
 
 body.design-v2 .park-items-page .ui-item-card__visual,
+body.design-v2 .park-item-detail .ui-item-card__visual,
 body.design-v2 .park-zone-page .ui-item-card__visual {
   border-radius: var(--v2-radius-md);
 }
 
 body.design-v2 .park-items-page .ui-item-card__title,
+body.design-v2 .park-item-detail .ui-item-card__title,
 body.design-v2 .park-zone-page .ui-item-card__title {
   color: var(--v2-text);
   font-family: var(--v2-font-display);
@@ -4877,12 +4999,15 @@ body.design-v2 .park-zone-page .ui-item-card__title {
 
 body.design-v2 .park-items-page .ui-item-card__subtitle,
 body.design-v2 .park-zone-page .ui-item-card__subtitle,
+body.design-v2 .park-item-detail .ui-item-card__subtitle,
 body.design-v2 .park-items-page .ui-item-card__description,
+body.design-v2 .park-item-detail .ui-item-card__description,
 body.design-v2 .park-zone-page .ui-item-card__description {
   color: var(--v2-text-muted);
 }
 
 body.design-v2 .park-items-page .ui-item-card__highlight,
+body.design-v2 .park-item-detail .ui-item-card__highlight,
 body.design-v2 .park-zone-page .ui-item-card__highlight {
   border: 2px solid var(--v2-line);
   border-radius: var(--v2-radius-pill);
@@ -4893,12 +5018,14 @@ body.design-v2 .park-zone-page .ui-item-card__highlight {
 }
 
 body.design-v2 .park-items-page .ui-item-card__footer,
+body.design-v2 .park-item-detail .ui-item-card__footer,
 body.design-v2 .park-zone-page .ui-item-card__footer {
   border-top: 2px dashed var(--v2-line);
   color: var(--v2-text-muted);
 }
 
 body.design-v2 .park-items-page .ui-item-card__icon,
+body.design-v2 .park-item-detail .ui-item-card__icon,
 body.design-v2 .park-zone-page .ui-item-card__icon {
   background: var(--v2-sun);
   color: var(--v2-on-sun);
@@ -5119,6 +5246,10 @@ body.design-v2 .park-images-page .photo-carousel-strip__item--active {
 body.design-v2 .park-images-page .photo-carousel-empty,
 body.design-v2 .park-images-page .park-images-empty,
 body.design-v2 app-park-videos-page .public-video-list__empty,
+body.design-v2 .park-item-subpage .photo-carousel-empty,
+body.design-v2 .park-item-subpage .park-item-images-empty,
+body.design-v2 .park-item-subpage .public-video-list__empty,
+body.design-v2 .park-item-subpage .comments-empty,
 body.design-v2 .comments-page--park .comments-empty {
   border: 2px dashed var(--v2-line);
   border-radius: var(--v2-radius-lg);
@@ -7438,4 +7569,384 @@ body.design-v2 .parks-page .ui-park-card__metrics .app-chip {
   background: var(--v2-surface-2);
   color: var(--v2-text);
   font-weight: 700;
+}
+
+// --- Lot 5 (6.2.3): park item detail page and its subpages ------------
+// The item detail page (.park-item-detail) plus the item subpages
+// (images, videos, video watch, item comments), which share the
+// .park-item-subpage scope: a host class on the three item subpage
+// components and a class binding on the comments page when its thread
+// targets a park item. Shared blocks (buttons, kicker, section headers,
+// rating, lifecycle, live panel, share panel, subpage hero, page states,
+// ui-item-card) are covered by extending the lot 3 / lot 4 selector
+// lists above; this section carries only what is specific to these
+// pages. The hero keeps the element's real tone colour (--item-tone,
+// already set by the v1 styles from the item type) as its top rule.
+
+// Hero: one surface band closed by the dashed ticket line, the framed
+// photo and the sibling links as mini cards.
+body.design-v2 .park-item-detail .item-detail-hero {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-top: 6px solid var(--item-tone, var(--v2-sun));
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  padding: 1.25rem clamp(1rem, 2.5vw, 1.5rem) 1.5rem;
+}
+
+body.design-v2 .park-item-detail .item-detail-hero__name {
+  font-family: var(--v2-font-display);
+  font-size: clamp(2rem, 4.6vw, 3.2rem);
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-item-detail .item-detail-hero__lead {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-item-detail .item-detail-hero__lead strong {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .park-item-detail .item-detail-hero__lead a {
+  color: var(--v2-sky);
+}
+
+body.design-v2 .park-item-detail .item-detail-hero__photo {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-item-detail .item-detail-hero__placeholder {
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-item-detail .item-detail-hero .app-chip {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-item-detail .item-detail-hero .app-chip--primary {
+  background: var(--v2-sun);
+  border-color: transparent;
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-item-detail .item-detail-hero__actions,
+body.design-v2 .park-item-detail .item-detail-hero__siblings {
+  border-top: 2px dashed var(--v2-line);
+  padding-top: 1rem;
+}
+
+body.design-v2 .park-item-detail .item-detail-hero__sibling {
+  background: var(--v2-surface-2);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-item-detail .item-detail-hero__sibling-icon {
+  background: var(--v2-sun);
+  border-radius: 50%;
+  color: var(--v2-on-sun);
+}
+
+// Headline spec tiles: the icon tile keeps the element's real tone.
+body.design-v2 .park-item-detail .item-spec {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-item-detail .item-spec__icon {
+  background: color-mix(in srgb, var(--item-tone, var(--v2-sun)) 22%, var(--v2-surface));
+  border-radius: var(--v2-radius-sm);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-item-detail .item-spec__value {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+// Panels, data rows and the sidebar share the ticket card skin.
+body.design-v2 .park-item-detail .detail-panel,
+body.design-v2 .park-item-detail .passport-ride {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-item-detail .detail-panel h2,
+body.design-v2 .park-item-detail .detail-panel h3,
+body.design-v2 .park-item-detail .detail-data-group h3,
+body.design-v2 .park-item-detail .access-condition-card h3,
+body.design-v2 .park-item-detail .passport-ride h2,
+body.design-v2 .park-item-detail .app-map-shell__title {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-item-detail .detail-panel__description,
+body.design-v2 .park-item-detail .item-spec__label,
+body.design-v2 .park-item-detail .item-spec small,
+body.design-v2 .park-item-detail .detail-data-row span,
+body.design-v2 .park-item-detail .location-row span,
+body.design-v2 .park-item-detail .access-condition-card small,
+body.design-v2 .park-item-detail .passport-ride p,
+body.design-v2 .park-item-detail .sidebar-row__label,
+body.design-v2 .park-item-detail .sidebar-row small,
+body.design-v2 .park-item-detail .item-main-photo__caption,
+body.design-v2 .park-item-detail .item-detail-hero__siblings-label {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-item-detail .detail-data-row,
+body.design-v2 .park-item-detail .location-row {
+  background: var(--v2-surface-2);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+}
+
+body.design-v2 .park-item-detail .detail-data-row strong,
+body.design-v2 .park-item-detail .location-row strong,
+body.design-v2 .park-item-detail .sidebar-row strong,
+body.design-v2 .park-item-detail .height-requirement-summary strong {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-item-detail .sidebar-row {
+  border-top: 2px dashed var(--v2-line);
+}
+
+body.design-v2 .park-item-detail .item-main-photo {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  overflow: hidden;
+}
+
+// Location: the shared map shell as a card, sun pin disc on the rows.
+body.design-v2 .park-item-detail .app-map-shell {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  overflow: hidden;
+}
+
+body.design-v2 .park-item-detail .location-row__icon {
+  background: var(--v2-sun);
+  border-radius: 50%;
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-item-detail .leaflet-container,
+body.design-v2 .park-item-subpage .leaflet-container {
+  background: var(--v2-surface-2);
+  font-family: inherit;
+}
+
+// Access conditions: the left rule keeps the real condition tone
+// (--access-tone, already set by the v1 styles per condition type).
+body.design-v2 .park-item-detail .access-condition-card {
+  background: var(--v2-surface-2);
+  border: 2px solid var(--v2-line);
+  border-left: 6px solid var(--access-tone, var(--v2-sky));
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-item-detail .height-requirement-summary {
+  background: var(--v2-surface);
+  border: 2px dashed var(--v2-sun);
+  border-radius: var(--v2-radius-md);
+}
+
+// Item subpages: shared heading and muted groups first.
+body.design-v2 .park-item-subpage .photo-carousel__caption strong,
+body.design-v2 .park-item-subpage .photo-carousel-tags h3,
+body.design-v2 .park-item-subpage .photo-carousel-map h3,
+body.design-v2 .park-item-subpage .public-video-watch__header h1,
+body.design-v2 .park-item-subpage .comments-hero h1,
+body.design-v2 .park-item-subpage .comment-card__author {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-item-subpage .public-video-card__eyebrow,
+body.design-v2 .park-item-subpage .public-video-card__description,
+body.design-v2 .park-item-subpage .public-video-list__meta,
+body.design-v2 .park-item-subpage .public-video-watch__meta,
+body.design-v2 .park-item-subpage .public-video-watch__facts dt,
+body.design-v2 .park-item-subpage .public-video-watch__tags-label,
+body.design-v2 .park-item-subpage .photo-carousel__credit,
+body.design-v2 .park-item-subpage .photo-carousel-map__count,
+body.design-v2 .park-item-subpage .photo-carousel-map p,
+body.design-v2 .park-item-subpage .comment-card__meta,
+body.design-v2 .park-item-subpage .comments-hero__scope,
+body.design-v2 .park-item-subpage .comment-editor__official {
+  color: var(--v2-text-muted);
+}
+
+// Photo carousel: sun active axis, round nav buttons, framed strip
+// and map card, dark lightbox with surface controls.
+body.design-v2 .park-item-subpage .photo-carousel__axis {
+  background: var(--v2-surface-2);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  color: var(--v2-text);
+  font-weight: 600;
+}
+
+body.design-v2 .park-item-subpage .photo-carousel__axis--active {
+  background: var(--v2-sun);
+  border-color: transparent;
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-item-subpage .photo-carousel__nav {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: 50%;
+  box-shadow: var(--v2-shadow-hard);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-item-subpage .photo-carousel__thumb {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-sm);
+}
+
+body.design-v2 .park-item-subpage .photo-carousel__thumb--active {
+  border-color: var(--v2-sun);
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .park-item-subpage .photo-carousel-map {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-item-subpage .photo-carousel-lightbox {
+  background: rgb(5 10 24 / 88%);
+}
+
+body.design-v2 .park-item-subpage .photo-carousel-lightbox__button {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: 50%;
+  color: var(--v2-text);
+}
+
+// Videos: pill tabs on a surface rail, filter card, coral play disc
+// and night duration badge on the cards (card skin via the shared
+// ticket card rule above).
+body.design-v2 .park-item-subpage .public-video-list__tabs {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+}
+
+body.design-v2 .park-item-subpage .public-video-list__tab {
+  border-radius: var(--v2-radius-pill);
+  color: var(--v2-text);
+  font-weight: 600;
+}
+
+body.design-v2 .park-item-subpage .public-video-list__tab.is-active {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-item-subpage .public-video-list__filters {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-item-subpage .public-video-card__play {
+  background: var(--v2-coral);
+  border-radius: 50%;
+  color: var(--v2-on-coral);
+}
+
+body.design-v2 .park-item-subpage .public-video-card__duration {
+  background: var(--v2-night);
+  border-radius: var(--v2-radius-pill);
+  color: #f7f3e8;
+}
+
+body.design-v2 .park-item-subpage .public-video-card__title {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+// Video watch: framed player, strong fact values (labels muted in
+// the group above), prev/next cards via the shared ticket card rule.
+body.design-v2 .park-item-subpage .public-video-watch__player {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  overflow: hidden;
+}
+
+body.design-v2 .park-item-subpage .public-video-watch__facts dd {
+  color: var(--v2-text);
+  font-weight: 600;
+}
+
+// Item comments: editor card, field, official card sun outline and
+// the language filter pill (cards and empty state via the shared
+// rules above).
+body.design-v2 .park-item-subpage .comment-editor {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-item-subpage .comment-editor textarea {
+  background: var(--v2-surface-2);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-item-subpage .comment-editor__error {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .park-item-subpage .comment-card--official {
+  border-color: var(--v2-sun);
+}
+
+body.design-v2 .park-item-subpage .comments-language-filter select {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  color: var(--v2-text);
+  font-weight: 600;
 }

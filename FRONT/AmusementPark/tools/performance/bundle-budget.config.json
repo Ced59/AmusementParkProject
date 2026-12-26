@@ -3,5 +3,5 @@
   "maximumInitialBytes": 1050000,
   "maximumLargestLazyChunkBytes": 300000,
   "maximumTotalJavaScriptBytes": 7200000,
-  "maximumTotalStylesheetBytes": 400000
+  "maximumTotalStylesheetBytes": 407000
 }

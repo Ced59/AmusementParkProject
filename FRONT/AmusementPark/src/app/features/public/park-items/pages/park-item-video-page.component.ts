@@ -19,6 +19,7 @@ import { ParkItemVideoStateFacade } from '../state/park-item-video-state.facade'
 
 @Component({
   selector: 'app-park-item-video-page',
+  host: { class: 'park-item-subpage' },
   templateUrl: './park-item-video-page.component.html',
   styleUrls: ['./park-item-video-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
