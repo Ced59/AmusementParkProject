@@ -13278,8 +13278,9 @@ body.design-v2 .passport-editor .passport-attraction__quantity button:focus-visi
 
 // Trips leftovers: the invitation panel's preview and created
 // blocks join their repainted siblings, the export page's
-// cards, day blocks and fact tiles take the inner surface (its
-// print rules stay v1-only, untouched, as in lot 8), the
+// cards, day blocks and fact tiles take the inner surface
+// (screen only, so the component's own print rules keep
+// their white backgrounds), the
 // preference summary's plain signal, official and editor
 // blocks and its lime decision family (sun in v2, like the
 // conflict and priority variants lot 8 already rebased), and
@@ -13290,14 +13291,18 @@ body.design-v2 .invitation-panel .invitation-created {
   background: var(--v2-surface-2);
 }
 
-body.design-v2 .trip-export-page .trip-export-card,
-body.design-v2 .trip-export-page .trip-export-day,
-body.design-v2 .trip-export-page .trip-export-facts > div {
-  border-radius: var(--v2-radius-md);
-  background: var(--v2-surface-2);
+body.design-v2 {
+  @media screen {
+    .trip-export-page .trip-export-card,
+    .trip-export-page .trip-export-day,
+    .trip-export-page .trip-export-facts > div {
+      border-radius: var(--v2-radius-md);
+      background: var(--v2-surface-2);
+    }
+  }
 }
 
-body.design-v2 .trip-summary-page .trip-summary-signal,
+body.design-v2 .trip-summary-page .trip-summary-signal:not(.trip-summary-signal--conflict):not(.trip-summary-signal--priority),
 body.design-v2 .trip-summary-page .trip-summary-official,
 body.design-v2 .trip-summary-page .trip-summary-editor {
   border-radius: var(--v2-radius-md);

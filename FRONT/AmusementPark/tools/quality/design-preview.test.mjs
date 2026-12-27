@@ -1725,12 +1725,14 @@ test('correctif 6.5.1: account area sweep — the v1 backgrounds lot 8 left behi
 
   // Trips leftovers: the invitation panel's preview and created
   // blocks, the export page's cards, day blocks and fact tiles
-  // (its print rules stay untouched), the summary's plain
-  // signal, official and editor blocks and its lime decision
-  // family on the sun, and the coherence page's blocks.
+  // (screen only, so its print rules keep their white
+  // backgrounds), the summary's plain signal — never its
+  // conflict or priority variants, whose semantic backgrounds
+  // lot 8 owns — official and editor blocks and its lime
+  // decision family on the sun, and the coherence page's blocks.
   assert.match(designStyles, /body\.design-v2 \.invitation-panel \.invitation-preview,\s*body\.design-v2 \.invitation-panel \.invitation-created \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
-  assert.match(designStyles, /body\.design-v2 \.trip-export-page \.trip-export-card,\s*body\.design-v2 \.trip-export-page \.trip-export-day,\s*body\.design-v2 \.trip-export-page \.trip-export-facts > div \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
-  assert.match(designStyles, /body\.design-v2 \.trip-summary-page \.trip-summary-signal,\s*body\.design-v2 \.trip-summary-page \.trip-summary-official,\s*body\.design-v2 \.trip-summary-page \.trip-summary-editor \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \{\s*@media screen \{\s*\.trip-export-page \.trip-export-card,\s*\.trip-export-page \.trip-export-day,\s*\.trip-export-page \.trip-export-facts > div \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.trip-summary-page \.trip-summary-signal:not\(\.trip-summary-signal--conflict\):not\(\.trip-summary-signal--priority\),\s*body\.design-v2 \.trip-summary-page \.trip-summary-official,\s*body\.design-v2 \.trip-summary-page \.trip-summary-editor \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
   assert.match(designStyles, /body\.design-v2 \.trip-summary-page \.trip-summary-decision \{\s*border-radius: var\(--v2-radius-md\);\s*background: color-mix\(in srgb, var\(--v2-sun\) 10%, var\(--v2-surface-2\)\);/);
   assert.match(designStyles, /body\.design-v2 \.trip-summary-page \.trip-summary-decision__icon \{\s*background: color-mix\(in srgb, var\(--v2-sun\) 18%, var\(--v2-surface\)\);/);
   assert.match(designStyles, /body\.design-v2 \.trip-summary-page \.trip-summary-decision-picker \.trip-summary-decision-choice--active \{\s*background: color-mix\(in srgb, var\(--v2-sun\) 12%, var\(--v2-surface-2\)\);/);
