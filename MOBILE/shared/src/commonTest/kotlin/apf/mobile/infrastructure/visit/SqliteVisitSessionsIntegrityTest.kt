@@ -37,6 +37,14 @@ class SqliteVisitSessionsIntegrityTest {
     private var sequence = 0
     private fun newId(): String = "11111111-2222-3333-4444-" + (++sequence).toString().padStart(12, '0')
 
+    // Gesture IDs are UUID-shaped in production and the domain
+    // validates that format: a literal like "gesture-1" is refused
+    // before any write, which is exactly the trap this helper avoids
+    // (same convention as SqliteVisitSessionsTest.newGesture).
+    private var gestureSequence = 0
+    private fun newGesture(): String =
+        "22222222-3333-4444-5555-" + (++gestureSequence).toString().padStart(12, '0')
+
     private fun port(db: FakeVisitSqliteConnection, clock: VisitClock = FakeClock()) =
         SqliteVisitSessions(SqliteVisitSessionStore(db), clock, ::newId, "le-fleury")
 
@@ -48,7 +56,8 @@ class SqliteVisitSessionsIntegrityTest {
         val sessions = port(db)
         val started = sessions.start(VisitTarget.park("le-fleury"))
         val session = (started as CatalogResult.Data).value
-        sessions.recordEntry(session.id, "rhaegal", "Rhaegal", VisitEntryKind.RIDE, "gesture-1")
+        val seeded = sessions.recordEntry(session.id, "rhaegal", "Rhaegal", VisitEntryKind.RIDE, newGesture())
+        check(seeded is CatalogResult.Data) { "seed_entry_refused" }
         sessions.finish(session.id)
         return db
     }
@@ -89,13 +98,14 @@ class SqliteVisitSessionsIntegrityTest {
         val db = FakeVisitSqliteConnection()
         val sessions = port(db)
         val session = (sessions.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
-        val first = sessions.recordEntry(session.id, "rhaegal", "Rhaegal", VisitEntryKind.RIDE, "gesture-1")
+        val first = sessions.recordEntry(session.id, "rhaegal", "Rhaegal", VisitEntryKind.RIDE, newGesture())
         assertTrue(first is CatalogResult.Data)
         // Disk full at the exact journal insert: the mutation refuses,
         // the transaction rolls back, the committed entry survives and
         // no half-written duplicate appears.
+        val mealGesture = newGesture()
         db.executeFailure = { sql -> sql.startsWith("INSERT INTO visit_journal") }
-        val refused = sessions.recordEntry(session.id, "le-bar", "Le Bar", VisitEntryKind.MEAL, "gesture-2")
+        val refused = sessions.recordEntry(session.id, "le-bar", "Le Bar", VisitEntryKind.MEAL, mealGesture)
         assertEquals(CatalogResult.InvalidResponse, refused)
         val store = SqliteVisitSessionStore(db)
         assertEquals(1, store.entryCount(session.id))
@@ -103,7 +113,7 @@ class SqliteVisitSessionsIntegrityTest {
         // commits exactly once — the refusal wrote nothing, so the
         // retry is not a duplicate either.
         db.executeFailure = null
-        val retried = sessions.recordEntry(session.id, "le-bar", "Le Bar", VisitEntryKind.MEAL, "gesture-2")
+        val retried = sessions.recordEntry(session.id, "le-bar", "Le Bar", VisitEntryKind.MEAL, mealGesture)
         assertTrue(retried is CatalogResult.Data)
         assertEquals(2, store.entryCount(session.id))
     }
@@ -129,13 +139,14 @@ class SqliteVisitSessionsIntegrityTest {
         val first = port(db, clock)
         // One finished visit with two entries (the carnet)…
         val finished = (first.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
-        first.recordEntry(finished.id, "rhaegal", "Rhaegal", VisitEntryKind.RIDE, "gesture-1")
-        first.recordEntry(finished.id, "le-bar", "Le Bar", VisitEntryKind.MEAL, "gesture-2")
+        first.recordEntry(finished.id, "rhaegal", "Rhaegal", VisitEntryKind.RIDE, newGesture())
+        first.recordEntry(finished.id, "le-bar", "Le Bar", VisitEntryKind.MEAL, newGesture())
         first.finish(finished.id)
         val finishedEntries = (first.entries(finished.id) as CatalogResult.Data).value
         // …and one visit still in progress, paused, with one entry.
         val open = (first.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
-        first.recordEntry(open.id, "rhaegal", "Rhaegal", VisitEntryKind.RIDE, "gesture-3")
+        val openGesture = newGesture()
+        first.recordEntry(open.id, "rhaegal", "Rhaegal", VisitEntryKind.RIDE, openGesture)
         first.pause(open.id)
         val openEntries = (first.entries(open.id) as CatalogResult.Data).value
 
@@ -157,10 +168,10 @@ class SqliteVisitSessionsIntegrityTest {
         assertEquals(1, store.entryCount(open.id))
         // Replaying an already committed gesture after the restart
         // still counts once (the durable dedup survives the kill).
-        val replay = revived.recordEntry(open.id, "rhaegal", "Rhaegal", VisitEntryKind.RIDE, "gesture-3")
+        val replay = revived.recordEntry(open.id, "rhaegal", "Rhaegal", VisitEntryKind.RIDE, openGesture)
         assertEquals(CatalogResult.InvalidResponse, replay) // paused: refused, and still no duplicate
         revived.resume(open.id)
-        val replayed = revived.recordEntry(open.id, "rhaegal", "Rhaegal", VisitEntryKind.RIDE, "gesture-3")
+        val replayed = revived.recordEntry(open.id, "rhaegal", "Rhaegal", VisitEntryKind.RIDE, openGesture)
         assertTrue(replayed is CatalogResult.Data)
         assertEquals(1, store.entryCount(open.id))
     }
@@ -175,7 +186,7 @@ class SqliteVisitSessionsIntegrityTest {
         assertEquals(CatalogResult.InvalidResponse, blocked.reopen("any"))
         assertEquals(CatalogResult.InvalidResponse, blocked.finishedSessions())
         assertEquals(CatalogResult.InvalidResponse,
-            blocked.recordEntry("any", "item", "Item", VisitEntryKind.RIDE, "gesture"))
+            blocked.recordEntry("any", "item", "Item", VisitEntryKind.RIDE, newGesture()))
         assertEquals(CatalogResult.InvalidResponse, blocked.removeEntry("any"))
         assertEquals(CatalogResult.InvalidResponse, blocked.entries("any"))
         assertEquals(VisitCorrectionResult.Refused, blocked.correctEntryTime("any", 10, 30))
