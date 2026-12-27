@@ -86,7 +86,13 @@ internal class VisitSessionStateHolder(
                     if (restored != null) {
                         when (val entryResult = sessions.entries(restored.id)) {
                             is CatalogResult.Data -> mutable.update { it.copy(entries = entryResult.value) }
-                            else -> mutable.update { it.copy(failed = true) }
+                            // The session is recovered but its journal
+                            // is not: clear `loaded` (the same rule as
+                            // every other failed journal read) so the
+                            // next load() retries the recovery instead
+                            // of presenting an empty journal as complete
+                            // (IMP-031 review).
+                            else -> mutable.update { it.copy(failed = true, loaded = false) }
                         }
                     }
                 }
@@ -257,11 +263,11 @@ internal class VisitSessionStateHolder(
      * Explicit finish of the shown session (IMP-031, MOB-VIS-06): the
      * panel asks the user for an explicit confirmation BEFORE calling
      * this — finishing is a deliberate tap, never an automatic
-     * transition. When the port commits the finish, the end-of-visit
-     * recap is built from the committed session and the journal exactly
-     * as shown (which only ever reflects committed entries), the open
-     * session clears, and the carnet is re-read so the finished visit
-     * joins the logbook at once.
+     * transition. The committed journal is re-read first (see below);
+     * when the port then commits the finish, the end-of-visit recap is
+     * built from that committed session and journal, the open session
+     * clears, and the carnet is re-read so the finished visit joins
+     * the logbook at once.
      */
     fun finish() {
         val current = state.value.session ?: return
@@ -269,15 +275,26 @@ internal class VisitSessionStateHolder(
                 current.state != VisitSessionState.PAUSED)) return
         mutable.update { it.copy(busy = true, failed = false) }
         execute {
-            when (val result = sessions.finish(current.id)) {
+            // IMP-031 review: the recap is built ONLY from the journal
+            // as committed, re-read here — never from the shown list,
+            // which a failed recovery or post-reopen reload may have
+            // left empty or incomplete. If that read fails, the finish
+            // is NOT committed and the failure is flagged: the visit
+            // stays open on the same surface and the user retries.
+            when (val entryResult = sessions.entries(current.id)) {
                 is CatalogResult.Data -> {
-                    val recap = VisitRecap.of(result.value, state.value.entries)
-                    mutable.update {
-                        it.copy(session = null, entries = emptyList(), recap = recap,
-                            carnetSession = null, carnetEntries = emptyList(), failed = false,
-                            todayLocalDate = todayLocalDate())
+                    when (val result = sessions.finish(current.id)) {
+                        is CatalogResult.Data -> {
+                            val recap = VisitRecap.of(result.value, entryResult.value)
+                            mutable.update {
+                                it.copy(session = null, entries = emptyList(), recap = recap,
+                                    carnetSession = null, carnetEntries = emptyList(),
+                                    failed = false, todayLocalDate = todayLocalDate())
+                            }
+                            refreshCarnet()
+                        }
+                        else -> mutable.update { it.copy(failed = true) }
                     }
-                    refreshCarnet()
                 }
                 else -> mutable.update { it.copy(failed = true) }
             }

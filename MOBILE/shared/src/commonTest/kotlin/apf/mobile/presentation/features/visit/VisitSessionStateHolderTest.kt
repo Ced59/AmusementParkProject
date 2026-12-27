@@ -632,6 +632,60 @@ class VisitSessionStateHolderTest {
         holder.close()
     }
 
+    @Test fun finishIsNotCommittedWhileTheJournalCannotBeRead() = runTest {
+        // IMP-031 review (third round): if the journal read fails, the
+        // finish must not be committed and no recap may be presented —
+        // a recap built from an incomplete list would state wrong
+        // counts as a successful summary. The visit stays open and the
+        // retry, once the read works again, finishes with an exact
+        // recap re-read from the committed journal.
+        val port = Port()
+        val holder = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this)
+        holder.load()
+        holder.start()
+        holder.recordEntry("la-warotte", "La Warotte", VisitEntryKind.RIDE)
+        holder.recordEntry("le-bar", "Le Bar", VisitEntryKind.MEAL)
+        port.failEntries = true
+        holder.finish()
+        assertTrue(holder.state.value.failed)
+        assertNull(holder.state.value.recap)
+        assertEquals(VisitSessionState.ACTIVE, holder.state.value.session?.state)
+        assertEquals(VisitSessionState.ACTIVE, port.session?.state)
+        port.failEntries = false
+        holder.finish()
+        assertFalse(holder.state.value.failed)
+        assertNull(holder.state.value.session)
+        val recap = assertNotNull(holder.state.value.recap)
+        assertEquals(2, recap.totalEntries)
+        assertEquals(1, recap.rideCount)
+        assertEquals(1, recap.countsByKind[VisitEntryKind.MEAL])
+        holder.close()
+    }
+
+    @Test fun failedJournalReadAtRecoveryStaysRetryable() = runTest {
+        // IMP-031 review (third round): the session read succeeds at
+        // load but the journal read fails — the recovery is not
+        // complete, so `loaded` must not latch on an empty journal.
+        val port = Port()
+        port.start(VisitTarget.park("le-fleury"))
+        val session = assertNotNull(port.session)
+        port.recordEntry(session.id, "la-warotte", "La Warotte", VisitEntryKind.RIDE,
+            "33333333-4444-5555-6666-000000000001")
+        port.failEntries = true
+        val holder = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this)
+        holder.load()
+        assertTrue(holder.state.value.failed)
+        assertFalse(holder.state.value.loaded)
+        assertEquals(0, holder.state.value.entryCount)
+        port.failEntries = false
+        holder.load()
+        assertTrue(holder.state.value.loaded)
+        assertFalse(holder.state.value.failed)
+        assertEquals(1, holder.state.value.entryCount)
+        assertEquals(1, holder.state.value.rideCount)
+        holder.close()
+    }
+
     @Test fun carnetConsultationReadsTheJournalWithoutReopening() = runTest {
         val port = Port()
         val holder = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this)
