@@ -33,8 +33,7 @@ export class SeoRoutePolicyService {
       ['contact', 'contact'],
       ['versions', 'versions'],
       ['privacy', 'privacy'],
-      ['not-found', 'notFound'],
-      ['design-preview', 'designPreview']
+      ['not-found', 'notFound']
     ]);
 
     return routeSegment === '' ? 'home' : routeKeys.get(routeSegment) ?? null;

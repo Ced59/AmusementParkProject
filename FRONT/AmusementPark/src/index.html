@@ -38,17 +38,17 @@
 </script>
 <script data-app-design-init>
 (() => {
-  // Design resolution (redesign lot 9, global switch): the "fun" design
-  // is the default for everyone, so the class must be present before the
-  // first paint on every page. Two exceptions keep the legacy design:
-  // the owner's explicit fallback cookie (amusementpark_design=v1, set
-  // through the secret deactivation link for the observation window) and
-  // the admin routes, which keep the legacy design until their own
-  // migration lot (lot 11). DesignService mirrors this exact resolution.
+  // Design resolution (redesign lot 10 cleanup): the "fun" design is
+  // the site's only design since the lot 9 global switch, so the class
+  // must be present before the first paint on every page. The single
+  // exception is the admin routes, which keep the legacy design until
+  // their own migration lot (lot 11). The preview mechanism (design
+  // cookie, activation links) was removed with this lot: no cookie can
+  // change the resolution any more. DesignService mirrors this exact
+  // resolution.
   try {
-    const designMatch = /(?:^|;\s*)amusementpark_design=(v1|v2)(?:;|$)/.exec(document.cookie || '');
     const isAdminPath = /^\/[a-z]{2}\/admin(?:\/|$)/.test(window.location.pathname || '');
-    if (!isAdminPath && (!designMatch || designMatch[1] !== 'v1')) {
+    if (!isAdminPath) {
       for (const element of [document.documentElement, document.body]) {
         element.classList.toggle('design-v2', true);
       }

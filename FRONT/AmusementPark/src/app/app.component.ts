@@ -21,15 +21,6 @@ import { PageJumpButtonComponent } from '@shared/components/page-jump-button/pag
 export class AppComponent implements OnInit {
   title: string = 'Amusement Parks Fun';
   isLoading: boolean = true;
-  // Redesign lot 0: discreet marker proving the design v2 preview chain
-  // (cookie -> SSR variant -> service -> scoped styles). Since the
-  // lot 9 switch it stays bound to the owner's explicit activation
-  // cookie, exactly as during the preview phase; the public never
-  // sees it.
-  readonly isDesignPreviewActive: boolean;
-  // Audit fix lot: the marker is dismissible for the session so it can
-  // never stay over the shells being validated.
-  isDesignPreviewMarkerDismissed: boolean;
 
   constructor(
     private readonly translationService: TranslationService,
@@ -39,21 +30,15 @@ export class AppComponent implements OnInit {
     private readonly destroyRef: DestroyRef,
     private readonly designService: DesignService
   ) {
-    this.isDesignPreviewActive = designService.hasExplicitV2DesignCookie();
-    this.isDesignPreviewMarkerDismissed = designService.isPreviewMarkerDismissed();
-  }
-
-  dismissDesignPreviewMarker(): void {
-    this.designService.dismissPreviewMarker();
-    this.isDesignPreviewMarkerDismissed = true;
   }
 
   ngOnInit(): void {
-    // Redesign lot 9: the design class follows the navigation target —
-    // admin routes keep the legacy design until their own migration
-    // lot (lot 11), every other route follows the default/fallback
-    // resolution. Synced on navigation start so components built
-    // during activation snapshot the variant of the page being built.
+    // Redesign lot 9, cleaned up by lot 10: the design class follows
+    // the navigation target — admin routes keep the legacy design
+    // until their own migration lot (lot 11), every other route
+    // carries the "fun" design. Synced on navigation start so
+    // components built during activation snapshot the variant of the
+    // page being built.
     this.router.events.pipe(
       filter((event: unknown): event is NavigationStart => event instanceof NavigationStart),
       tap((event: NavigationStart): void => {
