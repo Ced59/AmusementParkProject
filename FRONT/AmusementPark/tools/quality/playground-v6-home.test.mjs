@@ -78,18 +78,14 @@ test('removing only the approved separate brand pictogram is a proven saving, no
   assert.equal(homeNetworkAcceptance({ ...report, comparisons: [{ ...comparison, after: apiRegression, additionalRequests: 2 }] }, approval).status, 'FAIL');
 });
 
-test('the hero logo advertises its actual 72-percent / 18-rem cap instead of the entire card', () => {
+test('the hero card image keeps its 72-percent / 18-rem cap in the shared card styles (spotlight markup removed at lot 11)', () => {
   const read = path => readFileSync(resolve(import.meta.dirname, '../..', path), 'utf8');
   const template = read('src/app/features/public/home/pages/home-view.component.html');
   const cards = read('src/styles/_cards.scss');
   assert.match(cards, /\.home-hero-card__image\s*\{[^}]*width:\s*min\(72%, 18rem\)/);
-  assert.ok(template.includes('sizes="(max-width: 428px) calc(72vw - 20.16px), 18rem"'));
-  assert.doesNotMatch(template, /sizes="\(max-width: 960px\) 78vw, 36vw"/);
-  for (const width of [320, 360, 390, 414]) {
-    const advertised = width * 0.72 - 20.16;
-    assert.ok(Math.abs(advertised - (width - 28) * 0.72) < 1);
-  }
-  assert.ok(template.includes('[responsiveWidths]="[320, 480, 640, 800]"'), 'retina candidates remain available');
+  // The spotlight markup that consumed this cap was v1-only and was
+  // removed at lot 11; the shared card styles stay as named residue.
+  assert.doesNotMatch(template, /home-hero-card/);
 });
 
 test('home comparison fixtures accept only bounded successful public home responses', () => {
@@ -203,20 +199,16 @@ test('hero CTA typography follows the V6 reference while retaining 44px targets 
   assert.ok(template.includes("[routerLink]=\"['/', currentLang(), 'about']\""));
 });
 
-test('the home hero keeps API statistics, two CTAs and four dynamic park slots', () => {
+test('the home hero keeps API statistics and two CTAs (the v1 spotlight slots were removed at lot 11)', () => {
   for (const count of ['parksCount', 'attractionsCount', 'countriesCount']) {
     assert.match(template, new RegExp(`formatStatValue\\(homeStats\\(\\)\\?\\.${count}\\)`));
   }
 
   assert.match(template, /home\.ctaBrowseParks/);
   assert.match(template, /home\.ctaLearnMore/);
-  assert.match(template, /@for \(park of heroFeaturedParks\(\)/);
-  assert.match(template, /getHeroCardClass\(index\)/);
-  assert.match(template, /@if \(park\.photoImageId\)/);
-  assert.match(template, /\[imageId\]="park\.photoImageId"/);
-  assert.match(template, /\[imageId\]="park\.logoImageId \|\| null"/);
-  assert.match(template, /\[loading\]="index === 0 \? 'eager' : 'lazy'"/);
-  assert.match(template, /\[fetchPriority\]="index === 0 \? 'high' : 'low'"/);
+  // The four dynamic spotlight slots only ever rendered in the v1
+  // hero; lot 11 removed the block and its dedicated data chain.
+  assert.doesNotMatch(template, /heroFeaturedParks|getHeroCardClass|heroSpotlightBlock/);
   assert.doesNotMatch(template, /Le Fleury|Pendolino|38 lieux/i);
 });
 

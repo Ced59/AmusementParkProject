@@ -14,7 +14,6 @@ import { SsrHttpStatusService } from '@core/ssr/ssr-http-status.service';
 import { applySsrPublicDataErrorStatus } from '@core/ssr/ssr-public-error-status';
 import { anonymousHttpOptions } from '@core/http/auth/anonymous-http-options';
 import { TranslationService } from '@app/services/translation.service';
-import { DesignService } from '@app/services/design/design.service';
 import { PageStateComponent } from '@shared/components/page-state/page-state.component';
 import { SignalScreenStateStore } from '@shared/state/signal-screen-state.store';
 import { resolveParkSummarySocialImageId } from '@shared/utils/images/park-social-image.helpers';
@@ -105,7 +104,6 @@ export class ParkOpeningHoursPageComponent implements OnInit {
   // Variante design v2 (lot 6.1.30) : jauges de durée et détail déployé.
   // Le cliché de la variante est pris à la construction, comme sur la
   // page d'accueil ; en v1, rien de tout cela n'est lu ni rendu.
-  protected readonly isDesignV2: boolean = this.designService.isDesignV2Active();
   // Carte vedette « Aujourd'hui + Demain » (v2, lot 6.1.32) : résolue
   // une seule fois au chargement initial pour rester stable pendant la
   // navigation de mois ; null quand aucun des deux jours n'est
@@ -133,7 +131,6 @@ export class ParkOpeningHoursPageComponent implements OnInit {
     private readonly parksApiService: ParksApiService,
     private readonly seoService: SeoService,
     private readonly ssrHttpStatusService: SsrHttpStatusService,
-    private readonly designService: DesignService
   ) {
     effect((): void => {
       const language: string = this.currentLanguage();
@@ -874,18 +871,12 @@ export class ParkOpeningHoursPageComponent implements OnInit {
       });
   }
 
-  // Résolution de la carte vedette (v2, lot 6.1.32) : aujourd'hui et
+  // Résolution de la carte vedette (lot 6.1.32) : aujourd'hui et
   // demain dans le fuseau du parc, cherchés dans le calendrier initial
   // et les mois déjà en cache. Un jour n'entre dans la carte que s'il
   // est renseigné (isDefined) ; si aucun des deux ne l'est, la carte
   // n'existe pas.
   private captureSpotlight(anchorCalendar: ParkOpeningHoursCalendar): void {
-    // Carte vedette v2 uniquement : en v1, rien n'est résolu, et
-    // surtout aucun chargement de mois supplémentaire n'est déclenché.
-    if (!this.isDesignV2) {
-      return;
-    }
-
     this.spotlightAnchorCalendar = anchorCalendar;
     const entries: ParkOpeningHoursSpotlightDay[] = this.resolveSpotlightDays(anchorCalendar);
     this.spotlightDays.set(entries.length > 0 ? entries : null);

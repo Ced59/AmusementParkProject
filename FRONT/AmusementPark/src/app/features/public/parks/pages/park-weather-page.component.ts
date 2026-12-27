@@ -17,7 +17,6 @@ import { MeasurementPreferenceService } from '@app/services/measurements/measure
 import { TranslationService } from '@app/services/translation.service';
 import { ParksApiService } from '@data-access/parks/parks-api.service';
 import { SeoService } from '@core/seo/seo.service';
-import { DesignService } from '@app/services/design/design.service';
 import { SsrHttpStatusService } from '@core/ssr/ssr-http-status.service';
 import { applySsrPublicDataErrorStatus } from '@core/ssr/ssr-public-error-status';
 import { anonymousHttpOptions } from '@core/http/auth/anonymous-http-options';
@@ -83,10 +82,8 @@ export class ParkWeatherPageComponent implements OnInit {
   protected readonly state = this.stateStore.state;
   protected readonly historicalComparisonState = this.historicalComparisonStore.state;
   protected readonly historicalComparisonRequested = signal<boolean>(false);
-  // Variante design v2 (lot 6.1.30) : lecture interactive des courbes.
-  // Le cliché de la variante est pris à la construction, comme sur la page
-  // d'accueil ; en v1, aucun état de sélection n'est lu ni rendu.
-  protected readonly isDesignV2: boolean = this.designService.isDesignV2Active();
+  // Lecture interactive des courbes : jour sélectionné lu dans le panneau
+  // vedette et sur le graphique.
   protected readonly selectedDayIndex = signal<number>(0);
   protected readonly currentLanguage = signal<string>('en');
   protected readonly detailLink = signal<string[] | null>(null);
@@ -107,7 +104,6 @@ export class ParkWeatherPageComponent implements OnInit {
     private readonly measurementPreferenceService: MeasurementPreferenceService,
     private readonly measurementConversionService: MeasurementConversionService,
     private readonly ssrHttpStatusService: SsrHttpStatusService,
-    private readonly designService: DesignService,
     private readonly ngxTranslateService: NgxTranslateService
   ) {
     effect((): void => {
@@ -199,24 +195,7 @@ export class ParkWeatherPageComponent implements OnInit {
     return min ?? max ?? '';
   }
 
-  temperatureLinePoints(days: ParkWeatherDay[], kind: TemperatureSeriesKind): string {
-    return days
-      .map((day: ParkWeatherDay, index: number) => {
-        const value: number | null | undefined = kind === 'max'
-          ? day.temperatureMaxCelsius
-          : day.temperatureMinCelsius;
-
-        if (!this.isTemperatureAvailable(value)) {
-          return null;
-        }
-
-        return `${this.chartDayX(index, days)},${this.temperatureY(value, days)}`;
-      })
-      .filter((point: string | null): point is string => point !== null)
-      .join(' ');
-  }
-
-  // Jour affiché dans le panneau vedette et lu sur les courbes (v2).
+  // Jour affiché dans le panneau vedette et lu sur les courbes.
   // L'indice est borné à la plage reçue : un rechargement plus court ne
   // peut pas laisser la sélection pointer hors des jours affichés.
   selectedDay(days: ParkWeatherDay[]): ParkWeatherDay | null {

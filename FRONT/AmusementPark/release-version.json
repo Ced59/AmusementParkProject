@@ -1,6 +1,20 @@
 {
-  "version": "7.0.1",
+  "version": "7.1.0",
   "history": [
+    {
+      "version": "7.1.0",
+      "releasedAt": "2026-12-27",
+      "labels": {
+        "fr": "L'administration passe elle aussi au nouveau design : une interface plus claire et plus agréable",
+        "en": "The admin area moves to the new design too: a clearer, friendlier interface",
+        "de": "Auch der Admin-Bereich erhält das neue Design: eine klarere, freundlichere Oberfläche",
+        "nl": "Ook het beheer krijgt het nieuwe ontwerp: een duidelijkere, vriendelijkere interface",
+        "it": "Anche l'area di amministrazione passa al nuovo design: un'interfaccia più chiara e piacevole",
+        "es": "El área de administración también adopta el nuevo diseño: una interfaz más clara y agradable",
+        "pl": "Panel administracyjny również przechodzi na nowy wygląd: bardziej przejrzysty i przyjazny interfejs",
+        "pt": "A área de administração também adota o novo design: uma interface mais clara e agradável"
+      }
+    },
     {
       "version": "7.0.1",
       "releasedAt": "2026-12-27",

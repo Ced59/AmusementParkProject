@@ -61,7 +61,7 @@
         <p>{{ 'parkOpeningHours.page.disclaimer' | translate:{ name: data.park.name } }}</p>
       </section>
 
-      @if (isDesignV2) {
+      
         @if (spotlightDays(); as spotlight) {
           <section class="park-opening-hours-spotlight" [attr.aria-label]="'parkOpeningHours.page.spotlightLabel' | translate">
             @for (entry of spotlight; track entry.localDate) {
@@ -100,7 +100,7 @@
             }
           </section>
         }
-      }
+      
 
       @if (data.calendar.weeklyRules?.length) {
         <app-park-opening-hours-card [calendar]="data.calendar" />
@@ -109,9 +109,9 @@
       <section class="park-opening-hours-calendar" [attr.aria-label]="'parkOpeningHours.page.calendarLabel' | translate:{ name: data.park.name }">
         <div class="park-opening-hours-calendar__legend" aria-hidden="true">
           <span><i class="park-opening-hours-legend-dot park-opening-hours-legend-dot--closed"></i>{{ 'parkOpeningHours.page.closed' | translate }}</span>
-          <span><i class="park-opening-hours-legend-dot park-opening-hours-legend-dot--short"></i>{{ (isDesignV2 ? 'parkOpeningHours.page.gaugeShort' : 'parkOpeningHours.page.shortOpening') | translate }}</span>
-          <span><i class="park-opening-hours-legend-dot park-opening-hours-legend-dot--standard"></i>{{ (isDesignV2 ? 'parkOpeningHours.page.gaugeStandard' : 'parkOpeningHours.page.standardOpening') | translate }}</span>
-          <span><i class="park-opening-hours-legend-dot park-opening-hours-legend-dot--long"></i>{{ (isDesignV2 ? 'parkOpeningHours.page.gaugeLong' : 'parkOpeningHours.page.longOpening') | translate }}</span>
+          <span><i class="park-opening-hours-legend-dot park-opening-hours-legend-dot--short"></i>{{ 'parkOpeningHours.page.gaugeShort' | translate }}</span>
+          <span><i class="park-opening-hours-legend-dot park-opening-hours-legend-dot--standard"></i>{{ 'parkOpeningHours.page.gaugeStandard' | translate }}</span>
+          <span><i class="park-opening-hours-legend-dot park-opening-hours-legend-dot--long"></i>{{ 'parkOpeningHours.page.gaugeLong' | translate }}</span>
         </div>
 
         <nav class="park-opening-hours-calendar__nav" [attr.aria-label]="'parkOpeningHours.page.monthNavigationLabel' | translate">
@@ -160,7 +160,7 @@
             <section class="park-opening-hours-month">
               <header class="park-opening-hours-month__header">
                 <h2>{{ group.label }}</h2>
-                @if (isDesignV2) {
+                
                   <div class="park-opening-hours-month__summary">
                     @if (group.openDays > 0) {
                       <span class="park-opening-hours-month__pill park-opening-hours-month__pill--open">{{ (group.openDays <= 1 ? 'parkOpeningHours.page.monthOpenOne' : 'parkOpeningHours.page.monthOpenMany') | translate:{ open: group.openDays } }}</span>
@@ -169,9 +169,7 @@
                       <span class="park-opening-hours-month__pill park-opening-hours-month__pill--closed">{{ (group.closedDays <= 1 ? 'parkOpeningHours.page.monthClosedOne' : 'parkOpeningHours.page.monthClosedMany') | translate:{ closed: group.closedDays } }}</span>
                     }
                   </div>
-                } @else {
-                  <p>{{ monthSummaryKey(group) | translate:{ open: group.openDays, closed: group.closedDays } }}</p>
-                }
+                
               </header>
 
               <div class="park-opening-hours-month__table-wrap" role="region" tabindex="0" [attr.aria-label]="group.label">
@@ -216,7 +214,7 @@
                                 @if (cell.isToday) {
                                   <span class="park-opening-hours-cell__today">{{ 'parkOpeningHours.page.today' | translate }}</span>
                                 }
-                                @if (isDesignV2 && isSelectedCell(cell)) {
+                                @if (isSelectedCell(cell)) {
                                   <span class="park-opening-hours-cell__selected-tag">{{ 'parkOpeningHours.page.selected' | translate }}</span>
                                 }
 
@@ -228,7 +226,7 @@
                                   }
                                 }
 
-                                @if (isDesignV2 && cellGaugePercent(cell) > 0) {
+                                @if (cellGaugePercent(cell) > 0) {
                                   <span class="park-opening-hours-cell__gauge" aria-hidden="true">
                                     <span class="park-opening-hours-cell__gauge-fill" [style.width.%]="cellGaugePercent(cell)"></span>
                                   </span>
@@ -279,7 +277,7 @@
                     </ul>
                   </div>
 
-                  @if (isDesignV2) {
+                  
                     <div class="park-opening-hours-day-detail__gauge">
                       <div class="park-opening-hours-day-detail__gauge-track" aria-hidden="true">
                         <span
@@ -303,7 +301,7 @@
                         }
                       </div>
                     </div>
-                  }
+                  
                 } @else if (details.status === 'closed') {
                   <p class="park-opening-hours-day-detail__message">{{ 'parkOpeningHours.page.dayClosedMessage' | translate }}</p>
                 } @else {

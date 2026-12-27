@@ -11,11 +11,13 @@ import test from 'node:test';
 // in their own SSR cache entries, preview tooling cookie-gated). The
 // lot 10 cleanup removed the preview mechanism entirely: no design
 // cookie, no activation links, no SSR cache design variant, no
-// preview marker, no showcase page. What these checks pin now: the
-// mechanism stays gone, the design resolves from the route family
-// only (admin routes keep the legacy design until lot 11), and every
-// v2 style rule stays scoped under .design-v2 — plus the per-lot skin
-// guards accumulated below.
+// preview marker, no showcase page. Lot 11 closed the migration: the
+// admin exception is gone, the class is unconditional, the last
+// isDesignV2 branches of the public components were unwound and the
+// v1-only home spotlight chain was removed. What these checks pin
+// now: the mechanism stays gone, the design applies everywhere
+// including the admin, and every v2 style rule stays scoped under
+// .design-v2 — plus the per-lot skin guards accumulated below.
 
 const frontRoot = resolve(import.meta.dirname, '../..');
 const serverSource = readFileSync(resolve(frontRoot, 'server.ts'), 'utf8');
@@ -59,7 +61,7 @@ test('lot 10: the activation links and their environment token are gone from the
   assert.doesNotMatch(serverSource, /handleDesignPreviewToggle/);
 });
 
-test('lot 10 first-paint design script: the class everywhere except the admin routes, no cookie read', () => {
+test('lot 11 first-paint design script: the class everywhere, admin routes included, no cookie read', () => {
   const script = indexHtml.match(/<script data-app-design-init>([\s\S]*?)<\/script>/)?.[1];
   assert.ok(script, 'index.html must carry the data-app-design-init script');
   assert.doesNotMatch(script, /amusementpark_design|document\.cookie/);
@@ -80,9 +82,9 @@ test('lot 10 first-paint design script: the class everywhere except the admin ro
     ['/fr', true],
     ['/fr/parks', true],
     ['/en', true],
-    ['/fr/admin', false],
-    ['/fr/admin/parks', false],
-    ['/en/admin', false]
+    ['/fr/admin', true],
+    ['/fr/admin/parks', true],
+    ['/en/admin', true]
   ]) {
     const documentElement = createElement();
     const body = createElement();
@@ -97,18 +99,18 @@ test('lot 10 first-paint design script: the class everywhere except the admin ro
   assert.ok(indexHtml.indexOf('data-app-design-init') < indexHtml.indexOf('<app-root '));
 });
 
-test('lot 10 (7.0.1): the cleanup — route-family resolution only, preview tooling gone', () => {
+test('lot 11 (7.1.0): the cleanup — unconditional resolution, preview tooling gone', () => {
   const designService = readFileSync(resolve(frontRoot, 'src/app/services/design/design.service.ts'), 'utf8');
   const appComponent = readFileSync(resolve(frontRoot, 'src/app/app.component.ts'), 'utf8');
   const appTemplate = readFileSync(resolve(frontRoot, 'src/app/app.component.html'), 'utf8');
 
-  // The service resolves from the route family only: no cookie is read
-  // anywhere, and the preview tooling API no longer exists.
+  // The service applies the class unconditionally since lot 11: no
+  // cookie is read anywhere, no route family is resolved any more,
+  // and the preview tooling API no longer exists.
   assert.doesNotMatch(designService, /amusementpark_design|document\.cookie|get\('cookie'\)/);
   assert.doesNotMatch(designService, /hasExplicitV2DesignCookie|PreviewMarker/);
-  assert.match(designService, /syncDesignWithRoute\(url: string\)/);
-  assert.match(designService, /segments\[1\] === 'admin'/);
-  assert.match(designService, /isAdminRoute\(this\.request\?\.url \?\? ''\)/);
+  assert.match(designService, /syncDesignWithRoute\(_url: string\)/);
+  assert.doesNotMatch(designService, /isAdminRoute|segments\[1\]/);
 
   // AppComponent still re-syncs the class on every navigation start,
   // and the preview marker is gone from both the class and the shell.
@@ -453,7 +455,7 @@ test('recette corrective: maps, park detail, forced panels and share panel', () 
   assert.ok(designStyles.includes('body.design-v2 .parks-page .public-share-panel__qr'));
 });
 
-test('hero/search refonte: the template emits each block once, in the variant order', () => {
+test('hero/search refonte: the template emits each block once, in the v2 order', () => {
   const homeTemplate = readFileSync(
     resolve(frontRoot, 'src/app/features/public/home/pages/home-view.component.html'),
     'utf8',
@@ -463,21 +465,18 @@ test('hero/search refonte: the template emits each block once, in the variant or
     'utf8',
   );
 
-  // The variant comes from the DesignService (preview cookie chain),
-  // snapshotted once per render so SSR and hydration agree.
-  assert.ok(homeComponent.includes("import { DesignService } from '@app/services/design/design.service';"));
-  assert.ok(homeComponent.includes('this.designService.isDesignV2Active()'));
+  // Since lot 11 the variant is unconditional: the view no longer
+  // consults the DesignService and carries no design branch at all.
+  assert.doesNotMatch(homeComponent, /DesignService|isDesignV2/);
+  assert.doesNotMatch(homeTemplate, /isDesignV2|heroSpotlightBlock|heroFeaturedParks/);
 
   // Each reordered block has exactly one template definition and is
-  // emitted through outlets: v1 keeps its historical positions, v2
-  // gets title, actions, stats, search and results. Since 6.1.24 the
-  // spotlight block is emitted by the v1 hero position only.
-  for (const blockName of ['heroActionsBlock', 'heroStatsBlock', 'heroSpotlightBlock', 'suggestionsShellBlock', 'searchResultsBlock']) {
+  // emitted through exactly one outlet, in the validated v2 order:
+  // title, actions, stats, search, then results and suggestions.
+  for (const blockName of ['heroActionsBlock', 'heroStatsBlock', 'suggestionsShellBlock', 'searchResultsBlock']) {
     assert.equal(homeTemplate.split(`<ng-template #${blockName}>`).length - 1, 1, `single definition for ${blockName}`);
-    assert.ok(homeTemplate.includes(`[ngTemplateOutlet]="${blockName}"`), `outlet for ${blockName}`);
+    assert.equal(homeTemplate.split(`[ngTemplateOutlet]="${blockName}"`).length - 1, 1, `single outlet for ${blockName}`);
   }
-  assert.ok(homeTemplate.includes('@if (isDesignV2)'));
-  assert.ok(homeTemplate.includes('@if (!isDesignV2)'));
 });
 
 test('hero/search refonte: order geometry, one search block and breathing pills in the v2 scope', () => {
@@ -582,7 +581,7 @@ test('search panel 6.1.25: clear really on the bar row, full-size submit, dismis
   assert.match(mobileBlock, /\.home-page \.home-command-center \.app-search-panel__clear \.app-button \{\s*width: 100%;\s*min-height: 2\.75rem;\s*padding: 0\.6rem 1\.1rem;\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-pill\);\s*background: transparent;\s*color: var\(--v2-text\);\s*font-size: 0\.85rem;\s*font-weight: 600;\s*text-decoration: none;/);
 });
 
-test('home 6.1.24 extensions: v2 drops the spotlight and its API call, mobile rails advertise swipe', () => {
+test('home 6.1.24 extensions (lot 11: spotlight chain removed): no spotlight anywhere, mobile rails advertise swipe', () => {
   const homeTemplate = readFileSync(
     resolve(frontRoot, 'src/app/features/public/home/pages/home-view.component.html'),
     'utf8',
@@ -600,27 +599,18 @@ test('home 6.1.24 extensions: v2 drops the spotlight and its API call, mobile ra
     'utf8',
   );
 
-  // The spotlight (« Aperçu des parcs mis en avant », heroSpotlightBlock)
-  // keeps exactly one outlet: the v1 position inside the hero. The v2
-  // page-level branch emits results and suggestions only.
-  assert.equal(homeTemplate.split('[ngTemplateOutlet]="heroSpotlightBlock"').length - 1, 1);
-  assert.ok(homeTemplate.includes('@if (!isDesignV2) {\n        <ng-container [ngTemplateOutlet]="heroSpotlightBlock"></ng-container>'));
-  const v2BranchStart = homeTemplate.indexOf('@if (isDesignV2) {\n    <ng-container [ngTemplateOutlet]="searchResultsBlock"></ng-container>');
-  const v2BranchEnd = homeTemplate.indexOf('} @else {', v2BranchStart);
-  assert.ok(v2BranchStart >= 0 && v2BranchEnd > v2BranchStart);
-  assert.ok(!homeTemplate.slice(v2BranchStart, v2BranchEnd).includes('heroSpotlightBlock'));
-
-  // Its dedicated API call is isolated the same way: the parent
-  // snapshots the variant at construction and asks the facade for the
-  // spotlight only in v1, on the initial load and on language change.
-  // The featured-parks call stays shared (it also feeds the hero photo).
-  assert.ok(homeParent.includes("import { DesignService } from '@app/services/design/design.service';"));
-  assert.ok(homeParent.includes('private readonly isDesignV2: boolean = this.designService.isDesignV2Active();'));
-  assert.equal(homeParent.split('loadFeaturedParks(language, !this.isDesignV2)').length - 1, 1);
-  assert.equal(homeParent.split('loadFeaturedParks(this.currentLang(), !this.isDesignV2)').length - 1, 1);
-  assert.ok(homeFacade.includes('loadFeaturedParks(currentLanguage: string, includeHeroSpotlight: boolean = true)'));
-  assert.ok(homeFacade.includes('if (includeHeroSpotlight) {\n      this.loadHeroParks(currentLanguage);\n    }'));
-  assert.ok(homeFacade.includes('this.parksApiService.getRandomVisibleParks(4'));
+  // The spotlight (« Aperçu des parcs mis en avant ») is gone since
+  // lot 11: the v2 switch made its dedicated chain unreachable (the
+  // block was only ever emitted by the v1 hero), so the template
+  // block, the dedicated facade call and the random-parks port were
+  // removed. The featured-parks call stays (it also feeds the hero
+  // photo), with no exclusion parameter left.
+  assert.doesNotMatch(homeTemplate, /heroSpotlightBlock|heroFeaturedParks/);
+  assert.doesNotMatch(homeParent, /DesignService|isDesignV2|heroFeaturedParks/);
+  assert.equal(homeParent.split('loadFeaturedParks(language)').length - 1, 1);
+  assert.equal(homeParent.split('loadFeaturedParks(this.currentLang())').length - 1, 1);
+  assert.ok(homeFacade.includes('loadFeaturedParks(currentLanguage: string): void'));
+  assert.doesNotMatch(homeFacade, /loadHeroParks|heroParks|getRandomVisibleParks|includeHeroSpotlight/);
   assert.ok(homeFacade.includes('this.homeApiService.getFeaturedParks([], 3'));
 
   // Swipe affordance: every home rail renders v2 progress dots and
@@ -1731,4 +1721,98 @@ test('correctif 6.5.1: account area sweep — the v1 backgrounds lot 8 left behi
   assert.doesNotMatch(designStyles, /body\.design-v2 \.rating-tree/);
   assert.match(designStyles, /body\.design-v2 \.rating-ranking-list__rank \{\s*font-family: var\(--v2-font-display\);/);
   assert.doesNotMatch(designStyles, /body\.design-v2 \.live-alert/);
+});
+
+test('lot 11 (7.1.0): the admin takes the v2 skin, its structural skin partials stay the base', () => {
+  const adminLayoutStyles = readFileSync(
+    resolve(frontRoot, 'src/app/ui/layouts/admin-app-layout/admin-app-layout.component.scss'),
+    'utf8',
+  );
+
+  // The admin skin partials remain the structural base (density,
+  // datatable behaviour, mobile editor layout): lot 11 re-skins on
+  // top of them instead of deleting them.
+  assert.match(adminLayoutStyles, /admin-skin/);
+  assert.match(adminLayoutStyles, /admin-editor-mobile/);
+
+  // The variable bridge: one rule re-points the whole skin at the
+  // v2 tokens.
+  assert.match(designStyles, /body\.design-v2 \.admin-shell \{\s*--admin-radius: var\(--v2-radius-md\);/);
+  assert.match(designStyles, /--admin-panel-bg: var\(--v2-surface\);/);
+  assert.match(designStyles, /--admin-panel-border: var\(--v2-line\);/);
+  assert.match(designStyles, /--admin-control-bg: var\(--v2-surface-2\);/);
+
+  // Shell chrome: sun brand tile, card sidebar, pill nav, sun active.
+  assert.match(designStyles, /body\.design-v2 \.app-admin-layout \{\s*background: var\(--v2-bg\);/);
+  assert.match(designStyles, /body\.design-v2 \.app-admin-layout__brand-icon \{\s*border-radius: var\(--v2-radius-sm\);/);
+  assert.match(designStyles, /body\.design-v2 \.app-admin-layout__sidebar \{\s*border-color: var\(--v2-line\);\s*border-radius: var\(--v2-radius-lg\);/);
+  assert.match(designStyles, /body\.design-v2 \.app-admin-layout__nav a \{\s*border-radius: var\(--v2-radius-pill\);/);
+  assert.match(designStyles, /body\.design-v2 \.app-admin-layout__nav a\.active \{\s*background: var\(--v2-sun\);\s*color: var\(--v2-on-sun\);/);
+
+  // Actions and states: sun pill primary, coral danger, sun tabs and
+  // paginator, sun bulk bar (the lime accent is gone from the admin).
+  assert.match(designStyles, /body\.design-v2 \.admin-shell \.p-button,\s*body\.design-v2 \.admin-button \{\s*border-color: var\(--v2-sun\);\s*border-radius: var\(--v2-radius-pill\);/);
+  assert.match(designStyles, /body\.design-v2 \.admin-shell \.p-button-danger,\s*body\.design-v2 \.admin-button--danger \{\s*border-color: var\(--v2-coral\);\s*background: var\(--v2-coral\);/);
+  assert.match(designStyles, /body\.design-v2 \.admin-shell \.p-tab\.p-tab-active \{\s*border-color: var\(--v2-sun\);\s*background: var\(--v2-sun\);/);
+  assert.ok(designStyles.includes('body.design-v2 .admin-shell .p-paginator .p-paginator-page.p-paginator-page-selected,'));
+  assert.match(designStyles, /body\.design-v2 \.admin-bulk-bar \{[^}]*background: color-mix\(in srgb, var\(--v2-sun\) 12%, var\(--v2-surface\)\);/);
+
+  // Tables and controls: v2 surfaces, sky focus, sun switch/progress.
+  assert.match(designStyles, /body\.design-v2 \.admin-shell \.p-datatable-thead > tr > th \{\s*border-bottom-color: var\(--v2-line\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.admin-shell \.p-toggleswitch\.p-toggleswitch-checked \.p-toggleswitch-slider \{\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.admin-shell \.p-progressbar-value \{\s*background: var\(--v2-sun\);/);
+
+  // The contextual editing overlay on public pages follows too.
+  assert.match(designStyles, /body\.design-v2 \.admin-contextual-block__edit-button \{\s*border-color: var\(--v2-line\);\s*border-radius: var\(--v2-radius-pill\);/);
+
+  // Negative controls: no admin rule escapes the v2 scope, and no
+  // gradient or backdrop filter sneaks into the admin section (the
+  // admin skin gate forbids them in the skin partials; the v2 admin
+  // section keeps the same discipline).
+  const lot11Section = designStyles.slice(designStyles.indexOf('// --- Lot 11: admin'));
+  assert.ok(lot11Section.length > 1000);
+  assert.doesNotMatch(lot11Section, /gradient|backdrop-filter/);
+  for (const line of lot11Section.split('\n')) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith('body.design-v2') || trimmed === '' || trimmed.startsWith('//') || trimmed.startsWith('}') || !trimmed.includes('{')) {
+      continue;
+    }
+    assert.ok(!/^[.#\[]/.test(trimmed) || trimmed.startsWith('body.design-v2'), `unscoped selector in lot 11 section: ${trimmed}`);
+  }
+});
+
+test('lot 11 (7.1.0): the last isDesignV2 branches of the public components are unwound', () => {
+  for (const path of [
+    'src/app/features/public/home/pages/home-view.component.ts',
+    'src/app/features/public/home/pages/home-view.component.html',
+    'src/app/features/public/home/pages/home.component.ts',
+    'src/app/features/public/home/pages/home-latest-content.component.ts',
+    'src/app/features/public/home/pages/home-latest-content.component.html',
+    'src/app/features/public/parks/pages/park-weather-page.component.ts',
+    'src/app/features/public/parks/pages/park-weather-page.component.html',
+    'src/app/features/public/parks/pages/park-opening-hours-page.component.ts',
+    'src/app/features/public/parks/pages/park-opening-hours-page.component.html',
+  ]) {
+    const source = readFileSync(resolve(frontRoot, path), 'utf8');
+    assert.doesNotMatch(source, /isDesignV2/, path);
+  }
+
+  // The weather v1 board and the v1 history grid are gone; the v2
+  // board and the history cards are the only renderings left.
+  assert.doesNotMatch(weatherTemplate, /temperatureLinePoints/);
+  assert.ok(weatherTemplate.includes('park-weather-board--v2'));
+  assert.ok(weatherTemplate.includes('park-weather-history-cards'));
+  assert.doesNotMatch(weatherTemplate, /park-weather-history-scroll/);
+
+  // The hours page keeps the spotlight card, the month summary pills
+  // and the day gauge unconditionally, with the v2 legend labels.
+  const hoursTemplate = readFileSync(
+    resolve(frontRoot, 'src/app/features/public/parks/pages/park-opening-hours-page.component.html'),
+    'utf8',
+  );
+  assert.ok(hoursTemplate.includes('park-opening-hours-spotlight'));
+  assert.ok(hoursTemplate.includes('park-opening-hours-month__summary'));
+  assert.ok(hoursTemplate.includes('park-opening-hours-day-detail__gauge'));
+  assert.ok(hoursTemplate.includes("'parkOpeningHours.page.gaugeShort'"));
+  assert.doesNotMatch(hoursTemplate, /shortOpening|standardOpening|longOpening/);
 });
