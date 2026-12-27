@@ -156,4 +156,19 @@
     <string name="visit_entry_delete">Usuń ten wpis</string>
     <string name="visit_entry_delete_text">„%1$s” zostanie usunięty z dziennika, a liczniki zostaną zaktualizowane.</string>
     <string name="visit_entry_cancel">Anuluj</string>
+    <string name="visit_finish_confirm_text">Zakończyć tę wizytę? Jej dziennik trafi do twojego dziennika wizyt, tylko do odczytu. Tę samą wizytę możesz później otworzyć ponownie — nic nie jest udostępniane ani wysyłane.</string>
+    <string name="visit_reminder">Ta wizyta rozpoczęła się %1$s i nadal jest otwarta. Wznów ją lub zakończ, kiedy chcesz — nic nigdy nie zamyka się automatycznie.</string>
+    <string name="visit_recap_title">Podsumowanie wizyty</string>
+    <string name="visit_recap_kind_count">%1$s: %2$d</string>
+    <string name="visit_recap_distinct">Zapisane różne miejsca: %1$d</string>
+    <string name="visit_recap_duration">Czas trwania wizyty: %1$s</string>
+    <string name="visit_duration_hours_minutes">%1$d godz. %2$d min</string>
+    <string name="visit_duration_hours">%1$d godz.</string>
+    <string name="visit_duration_minutes">%1$d min</string>
+    <string name="visit_recap_done">Gotowe</string>
+    <string name="visit_reopen">Otwórz tę wizytę ponownie</string>
+    <string name="visit_carnet_title">Dziennik wizyt</string>
+    <string name="visit_carnet_view">Zobacz dziennik</string>
+    <string name="visit_carnet_close">Zamknij</string>
+    <string name="visit_local_only_warning">Ten dziennik istnieje tylko na tym urządzeniu: odinstalowanie aplikacji lub utrata urządzenia go usuwa.</string>
 </resources>

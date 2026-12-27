@@ -73,6 +73,18 @@ internal class SqliteVisitSessionStore(private val db: LocalPackSqliteConnection
     fun byId(id: String): VisitSession? =
         db.query("$selectSql WHERE id=? LIMIT 2", listOf(id), 1).singleOrNull()?.let(::decode)
 
+    /** All FINISHED sessions of the carnet (IMP-031), most recently
+     * finished first. Rows are fetched in insertion (rowid) order and
+     * sorted on the PARSED finish instant — never on the stored TEXT,
+     * whose variable-width fraction would order instants wrongly (the
+     * journal rule of [entries] applies to every stored instant). The
+     * sort is stable, so insertion order breaks the (impossible in
+     * practice) tie of two finishes at the same instant. */
+    fun finished(): List<VisitSession> =
+        db.query("$selectSql WHERE state = 'finished' ORDER BY rowid", maximumRows = 4096)
+            .map(::decode)
+            .sortedByDescending { it.finishedAtUtc }
+
     /** Number of stored rows, open and finished (test/diagnostic support). */
     fun count(): Int =
         db.query("SELECT COUNT(*) FROM visit_session LIMIT 1", maximumRows = 1)

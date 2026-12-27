@@ -542,6 +542,100 @@ class SqliteVisitSessionsTest {
         assertEquals(2, SqliteVisitSessionStore(db).count())
     }
 
+    @Test fun noAutomaticFinishWhenTheLocalDayChanges() = runTest {
+        // MOB-VIS-06: a visit forgotten overnight is NEVER finished by
+        // the date change — it stays open, with its creation-day
+        // snapshot, until the user explicitly finishes or resumes it.
+        val db = FakeVisitSqliteConnection()
+        val clock = FakeClock(Instant.parse("2026-12-19T21:00:00Z"), "Europe/Paris", 60)
+        val sessions = port(db, clock)
+        val started = (sessions.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
+        assertEquals("2026-12-19", started.localDate)
+        // The next morning, two days later: still the same open session.
+        clock.instant = Instant.parse("2026-12-21T08:00:00Z")
+        val current = (sessions.current() as CatalogResult.Data).value
+        assertEquals(started.id, current?.id)
+        assertEquals(VisitSessionState.ACTIVE, current?.state)
+        assertEquals("2026-12-19", current?.localDate)
+        assertNull(current?.finishedAtUtc)
+        // And it still blocks a new start (single open session): the
+        // forgotten visit must be dealt with explicitly, never replaced.
+        val again = (sessions.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
+        assertEquals(started.id, again.id)
+        assertEquals(1, SqliteVisitSessionStore(db).count())
+    }
+
+    @Test fun reopenReturnsTheSameFinishedSessionWithItsJournal() = runTest {
+        val db = FakeVisitSqliteConnection()
+        val clock = FakeClock()
+        val sessions = port(db, clock)
+        val started = (sessions.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
+        sessions.recordEntry(started.id, "la-warotte", "La Warotte",
+            VisitEntryKind.RIDE, newGesture())
+        sessions.recordEntry(started.id, "le-bar", "Le Bar",
+            VisitEntryKind.MEAL, newGesture())
+        clock.instant = Instant.parse("2026-12-19T17:00:00Z")
+        val finished = (sessions.finish(started.id) as CatalogResult.Data).value
+        assertNull((sessions.current() as CatalogResult.Data).value)
+        // The carnet lists the finished visit, and its journal stays
+        // readable while closed to correction (IMP-030 rule).
+        assertEquals(listOf(finished), (sessions.finishedSessions() as CatalogResult.Data).value)
+        assertEquals(2, (sessions.entries(started.id) as CatalogResult.Data).value.size)
+        // Reopening returns the SAME session: same ID, no new row, the
+        // original start stamp kept, the finish stamp cleared.
+        clock.instant = Instant.parse("2026-12-19T18:00:00Z")
+        val reopened = (sessions.reopen(started.id) as CatalogResult.Data).value
+        assertEquals(started.id, reopened.id)
+        assertEquals(VisitSessionState.ACTIVE, reopened.state)
+        assertEquals(started.startedAtUtc, reopened.startedAtUtc)
+        assertNull(reopened.finishedAtUtc)
+        assertEquals(1, SqliteVisitSessionStore(db).count())
+        assertEquals(reopened, (sessions.current() as CatalogResult.Data).value)
+        assertEquals(emptyList(), (sessions.finishedSessions() as CatalogResult.Data).value)
+        // The journal survived the round trip and records again.
+        assertEquals(2, (sessions.entries(started.id) as CatalogResult.Data).value.size)
+        sessions.recordEntry(started.id, "la-warotte", "La Warotte",
+            VisitEntryKind.RIDE, newGesture())
+        assertEquals(3, (sessions.entries(started.id) as CatalogResult.Data).value.size)
+    }
+
+    @Test fun reopenIsRefusedForOpenUnknownOrBlockedByAnotherOpenSession() = runTest {
+        val db = FakeVisitSqliteConnection()
+        val clock = FakeClock()
+        val sessions = port(db, clock)
+        val first = (sessions.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
+        // An open session cannot be "reopened"; an unknown ID neither.
+        assertEquals(CatalogResult.InvalidResponse, sessions.reopen(first.id))
+        assertEquals(CatalogResult.InvalidResponse,
+            sessions.reopen("11111111-2222-3333-4444-999999999999"))
+        clock.instant = Instant.parse("2026-12-19T17:00:00Z")
+        sessions.finish(first.id)
+        // A new visit starts the next day; reopening the old one while
+        // it is open is refused and changes nothing.
+        clock.instant = Instant.parse("2026-12-20T09:00:00Z")
+        val second = (sessions.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
+        assertEquals(CatalogResult.InvalidResponse, sessions.reopen(first.id))
+        assertEquals(second, (sessions.current() as CatalogResult.Data).value)
+        assertEquals(listOf(first.id),
+            (sessions.finishedSessions() as CatalogResult.Data).value.map { it.id })
+        assertEquals(2, SqliteVisitSessionStore(db).count())
+    }
+
+    @Test fun finishedSessionsAreMostRecentlyFinishedFirst() = runTest {
+        val db = FakeVisitSqliteConnection()
+        val clock = FakeClock()
+        val sessions = port(db, clock)
+        val first = (sessions.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
+        clock.instant = Instant.parse("2026-12-19T17:00:00Z")
+        sessions.finish(first.id)
+        clock.instant = Instant.parse("2026-12-20T09:00:00Z")
+        val second = (sessions.start(VisitTarget.park("le-fleury")) as CatalogResult.Data).value
+        clock.instant = Instant.parse("2026-12-20T18:00:00Z")
+        sessions.finish(second.id)
+        assertEquals(listOf(second.id, first.id),
+            (sessions.finishedSessions() as CatalogResult.Data).value.map { it.id })
+    }
+
     @Test fun dayAndTimeZoneChangeSnapshotAtCreation() = runTest {
         val db = FakeVisitSqliteConnection()
         // 23:30 UTC at +01:00 is already 20 December locally.

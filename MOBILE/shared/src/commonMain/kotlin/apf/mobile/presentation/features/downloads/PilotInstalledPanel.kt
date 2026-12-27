@@ -1,6 +1,7 @@
 package apf.mobile.presentation.features.downloads
 
 import apf.mobile.application.OfflineInstalledRefusal
+import apf.mobile.presentation.features.visit.VisitCarnetPanel
 import apf.mobile.presentation.features.visit.VisitSessionPanel
 import apf.mobile.presentation.designsystem.components.*
 import androidx.compose.foundation.layout.*
@@ -33,6 +34,12 @@ internal fun PilotInstalledPanel(holder: PilotInstalledStateHolder) {
         // same holder (and remains the only place a NEW session starts).
         if (state.summary == null) {
             visitHolder?.let { VisitSessionPanel(it, holder.parkName, existingOnly = true) }
+            // IMP-031: the logbook of finished visits stays consultable
+            // on this recovery surface too (sessions live in their own
+            // database, independent of the pack). When the summary is
+            // open, the catalogue below renders the same panel instead —
+            // never both at once.
+            visitHolder?.let { VisitCarnetPanel(it) }
         }
         state.summary?.let { verified ->
             // Verified under a fresh proof or a valid visit lease; never shown as up to date.

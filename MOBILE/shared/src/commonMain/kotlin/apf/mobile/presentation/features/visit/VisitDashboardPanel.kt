@@ -36,6 +36,9 @@ internal fun VisitDashboardPanel(holder: VisitDashboardStateHolder, onOpenVisit:
     LaunchedEffect(holder) { holder.load(); holder.refreshPack() }
     val session = sessionState.session
     if (session == null && !sessionState.failed) return
+    // IMP-031: finishing from the dashboard is confirmed explicitly
+    // first, exactly like on the session panel — one rule, every surface.
+    var pendingFinish by remember { mutableStateOf(false) }
     ApfPanel(Modifier.testTag("visit:dashboard")) {
         ApfHeading(stringResource(Res.string.visit_title))
         Text(holder.parkName, style = MaterialTheme.typography.titleMedium)
@@ -48,6 +51,14 @@ internal fun VisitDashboardPanel(holder: VisitDashboardStateHolder, onOpenVisit:
                 VisitSessionState.PAUSED -> Res.string.visit_state_paused
                 VisitSessionState.FINISHED -> Res.string.visit_state_finished
             }))
+            // IMP-031: forgotten-visit reminder on the home surface —
+            // the first thing seen when the app opens. Gentle and
+            // visible; nothing is closed automatically (MOB-VIS-06).
+            if (sessionState.forgottenVisitReminder) {
+                Column(Modifier.testTag("visit:dashboard-reminder")) {
+                    ApfStatus(stringResource(Res.string.visit_reminder, session.localDate))
+                }
+            }
         }
         when (dashboard.packState) {
             VisitPackState.READY -> Text(stringResource(
@@ -66,13 +77,15 @@ internal fun VisitDashboardPanel(holder: VisitDashboardStateHolder, onOpenVisit:
                 VisitSessionState.ACTIVE -> {
                     ApfAction(stringResource(Res.string.visit_pause), !sessionState.busy, sessionHolder::pause,
                         primary = false, modifier = Modifier.testTag("visit:dashboard-pause"))
-                    ApfAction(stringResource(Res.string.visit_finish), !sessionState.busy, sessionHolder::finish,
+                    ApfAction(stringResource(Res.string.visit_finish), !sessionState.busy,
+                        { pendingFinish = true },
                         primary = false, modifier = Modifier.testTag("visit:dashboard-finish"))
                 }
                 VisitSessionState.PAUSED -> {
                     ApfAction(stringResource(Res.string.visit_resume), !sessionState.busy, sessionHolder::resume,
                         primary = false, modifier = Modifier.testTag("visit:dashboard-resume"))
-                    ApfAction(stringResource(Res.string.visit_finish), !sessionState.busy, sessionHolder::finish,
+                    ApfAction(stringResource(Res.string.visit_finish), !sessionState.busy,
+                        { pendingFinish = true },
                         primary = false, modifier = Modifier.testTag("visit:dashboard-finish"))
                 }
                 VisitSessionState.FINISHED -> Unit
@@ -80,5 +93,23 @@ internal fun VisitDashboardPanel(holder: VisitDashboardStateHolder, onOpenVisit:
         }
         if (sessionState.busy) ApfLoading(stringResource(Res.string.loading))
         if (sessionState.failed) ApfStatus(stringResource(Res.string.visit_failed))
+    }
+    if (pendingFinish) {
+        AlertDialog(
+            onDismissRequest = { pendingFinish = false },
+            modifier = Modifier.testTag("visit:dashboard-finish-confirm"),
+            title = { Text(stringResource(Res.string.visit_finish)) },
+            text = { Text(stringResource(Res.string.visit_finish_confirm_text)) },
+            confirmButton = {
+                ApfAction(stringResource(Res.string.visit_finish), true, {
+                    pendingFinish = false
+                    sessionHolder.finish()
+                }, modifier = Modifier.testTag("visit:dashboard-finish-confirm-action"))
+            },
+            dismissButton = {
+                ApfAction(stringResource(Res.string.visit_entry_cancel), true,
+                    { pendingFinish = false }, primary = false,
+                    modifier = Modifier.testTag("visit:dashboard-finish-cancel"))
+            })
     }
 }

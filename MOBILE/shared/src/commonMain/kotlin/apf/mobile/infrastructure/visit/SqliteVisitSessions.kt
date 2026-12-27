@@ -96,6 +96,23 @@ internal class SqliteVisitSessions(
     override suspend fun finish(sessionId: String): CatalogResult<VisitSession> =
         mutate(sessionId, VisitSessionState.FINISHED)
 
+    override suspend fun reopen(sessionId: String): CatalogResult<VisitSession> = guarded {
+        val stored = store.byId(sessionId) ?: return@guarded CatalogResult.InvalidResponse
+        if (stored.state != VisitSessionState.FINISHED) return@guarded CatalogResult.InvalidResponse
+        // The single-open-session rule binds reopening too: while another
+        // session is open, reopening is an explicit refusal, never an
+        // implicit replacement (the store's partial unique index is the
+        // second line of defence).
+        if (store.current() != null) return@guarded CatalogResult.InvalidResponse
+        transition(stored, VisitSessionState.ACTIVE)
+    }
+
+    override suspend fun finishedSessions(): CatalogResult<List<VisitSession>> = guarded {
+        CatalogResult.Data(store.finished())
+    }
+
+    override fun now(): Instant = clock.now()
+
     override suspend fun recordEntry(sessionId: String, itemId: String, itemName: String,
                                      kind: VisitEntryKind,
                                      gestureId: String): CatalogResult<VisitJournalEntry> = guarded {

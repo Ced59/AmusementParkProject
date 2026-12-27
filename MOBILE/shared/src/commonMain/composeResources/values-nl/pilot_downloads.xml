@@ -156,4 +156,19 @@
     <string name="visit_entry_delete">Deze registratie verwijderen</string>
     <string name="visit_entry_delete_text">«%1$s» wordt uit het journaal verwijderd en de tellers worden bijgewerkt.</string>
     <string name="visit_entry_cancel">Annuleren</string>
+    <string name="visit_finish_confirm_text">Dit bezoek beëindigen? Het dagboek gaat naar je bezoekenlogboek, alleen-lezen. Je kunt hetzelfde bezoek later opnieuw openen — er wordt niets gedeeld of verzonden.</string>
+    <string name="visit_reminder">Dit bezoek is begonnen op %1$s en is nog open. Hervat het of beëindig het wanneer je er klaar voor bent — er wordt nooit iets automatisch gesloten.</string>
+    <string name="visit_recap_title">Samenvatting van het bezoek</string>
+    <string name="visit_recap_kind_count">%1$s: %2$d</string>
+    <string name="visit_recap_distinct">Verschillende plaatsen vastgelegd: %1$d</string>
+    <string name="visit_recap_duration">Duur van het bezoek: %1$s</string>
+    <string name="visit_duration_hours_minutes">%1$d u %2$d min</string>
+    <string name="visit_duration_hours">%1$d u</string>
+    <string name="visit_duration_minutes">%1$d min</string>
+    <string name="visit_recap_done">Klaar</string>
+    <string name="visit_reopen">Dit bezoek opnieuw openen</string>
+    <string name="visit_carnet_title">Bezoekenlogboek</string>
+    <string name="visit_carnet_view">Dagboek bekijken</string>
+    <string name="visit_carnet_close">Sluiten</string>
+    <string name="visit_local_only_warning">Dit logboek bestaat alleen op dit apparaat: de app verwijderen of het apparaat verliezen wist het.</string>
 </resources>

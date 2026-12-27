@@ -156,4 +156,19 @@
     <string name="visit_entry_delete">Elimina questa registrazione</string>
     <string name="visit_entry_delete_text">«%1$s» verrà rimosso dal diario e i contatori saranno aggiornati.</string>
     <string name="visit_entry_cancel">Annulla</string>
+    <string name="visit_finish_confirm_text">Terminare questa visita? Il suo diario passa al tuo quaderno delle visite, in sola lettura. Potrai riaprire la stessa visita più tardi: non viene condiviso né inviato nulla.</string>
+    <string name="visit_reminder">Questa visita è iniziata il %1$s ed è ancora aperta. Riprendila o terminala quando vuoi: non viene mai chiuso nulla automaticamente.</string>
+    <string name="visit_recap_title">Riepilogo della visita</string>
+    <string name="visit_recap_kind_count">%1$s: %2$d</string>
+    <string name="visit_recap_distinct">Luoghi diversi registrati: %1$d</string>
+    <string name="visit_recap_duration">Durata della visita: %1$s</string>
+    <string name="visit_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="visit_duration_hours">%1$d h</string>
+    <string name="visit_duration_minutes">%1$d min</string>
+    <string name="visit_recap_done">Fatto</string>
+    <string name="visit_reopen">Riapri questa visita</string>
+    <string name="visit_carnet_title">Quaderno delle visite</string>
+    <string name="visit_carnet_view">Vedi il diario</string>
+    <string name="visit_carnet_close">Chiudi</string>
+    <string name="visit_local_only_warning">Questo quaderno esiste solo su questo dispositivo: disinstallare l’app o perdere il dispositivo lo cancella.</string>
 </resources>

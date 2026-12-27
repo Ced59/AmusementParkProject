@@ -2,8 +2,11 @@ package apf.mobile.domain
 
 import kotlin.time.Instant
 
-/** Lifecycle of a local visit session (IMP-027). FINISHED is terminal:
- * reopening a finished session is IMP-031 territory, never a transition here. */
+/** Lifecycle of a local visit session (IMP-027). Since IMP-031 a FINISHED
+ * session can be reopened explicitly by the user: FINISHED -> ACTIVE is
+ * the one way back, it never creates a new session and it is never
+ * automatic (no GPS exit, low battery or date change ever moves a
+ * session, MOB-VIS-06). */
 enum class VisitSessionState {
     DRAFT, ACTIVE, PAUSED, FINISHED;
 
@@ -11,7 +14,7 @@ enum class VisitSessionState {
         DRAFT -> next == ACTIVE
         ACTIVE -> next == PAUSED || next == FINISHED
         PAUSED -> next == ACTIVE || next == FINISHED
-        FINISHED -> false
+        FINISHED -> next == ACTIVE
     }
 
     companion object {
@@ -69,14 +72,22 @@ data class VisitSession(
         }
     }
 
-    /** Validated transition; returns the next value or null when refused. */
+    /** Validated transition; returns the next value or null when refused.
+     * Reopening (IMP-031) keeps the original [startedAtUtc] — the visit
+     * began when it began — and clears [finishedAtUtc]: the session is
+     * open again, so it carries no end stamp until its next explicit
+     * finish, which stamps the definitive end. */
     fun transitionTo(next: VisitSessionState, at: Instant): VisitSession? {
         if (!state.canTransitionTo(next) || at < updatedAtUtc) return null
         return copy(
             state = next,
             updatedAtUtc = at,
             startedAtUtc = if (next == VisitSessionState.ACTIVE && startedAtUtc == null) at else startedAtUtc,
-            finishedAtUtc = if (next == VisitSessionState.FINISHED) at else finishedAtUtc,
+            finishedAtUtc = when {
+                next == VisitSessionState.FINISHED -> at
+                state == VisitSessionState.FINISHED && next == VisitSessionState.ACTIVE -> null
+                else -> finishedAtUtc
+            },
         ).also { it.validate() }
     }
 

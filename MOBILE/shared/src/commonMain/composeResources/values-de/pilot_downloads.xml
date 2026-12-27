@@ -156,4 +156,19 @@
     <string name="visit_entry_delete">Diesen Eintrag löschen</string>
     <string name="visit_entry_delete_text">„%1$s“ wird aus dem Journal entfernt und die Zähler werden aktualisiert.</string>
     <string name="visit_entry_cancel">Abbrechen</string>
+    <string name="visit_finish_confirm_text">Diesen Besuch beenden? Sein Tagebuch wandert in dein Besuchsheft, nur zum Lesen. Du kannst denselben Besuch später wieder öffnen — nichts wird geteilt oder gesendet.</string>
+    <string name="visit_reminder">Dieser Besuch hat am %1$s begonnen und ist noch offen. Setze ihn fort oder beende ihn, wann du bereit bist — nichts wird je automatisch geschlossen.</string>
+    <string name="visit_recap_title">Besuchszusammenfassung</string>
+    <string name="visit_recap_kind_count">%1$s: %2$d</string>
+    <string name="visit_recap_distinct">Erfasste verschiedene Orte: %1$d</string>
+    <string name="visit_recap_duration">Besuchsdauer: %1$s</string>
+    <string name="visit_duration_hours_minutes">%1$d Std. %2$d Min.</string>
+    <string name="visit_duration_hours">%1$d Std.</string>
+    <string name="visit_duration_minutes">%1$d Min.</string>
+    <string name="visit_recap_done">Fertig</string>
+    <string name="visit_reopen">Diesen Besuch wieder öffnen</string>
+    <string name="visit_carnet_title">Besuchsheft</string>
+    <string name="visit_carnet_view">Tagebuch ansehen</string>
+    <string name="visit_carnet_close">Schließen</string>
+    <string name="visit_local_only_warning">Dieses Besuchsheft existiert nur auf diesem Gerät: Wenn du die App deinstallierst oder das Gerät verlierst, ist es gelöscht.</string>
 </resources>

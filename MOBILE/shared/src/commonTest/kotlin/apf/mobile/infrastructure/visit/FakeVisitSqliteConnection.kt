@@ -101,6 +101,9 @@ internal class FakeVisitSqliteConnection : LocalPackSqliteConnection {
         sql.contains("SELECT COUNT(*)") -> listOf(listOf(rows.size.toString()))
         sql.contains("WHERE id=?") -> rows.filter { it[0] == args[0] }.map { it.toList() }
         sql.contains("state <> 'finished'") -> rows.filter { it[3] != "finished" }.map { it.toList() }
+        // IMP-031 carnet listing: insertion order, the store sorts on
+        // the parsed finish instant itself.
+        sql.contains("state = 'finished'") -> rows.filter { it[3] == "finished" }.map { it.toList() }
         else -> error("fake_sql:$sql")
     }
 

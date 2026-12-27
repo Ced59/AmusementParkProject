@@ -38,6 +38,11 @@ class VisitDashboardStateHolderTest {
         override suspend fun entries(sessionId: String): CatalogResult<List<apf.mobile.domain.VisitJournalEntry>> =
             CatalogResult.Data(emptyList())
         override fun localUtcOffsetMinutesAt(instant: Instant): Int = 60
+        override fun now(): Instant = Instant.parse("2026-12-22T09:00:00Z")
+        override suspend fun reopen(sessionId: String): CatalogResult<VisitSession> =
+            move(VisitSessionState.ACTIVE)
+        override suspend fun finishedSessions(): CatalogResult<List<VisitSession>> =
+            CatalogResult.Data(listOfNotNull(session?.takeIf { it.state == VisitSessionState.FINISHED }))
         private fun move(next: VisitSessionState): CatalogResult<VisitSession> {
             val moved = assertNotNull(session).transitionTo(next, Instant.parse("2026-12-22T10:00:00Z"))
             session = moved

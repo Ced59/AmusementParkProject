@@ -32,6 +32,29 @@ interface VisitSessions {
     suspend fun finish(sessionId: String): CatalogResult<VisitSession>
 
     /**
+     * Explicitly reopens the FINISHED session [sessionId] (IMP-031): the
+     * SAME session returns to ACTIVE — same ID, same journal, original
+     * start stamp kept, finish stamp cleared until its next explicit
+     * finish. Reopening never creates a new session. It is refused,
+     * writing nothing, when the session is unknown or not finished, and
+     * while another session is open (the single-open-session rule also
+     * binds reopening). Nothing ever reopens a session automatically.
+     */
+    suspend fun reopen(sessionId: String): CatalogResult<VisitSession>
+
+    /** The finished sessions of the local carnet (IMP-031, MOB-PASS-01),
+     * most recently finished first. Local read only; their journals are
+     * read back with [entries] and are closed to correction — reopening
+     * with [reopen] is the only way back to an editable journal. */
+    suspend fun finishedSessions(): CatalogResult<List<VisitSession>>
+
+    /** The injected clock's current instant, as a pure read: presentation
+     * derives the local day from it (with [localUtcOffsetMinutesAt]) for
+     * the forgotten-visit reminder, so the reminder and the stored
+     * session snapshot always share one clock. */
+    fun now(): Instant
+
+    /**
      * Records one journal entry of the explicit [kind] on the ACTIVE
      * session [sessionId] (IMP-029 rides, generalized by IMP-030). The
      * entry is committed locally BEFORE it is returned: no counter or

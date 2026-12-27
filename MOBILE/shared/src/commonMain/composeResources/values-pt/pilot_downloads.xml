@@ -156,4 +156,19 @@
     <string name="visit_entry_delete">Eliminar este registo</string>
     <string name="visit_entry_delete_text">«%1$s» será removido do diário e os contadores serão atualizados.</string>
     <string name="visit_entry_cancel">Cancelar</string>
+    <string name="visit_finish_confirm_text">Terminar esta visita? O diário passa para o teu caderno de visitas, só para leitura. Poderás reabrir a mesma visita mais tarde — nada é partilhado nem enviado.</string>
+    <string name="visit_reminder">Esta visita começou em %1$s e continua aberta. Retoma-a ou termina-a quando quiseres — nada é fechado automaticamente.</string>
+    <string name="visit_recap_title">Resumo da visita</string>
+    <string name="visit_recap_kind_count">%1$s: %2$d</string>
+    <string name="visit_recap_distinct">Locais diferentes registados: %1$d</string>
+    <string name="visit_recap_duration">Duração da visita: %1$s</string>
+    <string name="visit_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="visit_duration_hours">%1$d h</string>
+    <string name="visit_duration_minutes">%1$d min</string>
+    <string name="visit_recap_done">Concluído</string>
+    <string name="visit_reopen">Reabrir esta visita</string>
+    <string name="visit_carnet_title">Caderno de visitas</string>
+    <string name="visit_carnet_view">Ver o diário</string>
+    <string name="visit_carnet_close">Fechar</string>
+    <string name="visit_local_only_warning">Este caderno existe apenas neste dispositivo: desinstalar a aplicação ou perder o dispositivo apaga-o.</string>
 </resources>

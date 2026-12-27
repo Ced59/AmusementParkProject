@@ -97,6 +97,23 @@ class VisitSessionStateHolderTest {
                 .sortedBy { it.occurredAtUtc })
         }
         override fun localUtcOffsetMinutesAt(instant: Instant): Int = 60
+        override fun now(): Instant = now
+        /** IMP-031: reopening returns the SAME finished session to
+         * ACTIVE (the domain transition), never a new one. */
+        override suspend fun reopen(sessionId: String): CatalogResult<VisitSession> {
+            if (fail) return CatalogResult.InvalidResponse
+            val current = session?.takeIf { it.id == sessionId } ?: return CatalogResult.InvalidResponse
+            if (current.state != VisitSessionState.FINISHED) return CatalogResult.InvalidResponse
+            val moved = current.transitionTo(VisitSessionState.ACTIVE, now)
+                ?: return CatalogResult.InvalidResponse
+            session = moved
+            return CatalogResult.Data(moved)
+        }
+        override suspend fun finishedSessions(): CatalogResult<List<VisitSession>> {
+            if (fail) return CatalogResult.InvalidResponse
+            val finished = session?.takeIf { it.state == VisitSessionState.FINISHED }
+            return CatalogResult.Data(listOfNotNull(finished))
+        }
         private fun move(id: String, next: VisitSessionState): CatalogResult<VisitSession> {
             if (fail) return CatalogResult.InvalidResponse
             val current = session?.takeIf { it.id == id } ?: return CatalogResult.InvalidResponse
@@ -403,6 +420,117 @@ class VisitSessionStateHolderTest {
         assertEquals(2, revived.state.value.rideCount)
         assertEquals(2, revived.state.value.ridesOf("la-warotte").size)
         revived.close()
+    }
+
+    @Test fun forgottenReminderOnlyForAnOpenVisitFromAnEarlierLocalDay() = runTest {
+        // The fake clock reads 2026-12-19T12:00Z at +01:00: today is
+        // 2026-12-19 local. A visit opened yesterday and never finished
+        // raises the gentle reminder (IMP-031) — display only.
+        val port = Port()
+        fun sessionOf(state: VisitSessionState, localDate: String) = VisitSession(
+            "11111111-2222-3333-4444-555555555555", VisitTarget.park("le-fleury"), state,
+            localDate, "Europe/Paris",
+            Instant.parse("2026-12-18T09:00:00Z"), Instant.parse("2026-12-18T09:00:00Z"),
+            startedAtUtc = Instant.parse("2026-12-18T09:00:00Z"))
+        port.session = sessionOf(VisitSessionState.ACTIVE, "2026-12-18")
+        val holder = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this)
+        holder.load()
+        assertTrue(holder.state.value.forgottenVisitReminder)
+        // Nothing was finished or switched by the load: still ACTIVE.
+        assertEquals(VisitSessionState.ACTIVE, holder.state.value.session?.state)
+        holder.close()
+        // A paused visit from yesterday reminds too.
+        port.session = sessionOf(VisitSessionState.PAUSED, "2026-12-18")
+        val paused = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this)
+        paused.load()
+        assertTrue(paused.state.value.forgottenVisitReminder)
+        paused.close()
+        // A visit of today does not remind.
+        port.session = sessionOf(VisitSessionState.ACTIVE, "2026-12-19")
+        val today = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this)
+        today.load()
+        assertFalse(today.state.value.forgottenVisitReminder)
+        today.close()
+        // A draft from yesterday does not remind: the visit never started.
+        port.session = sessionOf(VisitSessionState.DRAFT, "2026-12-18")
+            .copy(startedAtUtc = null)
+        val draft = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this)
+        draft.load()
+        assertFalse(draft.state.value.forgottenVisitReminder)
+        draft.close()
+    }
+
+    @Test fun finishBuildsTheRecapAndMovesTheVisitToTheCarnet() = runTest {
+        val port = Port()
+        val holder = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this)
+        holder.load()
+        holder.start()
+        holder.recordEntry("la-warotte", "La Warotte", VisitEntryKind.RIDE)
+        holder.recordEntry("la-warotte", "La Warotte", VisitEntryKind.RIDE)
+        holder.recordEntry("le-bar", "Le Bar", VisitEntryKind.MEAL)
+        holder.finish()
+        // The open session clears and the recap is exact: 3 entries,
+        // 2 rides, the meal never counted as a ride, 2 distinct items,
+        // and the real start-to-finish span (09:00 -> 10:00 in the fake).
+        assertNull(holder.state.value.session)
+        val recap = assertNotNull(holder.state.value.recap)
+        assertEquals(3, recap.totalEntries)
+        assertEquals(2, recap.rideCount)
+        assertEquals(1, recap.countsByKind[VisitEntryKind.MEAL])
+        assertEquals(2, recap.distinctItems)
+        assertEquals(60, recap.duration?.inWholeMinutes)
+        assertEquals(3, recap.entries.size)
+        // The finished visit is in the carnet at once.
+        assertEquals(listOf(recap.session.id), holder.state.value.carnet.map { it.id })
+        // Dismissing the recap keeps the carnet.
+        holder.dismissRecap()
+        assertNull(holder.state.value.recap)
+        assertEquals(1, holder.state.value.carnet.size)
+        holder.close()
+    }
+
+    @Test fun reopenFromTheCarnetRestoresTheSameSessionAndItsJournal() = runTest {
+        val port = Port()
+        val holder = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this)
+        holder.load()
+        holder.start()
+        holder.recordEntry("la-warotte", "La Warotte", VisitEntryKind.RIDE)
+        val finishedId = assertNotNull(port.session).id
+        holder.finish()
+        assertEquals(1, holder.state.value.carnet.size)
+        holder.reopen(finishedId)
+        // Same session, ACTIVE again, journal back, carnet emptied of it.
+        assertEquals(finishedId, holder.state.value.session?.id)
+        assertEquals(VisitSessionState.ACTIVE, holder.state.value.session?.state)
+        assertEquals(1, holder.state.value.entryCount)
+        assertEquals(1, holder.state.value.rideCount)
+        assertNull(holder.state.value.recap)
+        assertTrue(holder.state.value.carnet.isEmpty())
+        assertEquals(1, port.starts)
+        holder.close()
+    }
+
+    @Test fun carnetConsultationReadsTheJournalWithoutReopening() = runTest {
+        val port = Port()
+        val holder = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this)
+        holder.load()
+        holder.start()
+        holder.recordEntry("la-warotte", "La Warotte", VisitEntryKind.RIDE)
+        holder.recordEntry("le-bar", "Le Bar", VisitEntryKind.MEAL)
+        val finishedId = assertNotNull(port.session).id
+        holder.finish()
+        holder.openCarnet(finishedId)
+        // The finished journal is consultable, in order, and the visit
+        // stays finished: consultation is a read, never a reopening.
+        assertEquals(finishedId, holder.state.value.carnetSession?.id)
+        assertEquals(2, holder.state.value.carnetEntries.size)
+        assertEquals(VisitEntryKind.RIDE, holder.state.value.carnetEntries[0].kind)
+        assertNull(holder.state.value.session)
+        assertEquals(VisitSessionState.FINISHED, port.session?.state)
+        holder.closeCarnet()
+        assertNull(holder.state.value.carnetSession)
+        assertTrue(holder.state.value.carnetEntries.isEmpty())
+        holder.close()
     }
 
     @Test fun pauseResumeFinishFlowAndFailureKeepsSession() = runTest {
