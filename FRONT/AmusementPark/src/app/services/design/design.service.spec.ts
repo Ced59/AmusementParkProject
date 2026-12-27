@@ -43,16 +43,17 @@ describe('DesignService', () => {
     expect(document.body.classList.contains('design-v2')).toBe(true);
   });
 
-  it('never applies the v2 class on admin routes and restores it on public routes', () => {
+  it('applies the v2 class on admin routes too since lot 11', () => {
     service.syncDesignWithRoute('/fr/admin/parks');
 
-    expect(service.getCurrentDesign()).toBe('v1');
-    expect(document.documentElement.classList.contains('design-v2')).toBe(false);
-    expect(document.body.classList.contains('design-v2')).toBe(false);
+    expect(service.getCurrentDesign()).toBe('v2');
+    expect(service.isDesignV2Active()).toBe(true);
+    expect(document.documentElement.classList.contains('design-v2')).toBe(true);
+    expect(document.body.classList.contains('design-v2')).toBe(true);
 
     service.syncDesignWithRoute('/fr/admin');
 
-    expect(document.body.classList.contains('design-v2')).toBe(false);
+    expect(document.body.classList.contains('design-v2')).toBe(true);
 
     service.syncDesignWithRoute('/fr/parks');
 
@@ -68,19 +69,8 @@ describe('DesignService', () => {
     expect(candidate['dismissPreviewMarker']).toBeUndefined();
   });
 
-  it('seeds the server variant from the request URL: v2 everywhere except the admin routes', () => {
-    const adminRequest = { url: 'https://amusement-parks.fun/fr/admin/parks' } as unknown as Request;
-    const publicRequest = { url: 'https://amusement-parks.fun/fr/parks' } as unknown as Request;
-    const publicRequestWithLegacyCookie = {
-      url: 'https://amusement-parks.fun/fr/parks',
-      headers: new Headers({ cookie: 'amusementpark_design=v1' }),
-    } as unknown as Request;
-
-    expect(new DesignService('server' as unknown as object, adminRequest).isDesignV2Active()).toBe(false);
-    expect(new DesignService('server' as unknown as object, adminRequest).getCurrentDesign()).toBe('v1');
-    expect(new DesignService('server' as unknown as object, publicRequest).isDesignV2Active()).toBe(true);
-    expect(new DesignService('server' as unknown as object, publicRequest).getCurrentDesign()).toBe('v2');
-    expect(new DesignService('server' as unknown as object, publicRequestWithLegacyCookie).isDesignV2Active()).toBe(true);
-    expect(new DesignService('server' as unknown as object, null).isDesignV2Active()).toBe(true);
+  it('resolves the server variant to v2 on every route since lot 11', () => {
+    expect(new DesignService('server' as unknown as object).isDesignV2Active()).toBe(true);
+    expect(new DesignService('server' as unknown as object).getCurrentDesign()).toBe('v2');
   });
 });

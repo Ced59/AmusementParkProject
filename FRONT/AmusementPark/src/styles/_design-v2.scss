@@ -4,10 +4,11 @@
 // preview phase (lots 0-8) that class was present only for the owner's
 // cookie-seeded preview, so every rule below was inert for the public.
 // Since the lot 9 global switch the class is the default on every
-// route except the admin (legacy design until lot 11). The lot 10
-// cleanup removed the preview mechanism itself (cookie, activation
-// links, SSR cache variant, preview marker, showcase page): the class
-// is now resolved from the route family only (see DesignService).
+// public route; the lot 10 cleanup removed the preview mechanism
+// itself (cookie, activation links, SSR cache variant, preview
+// marker, showcase page). Since lot 11 the class is unconditional:
+// the admin renders in v2 too (see the lot 11 section at the end of
+// this file) and DesignService no longer resolves a route family.
 // Later lots restyle screens by building on these tokens and
 // primitives; lot 0 ships the foundations only.
 
@@ -13310,4 +13311,387 @@ body.design-v2 .notifications-page .live-alert__types button {
 
 body.design-v2 .notifications-page .live-alert__types .live-alert__type--selected {
   background: color-mix(in srgb, var(--v2-sky) 13%, var(--v2-surface-2));
+}
+
+// --- Lot 11: admin -----------------------------------------------------
+//
+// The admin keeps its own skin partials (_admin-skin.scss,
+// _admin-editor-mobile.scss, _admin-contextual-blocks.scss) as the
+// structural base: density, datatable behaviour and the mobile editor
+// layout stay exactly as they were. This section only re-skins the
+// admin with the v2 tokens, the same way the public lots built on the
+// shared primitives: the --admin-* variables are re-pointed at the v2
+// tokens first (one lever restyles every panel, control and row), then
+// the shell chrome (header, sidebar) and the distinctive states
+// (primary/danger actions, active nav, tabs, paginator, bulk bar) get
+// their explicit v2 treatment. Radii come from the --v2-radius-*
+// tokens only, like everywhere else in this file.
+
+// Variable bridge: the whole admin skin follows the v2 palette.
+body.design-v2 .admin-shell {
+  --admin-radius: var(--v2-radius-md);
+  --admin-radius-sm: var(--v2-radius-sm);
+  --admin-panel-bg: var(--v2-surface);
+  --admin-panel-border: var(--v2-line);
+  --admin-control-bg: var(--v2-surface-2);
+  --admin-row-bg: var(--v2-surface);
+  --admin-row-hover: color-mix(in srgb, var(--v2-sun) 10%, var(--v2-surface));
+  --admin-soft: color-mix(in srgb, var(--v2-sun) 7%, transparent);
+  --admin-soft-strong: color-mix(in srgb, var(--v2-sun) 13%, transparent);
+
+  color: var(--v2-text);
+  font-family: var(--v2-font-body);
+}
+
+// Shell chrome: page background, header and brand.
+body.design-v2 .app-admin-layout {
+  background: var(--v2-bg);
+  color: var(--v2-text);
+}
+
+body.design-v2 .app-admin-layout__header {
+  border-bottom: 1px solid var(--v2-line);
+  background: var(--v2-surface);
+}
+
+body.design-v2 .app-admin-layout__brand {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+}
+
+body.design-v2 .app-admin-layout__brand-icon {
+  border-radius: var(--v2-radius-sm);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  box-shadow: var(--v2-shadow-hard);
+}
+
+// Sidebar: card surface, pill navigation, sun active entry.
+body.design-v2 .app-admin-layout__sidebar {
+  border-color: var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .app-admin-layout__sidebar-head {
+  border-bottom-color: var(--v2-line);
+}
+
+body.design-v2 .app-admin-layout__sidebar-head strong {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+}
+
+body.design-v2 .app-admin-layout__nav a {
+  border-radius: var(--v2-radius-pill);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .app-admin-layout__nav a > i {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .app-admin-layout__nav a:hover {
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .app-admin-layout__nav a.active {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .app-admin-layout__nav a.active > i {
+  color: var(--v2-on-sun);
+}
+
+// Panels and cards pick up the card shadow on top of the variable
+// bridge (the skin pins box-shadow: none).
+body.design-v2 .admin-surface,
+body.design-v2 .admin-card,
+body.design-v2 .admin-list-card,
+body.design-v2 .admin-editor-card,
+body.design-v2 .reference-editor-card,
+body.design-v2 .admin-dashboard,
+body.design-v2 .admin-json-import-tab,
+body.design-v2 .park-graph-upserts {
+  box-shadow: var(--v2-shadow-card);
+}
+
+// Headings and labels speak the v2 type system.
+body.design-v2 .admin-page-title,
+body.design-v2 .admin-list-header h2,
+body.design-v2 .admin-dashboard__shortcut strong,
+body.design-v2 .admin-card h2,
+body.design-v2 .admin-card h3,
+body.design-v2 .admin-editor-card h2 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+}
+
+body.design-v2 .admin-muted,
+body.design-v2 .admin-shell .text-color-secondary {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .admin-kicker,
+body.design-v2 .admin-field-label,
+body.design-v2 .admin-shell .field label {
+  color: var(--v2-text-muted);
+}
+
+// Count chips and pills become v2 pills.
+body.design-v2 .admin-total-pill,
+body.design-v2 .admin-count-chip,
+body.design-v2 .admin-badge {
+  border-radius: var(--v2-radius-pill);
+}
+
+body.design-v2 .admin-count-chip {
+  border-color: var(--v2-line);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+// Form controls: raised surface, sky focus.
+body.design-v2 .admin-shell input:not([type='checkbox']):not([type='radio']),
+body.design-v2 .admin-shell select,
+body.design-v2 .admin-shell textarea,
+body.design-v2 .admin-shell .p-inputtext,
+body.design-v2 .admin-shell .p-select,
+body.design-v2 .admin-shell .p-multiselect,
+body.design-v2 .admin-shell .p-inputnumber,
+body.design-v2 .admin-shell .p-inputnumber-input {
+  border-color: var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .admin-shell input:focus,
+body.design-v2 .admin-shell select:focus,
+body.design-v2 .admin-shell textarea:focus,
+body.design-v2 .admin-shell .p-inputtext:enabled:focus,
+body.design-v2 .admin-shell .p-select:not(.p-disabled).p-focus,
+body.design-v2 .admin-shell .p-multiselect:not(.p-disabled).p-focus {
+  border-color: var(--v2-sky);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--v2-sky) 25%, transparent);
+}
+
+body.design-v2 .admin-shell input[type='checkbox'] {
+  accent-color: var(--v2-sun);
+}
+
+// Buttons: pill shape everywhere; the primary action is the sun
+// ticket button, danger is filled coral, secondary stays a raised
+// surface. Success and warning keep the skin's semantic tints.
+body.design-v2 .admin-shell .p-button,
+body.design-v2 .admin-button {
+  border-color: var(--v2-sun);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+}
+
+body.design-v2 .admin-shell .p-button:hover,
+body.design-v2 .admin-button:hover {
+  border-color: var(--v2-sun);
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .admin-shell .p-button-secondary,
+body.design-v2 .admin-shell .p-button-outlined,
+body.design-v2 .admin-shell .p-button-text,
+body.design-v2 .admin-button--secondary {
+  border-color: var(--v2-line);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .admin-shell .p-button-text {
+  background: transparent;
+}
+
+body.design-v2 .admin-shell .p-button-danger,
+body.design-v2 .admin-button--danger {
+  border-color: var(--v2-coral);
+  background: var(--v2-coral);
+  color: var(--v2-on-coral);
+}
+
+// Shared v1 button classes used by some admin editors (history).
+body.design-v2 .admin-shell .btn,
+body.design-v2 .admin-shell .btn-nav {
+  border-radius: var(--v2-radius-pill);
+}
+
+body.design-v2 .admin-shell .btn--primary,
+body.design-v2 .admin-shell .btn--lime {
+  border-color: var(--v2-sun);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .admin-shell .btn--ghost,
+body.design-v2 .admin-shell .btn-nav--ghost {
+  border-color: var(--v2-line);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .admin-shell .btn--danger {
+  border-color: var(--v2-coral);
+  background: var(--v2-coral);
+  color: var(--v2-on-coral);
+}
+
+// Bulk selection bar: the lime accent becomes the sun accent.
+body.design-v2 .admin-bulk-bar {
+  border-color: color-mix(in srgb, var(--v2-sun) 45%, var(--v2-line));
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-sun) 12%, var(--v2-surface));
+  color: var(--v2-text);
+}
+
+// Data tables: v2 surface, muted header row, sun-tinted hover (via the
+// --admin-row-hover bridge above).
+body.design-v2 .admin-data-table.p-datatable,
+body.design-v2 .admin-shell .p-datatable {
+  border-color: var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+}
+
+body.design-v2 .admin-shell .p-datatable-thead > tr > th {
+  border-bottom-color: var(--v2-line);
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .admin-shell .p-datatable-tbody > tr {
+  color: var(--v2-text);
+}
+
+body.design-v2 .admin-shell .p-datatable-tbody > tr > td {
+  border-bottom-color: var(--v2-line);
+  color: var(--v2-text);
+}
+
+body.design-v2 .admin-row-title {
+  color: var(--v2-text);
+}
+
+body.design-v2 .admin-shell .p-tag,
+body.design-v2 .admin-shell p-tag {
+  border-radius: var(--v2-radius-pill);
+}
+
+// Tabs: pill tabs, sun active tab (same treatment as the public
+// paginator below).
+body.design-v2 .admin-shell .p-tab {
+  border-color: var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .admin-shell .p-tab:hover {
+  color: var(--v2-text);
+}
+
+body.design-v2 .admin-shell .p-tab.p-tab-active {
+  border-color: var(--v2-sun);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .admin-shell .p-tabpanels,
+body.design-v2 .admin-shell .p-tabpanel {
+  color: var(--v2-text);
+}
+
+body.design-v2 .admin-shell .p-panel {
+  border-color: var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+}
+
+body.design-v2 .admin-shell .p-panel-header,
+body.design-v2 .admin-shell .p-panel-content {
+  color: var(--v2-text);
+}
+
+// Paginator: sun current page, like the public lists.
+body.design-v2 .admin-shell .p-paginator {
+  border-radius: var(--v2-radius-lg);
+}
+
+body.design-v2 .admin-shell .p-paginator .p-paginator-page:hover {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .admin-shell .p-paginator .p-paginator-page.p-paginator-page-selected,
+body.design-v2 .admin-shell .p-paginator .p-paginator-page.p-highlight {
+  background: var(--v2-sun);
+  border-color: transparent;
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .admin-shell .p-paginator .p-paginator-current {
+  color: var(--v2-text-muted);
+}
+
+// Switches, progress and editor toolbar states follow the sun accent.
+body.design-v2 .admin-shell .p-toggleswitch.p-toggleswitch-checked .p-toggleswitch-slider {
+  background: var(--v2-sun);
+}
+
+body.design-v2 .admin-shell .p-progressbar {
+  border-radius: var(--v2-radius-pill);
+  background: var(--admin-soft-strong);
+}
+
+body.design-v2 .admin-shell .p-progressbar-value {
+  background: var(--v2-sun);
+}
+
+body.design-v2 .editor-toolbar__status {
+  border-color: var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
+}
+
+// Danger callouts keep their role, in the v2 coral tint.
+body.design-v2 .admin-save-recovery,
+body.design-v2 .admin-callout {
+  border-color: color-mix(in srgb, var(--v2-coral) 40%, var(--v2-line));
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-coral) 10%, var(--v2-surface));
+  color: var(--v2-text);
+}
+
+// Contextual editing overlay on public pages (shown to admins only):
+// the dashed frame and its edit button follow the same accents.
+body.design-v2 .admin-contextual-block {
+  outline-color: color-mix(in srgb, var(--v2-sun) 65%, transparent);
+}
+
+body.design-v2 .admin-contextual-block--selected {
+  outline-color: var(--v2-sun);
+}
+
+body.design-v2 .admin-contextual-block__edit-button {
+  border-color: var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .admin-contextual-block__edit-button:hover,
+body.design-v2 .admin-contextual-block__edit-button:focus-visible {
+  border-color: var(--v2-sun);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
 }

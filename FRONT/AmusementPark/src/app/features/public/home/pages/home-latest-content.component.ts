@@ -4,7 +4,6 @@ import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { TranslationService } from '@app/services/translation.service';
-import { DesignService } from '@app/services/design/design.service';
 import { PageStateComponent } from '@shared/components/page-state/page-state.component';
 import { UiArticleCardComponent, UiFeaturedParkCardComponent } from '@ui/cards';
 import { UiButtonDirective, UiSectionHeaderComponent, UiSurfaceDirective } from '@ui/primitives';
@@ -29,7 +28,6 @@ import { HomeLatestContentStateFacade } from '../state/home-latest-content-state
 })
 export class HomeLatestContentComponent implements OnInit {
   protected readonly currentLang = signal<string>('en');
-  protected readonly isDesignV2: boolean = this.designService.isDesignV2Active();
   protected readonly latestParksState = this.stateFacade.latestParksState;
   protected readonly latestParks = this.stateFacade.latestParks;
   protected readonly latestArticlesState = this.stateFacade.latestArticlesState;
@@ -41,8 +39,7 @@ export class HomeLatestContentComponent implements OnInit {
 
   constructor(
     private readonly stateFacade: HomeLatestContentStateFacade,
-    private readonly translationService: TranslationService,
-    private readonly designService: DesignService
+    private readonly translationService: TranslationService
   ) {
   }
 

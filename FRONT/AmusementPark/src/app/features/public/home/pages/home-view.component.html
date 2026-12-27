@@ -35,10 +35,8 @@
           </p>
         </div>
 
-        @if (isDesignV2) {
           <ng-container [ngTemplateOutlet]="heroActionsBlock"></ng-container>
           <ng-container [ngTemplateOutlet]="heroStatsBlock"></ng-container>
-        }
 
         <div class="home-hero__search">
       <app-ui-search-panel
@@ -70,7 +68,6 @@
           uiSearchPanelAutocomplete
           class="home-search-autocomplete-list"
           [hidden]="parkAutocompleteSuggestions.length === 0 || autocompleteDismissed()">
-          @if (isDesignV2) {
             <button
               type="button"
               class="home-search-autocomplete-list__close"
@@ -78,7 +75,6 @@
               (click)="onAutocompleteDismissed()">
               <i class="pi pi-times" aria-hidden="true"></i>
             </button>
-          }
 
           @for (autocompleteSuggestion of parkAutocompleteSuggestions; track autocompleteSuggestion) {
             <button
@@ -93,25 +89,12 @@
       </app-ui-search-panel>
         </div>
 
-        @if (!isDesignV2) {
-          <ng-container [ngTemplateOutlet]="heroActionsBlock"></ng-container>
-          <ng-container [ngTemplateOutlet]="heroStatsBlock"></ng-container>
-        }
       </div>
-
-      @if (!isDesignV2) {
-        <ng-container [ngTemplateOutlet]="heroSpotlightBlock"></ng-container>
-      }
     </div>
   </section>
 
-  @if (isDesignV2) {
-    <ng-container [ngTemplateOutlet]="searchResultsBlock"></ng-container>
-    <ng-container [ngTemplateOutlet]="suggestionsShellBlock"></ng-container>
-  } @else {
-    <ng-container [ngTemplateOutlet]="suggestionsShellBlock"></ng-container>
-    <ng-container [ngTemplateOutlet]="searchResultsBlock"></ng-container>
-  }
+  <ng-container [ngTemplateOutlet]="searchResultsBlock"></ng-container>
+  <ng-container [ngTemplateOutlet]="suggestionsShellBlock"></ng-container>
 
   <section class="public-panel home-featured" appUiSurface="panel" appUiSurfacePadding="regular">
     <app-ui-section-header
@@ -140,7 +123,7 @@
           <app-ui-featured-park-card [park]="park"></app-ui-featured-park-card>
         }
       </div>
-      @if (isDesignV2 && featuredParks().length > 1) {
+      @if (featuredParks().length > 1) {
         <div class="home-carousel-dots" aria-hidden="true">
           @for (park of featuredParks(); track park.id ?? park.name; let index = $index) {
             <span
@@ -196,113 +179,6 @@
             <span>{{ 'home.stats.countries' | translate }}</span>
           </article>
         </div>
-  </ng-template>
-
-  <ng-template #heroSpotlightBlock>
-      <div class="home-hero__spotlight" [attr.aria-label]="'home.heroCards.ariaLabel' | translate">
-        <div class="home-floating-stack">
-          @if (heroFeaturedParks().length > 0) {
-            @for (park of heroFeaturedParks(); track park.id ?? park.name; let index = $index) {
-              @if (buildParkLink(park); as parkLink) {
-                <a
-                  [class]="getHeroCardClass(index)"
-                  [routerLink]="parkLink">
-                  @if (park.photoImageId) {
-                    <span class="home-hero-card__media" aria-hidden="true">
-                      <app-image-display
-                        [imageId]="park.photoImageId"
-                        [alt]="park.name"
-                        imgClass="home-hero-card__image"
-                        placeholderClass="home-hero-card__image"
-                        placeholderKind="park"
-                        [loading]="index === 0 ? 'eager' : 'lazy'"
-                        [fetchPriority]="index === 0 ? 'high' : 'low'"
-                        sizes="(max-width: 428px) calc(72vw - 20.16px), 18rem"
-                        [srcWidth]="640"
-                        [responsiveWidths]="[320, 480, 640, 800]">
-                      </app-image-display>
-                    </span>
-                  } @else {
-                    <span class="home-hero-card__media" appLogoMatte aria-hidden="true">
-                      <app-image-display
-                        [imageId]="park.logoImageId || null"
-                        [alt]="park.name"
-                        imgClass="home-hero-card__logo"
-                        placeholderClass="home-hero-card__logo"
-                        placeholderKind="park"
-                        [loading]="index === 0 ? 'eager' : 'lazy'"
-                        [fetchPriority]="index === 0 ? 'high' : 'low'"
-                        sizes="160px"
-                        [srcWidth]="320"
-                        [responsiveWidths]="[160, 320]">
-                      </app-image-display>
-                    </span>
-                  }
-                  <span class="home-hero-card__icon">
-                    <i [class]="getHeroCardStyle(index).iconClass" aria-hidden="true"></i>
-                  </span>
-                  <span class="home-hero-card__content">
-                    <strong>{{ park.name }}</strong>
-                    <span>{{ park.locationLine || park.countryCode || ('home.heroCards.locationFallback' | translate) }}</span>
-                  </span>
-                  <span class="home-hero-card__tag">{{ getHeroCardStyle(index).tagKey | translate }}</span>
-                  <span class="home-hero-card__bar" aria-hidden="true">
-                    <span class="home-hero-card__bar-fill"></span>
-                  </span>
-                </a>
-              }
-            }
-          } @else {
-            <article class="home-hero-card home-hero-card--1 home-hero-card--primary home-hero-card--placeholder">
-              <span class="home-hero-card__icon"><i class="pi pi-map" aria-hidden="true"></i></span>
-              <span class="home-hero-card__content">
-                <strong>{{ 'home.heroCards.placeholderTitle' | translate }}</strong>
-                <span>{{ 'home.heroCards.placeholderSubtitle' | translate }}</span>
-              </span>
-              <span class="home-hero-card__tag">{{ 'home.heroCards.featured' | translate }}</span>
-              <span class="home-hero-card__bar" aria-hidden="true">
-                <span class="home-hero-card__bar-fill"></span>
-              </span>
-            </article>
-
-            <article class="home-hero-card home-hero-card--2 home-hero-card--lime home-hero-card--placeholder">
-              <span class="home-hero-card__icon"><i class="pi pi-bolt" aria-hidden="true"></i></span>
-              <span class="home-hero-card__content">
-                <strong>{{ 'home.search.commandTitle' | translate }}</strong>
-                <span>{{ 'home.search.hintMessage' | translate }}</span>
-              </span>
-              <span class="home-hero-card__tag">{{ 'home.heroCards.sensations' | translate }}</span>
-              <span class="home-hero-card__bar" aria-hidden="true">
-                <span class="home-hero-card__bar-fill"></span>
-              </span>
-            </article>
-
-            <article class="home-hero-card home-hero-card--3 home-hero-card--sky home-hero-card--placeholder">
-              <span class="home-hero-card__icon"><i class="pi pi-bolt" aria-hidden="true"></i></span>
-              <span class="home-hero-card__content">
-                <strong>{{ 'home.heroCards.placeholderTitle' | translate }}</strong>
-                <span>{{ 'home.heroCards.placeholderSubtitle' | translate }}</span>
-              </span>
-              <span class="home-hero-card__tag">{{ 'home.heroCards.featured' | translate }}</span>
-              <span class="home-hero-card__bar" aria-hidden="true">
-                <span class="home-hero-card__bar-fill"></span>
-              </span>
-            </article>
-
-            <article class="home-hero-card home-hero-card--4 home-hero-card--rose home-hero-card--placeholder">
-              <span class="home-hero-card__icon"><i class="pi pi-sparkles" aria-hidden="true"></i></span>
-              <span class="home-hero-card__content">
-                <strong>{{ 'home.search.commandTitle' | translate }}</strong>
-                <span>{{ 'home.search.hintMessage' | translate }}</span>
-              </span>
-              <span class="home-hero-card__tag">{{ 'home.heroCards.family' | translate }}</span>
-              <span class="home-hero-card__bar" aria-hidden="true">
-                <span class="home-hero-card__bar-fill"></span>
-              </span>
-            </article>
-          }
-        </div>
-      </div>
   </ng-template>
 
   <ng-template #suggestionsShellBlock>

@@ -4,7 +4,6 @@ import { By } from '@angular/platform-browser';
 
 import { SearchResultItem } from '@app/models/search/search-result-item';
 import { ScreenState } from '@shared/models/contracts/screen-state.model';
-import { ParkCardModel } from '@shared/models/parks/park-card.model';
 import { HomeFeaturedParkCardModel } from '@app/models/home/home-featured-park-card.model';
 import {
   COMMON_TEST_IMPORTS,
@@ -223,17 +222,6 @@ describe('HomeViewComponent', () => {
 
   it('shows the featured park photo in the hero with the search integrated and no empty hint', () => {
     const fixture: ComponentFixture<HomeViewComponent> = createComponent([]);
-    // Le spotlight n'a aucune photo : la photo du hero vient du parc mis en avant.
-    const spotlightPark: ParkCardModel = {
-      id: 'park-spotlight', name: 'Spotlight Park', countryCode: 'FR', city: 'Paris',
-      status: 'Operating', statusLabelKey: null, statusIconClass: null,
-      statusTone: 'lime', latitude: null, longitude: null, logoImageId: 'logo-spotlight',
-      photoImageId: null,
-      websiteUrl: null, locationLine: 'Paris · France', addressLine: null,
-      coordinatesLine: null, shortDescription: null, metrics: [],
-      isClosedDefinitively: false, isOpenToVisitors: true,
-    };
-    fixture.componentInstance.heroFeaturedParks = signal<ParkCardModel[]>([spotlightPark]).asReadonly();
     fixture.componentInstance.heroPhotoPark = signal<HomeFeaturedParkCardModel | null>(
       createFeaturedParkCard('park-featured', 'Featured Park', 'photo-featured'),
     ).asReadonly();
@@ -250,7 +238,7 @@ describe('HomeViewComponent', () => {
     expect(searchPanel.classList.contains('app-search-panel--compact-mobile')).toBe(true);
   });
 
-  it('renders the validated v2 order', () => {
+  it('renders the validated order', () => {
     try {
       const fixture: ComponentFixture<HomeViewComponent> = createComponent(
         createSearchResults(2),
@@ -280,7 +268,7 @@ describe('HomeViewComponent', () => {
       expect(statsIndex).toBeGreaterThan(actionsIndex);
       expect(searchIndex).toBeGreaterThan(statsIndex);
 
-      // The spotlight stack is not rendered anywhere in v2.
+      // The v1 spotlight stack no longer exists in the template.
       expect(fixture.nativeElement.querySelector('.home-hero__spotlight')).toBeNull();
       const results: HTMLElement = fixture.nativeElement.querySelector('.home-results');
       expect(results).not.toBeNull();
@@ -313,16 +301,6 @@ describe('HomeViewComponent', () => {
 
   it('falls back to the plain hero background when no featured park has a photo', () => {
     const fixture: ComponentFixture<HomeViewComponent> = createComponent([]);
-    const spotlightPark: ParkCardModel = {
-      id: 'park-spotlight', name: 'Spotlight Park', countryCode: 'FR', city: 'Paris',
-      status: 'Operating', statusLabelKey: null, statusIconClass: null,
-      statusTone: 'lime', latitude: null, longitude: null, logoImageId: 'logo-spotlight',
-      photoImageId: 'photo-spotlight',
-      websiteUrl: null, locationLine: 'Paris · France', addressLine: null,
-      coordinatesLine: null, shortDescription: null, metrics: [],
-      isClosedDefinitively: false, isOpenToVisitors: true,
-    };
-    fixture.componentInstance.heroFeaturedParks = signal<ParkCardModel[]>([spotlightPark]).asReadonly();
     fixture.componentInstance.heroPhotoPark = signal<HomeFeaturedParkCardModel | null>(null).asReadonly();
     fixture.componentInstance.hasPerformedSearch = signal(false).asReadonly();
 
@@ -333,7 +311,7 @@ describe('HomeViewComponent', () => {
     expect(hero.querySelector('.home-hero__photo')).toBeNull();
   });
 
-  it('dismisses the v2 autocomplete dropdown with its close cross until the next keystroke', () => {
+  it('dismisses the autocomplete dropdown with its close cross until the next keystroke', () => {
     try {
       const fixture: ComponentFixture<HomeViewComponent> = createComponent(
         [createSearchResult('park_1', 'Park', 'Boudewijn Seapark')],
@@ -384,7 +362,6 @@ function createComponent(
   component.homeStats = signal(null).asReadonly();
   component.featuredState = readyState;
   component.featuredParks = signal([]).asReadonly();
-  component.heroFeaturedParks = signal([]).asReadonly();
   component.heroPhotoPark = signal<HomeFeaturedParkCardModel | null>(null).asReadonly();
   component.searchState = readyState;
   component.results = signal(results).asReadonly();

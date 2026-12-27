@@ -26,7 +26,7 @@
           <app-ui-featured-park-card [park]="park"></app-ui-featured-park-card>
         }
       </div>
-      @if (isDesignV2 && latestParks().length > 1) {
+      @if (latestParks().length > 1) {
         <div class="home-carousel-dots" aria-hidden="true">
           @for (park of latestParks(); track park.id ?? park.name; let index = $index) {
             <span
@@ -61,7 +61,7 @@
           <app-ui-article-card [article]="article"></app-ui-article-card>
         }
       </div>
-      @if (isDesignV2 && latestArticles().length > 1) {
+      @if (latestArticles().length > 1) {
         <div class="home-carousel-dots" aria-hidden="true">
           @for (article of latestArticles(); track article.id ?? article.title; let index = $index) {
             <span
