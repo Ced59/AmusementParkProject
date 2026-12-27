@@ -38,12 +38,17 @@
 </script>
 <script data-app-design-init>
 (() => {
-  // Design v2 preview (redesign lot 0): the class must be present before
-  // the first paint so the owner's preview never flashes the current
-  // design. Without the preview cookie this script changes nothing.
+  // Design resolution (redesign lot 9, global switch): the "fun" design
+  // is the default for everyone, so the class must be present before the
+  // first paint on every page. Two exceptions keep the legacy design:
+  // the owner's explicit fallback cookie (amusementpark_design=v1, set
+  // through the secret deactivation link for the observation window) and
+  // the admin routes, which keep the legacy design until their own
+  // migration lot (lot 11). DesignService mirrors this exact resolution.
   try {
-    const designMatch = /(?:^|;\s*)amusementpark_design=(v2)(?:;|$)/.exec(document.cookie || '');
-    if (designMatch) {
+    const designMatch = /(?:^|;\s*)amusementpark_design=(v1|v2)(?:;|$)/.exec(document.cookie || '');
+    const isAdminPath = /^\/[a-z]{2}\/admin(?:\/|$)/.test(window.location.pathname || '');
+    if (!isAdminPath && (!designMatch || designMatch[1] !== 'v1')) {
       for (const element of [document.documentElement, document.body]) {
         element.classList.toggle('design-v2', true);
       }

@@ -1,6 +1,20 @@
 {
-  "version": "6.5.1",
+  "version": "7.0.0",
   "history": [
+    {
+      "version": "7.0.0",
+      "releasedAt": "2026-12-27",
+      "labels": {
+        "fr": "Le nouveau design « fun » devient le design du site pour tout le monde",
+        "en": "The new 'fun' design becomes the site design for everyone",
+        "de": "Das neue „Fun“-Design wird zum Design der Website für alle",
+        "nl": "Het nieuwe 'fun'-ontwerp wordt het ontwerp van de site voor iedereen",
+        "it": "Il nuovo design « fun » diventa il design del sito per tutti",
+        "es": "El nuevo diseño « fun » se convierte en el diseño del sitio para todos",
+        "pl": "Nowy projekt „fun” staje się projektem witryny dla wszystkich",
+        "pt": "O novo design « fun » torna-se o design do site para todos"
+      }
+    },
     {
       "version": "6.5.1",
       "releasedAt": "2026-12-27",
