@@ -133,7 +133,6 @@
     <string name="visit_pack_none">Kein Paket auf diesem Gerät heruntergeladen — der Besuch bleibt lokal gespeichert.</string>
     <string name="visit_ride_record">Als erledigt markieren</string>
     <string name="visit_ride_item_count">Fahrten: %1$d</string>
-    <string name="visit_rides_count">Gespeicherte Fahrten: %1$d</string>
     <string name="visit_entry_count">Einträge: %1$d</string>
     <string name="visit_entry_last">Zuletzt: %1$s</string>
     <string name="visit_entry_undo">Diesen Eintrag rückgängig machen</string>
@@ -144,7 +143,6 @@
     <string name="visit_entry_record_shop">Diesen Shopbesuch speichern</string>
     <string name="visit_entry_record_service">Diesen Service speichern</string>
     <string name="visit_journal_title">Tagesjournal</string>
-    <string name="visit_journal_entries_count">Gespeicherte Einträge: %1$d</string>
     <string name="visit_journal_empty">Noch kein Eintrag – speichere eine Fahrt oder ein Erlebnis über die Detailseite eines Ortes.</string>
     <string name="visit_entry_kind_ride">Fahrt</string>
     <string name="visit_entry_kind_show">Show gesehen</string>
@@ -163,9 +161,10 @@
     <string name="visit_finish_confirm_text">Diesen Besuch beenden? Sein Tagebuch wandert in dein Besuchsheft, nur zum Lesen. Du kannst denselben Besuch später wieder öffnen — nichts wird geteilt oder gesendet.</string>
     <string name="visit_reminder">Dieser Besuch hat am %1$s begonnen und ist noch offen. Setze ihn fort oder beende ihn, wann du bereit bist — nichts wird je automatisch geschlossen.</string>
     <string name="visit_recap_title">Besuchszusammenfassung</string>
-    <string name="visit_recap_kind_count">%1$s: %2$d</string>
-    <string name="visit_recap_distinct">Erfasste verschiedene Orte: %1$d</string>
-    <string name="visit_recap_duration">Besuchsdauer: %1$s</string>
+    <string name="stat_entries">Einträge</string>
+    <string name="stat_rides">Fahrten</string>
+    <string name="stat_distinct_places">Verschiedene Orte</string>
+    <string name="stat_duration">Dauer</string>
     <string name="visit_duration_hours_minutes">%1$d Std. %2$d Min.</string>
     <string name="visit_duration_hours">%1$d Std.</string>
     <string name="visit_duration_minutes">%1$d Min.</string>

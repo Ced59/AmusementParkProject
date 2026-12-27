@@ -39,8 +39,10 @@ internal fun HomeScreen(environment: Environment, version: String, onboarding: B
         }
         ApfPanel {
             ApfHeading(stringResource(Res.string.upcoming))
-            Text(stringResource(Res.string.nav_soon, stringResource(Res.string.nav_visit)))
-            Text(stringResource(Res.string.nav_soon, stringResource(Res.string.nav_passport)))
+            // Lot 2 dressing: the mockups' mini-rows with the sun
+            // "coming soon" tag, replacing the two plain text lines.
+            UpcomingRow(stringResource(Res.string.nav_visit))
+            UpcomingRow(stringResource(Res.string.nav_passport))
         }
     }
 }

@@ -133,7 +133,6 @@
     <string name="visit_pack_none">Nenhum pacote transferido neste dispositivo — a visita fica guardada localmente.</string>
     <string name="visit_ride_record">Marcar como feito</string>
     <string name="visit_ride_item_count">Voltas: %1$d</string>
-    <string name="visit_rides_count">Voltas registadas: %1$d</string>
     <string name="visit_entry_count">Registos: %1$d</string>
     <string name="visit_entry_last">Último: %1$s</string>
     <string name="visit_entry_undo">Anular este registo</string>
@@ -144,7 +143,6 @@
     <string name="visit_entry_record_shop">Registar esta visita à loja</string>
     <string name="visit_entry_record_service">Registar este serviço</string>
     <string name="visit_journal_title">Diário do dia</string>
-    <string name="visit_journal_entries_count">Registos guardados: %1$d</string>
     <string name="visit_journal_empty">Ainda sem registos — regista uma volta ou uma experiência a partir da ficha de um local.</string>
     <string name="visit_entry_kind_ride">Volta</string>
     <string name="visit_entry_kind_show">Espetáculo visto</string>
@@ -163,9 +161,10 @@
     <string name="visit_finish_confirm_text">Terminar esta visita? O diário passa para o teu caderno de visitas, só para leitura. Poderás reabrir a mesma visita mais tarde — nada é partilhado nem enviado.</string>
     <string name="visit_reminder">Esta visita começou em %1$s e continua aberta. Retoma-a ou termina-a quando quiseres — nada é fechado automaticamente.</string>
     <string name="visit_recap_title">Resumo da visita</string>
-    <string name="visit_recap_kind_count">%1$s: %2$d</string>
-    <string name="visit_recap_distinct">Locais diferentes registados: %1$d</string>
-    <string name="visit_recap_duration">Duração da visita: %1$s</string>
+    <string name="stat_entries">Registos</string>
+    <string name="stat_rides">Voltas</string>
+    <string name="stat_distinct_places">Locais distintos</string>
+    <string name="stat_duration">Duração</string>
     <string name="visit_duration_hours_minutes">%1$d h %2$d min</string>
     <string name="visit_duration_hours">%1$d h</string>
     <string name="visit_duration_minutes">%1$d min</string>

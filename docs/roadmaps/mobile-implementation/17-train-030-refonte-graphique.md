@@ -53,6 +53,85 @@ de 4,5:1 gardé par `ApfThemeTest` ; l'encre nuit donne ≥ 5,0:1 partout.
   thèmes ≥ 4,5:1, vérifiés par le calcul WCAG et gardés par
   `ApfThemeTest` mis à jour (valeurs canoniques + menthe).
 
+## Lot 2 — habillage écran par écran (27/12/2026)
+
+Préparation locale terminée, en attente du push unique du lot. Version
+mobile inchangée (**0.3.0**, compteurs Android 17 / iOS 15 : aucun bump
+marketing, le validateur n'exige un compteur que si la version
+marketing change ; le canal Dev alloue ses propres codes).
+
+- **Jetons ajoutés** (`ApfColors.kt`) : `strongLine` (contour plein des
+  cartes et de la navigation), `shadow` (couleur de l'ombre franche,
+  translucide), paires de chips pastel (soleil, sky, corail, menthe —
+  fonds translucides et encres pâles en sombre), `timeInk` (heures du
+  journal), `panelSoft` (surface secondaire des maquettes) et le hero
+  (`heroStart`/`heroEnd`/`heroInk`/`heroMuted`, encre nuit fixe dans les
+  deux thèmes comme sur le site). Tous les couples texte/fond restent
+  ≥ 4,5:1 et `strongLine` ≥ 3:1, gardés par `ApfThemeTest` étendu
+  (valeurs canoniques lot 2 + contrastes des chips composées).
+- **Ombre franche** : `Modifier.apfHardShadow` (`ApfShadow.kt`) dessine
+  la copie décalée de l'outline, sans flou — appliquée aux cartes
+  `ApfPanel` (5 dp), à la navigation pilule (4 dp) et au bouton
+  principal (3 dp), comme les maquettes.
+- **Accueil** : les deux lignes « à venir » (Visite, Passeport) deviennent
+  des mini-lignes à pastille soleil (`UpcomingRow`), libellés et
+  comportement inchangés.
+- **Explorer** : les parcs passent en `ParkCard` — bandeau signature
+  tournant (lime/sky/menthe/orange selon la position, purement
+  décoratif), nom en Fredoka, lieu atténué ; testTags
+  `catalog:park:<id>` inchangés.
+- **Fiche parc** : hero `ParkHero` (voir ci-dessous), compteurs en lignes
+  libellé/valeur (`ApfStatRow`) avec nouvelles chaînes courtes
+  (`stat_attractions` etc.) dans les 8 langues ; les anciennes chaînes
+  combinées devenues orphelines sont retirées des 8 langues.
+- **Visite et journal** : état de session en chip colorée par état
+  (brouillon sky, en cours menthe, pause soleil, terminée neutre,
+  `liveRegion` poli conservé), totaux en lignes libellé/valeur, paire
+  d'actions côte à côte quand la visite est active (pause secondaire,
+  terminer en action principale), entrées du journal en lignes
+  heure/encre sky — nom — chip de type pastel (`VisitEntryRow`).
+- **Carnet/récap** : récap entièrement en lignes libellé/valeur (dont
+  totaux par type et durée, nouvelles chaînes `stat_*` en 8 langues),
+  note « appareil uniquement » en encadré `panelSoft`, entrées partagées
+  avec le journal via `VisitEntryRow`.
+- **Moi** : sélecteur d'apparence segmenté en pilule
+  (`AppearanceSelector`, ordre Clair/Sombre/Système des maquettes,
+  testTags `appearance:<NAME>` et sémantique sélectionnable conservés) ;
+  action « retirer » du panneau pilote en variante danger.
+- **Non-changements délibérés** : `ApfField` garde son patron libellé
+  audité en IMP-033 (la recherche pilule des maquettes n'est pas
+  adoptée), `VisitResumeBar` inchangée (absente des maquettes),
+  `ApfChoiceChip` inchangé (diagnostics et téléchargements). Aucun
+  changement fonctionnel, aucun testTag renommé, aucune route touchée.
+
+### Hero fiche parc — verdict photo (précis)
+
+L'arbitrage du propriétaire (27/12/2026) demande la vraie photo quand
+elle est disponible, le dégradé sinon. **La photo n'est pas disponible
+dans le périmètre pilote actuel**, pour quatre raisons prouvées dans le
+code, et le lot livre donc le dégradé + le branchement prêt, sans aucune
+source inventée :
+
+1. Le domaine mobile (`Park`/`ParkDetail`) n'a aucun champ image ; les
+   modèles générés du catalogue (`CatalogModels.kt`, générateur
+   `MOBILE/tools/generate_catalog_models.py`) ne projettent que
+   identité, lieu, date, type et compteurs.
+2. Le serveur expose bien `mainImage` (`ParkDetailSummaryDto.mainImage`)
+   sur `/api/parks/{id}/detail-summary`, mais la projection mobile
+   l'exclut délibérément.
+3. Aucune bibliothèque de chargement d'images n'existe dans `MOBILE/`
+   (ni Coil ni équivalent) : rien ne peut décoder/afficher un bitmap.
+4. Hors connexion impossible par construction : le validateur de pack
+   rejette les chunks `image` au tier Essential (`essential_media`,
+   `PackManifestValidator.kt`) et les photos sont hors politique
+   DEC-019 (métadonnées seules).
+
+`ParkHero` est un composant isolé (dégradé soleil `#ffe08a → #ffc21f`,
+encre nuit fixe dans les deux thèmes) branché en un point unique de
+`ParkDetailScreen` ; sa KDoc consigne les quatre blocages et le
+branchement futur (champ domaine + projection générée + chargeur
+d'images + décision droits/hors-ligne), qui fera l'objet d'un lot dédié.
+
 ## Périmètre et suites
 
 Le lot 1 pose les **fondations** : chaque écran existant hérite

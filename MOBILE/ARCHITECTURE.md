@@ -56,7 +56,8 @@ presentation/
 │   ├── theme/
 │   │   ├── ApfTheme.kt
 │   │   ├── ApfColors.kt
-│   │   └── ApfTypography.kt
+│   │   ├── ApfTypography.kt
+│   │   └── ApfShadow.kt
 │   └── components/ (ApfAction.kt, ApfPanel.kt, ApfField.kt, etc.)
 ├── features/
 │   ├── home/HomeScreen.kt
@@ -80,7 +81,7 @@ presentation/
     └── PilotDeviceStateHolder.kt
 ```
 
-Cet arbre décrit la migration actuelle. Les dossiers visit, passport et downloads seront créés à l'arrivée de leurs fonctionnalités. Le catalogue et la fiche partagent volontairement un state holder de session pour préserver la restauration et l'annulation existantes ; les deux écrans consomment des états UI dédiés. Depuis le train 0.3 (lot 1, 27/12/2026), le thème porte la nouvelle identité « fun » alignée sur le site : palette clair/sombre dédiée (`ApfColors.kt`), rayons cartes 22 dp et pilules, et typographie embarquée (`ApfTypography.kt` — Fredoka pour titres, boutons et chiffres, Nunito pour le corps ; TTF latin + latin-ext sous licence SIL OFL dans `composeResources/font/`). Voir [le document du train 0.3](../../docs/roadmaps/mobile-implementation/17-train-030-refonte-graphique.md).
+Cet arbre décrit la migration actuelle. Les dossiers visit, passport et downloads seront créés à l'arrivée de leurs fonctionnalités. Le catalogue et la fiche partagent volontairement un state holder de session pour préserver la restauration et l'annulation existantes ; les deux écrans consomment des états UI dédiés. Depuis le train 0.3 (lot 1, 27/12/2026), le thème porte la nouvelle identité « fun » alignée sur le site : palette clair/sombre dédiée (`ApfColors.kt`), rayons cartes 22 dp et pilules, et typographie embarquée (`ApfTypography.kt` — Fredoka pour titres, boutons et chiffres, Nunito pour le corps ; TTF latin + latin-ext sous licence SIL OFL dans `composeResources/font/`). Le lot 2 (27/12/2026) ajoute l'habillage écran par écran : ombre franche décalée sans flou (`ApfShadow.kt`, `Modifier.apfHardShadow`), chips pastel à tons (`designsystem/components/ApfTagChip.kt`), lignes libellé/valeur (`ApfStatRow.kt`), carte parc à bandeau signature (`features/catalog/components/ParkCard.kt`) et hero de fiche parc en dégradé soleil (`features/parkdetail/components/ParkHero.kt` — photo réelle non branchée : voir le document du train 0.3, section lot 2, pour les quatre blocages prouvés et le point d'intégration unique prêt). Voir [le document du train 0.3](../../docs/roadmaps/mobile-implementation/17-train-030-refonte-graphique.md).
 
 ### Règles obligatoires
 

@@ -2,7 +2,7 @@ package apf.mobile.presentation.features.explore
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -42,8 +42,8 @@ internal fun ExploreScreen(
                 if (page.parks.isEmpty()) item { ApfStatus(stringResource(Res.string.no_parks)) }
                 else {
                     item { ApfStatusChip(page.totalPages?.let { stringResource(Res.string.page_total, page.page, it) } ?: stringResource(Res.string.page, page.page)) }
-                    items(page.parks, key = { "park:" + it.id }) { park ->
-                        ApfListEntry(park.name, park.location, !busy, modifier = Modifier.testTag("catalog:park:" + park.id)) { open(park.id) }
+                    itemsIndexed(page.parks, key = { _, park -> "park:" + park.id }) { index, park ->
+                        ParkCard(park.name, park.location, index, !busy, modifier = Modifier.testTag("catalog:park:" + park.id)) { open(park.id) }
                     }
                 }
                 item {

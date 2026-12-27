@@ -6,10 +6,10 @@
     <string name="search">Suchen</string>
     <string name="back">Zurück zu den Parks</string>
     <string name="discover">Entdecken</string>
-    <string name="attractions">Attraktionen: %1$d</string>
-    <string name="shows">Shows: %1$d</string>
-    <string name="restaurants">Restaurants: %1$d</string>
-    <string name="shops">Geschäfte: %1$d</string>
+    <string name="stat_attractions">Attraktionen</string>
+    <string name="stat_shows">Shows</string>
+    <string name="stat_restaurants">Restaurants</string>
+    <string name="stat_shops">Geschäfte</string>
     <string name="no_stats">Statistiken sind nicht verfügbar.</string>
     <string name="source">Quelle: öffentlicher Katalog von Amusement Parks Fun</string>
     <string name="staging_missing">Kein Staging-Server konfiguriert.</string>
@@ -30,6 +30,7 @@
     <string name="nav_passport">Pass</string>
     <string name="nav_me">Ich</string>
     <string name="nav_soon">%1$s · Demnächst</string>
+    <string name="soon_label">Demnächst</string>
     <string name="home_title">Freizeitparks entdecken</string>
     <string name="appearance">Erscheinungsbild</string>
     <string name="theme_system">Systemeinstellung</string>

@@ -6,10 +6,10 @@
     <string name="search">Zoeken</string>
     <string name="back">Terug naar de parken</string>
     <string name="discover">Ontdekken</string>
-    <string name="attractions">Attracties: %1$d</string>
-    <string name="shows">Shows: %1$d</string>
-    <string name="restaurants">Restaurants: %1$d</string>
-    <string name="shops">Winkels: %1$d</string>
+    <string name="stat_attractions">Attracties</string>
+    <string name="stat_shows">Shows</string>
+    <string name="stat_restaurants">Restaurants</string>
+    <string name="stat_shops">Winkels</string>
     <string name="no_stats">Statistieken zijn niet beschikbaar.</string>
     <string name="source">Bron: openbare catalogus van Amusement Parks Fun</string>
     <string name="staging_missing">Geen stagingserver geconfigureerd.</string>
@@ -30,6 +30,7 @@
     <string name="nav_passport">Paspoort</string>
     <string name="nav_me">Ik</string>
     <string name="nav_soon">%1$s · Binnenkort</string>
+    <string name="soon_label">Binnenkort</string>
     <string name="home_title">Ontdek pretparken</string>
     <string name="appearance">Weergave</string>
     <string name="theme_system">Volg systeem</string>

@@ -73,7 +73,8 @@ internal fun PilotInstalledPanel(holder: PilotInstalledStateHolder) {
                     modifier = Modifier.fillMaxWidth().testTag("pilot:open"))
             }
             ApfAction(stringResource(if (copy.cleanupPending) Res.string.retry else Res.string.pilot_remove),
-                !state.busy, holder::requestRemoval, primary = false, modifier = Modifier.testTag("pilot:remove"))
+                !state.busy, holder::requestRemoval, primary = false, danger = !copy.cleanupPending,
+                modifier = Modifier.testTag("pilot:remove"))
             if (state.confirm) {
                 Text(stringResource(if (copy.cleanupPending) Res.string.pilot_cleanup_pending else Res.string.pilot_remove_hint))
                 ApfAction(stringResource(Res.string.management_confirm), !state.busy, holder::confirmRemoval,

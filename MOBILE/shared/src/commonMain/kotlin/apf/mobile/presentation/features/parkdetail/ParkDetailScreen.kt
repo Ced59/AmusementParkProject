@@ -13,6 +13,7 @@ import apf.mobile.presentation.features.downloads.PilotDownloadPanel
 import apf.mobile.presentation.features.downloads.PilotDownloadStateHolder
 import apf.mobile.presentation.designsystem.components.*
 import apf.mobile.presentation.designsystem.theme.apfColors
+import apf.mobile.presentation.features.parkdetail.components.ParkHero
 import apf.mobile.presentation.features.catalog.components.*
 import apf.mobile.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -39,15 +40,30 @@ internal fun ParkDetailScreen(
             is CatalogResult.Data -> {
                 val park = item.value
                 item { CatalogFreshness(item.fallback, busy, onRetry) }
-                item { ApfHeading(park.park.name, major = true) }
-                if (park.park.location.isNotBlank()) item { Text(park.park.location, color = apfColors.muted) }
+                item { ParkHero(park.park.name, park.park.location) }
                 item {
                     ApfPanel {
                         ApfHeading(stringResource(Res.string.discover))
-                        park.attractions?.let { Text(stringResource(Res.string.attractions, it)) }
-                        park.shows?.let { Text(stringResource(Res.string.shows, it)) }
-                        park.restaurants?.let { Text(stringResource(Res.string.restaurants, it)) }
-                        park.shops?.let { Text(stringResource(Res.string.shops, it)) }
+                        // Lot 2 dressing: the mockups' label/figure rows.
+                        // A count row exists only when its count exists
+                        // (non-null), exactly as the plain lines before.
+                        var separated = false
+                        park.attractions?.let {
+                            ApfStatRow(stringResource(Res.string.stat_attractions), it.toString(), separated = separated)
+                            separated = true
+                        }
+                        park.shows?.let {
+                            ApfStatRow(stringResource(Res.string.stat_shows), it.toString(), separated = separated)
+                            separated = true
+                        }
+                        park.restaurants?.let {
+                            ApfStatRow(stringResource(Res.string.stat_restaurants), it.toString(), separated = separated)
+                            separated = true
+                        }
+                        park.shops?.let {
+                            ApfStatRow(stringResource(Res.string.stat_shops), it.toString(), separated = separated)
+                            separated = true
+                        }
                         if (listOf(park.attractions, park.shows, park.restaurants, park.shops).all { it == null })
                             ApfStatus(stringResource(Res.string.no_stats))
                     }

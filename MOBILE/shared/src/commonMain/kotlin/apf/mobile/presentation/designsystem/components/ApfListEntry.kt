@@ -15,7 +15,7 @@ internal fun ApfListEntry(title: String, subtitle: String, enabled: Boolean, mod
     var focused by remember { mutableStateOf(false) }
     OutlinedCard(onClick = onClick, enabled = enabled,
         modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).onFocusChanged { focused = it.isFocused }, shape = ApfSurfaceShape,
-        border = BorderStroke(if (focused) 3.dp else 1.dp, if (enabled) apfColors.controlLine else apfColors.weakLine),
+        border = BorderStroke(if (focused) 3.dp else 2.dp, if (enabled) apfColors.strongLine else apfColors.weakLine),
         colors = CardDefaults.outlinedCardColors(containerColor = apfColors.panel, contentColor = apfColors.ink,
             disabledContainerColor = apfColors.panel, disabledContentColor = apfColors.muted)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

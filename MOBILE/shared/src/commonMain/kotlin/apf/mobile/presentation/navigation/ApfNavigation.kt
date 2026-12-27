@@ -30,9 +30,12 @@ private fun Destination.label(): String = when (this) {
 internal fun ApfNavigation(current: Destination, onNavigate: (Destination) -> Unit) {
     val p = apfColors
     // Train 0.3: floating pill bar (validated mockups) instead of a full-width bar.
+    // Lot 2: full-strength outline and the flat offset shadow (4 dp, no blur)
+    // replace the blurred elevation shadow of the foundation lot.
     Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)) {
-        Surface(shape = ApfPillShape, color = p.panel, contentColor = p.ink,
-            border = BorderStroke(2.dp, p.line), shadowElevation = 6.dp) {
+        Surface(modifier = Modifier.apfHardShadow(ApfPillShape, p.shadow, 4.dp),
+            shape = ApfPillShape, color = p.panel, contentColor = p.ink,
+            border = BorderStroke(2.dp, p.strongLine), shadowElevation = 0.dp) {
             BoxWithConstraints(Modifier.fillMaxWidth().padding(4.dp)) {
                 val compact = maxWidth < 440.dp || LocalDensity.current.fontScale > 1.3f
                 val active = Destination.entries.filter { it.available }

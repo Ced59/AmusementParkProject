@@ -6,10 +6,10 @@
     <string name="search">Cerca</string>
     <string name="back">Torna ai parchi</string>
     <string name="discover">Da scoprire</string>
-    <string name="attractions">Attrazioni: %1$d</string>
-    <string name="shows">Spettacoli: %1$d</string>
-    <string name="restaurants">Ristoranti: %1$d</string>
-    <string name="shops">Negozi: %1$d</string>
+    <string name="stat_attractions">Attrazioni</string>
+    <string name="stat_shows">Spettacoli</string>
+    <string name="stat_restaurants">Ristoranti</string>
+    <string name="stat_shops">Negozi</string>
     <string name="no_stats">Le statistiche non sono disponibili.</string>
     <string name="source">Fonte: catalogo pubblico di Amusement Parks Fun</string>
     <string name="staging_missing">Nessun server di staging configurato.</string>
@@ -30,6 +30,7 @@
     <string name="nav_passport">Passaporto</string>
     <string name="nav_me">Io</string>
     <string name="nav_soon">%1$s · Prossimamente</string>
+    <string name="soon_label">Prossimamente</string>
     <string name="home_title">Scopri i parchi divertimento</string>
     <string name="appearance">Aspetto</string>
     <string name="theme_system">Segui il sistema</string>
