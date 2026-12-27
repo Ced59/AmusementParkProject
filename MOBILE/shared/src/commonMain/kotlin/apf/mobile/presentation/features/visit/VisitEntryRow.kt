@@ -1,6 +1,8 @@
 package apf.mobile.presentation.features.visit
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -59,15 +61,34 @@ internal fun visitKindLabel(kind: VisitEntryKind): String = stringResource(when 
 
 /** One journal line: Fredoka local time in the sky ink, the item name
  * in heavy body text, and the kind tag. Read-only — the journal panel
- * adds its correction actions below the line, the logbook never does. */
+ * adds its correction actions below the line, the logbook never does.
+ * At narrow widths the kind tag stacks under the time/name line: the
+ * unweighted tag is measured before the weighted name, so a long
+ * localized tag at 200% text scaling could otherwise starve the
+ * recorded item's name out of the row (Codex review, PR #1591). */
 @Composable
 internal fun VisitEntryRow(time: String, name: String, kind: VisitEntryKind, modifier: Modifier = Modifier) {
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Text(time, style = MaterialTheme.typography.labelLarge,
-            color = apfColors.timeInk, modifier = Modifier.width(44.dp))
-        Text(name, style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
-        ApfTagChip(visitKindLabel(kind), visitKindTone(kind))
+    BoxWithConstraints(modifier) {
+        if (maxWidth < 300.dp) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text(time, style = MaterialTheme.typography.labelLarge,
+                        color = apfColors.timeInk, modifier = Modifier.width(44.dp))
+                    Text(name, style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                }
+                ApfTagChip(visitKindLabel(kind), visitKindTone(kind))
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Text(time, style = MaterialTheme.typography.labelLarge,
+                    color = apfColors.timeInk, modifier = Modifier.width(44.dp))
+                Text(name, style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+                ApfTagChip(visitKindLabel(kind), visitKindTone(kind))
+            }
+        }
     }
 }
