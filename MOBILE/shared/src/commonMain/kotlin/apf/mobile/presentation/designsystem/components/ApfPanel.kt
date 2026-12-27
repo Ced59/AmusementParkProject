@@ -12,7 +12,7 @@ import apf.mobile.presentation.designsystem.theme.ApfSurfaceShape
 @Composable
 internal fun ApfPanel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Surface(modifier.fillMaxWidth(), shape = ApfSurfaceShape, color = apfColors.panel,
-        contentColor = apfColors.ink, border = BorderStroke(1.dp, apfColors.line)) {
+        contentColor = apfColors.ink, border = BorderStroke(2.dp, apfColors.line)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
     }
 }

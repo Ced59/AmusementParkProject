@@ -14,10 +14,13 @@ class ApfThemeTest {
     }
 
     @Test fun canonicalPaletteIsStable() {
-        assertEquals(Color(0xFFF7F6F0), apfPalette(false).paper)
-        assertEquals(Color(0xFF151A17), apfPalette(true).paper)
-        assertEquals(Color(0xFFE54B28), apfPalette(false).orange)
-        assertEquals(Color(0xFFFF7551), apfPalette(true).orange)
+        assertEquals(Color(0xFFFDF3DC), apfPalette(false).paper)
+        assertEquals(Color(0xFF0A1226), apfPalette(true).paper)
+        assertEquals(Color(0xFFFF5A49), apfPalette(false).orange)
+        assertEquals(Color(0xFFFF5A49), apfPalette(true).orange)
+        assertEquals(Color(0xFFFFC21F), apfPalette(false).lime)
+        assertEquals(Color(0xFF3EC1F3), apfPalette(true).sky)
+        assertEquals(Color(0xFF2EC4A6), apfPalette(false).mint)
     }
 
     @Test fun textAndAccentContrast() {
@@ -28,7 +31,7 @@ class ApfThemeTest {
                     assertTrue(contrast(ink, surface) >= 4.5f, "dark=$dark ink=$ink surface=$surface")
                 }
             }
-            for (accent in listOf(p.orange, p.lime, p.sky)) {
+            for (accent in listOf(p.orange, p.lime, p.sky, p.mint)) {
                 assertTrue(contrast(p.onAccent, accent) >= 4.5f, "dark=$dark accent=$accent")
             }
             // Decorative outlines are distinct from essential control boundaries.

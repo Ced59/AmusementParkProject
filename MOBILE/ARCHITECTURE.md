@@ -55,7 +55,8 @@ presentation/
 ├── designsystem/
 │   ├── theme/
 │   │   ├── ApfTheme.kt
-│   │   └── ApfColors.kt
+│   │   ├── ApfColors.kt
+│   │   └── ApfTypography.kt
 │   └── components/ (ApfAction.kt, ApfPanel.kt, ApfField.kt, etc.)
 ├── features/
 │   ├── home/HomeScreen.kt
@@ -79,7 +80,7 @@ presentation/
     └── PilotDeviceStateHolder.kt
 ```
 
-Cet arbre décrit la migration actuelle. Les dossiers visit, passport et downloads seront créés à l'arrivée de leurs fonctionnalités. Le catalogue et la fiche partagent volontairement un state holder de session pour préserver la restauration et l'annulation existantes ; les deux écrans consomment des états UI dédiés. La typographie Material 3 existante reste dans le thème, sans fichier vide ni changement visuel.
+Cet arbre décrit la migration actuelle. Les dossiers visit, passport et downloads seront créés à l'arrivée de leurs fonctionnalités. Le catalogue et la fiche partagent volontairement un state holder de session pour préserver la restauration et l'annulation existantes ; les deux écrans consomment des états UI dédiés. Depuis le train 0.3 (lot 1, 27/12/2026), le thème porte la nouvelle identité « fun » alignée sur le site : palette clair/sombre dédiée (`ApfColors.kt`), rayons cartes 22 dp et pilules, et typographie embarquée (`ApfTypography.kt` — Fredoka pour titres, boutons et chiffres, Nunito pour le corps ; TTF latin + latin-ext sous licence SIL OFL dans `composeResources/font/`). Voir [le document du train 0.3](../../docs/roadmaps/mobile-implementation/17-train-030-refonte-graphique.md).
 
 ### Règles obligatoires
 
