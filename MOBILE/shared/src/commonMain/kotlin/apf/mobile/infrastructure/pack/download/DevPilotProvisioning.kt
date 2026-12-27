@@ -59,6 +59,13 @@ internal object DevPilotProvisioning {
         val utcAuthority: PilotUtcAuthority,
         val withdrawalAuthority: PilotWithdrawalAuthority,
         val receiptBinding: String,
+        // Pins of the previously distributed (0.2.4) material, retained ONLY
+        // so receipts persisted locally under those bindings can be migrated
+        // (read once under the legacy binding, re-sealed under the current
+        // one). They approve nothing: the authority documents themselves are
+        // still read exclusively under the current pins above.
+        val legacyWithdrawalAuthorityPins: List<String>,
+        val legacyReceiptBinding: String?,
     )
 
     fun load(version: String): Approved? {
@@ -79,6 +86,19 @@ internal object DevPilotProvisioning {
             "pilot_authority_key_reuse"
         }
         return Approved(config, material.registry.copyOf(), authority, withdrawals,
-            material.configurationPin + ":" + material.utcAuthorityPin)
+            material.configurationPin + ":" + material.utcAuthorityPin,
+            legacyWithdrawalAuthorityPins = listOf(previousWithdrawalAuthorityPin),
+            legacyReceiptBinding = previousConfigurationPin + ":" + previousUtcAuthorityPin)
     }
+
+    // 0.2.4 material pins (Gate B, 2026-12-17), superseded by the 0.3.0
+    // re-pin in approvedMaterial(). Kept exclusively as local receipt-store
+    // migration sources — see Approved. Never use them to read an authority
+    // document.
+    private const val previousConfigurationPin =
+        "2879a2638e849c833ac84d8a36c01938a8e160f7b36ed7af663248c9ed641fb3"
+    private const val previousUtcAuthorityPin =
+        "b38202bfe41974691e8355162827967e411254bf367b4226d33c447fbcdd4739"
+    private const val previousWithdrawalAuthorityPin =
+        "bbaa7b1b26cd1882e48acb9bd47cf08c38ddf9c548e672e19a2b5fc8df3dfab4"
 }

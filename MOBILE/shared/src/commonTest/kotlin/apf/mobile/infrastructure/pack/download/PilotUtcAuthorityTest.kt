@@ -50,6 +50,14 @@ class PilotUtcAuthorityTest {
         // Train 0.3 lot 4: provisioning material is pinned to the distributed
         // build version; 0.3.0 loads, the previous 0.2.4 pin no longer does.
         assertFails { DevPilotProvisioning.load("0.2.4") }
-        assertNotNull(DevPilotProvisioning.load("0.3.0"))
+        val approved = assertNotNull(DevPilotProvisioning.load("0.3.0"))
+        // The superseded 0.2.4 pins survive only as local receipt-store
+        // migration sources (withdrawal history and UTC anchor re-binding);
+        // they no longer approve any authority document.
+        assertEquals(listOf("bbaa7b1b26cd1882e48acb9bd47cf08c38ddf9c548e672e19a2b5fc8df3dfab4"),
+            approved.legacyWithdrawalAuthorityPins)
+        assertEquals("2879a2638e849c833ac84d8a36c01938a8e160f7b36ed7af663248c9ed641fb3:" +
+            "b38202bfe41974691e8355162827967e411254bf367b4226d33c447fbcdd4739",
+            approved.legacyReceiptBinding)
     }
 }

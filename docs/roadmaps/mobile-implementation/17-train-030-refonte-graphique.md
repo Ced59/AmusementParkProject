@@ -176,6 +176,33 @@ ne change : seuls la version et ses empreintes bougent. Le test
 `load("0.3.0")` réussit, `load("0.2.4")` échoue. Version mobile
 conservée : **0.3.0** (correctif dans le train, aucun bump).
 
+**Migration des reçus persistés (finding Codex P1 sur la PR, corrigé
+dans ce même lot).** Les épingles ne servent pas qu'à vérifier les
+documents : l'épingle de retrait entre dans l'AAD des reçus de retrait
+persistés (`AndroidPilotWithdrawalReceiptStore`,
+`IosPilotWithdrawalReceiptStore`), et le couple
+configuration:UTC (`receiptBinding`) entre dans l'AAD du reçu d'horloge
+authentifiée (`AndroidPilotUtcReceiptStore`). Sans migration, une
+installation existante enrôlée en 0.2.4 devenait illisible : historique
+de retrait impossible à relire, enrôlement refusé (clé et fichiers déjà
+présents), restauration locale de l'ancre UTC perdue — en contradiction
+avec la règle de mise à jour en place sans perte de données. Les clés,
+elles, ne dépendent pas des épingles (elles n'entrent que dans l'AAD) :
+chaque store déclare donc les anciennes liaisons comme sources de
+migration — lecture unique sous l'ancienne liaison, re-scellement
+immédiat des octets authentiques exacts sous la liaison courante (nouvel
+emplacement et nouvelle clé pour les retraits Android, re-liaison du
+même enregistrement Keychain sur iOS, nouvelle clé pour le reçu UTC).
+Les anciennes épingles sont conservées dans `DevPilotProvisioning`
+uniquement comme sources de migration locale : elles ne valident plus
+aucun document d'autorité, toujours lus sous les seules épingles
+courantes. Tests ajoutés : migration de l'historique engagé et du
+sentinel vide (Android), re-liaison de l'enregistrement (iOS), contrat
+des épingles legacy figé dans `PilotUtcAuthorityTest`. Le store UTC
+Android n'a pas de double de test JVM (AndroidKeyStore) : sa migration
+suit le même patron que les retraits et sera prouvée par la recette
+physique (restauration locale de l'ancre sur l'installation existante).
+
 **Suite.** Le lot 3 (visite accessible, PR #1594) sera réaligné sur ce
 correctif après son merge, puis re-recetté physiquement avec la surface
 pilote restaurée.
