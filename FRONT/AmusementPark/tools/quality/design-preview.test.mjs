@@ -1497,7 +1497,7 @@ test('lot 7 (6.4.0): shared public pages and technical pages take the v2 skin, s
   assert.match(designStyles, /body\.design-v2 \.technical-diagram__node--input \{\s*border-top: 4px solid var\(--v2-sky\);/);
   assert.match(designStyles, /body\.design-v2 \.technical-diagram__node--system \{\s*border-top: 4px solid var\(--v2-sun\);/);
   assert.match(designStyles, /body\.design-v2 \.technical-diagram__node--train \{\s*border-top: 4px solid var\(--v2-coral\);/);
-  assert.match(designStyles, /body\.design-v2 \.technical-table th \{/);
+  assert.match(designStyles, /body\.design-v2 \.technical-detail \.technical-table th \{/);
 
   // Public sitemap: the shell and the tree rows take the v2 surfaces.
   assert.match(designStyles, /body\.design-v2 \.sitemap-shell \{\s*border: 2px solid var\(--v2-line\);/);
@@ -1514,4 +1514,35 @@ test('lot 7 (6.4.0): shared public pages and technical pages take the v2 skin, s
   for (const selector of lot7Selectors) {
     assert.ok(selector.startsWith('body.design-v2'), selector);
   }
+});
+
+test('correctif 6.4.1: technical pages coherence — sticker padding, last v1 backgrounds, index airiness', () => {
+  // The lot 7 stickers are page-local labels whose v1 styles carry no
+  // padding at all (they were plain text); the shared .app-kicker
+  // base carries 0.38rem 0.9rem, which is why the earlier lots looked
+  // right. The lot 7 sticker rules now carry that same padding: the
+  // grouped kicker rule, the detail category sticker and the detail
+  // back pill.
+  assert.match(designStyles, /body\.design-v2 \.technical-index__kicker \{\s*border: 0;\s*border-radius: var\(--v2-radius-pill\);\s*background: var\(--v2-sun\);\s*padding: 0\.38rem 0\.9rem;/);
+  assert.match(designStyles, /body\.design-v2 \.technical-detail__category \{\s*border-radius: var\(--v2-radius-pill\);\s*background: var\(--v2-sun\);\s*padding: 0\.38rem 0\.9rem;/);
+  assert.match(designStyles, /body\.design-v2 \.technical-detail__back \{[^}]*padding: 0\.38rem 0\.9rem;/);
+
+  // Last v1 backgrounds of the detail page: the columns cards, the
+  // diagram container, the media image backdrop and the chain-lift
+  // wheel disc take the v2 surfaces; the table and the link cards
+  // needed the extra .technical-detail compound to outrank their
+  // encapsulated v1 rules.
+  assert.match(designStyles, /body\.design-v2 \.technical-column \{\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.technical-diagram \{\s*border-color: var\(--v2-line\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.technical-detail \.technical-block--media img \{\s*border-color: var\(--v2-line\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.technical-detail \.technical-diagram\[data-diagram-key='chain-lift'\]::after \{\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.technical-detail \.technical-table th \{\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.technical-detail \.technical-link-list a \{\s*border: 2px solid var\(--v2-line\);/);
+
+  // Technical index airiness: the category cards gain the inner
+  // padding the v1 geometry never had, and the list rhythm opens up.
+  assert.match(designStyles, /body\.design-v2 \.technical-category \{\s*gap: 1\.25rem;\s*padding: clamp\(1\.15rem, 3vw, 1\.6rem\);/);
+  assert.match(designStyles, /body\.design-v2 \.technical-category-list \{\s*gap: 2rem;/);
+  assert.match(designStyles, /body\.design-v2 \.technical-card-grid \{\s*gap: 1\.1rem;/);
+  assert.match(designStyles, /body\.design-v2 \.technical-card \{\s*gap: 0\.85rem;\s*padding: 1\.35rem;/);
 });
