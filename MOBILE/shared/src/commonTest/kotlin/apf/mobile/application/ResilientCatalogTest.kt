@@ -3,6 +3,8 @@ package apf.mobile.application
 import apf.mobile.domain.Park
 import apf.mobile.domain.ParkPage
 import apf.mobile.domain.ParkDetail
+import apf.mobile.domain.SearchPage
+import apf.mobile.domain.StandaloneAttraction
 import kotlinx.coroutines.test.runTest
 import kotlin.test.*
 
@@ -11,16 +13,16 @@ class ResilientCatalogTest {
         val upstream = Fixture()
         var now = 0L
         val repo = ResilientCatalogRepository(upstream) { now }
-        val fresh = assertIs<CatalogResult.Data<ParkPage>>(repo.parks("a", 1))
+        val fresh = assertIs<CatalogResult.Data<ParkPage>>(repo.parks("a", ParkFilters.NONE, 1))
         assertNull(fresh.fallback)
         upstream.error = CatalogResult.NetworkError
-        val cached = assertIs<CatalogResult.Data<ParkPage>>(repo.parks("a", 1))
+        val cached = assertIs<CatalogResult.Data<ParkPage>>(repo.parks("a", ParkFilters.NONE, 1))
         assertEquals(fresh.value, cached.value)
         assertEquals(CatalogResult.NetworkError, cached.fallback)
-        assertEquals(CatalogResult.NetworkError, repo.parks("b", 1))
-        assertEquals(CatalogResult.NetworkError, repo.parks("a", 2))
+        assertEquals(CatalogResult.NetworkError, repo.parks("b", ParkFilters.NONE, 1))
+        assertEquals(CatalogResult.NetworkError, repo.parks("a", ParkFilters.NONE, 2))
         now = 600001
-        assertEquals(CatalogResult.NetworkError, repo.parks("a", 1))
+        assertEquals(CatalogResult.NetworkError, repo.parks("a", ParkFilters.NONE, 1))
     }
 
     @Test fun accessRevokedPurgesMatchingDetailAndCacheIsIsolated() = runTest {
@@ -40,24 +42,54 @@ class ResilientCatalogTest {
         val upstream = Fixture()
         var now = 0L
         val repo = ResilientCatalogRepository(upstream) { now }
-        val initial = assertIs<CatalogResult.Data<ParkPage>>(repo.parks("a", 1))
+        val initial = assertIs<CatalogResult.Data<ParkPage>>(repo.parks("a", ParkFilters.NONE, 1))
         for (restriction in CatalogResult.Restricted.entries) {
             upstream.error = restriction
-            val cached = assertIs<CatalogResult.Data<ParkPage>>(repo.parks("a", 1))
+            val cached = assertIs<CatalogResult.Data<ParkPage>>(repo.parks("a", ParkFilters.NONE, 1))
             assertEquals(initial.value, cached.value)
             assertEquals(restriction, cached.fallback)
-            assertEquals(restriction, repo.parks("b", 1))
+            assertEquals(restriction, repo.parks("b", ParkFilters.NONE, 1))
         }
         now = 600001
-        assertEquals<CatalogResult<*>?>(upstream.error, repo.parks("a", 1))
+        assertEquals<CatalogResult<*>?>(upstream.error, repo.parks("a", ParkFilters.NONE, 1))
+    }
+
+    @Test fun filtersArePartOfThePageCacheKey() = runTest {
+        val upstream = Fixture()
+        val repo = ResilientCatalogRepository(upstream) { 0L }
+        val zoo = ParkFilters(type = ParkTypeFilter.ZOO)
+        assertIs<CatalogResult.Data<ParkPage>>(repo.parks("a", zoo, 1))
+        upstream.error = CatalogResult.NetworkError
+        val cached = assertIs<CatalogResult.Data<ParkPage>>(repo.parks("a", zoo, 1))
+        assertEquals(CatalogResult.NetworkError, cached.fallback)
+        // Same query and page but no filter: a different request, no fallback.
+        assertEquals(CatalogResult.NetworkError, repo.parks("a", ParkFilters.NONE, 1))
+    }
+
+    @Test fun searchAndStandaloneSurviveTransientFailures() = runTest {
+        val upstream = Fixture()
+        val repo = ResilientCatalogRepository(upstream) { 0L }
+        assertIs<CatalogResult.Data<SearchPage>>(repo.search("tour", SearchCategory.PARK, 1))
+        assertIs<CatalogResult.Data<StandaloneAttraction>>(repo.standalone("lieu-1"))
+        upstream.error = CatalogResult.NetworkError
+        val cachedSearch = assertIs<CatalogResult.Data<SearchPage>>(repo.search("tour", SearchCategory.PARK, 1))
+        assertEquals(CatalogResult.NetworkError, cachedSearch.fallback)
+        assertEquals(CatalogResult.NetworkError, repo.search("tour", null, 1))
+        val cachedStandalone = assertIs<CatalogResult.Data<StandaloneAttraction>>(repo.standalone("lieu-1"))
+        assertEquals(CatalogResult.NetworkError, cachedStandalone.fallback)
+        assertEquals(CatalogResult.NetworkError, repo.standalone("lieu-2"))
     }
 
     private class Fixture : CatalogRepository {
         var error: CatalogResult<Nothing>? = null
         private val park = Park("park", "Test", null, null)
-        override suspend fun parks(query: String, page: Int): CatalogResult<ParkPage> =
+        override suspend fun parks(query: String, filters: ParkFilters, page: Int): CatalogResult<ParkPage> =
             error ?: CatalogResult.Data(ParkPage(listOf(park), page, 1))
         override suspend fun detail(id: String): CatalogResult<ParkDetail> =
             error ?: CatalogResult.Data(ParkDetail(park, 1, null, null, null))
+        override suspend fun search(query: String, category: SearchCategory?, page: Int): CatalogResult<SearchPage> =
+            error ?: CatalogResult.Data(SearchPage(emptyList(), page, 1))
+        override suspend fun standalone(id: String): CatalogResult<StandaloneAttraction> =
+            error ?: CatalogResult.Data(StandaloneAttraction(id, "Lieu test", null, null, null, null, null, null))
     }
 }

@@ -79,16 +79,16 @@ class PublicMobileCapabilitySourceTest {
                 CapabilityCatalogRepository(PublicCatalogRepository(client, base), gate)) { clock }
             assertEquals(0, policyRequests)
             assertEquals(0, catalogueRequests)
-            val initial = assertIs<CatalogResult.Data<ParkPage>>(repo.parks("", 1))
+            val initial = assertIs<CatalogResult.Data<ParkPage>>(repo.parks("", ParkFilters.NONE, 1))
             assertNull(initial.fallback)
-            assertIs<CatalogResult.Data<ParkPage>>(repo.parks("", 1))
+            assertIs<CatalogResult.Data<ParkPage>>(repo.parks("", ParkFilters.NONE, 1))
             assertEquals(1, policyRequests)
             assertEquals(2, catalogueRequests)
             clock = 60000L
-            val cached = assertIs<CatalogResult.Data<ParkPage>>(repo.parks("", 1))
+            val cached = assertIs<CatalogResult.Data<ParkPage>>(repo.parks("", ParkFilters.NONE, 1))
             assertEquals(initial.value, cached.value)
             assertEquals(CatalogResult.Restricted.MAINTENANCE, cached.fallback)
-            assertEquals(CatalogResult.Restricted.MAINTENANCE, repo.parks("other", 1))
+            assertEquals(CatalogResult.Restricted.MAINTENANCE, repo.parks("other", ParkFilters.NONE, 1))
             assertEquals(2, policyRequests)
             assertEquals(2, catalogueRequests)
         } finally { client.close() }
@@ -126,11 +126,11 @@ class PublicMobileCapabilitySourceTest {
             val gate = MobileCapabilityGate(PublicMobileCapabilitySource(client, base), "0.1.4") { 0L }
             val repo = ResilientCatalogRepository(
                 CapabilityCatalogRepository(PublicCatalogRepository(client, base), gate)) { 0L }
-            assertIs<CatalogResult.Data<ParkPage>>(repo.parks("", 1))
+            assertIs<CatalogResult.Data<ParkPage>>(repo.parks("", ParkFilters.NONE, 1))
             assertIs<CatalogResult.Data<ParkDetail>>(repo.detail("park-1"))
             assertFalse(gate.isFlagEnabled("live"))
             denied = HttpStatusCode.Unauthorized
-            assertEquals(CatalogResult.HttpError(401), repo.parks("", 1))
+            assertEquals(CatalogResult.HttpError(401), repo.parks("", ParkFilters.NONE, 1))
             denied = HttpStatusCode.Forbidden
             assertEquals(CatalogResult.HttpError(403), repo.detail("park-1"))
             assertEquals(1, policyRequests)

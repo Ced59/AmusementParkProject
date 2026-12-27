@@ -73,7 +73,7 @@ Dépendance transverse : chaque extension de la projection mobile (filtres, coor
 - **A-V1-3 — Chargeur d'images** : aucun n'existe dans MOBILE ; le choix de la dépendance (ou d'une implémentation maison) pour la photo en ligne d'IMP-037 est un arbitrage propriétaire (licence, poids, performance).
 - **A-V1-4 — Sort du régime pilote** : après IMP-039, le régime DEC-021 (admission/epochs/fence, parc Le Fleury) est-il éteint, ou maintenu en parallèle pour le canal APF Dev le temps du train ? La bêta reste fermée jusqu'à 1.0.0 (D-034-1) dans les deux cas.
 - **A-V1-5 — Périmètre d'activation de la distribution publique** : mondiale d'emblée, ou parcs qualifiés par readiness d'abord (les autres parcs restant « en ligne seulement », cf. IMP-063 au train 0.9) ?
-- **A-V1-6 — Version marketing du train** : la roadmap historique nomme ce train « 0.6 », mais les versions réelles sont à 0.3.0 (le train design n'était pas prévu à l'origine) ; le numéro à réserver au premier lot de code V1 relève du propriétaire, selon la politique de versionnement (MINOR de train).
+- **A-V1-6 — Version marketing du train** : la roadmap historique nomme ce train « 0.6 », mais les versions réelles sont à 0.3.0 (le train design n'était pas prévu à l'origine) ; le numéro à réserver au premier lot de code V1 relève du propriétaire, selon la politique de versionnement (MINOR de train). **TRANCHÉ par le propriétaire le 27 décembre 2026 : « On continue dans l'ordre donc 0.4.0 vu qu'on vient de finir le train 0.3.0 » — la version du train V1 est 0.4.0**, en séquence des trains réels (pilote 0.2, design 0.3, V1 0.4) ; la numérotation « 0.6 » de la roadmap historique est abandonnée. Appliqué dès le premier lot de code (IMP-035).
 - **A-V1-7 — `assetlinks.json`** : la publication du `/.well-known/` (MOB-APP-08) reste un lot Web séparé non lancé ; IMP-040 peut-il se clore sans elle, ou faut-il la planifier avant ?
 
 ## 0.6 — Catalogue public et préparation locale
@@ -95,8 +95,8 @@ Dépendance transverse : chaque extension de la projection mobile (filtres, coor
 <a id="imp-035"></a>
 ### IMP-035 — Recherche globale et filtres natifs
 
-- **Statut :** à faire.
-- **Train / horizon :** 0.6 / V1.
+- **Statut :** en cours — lot livré en PR (mobile 0.4.0), recette physique propriétaire en attente ; clôture à renseigner après merge.
+- **Train / horizon :** 0.4 / V1 (numérotation historique « 0.6 » abandonnée, voir A-V1-6).
 - **Dépendances directes :** [IMP-034](01-pilote.md#imp-034)
 - **ECO :** `ECO-D03`, `ECO-F06`.
 - **MOB responsables :** `MOB-EXP-02`, `MOB-EXP-05`.

@@ -204,8 +204,10 @@ internal class DiagnosticCatalogRepository(
     private val upstream: CatalogRepository,
     private val diagnostics: LocalDiagnostics,
 ) : CatalogRepository {
-    override suspend fun parks(query: String, page: Int) = measure(DiagnosticOperation.SEARCH) { upstream.parks(query, page) }
+    override suspend fun parks(query: String, filters: ParkFilters, page: Int) = measure(DiagnosticOperation.SEARCH) { upstream.parks(query, filters, page) }
     override suspend fun detail(id: String) = measure(DiagnosticOperation.DETAIL) { upstream.detail(id) }
+    override suspend fun search(query: String, category: SearchCategory?, page: Int) = measure(DiagnosticOperation.SEARCH) { upstream.search(query, category, page) }
+    override suspend fun standalone(id: String) = measure(DiagnosticOperation.DETAIL) { upstream.standalone(id) }
 
     private suspend fun <T> measure(operation: DiagnosticOperation, block: suspend () -> CatalogResult<T>): CatalogResult<T> {
         val generation = diagnostics.begin() ?: return block()
