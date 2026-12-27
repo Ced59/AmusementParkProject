@@ -6573,6 +6573,23 @@ body.design-v2 .park-weather-page .park-weather-board__summary--panel {
   background: linear-gradient(120deg, color-mix(in srgb, var(--v2-sky) 45%, var(--v2-night)), var(--v2-sky));
   color: #ffffff;
   box-shadow: var(--v2-shadow-card);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+// La condition du jour se rejoue en très grand filigrane blanc,
+// calé en bas à droite et rogné par le bord du panneau.
+body.design-v2 .park-weather-page .park-weather-board__motif {
+  position: absolute;
+  right: -3rem;
+  bottom: -4.25rem;
+  z-index: -1;
+  font-size: 13rem;
+  line-height: 1;
+  color: #ffffff;
+  opacity: 0.1;
+  pointer-events: none;
 }
 
 body.design-v2 .park-weather-page .park-weather-board__summary--panel .park-weather-board__icon {
