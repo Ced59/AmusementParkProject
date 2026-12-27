@@ -1,10 +1,12 @@
 // Design v2 foundations (redesign lot 0, "fun" design migration).
 //
-// Everything in this file is scoped under `body.design-v2`. That class is
-// only ever present for the owner's preview (cookie-seeded, see
-// DesignService and the /design-preview routes in server.ts), so every
-// rule below is inert for the public: without the class, the shipped CSS
-// changes nothing on any existing screen. Later lots restyle screens by
+// Everything in this file is scoped under `body.design-v2`. During the
+// preview phase (lots 0-8) that class was present only for the owner's
+// cookie-seeded preview, so every rule below was inert for the public.
+// Since the lot 9 global switch the class is the default on every
+// route except the admin (legacy design until lot 11) and the owner's
+// explicit legacy fallback cookie (see DesignService and the
+// /design-preview routes in server.ts). Later lots restyle screens by
 // building on these tokens and primitives; lot 0 ships the foundations
 // only, plus the discreet preview marker.
 

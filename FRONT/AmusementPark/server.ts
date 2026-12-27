@@ -522,11 +522,14 @@ export function app(): express.Express {
     void handleInternalCacheInvalidationRequest(req, res);
   });
 
-  // Design v2 preview (redesign lot 0): the activation/deactivation links
-  // exist only when SSR_DESIGN_PREVIEW_TOKEN is configured on the server.
-  // The token never appears in the repository; the links are the owner's
-  // private switch for the cookie-seeded preview (per-variant SSR cache
-  // entries, public traffic untouched).
+  // Design switch links (redesign lot 0, inverted by the lot 9 global
+  // switch): the links exist only when SSR_DESIGN_PREVIEW_TOKEN is
+  // configured on the server. The token never appears in the repository;
+  // the links are the owner's private switch. Since lot 9 the "fun"
+  // design is the default for everyone, so activation (explicit v2
+  // cookie) is only a way back from the fallback, while deactivation
+  // now seeds the explicit legacy fallback cookie (v1) that the owner
+  // keeps as his observation-window escape hatch.
   server.get('/design-preview/activate', (req: Request, res: Response) => {
     handleDesignPreviewToggle(req, res, true);
   });
@@ -790,7 +793,7 @@ function handleDesignPreviewToggle(req: Request, res: Response, activate: boolea
   const domainAttribute: string = resolveDesignPreviewCookieDomain(req);
   const cookieValue: string = activate
     ? `amusementpark_design=v2; Max-Age=${designPreviewCookieMaxAgeSeconds}; Path=/; SameSite=Lax${domainAttribute}`
-    : `amusementpark_design=; Max-Age=0; Path=/; SameSite=Lax${domainAttribute}`;
+    : `amusementpark_design=v1; Max-Age=${designPreviewCookieMaxAgeSeconds}; Path=/; SameSite=Lax${domainAttribute}`;
 
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Set-Cookie', cookieValue);
@@ -2403,12 +2406,15 @@ function buildPageCacheKey(req: Request): string | null {
     variants.push(`theme=${storedTheme}`);
   }
 
-  // The design v2 preview (lot 0 of the "fun" redesign) is seeded from its
-  // own cookie, set only through the secret activation link below. Requests
-  // without the cookie never read or write a v2 entry, so the public cache
-  // stays on the current design until the global switch (lot 9).
+  // Since the global switch (lot 9 of the "fun" redesign), the new
+  // design is the default: requests render it and cache it under the
+  // plain key. The only design variant left is the owner's legacy
+  // fallback — the explicit amusementpark_design=v1 cookie, set only
+  // through the secret deactivation link below — which gets its own
+  // suffixed entries so the fallback never reads or writes a public
+  // (v2) entry.
   if (readStoredDesign(req)) {
-    variants.push('design=v2');
+    variants.push('design=v1');
   }
 
   return variants.length > 0 ? `${baseKey}#${variants.join('&')}` : baseKey;
@@ -2451,7 +2457,7 @@ function readStoredTheme(req: Request): string | null {
 
 function readStoredDesign(req: Request): string | null {
   const design: string | null = readCookieValue(req, designCookiePrefix);
-  return design === 'v2' ? design : null;
+  return design === 'v1' ? design : null;
 }
 
 function buildSsrFetchRequest(req: Request, url: string): globalThis.Request {
@@ -3383,8 +3389,8 @@ function refreshTargetedCacheKey(cacheKey: string): Promise<void> {
   } else if (originalUrl.hash.includes('theme=dark')) {
     refreshCookies.push('amusementpark_theme=dark');
   }
-  if (originalUrl.hash.includes('design=v2')) {
-    refreshCookies.push('amusementpark_design=v2');
+  if (originalUrl.hash.includes('design=v1')) {
+    refreshCookies.push('amusementpark_design=v1');
   }
   if (refreshCookies.length > 0) {
     refreshHeaders['Cookie'] = refreshCookies.join('; ');

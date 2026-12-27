@@ -4,11 +4,17 @@ import { resolve } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 
-// Lot 0 of the "fun" design migration: the preview mechanism must be
-// provably inert for the public. These checks pin the whole chain:
-// activation routes + env token in server.ts, the design fragment in the
-// SSR page cache key, the cookie replay on targeted refresh, the
-// first-paint script in index.html, and the .design-v2 scoping of every
+// The design resolution chain of the "fun" design migration. During
+// the preview phase (lots 0-8) these checks pinned that the mechanism
+// was provably inert for the public; since the lot 9 global switch
+// (7.0.0) they pin the inverted resolution: v2 by default everywhere,
+// the explicit v1 fallback cookie as the only variant, the admin
+// routes kept on the legacy design until lot 11, and the preview
+// tooling (marker, showcase) still gated on the explicit activation
+// cookie. The chain: activation routes + env token in server.ts, the
+// design fragment in the SSR page cache key, the cookie replay on
+// targeted refresh, the first-paint script in index.html, the
+// DesignService resolution, and the .design-v2 scoping of every
 // v2 style rule.
 
 const frontRoot = resolve(import.meta.dirname, '../..');
@@ -23,23 +29,24 @@ const parkZoneTemplate = readFileSync(resolve(frontRoot, 'src/app/features/publi
 const parkHistoryTimelineTemplate = readFileSync(resolve(frontRoot, 'src/app/features/public/history/pages/park-history-timeline-page.component.html'), 'utf8');
 const parkHistoryTimelineStyles = readFileSync(resolve(frontRoot, 'src/app/features/public/history/pages/park-history-timeline-page.component.scss'), 'utf8');
 
-test('page cache key carries the design variant only from the preview cookie', () => {
+test('lot 9: page cache key carries the legacy variant only from the explicit v1 fallback cookie', () => {
   assert.match(serverSource, /function readStoredDesign\(req: Request\): string \| null/);
-  assert.match(serverSource, /design === 'v2' \? design : null/);
+  assert.match(serverSource, /design === 'v1' \? design : null/);
 
   const cacheKeyStart = serverSource.indexOf('function buildPageCacheKey');
   const cacheKeyEnd = serverSource.indexOf('const consentCookiePrefix');
   assert.ok(cacheKeyStart >= 0 && cacheKeyEnd > cacheKeyStart);
   const cacheKeyBody = serverSource.slice(cacheKeyStart, cacheKeyEnd);
-  assert.match(cacheKeyBody, /variants\.push\('design=v2'\)/);
+  assert.match(cacheKeyBody, /variants\.push\('design=v1'\)/);
+  assert.doesNotMatch(cacheKeyBody, /design=v2/);
 });
 
-test('targeted refresh replays the design cookie so a v2 entry never re-renders as v1', () => {
+test('lot 9: targeted refresh replays the v1 fallback cookie so a legacy entry never re-renders as v2', () => {
   const refreshStart = serverSource.indexOf('function refreshTargetedCacheKey');
   assert.ok(refreshStart >= 0);
   const refreshBody = serverSource.slice(refreshStart, refreshStart + 3000);
-  assert.match(refreshBody, /originalUrl\.hash\.includes\('design=v2'\)/);
-  assert.match(refreshBody, /refreshCookies\.push\('amusementpark_design=v2'\)/);
+  assert.match(refreshBody, /originalUrl\.hash\.includes\('design=v1'\)/);
+  assert.match(refreshBody, /refreshCookies\.push\('amusementpark_design=v1'\)/);
 });
 
 test('activation links are gated by a server-side environment token, never a committed value', () => {
@@ -48,12 +55,19 @@ test('activation links are gated by a server-side environment token, never a com
   assert.match(serverSource, /server\.get\('\/design-preview\/deactivate'/);
   // No literal token may be assigned anywhere in the server source.
   assert.doesNotMatch(serverSource, /SSR_DESIGN_PREVIEW_TOKEN'\] = '/);
-  // The cookie written by the link is the 30-day preview cookie.
+  // The cookie written by the activation link is the 30-day v2 cookie.
   assert.match(serverSource, /amusementpark_design=v2; Max-Age=\$\{designPreviewCookieMaxAgeSeconds\}/);
   assert.match(serverSource, /const designPreviewCookieMaxAgeSeconds = 30 \* 24 \* 60 \* 60;/);
+  // Since lot 9 the deactivation link seeds the legacy fallback cookie
+  // with the same 30-day lifetime instead of deleting the cookie.
+  assert.match(serverSource, /amusementpark_design=v1; Max-Age=\$\{designPreviewCookieMaxAgeSeconds\}/);
+  const toggleStart = serverSource.indexOf('function handleDesignPreviewToggle');
+  const toggleEnd = serverSource.indexOf('function resolveDesignPreviewRedirectTarget');
+  assert.ok(toggleStart >= 0 && toggleEnd > toggleStart);
+  assert.doesNotMatch(serverSource.slice(toggleStart, toggleEnd), /Max-Age=0/);
 });
 
-test('first-paint design script sets the class only with the preview cookie', () => {
+test('lot 9 first-paint design script: the class by default, except the v1 fallback cookie and the admin routes', () => {
   const script = indexHtml.match(/<script data-app-design-init>([\s\S]*?)<\/script>/)?.[1];
   assert.ok(script, 'index.html must carry the data-app-design-init script');
 
@@ -69,22 +83,48 @@ test('first-paint design script sets the class only with the preview cookie', ()
     };
   };
 
-  for (const [cookie, expected] of [
-    ['amusementpark_theme=dark; amusementpark_design=v2', true],
-    ['amusementpark_theme=dark', false],
-    ['amusementpark_design=v1', false],
-    ['', false]
+  for (const [cookie, pathname, expected] of [
+    ['amusementpark_theme=dark; amusementpark_design=v2', '/fr', true],
+    ['amusementpark_theme=dark', '/fr', true],
+    ['amusementpark_design=v1', '/fr', false],
+    ['', '/fr', true],
+    ['', '/fr/parks', true],
+    ['', '/fr/admin', false],
+    ['amusementpark_design=v2', '/fr/admin/parks', false],
+    ['amusementpark_design=v1', '/en/admin', false]
   ]) {
     const documentElement = createElement();
     const body = createElement();
     runInNewContext(script, {
-      document: { documentElement, body, cookie }
+      document: { documentElement, body, cookie },
+      window: { location: { pathname } }
     });
-    assert.equal(documentElement.classes.has('design-v2'), expected, `cookie: ${cookie}`);
-    assert.equal(body.classes.has('design-v2'), expected, `cookie: ${cookie}`);
+    assert.equal(documentElement.classes.has('design-v2'), expected, `cookie: ${cookie} @ ${pathname}`);
+    assert.equal(body.classes.has('design-v2'), expected, `cookie: ${cookie} @ ${pathname}`);
   }
 
   assert.ok(indexHtml.indexOf('data-app-design-init') < indexHtml.indexOf('<app-root '));
+});
+
+test('lot 9 (7.0.0): the switch — default v2 resolution, admin suspension, preview tooling stays cookie-gated', () => {
+  const designService = readFileSync(resolve(frontRoot, 'src/app/services/design/design.service.ts'), 'utf8');
+  const appComponent = readFileSync(resolve(frontRoot, 'src/app/app.component.ts'), 'utf8');
+
+  // The service resolves v2 unless the explicit v1 fallback cookie is
+  // present (browser and SSR request alike), and it can re-resolve the
+  // class per navigation target, admin routes excluded.
+  assert.match(designService, /readRequestCookieValue\(\) !== 'v1'/);
+  assert.match(designService, /readBrowserCookieValue\(\) !== 'v1'/);
+  assert.match(designService, /syncDesignWithRoute\(url: string\)/);
+  assert.match(designService, /segments\[1\] === 'admin'/);
+  assert.match(designService, /hasExplicitV2DesignCookie\(\)/);
+
+  // AppComponent re-syncs the class on every navigation start, and the
+  // preview marker keeps its explicit-cookie trigger: the public,
+  // which carries no design cookie, never sees it.
+  assert.match(appComponent, /event instanceof NavigationStart/);
+  assert.match(appComponent, /this\.designService\.syncDesignWithRoute\(event\.url\)/);
+  assert.match(appComponent, /designService\.hasExplicitV2DesignCookie\(\)/);
 });
 
 test('lot 1 skins the public shells and completes the primitives in the v2 scope', () => {
@@ -131,7 +171,9 @@ test('lot 1 showcase page is client-rendered, noindex and never linked', () => {
   assert.match(routesSource, /path: 'design-preview'/);
   assert.match(serverRoutesSource, /\{ path: ':lang\/design-preview', renderMode: RenderMode\.Client \}/);
   assert.match(showcaseSource, /noindex,nofollow/);
-  assert.match(showcaseSource, /isDesignV2Active\(\)/);
+  // Lot 9: the showcase stays gated on the owner's explicit activation
+  // cookie, not on the (now default) resolved design.
+  assert.match(showcaseSource, /hasExplicitV2DesignCookie\(\)/);
 
   // No menu, header or footer may link to the showcase.
   for (const shellTemplate of [

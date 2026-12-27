@@ -510,8 +510,14 @@ describe('ParkOpeningHoursPageComponent', () => {
 
     // The card is a v2-only block: each scenario flips the variant
     // snapshot taken at construction before driving the load flow.
+    // Since the lot 9 switch the construction snapshot defaults to v2,
+    // so the legacy scenario flips it back explicitly.
     const enableDesignV2 = (): void => {
       (component as unknown as { isDesignV2: boolean }).isDesignV2 = true;
+    };
+
+    const disableDesignV2 = (): void => {
+      (component as unknown as { isDesignV2: boolean }).isDesignV2 = false;
     };
 
     it('shows today and tomorrow when both days are defined', () => {
@@ -762,6 +768,7 @@ describe('ParkOpeningHoursPageComponent', () => {
 
     it('renders the spotlight card only in the v2 variant', () => {
       vi.setSystemTime(new Date('2026-07-15T12:00:00Z'));
+      disableDesignV2();
       parksApiService.getParkDetailSummary.mockReturnValue(
         of(createSummary('park-1')),
       );

@@ -1,6 +1,6 @@
 import { Component, DestroyRef, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { EMPTY, Observable, switchMap } from 'rxjs';
 import { catchError, filter, tap } from 'rxjs/operators';
 
@@ -22,8 +22,10 @@ export class AppComponent implements OnInit {
   title: string = 'Amusement Parks Fun';
   isLoading: boolean = true;
   // Redesign lot 0: discreet marker proving the design v2 preview chain
-  // (cookie -> SSR variant -> service -> scoped styles). It renders only
-  // for the preview visitor; the public never sees it.
+  // (cookie -> SSR variant -> service -> scoped styles). Since the
+  // lot 9 switch it stays bound to the owner's explicit activation
+  // cookie, exactly as during the preview phase; the public never
+  // sees it.
   readonly isDesignPreviewActive: boolean;
   // Audit fix lot: the marker is dismissible for the session so it can
   // never stay over the shells being validated.
@@ -37,7 +39,7 @@ export class AppComponent implements OnInit {
     private readonly destroyRef: DestroyRef,
     private readonly designService: DesignService
   ) {
-    this.isDesignPreviewActive = designService.isDesignV2Active();
+    this.isDesignPreviewActive = designService.hasExplicitV2DesignCookie();
     this.isDesignPreviewMarkerDismissed = designService.isPreviewMarkerDismissed();
   }
 
@@ -47,6 +49,19 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    // Redesign lot 9: the design class follows the navigation target —
+    // admin routes keep the legacy design until their own migration
+    // lot (lot 11), every other route follows the default/fallback
+    // resolution. Synced on navigation start so components built
+    // during activation snapshot the variant of the page being built.
+    this.router.events.pipe(
+      filter((event: unknown): event is NavigationStart => event instanceof NavigationStart),
+      tap((event: NavigationStart): void => {
+        this.designService.syncDesignWithRoute(event.url);
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe();
+
     this.applyLanguageForCurrentRoute(this.router.url).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
 
     this.router.events.pipe(
