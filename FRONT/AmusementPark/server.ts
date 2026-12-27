@@ -2407,14 +2407,21 @@ function buildPageCacheKey(req: Request): string | null {
   }
 
   // Since the global switch (lot 9 of the "fun" redesign), the new
-  // design is the default: requests render it and cache it under the
-  // plain key. The only design variant left is the owner's legacy
-  // fallback — the explicit amusementpark_design=v1 cookie, set only
-  // through the secret deactivation link below — which gets its own
-  // suffixed entries so the fallback never reads or writes a public
-  // (v2) entry.
-  if (readStoredDesign(req)) {
-    variants.push('design=v1');
+  // design is the default: requests without a design cookie render it
+  // and cache it under the plain key. Both explicit design cookies keep
+  // their own suffixed entries:
+  // - the owner's legacy fallback (amusementpark_design=v1, set only
+  //   through the secret deactivation link below), so the fallback
+  //   never reads or writes a public entry;
+  // - the owner's explicit v2 cookie (set through the activation
+  //   link): its rendering is identical to the default, but the
+  //   owner-only preview marker is rendered server-side from that
+  //   cookie, so an explicit session must never share an entry with
+  //   the public — the marker would leak into public HTML, or be lost
+  //   from the owner's own pages (Codex finding on the lot 9 PR).
+  const storedDesign: string | null = readStoredDesign(req);
+  if (storedDesign) {
+    variants.push(`design=${storedDesign}`);
   }
 
   return variants.length > 0 ? `${baseKey}#${variants.join('&')}` : baseKey;
@@ -2457,7 +2464,7 @@ function readStoredTheme(req: Request): string | null {
 
 function readStoredDesign(req: Request): string | null {
   const design: string | null = readCookieValue(req, designCookiePrefix);
-  return design === 'v1' ? design : null;
+  return design === 'v1' || design === 'v2' ? design : null;
 }
 
 function buildSsrFetchRequest(req: Request, url: string): globalThis.Request {
@@ -3389,7 +3396,9 @@ function refreshTargetedCacheKey(cacheKey: string): Promise<void> {
   } else if (originalUrl.hash.includes('theme=dark')) {
     refreshCookies.push('amusementpark_theme=dark');
   }
-  if (originalUrl.hash.includes('design=v1')) {
+  if (originalUrl.hash.includes('design=v2')) {
+    refreshCookies.push('amusementpark_design=v2');
+  } else if (originalUrl.hash.includes('design=v1')) {
     refreshCookies.push('amusementpark_design=v1');
   }
   if (refreshCookies.length > 0) {

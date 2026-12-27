@@ -8,8 +8,9 @@ import test from 'node:test';
 // the preview phase (lots 0-8) these checks pinned that the mechanism
 // was provably inert for the public; since the lot 9 global switch
 // (7.0.0) they pin the inverted resolution: v2 by default everywhere,
-// the explicit v1 fallback cookie as the only variant, the admin
-// routes kept on the legacy design until lot 11, and the preview
+// both explicit design cookies (the v1 fallback and the owner's v2
+// activation cookie) kept in their own isolated SSR cache entries,
+// the admin routes kept on the legacy design until lot 11, and the preview
 // tooling (marker, showcase) still gated on the explicit activation
 // cookie. The chain: activation routes + env token in server.ts, the
 // design fragment in the SSR page cache key, the cookie replay on
@@ -29,24 +30,31 @@ const parkZoneTemplate = readFileSync(resolve(frontRoot, 'src/app/features/publi
 const parkHistoryTimelineTemplate = readFileSync(resolve(frontRoot, 'src/app/features/public/history/pages/park-history-timeline-page.component.html'), 'utf8');
 const parkHistoryTimelineStyles = readFileSync(resolve(frontRoot, 'src/app/features/public/history/pages/park-history-timeline-page.component.scss'), 'utf8');
 
-test('lot 9: page cache key carries the legacy variant only from the explicit v1 fallback cookie', () => {
+test('lot 9: page cache key isolates both explicit design cookies, the plain key stays cookieless', () => {
   assert.match(serverSource, /function readStoredDesign\(req: Request\): string \| null/);
-  assert.match(serverSource, /design === 'v1' \? design : null/);
+  assert.match(serverSource, /design === 'v1' \|\| design === 'v2' \? design : null/);
 
   const cacheKeyStart = serverSource.indexOf('function buildPageCacheKey');
   const cacheKeyEnd = serverSource.indexOf('const consentCookiePrefix');
   assert.ok(cacheKeyStart >= 0 && cacheKeyEnd > cacheKeyStart);
   const cacheKeyBody = serverSource.slice(cacheKeyStart, cacheKeyEnd);
-  assert.match(cacheKeyBody, /variants\.push\('design=v1'\)/);
-  assert.doesNotMatch(cacheKeyBody, /design=v2/);
+  // The stored design suffixes its own entry: v1 for the legacy
+  // fallback, v2 as isolation only for the owner's explicit cookie —
+  // its rendering is the default, but the owner-only preview marker is
+  // rendered server-side from that cookie, so an explicit session must
+  // never share the public entry (Codex finding on the lot 9 PR).
+  assert.match(cacheKeyBody, /const storedDesign: string \| null = readStoredDesign\(req\);/);
+  assert.match(cacheKeyBody, /variants\.push\(`design=\$\{storedDesign\}`\)/);
 });
 
-test('lot 9: targeted refresh replays the v1 fallback cookie so a legacy entry never re-renders as v2', () => {
+test('lot 9: targeted refresh replays the design cookie that produced each isolated entry', () => {
   const refreshStart = serverSource.indexOf('function refreshTargetedCacheKey');
   assert.ok(refreshStart >= 0);
   const refreshBody = serverSource.slice(refreshStart, refreshStart + 3000);
   assert.match(refreshBody, /originalUrl\.hash\.includes\('design=v1'\)/);
   assert.match(refreshBody, /refreshCookies\.push\('amusementpark_design=v1'\)/);
+  assert.match(refreshBody, /originalUrl\.hash\.includes\('design=v2'\)/);
+  assert.match(refreshBody, /refreshCookies\.push\('amusementpark_design=v2'\)/);
 });
 
 test('activation links are gated by a server-side environment token, never a committed value', () => {
