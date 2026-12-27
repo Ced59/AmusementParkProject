@@ -1458,3 +1458,60 @@ test('lot 6 (6.3.0): the park timeline shows the photo of each entry again', () 
   assert.match(parkHistoryTimelineStyles, /\.canonical-history-event--with-image > article \{\s*display: grid;\s*grid-template-columns: minmax\(7\.5rem, 10rem\) minmax\(0, 1fr\);/);
   assert.match(designStyles, /body\.design-v2 \.park-history-page \.canonical-history-event__image \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
 });
+
+test('lot 7 (6.4.0): shared public pages and technical pages take the v2 skin, shared components first', () => {
+  // Shared first: the lot 2 button treatment and the sun sticker
+  // kicker reach every page root of this lot (shared passport pages,
+  // shared rankings, technical pages, public sitemap).
+  assert.match(designStyles, /body\.design-v2 \.shared-visit \.app-button--primary,\s*body\.design-v2 \.shared-year \.app-button--primary,/);
+  assert.match(designStyles, /body\.design-v2 \.sitemap-page \.app-button--primary \{/);
+  assert.match(designStyles, /body\.design-v2 \.shared-visit \.app-button--ghost,\s*body\.design-v2 \.shared-year \.app-button--ghost,/);
+  assert.match(designStyles, /body\.design-v2 \.shared-visit__kicker,\s*body\.design-v2 \.shared-year__kicker,\s*body\.design-v2 \.shared-passport__kicker,\s*body\.design-v2 \.profile-comparison__kicker,\s*body\.design-v2 \.shared-user-rankings__kicker,\s*body\.design-v2 \.technical-index__kicker \{\s*border: 0;\s*border-radius: var\(--v2-radius-pill\);\s*background: var\(--v2-sun\);/);
+
+  // Heroes and page states of every scope take the v2 card grammar:
+  // these shared pages are opened by visitors from a sent link, and
+  // the not-found state is the only block a dead link ever shows.
+  assert.match(designStyles, /body\.design-v2 \.shared-visit__hero,\s*body\.design-v2 \.shared-year__hero,\s*body\.design-v2 \.shared-passport__hero,\s*body\.design-v2 \.profile-comparison__hero,\s*body\.design-v2 \.shared-user-rankings__hero,\s*body\.design-v2 \.technical-index__hero,\s*body\.design-v2 \.technical-detail__hero,\s*body\.design-v2 \.sitemap-hero \{\s*border: 2px solid var\(--v2-line\);\s*border-top: 4px solid var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.shared-visit__state,\s*body\.design-v2 \.shared-year__state,\s*body\.design-v2 \.shared-passport__state,\s*body\.design-v2 \.profile-comparison__state,\s*body\.design-v2 \.shared-user-rankings__state,\s*body\.design-v2 \.technical-index__state,\s*body\.design-v2 \.technical-detail__state,\s*body\.design-v2 \.sitemap-state \{/);
+
+  // Shared passport family: story panels, scoreboards, stat cards,
+  // list rows and rank discs rebased on the v2 surfaces.
+  assert.match(designStyles, /body\.design-v2 \.shared-visit__story,\s*body\.design-v2 \.shared-year__story,\s*body\.design-v2 \.shared-passport__story,\s*body\.design-v2 \.profile-comparison__story \{/);
+  assert.match(designStyles, /body\.design-v2 \.shared-visit__scoreboard article,\s*body\.design-v2 \.shared-year__scoreboard article \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.shared-passport__metrics article,\s*body\.design-v2 \.shared-passport__ratings article,\s*body\.design-v2 \.shared-passport__countries article,\s*body\.design-v2 \.shared-passport__timeline article,\s*body\.design-v2 \.shared-year__ratings article \{/);
+  assert.match(designStyles, /body\.design-v2 \.shared-year__rank,\s*body\.design-v2 \.shared-passport__rank,\s*body\.design-v2 \.shared-passport__ranking li > span \{\s*border-radius: 50%;\s*background: color-mix\(in srgb, var\(--v2-sun\) 18%, var\(--v2-surface-2\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.profile-comparison__rating-bars > span i \{\s*border-radius: var\(--v2-radius-pill\);\s*background: var\(--v2-sun\);/);
+
+  // Shared rankings frame: summary stubs, filter panel, search field
+  // and call to action (the ranking rows were already rebased by the
+  // earlier sweeps).
+  assert.match(designStyles, /body\.design-v2 \.shared-user-rankings__summary article \{\s*border: 2px solid var\(--v2-line\);\s*border-left: 6px solid var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.shared-user-rankings__filters-panel \{/);
+  assert.match(designStyles, /body\.design-v2 \.shared-user-rankings__search input \{/);
+
+  // Technical pages: category cards on the index; blocks, metrics,
+  // table and diagram nodes on the detail (node accents: input sky,
+  // system sun, train coral).
+  assert.match(designStyles, /body\.design-v2 \.technical-card \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.technical-block \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.technical-diagram__node--input \{\s*border-top: 4px solid var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.technical-diagram__node--system \{\s*border-top: 4px solid var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.technical-diagram__node--train \{\s*border-top: 4px solid var\(--v2-coral\);/);
+  assert.match(designStyles, /body\.design-v2 \.technical-table th \{/);
+
+  // Public sitemap: the shell and the tree rows take the v2 surfaces.
+  assert.match(designStyles, /body\.design-v2 \.sitemap-shell \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.sitemap-tree__link:hover \{\s*background: var\(--v2-surface-2\);/);
+
+  // Negative control for this lot: no rule of the lot may exist
+  // outside the design-v2 scope — without the preview cookie the
+  // shared pages render exactly the v1 skin (pinned globally by the
+  // scoping test above, re-asserted here on the lot 7 selectors).
+  const lot7Selectors = designStyles
+    .split('\n')
+    .filter((line) => /shared-visit|shared-year|shared-passport|profile-comparison|shared-user-rankings|technical-index|technical-detail|technical-card|technical-block|sitemap-/.test(line) && /\{\s*$/.test(line));
+  assert.ok(lot7Selectors.length > 40);
+  for (const selector of lot7Selectors) {
+    assert.ok(selector.startsWith('body.design-v2'), selector);
+  }
+});

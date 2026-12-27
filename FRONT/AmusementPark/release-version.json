@@ -1,6 +1,20 @@
 {
-  "version": "6.3.0",
+  "version": "6.4.0",
   "history": [
+    {
+      "version": "6.4.0",
+      "releasedAt": "2026-12-27",
+      "labels": {
+        "fr": "L’aperçu du nouveau design « fun » habille les pages partagées — passeports et classements ouverts par un lien — et les pages techniques",
+        "en": "The new 'fun' design preview dresses the shared pages — passports and rankings opened from a link — and the technical pages",
+        "de": "Die Vorschau des neuen „Fun“-Designs kleidet die geteilten Seiten — per Link geöffnete Pässe und Ranglisten — und die Technikseiten neu ein",
+        "nl": "De preview van het nieuwe 'fun'-ontwerp kleedt de gedeelde pagina's — paspoorten en ranglijsten die via een link worden geopend — en de technische pagina's nieuw aan",
+        "it": "L’anteprima del nuovo design «fun» veste le pagine condivise — passaporti e classifiche aperti da un link — e le pagine tecniche",
+        "es": "La vista previa del nuevo diseño «fun» viste las páginas compartidas — pasaportes y clasificaciones abiertos desde un enlace — y las páginas técnicas",
+        "pl": "Podgląd nowego projektu „fun” ubiera strony udostępnione — paszporty i rankingi otwierane z linku — oraz strony techniczne",
+        "pt": "A pré-visualização do novo design «fun» veste as páginas partilhadas — passaportes e classificações abertos a partir de uma ligação — e as páginas técnicas"
+      }
+    },
     {
       "version": "6.3.0",
       "releasedAt": "2026-12-27",
