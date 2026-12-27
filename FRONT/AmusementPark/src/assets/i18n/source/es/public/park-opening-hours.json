@@ -15,6 +15,7 @@
       "viewAll": "Ver todas las fechas y horarios",
       "loading": "Cargando horarios",
       "notDefined": "Horarios no indicados",
+      "nextOpening": "Próxima apertura el {{date}} · {{hours}}",
       "weeklyTitle": "Horarios habituales",
       "weeklyHint": "Los horarios habituales pueden variar en determinadas fechas.",
       "viewSource": "Consultar la fuente de los horarios"

@@ -15,6 +15,7 @@
       "viewAll": "View all dates and hours",
       "loading": "Loading hours",
       "notDefined": "Opening hours not provided",
+      "nextOpening": "Next opening on {{date}} · {{hours}}",
       "weeklyTitle": "Usual opening hours",
       "weeklyHint": "Usual hours may vary on specific dates.",
       "viewSource": "View the opening-hours source"

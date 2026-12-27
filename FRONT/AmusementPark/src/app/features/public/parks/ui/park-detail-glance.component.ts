@@ -59,9 +59,41 @@ export class ParkDetailGlanceComponent {
       return null;
     }
 
-    return today.timeRanges
-      .map((range) => `${range.opensAt} - ${range.closesAt}${range.closesNextDay ? ' (+1)' : ''}`)
-      .join(' / ');
+    return this.formatDayRanges(today);
+  }
+
+  // Prochain jour d'ouverture daté, strictement après aujourd'hui dans
+  // le fuseau du parc. La façade charge déjà, en plus de la fenêtre
+  // d'aperçu, une fenêtre « prochaine ouverture » (jusqu'à +370 jours)
+  // quand le parc n'a ni règle hebdomadaire ni ouverture proche : les
+  // jours datés futurs sont donc présents dans le calendrier reçu.
+  // Les parcs en règle hebdomadaire seule ne sont pas projetés : sans
+  // bornes de dates, une « prochaine ouverture » calculée affirmerait
+  // une date que les données ne garantissent pas (fermeture
+  // saisonnière possible) ; ils gardent le libellé « Horaires
+  // habituels » via hasWeeklyHours.
+  protected get nextOpeningDay(): ParkOpeningHoursDay | null {
+    const calendar: ParkOpeningHoursCalendar | null = this.openingHours;
+    if (!calendar?.days?.length) {
+      return null;
+    }
+
+    const parkLocalDate: string = this.resolveParkLocalDate(calendar.timeZoneId);
+    return calendar.days
+      .filter((day: ParkOpeningHoursDay): boolean =>
+        day.localDate > parkLocalDate && day.isDefined && !day.isClosed && day.timeRanges.length > 0)
+      .sort((left: ParkOpeningHoursDay, right: ParkOpeningHoursDay): number =>
+        left.localDate.localeCompare(right.localDate))[0] ?? null;
+  }
+
+  protected get nextOpeningDateLabel(): string | null {
+    const day: ParkOpeningHoursDay | null = this.nextOpeningDay;
+    return day ? this.formatLocalizedDate(day.localDate) : null;
+  }
+
+  protected get nextOpeningHoursLabel(): string | null {
+    const day: ParkOpeningHoursDay | null = this.nextOpeningDay;
+    return day ? this.formatDayRanges(day) : null;
   }
 
   protected get hasWeeklyHours(): boolean {
@@ -89,6 +121,36 @@ export class ParkDetailGlanceComponent {
     }
 
     return min ?? max ?? '';
+  }
+
+  private formatDayRanges(day: ParkOpeningHoursDay): string {
+    return day.timeRanges
+      .map((range) => `${range.opensAt} - ${range.closesAt}${range.closesNextDay ? ' (+1)' : ''}`)
+      .join(' / ');
+  }
+
+  // Date calendaire du parc (localDate « AAAA-MM-JJ ») formatée dans la
+  // langue courante. Le jour est construit en UTC et formaté en UTC
+  // pour ne jamais décaler la date selon le fuseau du visiteur.
+  private formatLocalizedDate(localDate: string): string {
+    const parts: string[] = localDate.split('-');
+    const year: number = Number(parts[0]);
+    const month: number = Number(parts[1]);
+    const dayOfMonth: number = Number(parts[2]);
+    if (!year || !month || !dayOfMonth) {
+      return localDate;
+    }
+
+    try {
+      return new Intl.DateTimeFormat(this.currentLang || 'en', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC'
+      }).format(new Date(Date.UTC(year, month - 1, dayOfMonth)));
+    } catch {
+      return localDate;
+    }
   }
 
   private formatTemperature(value: number | null | undefined): string | null {

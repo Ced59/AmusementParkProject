@@ -15,6 +15,7 @@
       "viewAll": "Bekijk alle data en tijden",
       "loading": "Tijden laden",
       "notDefined": "Openingstijden niet vermeld",
+      "nextOpening": "Volgende opening op {{date}} · {{hours}}",
       "weeklyTitle": "Gebruikelijke openingstijden",
       "weeklyHint": "De gebruikelijke tijden kunnen op bepaalde datums afwijken.",
       "viewSource": "Bron van de openingstijden bekijken"
