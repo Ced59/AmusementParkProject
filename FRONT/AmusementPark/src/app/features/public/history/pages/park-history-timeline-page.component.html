@@ -89,9 +89,26 @@
       @if (currentTimeline.events.length > 0) {
         <ol class="canonical-history-timeline" [attr.aria-label]="'history.explorer.timelineAria' | translate">
           @for (event of currentTimeline.events; track eventKey(event, $index)) {
-            <li class="canonical-history-event" [class.canonical-history-event--major]="event.importance === 'Major'" [attr.id]="eventDecadeAnchorId(currentTimeline, $index)">
+            <li class="canonical-history-event" [class.canonical-history-event--major]="event.importance === 'Major'" [class.canonical-history-event--with-image]="!!event.mainImageId" [attr.id]="eventDecadeAnchorId(currentTimeline, $index)">
               <div class="canonical-history-event__rail" aria-hidden="true"><span></span></div>
               <article>
+                @if (event.mainImageId) {
+                  <div class="canonical-history-event__image">
+                    <app-image-display
+                      [imageId]="event.mainImageId"
+                      [alt]="event.subjectLabel"
+                      loading="lazy"
+                      fetchPriority="low"
+                      sizes="(max-width: 720px) 100vw, 300px"
+                      [srcWidth]="360"
+                      imgClass="canonical-history-event__img"
+                      placeholderClass="canonical-history-event__placeholder"
+                      placeholderKind="photo">
+                    </app-image-display>
+                  </div>
+                }
+
+                <div class="canonical-history-event__content">
                 <header class="canonical-history-event__header">
                   @if (snapshotLink(event, currentTimeline); as yearLink) {
                     <a [routerLink]="yearLink"><time>{{ eventDate(event) }}</time></a>
@@ -145,6 +162,7 @@
                     </ul>
                   </details>
                 }
+                </div>
               </article>
             </li>
           }

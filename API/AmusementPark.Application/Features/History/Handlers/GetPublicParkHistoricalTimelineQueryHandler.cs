@@ -114,8 +114,45 @@ public sealed class GetPublicParkHistoricalTimelineQueryHandler :
         HashSet<HistoricalSubjectKey> subjectsWithLineage = rolloutGate.HasPublicTimeline
             ? await this.LoadSubjectsWithLineageAsync(pageFacts, cancellationToken)
             : new HashSet<HistoricalSubjectKey>();
+        HistoryEvent?[] pageNarratives = pageFacts
+            .Select(fact => ResolvePublicNarrative(fact, publicNarratives, publicCurrentSubjects))
+            .ToArray();
+        string? mainImageId = null;
+        IReadOnlyDictionary<string, string> parkItemMainImageIds =
+            new Dictionary<string, string>();
+        if (this.imageRepository is not null)
+        {
+            IReadOnlyDictionary<string, string> parkMainImageIds =
+                await this.imageRepository.GetMainImageIdsByOwnersAsync(
+                    ImageOwnerType.Park,
+                    new[] { data.Park.Id },
+                    ImageCategory.Park,
+                    publishedOnly: true,
+                    cancellationToken);
+            mainImageId = parkMainImageIds.GetValueOrDefault(data.Park.Id);
+            string[] parkItemSubjectIds = pageFacts
+                .Select((fact, index) => (Fact: fact, Narrative: pageNarratives[index]))
+                .Where(pair => pair.Fact.Subject.Type == HistoricalSubjectType.ParkItem
+                    && string.IsNullOrWhiteSpace(pair.Narrative?.Article?.MainImageId)
+                    && string.IsNullOrWhiteSpace(pair.Narrative?.MainImageId)
+                    && publicCurrentSubjects.ContainsKey(
+                        (pair.Fact.Subject.Type, pair.Fact.Subject.Id)))
+                .Select(static pair => pair.Fact.Subject.Id)
+                .Distinct(StringComparer.Ordinal)
+                .ToArray();
+            if (parkItemSubjectIds.Length > 0)
+            {
+                parkItemMainImageIds = await this.imageRepository.GetMainImageIdsByOwnersAsync(
+                    ImageOwnerType.ParkItem,
+                    parkItemSubjectIds,
+                    ImageCategory.ParkItem,
+                    publishedOnly: true,
+                    cancellationToken);
+            }
+        }
+
         PublicHistoricalTimelineEntryResult[] entries = pageFacts
-            .Select(fact => new PublicHistoricalTimelineEntryResult(
+            .Select((fact, index) => new PublicHistoricalTimelineEntryResult(
                 fact,
                 fact.SourceReferences
                     .Select(reference => publicSources.GetValueOrDefault(
@@ -123,29 +160,25 @@ public sealed class GetPublicParkHistoricalTimelineQueryHandler :
                     .Where(static source => source is not null)
                     .Select(static source => source!)
                     .ToArray(),
-                ResolvePublicNarrative(fact, publicNarratives, publicCurrentSubjects),
+                pageNarratives[index],
                 ResolveCurrentSubjectName(fact, publicCurrentSubjects),
                 subjectsWithLineage.Contains(new HistoricalSubjectKey(
                     fact.Subject.Type,
                     fact.Subject.Id,
-                    fact.Subject.ContextParkId))))
+                    fact.Subject.ContextParkId)))
+            {
+                MainImageId = ResolveEntryMainImageId(
+                    fact,
+                    pageNarratives[index],
+                    mainImageId,
+                    parkItemMainImageIds),
+            })
             .ToArray();
         PagedResult<PublicHistoricalTimelineEntryResult> page = new(
             entries,
             query.Page,
             query.PageSize,
             factPage.TotalItems);
-        string? mainImageId = null;
-        if (this.imageRepository is not null)
-        {
-            IReadOnlyDictionary<string, string> mainImageIds = await this.imageRepository.GetMainImageIdsByOwnersAsync(
-                ImageOwnerType.Park,
-                new[] { data.Park.Id },
-                ImageCategory.Park,
-                publishedOnly: true,
-                cancellationToken);
-            mainImageId = mainImageIds.GetValueOrDefault(data.Park.Id);
-        }
 
 
         // La route publique de la frise historique est servie par ce handler :
@@ -293,6 +326,35 @@ public sealed class GetPublicParkHistoricalTimelineQueryHandler :
             && string.Equals(narrative.OwnerId, fact.Subject.Id, StringComparison.Ordinal)
                 ? narrative
                 : null;
+    }
+
+    // Photo d'une entrée de la frise, restaurée après la refonte « explorer »
+    // qui avait reconstruit la frise parc sur le modèle par faits sans
+    // reporter la photo que la frise classique affiche par événement.
+    // Priorité identique à la frise classique et à la frise des attractions
+    // autonomes : image de l'article publié du récit, puis image propre à
+    // l'événement, puis photo principale publiée du sujet. Les éléments
+    // sans sujet courant public ne sont jamais interrogés (leurs
+    // identifiants ne sont pas collectés), donc aucune photo de
+    // substitution ne peut apparaître pour eux.
+    private static string? ResolveEntryMainImageId(
+        HistoricalFact fact,
+        HistoryEvent? narrative,
+        string? parkMainImageId,
+        IReadOnlyDictionary<string, string> parkItemMainImageIds)
+    {
+        string? narrativeImageId = narrative?.Article?.MainImageId ?? narrative?.MainImageId;
+        if (!string.IsNullOrWhiteSpace(narrativeImageId))
+        {
+            return narrativeImageId;
+        }
+
+        return fact.Subject.Type switch
+        {
+            HistoricalSubjectType.ParkItem => parkItemMainImageIds.GetValueOrDefault(fact.Subject.Id),
+            HistoricalSubjectType.Park => parkMainImageId,
+            _ => null,
+        };
     }
 
     private static string? ResolveCurrentSubjectName(

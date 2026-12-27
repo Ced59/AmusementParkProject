@@ -1,6 +1,20 @@
 {
-  "version": "6.2.6",
+  "version": "6.3.0",
   "history": [
+    {
+      "version": "6.3.0",
+      "releasedAt": "2026-12-27",
+      "labels": {
+        "fr": "L’aperçu du nouveau design « fun » habille les pages Histoire, les fiches des opérateurs, fondateurs et constructeurs et les attractions autonomes, et les photos reviennent sur la frise historique des parcs",
+        "en": "The new 'fun' design preview dresses the History pages, the operator, founder and manufacturer pages and standalone attractions, and photos are back on park history timelines",
+        "de": "Die Vorschau des neuen „Fun“-Designs kleidet die Geschichtsseiten, die Seiten der Betreiber, Gründer und Hersteller sowie eigenständige Attraktionen neu ein, und Fotos kehren in die Park-Zeitleisten zurück",
+        "nl": "De preview van het nieuwe 'fun'-ontwerp kleedt de geschiedenispagina's, de pagina's van exploitanten, oprichters en fabrikanten en losse attracties nieuw aan, en foto's keren terug op de tijdlijnen van parken",
+        "it": "L’anteprima del nuovo design «fun» veste le pagine di storia, le schede di operatori, fondatori e costruttori e le attrazioni autonome, e le foto tornano sulle cronologie dei parchi",
+        "es": "La vista previa del nuevo diseño «fun» viste las páginas de historia, las fichas de operadores, fundadores y fabricantes y las atracciones autónomas, y las fotos vuelven a las cronologías de los parques",
+        "pl": "Podgląd nowego projektu „fun” ubiera strony historii, karty operatorów, założycieli i producentów oraz samodzielne atrakcje, a zdjęcia wracają na osie czasu parków",
+        "pt": "A pré-visualização do novo design «fun» veste as páginas de história, as fichas de operadores, fundadores e fabricantes e as atrações autónomas, e as fotos regressam às cronologias dos parques"
+      }
+    },
     {
       "version": "6.2.6",
       "releasedAt": "2026-12-27",

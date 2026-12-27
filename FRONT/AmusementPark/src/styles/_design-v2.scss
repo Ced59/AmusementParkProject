@@ -2668,6 +2668,7 @@ body.design-v2 .park-detail .public-share-button--primary {
 // The standalone toggle becomes a pill switch with a sun track, and
 // the distance panel a ticket card.
 
+body.design-v2 .standalone-attraction-page .park-nearby__switch,
 body.design-v2 .park-detail .park-nearby__switch {
   background: var(--v2-surface);
   border: 2px solid var(--v2-line);
@@ -2675,24 +2676,29 @@ body.design-v2 .park-detail .park-nearby__switch {
   color: var(--v2-text);
 }
 
+body.design-v2 .standalone-attraction-page .park-nearby__switch-track,
 body.design-v2 .park-detail .park-nearby__switch-track {
   background: var(--v2-text-muted);
 }
 
+body.design-v2 .standalone-attraction-page .park-nearby__switch-thumb,
 body.design-v2 .park-detail .park-nearby__switch-thumb {
   background: var(--v2-surface);
   box-shadow: 0 0 0 1px var(--v2-line);
 }
 
+body.design-v2 .standalone-attraction-page .park-nearby__switch--checked .park-nearby__switch-track,
 body.design-v2 .park-detail .park-nearby__switch--checked .park-nearby__switch-track {
   background: var(--v2-sun);
 }
 
+body.design-v2 .standalone-attraction-page .park-nearby__switch--checked .park-nearby__switch-thumb,
 body.design-v2 .park-detail .park-nearby__switch--checked .park-nearby__switch-thumb {
   background: var(--v2-night);
   box-shadow: none;
 }
 
+body.design-v2 .standalone-attraction-page .app-distance-panel,
 body.design-v2 .park-detail .app-distance-panel {
   background: var(--v2-surface);
   border: 2px solid var(--v2-line);
@@ -2701,18 +2707,22 @@ body.design-v2 .park-detail .app-distance-panel {
   color: var(--v2-text);
 }
 
+body.design-v2 .standalone-attraction-page .app-distance-panel__icon,
 body.design-v2 .park-detail .app-distance-panel__icon {
   background: var(--v2-sun);
   border-radius: 50%;
   color: var(--v2-on-sun);
 }
 
+body.design-v2 .standalone-attraction-page .app-distance-panel__value,
 body.design-v2 .park-detail .app-distance-panel__value {
   font-family: var(--v2-font-display);
   font-weight: 600;
   color: var(--v2-text);
 }
 
+body.design-v2 .standalone-attraction-page .app-distance-panel__note,
+body.design-v2 .standalone-attraction-page .app-distance-panel__duration,
 body.design-v2 .park-detail .app-distance-panel__note,
 body.design-v2 .park-detail .app-distance-panel__duration {
   color: var(--v2-text-muted);
@@ -3448,6 +3458,8 @@ body.design-v2 .apf-theme-panel--light .apf-ticket-button--disabled {
 // hover and focus states, the secondary group and the QR block.
 // Lot 4 extended the same groups to the park subpage scopes (the
 // pricing page renders no share panel, so it is not listed).
+// Lot 6 extended them to the history pages and the reference detail
+// (the lineage and standalone pages render no share panel).
 body.design-v2 .home-page .public-share-panel,
 body.design-v2 .parks-page .public-share-panel,
 body.design-v2 .park-zones-page .public-share-panel,
@@ -3462,6 +3474,10 @@ body.design-v2 app-park-video-page .public-share-panel,
 body.design-v2 .comments-page--park .public-share-panel,
 body.design-v2 .park-item-detail .public-share-panel,
 body.design-v2 .park-item-subpage .public-share-panel,
+body.design-v2 .park-history-page .public-share-panel,
+body.design-v2 .history-page .public-share-panel,
+body.design-v2 .history-article .public-share-panel,
+body.design-v2 .park-reference-detail .public-share-panel,
 body.design-v2 .park-detail .public-share-panel {
   background: var(--v2-surface);
   border: 2px solid var(--v2-line);
@@ -3485,6 +3501,10 @@ body.design-v2 app-park-video-page .public-share-panel__header h2,
 body.design-v2 .comments-page--park .public-share-panel__header h2,
 body.design-v2 .park-item-detail .public-share-panel__header h2,
 body.design-v2 .park-item-subpage .public-share-panel__header h2,
+body.design-v2 .park-history-page .public-share-panel__header h2,
+body.design-v2 .history-page .public-share-panel__header h2,
+body.design-v2 .history-article .public-share-panel__header h2,
+body.design-v2 .park-reference-detail .public-share-panel__header h2,
 body.design-v2 .park-detail .public-share-panel__header h2 {
   font-family: var(--v2-font-display);
   font-weight: 600;
@@ -3505,6 +3525,10 @@ body.design-v2 app-park-video-page .public-share-panel__header p,
 body.design-v2 .comments-page--park .public-share-panel__header p,
 body.design-v2 .park-item-detail .public-share-panel__header p,
 body.design-v2 .park-item-subpage .public-share-panel__header p,
+body.design-v2 .park-history-page .public-share-panel__header p,
+body.design-v2 .history-page .public-share-panel__header p,
+body.design-v2 .history-article .public-share-panel__header p,
+body.design-v2 .park-reference-detail .public-share-panel__header p,
 body.design-v2 .park-detail .public-share-panel__header p {
   color: var(--v2-text-muted);
 }
@@ -3523,6 +3547,10 @@ body.design-v2 app-park-video-page .public-share-button,
 body.design-v2 .comments-page--park .public-share-button,
 body.design-v2 .park-item-detail .public-share-button,
 body.design-v2 .park-item-subpage .public-share-button,
+body.design-v2 .park-history-page .public-share-button,
+body.design-v2 .history-page .public-share-button,
+body.design-v2 .history-article .public-share-button,
+body.design-v2 .park-reference-detail .public-share-button,
 body.design-v2 .park-detail .public-share-button {
   padding: 0.62rem 1.1rem;
   background: var(--v2-surface-2);
@@ -3546,6 +3574,10 @@ body.design-v2 app-park-video-page .public-share-button--primary,
 body.design-v2 .comments-page--park .public-share-button--primary,
 body.design-v2 .park-item-detail .public-share-button--primary,
 body.design-v2 .park-item-subpage .public-share-button--primary,
+body.design-v2 .park-history-page .public-share-button--primary,
+body.design-v2 .history-page .public-share-button--primary,
+body.design-v2 .history-article .public-share-button--primary,
+body.design-v2 .park-reference-detail .public-share-button--primary,
 body.design-v2 .park-detail .public-share-button--primary {
   background: var(--v2-sun);
   border-color: transparent;
@@ -3581,9 +3613,17 @@ body.design-v2 .comments-page--park .public-share-button:hover,
 body.design-v2 .comments-page--park .public-share-button:focus-visible,
 body.design-v2 .park-item-detail .public-share-button:hover,
 body.design-v2 .park-item-subpage .public-share-button:hover,
+body.design-v2 .park-history-page .public-share-button:hover,
+body.design-v2 .history-page .public-share-button:hover,
+body.design-v2 .history-article .public-share-button:hover,
+body.design-v2 .park-reference-detail .public-share-button:hover,
 body.design-v2 .park-detail .public-share-button:hover,
 body.design-v2 .park-item-detail .public-share-button:focus-visible,
 body.design-v2 .park-item-subpage .public-share-button:focus-visible,
+body.design-v2 .park-history-page .public-share-button:focus-visible,
+body.design-v2 .history-page .public-share-button:focus-visible,
+body.design-v2 .history-article .public-share-button:focus-visible,
+body.design-v2 .park-reference-detail .public-share-button:focus-visible,
 body.design-v2 .park-detail .public-share-button:focus-visible {
   background: var(--v2-surface-2);
   border-color: var(--v2-sun);
@@ -3616,9 +3656,17 @@ body.design-v2 .comments-page--park .public-share-button--primary:hover,
 body.design-v2 .comments-page--park .public-share-button--primary:focus-visible,
 body.design-v2 .park-item-detail .public-share-button--primary:hover,
 body.design-v2 .park-item-subpage .public-share-button--primary:hover,
+body.design-v2 .park-history-page .public-share-button--primary:hover,
+body.design-v2 .history-page .public-share-button--primary:hover,
+body.design-v2 .history-article .public-share-button--primary:hover,
+body.design-v2 .park-reference-detail .public-share-button--primary:hover,
 body.design-v2 .park-detail .public-share-button--primary:hover,
 body.design-v2 .park-item-detail .public-share-button--primary:focus-visible,
 body.design-v2 .park-item-subpage .public-share-button--primary:focus-visible,
+body.design-v2 .park-history-page .public-share-button--primary:focus-visible,
+body.design-v2 .history-page .public-share-button--primary:focus-visible,
+body.design-v2 .history-article .public-share-button--primary:focus-visible,
+body.design-v2 .park-reference-detail .public-share-button--primary:focus-visible,
 body.design-v2 .park-detail .public-share-button--primary:focus-visible {
   background: var(--v2-sun);
   border-color: transparent;
@@ -3639,6 +3687,10 @@ body.design-v2 app-park-video-page .public-share-panel__secondary,
 body.design-v2 .comments-page--park .public-share-panel__secondary,
 body.design-v2 .park-item-detail .public-share-panel__secondary,
 body.design-v2 .park-item-subpage .public-share-panel__secondary,
+body.design-v2 .park-history-page .public-share-panel__secondary,
+body.design-v2 .history-page .public-share-panel__secondary,
+body.design-v2 .history-article .public-share-panel__secondary,
+body.design-v2 .park-reference-detail .public-share-panel__secondary,
 body.design-v2 .park-detail .public-share-panel__secondary {
   border-top: 2px dashed var(--v2-line);
 }
@@ -3657,6 +3709,10 @@ body.design-v2 app-park-video-page .public-share-panel__qr,
 body.design-v2 .comments-page--park .public-share-panel__qr,
 body.design-v2 .park-item-detail .public-share-panel__qr,
 body.design-v2 .park-item-subpage .public-share-panel__qr,
+body.design-v2 .park-history-page .public-share-panel__qr,
+body.design-v2 .history-page .public-share-panel__qr,
+body.design-v2 .history-article .public-share-panel__qr,
+body.design-v2 .park-reference-detail .public-share-panel__qr,
 body.design-v2 .park-detail .public-share-panel__qr {
   border: 2px solid var(--v2-line);
   border-radius: var(--v2-radius-md);
@@ -3678,6 +3734,10 @@ body.design-v2 app-park-video-page .public-share-panel__qr h3,
 body.design-v2 .comments-page--park .public-share-panel__qr h3,
 body.design-v2 .park-item-detail .public-share-panel__qr h3,
 body.design-v2 .park-item-subpage .public-share-panel__qr h3,
+body.design-v2 .park-history-page .public-share-panel__qr h3,
+body.design-v2 .history-page .public-share-panel__qr h3,
+body.design-v2 .history-article .public-share-panel__qr h3,
+body.design-v2 .park-reference-detail .public-share-panel__qr h3,
 body.design-v2 .park-detail .public-share-panel__qr h3 {
   font-family: var(--v2-font-display);
   font-weight: 600;
@@ -3698,6 +3758,10 @@ body.design-v2 app-park-video-page .public-share-panel__qr code,
 body.design-v2 .comments-page--park .public-share-panel__qr code,
 body.design-v2 .park-item-detail .public-share-panel__qr code,
 body.design-v2 .park-item-subpage .public-share-panel__qr code,
+body.design-v2 .park-history-page .public-share-panel__qr code,
+body.design-v2 .history-page .public-share-panel__qr code,
+body.design-v2 .history-article .public-share-panel__qr code,
+body.design-v2 .park-reference-detail .public-share-panel__qr code,
 body.design-v2 .park-detail .public-share-panel__qr code {
   border-radius: var(--v2-radius-md);
   background: var(--v2-night);
@@ -3718,6 +3782,10 @@ body.design-v2 app-park-video-page .public-share-panel__qr-error,
 body.design-v2 .comments-page--park .public-share-panel__qr-error,
 body.design-v2 .park-item-detail .public-share-panel__qr-error,
 body.design-v2 .park-item-subpage .public-share-panel__qr-error,
+body.design-v2 .park-history-page .public-share-panel__qr-error,
+body.design-v2 .history-page .public-share-panel__qr-error,
+body.design-v2 .history-article .public-share-panel__qr-error,
+body.design-v2 .park-reference-detail .public-share-panel__qr-error,
 body.design-v2 .park-detail .public-share-panel__qr-error {
   color: var(--v2-coral);
 }
@@ -3736,6 +3804,10 @@ body.design-v2 app-park-video-page .public-share-panel__qr-loading,
 body.design-v2 .comments-page--park .public-share-panel__qr-loading,
 body.design-v2 .park-item-detail .public-share-panel__qr-loading,
 body.design-v2 .park-item-subpage .public-share-panel__qr-loading,
+body.design-v2 .park-history-page .public-share-panel__qr-loading,
+body.design-v2 .history-page .public-share-panel__qr-loading,
+body.design-v2 .history-article .public-share-panel__qr-loading,
+body.design-v2 .park-reference-detail .public-share-panel__qr-loading,
 body.design-v2 .park-detail .public-share-panel__qr-loading {
   color: var(--v2-text-muted);
 }
@@ -4467,9 +4539,9 @@ body.design-v2 app-park-videos-page .park-lifecycle-notice i {
 // Shared: the park subpage hero. The same park photo heads every park
 // page; in v2 the orange top rule becomes sun, the photo veil becomes a
 // night gradient, and the projected titles take the display face in
-// cream. Scoped by the page roots of this lot: the history heroes
-// (lot 6) and the item images hero (lot 5) reuse the same component
-// and keep the v1 skin for now.
+// cream. Scoped by the page roots of this lot; lot 6 extended the same
+// groups to the history pages (.park-history-page), whose heroes reuse
+// the same component.
 body.design-v2 .park-zones-page .park-subpage-hero-banner,
 body.design-v2 .park-items-page .park-subpage-hero-banner,
 body.design-v2 .park-images-page .park-subpage-hero-banner,
@@ -4479,7 +4551,8 @@ body.design-v2 .park-opening-hours-page .park-subpage-hero-banner,
 body.design-v2 .park-pricing-page .park-subpage-hero-banner,
 body.design-v2 app-park-videos-page .park-subpage-hero-banner,
 body.design-v2 .park-item-subpage .park-subpage-hero-banner,
-body.design-v2 .comments-page--park .park-subpage-hero-banner {
+body.design-v2 .comments-page--park .park-subpage-hero-banner,
+body.design-v2 .park-history-page .park-subpage-hero-banner {
   border-top: 4px solid var(--v2-sun);
   border-radius: var(--v2-radius-lg);
   background: var(--v2-surface-2);
@@ -4494,7 +4567,8 @@ body.design-v2 .park-opening-hours-page .park-subpage-hero-banner--has-photo,
 body.design-v2 .park-pricing-page .park-subpage-hero-banner--has-photo,
 body.design-v2 app-park-videos-page .park-subpage-hero-banner--has-photo,
 body.design-v2 .park-item-subpage .park-subpage-hero-banner--has-photo,
-body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo {
+body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo,
+body.design-v2 .park-history-page .park-subpage-hero-banner--has-photo {
   background: var(--v2-night);
   box-shadow: var(--v2-shadow-card);
 }
@@ -4508,7 +4582,8 @@ body.design-v2 .park-opening-hours-page .park-subpage-hero-banner--has-photo::af
 body.design-v2 .park-pricing-page .park-subpage-hero-banner--has-photo::after,
 body.design-v2 app-park-videos-page .park-subpage-hero-banner--has-photo::after,
 body.design-v2 .park-item-subpage .park-subpage-hero-banner--has-photo::after,
-body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo::after {
+body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo::after,
+body.design-v2 .park-history-page .park-subpage-hero-banner--has-photo::after {
   background: linear-gradient(100deg, rgba(14, 26, 51, 0.88) 0%, rgba(14, 26, 51, 0.62) 46%, rgba(14, 26, 51, 0.28) 78%, rgba(14, 26, 51, 0.42) 100%);
 }
 
@@ -4521,7 +4596,8 @@ body.design-v2 .park-opening-hours-page .park-subpage-hero-banner--has-photo .pa
 body.design-v2 .park-pricing-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content h1,
 body.design-v2 app-park-videos-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content h1,
 body.design-v2 .park-item-subpage .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content h1,
-body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content h1 {
+body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content h1,
+body.design-v2 .park-history-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content h1 {
   color: #f7f3e8;
   font-family: var(--v2-font-display);
   font-weight: 600;
@@ -4538,7 +4614,8 @@ body.design-v2 .park-opening-hours-page .park-subpage-hero-banner--has-photo .pa
 body.design-v2 .park-pricing-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p:not(.park-pricing-hero__kicker),
 body.design-v2 app-park-videos-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p,
 body.design-v2 .park-item-subpage .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p,
-body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p {
+body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p,
+body.design-v2 .park-history-page .park-subpage-hero-banner--has-photo .park-subpage-hero-banner__content p:not(.park-history-kicker) {
   color: rgba(247, 243, 232, 0.88);
 }
 
@@ -4552,7 +4629,8 @@ body.design-v2 .park-opening-hours-page .park-subpage-hero-banner:not(.park-subp
 body.design-v2 .park-pricing-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content h1,
 body.design-v2 app-park-videos-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content h1,
 body.design-v2 .park-item-subpage .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content h1,
-body.design-v2 .comments-page--park .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content h1 {
+body.design-v2 .comments-page--park .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content h1,
+body.design-v2 .park-history-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content h1 {
   color: var(--v2-text);
   font-family: var(--v2-font-display);
   font-weight: 600;
@@ -4568,7 +4646,8 @@ body.design-v2 .park-opening-hours-page .park-subpage-hero-banner:not(.park-subp
 body.design-v2 .park-pricing-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content p,
 body.design-v2 app-park-videos-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content p,
 body.design-v2 .park-item-subpage .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content p,
-body.design-v2 .comments-page--park .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content p {
+body.design-v2 .comments-page--park .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content p,
+body.design-v2 .park-history-page .park-subpage-hero-banner:not(.park-subpage-hero-banner--has-photo) .park-subpage-hero-banner__content p:not(.park-history-kicker) {
   color: var(--v2-text-muted);
 }
 
@@ -4602,7 +4681,8 @@ body.design-v2 .park-opening-hours-page .park-subpage-hero-banner--has-photo .ap
 body.design-v2 .park-pricing-page .park-subpage-hero-banner--has-photo .app-button--ghost,
 body.design-v2 app-park-videos-page .park-subpage-hero-banner--has-photo .app-button--ghost,
 body.design-v2 .park-item-subpage .park-subpage-hero-banner--has-photo .app-button--ghost,
-body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo .app-button--ghost {
+body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo .app-button--ghost,
+body.design-v2 .park-history-page .park-subpage-hero-banner--has-photo .app-button--ghost {
   border-color: rgba(247, 243, 232, 0.45);
   background: rgba(14, 26, 51, 0.72);
   color: #f7f3e8;
@@ -4613,7 +4693,8 @@ body.design-v2 .comments-page--park .park-subpage-hero-banner--has-photo .app-bu
 // sticker treatment.
 body.design-v2 .park-weather-page .park-weather-hero__kicker,
 body.design-v2 .park-opening-hours-page .park-opening-hours-hero__kicker,
-body.design-v2 .park-pricing-page .park-pricing-hero__kicker {
+body.design-v2 .park-pricing-page .park-pricing-hero__kicker,
+body.design-v2 .park-history-page .park-history-kicker {
   display: inline-flex;
   align-items: center;
   padding: 0.3rem 0.8rem;
@@ -4630,7 +4711,8 @@ body.design-v2 .park-pricing-page .park-pricing-hero__kicker {
 
 body.design-v2 .park-weather-page .park-subpage-hero-banner--has-photo .park-weather-hero__kicker,
 body.design-v2 .park-opening-hours-page .park-subpage-hero-banner--has-photo .park-opening-hours-hero__kicker,
-body.design-v2 .park-pricing-page .park-subpage-hero-banner--has-photo .park-pricing-hero__kicker {
+body.design-v2 .park-pricing-page .park-subpage-hero-banner--has-photo .park-pricing-hero__kicker,
+body.design-v2 .park-history-page .park-subpage-hero-banner--has-photo .park-history-kicker {
   box-shadow: 0 4px 12px rgba(2, 6, 17, 0.35);
 }
 
@@ -8502,4 +8584,1677 @@ body.design-v2 .app-public-park-tree__icon {
 // surface.
 body.design-v2 .parks-map__state--error i {
   background: color-mix(in srgb, var(--v2-coral) 14%, var(--v2-surface));
+}
+
+// --- Lot 6 (6.3.0): history, references and standalone pages (G6, G7, G8)
+//
+// The last public page family: the history explorer (park timeline,
+// annual snapshots, comparisons), the classic timeline and its articles,
+// the lineage pages, the reference detail (one template for operators,
+// founders and manufacturers) and the standalone attraction page.
+// Shared components first, as in every lot: buttons, kickers, chips,
+// page states, the PrimeNG pagination, the share panel and the shared
+// park subpage hero, then the page families. The park timeline also
+// gets its per-entry photo back in this lot (restored in both designs
+// by the component itself); here the photo only takes the v2 frame.
+
+// Buttons on the lot 6 pages: same ticket treatment as the lot 2 pages.
+body.design-v2 .park-history-page .app-button--primary,
+body.design-v2 .history-page .app-button--primary,
+body.design-v2 .history-article .app-button--primary,
+body.design-v2 .historical-lineage-page .app-button--primary,
+body.design-v2 .park-reference-detail .app-button--primary,
+body.design-v2 .standalone-attraction-page .app-button--primary {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .park-history-page .app-button--ghost,
+body.design-v2 .history-page .app-button--ghost,
+body.design-v2 .history-article .app-button--ghost,
+body.design-v2 .historical-lineage-page .app-button--ghost,
+body.design-v2 .park-reference-detail .app-button--ghost,
+body.design-v2 .standalone-attraction-page .app-button--ghost {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: transparent;
+  color: var(--v2-text);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+body.design-v2 .park-history-page .app-button--soft,
+body.design-v2 .history-page .app-button--soft,
+body.design-v2 .history-article .app-button--soft,
+body.design-v2 .historical-lineage-page .app-button--soft,
+body.design-v2 .park-reference-detail .app-button--soft,
+body.design-v2 .standalone-attraction-page .app-button--soft {
+  border: 2px solid transparent;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+// Kickers on the reference and standalone pages: the sun sticker of the
+// earlier lots; the tone variants keep their hue (sky stays sky, rose
+// and primary turn coral, lime becomes sun, soft and ghost stay quiet).
+body.design-v2 .park-reference-detail .app-kicker,
+body.design-v2 .standalone-attraction-page .app-kicker {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transform: rotate(-1.5deg);
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .park-reference-detail .app-kicker--sky,
+body.design-v2 .standalone-attraction-page .app-kicker--sky {
+  background: var(--v2-sky);
+  color: var(--v2-night);
+}
+
+body.design-v2 .park-reference-detail .app-kicker--rose,
+body.design-v2 .park-reference-detail .app-kicker--primary,
+body.design-v2 .standalone-attraction-page .app-kicker--rose,
+body.design-v2 .standalone-attraction-page .app-kicker--primary {
+  background: var(--v2-coral);
+  color: var(--v2-on-coral);
+}
+
+body.design-v2 .park-reference-detail .app-kicker--lime,
+body.design-v2 .park-reference-detail .app-kicker--gold,
+body.design-v2 .standalone-attraction-page .app-kicker--lime,
+body.design-v2 .standalone-attraction-page .app-kicker--gold {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-reference-detail .app-kicker--soft,
+body.design-v2 .park-reference-detail .app-kicker--ghost,
+body.design-v2 .standalone-attraction-page .app-kicker--soft,
+body.design-v2 .standalone-attraction-page .app-kicker--ghost {
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
+  transform: none;
+  box-shadow: none;
+}
+
+// Chips on the article context row and the standalone hero: the
+// subpage treatment of the earlier lots — quiet surface pills, the
+// tone variants filled (sky stays sky, gold, lime and primary become
+// sun, rose becomes coral).
+body.design-v2 .history-article .app-chip,
+body.design-v2 .standalone-attraction-page .standalone-hero__chips .app-chip {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 500;
+}
+
+body.design-v2 .history-article .app-chip--sky,
+body.design-v2 .standalone-attraction-page .standalone-hero__chips .app-chip--sky {
+  border-color: transparent;
+  background: var(--v2-sky);
+  color: var(--v2-night);
+}
+
+body.design-v2 .history-article .app-chip--gold,
+body.design-v2 .history-article .app-chip--lime,
+body.design-v2 .history-article .app-chip--primary,
+body.design-v2 .standalone-attraction-page .standalone-hero__chips .app-chip--gold,
+body.design-v2 .standalone-attraction-page .standalone-hero__chips .app-chip--lime,
+body.design-v2 .standalone-attraction-page .standalone-hero__chips .app-chip--primary {
+  border-color: transparent;
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .history-article .app-chip--rose,
+body.design-v2 .standalone-attraction-page .standalone-hero__chips .app-chip--rose {
+  border-color: transparent;
+  background: var(--v2-coral);
+  color: var(--v2-on-coral);
+}
+
+// Page states on the lot 6 pages: the dashed ticket notice.
+body.design-v2 .park-history-page .app-page-state .app-empty-state,
+body.design-v2 .history-page .app-page-state .app-empty-state,
+body.design-v2 .history-article .app-page-state .app-empty-state,
+body.design-v2 .historical-lineage-page .app-page-state .app-empty-state,
+body.design-v2 .park-reference-detail .app-page-state .app-empty-state,
+body.design-v2 .standalone-attraction-page .app-page-state .app-empty-state,
+body.design-v2 .park-history-page .app-page-state .public-empty-state,
+body.design-v2 .history-page .app-page-state .public-empty-state,
+body.design-v2 .history-article .app-page-state .public-empty-state,
+body.design-v2 .historical-lineage-page .app-page-state .public-empty-state,
+body.design-v2 .park-reference-detail .app-page-state .public-empty-state,
+body.design-v2 .standalone-attraction-page .app-page-state .public-empty-state {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .app-page-state--error .app-empty-state,
+body.design-v2 .history-page .app-page-state--error .app-empty-state,
+body.design-v2 .history-article .app-page-state--error .app-empty-state,
+body.design-v2 .historical-lineage-page .app-page-state--error .app-empty-state,
+body.design-v2 .park-reference-detail .app-page-state--error .app-empty-state,
+body.design-v2 .standalone-attraction-page .app-page-state--error .app-empty-state {
+  border-color: var(--v2-coral);
+}
+
+body.design-v2 .park-history-page .app-page-state h3,
+body.design-v2 .history-page .app-page-state h3,
+body.design-v2 .history-article .app-page-state h3,
+body.design-v2 .historical-lineage-page .app-page-state h3,
+body.design-v2 .park-reference-detail .app-page-state h3,
+body.design-v2 .standalone-attraction-page .app-page-state h3 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-history-page .app-page-state p,
+body.design-v2 .history-page .app-page-state p,
+body.design-v2 .history-article .app-page-state p,
+body.design-v2 .historical-lineage-page .app-page-state p,
+body.design-v2 .park-reference-detail .app-page-state p,
+body.design-v2 .standalone-attraction-page .app-page-state p {
+  color: var(--v2-text-muted);
+}
+
+// PrimeNG pagination, on the reference detail attractions list: pill
+// pages, the current page carried by the sun pill.
+body.design-v2 .park-reference-detail .app-pagination .p-paginator {
+  background: transparent;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-reference-detail .app-pagination .p-paginator .p-paginator-page,
+body.design-v2 .park-reference-detail .app-pagination .p-paginator .p-paginator-first,
+body.design-v2 .park-reference-detail .app-pagination .p-paginator .p-paginator-prev,
+body.design-v2 .park-reference-detail .app-pagination .p-paginator .p-paginator-next,
+body.design-v2 .park-reference-detail .app-pagination .p-paginator .p-paginator-last {
+  border-radius: var(--v2-radius-pill);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-reference-detail .app-pagination .p-paginator .p-paginator-page.p-highlight {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+// Share panel on the history and reference pages: lot 6 extended
+// the shared share-panel groups of the earlier lots above (the
+// .park-detail selector stays last in each group, as the lot 3
+// guard test requires).
+
+// --- Lot 6: history explorer shared pieces (park timeline, snapshot,
+// comparison) ---
+
+// Breadcrumb: quiet links, the current page in full ink.
+body.design-v2 .park-history-page .park-history-breadcrumb {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-history-page .park-history-breadcrumb a:hover,
+body.design-v2 .park-history-page .park-history-breadcrumb a:focus-visible {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .park-history-page .park-history-breadcrumb [aria-current] {
+  color: var(--v2-text);
+  font-weight: 700;
+}
+
+// The date picker projected into the hero: a glass panel on the photo,
+// a surface card without one; its fields take the v2 form skin.
+body.design-v2 .park-history-page .park-history-date-picker {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-history-page .park-subpage-hero-banner--has-photo .park-history-date-picker {
+  border-color: rgba(247, 243, 232, 0.4);
+  background: rgba(14, 26, 51, 0.82);
+  color: #f7f3e8;
+  box-shadow: none;
+}
+
+body.design-v2 .park-history-page .park-history-date-picker label {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-history-page .park-subpage-hero-banner--has-photo .park-history-date-picker label {
+  color: rgba(247, 243, 232, 0.82);
+}
+
+body.design-v2 .park-history-page .park-history-date-picker input {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+// Metric stubs under the hero: ticket cards, display figures.
+body.design-v2 .park-history-page .park-history-metrics article {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .park-history-metrics span {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-history-page .park-history-metrics strong {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+// Empty explorer state: the dashed ticket notice.
+body.design-v2 .park-history-page .park-history-empty {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .park-history-empty i {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .park-history-page .park-history-empty h2 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-history-page .park-history-empty p {
+  color: var(--v2-text-muted);
+}
+
+// --- Lot 6: park history timeline ---
+
+// Decade navigation: pills, the sun pill carries the current decade
+// through the shared soft button treatment; the chips themselves only
+// need their ink and border rebased.
+body.design-v2 .park-history-page .history-decade-nav__chip {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  font-weight: 600;
+}
+
+body.design-v2 .park-history-page .history-decade-nav__chip:hover {
+  border-color: var(--v2-sun);
+}
+
+// Review notice: a gold-tinted ticket.
+body.design-v2 .park-history-page .history-review-notice {
+  border: 2px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-sun) 12%, var(--v2-surface));
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .history-review-notice i {
+  color: var(--v2-sun);
+}
+
+body.design-v2 .park-history-page .history-review-notice small {
+  color: var(--v2-text-muted);
+}
+
+// Comparison callout under the timeline: a sky-tinted card.
+body.design-v2 .park-history-page .history-comparison-callout {
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sky);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .history-comparison-callout strong {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .history-comparison-callout small {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-history-page .history-comparison-callout > i {
+  color: var(--v2-sky);
+}
+
+// Event cards: the rail keeps its line and dots (sky, sun for major
+// events), the card becomes a v2 ticket.
+body.design-v2 .park-history-page .canonical-history-event__rail::after {
+  background: color-mix(in srgb, var(--v2-sky) 40%, var(--v2-line));
+}
+
+body.design-v2 .park-history-page .canonical-history-event__rail span {
+  border-color: var(--v2-sky);
+  background: var(--v2-surface);
+}
+
+body.design-v2 .park-history-page .canonical-history-event--major .canonical-history-event__rail span {
+  border-color: var(--v2-sun);
+}
+
+body.design-v2 .park-history-page .canonical-history-event > article {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .canonical-history-event__header time {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .canonical-history-event__header a {
+  text-decoration-color: var(--v2-coral);
+}
+
+body.design-v2 .park-history-page .canonical-history-event__header a:focus-visible {
+  outline-color: var(--v2-coral);
+}
+
+body.design-v2 .park-history-page .canonical-history-event__type {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .park-history-page .canonical-history-event h2 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+// Evidence badges: tinted pills — sky for the established states, sun
+// for the probable ones, coral for the disputed or unknown ones.
+body.design-v2 .park-history-page .history-badge {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .history-badge--verified,
+body.design-v2 .park-history-page .history-badge--knownopen,
+body.design-v2 .park-history-page .history-badge--highconfidence {
+  border-color: var(--v2-sky);
+  background: color-mix(in srgb, var(--v2-sky) 14%, var(--v2-surface));
+}
+
+body.design-v2 .park-history-page .history-badge--probable,
+body.design-v2 .park-history-page .history-badge--possiblyopen,
+body.design-v2 .park-history-page .history-badge--substantial {
+  border-color: var(--v2-sun);
+  background: color-mix(in srgb, var(--v2-sun) 16%, var(--v2-surface));
+}
+
+body.design-v2 .park-history-page .history-badge--disputed,
+body.design-v2 .park-history-page .history-badge--unknown,
+body.design-v2 .park-history-page .history-badge--partial {
+  border-color: var(--v2-coral);
+  background: color-mix(in srgb, var(--v2-coral) 12%, var(--v2-surface));
+}
+
+// The restored entry photo: a framed thumbnail on the surface-2 tone,
+// its placeholder in the same frame (never a logo).
+body.design-v2 .park-history-page .canonical-history-event__image {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-history-page .canonical-history-event__img,
+body.design-v2 .park-history-page .canonical-history-event__placeholder {
+  border-radius: var(--v2-radius-md);
+}
+
+body.design-v2 .park-history-page .canonical-history-event__placeholder {
+  color: var(--v2-sky);
+  background: color-mix(in srgb, var(--v2-sky) 12%, var(--v2-surface-2));
+}
+
+// Transition strip: the old value quiet, the new one in display ink.
+body.design-v2 .park-history-page .history-transition {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .history-transition span {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-history-page .history-transition i {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .park-history-page .history-transition strong {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-history-page .history-uncertainty {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-history-page .history-uncertainty i {
+  color: var(--v2-sun);
+}
+
+body.design-v2 .park-history-page .history-narrative-link,
+body.design-v2 .park-history-page .history-lineage-link {
+  color: var(--v2-coral);
+  font-weight: 700;
+}
+
+// Sources disclosure: a quiet surface block, links in coral.
+body.design-v2 .park-history-page .history-sources {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .history-sources summary {
+  font-weight: 700;
+}
+
+body.design-v2 .park-history-page .history-sources a {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .park-history-page .history-sources small {
+  color: var(--v2-text-muted);
+}
+
+// --- Lot 6: annual snapshot ---
+
+// Overview stubs and sections: ticket cards; the caution and uncertain
+// sections keep a sun left rule instead of the v1 primary.
+body.design-v2 .park-history-page .snapshot-overview article {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .snapshot-overview span {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-history-page .snapshot-overview strong {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-history-page .snapshot-coverage-note {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-history-page .snapshot-section {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .snapshot-section--caution,
+body.design-v2 .park-history-page .snapshot-section--uncertain {
+  border-left: 6px solid var(--v2-sun);
+}
+
+body.design-v2 .park-history-page .snapshot-section > header h2 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .snapshot-section > header p,
+body.design-v2 .park-history-page .snapshot-section__empty {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-history-page .snapshot-subject-card,
+body.design-v2 .park-history-page .snapshot-identity-card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .snapshot-subject-card h3,
+body.design-v2 .park-history-page .snapshot-identity-card h3 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-history-page .snapshot-subject-card dt,
+body.design-v2 .park-history-page .snapshot-identity-card dt {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-history-page .snapshot-zone-list li {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-history-page .snapshot-uncertain-list li {
+  border-left: 4px solid var(--v2-sun);
+  background: var(--v2-surface-2);
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .snapshot-today {
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .snapshot-today h2 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-history-page .snapshot-today p {
+  color: var(--v2-text-muted);
+}
+
+// --- Lot 6: comparison ---
+
+// Era cards and summary stubs: opened reads sun, closed coral, changed
+// sky, uncertain stays quiet — the same mapping drives the section
+// rules and the card icon discs below.
+body.design-v2 .park-history-page .comparison-eras article {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .comparison-eras span {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-history-page .comparison-eras strong {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-history-page .comparison-summary article {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .comparison-summary span {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-history-page .comparison-summary strong {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-history-page .comparison-summary--opened {
+  border-top: 4px solid var(--v2-sun);
+}
+
+body.design-v2 .park-history-page .comparison-summary--closed {
+  border-top: 4px solid var(--v2-coral);
+}
+
+body.design-v2 .park-history-page .comparison-summary--changed {
+  border-top: 4px solid var(--v2-sky);
+}
+
+body.design-v2 .park-history-page .comparison-summary--uncertain {
+  border-top: 4px dashed var(--v2-line);
+}
+
+body.design-v2 .park-history-page .comparison-section {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .comparison-section--opened {
+  border-left: 6px solid var(--v2-sun);
+}
+
+body.design-v2 .park-history-page .comparison-section--closed {
+  border-left: 6px solid var(--v2-coral);
+}
+
+body.design-v2 .park-history-page .comparison-section--changed {
+  border-left: 6px solid var(--v2-sky);
+}
+
+body.design-v2 .park-history-page .comparison-section > header h2 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .comparison-section > header p,
+body.design-v2 .park-history-page .comparison-section__intro {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-history-page .category-evolution__legend {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-history-page .category-evolution__list article {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .category-evolution__list .is-positive {
+  color: var(--v2-sky);
+}
+
+body.design-v2 .park-history-page .category-evolution__list .is-negative {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .park-history-page .comparison-card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .comparison-card h3 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .park-history-page .comparison-card__icon {
+  background: color-mix(in srgb, var(--v2-sky) 16%, var(--v2-surface));
+  color: var(--v2-sky);
+}
+
+body.design-v2 .park-history-page .comparison-section--opened .comparison-card__icon {
+  background: color-mix(in srgb, var(--v2-sun) 18%, var(--v2-surface));
+  color: var(--v2-sun);
+}
+
+body.design-v2 .park-history-page .comparison-section--closed .comparison-card__icon {
+  background: color-mix(in srgb, var(--v2-coral) 14%, var(--v2-surface));
+  color: var(--v2-coral);
+}
+
+body.design-v2 .park-history-page .comparison-card dt {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-history-page .category-bar__from {
+  background: var(--v2-text-muted);
+}
+
+body.design-v2 .park-history-page .category-bar__to {
+  background: var(--v2-sun);
+}
+
+body.design-v2 .park-history-page .comparison-stable {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-history-page .comparison-stable summary {
+  font-weight: 700;
+}
+
+body.design-v2 .park-history-page .comparison-proof-note {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-history-page .comparison-picker__error {
+  color: var(--v2-coral);
+}
+
+// --- Lot 6: classic timeline (items and standalone attractions) and
+// the shared history breadcrumb ---
+
+// Breadcrumb shared by the classic timeline and the article pages.
+body.design-v2 .history-page .history-breadcrumb,
+body.design-v2 .history-article .history-breadcrumb {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .history-page .history-breadcrumb a:hover,
+body.design-v2 .history-page .history-breadcrumb a:focus-visible,
+body.design-v2 .history-article .history-breadcrumb a:hover,
+body.design-v2 .history-article .history-breadcrumb a:focus-visible {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .history-page .history-breadcrumb span[aria-current='page'],
+body.design-v2 .history-article .history-breadcrumb span[aria-current='page'] {
+  color: var(--v2-text);
+}
+
+// Hero: the sun top rule and the display title, like the other heroes.
+body.design-v2 .history-page .history-hero {
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .history-page .history-hero__kicker {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .history-page .history-hero h1 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .history-page .history-hero__copy > p {
+  color: var(--v2-text-muted);
+}
+
+// Summary stubs: three ticket cards with a sun left rule.
+body.design-v2 .history-page .history-summary > div {
+  border: 2px solid var(--v2-line);
+  border-left: 6px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .history-page .history-summary span {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .history-page .history-summary strong {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .history-page .history-summary div::after {
+  background: var(--v2-sun);
+}
+
+// Pagination: pills, the current page on the sun.
+body.design-v2 .history-page .history-pagination__link {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  font-weight: 600;
+}
+
+body.design-v2 .history-page .history-pagination__link:hover {
+  border-color: var(--v2-sun);
+}
+
+body.design-v2 .history-page .history-pagination__link--current {
+  border-color: transparent;
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+}
+
+// Timeline spine: sticky year chips and event dots (sky, sun for the
+// major events), event cards as tickets.
+body.design-v2 .history-page .history-timeline__year {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .history-page .history-event__dot {
+  border-color: var(--v2-sky);
+  background: var(--v2-surface);
+}
+
+body.design-v2 .history-page .history-event--major .history-event__dot {
+  border-color: var(--v2-sun);
+}
+
+body.design-v2 .history-page .history-event__body {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .history-page .history-event__date {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .history-page .history-event__content h2 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .history-page .history-event__content p {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .history-page .history-event__article-link {
+  color: var(--v2-coral);
+  font-weight: 700;
+}
+
+// The classic timeline kept its per-event photo all along: it only
+// takes the v2 frame here.
+body.design-v2 .history-page .history-event__image {
+  border-color: var(--v2-line);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .history-page .history-event__img,
+body.design-v2 .history-page .history-event__placeholder {
+  border-radius: var(--v2-radius-md);
+}
+
+body.design-v2 .history-page .history-event__placeholder {
+  color: var(--v2-sky);
+  background: color-mix(in srgb, var(--v2-sky) 12%, var(--v2-surface-2));
+}
+
+// --- Lot 6: history article ---
+
+body.design-v2 .history-article .history-article__hero {
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .history-article .history-article__kicker {
+  color: var(--v2-sky);
+}
+
+body.design-v2 .history-article .history-article__hero-copy h1 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .history-article .history-article__subtitle,
+body.design-v2 .history-article .history-article__summary {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .history-article .history-article__hero-image {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .history-article .history-article__content {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .history-article .history-article__content h2,
+body.design-v2 .history-article .history-article__content h3 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .history-article .history-article__content blockquote,
+body.design-v2 .history-article .history-article__fact {
+  border-left: 6px solid var(--v2-sun);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .history-article .history-article__figure img,
+body.design-v2 .history-article .history-article__gallery img {
+  border-radius: var(--v2-radius-md);
+}
+
+body.design-v2 .history-article .history-article__figure figcaption {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .history-article .history-article__sources {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .history-article .history-article__sources h2 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .history-article .history-article__sources a {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .history-article .history-article__sources small {
+  color: var(--v2-text-muted);
+}
+
+// --- Lot 6: lineage page ---
+
+body.design-v2 .historical-lineage-page .historical-lineage-breadcrumb {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .historical-lineage-page .historical-lineage-breadcrumb a:hover,
+body.design-v2 .historical-lineage-page .historical-lineage-breadcrumb a:focus-visible {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .historical-lineage-page .historical-lineage-hero {
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .historical-lineage-page .historical-lineage-kicker {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .historical-lineage-page .historical-lineage-hero h1 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .historical-lineage-page .historical-lineage-hero p {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .historical-lineage-page .historical-lineage-summary span {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .historical-lineage-page .historical-lineage-notice {
+  border: 2px solid var(--v2-sky);
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-sky) 10%, var(--v2-surface));
+  color: var(--v2-text);
+}
+
+body.design-v2 .historical-lineage-page .historical-lineage-notice--warning {
+  border-color: var(--v2-sun);
+  background: color-mix(in srgb, var(--v2-sun) 12%, var(--v2-surface));
+}
+
+body.design-v2 .historical-lineage-page .historical-lineage-card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .historical-lineage-page .historical-lineage-subject {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .historical-lineage-page .historical-lineage-subject h2,
+body.design-v2 .historical-lineage-page .historical-lineage-subject h3 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .historical-lineage-page .historical-lineage-arrow {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .historical-lineage-page .historical-lineage-card__facts span {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .historical-lineage-page .historical-lineage-card__connection {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .historical-lineage-page .historical-lineage-uncertainty {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .historical-lineage-page .historical-lineage-sources {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .historical-lineage-page .historical-lineage-sources a {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .historical-lineage-page .historical-lineage-empty {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .historical-lineage-page .historical-lineage-empty h2 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .historical-lineage-page .historical-lineage-empty p {
+  color: var(--v2-text-muted);
+}
+
+// --- Lot 6: reference detail (operators, founders, manufacturers) ---
+//
+// One template, three kinds. The component keys its whole skin off
+// --reference-accent: in v2 the accent is remapped per kind (operator
+// stays sky, manufacturer lime becomes sun, founder orange becomes
+// coral; in the light theme the sun deepens so it stays readable as
+// text), and the surfaces take the v2 card treatment.
+body.design-v2 .park-reference-detail[data-reference-kind='operator'] {
+  --reference-accent: var(--v2-sky);
+}
+
+body.design-v2 .park-reference-detail[data-reference-kind='manufacturer'] {
+  --reference-accent: var(--v2-sun);
+}
+
+body.design-v2 .park-reference-detail[data-reference-kind='founder'] {
+  --reference-accent: var(--v2-coral);
+}
+
+body.design-v2.light-mode .park-reference-detail[data-reference-kind='manufacturer'] {
+  --reference-accent: #b97f06;
+}
+
+body.design-v2 .park-reference-detail {
+  border-bottom-color: var(--v2-line);
+}
+
+body.design-v2 .park-reference-detail .park-reference-hero {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-reference-detail .park-reference-hero__bg {
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--reference-accent);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .park-reference-detail .park-reference-hero__icon {
+  border-color: color-mix(in srgb, var(--reference-accent) 45%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--reference-accent) 12%, var(--v2-surface));
+  color: var(--reference-accent);
+}
+
+// The logo tile keeps its matte: a reference logo is the identity of
+// the page, shown as-is on its contrasting ground in both themes.
+body.design-v2 .park-reference-detail .park-reference-hero__icon--logo {
+  background: var(--app-logo-surface);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2:not(.light-mode) .park-reference-detail .park-reference-hero__icon--logo {
+  background: var(--app-logo-surface-dark);
+}
+
+body.design-v2 .park-reference-detail .park-reference-hero__name {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-reference-detail .park-reference-hero__legal-name,
+body.design-v2 .park-reference-detail .park-reference-hero__meta {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-reference-detail .park-reference-card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-reference-detail .park-reference-card h2 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-reference-detail .park-reference-card__empty {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-reference-detail .reference-fact {
+  border-bottom-color: var(--v2-line);
+}
+
+body.design-v2 .park-reference-detail .reference-fact__icon {
+  border-radius: var(--v2-radius-sm);
+  background: color-mix(in srgb, var(--reference-accent) 14%, transparent);
+  color: var(--reference-accent);
+}
+
+body.design-v2 .park-reference-detail .reference-fact__label {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-reference-detail .reference-fact__value {
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-reference-detail .reference-fact__value a {
+  color: var(--reference-accent);
+}
+
+// The photos panel of the reference is the shared photo carousel: it
+// takes the same card treatment as on the images pages.
+body.design-v2 .park-reference-detail .photo-carousel-panel {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  box-shadow: var(--v2-shadow-card);
+}
+
+// Attractions of the reference: v2 cards, the icon disc keeps the kind
+// accent.
+body.design-v2 .park-reference-detail .attractions-head h2 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-reference-detail .attractions-head p,
+body.design-v2 .park-reference-detail .attractions-loading {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-reference-detail .attraction-card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-reference-detail .attraction-card:hover {
+  border-color: color-mix(in srgb, var(--reference-accent) 45%, var(--v2-line));
+  background: color-mix(in srgb, var(--reference-accent) 6%, var(--v2-surface));
+}
+
+body.design-v2 .park-reference-detail .attraction-card__icon {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--reference-accent) 14%, transparent);
+  color: var(--reference-accent);
+}
+
+body.design-v2 .park-reference-detail .attraction-card__body h3 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-reference-detail .attraction-card__meta {
+  color: var(--v2-text-muted);
+}
+
+// --- Lot 6: standalone attraction page ---
+
+// Hero: a text hero (kicker, title, chips, actions) — the sun top rule
+// replaces the v1 primary, the title takes the display face.
+body.design-v2 .standalone-attraction-page .standalone-hero {
+  border-top-color: var(--v2-sun);
+  border-bottom-color: var(--v2-line);
+}
+
+body.design-v2 .standalone-attraction-page .standalone-hero h1 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+// Section labels inside the page: coral display small caps.
+body.design-v2 .standalone-attraction-page .standalone-kicker {
+  font-family: var(--v2-font-display);
+  color: var(--v2-coral);
+}
+
+// Gallery: the main photo in a v2 frame, thumbnails as small frames,
+// the selected one carried by the sun border.
+body.design-v2 .standalone-attraction-page .standalone-main__media {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+  box-shadow: var(--v2-shadow-card);
+  overflow: hidden;
+}
+
+body.design-v2 .standalone-attraction-page .standalone-main__photo-details {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .standalone-attraction-page .standalone-main__photo-details a {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .standalone-attraction-page .standalone-main__thumbnail {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .standalone-attraction-page .standalone-main__thumbnail--selected {
+  border-color: var(--v2-sun);
+}
+
+// Panels: the sidebar panels become ticket cards; the main column
+// panels stay editorial sections, closed by the perforated line.
+body.design-v2 .standalone-attraction-page .standalone-panel {
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .standalone-attraction-page .standalone-main > .standalone-panel {
+  border-inline: 0;
+  border-bottom: 0;
+  border-top: 2px dashed var(--v2-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.design-v2 .standalone-attraction-page .standalone-panel p {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .standalone-attraction-page .standalone-rich-text {
+  color: var(--v2-text);
+}
+
+body.design-v2 .standalone-attraction-page .standalone-rich-text h2,
+body.design-v2 .standalone-attraction-page .standalone-rich-text h3,
+body.design-v2 .park-reference-detail .park-reference-card__rich-text h2,
+body.design-v2 .park-reference-detail .park-reference-card__rich-text h3 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .standalone-attraction-page .standalone-rich-text a,
+body.design-v2 .park-reference-detail .park-reference-card__rich-text a {
+  color: var(--v2-coral);
+}
+
+// Data rows: quiet surface rows, display values.
+body.design-v2 .standalone-attraction-page .standalone-data-row {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .standalone-attraction-page .standalone-data-row span {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .standalone-attraction-page .standalone-data-row strong {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+// Map card: sun pin disc, display title, the map rebased on surface-2.
+body.design-v2 .standalone-attraction-page .standalone-map-card__icon {
+  background: var(--v2-sun);
+  border-radius: 50%;
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .standalone-attraction-page .standalone-map-card__header h2 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .standalone-attraction-page .standalone-map-card__header p {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .standalone-attraction-page .leaflet-container {
+  background: var(--v2-surface-2);
+  font-family: inherit;
+}
+
+// Pricing card (standalone only): a ticket card, sun ticket disc,
+// display prices, coral purchase links.
+body.design-v2 .standalone-attraction-page .standalone-pricing-card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .standalone-attraction-page .standalone-pricing-card__icon {
+  border-radius: var(--v2-radius-sm);
+  background: color-mix(in srgb, var(--v2-sun) 18%, transparent);
+  color: var(--v2-sun);
+}
+
+body.design-v2 .standalone-attraction-page .standalone-pricing-card h2 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .standalone-attraction-page .standalone-pricing-card p {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .standalone-attraction-page .standalone-pricing-card__offers div {
+  border-bottom-color: var(--v2-line);
+}
+
+body.design-v2 .standalone-attraction-page .standalone-pricing-card__offers dt {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .standalone-attraction-page .standalone-pricing-card__offers dd {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .standalone-attraction-page .standalone-pricing-card__offer-link,
+body.design-v2 .standalone-attraction-page .standalone-pricing-card__link {
+  color: var(--v2-coral);
+}
+
+// Opening hours and weather cards in the standalone sidebar: the same
+// treatment as the park detail sidebar cards of lot 3.
+body.design-v2 .standalone-attraction-page .park-opening-hours-card,
+body.design-v2 .standalone-attraction-page .park-weather-card {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .standalone-attraction-page .park-opening-hours-card__icon {
+  background: var(--v2-sun);
+  border: 0;
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .standalone-attraction-page .park-weather-card__icon {
+  background: var(--v2-sky);
+  border: 0;
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-night);
+}
+
+body.design-v2 .standalone-attraction-page .park-opening-hours-card h2,
+body.design-v2 .standalone-attraction-page .park-weather-card h2 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .standalone-attraction-page .park-opening-hours-card__header p,
+body.design-v2 .standalone-attraction-page .park-opening-hours-card__visitor,
+body.design-v2 .standalone-attraction-page .park-weather-card__values span,
+body.design-v2 .standalone-attraction-page .park-weather-card__source {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .standalone-attraction-page .park-opening-hours-card__status {
+  border: 2px solid var(--v2-coral);
+  border-radius: var(--v2-radius-pill);
+  background: color-mix(in srgb, var(--v2-coral) 14%, transparent);
+  color: var(--v2-coral);
+}
+
+body.design-v2 .standalone-attraction-page .park-opening-hours-card__status--open {
+  border-color: var(--v2-sun);
+  background: color-mix(in srgb, var(--v2-sun) 18%, transparent);
+  color: var(--v2-text);
+}
+
+body.design-v2 .standalone-attraction-page .park-opening-hours-card__rows > div {
+  border-bottom-color: var(--v2-line);
+}
+
+body.design-v2 .standalone-attraction-page .park-opening-hours-card dt {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .standalone-attraction-page .park-opening-hours-card dd {
+  color: var(--v2-text);
+}
+
+body.design-v2 .standalone-attraction-page .park-opening-hours-card__link {
+  color: var(--v2-sun);
+}
+
+body.design-v2 .standalone-attraction-page .park-weather-card__link {
+  color: var(--v2-sky);
+}
+
+body.design-v2 .standalone-attraction-page .park-weather-card__values strong {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+// Access conditions in the standalone main column: the lot 5 panel and
+// card treatment, the real condition tone (--access-tone) is kept.
+body.design-v2 .standalone-attraction-page .access-panel {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .standalone-attraction-page .access-panel::before {
+  background: var(--v2-sun);
+}
+
+body.design-v2 .standalone-attraction-page .access-panel .app-section-header__title {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .standalone-attraction-page .access-condition-card {
+  background: var(--v2-surface-2);
+  border: 2px solid var(--v2-line);
+  border-left: 6px solid var(--access-tone, var(--v2-sky));
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-text);
+}
+
+body.design-v2 .standalone-attraction-page .access-condition-card h3 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .standalone-attraction-page .access-condition-card small {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .standalone-attraction-page .access-condition-card__icon,
+body.design-v2 .standalone-attraction-page .height-requirement-summary__icon {
+  background: color-mix(in srgb, var(--access-tone, var(--v2-sky)) 14%, transparent);
+  color: var(--access-tone, var(--v2-sky));
+}
+
+body.design-v2 .standalone-attraction-page .access-condition-card__icon {
+  border-radius: var(--v2-radius-md);
+}
+
+body.design-v2 .standalone-attraction-page .height-requirement-summary {
+  background: var(--v2-surface);
+  border: 2px dashed var(--v2-sun);
+  border-radius: var(--v2-radius-md);
+}
+
+body.design-v2 .standalone-attraction-page .height-requirement-summary__item {
+  background: var(--v2-surface-2);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-text);
+}
+
+body.design-v2 .standalone-attraction-page .height-requirement-summary__label {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .standalone-attraction-page .access-panel p {
+  color: var(--v2-text-muted);
+}
+
+// Nearby parks under the standalone page: the switch and the
+// distance panel take the lot 3 treatment through the extended lot 3
+// groups above; the shared park cards take the same card skin here.
+body.design-v2 .standalone-attraction-page .ui-park-card {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+  overflow: hidden;
+}
+
+body.design-v2 .standalone-attraction-page .ui-park-card__title {
+  font-family: var(--v2-font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .standalone-attraction-page .ui-park-card__eyebrow {
+  color: var(--v2-text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+body.design-v2 .standalone-attraction-page .ui-park-card__description {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .standalone-attraction-page .ui-park-card__details {
+  border-top: 2px dashed var(--v2-line);
+}
+
+body.design-v2 .standalone-attraction-page .ui-park-card__label {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .standalone-attraction-page .ui-park-card__footer {
+  border-top: 2px dashed var(--v2-line);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .standalone-attraction-page .ui-park-card__badges .app-chip {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: rgba(14, 26, 51, 0.88);
+  color: #f7f3e8;
+  font-weight: 700;
 }

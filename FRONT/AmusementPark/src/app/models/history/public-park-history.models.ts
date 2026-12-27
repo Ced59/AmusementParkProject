@@ -48,6 +48,7 @@ export interface PublicHistoricalTimelineEntry {
   previousDisplayValue?: string | null;
   nextDisplayValue?: string | null;
   otherTypeLabel?: string | null;
+  mainImageId?: string | null;
   narrative?: {
     eventId: string;
     slug?: string | null;

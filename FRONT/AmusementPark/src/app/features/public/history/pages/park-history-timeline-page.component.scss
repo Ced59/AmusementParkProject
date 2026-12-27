@@ -131,6 +131,52 @@
   box-shadow: none;
 }
 
+// Photo de l'entrée, restaurée dans les deux designs : la frise classique
+// affiche la photo de chaque événement, la frise parc l'avait perdue lors
+// de la refonte « explorer » fondée sur les faits. Même présentation que
+// la frise classique : vignette à gauche du texte, empilée sur mobile.
+.canonical-history-event--with-image > article {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 10rem) minmax(0, 1fr);
+  gap: 1.1rem;
+}
+
+.canonical-history-event__image {
+  min-height: 100%;
+}
+
+.canonical-history-event__image app-image-display {
+  display: block;
+  height: 100%;
+  min-height: 7.25rem;
+}
+
+:host ::ng-deep .canonical-history-event__img,
+:host ::ng-deep .canonical-history-event__placeholder {
+  width: 100%;
+  height: 100%;
+  min-height: 7.25rem;
+  border-radius: var(--radius-md);
+  object-fit: contain;
+}
+
+:host ::ng-deep .canonical-history-event__placeholder {
+  display: grid;
+  place-items: center;
+  color: var(--app-primary);
+  background: color-mix(in srgb, var(--app-primary) 10%, transparent);
+}
+
+.canonical-history-event__content {
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .canonical-history-event--with-image > article {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .canonical-history-event__header {
   display: flex;
   flex-wrap: wrap;
