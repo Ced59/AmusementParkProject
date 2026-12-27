@@ -3,6 +3,7 @@ package apf.mobile.presentation.designsystem.theme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.Dp
@@ -23,5 +24,15 @@ internal fun Modifier.apfHardShadow(shape: Shape, color: Color, offset: Dp = 5.d
     drawBehind {
         val outline = shape.createOutline(size, layoutDirection, this)
         val shift = offset.toPx()
-        withTransform({ translate(shift, shift) }) { drawOutline(outline, color = color) }
+        withTransform({ translate(shift, shift) }) {
+            // Painted through the DrawScope primitives of each outline
+            // kind (the shapes in use are uniform rounded corners, so
+            // the top-left radius of a Rounded outline is its radius).
+            when (outline) {
+                is Outline.Rectangle -> drawRect(color, topLeft = outline.rect.topLeft, size = outline.rect.size)
+                is Outline.Rounded -> drawRoundRect(color, topLeft = outline.roundRect.topLeft,
+                    size = outline.roundRect.size, cornerRadius = outline.roundRect.topLeftCornerRadius)
+                is Outline.Generic -> drawPath(outline.path, color = color)
+            }
+        }
     }

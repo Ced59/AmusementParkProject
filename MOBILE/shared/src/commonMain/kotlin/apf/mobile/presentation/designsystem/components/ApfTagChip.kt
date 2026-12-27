@@ -6,7 +6,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -28,7 +27,7 @@ internal enum class ApfChipTone { SUN, SKY, CORAL, MINT, NEUTRAL }
 @Composable
 internal fun ApfTagChip(text: String, tone: ApfChipTone, modifier: Modifier = Modifier, liveRegion: Boolean = false) {
     val p = apfColors
-    val (ground, ink): Pair<Color, Color> = when (tone) {
+    val (ground, ink) = when (tone) {
         ApfChipTone.SUN -> p.chipSun to p.chipSunInk
         ApfChipTone.SKY -> p.chipSky to p.chipSkyInk
         ApfChipTone.CORAL -> p.chipCoral to p.chipCoralInk
