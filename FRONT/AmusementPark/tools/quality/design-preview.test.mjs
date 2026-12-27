@@ -1602,6 +1602,11 @@ test('lot 8 (6.5.0): the account area takes the v2 skin, shared components first
   assert.match(designStyles, /body\.design-v2 \.auth-form-card--login \{\s*border-top: 4px solid var\(--v2-sky\);/);
   assert.match(designStyles, /body\.design-v2 \.auth-form-card--register \{\s*border-top: 4px solid var\(--v2-sun\);/);
   assert.match(designStyles, /body\.design-v2 \.auth-feedback--error \{\s*border-color: color-mix\(in srgb, var\(--v2-coral\) 45%, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.auth-form__link \{\s*color: var\(--v2-sky\);/);
+  // Light mode: the pure sky link on the white card is below 3:1,
+  // so the link deepens toward the night ink (Codex finding on
+  // #1595, fixed in the same lot).
+  assert.match(designStyles, /body\.design-v2\.light-mode \.auth-form__link \{\s*color: color-mix\(in srgb, var\(--v2-sky\) 55%, var\(--v2-night\)\);/);
   assert.match(designStyles, /body\.design-v2 \.auth-modal-shell \.app-button--primary \{\s*border: 0;\s*border-radius: var\(--v2-radius-pill\);\s*background: var\(--v2-sun\);/);
   assert.match(designStyles, /body\.design-v2 \.auth-modal-shell \.app-input,/);
 

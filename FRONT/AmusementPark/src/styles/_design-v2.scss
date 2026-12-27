@@ -11885,6 +11885,14 @@ body.design-v2 .auth-form__link {
   color: var(--v2-sky);
 }
 
+// In light mode the sky link on the white card falls below a 3:1
+// contrast, so the link deepens toward the night ink (the same
+// darkened-sky mix the earlier lots use for sky text on light
+// surfaces); the dark theme keeps the pure sky.
+body.design-v2.light-mode .auth-form__link {
+  color: color-mix(in srgb, var(--v2-sky) 55%, var(--v2-night));
+}
+
 body.design-v2 .auth-form__help {
   color: var(--v2-text-muted);
 }
