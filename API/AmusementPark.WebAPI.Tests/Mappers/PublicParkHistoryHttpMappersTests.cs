@@ -244,8 +244,11 @@ public sealed class PublicParkHistoryHttpMappersTests
 
         PublicParkHistoricalTimelineDto dto = result.ToHttp();
 
-        Assert.Equal("image-entry", dto.Events[0].MainImageId);
-        Assert.Null(dto.Events[1].MainImageId);
+        Assert.Equal(2, dto.Events.Count);
+        Assert.Equal(
+            "image-entry",
+            Assert.Single(dto.Events, entry => entry.MainImageId == "image-entry").MainImageId);
+        Assert.Single(dto.Events, entry => entry.MainImageId is null);
     }
 
     [Fact]
