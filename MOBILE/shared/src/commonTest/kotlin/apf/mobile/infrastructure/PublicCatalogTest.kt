@@ -300,6 +300,16 @@ class PublicCatalogTest {
         } finally { c.close() }
     }
 
+    @Test fun standaloneDescriptionConvertsRichTextToPlainText() = runTest {
+        val body = """{"id":"lieu-1","name":"Grande roue de Lille","isVisible":true,"type":"ObservationRide","descriptions":[{"languageCode":"fr","value":"<p>Une <strong>grande</strong> roue &amp; un manège.</p><p>Ouverte &#224; tous&nbsp;!</p>"}]}"""
+        val c = client(body)
+        try {
+            val place = assertIs<CatalogResult.Data<apf.mobile.domain.StandaloneAttraction>>(
+                PublicCatalogRepository(c, base, "fr").standalone("lieu-1")).value
+            assertEquals("Une grande roue & un manège.\n\nOuverte à tous !", place.description)
+        } finally { c.close() }
+    }
+
     @Test fun standaloneRejectsHiddenWrongIdentityUnsafeIdAndNonHttpWebsite() = runTest {
         val hidden = client("""{"id":"lieu-1","name":"Lieu","isVisible":false,"type":"Attraction"}""")
         try { assertEquals(CatalogResult.InvalidResponse, PublicCatalogRepository(hidden, base).standalone("lieu-1")) }

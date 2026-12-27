@@ -183,7 +183,18 @@ internal fun ApfShell(
         ))
     }
     fun changeCountry(raw: String) {
-        save(navigation.copy(filterCountry = raw.filter { it.isLetter() }.uppercase().take(2)))
+        val next = raw.filter { it.isLetter() }.uppercase().take(2)
+        // The country filter takes effect as soon as the two-letter code is
+        // complete, and stops applying as soon as it is erased. Like every
+        // other filter change, that restarts pagination instead of asking
+        // for the current page of another country (Codex review, IMP-035).
+        val effective = next.takeIf { it.length == 2 }
+        if (effective != navigation.filters().countryCode) {
+            save(navigation.copy(filterCountry = next,
+                page = if (navigation.page > 0) 1 else 0, listIndex = 0, listOffset = 0))
+        } else {
+            save(navigation.copy(filterCountry = next))
+        }
     }
     fun retryVisible() {
         when {
@@ -225,12 +236,18 @@ internal fun ApfShell(
 
     // Persist scroll only when idle and after a real page/detail is available. Do not
     // overwrite a restored position with the temporary loading-only layout.
-    LaunchedEffect(destination, parkId, standaloneId, session.result, session.detail, session.standalone) {
+    LaunchedEffect(destination, parkId, standaloneId, exploreMode, session.result, session.searchResult, session.detail, session.standalone) {
         if (destination != Destination.EXPLORE) return@LaunchedEffect
         val detailVisible = parkId.isNotBlank() || standaloneId.isNotBlank()
         if (standaloneId.isNotBlank() && session.standalone !is CatalogResult.Data) return@LaunchedEffect
         if (standaloneId.isBlank() && detailVisible && session.detail !is CatalogResult.Data) return@LaunchedEffect
-        if (!detailVisible && session.result !is CatalogResult.Data) return@LaunchedEffect
+        // In global mode the visible list is the search result, not the park
+        // list result (submitting a search clears it): gate scroll
+        // persistence on the active mode's result (Codex review, IMP-035).
+        if (!detailVisible) {
+            val listResult = if (exploreMode == ExploreMode.GLOBAL) session.searchResult else session.result
+            if (listResult !is CatalogResult.Data) return@LaunchedEffect
+        }
         val state = if (detailVisible) detailState else listState
         snapshotFlow {
             if (state.isScrollInProgress || state.layoutInfo.totalItemsCount == 0) null

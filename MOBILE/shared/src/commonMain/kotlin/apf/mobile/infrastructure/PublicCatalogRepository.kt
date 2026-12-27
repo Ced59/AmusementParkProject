@@ -22,6 +22,39 @@ import io.ktor.client.HttpClient
 private const val PAGE_SIZE = 20
 private val safeId = Regex("[A-Za-z0-9_-]{1,128}")
 
+/**
+ * The standalone contract carries editorial rich text (the public web page
+ * renders the same field as HTML). The app renders plain Compose text, so
+ * the mapping converts the markup to readable text: block-level closings
+ * and line breaks become line breaks, every other tag is dropped and HTML
+ * entities are decoded (Codex review, IMP-035).
+ */
+internal fun richTextToPlainText(raw: String): String {
+    val withBreaks = raw
+        .replace(Regex("(?i)<br\\s*/?>"), "\n")
+        .replace(Regex("(?i)</(p|div|li|ul|ol|h[1-6]|tr|section|article)\\s*>"), "\n\n")
+        .replace(Regex("(?i)<li[^>]*>"), "\n- ")
+    val withoutTags = withBreaks.replace(Regex("<[^>]+>"), "")
+    val decoded = decodeHtmlEntities(withoutTags)
+    return decoded.lines().joinToString("\n") { it.trim() }
+        .replace(Regex("\n{3,}"), "\n\n").trim()
+}
+
+private fun decodeHtmlEntities(text: String): String =
+    text.replace(Regex("&#x([0-9a-fA-F]+);")) {
+            it.groupValues[1].toIntOrNull(16)?.toChar()?.toString() ?: it.value
+        }
+        .replace(Regex("&#(\\d+);")) {
+            it.groupValues[1].toIntOrNull()?.toChar()?.toString() ?: it.value
+        }
+        .replace("&nbsp;", " ")
+        .replace("&quot;", "\"")
+        .replace("&apos;", "'")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        // Ampersand last, so an escaped entity (e.g. &amp;lt;) decodes once.
+        .replace("&amp;", "&")
+
 private fun ParkDto.toDomain(): Park {
     require(isVisible && id != null && safeId.matches(id) && !name.isNullOrBlank())
     return Park(id, name, city, countryCode, type, status, audienceClassification)
@@ -130,6 +163,7 @@ internal class PublicCatalogRepository(
             }?.value ?: dto.descriptions.firstOrNull {
                 it.languageCode.startsWith("en", ignoreCase = true) && !it.value.isNullOrBlank()
             }?.value ?: dto.descriptions.firstOrNull { !it.value.isNullOrBlank() }?.value
+            val plainDescription = description?.let { richTextToPlainText(it) }?.takeIf { it.isNotBlank() }
             StandaloneAttraction(
                 id = dto.id,
                 name = dto.name,
@@ -140,7 +174,7 @@ internal class PublicCatalogRepository(
                 websiteUrl = dto.websiteUrl?.takeIf {
                     it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true)
                 },
-                description = description,
+                description = plainDescription,
             )
         }
     }
