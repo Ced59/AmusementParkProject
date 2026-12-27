@@ -2,6 +2,8 @@ package apf.mobile.presentation.designsystem.theme
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
@@ -28,10 +30,14 @@ internal fun Modifier.apfHardShadow(shape: Shape, color: Color, offset: Dp = 5.d
             // Painted through the DrawScope primitives of each outline
             // kind (the shapes in use are uniform rounded corners, so
             // the top-left radius of a Rounded outline is its radius).
+            // RoundRect exposes its edges, not topLeft/size: rebuild
+            // both from left/top/width/height.
             when (outline) {
                 is Outline.Rectangle -> drawRect(color, topLeft = outline.rect.topLeft, size = outline.rect.size)
-                is Outline.Rounded -> drawRoundRect(color, topLeft = outline.roundRect.topLeft,
-                    size = outline.roundRect.size, cornerRadius = outline.roundRect.topLeftCornerRadius)
+                is Outline.Rounded -> drawRoundRect(color,
+                    topLeft = Offset(outline.roundRect.left, outline.roundRect.top),
+                    size = Size(outline.roundRect.width, outline.roundRect.height),
+                    cornerRadius = outline.roundRect.topLeftCornerRadius)
                 is Outline.Generic -> drawPath(outline.path, color = color)
             }
         }
