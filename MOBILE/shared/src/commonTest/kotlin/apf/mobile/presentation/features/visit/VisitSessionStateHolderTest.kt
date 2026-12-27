@@ -600,6 +600,38 @@ class VisitSessionStateHolderTest {
         holder.close()
     }
 
+    @Test fun failedCarnetRefreshAfterFinishStaysRetryable() = runTest {
+        // IMP-031 review (second round): the initial carnet read
+        // succeeded, but the refresh after a successful finish fails —
+        // the kept list is stale (it omits the just-finished visit),
+        // so `carnetLoaded` must drop again and the next load() must
+        // retry the read instead of trusting the stale carnet.
+        val port = Port()
+        val holder = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this)
+        holder.load()
+        assertTrue(holder.state.value.carnetLoaded)
+        holder.start()
+        holder.recordEntry("la-warotte", "La Warotte", VisitEntryKind.RIDE)
+        val finishedId = assertNotNull(port.session).id
+        port.failCarnet = true
+        holder.finish()
+        // The finish committed and the recap is built, but the carnet
+        // refresh failed: the carnet is not loaded, and the finished
+        // visit is not in it yet.
+        assertNotNull(holder.state.value.recap)
+        assertTrue(holder.state.value.failed)
+        assertFalse(holder.state.value.carnetLoaded)
+        assertTrue(holder.state.value.carnet.isEmpty())
+        // The next surface entry retries the carnet read alone and the
+        // finished visit joins the logbook.
+        port.failCarnet = false
+        holder.load()
+        assertFalse(holder.state.value.failed)
+        assertTrue(holder.state.value.carnetLoaded)
+        assertEquals(listOf(finishedId), holder.state.value.carnet.map { it.id })
+        holder.close()
+    }
+
     @Test fun carnetConsultationReadsTheJournalWithoutReopening() = runTest {
         val port = Port()
         val holder = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this)

@@ -353,15 +353,18 @@ internal class VisitSessionStateHolder(
     /** Re-reads the finished sessions of the carnet from the port. A
      * failed read flags the generic failure and keeps the last known
      * carnet; it never touches the open session or its journal. Only a
-     * successful read raises [VisitSessionUiState.carnetLoaded]: while
-     * it stays false, the next load() retries this read on its own
-     * (IMP-031 review). */
+     * successful read raises [VisitSessionUiState.carnetLoaded], and a
+     * failed read clears it again — including after a finish or a
+     * reopen, where the kept list is known to be stale (it would omit
+     * the just-finished visit, or still show the reopened one as
+     * finished): while it stays false, the next load() retries this
+     * read on its own (IMP-031 review). */
     private suspend fun refreshCarnet() {
         when (val result = sessions.finishedSessions()) {
             is CatalogResult.Data -> mutable.update {
                 it.copy(carnet = result.value, carnetLoaded = true)
             }
-            else -> mutable.update { it.copy(failed = true) }
+            else -> mutable.update { it.copy(failed = true, carnetLoaded = false) }
         }
     }
 
