@@ -4,6 +4,78 @@
 >
 > 32 lots proposés, 55 exigences MOB affectées. Statut de départ : **non démarré**. Les numéros IMP sont des identifiants de backlog, pas des numéros GitHub. Les versions sont des trains cibles, à ajuster aux releases réelles. Un lot ne démarre qu'après ses dépendances et gates ; tous les lots exécutables appliquent la Definition of Ready/Done et les règles de rollback de l'index. Une PR de cadrage/spike/recette n'est pas une livraison de capacité.
 
+## Cadrage du train 0.6 « Catalogue public » — ouverture du 27 décembre 2026
+
+> Étape de cadrage uniquement (documentation) : aucun code, aucun bump. Gate P franchie le 27/12/2026 (IMP-034) et train 0.3 (refonte graphique) clos le même jour : le prérequis du train 0.6 est rempli. État des lieux relevé sur `master` `fbfe1eac` (post-clôture du train 0.3, PR #1603 ; les fichiers cités ont été vérifiés identiques à ce master). Un lot est ajouté par ce cadrage (IMP-039A, installation express), sans renumérotation. Les arbitrages listés en fin de section restent au propriétaire ; ce cadrage ne les tranche pas.
+
+### État des lieux au 27 décembre 2026
+
+**Surface API en ligne réellement exposée** (lecture publique anonyme, sauf mention contraire ; préfixe `/api` omis) :
+
+| Besoin du train | Endpoints existants | État |
+|---|---|---|
+| Liste et recherche de parcs | `GET /parks` — pagination, `query`/`name`, `region`, `type`, `audienceClassification`, `countryCode`, `hasValidCoordinates`, `closedFilter`, `status`, `visibleOnly`, `cardView` ; réponse `PagedResponseDto<ParkDto>` (DTO complet : coordonnées, descriptions localisées, `countsByCategory`, résumé horaires, `photoImageId`, `currentLogoImageId`) | Exposé ; l'app n'en consomme qu'un sous-ensemble |
+| Recherche transverse | `GET /search` — `query`, `categories[]`, `region`, pagination, langue via `Accept-Language` ; 400 si ni terme ni catégorie | Exposé ; non consommé par l'app |
+| Recherche géographique | `GET /parks/geo-search` (`latitude`, `longitude`, rayon, pagination), `GET /parks/map-visible` (points carte et filtres), `GET /parks/{id}/distances`, `GET /parks/{id}/nearby` | Exposés ; non consommés par l'app |
+| Fiche parc | `GET /parks/{id}`, `GET /parks/{id}/detail-summary` → `ParkDetailSummaryDto` : parc, **`mainImage` (`ImageDto`)**, références, `rating`, `hasCurrentPricing`, `hasPublicHistory`, compteurs par catégorie | Exposé ; `mainImage` non projeté côté mobile |
+| Éléments et standalone | `GET /park-items` (paginé : `parkId`, `search`, `category`, `type`, `zoneId`, `manufacturerId`), `GET /park-items/park/{parkId}`, `GET /park-items/{id}` (+ `siblings`, `related`) ; `GET /standalone-attractions` (+ `map-visible`, `{id}`) | Exposés ; non consommés par l'app |
+| Horaires et tarifs | `GET /parks/{parkId}/opening-hours` (`from`/`to` → `ParkOpeningHoursCalendarDto`), `GET /parks/{parkId}/pricing` (→ `ParkPricingDto` public) | Exposés ; non consommés par l'app |
+| Classements | `GET /ratings/rankings`, `GET /ratings/rankings/park-items`, `GET /ratings/{targetType}/{targetId}/summary` (publics ; les routes `me/*` sont authentifiées) | Exposés ; non consommés par l'app |
+| Capacités mobiles publiques | `GET /public/mobile-capabilities` (flags publics) | Exposé ; consommé par l'app (IMP-012) |
+| Packs (régime pilote) | `GET /mobile/offline-packs/catalogue`, `…/{parkId}/{locale}/{tier}/readiness`, `…/{revisionId}/manifest`, `…/chunks/{chunkId}` — accès par grant appareil (clé d'appareil, `generation.json`, admission/epochs/fence DEC-021) | Régime pilote uniquement ; à remplacer par IMP-039 |
+
+**Ce que l'app fait déjà en ligne (0.3.0).** Explorer = recherche texte libre et pagination sur `GET /parks` (`visibleOnly=true`, `cardView=true`, pages de 20) via `PublicCatalogRepository` ; fiche parc = `GET /parks/{id}/detail-summary` réduit aux compteurs par catégorie. La projection mobile versionnée (`MOBILE/contracts/catalog.openapi.json`, modèles générés par `MOBILE/tools/generate_catalog_models.py`) ne couvre que ces deux routes et les champs `id/name/city/countryCode/openingDate/type/isVisible` (+ compteurs) : **aucun filtre natif, aucune coordonnée, aucune image, aucun horaire ni tarif n'atteint l'app aujourd'hui**. Le reste de la surface en ligne de l'app est pilote : packs Essential d'un seul parc (Le Fleury) sous le régime DEC-019/DEC-020/DEC-021 (clé d'appareil, fenêtre d'admission, epochs, fence, scripts opérateur), catalogue local, carte offline, visite et carnet. Aucun de ces mécanismes n'est le régime cible de la V1 publique.
+
+**Photo en ligne.** Le serveur expose déjà `mainImage` dans le detail-summary, mais la projection mobile l'exclut, le domaine `Park` n'a aucun champ image et MOBILE n'a **aucun chargeur d'images**. Le composant `ParkHero` (train 0.3, lot 2) est le point d'intégration unique documenté dans le code : projection contractuelle + chargeur approuvé + image aux droits établis. Le branchement est inscrit à IMP-037 (fiche parc en ligne) ; les packs restent sans média à ce train (photos hors DEC-019, packs étendus = décision droits séparée et ultérieure).
+
+**Fiches IMP-035 à IMP-040.** Toutes présentes dans ce document, statut « à faire », dépendances et critères MOB déjà écrits ; aucune n'est démarrée. Ce cadrage les précise sans les réécrire, sauf ajouts explicitement marqués « Cadrage 27/12/2026 » (IMP-037, IMP-039) et la fiche ajoutée IMP-039A.
+
+### Critères d'acceptation du train — robustesse (exigence propriétaire du 27/12/2026 au soir)
+
+Le propriétaire refuse tout resserrement du périmètre 1.0.0 mais exige une architecture V1 « bien plus robuste que la pilote », après l'incident serving du 27/12/2026 (surface pilote éteinte en silence par un épinglage de version, diagnostic aveugle, scripts opérateur porteurs d'infrastructure). Ces cinq critères s'appliquent à **chaque lot du train**, en plus de ses critères propres ; un lot qui ne peut pas les prouver ne se déclare pas terminé.
+
+| # | Critère | Preuve attendue dans chaque lot concerné |
+|---|---|---|
+| R1 | **Plages de compatibilité, jamais d'égalités épinglées** entre artefacts indépendants (app, matériel serveur, manifeste, contrat) : toute compatibilité est une plage déclarée une fois, à un seul endroit d'autorité. | Test de contrat/CI vérifiant la plage (bornes acceptées, hors-plage refusé explicitement) ; recherche de la chaîne de version dans le lot, aucun second épinglage introduit. |
+| R2 | **Distribution native, aucun script opérateur porteur d'infrastructure** : les opérations de distribution de packs sont des opérations serveur natives, idempotentes et testées (IMP-039) ; aucun script Termux ne doit rester nécessaire à un fonctionnement courant. | Tests serveur d'idempotence et de reprise ; recette du lot sans aucun geste opérateur manuel sur le VPS. |
+| R3 | **Échecs nommés, rien d'avalé en silence** : toute vérification qui échoue expose un motif nommé et journalisé, visible dans les diagnostics (contre-exemple pilote : `verifyStored` avalant son exception — copie « inutilisable » sans raison le 27/12/2026). | Tests des motifs d'échec principaux ; diagnostic Dev affichant le motif exact sur un échec provoqué. |
+| R4 | **Aucune surface éteinte silencieusement** : un chargement ou une capacité qui échoue laisse la surface visible avec un état explicite (contre-exemple pilote : port pilote `null` avalé, toute la surface packs disparue sans message en 0.3.0). | Test de l'état d'échec par surface touchée ; recette physique incluant le cas d'échec, pas seulement le cas nominal. |
+| R5 | **Migrations testées de première classe** : tout changement d'épinglage, de format ou de schéma embarque sa migration dans le même lot, prouvée par tests (migration depuis l'état réel précédent, reprise idempotente). | Tests de migration sur fixture de l'état précédent ; aucune migration laissée à un script ou à une étape manuelle. |
+
+### Ordre des lots et dépendances critiques
+
+Gate P franchie : les dépendances pilote de IMP-035 (IMP-034) et de IMP-039 (IMP-020, IMP-034) sont satisfaites. Ordre d'exécution retenu par ce cadrage :
+
+1. **IMP-035** — socle : il étend la projection contractuelle et le repository en ligne dont dépendent IMP-036 et IMP-037. Premier lot de code du train.
+2. **IMP-037** — dépend de IMP-035 ; porte les fiches complètes et le branchement photo en ligne.
+3. **IMP-036** — dépend de IMP-035 (+ IMP-024, fait) ; suit IMP-037 dans cet ordre, un intercalage après IMP-035 resterait sans impact de dépendance (simple préférence d'ordre).
+4. **IMP-038** — dépend de IMP-037 (+ IMP-023, fait) : la recherche terrain consomme les fiches pratiques complètes.
+5. **IMP-039** — dépendances formelles déjà satisfaites (IMP-020, IMP-034) : le chantier serveur de distribution publique peut démarrer en parallèle des lots d'interface, mais son volet client (mises à jour, readiness affichée) se recale sur les surfaces livrées. C'est le lot critique du train au sens R1/R2/R5.
+6. **IMP-039A** — installation express (nouveau lot) : dépend de IMP-039 (distribution publique) et de IMP-037 (fiche en ligne portant l'action).
+7. **IMP-040** — dépend de IMP-037 (+ IMP-026, fait) ; ferme le train.
+
+Dépendance transverse : chaque extension de la projection mobile (filtres, coordonnées, horaires, image…) régénère la baseline de contrat `MOBILE/contracts/catalog.openapi.json` et les modèles générés **dans le même lot** que le code qui la consomme — fichiers appariés, jamais de lot séparé.
+
+### Précisions de cadrage par lot
+
+- **IMP-035** — Objectif cadré : passer Explorer d'une recherche texte seule à la recherche globale de la fiche, sur les paramètres réellement exposés par `GET /parks` et `GET /search` (type/catégories, région, pays, audience, statut, fermés), standalone consultable via ses routes dédiées sans parc parent fictif ; la projection mobile s'étend en conséquence. Preuves : tests de contrat sur la nouvelle baseline, tests repository (pagination, annulation, filtre invalide, offline partiel), recette physique Android (recherche mondiale réelle, standalone, nouvelles chaînes en 8 langues).
+- **IMP-036** — Objectif cadré : brancher `geo-search` et `map-visible` existants ; aucun endpoint serveur à créer sauf écart prouvé au lot. Preuves : tests viewport/bornes et cache, recette physique (point manuel, refus GPS, fallback liste).
+- **IMP-037** — Objectif cadré : fiche complète en ligne — horaires (`opening-hours`), tarifs (`pricing`), caractéristiques et restrictions (détail parc et éléments) — **et branchement photo `mainImage`** (voir ajout à la fiche). Preuves : tests dates/fuseaux/devises et valeurs nullables, recette physique sur un parc réel avec photo, horaires et tarifs ; états sans photo et sans horaires explicites (R4).
+- **IMP-038** — Selon fiche. Preuves : tests offline sur le catalogue local, recette terrain (liste/carte équivalentes, repères privés).
+- **IMP-039** — Objectif cadré étendu (voir ajout à la fiche) : aux mises à jour et à la readiness de la fiche d'origine s'ajoute le **changement de régime** — distribution publique des packs signés sans clé d'appareil, sans fenêtre d'admission, sans epochs ni fence, sans script opérateur ; opérations serveur natives idempotentes et testées (R2), compatibilité par plages (R1), motifs d'échec nommés côté readiness (R3, rejoint MOB-OFF-09). Preuves : tests serveur du nouveau régime (publication, mise à jour, retrait, reprise), recette physique de bout en bout **sans aucun geste Termux**, ancienne révision conservée en cas d'échec.
+- **IMP-039A** — Nouveau lot, fiche dédiée ci-dessous (installation express).
+- **IMP-040** — Objectif cadré : partage OS des fiches (URL publique localisée) et lecture des classements publics existants (`/ratings/rankings`, `/ratings/rankings/park-items`). Dépendance ouverte : la publication `/.well-known/assetlinks.json` (MOB-APP-08, lot Web séparé toujours ouvert) conditionne la vérification des App Links, pas le partage sortant. Preuves : tests deep link/partage sans donnée privée, recette physique (partage réel, classement identique au Web).
+
+### Arbitrages ouverts (à trancher par le propriétaire, non tranchés par ce cadrage)
+
+- **A-V1-1 — Découpage de IMP-039** : un seul lot, ou subdivision en sous-lots explicites (régime serveur d'abord, client ensuite), comme la Definition of Ready l'autorise pour un changement d'API indépendant ?
+- **A-V1-2 — Numérotation de l'installation express** : proposition **IMP-039A** (convention des suffixes : IMP-004A-D, IMP-013A), placé dans le train 0.6 après IMP-039 — à valider.
+- **A-V1-3 — Chargeur d'images** : aucun n'existe dans MOBILE ; le choix de la dépendance (ou d'une implémentation maison) pour la photo en ligne d'IMP-037 est un arbitrage propriétaire (licence, poids, performance).
+- **A-V1-4 — Sort du régime pilote** : après IMP-039, le régime DEC-021 (admission/epochs/fence, parc Le Fleury) est-il éteint, ou maintenu en parallèle pour le canal APF Dev le temps du train ? La bêta reste fermée jusqu'à 1.0.0 (D-034-1) dans les deux cas.
+- **A-V1-5 — Périmètre d'activation de la distribution publique** : mondiale d'emblée, ou parcs qualifiés par readiness d'abord (les autres parcs restant « en ligne seulement », cf. IMP-063 au train 0.9) ?
+- **A-V1-6 — Version marketing du train** : la roadmap historique nomme ce train « 0.6 », mais les versions réelles sont à 0.3.0 (le train design n'était pas prévu à l'origine) ; le numéro à réserver au premier lot de code V1 relève du propriétaire, selon la politique de versionnement (MINOR de train).
+- **A-V1-7 — `assetlinks.json`** : la publication du `/.well-known/` (MOB-APP-08) reste un lot Web séparé non lancé ; IMP-040 peut-il se clore sans elle, ou faut-il la planifier avant ?
+
 ## 0.6 — Catalogue public et préparation locale
 
 **Objectif :** Étendre le pilote à la découverte mondiale en ligne, sans promettre offline pour tous les lieux.
@@ -17,6 +89,7 @@
 | [IMP-037](#imp-037) | Horaires, tarifs, caractéristiques et restrictions | [IMP-035](02-android-v1.md#imp-035), [IMP-002](01-pilote.md#imp-002) | 4 |
 | [IMP-038](#imp-038) | Recherche terrain, filtres pratiques et repères | [IMP-037](02-android-v1.md#imp-037), [IMP-023](01-pilote.md#imp-023) | 3 |
 | [IMP-039](#imp-039) | Mises à jour de packs et readiness détaillée | [IMP-020](01-pilote.md#imp-020), [IMP-034](01-pilote.md#imp-034) | 2 |
+| [IMP-039A](#imp-039a) | Installation express d'une visite depuis la fiche en ligne | [IMP-039](02-android-v1.md#imp-039), [IMP-037](02-android-v1.md#imp-037) | 0 |
 | [IMP-040](#imp-040) | Partage système et classement public | [IMP-037](02-android-v1.md#imp-037), [IMP-026](01-pilote.md#imp-026) | 2 |
 
 <a id="imp-035"></a>
@@ -83,6 +156,8 @@
 
 **Travail à réaliser.** Calendrier fuseau parc, date/source/validité, prix/devise originale et lien officiel externe ; fiches techniques et restrictions documentées, âge et incertitude, données manquantes ≠ fermé/autorisé. Cache local des champs durables permis.
 
+**Cadrage 27/12/2026 — branchement photo en ligne ajouté au périmètre.** Projeter `mainImage` (déjà exposé par `GET /parks/{id}/detail-summary`, `ParkDetailSummaryDto.MainImage`) dans la projection mobile versionnée (baseline `catalog.openapi.json` et modèles régénérés dans ce lot), introduire le chargeur d'images approuvé par le propriétaire (arbitrage A-V1-3 du cadrage du train) et brancher le hero de fiche (`ParkHero`, point d'intégration unique préparé au train 0.3, lot 2). Photo en ligne uniquement ; les packs restent sans média à ce train (DEC-019).
+
 **Tests et preuves.** Tests dates DST/fuseaux, monnaie, nullable, restrictions contradictoires, offline TTL, labels longs ; pas de devis ni verdict sécurité.
 
 **Acceptation / condition de passage.** Infos pratiques lisibles et sourcées, pas de réservation intégrée ni recommandation sécurité.
@@ -138,6 +213,8 @@
 
 **Travail à réaliser.** Mise à jour explicite/option Wi-Fi, ETag, diff/chunks seulement si format prouvé, rollback révision, affichage capacités indépendantes (carte, plan, horaires, live conditionnel). Aucun pack auto volumineux.
 
+**Cadrage 27/12/2026 — changement de régime ajouté au périmètre (décision propriétaire du 27/12/2026).** Ce lot porte aussi la **distribution publique des packs signés**, qui met fin au régime pilote pour la V1 : suppression de la clé d'appareil, de la fenêtre d'admission, des epochs et du fence DEC-021 et des scripts opérateur, remplacés par des opérations serveur natives, idempotentes et testées (critères R1/R2/R5 du cadrage du train). Le cadrage ne modifie pas le régime pilote en place ; son sort après ce lot est l'arbitrage A-V1-4, et le découpage éventuel de ce lot en sous-lots l'arbitrage A-V1-1.
+
 **Tests et preuves.** Tests ancien/nouveau, ETag changé, différence incomplète, offline/droits retirés, update en session, taille/espace.
 
 **Acceptation / condition de passage.** Ancienne révision reste active en échec ; parc online-only clairement distingué.
@@ -148,6 +225,27 @@
 |---|---|
 | `MOB-OFF-08` — Mises à jour de packs | Mise à jour incompatible ou interrompue sans dégradation de la visite active. |
 | `MOB-OFF-09` — État de disponibilité | Chaque fonction sait pourquoi elle est absente ; pas de faux badge '100 % disponible'. |
+
+**Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
+
+<a id="imp-039a"></a>
+### IMP-039A — Installation express d'une visite depuis la fiche en ligne
+
+- **Statut :** à faire (lot ajouté par le cadrage du train 0.6 du 27/12/2026, sur décision propriétaire du 27/12/2026 ; numérotation proposée, arbitrage A-V1-2).
+- **Train / horizon :** 0.6 / V1.
+- **Dépendances directes :** [IMP-039](02-android-v1.md#imp-039), [IMP-037](02-android-v1.md#imp-037)
+- **ECO :** `ECO-B03`, `ECO-F06`.
+- **MOB responsables :** Aucun nouveau MOB affecté à ce stade : capacité d'enchaînement des surfaces existantes (fiche en ligne IMP-037, distribution publique IMP-039, démarrage de visite IMP-027) ; rattachement à la matrice de traçabilité à faire au lot.
+- **UX concernées (principales) :** fiche parc en ligne (IMP-037), panneau visite de l'Accueil (train 0.3, lot 3).
+- **Zones impactées :** MOBILE fiche parc en ligne, téléchargement de pack et démarrage de visite ; aucun nouvel endpoint attendu (distribution publique d'IMP-039).
+
+**Travail à réaliser.** Depuis la fiche EN LIGNE d'un parc, l'action « Démarrer une visite » déclenche en arrière-plan le téléchargement du pack Essentiel du parc (régime public d'IMP-039), avec progression et annulation, puis ouvre la visite sur le catalogue local ainsi installé. La visite reste **hors-ligne d'abord** par conception : aucune visite ne démarre sans données locales vérifiées. Si le pack est déjà installé et à jour, l'action ouvre directement la visite. En échec de téléchargement, l'échec est nommé et la fiche reste entièrement utilisable en ligne (critères R3/R4 du cadrage du train). Aucun démarrage silencieux : l'action reste un tap explicite de l'utilisateur.
+
+**Tests et preuves.** Tests d'enchaînement (pack absent → téléchargement → visite ; pack présent → visite directe ; échec réseau nommé ; annulation sans état partiel) ; recette physique Android de bout en bout sur un parc réel non installé, carnet et visites existantes intacts.
+
+**Acceptation / condition de passage.** Une visite terrain peut démarrer depuis la découverte en ligne par un seul geste explicite, sans passer par l'écran des téléchargements, et la garantie hors-ligne de la visite est inchangée.
+
+**Déploiement, repli et rollback.** Flag par capacité sur la fiche ; repli = parcours actuel (téléchargement explicite depuis la fiche ou « Moi », démarrage depuis le catalogue local).
 
 **Clôture :** renseigner SHA, PR réelle, CI/revue, tests et preuve, décision/flags, migration/rollback et statut des exigences dans le registre d'avancement. Ne solder une exigence qu'après preuve de son critère complet.
 
