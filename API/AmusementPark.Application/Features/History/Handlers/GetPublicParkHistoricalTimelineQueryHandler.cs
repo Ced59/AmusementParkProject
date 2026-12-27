@@ -133,6 +133,7 @@ public sealed class GetPublicParkHistoricalTimelineQueryHandler :
             string[] parkItemSubjectIds = pageFacts
                 .Select((fact, index) => (Fact: fact, Narrative: pageNarratives[index]))
                 .Where(pair => pair.Fact.Subject.Type == HistoricalSubjectType.ParkItem
+                    && string.IsNullOrWhiteSpace(pair.Narrative?.Article?.MainImageId)
                     && string.IsNullOrWhiteSpace(pair.Narrative?.MainImageId)
                     && publicCurrentSubjects.ContainsKey(
                         (pair.Fact.Subject.Type, pair.Fact.Subject.Id)))
@@ -329,20 +330,23 @@ public sealed class GetPublicParkHistoricalTimelineQueryHandler :
 
     // Photo d'une entrée de la frise, restaurée après la refonte « explorer »
     // qui avait reconstruit la frise parc sur le modèle par faits sans
-    // reporter la photo que la frise classique affiche par événement :
-    // d'abord la photo propre au récit public de l'entrée, sinon la photo
-    // principale publiée du sujet. Les éléments sans sujet courant public ne
-    // sont jamais interrogés (leurs identifiants ne sont pas collectés), donc
-    // aucune photo de substitution ne peut apparaître pour eux.
+    // reporter la photo que la frise classique affiche par événement.
+    // Priorité identique à la frise classique et à la frise des attractions
+    // autonomes : image de l'article publié du récit, puis image propre à
+    // l'événement, puis photo principale publiée du sujet. Les éléments
+    // sans sujet courant public ne sont jamais interrogés (leurs
+    // identifiants ne sont pas collectés), donc aucune photo de
+    // substitution ne peut apparaître pour eux.
     private static string? ResolveEntryMainImageId(
         HistoricalFact fact,
         HistoryEvent? narrative,
         string? parkMainImageId,
         IReadOnlyDictionary<string, string> parkItemMainImageIds)
     {
-        if (!string.IsNullOrWhiteSpace(narrative?.MainImageId))
+        string? narrativeImageId = narrative?.Article?.MainImageId ?? narrative?.MainImageId;
+        if (!string.IsNullOrWhiteSpace(narrativeImageId))
         {
-            return narrative.MainImageId;
+            return narrativeImageId;
         }
 
         return fact.Subject.Type switch

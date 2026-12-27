@@ -492,7 +492,7 @@ public sealed class PublicParkHistoricalHandlersTests
             IsVisible = true,
             IsMajor = true,
             MainImageId = "image-narrative",
-            Article = new HistoryArticle { IsPublished = true },
+            Article = new HistoryArticle { IsPublished = true, MainImageId = "image-article" },
         };
         Mock<IParkRepository> parkRepository = new(MockBehavior.Strict);
         Mock<IParkItemRepository> parkItemRepository = new(MockBehavior.Strict);
@@ -572,7 +572,7 @@ public sealed class PublicParkHistoricalHandlersTests
             result.Value);
         Assert.Equal("image-park", timeline.MainImageId);
         Assert.Equal(
-            "image-narrative",
+            "image-article",
             Assert.Single(timeline.Page.Items, entry => entry.Fact.Id == narrativeFact.Id).MainImageId);
         Assert.Equal(
             "image-item",
