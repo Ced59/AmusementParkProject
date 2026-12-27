@@ -109,8 +109,11 @@ class VisitSessionStateHolderTest {
             session = moved
             return CatalogResult.Data(moved)
         }
+        /** Fails ONLY the carnet read (IMP-031 review): the session
+         * recovery itself keeps succeeding. */
+        var failCarnet = false
         override suspend fun finishedSessions(): CatalogResult<List<VisitSession>> {
-            if (fail) return CatalogResult.InvalidResponse
+            if (fail || failCarnet) return CatalogResult.InvalidResponse
             val finished = session?.takeIf { it.state == VisitSessionState.FINISHED }
             return CatalogResult.Data(listOfNotNull(finished))
         }
@@ -507,6 +510,93 @@ class VisitSessionStateHolderTest {
         assertNull(holder.state.value.recap)
         assertTrue(holder.state.value.carnet.isEmpty())
         assertEquals(1, port.starts)
+        holder.close()
+    }
+
+    @Test fun failedJournalReloadAfterReopenStaysRetryable() = runTest {
+        // IMP-031 review: the reopen commits, but the journal reload
+        // fails — the holder must not latch the empty journal as
+        // loaded, or the entries stay lost and a later finish would
+        // build its recap from that incomplete list.
+        val port = Port()
+        val holder = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this)
+        holder.load()
+        holder.start()
+        holder.recordEntry("la-warotte", "La Warotte", VisitEntryKind.RIDE)
+        val finishedId = assertNotNull(port.session).id
+        holder.finish()
+        port.failEntries = true
+        holder.reopen(finishedId)
+        // The visit IS reopened (same session, ACTIVE), the journal
+        // read failed, and the state is NOT latched as loaded.
+        assertEquals(finishedId, holder.state.value.session?.id)
+        assertEquals(VisitSessionState.ACTIVE, holder.state.value.session?.state)
+        assertTrue(holder.state.value.failed)
+        assertFalse(holder.state.value.loaded)
+        assertEquals(0, holder.state.value.entryCount)
+        // The next load() retries the read and recovers the journal.
+        port.failEntries = false
+        holder.load()
+        assertTrue(holder.state.value.loaded)
+        assertFalse(holder.state.value.failed)
+        assertEquals(1, holder.state.value.entryCount)
+        assertEquals(1, holder.state.value.rideCount)
+        holder.close()
+    }
+
+    @Test fun reminderAppearsOnReentryAfterTheClockCrossesMidnight() = runTest {
+        // IMP-031 review: the app process survives the night with the
+        // visit still open. The first load reads today as the visit's
+        // own day (no reminder); when the user comes back the next
+        // day, a fresh load() — surface re-entry — re-reads the clock
+        // and the reminder appears, without any reload of the session
+        // and without closing anything.
+        val port = Port()
+        port.session = VisitSession(
+            "11111111-2222-3333-4444-555555555555", VisitTarget.park("le-fleury"),
+            VisitSessionState.ACTIVE, "2026-12-19", "Europe/Paris",
+            Instant.parse("2026-12-19T09:00:00Z"), Instant.parse("2026-12-19T09:00:00Z"),
+            startedAtUtc = Instant.parse("2026-12-19T09:00:00Z"))
+        val holder = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this)
+        holder.load()
+        assertEquals("2026-12-19", holder.state.value.todayLocalDate)
+        assertFalse(holder.state.value.forgottenVisitReminder)
+        // The clock crosses midnight; the process and holder survive.
+        port.now = Instant.parse("2026-12-20T12:00:00Z")
+        holder.load()
+        assertEquals("2026-12-20", holder.state.value.todayLocalDate)
+        assertTrue(holder.state.value.forgottenVisitReminder)
+        assertEquals(VisitSessionState.ACTIVE, holder.state.value.session?.state)
+        assertEquals(0, port.starts)
+        holder.close()
+    }
+
+    @Test fun failedCarnetReadAtLoadIsRetriedOnTheNextLoad() = runTest {
+        // IMP-031 review: the session recovery succeeds but the carnet
+        // read fails transiently at load — the logbook must stay
+        // retryable on the next load() instead of remaining invisible
+        // until process restart.
+        val port = Port()
+        port.session = VisitSession(
+            "11111111-2222-3333-4444-555555555555", VisitTarget.park("le-fleury"),
+            VisitSessionState.FINISHED, "2026-12-18", "Europe/Paris",
+            Instant.parse("2026-12-18T09:00:00Z"), Instant.parse("2026-12-18T18:00:00Z"),
+            startedAtUtc = Instant.parse("2026-12-18T09:00:00Z"),
+            finishedAtUtc = Instant.parse("2026-12-18T18:00:00Z"))
+        port.failCarnet = true
+        val holder = VisitSessionStateHolder(port, VisitTarget.park("le-fleury"), this)
+        holder.load()
+        assertTrue(holder.state.value.loaded)
+        assertTrue(holder.state.value.failed)
+        assertFalse(holder.state.value.carnetLoaded)
+        assertTrue(holder.state.value.carnet.isEmpty())
+        // Next surface entry: only the carnet read is retried, and the
+        // finished visit becomes consultable.
+        port.failCarnet = false
+        holder.load()
+        assertFalse(holder.state.value.failed)
+        assertTrue(holder.state.value.carnetLoaded)
+        assertEquals(listOf(port.session?.id), holder.state.value.carnet.map { it.id })
         holder.close()
     }
 

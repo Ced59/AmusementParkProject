@@ -30,6 +30,12 @@ internal data class VisitSessionUiState(
     /** Finished sessions of the local carnet (IMP-031, MOB-PASS-01),
      * most recently finished first, as last read from the port. */
     val carnet: List<VisitSession> = emptyList(),
+    /** Whether the carnet read has succeeded at least once on this
+     * holder (IMP-031 review): tracked separately from [loaded] so a
+     * transient carnet failure at load stays retryable on the next
+     * surface entry instead of hiding the logbook until process
+     * restart, while the recovered session itself is never re-read. */
+    val carnetLoaded: Boolean = false,
     /** The finished session whose journal is being consulted in the
      * carnet, with its entries in [carnetEntries]: read-only — a
      * finished journal is never corrected in place (IMP-030 rule kept);
