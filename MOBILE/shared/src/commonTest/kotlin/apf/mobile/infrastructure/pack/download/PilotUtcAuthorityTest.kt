@@ -47,6 +47,9 @@ class PilotUtcAuthorityTest {
             assertFails { PilotUtcAuthority.read(bytes, hash(bytes), pack) }
         }
         assertFails { DevPilotProvisioning.load("0.2.0") }
-        assertNotNull(DevPilotProvisioning.load("0.2.4"))
+        // Train 0.3 lot 4: provisioning material is pinned to the distributed
+        // build version; 0.3.0 loads, the previous 0.2.4 pin no longer does.
+        assertFails { DevPilotProvisioning.load("0.2.4") }
+        assertNotNull(DevPilotProvisioning.load("0.3.0"))
     }
 }

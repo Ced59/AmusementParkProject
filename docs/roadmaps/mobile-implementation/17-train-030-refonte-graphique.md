@@ -132,6 +132,54 @@ encre nuit fixe dans les deux thèmes) branché en un point unique de
 branchement futur (champ domaine + projection générée + chargeur
 d'images + décision droits/hors-ligne), qui fera l'objet d'un lot dédié.
 
+## Lot 4 — correctif provisioning pilote (27/12/2026)
+
+**Symptôme.** Sur les builds 0.3.0 recettés aux lots 1 et 2, toute la
+surface pilote a disparu de l'application : panneau des téléchargements,
+catalogue local du parc installé, démarrage et reprise de visite, carnet,
+et tableau de bord de visite sur l'Accueil. Le propriétaire ne retrouvait
+plus où démarrer une visite ni voir le rapport d'une visite terminée —
+seuls le catalogue public et les panneaux de test Dev restaient visibles.
+Les données de visite ne sont **pas** perdues : les sessions vivent dans
+leur propre base, indépendante du pack, et réapparaissent dès que la
+surface pilote se recompose.
+
+**Cause racine (prouvée dans le code).** Le matériel public de
+provisioning pilote embarqué à la Gate B (DEC-020,
+`DevPilotProvisioning.approvedMaterial()`) porte `"appVersion":"0.2.4"`
+dans ses trois documents (configuration, autorité UTC, autorité de
+retrait). `PilotApprovedConfiguration.read` exige une égalité stricte
+entre cette version et la version réelle du build, et chaque autorité
+exige la même version que la configuration. Le bump 0.3.0 du lot 1 n'a
+pas ré-épinglé le matériel : `DevPilotProvisioning.load("0.3.0")` échoue
+donc systématiquement, `rememberAndroidPilotDownloads` retombe à `null`
+en silence, et aucune surface pilote n'est composée.
+
+**Angle mort des recettes des lots 1 et 2.** Les recettes physiques des
+lots 1 et 2 ont validé le design (palette, navigation, écrans habillés)
+sans rouvrir la visite : la surface pilote était déjà invisible en
+0.3.0 et personne ne l'a remarqué, faute d'un point de contrôle
+« surface pilote présente » dans la grille de recette du train. Ce
+point est désormais acquis pour les lots suivants : toute recette d'un
+build dont la version change doit vérifier la présence du panneau des
+téléchargements et du catalogue local.
+
+**Correctif.** Dans `DevPilotProvisioning.approvedMaterial()` :
+`appVersion` passe de `0.2.4` à `0.3.0` dans les trois documents et les
+trois épingles (`configurationPin`, `utcAuthorityPin`,
+`withdrawalAuthorityPin`) sont recalculées — SHA-256 hexadécimal des
+octets exacts de chaque document, sans newline finale. Les octets du
+registry sont inchangés, donc le `registrySha256` porté par la
+configuration ne change pas. Aucune clé, aucun endpoint, aucun périmètre
+ne change : seuls la version et ses empreintes bougent. Le test
+`PilotUtcAuthorityTest` fige désormais le nouveau contrat :
+`load("0.3.0")` réussit, `load("0.2.4")` échoue. Version mobile
+conservée : **0.3.0** (correctif dans le train, aucun bump).
+
+**Suite.** Le lot 3 (visite accessible, PR #1594) sera réaligné sur ce
+correctif après son merge, puis re-recetté physiquement avec la surface
+pilote restaurée.
+
 ## Périmètre et suites
 
 Le lot 1 pose les **fondations** : chaque écran existant hérite
