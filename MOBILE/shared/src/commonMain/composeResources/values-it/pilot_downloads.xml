@@ -117,6 +117,7 @@
     <string name="pilot_plan_no_gps">Nessuna posizione GPS viene mai disegnata su una mappa non convalidata come georeferenziata.</string>
     <string name="visit_title">Visita locale</string>
     <string name="visit_start">Avvia la visita</string>
+    <string name="visit_home_install">Installa un parco per avviare una visita</string>
     <string name="visit_pause">Metti in pausa</string>
     <string name="visit_resume">Riprendi la visita</string>
     <string name="visit_finish">Termina la visita</string>

@@ -25,6 +25,7 @@ import apf.mobile.presentation.features.home.HomeScreen
 import apf.mobile.presentation.features.settings.AppearanceScreen
 import apf.mobile.presentation.features.visit.VisitDashboardPanel
 import apf.mobile.presentation.features.visit.VisitDashboardStateHolder
+import apf.mobile.presentation.features.visit.VisitHomePanel
 import apf.mobile.presentation.features.visit.VisitResumeBar
 import kotlinx.coroutines.flow.collect
 
@@ -193,6 +194,14 @@ internal fun ApfShell(
                         }, { navigate(Destination.EXPLORE) }) {
                             visitDashboard?.let { dashboard ->
                                 VisitDashboardPanel(dashboard) { navigate(Destination.ME) }
+                                // Train 0.3 lot 3: when no visit exists,
+                                // the dashboard renders nothing and the
+                                // entry panel takes the slot instead —
+                                // exactly one of the two is ever visible
+                                // (see visitHomeSection).
+                                VisitHomePanel(dashboard,
+                                    { navigate(Destination.ME) },
+                                    { navigate(Destination.EXPLORE) })
                             }
                         }
                         Destination.EXPLORE -> CatalogRoute(environment, version,

@@ -117,6 +117,7 @@
     <string name="pilot_plan_no_gps">Nunca é desenhada uma posição GPS num mapa não validado como georreferenciado.</string>
     <string name="visit_title">Visita local</string>
     <string name="visit_start">Iniciar a visita</string>
+    <string name="visit_home_install">Instala um parque para iniciar uma visita</string>
     <string name="visit_pause">Pausar</string>
     <string name="visit_resume">Retomar a visita</string>
     <string name="visit_finish">Terminar a visita</string>

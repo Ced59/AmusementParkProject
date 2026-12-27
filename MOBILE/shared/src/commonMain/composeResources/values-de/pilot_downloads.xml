@@ -117,6 +117,7 @@
     <string name="pilot_plan_no_gps">Auf einem nicht als georeferenziert validierten Plan wird nie eine GPS-Position gezeichnet.</string>
     <string name="visit_title">Lokaler Besuch</string>
     <string name="visit_start">Besuch starten</string>
+    <string name="visit_home_install">Installiere einen Park, um einen Besuch zu starten</string>
     <string name="visit_pause">Pausieren</string>
     <string name="visit_resume">Besuch fortsetzen</string>
     <string name="visit_finish">Besuch beenden</string>

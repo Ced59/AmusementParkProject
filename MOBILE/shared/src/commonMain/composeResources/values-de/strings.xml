@@ -30,7 +30,6 @@
     <string name="nav_passport">Pass</string>
     <string name="nav_me">Ich</string>
     <string name="nav_soon">%1$s · Demnächst</string>
-    <string name="soon_label">Demnächst</string>
     <string name="home_title">Freizeitparks entdecken</string>
     <string name="appearance">Erscheinungsbild</string>
     <string name="theme_system">Systemeinstellung</string>
@@ -40,7 +39,6 @@
     <string name="local_intro">Nutze die App ohne Konto. Einstellungen und anonyme Identität bleiben auf diesem Gerät.</string>
     <string name="system_language">Die Sprache folgt dem Gerät. Nicht unterstützte Sprachen verwenden Englisch.</string>
     <string name="continue_anonymous">Ohne Konto fortfahren</string>
-    <string name="upcoming">Demnächst</string>
     <string name="privacy">Datenschutz</string>
     <string name="retry">Erneut versuchen</string>
     <string name="rate_limit">Zu viele Anfragen. Versuche es später erneut.</string>
