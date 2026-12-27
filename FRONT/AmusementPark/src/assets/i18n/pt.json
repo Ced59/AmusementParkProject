@@ -8405,7 +8405,8 @@
         "subtitle": "Encontra atrações, espetáculos, restaurantes, lojas e outros pontos de interesse geolocalizados deste parque, depois filtra o mapa por zona ou categoria.",
         "categoriesTitle": "Categorias",
         "emptyTitle": "Nenhum ponto de interesse geolocalizado",
-        "emptyMessage": "Nenhum ponto de interesse geolocalizado corresponde neste momento aos filtros selecionados."
+        "emptyMessage": "Nenhum ponto de interesse geolocalizado corresponde neste momento aos filtros selecionados.",
+        "noGeolocatedMessage": "Nenhum ponto de interesse deste parque está geolocalizado ainda."
       },
       "comingSoon": {
         "badge": "Em breve",

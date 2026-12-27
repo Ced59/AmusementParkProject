@@ -121,7 +121,8 @@
         "subtitle": "Znajdź geolokalizowane atrakcje, pokazy, restauracje, sklepy i inne punkty zainteresowania w tym parku, a potem filtruj mapę według strefy lub kategorii.",
         "categoriesTitle": "Kategorie",
         "emptyTitle": "Brak geolokalizowanego ciekawego miejsca",
-        "emptyMessage": "Żadne geolokalizowane ciekawe miejsce nie pasuje obecnie do wybranych filtrów."
+        "emptyMessage": "Żadne geolokalizowane ciekawe miejsce nie pasuje obecnie do wybranych filtrów.",
+        "noGeolocatedMessage": "Żadne ciekawe miejsce w tym parku nie jest jeszcze geolokalizowane."
       },
       "comingSoon": {
         "badge": "Wkrótce",

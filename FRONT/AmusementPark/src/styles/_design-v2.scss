@@ -4970,6 +4970,34 @@ body.design-v2 .park-map-page .app-map-slot__placeholder {
   color: var(--v2-text-muted);
 }
 
+// Lot 6.2.6: the items page map slot kept the v1 map green
+// (--app-map) behind its map; it takes the same slot skin as the
+// zone and park map pages. The item detail location slot takes the
+// park location card treatment of lot 3.
+body.design-v2 .park-items-page .app-map-slot {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-items-page .app-map-slot__placeholder {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-item-detail .app-map-slot {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  overflow: hidden;
+}
+
+body.design-v2 .park-item-detail .app-map-slot__placeholder {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text-muted);
+}
+
 // Item cards (shared component, also on the item detail page of
 // lot 5): ticket cards scoped to the items and zone pages of this lot.
 body.design-v2 .park-items-page .ui-item-card,

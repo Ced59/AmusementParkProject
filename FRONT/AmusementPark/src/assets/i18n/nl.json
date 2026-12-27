@@ -8405,7 +8405,8 @@
         "subtitle": "Vind geolokaliseerde attracties, shows, restaurants, winkels en andere aandachtspunten in dit park en filter de kaart op zone of categorie.",
         "categoriesTitle": "Categorieën",
         "emptyTitle": "Geen geolokaliseerde bezienswaardigheid",
-        "emptyMessage": "Geen geolokaliseerde bezienswaardigheid past momenteel bij de gekozen filters."
+        "emptyMessage": "Geen geolokaliseerde bezienswaardigheid past momenteel bij de gekozen filters.",
+        "noGeolocatedMessage": "Nog geen enkele bezienswaardigheid van dit park is gegeolokaliseerd."
       },
       "comingSoon": {
         "badge": "Binnenkort",

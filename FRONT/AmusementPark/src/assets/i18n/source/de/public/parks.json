@@ -121,7 +121,8 @@
         "subtitle": "Finde geolokalisierte Attraktionen, Shows, Restaurants, Shops und weitere interessante Punkte dieses Parks und filtere die Karte nach Bereich oder Kategorie.",
         "categoriesTitle": "Kategorien",
         "emptyTitle": "Keine geolokalisierte Sehenswürdigkeit",
-        "emptyMessage": "Keine geolokalisierte Sehenswürdigkeit passt derzeit zu den ausgewählten Filtern."
+        "emptyMessage": "Keine geolokalisierte Sehenswürdigkeit passt derzeit zu den ausgewählten Filtern.",
+        "noGeolocatedMessage": "Noch keine Sehenswürdigkeit dieses Parks ist geolokalisiert."
       },
       "comingSoon": {
         "badge": "Demnächst",

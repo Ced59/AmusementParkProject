@@ -8405,7 +8405,8 @@
         "subtitle": "Retrouve les attractions, spectacles, restaurants, boutiques et autres points d'intérêt géolocalisés de ce parc, puis filtre la carte par zone ou catégorie.",
         "categoriesTitle": "Catégories",
         "emptyTitle": "Aucun point d’intérêt géolocalisé",
-        "emptyMessage": "Aucun point d’intérêt géolocalisé ne correspond actuellement aux filtres sélectionnés."
+        "emptyMessage": "Aucun point d’intérêt géolocalisé ne correspond actuellement aux filtres sélectionnés.",
+        "noGeolocatedMessage": "Aucun point d’intérêt de ce parc n’est géolocalisé pour le moment."
       },
       "comingSoon": {
         "badge": "Bientôt",
