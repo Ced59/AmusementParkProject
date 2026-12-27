@@ -25,20 +25,20 @@
       "detailsAction": "Warum dieser Status?",
       "levels": { "noEvidence": "Keine Datengrundlage", "insufficient": "Unzureichende Daten", "provisional": "Vorläufiger Trend", "eligible": "Zulässig", "established": "Gefestigt", "strongEvidence": "Starke Datengrundlage", "excluded": "Ausgeschlossen" },
       "messages": {
-        "noEvidence": { "one": "Noch hat keine einzelne Person diesen Ort bewertet. Weder ein Durchschnitt noch ein Rang gelten als gefestigt.", "other": "Noch hat keine einzelne Person diesen Ort bewertet. Weder ein Durchschnitt noch ein Rang gelten als gefestigt." },
-        "insufficient": { "one": "{{count}} Person hat diesen Ort bewertet. Der aktuelle Durchschnitt bleibt sichtbar, für die Rangliste sind jedoch {{threshold}} einzelne Beitragende nötig.", "other": "{{count}} Personen haben diesen Ort bewertet. Der aktuelle Durchschnitt bleibt sichtbar, für die Rangliste sind jedoch {{threshold}} einzelne Beitragende nötig." },
+        "noEvidence": { "one": "Noch hat keine einzelne Person diese Sehenswürdigkeit bewertet. Weder ein Durchschnitt noch ein Rang gelten als gefestigt.", "other": "Noch hat keine einzelne Person diese Sehenswürdigkeit bewertet. Weder ein Durchschnitt noch ein Rang gelten als gefestigt." },
+        "insufficient": { "one": "{{count}} Person hat diese Sehenswürdigkeit bewertet. Der aktuelle Durchschnitt bleibt sichtbar, für die Rangliste sind jedoch {{threshold}} einzelne Beitragende nötig.", "other": "{{count}} Personen haben diese Sehenswürdigkeit bewertet. Der aktuelle Durchschnitt bleibt sichtbar, für die Rangliste sind jedoch {{threshold}} einzelne Beitragende nötig." },
         "provisional": { "one": "Vorläufiger Trend: {{count}} einzelne beitragende Person von {{threshold}}, die für die Rangliste nötig sind.", "other": "Vorläufiger Trend: {{count}} einzelne Beitragende von {{threshold}}, die für die Rangliste nötig sind." },
-        "insufficientWithoutThreshold": { "one": "{{count}} Person hat diesen Ort bewertet, die Stichprobe reicht aber noch nicht aus. Die genaue Schwelle für die Rangliste ist derzeit nicht verfügbar.", "other": "{{count}} Personen haben diesen Ort bewertet, die Stichprobe reicht aber noch nicht aus. Die genaue Schwelle für die Rangliste ist derzeit nicht verfügbar." },
+        "insufficientWithoutThreshold": { "one": "{{count}} Person hat diese Sehenswürdigkeit bewertet, die Stichprobe reicht aber noch nicht aus. Die genaue Schwelle für die Rangliste ist derzeit nicht verfügbar.", "other": "{{count}} Personen haben diese Sehenswürdigkeit bewertet, die Stichprobe reicht aber noch nicht aus. Die genaue Schwelle für die Rangliste ist derzeit nicht verfügbar." },
         "provisionalWithoutThreshold": { "one": "Der Trend bleibt mit {{count}} einzelnen beitragenden Person vorläufig. Die genaue Schwelle für die Rangliste ist derzeit nicht verfügbar.", "other": "Der Trend bleibt mit {{count}} einzelnen Beitragenden vorläufig. Die genaue Schwelle für die Rangliste ist derzeit nicht verfügbar." },
-        "parkDirectProvisional": { "one": "Vorläufiger Parktrend: {{count}} Person hat den Park direkt bewertet. Bewertungen seiner Orte ergänzen die Datengrundlage, ersetzen aber nicht die nötigen direkten Parkbewertungen.", "other": "Vorläufiger Parktrend: {{count}} Personen haben den Park direkt bewertet. Bewertungen seiner Orte ergänzen die Datengrundlage, ersetzen aber nicht die nötigen direkten Parkbewertungen." },
+        "parkDirectProvisional": { "one": "Vorläufiger Parktrend: {{count}} Person hat den Park direkt bewertet. Bewertungen seiner Sehenswürdigkeiten ergänzen die Datengrundlage, ersetzen aber nicht die nötigen direkten Parkbewertungen.", "other": "Vorläufiger Parktrend: {{count}} Personen haben den Park direkt bewertet. Bewertungen seiner Sehenswürdigkeiten ergänzen die Datengrundlage, ersetzen aber nicht die nötigen direkten Parkbewertungen." },
         "ranked": { "one": "Rang {{rank}} nach Methode {{version}}, gestützt auf {{count}} einzelne beitragende Person.", "other": "Rang {{rank}} nach Methode {{version}}, gestützt auf {{count}} einzelne Beitragende." },
         "eligibleWithoutRank": { "one": "Die Einzelschwelle ist mit {{count}} beitragenden Person erreicht, für diese Auswahl wird aber kein Hauptrang veröffentlicht.", "other": "Die Einzelschwelle ist mit {{count}} Beitragenden erreicht, für diese Auswahl wird aber kein Hauptrang veröffentlicht." },
         "excluded": { "one": "Dieses Ziel ist von der aktuellen Rangliste ausgeschlossen. Sein historischer Durchschnitt kann als hilfreicher Kontext sichtbar bleiben.", "other": "Dieses Ziel ist von der aktuellen Rangliste ausgeschlossen. Sein historischer Durchschnitt kann als hilfreicher Kontext sichtbar bleiben." }
       },
       "facts": { "uniqueContributors": "Einzelne Beitragende", "observations": "Berücksichtigte Bewertungen", "parkObservations": "Als Evidenz berücksichtigte Bewertungen", "nextEvidenceThreshold": "Nächste Evidenzstufe" },
-      "composition": { "title": "Datengrundlage des Parks", "directContributors": "Beitragende zum Park", "itemContributors": "Beitragende zu Orten", "eligibleItems": "Zulässige Orte", "eligibleCategories": "Zulässige Kategorien" },
+      "composition": { "title": "Datengrundlage des Parks", "directContributors": "Beitragende zum Park", "itemContributors": "Beitragende zu Sehenswürdigkeiten", "eligibleItems": "Zulässige Sehenswürdigkeiten", "eligibleCategories": "Zulässige Kategorien" },
       "reasonLabel": "Grund:",
-      "reasons": { "noRatings": "keine berücksichtigte Bewertung", "tooFewUniqueContributors": "noch nicht genug einzelne Beitragende", "tooFewComparableEntries": "nicht genug vergleichbare Einträge in dieser Auswahl", "insufficientItemCoverage": "nicht genug zulässige Orte", "insufficientCategoryCoverage": "nicht genug abgedeckte Kategorien", "targetUnavailable": "Ziel in der aktuellen Rangliste nicht verfügbar", "targetExcluded": "Ziel durch eine kontrollierte Entscheidung ausgeschlossen", "aggregateIntegrityFailure": "Integritätsprüfung des Aggregats nicht erfüllt", "unsupportedComposition": "nicht unterstützte Parkzusammensetzung" }
+      "reasons": { "noRatings": "keine berücksichtigte Bewertung", "tooFewUniqueContributors": "noch nicht genug einzelne Beitragende", "tooFewComparableEntries": "nicht genug vergleichbare Einträge in dieser Auswahl", "insufficientItemCoverage": "nicht genug zulässige Sehenswürdigkeiten", "insufficientCategoryCoverage": "nicht genug abgedeckte Kategorien", "targetUnavailable": "Ziel in der aktuellen Rangliste nicht verfügbar", "targetExcluded": "Ziel durch eine kontrollierte Entscheidung ausgeschlossen", "aggregateIntegrityFailure": "Integritätsprüfung des Aggregats nicht erfüllt", "unsupportedComposition": "nicht unterstützte Parkzusammensetzung" }
     },
     "tree": {
       "detailAction": "Details ansehen",
@@ -49,11 +49,11 @@
     "profile": {
       "kicker": "Meine Rangliste",
       "title": "Deine persönliche Rangliste",
-      "subtitle": "Ordne deine bewerteten Parks und Orte nach deinen eigenen Vorlieben.",
-      "unavailable": { "park": "Park nicht verfügbar", "target": "Ort nicht verfügbar" },
+      "subtitle": "Ordne deine bewerteten Parks und Sehenswürdigkeiten nach deinen eigenen Vorlieben.",
+      "unavailable": { "park": "Park nicht verfügbar", "target": "Sehenswürdigkeit nicht verfügbar" },
       "loading": "Deine Rangliste wird geladen...",
       "emptyTitle": "Noch keine Bewertung",
-      "emptyText": "Bewerte einen Park oder Ort, um deine persönliche Ansicht zu starten.",
+      "emptyText": "Bewerte einen Park oder eine Sehenswürdigkeit, um deine persönliche Ansicht zu starten.",
       "stats": {
         "total": "Bewertungen",
         "average": "Dein Durchschnitt",
@@ -71,21 +71,21 @@
       "insightsSubtitle": "Vergleiche deine Durchschnittswerte nach Park und Kategorie.",
       "searchLabel": "Deine Rangliste durchsuchen",
       "searchPlaceholder": "Park in deiner Rangliste finden",
-      "parkItemSearchPlaceholder": "Ort oder zugehörigen Park finden",
+      "parkItemSearchPlaceholder": "Sehenswürdigkeit oder zugehörigen Park finden",
       "yourRatingLabel": "Deine Bewertung",
       "searchAction": "Suchen",
       "clearSearch": "Suche löschen",
       "ratingCount": { "one": "{{count}} Bewertung", "few": "{{count}} Bewertungen", "many": "{{count}} Bewertungen", "other": "{{count}} Bewertungen" },
       "loadMore": "Mehr Bewertungen laden",
       "loadingMore": "Parks werden geladen...",
-      "loadMoreItems": "Mehr Orte laden",
-      "loadingMoreItems": "Orte werden geladen..."
+      "loadMoreItems": "Mehr Sehenswürdigkeiten laden",
+      "loadingMoreItems": "Sehenswürdigkeiten werden geladen..."
     },
     "rankings": {
       "kicker": "Besucherfavoriten",
       "title": "Ranglisten",
-      "subtitle": "Entdecke Parks und Orte, die von Besuchern dauerhaft geschätzt werden.",
-      "reliableHint": "Die Reihenfolge bevorzugt Orte, die langfristig gut bewertet bleiben.",
+      "subtitle": "Entdecke Parks und Sehenswürdigkeiten, die von Besuchern dauerhaft geschätzt werden.",
+      "reliableHint": "Die Reihenfolge bevorzugt Sehenswürdigkeiten, die langfristig gut bewertet bleiben.",
       "loading": "Ranglisten werden geladen...",
       "empty": "Noch ist keine Rangliste verfügbar.",
       "parkFallback": "Park",
@@ -117,18 +117,18 @@
       "scoreAria": "Bewertung {{value}} von 5",
       "rankingScore": "Aggregierter Ranglistenwert",
       "parkSignal": "Direkte Parkbewertung",
-      "itemsSignal": "Durchschnitt aller Orte",
+      "itemsSignal": "Durchschnitt aller Sehenswürdigkeiten",
       "attractionTypeLabel": "Attraktionstyp",
       "allAttractionTypes": "Alle Attraktionstypen",
       "searchLabel": "Rangliste durchsuchen",
       "searchPlaceholder": "Park in der Rangliste finden",
-      "parkItemSearchPlaceholder": "Ort oder zugehörigen Park finden",
+      "parkItemSearchPlaceholder": "Sehenswürdigkeit oder zugehörigen Park finden",
       "searchAction": "Suchen",
       "clearSearch": "Suche löschen",
       "loadMore": "Mehr Parks laden",
       "loadingMore": "Parks werden geladen...",
-      "loadMoreItems": "Mehr Orte laden",
-      "loadingMoreItems": "Orte werden geladen..."
+      "loadMoreItems": "Mehr Sehenswürdigkeiten laden",
+      "loadingMoreItems": "Sehenswürdigkeiten werden geladen..."
     },
     "methodology": {
       "actions": { "rankings": "Methode verstehen", "ratingZone": "So beeinflusst diese Bewertung die Rangliste" },
@@ -140,10 +140,10 @@
       "contributors": { "title": "Beitragende und Beobachtungen", "text": "Ein eindeutiger Beitragender ist ein eigenes Konto mit einer berücksichtigten Bewertung. Eine Beobachtung ist eine gespeicherte Bewertung; die Evidenzschwellen beruhen auf eindeutigen Personen, nicht auf rein technischem Volumen." },
       "scale": { "title": "Bewertungsskala", "text": "Bewertungen reichen von {{minimum}} bis {{maximum}} in Schritten von {{step}}. Der Rohdurchschnitt bleibt sichtbar, die Rangliste nutzt jedoch einen stabilisierten Wert." },
       "bayesian": { "title": "Warum ein bayesscher Wert?", "simple": "Bei wenigen Bewertungen wird ein Ziel zum Referenzmittel {{priorMean}} hingezogen, mit einem Anfangsgewicht von {{priorWeight}} Bewertungen. Mit mehr echten Beiträgen nimmt dieser Einfluss ab.", "formulaAccessible": "Der Wert ist der Durchschnitt mal Anzahl der Bewertungen plus Referenzmittel {{priorMean}} mal Gewicht {{priorWeight}}, geteilt durch Anzahl der Bewertungen plus dieses Gewicht." },
-      "parkScore": { "title": "Zusammengesetzter Parkwert", "text": "Bei ausreichender Evidenz stammen {{directWeight}} % aus direkten Parkbewertungen und {{itemWeight}} % aus Bewertungen der Orte. Kategorien werden gleich gewichtet. Nötig sind {{itemMinimum}} zulässige Orte in {{categoryMinimum}} Kategorien mit jeweils mindestens {{perCategoryMinimum}} Orten." },
+      "parkScore": { "title": "Zusammengesetzter Parkwert", "text": "Bei ausreichender Evidenz stammen {{directWeight}} % aus direkten Parkbewertungen und {{itemWeight}} % aus Bewertungen der Sehenswürdigkeiten. Kategorien werden gleich gewichtet. Nötig sind {{itemMinimum}} zulässige Sehenswürdigkeiten in {{categoryMinimum}} Kategorien mit jeweils mindestens {{perCategoryMinimum}} Sehenswürdigkeiten." },
         "evidence": { "title": "Evidenzstufen und Schwellen", "text": "Die Stufe steht immer beim Wert und erklärt die Stichprobenstärke auch ohne die Badge-Farbe.", "tableLabel": "Scrollbare Tabelle der Evidenzstufen", "level": "Stufe", "contributors": "Eindeutige Beitragende", "rankingEffect": "Auswirkung", "provisional": "Vorläufig", "eligible": "Zulässig", "established": "Etabliert", "strong": "Starke Evidenz", "provisionalEffect": "Wert sichtbar, aber kein Hauptrang", "eligibleEffect": "Kann in die Hauptrangliste", "establishedEffect": "Gefestigte Stichprobe", "strongEffect": "Sehr robuste Stichprobe", "publication": "Eine Hauptrangliste erscheint erst mit mindestens {{minimumEntries}} zulässigen Einträgen. Unter der vorläufigen Schwelle reicht die Evidenz nicht aus.", "rolloutActive": "Regeln jetzt aktiv: Veröffentlichte Ranglisten wenden diese Schwellen an und blenden Ränge bei unzureichender Evidenz aus." },
       "ties": { "title": "Gleichstände", "text": "Werte mit weniger als {{epsilon}} Abstand sind gleich. Es gilt die Wettbewerbsrangfolge: Nach zwei ersten Plätzen folgt Platz drei." },
-      "lifecycle": { "title": "Schließungen und Lebenszyklus", "text": "Nur öffentliche, aktuell betriebene Parks und Orte zählen zur aktuellen Rangliste. Historische Bewertungen können sichtbar bleiben, erzeugen aber keinen aktuellen Rang." },
+      "lifecycle": { "title": "Schließungen und Lebenszyklus", "text": "Nur öffentliche, aktuell betriebene Parks und Sehenswürdigkeiten zählen zur aktuellen Rangliste. Historische Bewertungen können sichtbar bleiben, erzeugen aber keinen aktuellen Rang." },
       "moderation": { "title": "Moderation und Ausschlüsse", "text": "Ungültige, doppelte oder einem ausgeschlossenen Ziel zugeordnete Bewertungen zählen nicht. Integritätsprüfungen können einen Rang zurückhalten, statt ein fragliches Ergebnis zu veröffentlichen." },
       "recalculation": { "title": "Wann neu berechnet wird", "text": "Nach relevanten Änderungen an Bewertungen oder öffentlichem Status werden Ergebnisse neu berechnet. Nur eine vollständige, konsistente Veröffentlichung ersetzt die vorige." },
       "history": { "title": "Methodik-Verlauf", "intro": "Jede Version fixiert ihre Parameter, damit Ergebnisse dauerhaft erklärbar bleiben.", "reason": "Grund", "effect": "Erwartete Wirkung", "previous": "Vorige Version", "none": "Erste Version", "recomputation": "Bei einer neuen Methodik können Daten neu berechnet werden. Eine Position kann sich daher auch ohne neue Bewertung ändern." },
@@ -152,7 +152,7 @@
     },
     "targetTypes": {
       "Park": "Parks",
-      "ParkItem": "Orte"
+      "ParkItem": "Sehenswürdigkeiten"
     },
     "categories": {
       "Attraction": "Attraktionen",
@@ -163,7 +163,7 @@
       "Shop": "Shops",
       "Service": "Services",
       "Transport": "Transport",
-      "Other": "Weitere Orte"
+      "Other": "Weitere Sehenswürdigkeiten"
     },
     "share": {
       "manage": {

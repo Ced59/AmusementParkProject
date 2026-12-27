@@ -25,20 +25,20 @@
       "detailsAction": "Why this status?",
       "levels": { "noEvidence": "No evidence", "insufficient": "Insufficient data", "provisional": "Provisional trend", "eligible": "Eligible", "established": "Established", "strongEvidence": "Strong evidence", "excluded": "Excluded" },
       "messages": {
-        "noEvidence": { "one": "No unique contributor has rated this place yet. Neither an average nor a rank is treated as established.", "other": "No unique contributor has rated this place yet. Neither an average nor a rank is treated as established." },
-        "insufficient": { "one": "{{count}} person has rated this place. The current average remains visible, but {{threshold}} unique contributors are required to enter the ranking.", "other": "{{count}} people have rated this place. The current average remains visible, but {{threshold}} unique contributors are required to enter the ranking." },
+        "noEvidence": { "one": "No unique contributor has rated this point of interest yet. Neither an average nor a rank is treated as established.", "other": "No unique contributor has rated this point of interest yet. Neither an average nor a rank is treated as established." },
+        "insufficient": { "one": "{{count}} person has rated this point of interest. The current average remains visible, but {{threshold}} unique contributors are required to enter the ranking.", "other": "{{count}} people have rated this point of interest. The current average remains visible, but {{threshold}} unique contributors are required to enter the ranking." },
         "provisional": { "one": "Provisional trend: {{count}} unique contributor out of the {{threshold}} required for the ranking.", "other": "Provisional trend: {{count}} unique contributors out of the {{threshold}} required for the ranking." },
-        "insufficientWithoutThreshold": { "one": "{{count}} person has rated this place, but the sample remains insufficient. The exact ranking threshold is currently unavailable.", "other": "{{count}} people have rated this place, but the sample remains insufficient. The exact ranking threshold is currently unavailable." },
+        "insufficientWithoutThreshold": { "one": "{{count}} person has rated this point of interest, but the sample remains insufficient. The exact ranking threshold is currently unavailable.", "other": "{{count}} people have rated this point of interest, but the sample remains insufficient. The exact ranking threshold is currently unavailable." },
         "provisionalWithoutThreshold": { "one": "The trend remains provisional with {{count}} unique contributor. The exact ranking threshold is currently unavailable.", "other": "The trend remains provisional with {{count}} unique contributors. The exact ranking threshold is currently unavailable." },
-        "parkDirectProvisional": { "one": "Provisional park trend: {{count}} person has rated the park directly. Ratings of its places add evidence, but do not replace the required direct park ratings.", "other": "Provisional park trend: {{count}} people have rated the park directly. Ratings of its places add evidence, but do not replace the required direct park ratings." },
+        "parkDirectProvisional": { "one": "Provisional park trend: {{count}} person has rated the park directly. Ratings of its points of interest add evidence, but do not replace the required direct park ratings.", "other": "Provisional park trend: {{count}} people have rated the park directly. Ratings of its points of interest add evidence, but do not replace the required direct park ratings." },
         "ranked": { "one": "Ranked No. {{rank}} under methodology {{version}}, with {{count}} unique contributor.", "other": "Ranked No. {{rank}} under methodology {{version}}, with {{count}} unique contributors." },
         "eligibleWithoutRank": { "one": "The individual threshold is met with {{count}} unique contributor, but no main rank is published for this selection.", "other": "The individual threshold is met with {{count}} unique contributors, but no main rank is published for this selection." },
         "excluded": { "one": "This target is excluded from the current ranking. Its historical average may remain visible when it provides useful context.", "other": "This target is excluded from the current ranking. Its historical average may remain visible when it provides useful context." }
       },
       "facts": { "uniqueContributors": "Unique contributors", "observations": "Retained ratings", "parkObservations": "Ratings retained as evidence", "nextEvidenceThreshold": "Next evidence level" },
-      "composition": { "title": "Park evidence composition", "directContributors": "Park contributors", "itemContributors": "Place contributors", "eligibleItems": "Eligible places", "eligibleCategories": "Eligible categories" },
+      "composition": { "title": "Park evidence composition", "directContributors": "Park contributors", "itemContributors": "Point of interest contributors", "eligibleItems": "Eligible points of interest", "eligibleCategories": "Eligible categories" },
       "reasonLabel": "Why:",
-      "reasons": { "noRatings": "no retained rating", "tooFewUniqueContributors": "not enough unique contributors yet", "tooFewComparableEntries": "not enough comparable entries in this selection", "insufficientItemCoverage": "not enough eligible places", "insufficientCategoryCoverage": "not enough categories covered", "targetUnavailable": "target unavailable in the current ranking", "targetExcluded": "target excluded by a controlled decision", "aggregateIntegrityFailure": "aggregate integrity check not satisfied", "unsupportedComposition": "unsupported park composition" }
+      "reasons": { "noRatings": "no retained rating", "tooFewUniqueContributors": "not enough unique contributors yet", "tooFewComparableEntries": "not enough comparable entries in this selection", "insufficientItemCoverage": "not enough eligible points of interest", "insufficientCategoryCoverage": "not enough categories covered", "targetUnavailable": "target unavailable in the current ranking", "targetExcluded": "target excluded by a controlled decision", "aggregateIntegrityFailure": "aggregate integrity check not satisfied", "unsupportedComposition": "unsupported park composition" }
     },
     "tree": {
       "detailAction": "View detail",
@@ -49,11 +49,11 @@
     "profile": {
       "kicker": "My ranking",
       "title": "Your personal ranking",
-      "subtitle": "Rank the parks and places you rated according to your own preferences.",
-      "unavailable": { "park": "Park unavailable", "target": "Place unavailable" },
+      "subtitle": "Rank the parks and points of interest you rated according to your own preferences.",
+      "unavailable": { "park": "Park unavailable", "target": "Point of interest unavailable" },
       "loading": "Loading your ranking...",
       "emptyTitle": "No rating yet",
-      "emptyText": "Rate a park or a place to start building your personal view.",
+      "emptyText": "Rate a park or a point of interest to start building your personal view.",
       "stats": {
         "total": "Ratings",
         "average": "Your average",
@@ -71,21 +71,21 @@
       "insightsSubtitle": "Compare your averages by park and category.",
       "searchLabel": "Search your ranking",
       "searchPlaceholder": "Find a park in your ranking",
-      "parkItemSearchPlaceholder": "Find a place or its park",
+      "parkItemSearchPlaceholder": "Find a point of interest or its park",
       "yourRatingLabel": "Your rating",
       "searchAction": "Search",
       "clearSearch": "Clear search",
       "ratingCount": { "one": "{{count}} rating", "few": "{{count}} ratings", "many": "{{count}} ratings", "other": "{{count}} ratings" },
       "loadMore": "Load more ratings",
       "loadingMore": "Loading parks...",
-      "loadMoreItems": "Load more places",
-      "loadingMoreItems": "Loading places..."
+      "loadMoreItems": "Load more points of interest",
+      "loadingMoreItems": "Loading points of interest..."
     },
     "rankings": {
       "kicker": "Community favorites",
       "title": "Rankings",
-      "subtitle": "Discover the parks and places most consistently appreciated by visitors.",
-      "reliableHint": "The order favors places that stay well rated over time.",
+      "subtitle": "Discover the parks and points of interest most consistently appreciated by visitors.",
+      "reliableHint": "The order favors points of interest that stay well rated over time.",
       "loading": "Loading rankings...",
       "empty": "No ranking is available yet.",
       "parkFallback": "Park",
@@ -113,22 +113,22 @@
         "hotels": "Hotels",
         "services": "Services"
       },
-      "calculationHint": "The aggregated score balances direct park ratings with ratings across its different place categories. Each average shows the number of raw ratings included.",
+      "calculationHint": "The aggregated score balances direct park ratings with ratings across its different point of interest categories. Each average shows the number of raw ratings included.",
       "scoreAria": "Rating {{value}} out of 5",
       "rankingScore": "Aggregated ranking score",
       "parkSignal": "Direct park rating",
-      "itemsSignal": "Average for all places",
+      "itemsSignal": "Average for all points of interest",
       "attractionTypeLabel": "Attraction type",
       "allAttractionTypes": "All attraction types",
       "searchLabel": "Search the ranking",
       "searchPlaceholder": "Find a park in the ranking",
-      "parkItemSearchPlaceholder": "Find a place or its park",
+      "parkItemSearchPlaceholder": "Find a point of interest or its park",
       "searchAction": "Search",
       "clearSearch": "Clear search",
       "loadMore": "Load more parks",
       "loadingMore": "Loading parks...",
-      "loadMoreItems": "Load more places",
-      "loadingMoreItems": "Loading places..."
+      "loadMoreItems": "Load more points of interest",
+      "loadingMoreItems": "Loading points of interest..."
     },
     "methodology": {
       "actions": { "rankings": "Understand the method", "ratingZone": "How this rating affects the ranking" },
@@ -152,12 +152,12 @@
       "contributors": { "title": "Contributors and observations", "text": "A unique contributor is one distinct account with a retained rating. An observation is one recorded rating: evidence thresholds use unique contributors, not a merely technical volume." },
       "scale": { "title": "Rating scale", "text": "Each visitor rates from {{minimum}} to {{maximum}} in steps of {{step}}. The raw average remains visible, while the ranking uses a stabilised score." },
       "bayesian": { "title": "Why use a Bayesian score?", "simple": "A target with few ratings is pulled towards a reference mean of {{priorMean}}, with an initial weight equivalent to {{priorWeight}} ratings. That reference matters less as real contributions grow.", "formulaAccessible": "The score is the average multiplied by the rating count plus the reference mean {{priorMean}} multiplied by its weight {{priorWeight}}, divided by the rating count plus that weight." },
-      "parkScore": { "title": "A park’s composite score", "text": "When evidence is sufficient, the score combines {{directWeight}}% direct park ratings and {{itemWeight}}% ratings for its places. Place categories are balanced equally. At least {{itemMinimum}} eligible places are required across {{categoryMinimum}} categories, each containing at least {{perCategoryMinimum}} places." },
+      "parkScore": { "title": "A park’s composite score", "text": "When evidence is sufficient, the score combines {{directWeight}}% direct park ratings and {{itemWeight}}% ratings for its points of interest. Point of interest categories are balanced equally. At least {{itemMinimum}} eligible points of interest are required across {{categoryMinimum}} categories, each containing at least {{perCategoryMinimum}} points of interest." },
       "evidence": {
         "title": "Evidence thresholds and levels", "text": "The evidence level always accompanies the score: its wording explains sample strength without relying on badge colour.", "tableLabel": "Scrollable table of evidence levels", "level": "Level", "contributors": "Unique contributors", "rankingEffect": "Ranking effect", "provisional": "Provisional", "eligible": "Eligible", "established": "Established", "strong": "Strong evidence", "provisionalEffect": "Score can be shown, but no main rank", "eligibleEffect": "Can join the main ranking", "establishedEffect": "Consolidated sample", "strongEffect": "Highly robust sample", "publication": "A main ranking is published only with at least {{minimumEntries}} eligible entries. Below the provisional threshold, evidence remains insufficient.", "rolloutActive": "Rules now active: published rankings apply these thresholds and withhold ranks when evidence remains insufficient."
       },
       "ties": { "title": "Ties", "text": "Two scores less than {{epsilon}} apart are tied. Competition ranking is used: after two No. 1 positions, the next position is No. 3." },
-      "lifecycle": { "title": "Closures and lifecycle", "text": "Only public parks and places currently operating enter the current ranking. Historical ratings can remain available when useful, without producing a current rank." },
+      "lifecycle": { "title": "Closures and lifecycle", "text": "Only public parks and points of interest currently operating enter the current ranking. Historical ratings can remain available when useful, without producing a current rank." },
       "moderation": { "title": "Moderation and exclusions", "text": "Invalid or duplicate ratings and ratings attached to an excluded target do not count. Integrity checks can withhold a rank instead of publishing a doubtful result." },
       "recalculation": { "title": "When positions are recalculated", "text": "Results are recalculated after a relevant change to ratings or a target’s public status. A complete, coherent publication then replaces the previous one; an incomplete calculation is not presented as current." },
       "history": { "title": "Methodology history", "intro": "Each version freezes its parameters so a result remains explainable over time.", "reason": "Reason", "effect": "Expected effect", "previous": "Previous version", "none": "First version", "recomputation": "When a new methodology takes effect, data may be recalculated using its rules. A position can therefore change without a new rating." },
@@ -166,7 +166,7 @@
     },
     "targetTypes": {
       "Park": "Parks",
-      "ParkItem": "Places"
+      "ParkItem": "Points of interest"
     },
     "categories": {
       "Attraction": "Attractions",
@@ -177,7 +177,7 @@
       "Shop": "Shops",
       "Service": "Services",
       "Transport": "Transport",
-      "Other": "Other places"
+      "Other": "Other points of interest"
     },
     "share": {
       "manage": {

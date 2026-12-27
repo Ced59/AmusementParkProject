@@ -163,8 +163,8 @@ describe('PublicParkNavigationTreeFacade', () => {
       resolveParkItemsListLabel(language: string, parkLabel: string): string;
     }).resolveParkItemsListLabel.bind(facade);
 
-    expect(resolveParkItemsListLabel('fr', 'Bellewaerde')).toBe('Lieux de Bellewaerde');
-    expect(resolveParkItemsListLabel('en', 'Bellewaerde')).toBe('Places at Bellewaerde');
+    expect(resolveParkItemsListLabel('fr', 'Bellewaerde')).toBe('Points d’intérêt de Bellewaerde');
+    expect(resolveParkItemsListLabel('en', 'Bellewaerde')).toBe('Points of interest at Bellewaerde');
   });
 
   it('builds contextual park video breadcrumbs with the localized video title', () => {

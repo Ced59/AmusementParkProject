@@ -55,7 +55,7 @@
       "rideCount": "{{count}} ride(s)",
       "ratingDetail": "{{rating}} / 5 · {{count}} rating(s)",
       "approximate": "{{count}} of {{total}} visit(s) use an approximate date ({{rate}}).",
-      "incompleteCatalog": "Some parks or places that are no longer visible are omitted from this recap.",
+      "incompleteCatalog": "Some parks or points of interest that are no longer visible are omitted from this recap.",
       "exact": "Calculation {{version}}: this is the exact content that will be frozen and published.",
       "emptyTitle": "No completed visits this year",
       "emptyDescription": "Complete at least one visit before sharing this recap."
@@ -93,7 +93,7 @@
       "evolutionTitle": "A preference that evolved",
       "evolutionDetail": "From {{first}} / 5 ({{firstCount}} ratings) to {{last}} / 5 ({{lastCount}} ratings).",
       "closedTitle": "Memories that became history",
-      "closedDescription": "These places visited during the year are now closed or no longer offered.",
+      "closedDescription": "These points of interest visited during the year are now closed or no longer offered.",
       "proof": "Recap frozen with method {{version}} and only the selected public data.",
       "ctaTitle": "What does your year look like?",
       "ctaDescription": "Start a free local draft, even without creating an account.",

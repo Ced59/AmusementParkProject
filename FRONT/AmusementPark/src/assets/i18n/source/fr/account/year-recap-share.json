@@ -55,7 +55,7 @@
       "rideCount": "{{count}} tour(s)",
       "ratingDetail": "{{rating}} / 5 · {{count}} note(s)",
       "approximate": "{{count}} visite(s) sur {{total}} ont une date approximative ({{rate}}).",
-      "incompleteCatalog": "Certains parcs ou lieux devenus invisibles ne figurent pas dans ce bilan.",
+      "incompleteCatalog": "Certains parcs ou points d’intérêt devenus invisibles ne figurent pas dans ce bilan.",
       "exact": "Calcul {{version}} : c’est exactement le contenu qui sera figé et publié.",
       "emptyTitle": "Aucune visite terminée cette année",
       "emptyDescription": "Termine au moins une visite pour pouvoir partager ce bilan."
@@ -93,7 +93,7 @@
       "evolutionTitle": "Une préférence qui a évolué",
       "evolutionDetail": "De {{first}} / 5 ({{firstCount}} notes) à {{last}} / 5 ({{lastCount}} notes).",
       "closedTitle": "Des souvenirs devenus historiques",
-      "closedDescription": "Ces lieux visités pendant l’année sont aujourd’hui fermés ou ne sont plus proposés.",
+      "closedDescription": "Ces points d’intérêt visités pendant l’année sont aujourd’hui fermés ou ne sont plus proposés.",
       "proof": "Bilan figé avec la méthode {{version}} et les seules données publiques choisies.",
       "ctaTitle": "Et toi, à quoi ressemble ton année ?",
       "ctaDescription": "Commence gratuitement un brouillon local, même sans créer de compte.",

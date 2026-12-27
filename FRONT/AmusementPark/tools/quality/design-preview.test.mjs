@@ -1272,3 +1272,91 @@ test('lot 6.1.33 hours: month navigation on one row, tile interior restructured,
   assert.match(designStyles, /\.park-opening-hours-page \{\s*padding-bottom: 48px;/);
   assert.match(designStyles, /\.park-opening-hours-page \.park-opening-hours-cell--long \.park-opening-hours-cell \{\s*padding-bottom: 0\.55rem;/);
 });
+
+test('lot 6.2.5: page shell neutralized on items/zones pages, item card footer breathes, no-photo visual and chips repainted, access inner blocks swept', () => {
+  // Point 2: the items list, zones list and zone detail pages still
+  // wrapped their content in the v1 .page-shell frame (greenish dark
+  // surface, border, padding) around the v2 panels. The shell paints
+  // nothing in v2, so the three pages share the useful width and the
+  // page background of the other migrated pages; v1 keeps its frame.
+  assert.match(designStyles, /body\.design-v2 \.park-items-page\.page-shell,\s*body\.design-v2 \.park-zones-page\.page-shell,\s*body\.design-v2 \.park-zone-page\.page-shell \{\s*background: transparent;\s*border: 0;\s*box-shadow: none;\s*padding: 0;/);
+
+  // Point 3: the shared item card action row touched the dashed
+  // perforation line above it; the v2 footer rule now adds the top
+  // padding on the three card usages (items list, related items of
+  // the item detail, zone page).
+  assert.match(designStyles, /body\.design-v2 \.park-items-page \.ui-item-card__footer,\s*body\.design-v2 \.park-item-detail \.ui-item-card__footer,\s*body\.design-v2 \.park-zone-page \.ui-item-card__footer \{\s*border-top: 2px dashed var\(--v2-line\);\s*padding-top: 1rem;/);
+
+  // Point 5: the card visual band kept its v1 surface background;
+  // only visible without a photo on the list (the photo covers it)
+  // and in both variants on the detail and zone pages (no photo
+  // geometry there). The band now paints the v2 inner surface in the
+  // three usages.
+  assert.match(designStyles, /body\.design-v2 \.park-items-page \.ui-item-card__visual,\s*body\.design-v2 \.park-item-detail \.ui-item-card__visual,\s*body\.design-v2 \.park-zone-page \.ui-item-card__visual \{\s*background: var\(--v2-surface-2\);\s*border-radius: var\(--v2-radius-md\);/);
+
+  // Point 5, chips: the chips inside the item card kept their v1
+  // tinted backgrounds (soft = plain v1 surface); they take the
+  // night glass skin of the park card badges in the three usages.
+  assert.match(designStyles, /body\.design-v2 \.park-items-page \.ui-item-card \.app-chip,\s*body\.design-v2 \.park-item-detail \.ui-item-card \.app-chip,\s*body\.design-v2 \.park-zone-page \.ui-item-card \.app-chip \{\s*border: 0;\s*border-radius: var\(--v2-radius-pill\);\s*background: rgba\(14, 26, 51, 0\.88\);/);
+
+  // Point 4: inside the access conditions panel, the height
+  // requirement items kept their encapsulated v1 skin (v1 surface
+  // background, v1 border and radius) inside the repainted v2
+  // cards; they now share the v2 inner card skin.
+  assert.match(designStyles, /body\.design-v2 \.park-item-detail \.height-requirement-summary__item \{\s*background: var\(--v2-surface-2\);\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-md\);\s*color: var\(--v2-text\);/);
+
+  // Point 4: the condition icons, height icons and data row icons of
+  // the panel keep the real condition tone (--access-tone) as their
+  // color and tint, with v2 radii; the panel top strip keeps the
+  // item tone but falls back to the v2 sun instead of the v1 orange.
+  assert.match(designStyles, /body\.design-v2 \.park-item-detail \.access-condition-card__icon,\s*body\.design-v2 \.park-item-detail \.height-requirement-summary__icon \{\s*background: color-mix\(in srgb, var\(--access-tone, var\(--v2-sky\)\) 14%, transparent\);\s*color: var\(--access-tone, var\(--v2-sky\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-item-detail \.access-panel \.detail-data-row__icon \{\s*background: color-mix\(in srgb, var\(--access-tone, var\(--v2-sky\)\) 14%, transparent\);\s*border-radius: var\(--v2-radius-sm\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-item-detail \.access-panel::before \{\s*background: var\(--item-tone, var\(--v2-sun\)\);/);
+});
+
+test('lot 6.2.5 sweep: no v1 surface background remains on the migrated surfaces chips, cards, panels and dialogs', () => {
+  // Point 6: the search result status chip kept its v1 tinted
+  // background on the home and parks results; it takes the night
+  // glass skin, and stray chips on those pages take the shared
+  // subpage chip skin (card-specific chip rules stay more specific).
+  assert.match(designStyles, /body\.design-v2 \.home-page \.ui-search-result-card \.app-chip,\s*body\.design-v2 \.parks-page \.ui-search-result-card \.app-chip \{\s*border: 0;\s*border-radius: var\(--v2-radius-pill\);\s*background: rgba\(14, 26, 51, 0\.88\);/);
+  assert.match(designStyles, /body\.design-v2 \.home-page \.app-chip,\s*body\.design-v2 \.parks-page \.app-chip \{\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-pill\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.home-page \.ui-search-result-card__visual,\s*body\.design-v2 \.parks-page \.ui-search-result-card__visual \{\s*background: var\(--v2-surface-2\);/);
+
+  // Park cards: the no-media placeholder band and the featured
+  // media band leave the v1 map green (#243c34 family).
+  assert.match(designStyles, /body\.design-v2 \.home-page \.ui-park-card__visual--placeholder,\s*body\.design-v2 \.parks-page \.ui-park-card__visual--placeholder \{\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.home-page \.ui-featured-park-card__visual,\s*body\.design-v2 \.parks-page \.ui-featured-park-card__visual \{\s*background: color-mix\(in srgb, var\(--featured-park-accent\) 12%, var\(--v2-surface-2\)\);/);
+
+  // Park detail zones section and items page zone list: cards and
+  // tabs repainted; the items zone cards are a distinct component
+  // from the zones page ones and needed their own rule.
+  assert.match(designStyles, /body\.design-v2 \.park-detail \.public-zone-card,\s*body\.design-v2 \.park-items-page \.public-zone-card \{\s*background: var\(--v2-surface\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-detail \.zone-tab \{\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-items-page \.zone-card \{\s*background: var\(--v2-surface-2\);\s*border-left: 6px solid var\(--v2-coral\);/);
+
+  // Manufacturers media band, pricing inners, items map categories
+  // and the official maps year select.
+  assert.match(designStyles, /body\.design-v2 \.manufacturers-page \.manufacturer-card__media \{\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-pricing-page \.park-pricing-history-table__row--header \{\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-map-page \.park-items-map__categories,\s*body\.design-v2 \.park-detail \.park-items-map__categories \{\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-map-page \.official-maps__year select \{\s*background: var\(--v2-bg\);/);
+
+  // The subpage hero photo frame was painted with the literal v1
+  // page background; it now uses the v2 night in both themes.
+  assert.match(designStyles, /body\.design-v2 \.park-zones-page \.park-subpage-hero-banner__photo,\s*body\.design-v2 \.park-items-page \.park-subpage-hero-banner__photo,/);
+  assert.match(designStyles, /body\.design-v2 \.comments-page--park \.park-subpage-hero-banner__photo \{\s*background: var\(--v2-night\);/);
+  assert.match(designStyles, /body\.design-v2 \.comments-page--park \.park-subpage-hero-banner__photo-placeholder \{\s*background: color-mix\(in srgb, var\(--v2-coral\) 18%, var\(--v2-night\)\);/);
+
+  // Passport ride panel controls and the photo carousel / lightbox
+  // inners rebased on the v2 palette, on both carousel scopes.
+  assert.match(designStyles, /body\.design-v2 \.park-item-detail \.passport-ride__field input,\s*body\.design-v2 \.park-item-detail \.passport-ride__field select,\s*body\.design-v2 \.park-item-detail \.passport-ride__quantity button,\s*body\.design-v2 \.park-item-detail \.passport-ride__quantity input,\s*body\.design-v2 \.park-item-detail \.passport-ride__message > button \{\s*background: color-mix\(in srgb, var\(--v2-bg\) 76%, transparent\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-images-page \.photo-lightbox__dialog,\s*body\.design-v2 \.park-item-subpage \.photo-lightbox__dialog \{\s*background: var\(--v2-surface\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-images-page \.photo-carousel__caption,\s*body\.design-v2 \.park-item-subpage \.photo-carousel__caption \{\s*background: var\(--v2-surface-2\);/);
+
+  // Rankings rating components, sharing dialogs and global chrome.
+  assert.match(designStyles, /body\.design-v2 \.rankings-page \.rating-evidence__panel,\s*body\.design-v2 \.shared-user-rankings \.rating-evidence__panel \{\s*background: color-mix\(in srgb, var\(--evidence-tone\) 5%, var\(--v2-surface-2\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.public-share-report \{\s*background: color-mix\(in srgb, var\(--v2-surface\) 92%, transparent\);/);
+  assert.match(designStyles, /body\.design-v2 \.app-cookie-consent__inner \{\s*background: transparent;/);
+  assert.match(designStyles, /body\.design-v2 \.app-language-dialog__shell \{\s*background: var\(--v2-surface\);/);
+});

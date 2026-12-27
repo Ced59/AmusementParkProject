@@ -55,7 +55,7 @@
       "rideCount": "{{count}} giro/i",
       "ratingDetail": "{{rating}} / 5 · {{count}} valutazione/i",
       "approximate": "{{count}} visita/e su {{total}} hanno una data approssimativa ({{rate}}).",
-      "incompleteCatalog": "Alcuni parchi o luoghi non più visibili non compaiono nel riepilogo.",
+      "incompleteCatalog": "Alcuni parchi o punti di interesse non più visibili non compaiono nel riepilogo.",
       "exact": "Calcolo {{version}}: questo è il contenuto esatto che verrà fissato e pubblicato.",
       "emptyTitle": "Nessuna visita completata quest’anno",
       "emptyDescription": "Completa almeno una visita prima di condividere questo riepilogo."
@@ -93,7 +93,7 @@
       "evolutionTitle": "Una preferenza che si è evoluta",
       "evolutionDetail": "Da {{first}} / 5 ({{firstCount}} valutazioni) a {{last}} / 5 ({{lastCount}} valutazioni).",
       "closedTitle": "Ricordi diventati storia",
-      "closedDescription": "Questi luoghi visitati durante l’anno oggi sono chiusi o non più disponibili.",
+      "closedDescription": "Questi punti di interesse visitati durante l’anno oggi sono chiusi o non più disponibili.",
       "proof": "Riepilogo fissato con il metodo {{version}} e solo con i dati pubblici selezionati.",
       "ctaTitle": "Com’è il tuo anno?",
       "ctaDescription": "Inizia gratuitamente una bozza locale, anche senza creare un account.",

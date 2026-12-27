@@ -103,10 +103,10 @@
       "zones": {
         "badge": "Strefy parku",
         "title": "Strefy i obszary",
-        "subtitle": "Szybko znajdź atrakcje, pokazy i miejsca powiązane z każdą strefą parku.",
+        "subtitle": "Szybko znajdź atrakcje, pokazy i ciekawe miejsca powiązane z każdą strefą parku.",
         "visible": "Widoczna",
         "hidden": "Ukryta",
-        "open": "Zobacz miejsca w strefie",
+        "open": "Zobacz ciekawe miejsca w strefie",
         "noDescription": "Opis tej strefy nie jest jeszcze dostępny.",
         "slug": "Slug",
         "sortOrder": "Kolejność",
@@ -116,12 +116,12 @@
         "zones": "Strefy"
       },
       "itemsMap": {
-        "badge": "Miejsca w parku",
-        "title": "Mapa miejsc w parku",
+        "badge": "Ciekawe miejsca w parku",
+        "title": "Mapa ciekawych miejsc w parku",
         "subtitle": "Znajdź geolokalizowane atrakcje, pokazy, restauracje, sklepy i inne punkty zainteresowania w tym parku, a potem filtruj mapę według strefy lub kategorii.",
         "categoriesTitle": "Kategorie",
-        "emptyTitle": "Brak geolokalizowanego miejsca",
-        "emptyMessage": "Żadne geolokalizowane miejsce nie pasuje obecnie do wybranych filtrów."
+        "emptyTitle": "Brak geolokalizowanego ciekawego miejsca",
+        "emptyMessage": "Żadne geolokalizowane ciekawe miejsce nie pasuje obecnie do wybranych filtrów."
       },
       "comingSoon": {
         "badge": "Wkrótce",
@@ -249,7 +249,7 @@
     "photos": {
       "kicker": "Zdjęcia",
       "title": "Zdjęcia",
-      "subtitle": "Ogólne zdjęcia parku oraz materiały atrakcji i miejsc, filtrowane według typu.",
+      "subtitle": "Ogólne zdjęcia parku oraz materiały atrakcji i ciekawych miejsc, filtrowane według typu.",
       "current": "Aktualne",
       "openItem": "Otwórz stronę szczegółów {{name}}",
       "categories": {
@@ -301,20 +301,20 @@
       "tabs": {
         "label": "Widok galerii",
         "park": "Zdjecia parku",
-        "items": "Zdjecia miejsc"
+        "items": "Zdjęcia ciekawych miejsc"
       },
       "loadMore": "Załaduj więcej zdjęć",
       "loadingMore": "Ładowanie…",
-      "loadingItemsTitle": "Ładowanie zdjęć miejsc",
-      "loadingItemsMessage": "Przygotowywanie zdjęć miejsc w {{name}}.",
+      "loadingItemsTitle": "Ładowanie zdjęć ciekawych miejsc",
+      "loadingItemsMessage": "Przygotowywanie zdjęć ciekawych miejsc w {{name}}.",
       "emptyTitle": "Brak opublikowanych zdjęć",
       "emptyMessage": "Dla {{name}} nie ma jeszcze dostępnych opublikowanych zdjęć.",
-      "emptyItemsMessage": "Dla {{name}} nie ma jeszcze dostępnych opublikowanych zdjęć miejsc."
+      "emptyItemsMessage": "Dla {{name}} nie ma jeszcze dostępnych opublikowanych zdjęć ciekawych miejsc."
     },
     "mapPage": {
       "kicker": "Mapa parku",
       "title": "Mapa {{name}}",
-      "subtitle": "Przeglądaj miejsca w {{name}} na mapie interaktywnej lub zobacz dostępne oficjalne mapy parku.",
+      "subtitle": "Przeglądaj ciekawe miejsca w {{name}} na mapie interaktywnej lub zobacz dostępne oficjalne mapy parku.",
       "loadingTitle": "Ładowanie mapy",
       "loadingMessage": "Przygotowywanie znaczników parku.",
       "errorTitle": "Mapa niedostępna",
@@ -343,7 +343,7 @@
     "zones": {
       "badge": "Strefy parku",
       "title": "Strefy {{park}}",
-      "subtitle": "{{count}} stref(y) grupujące {{total}} publiczne miejsca do odkrycia.",
+      "subtitle": "{{count}} stref(y) grupujące {{total}} publiczne ciekawe miejsca do odkrycia.",
       "loadingTitle": "Ładowanie stref",
       "loadingMessage": "Strefy parku są ładowane.",
       "errorTitle": "Nie można załadować stref",
@@ -368,16 +368,16 @@
       "errorMessage": "Nie udało się załadować strefy parku.",
       "emptyTitle": "Strefa niedostępna",
       "emptyMessage": "Żądana strefa nie jest dostępna.",
-      "totalItems": "Miejsca",
+      "totalItems": "Ciekawe miejsca",
       "totalItemsHint": "Do odkrycia",
       "mapMarkers": "Znaczniki",
       "mapMarkersHint": "Geolokalizowane",
       "mapBadge": "Mapa strefy",
-      "mapTitle": "Geolokalizowane miejsca",
+      "mapTitle": "Geolokalizowane ciekawe miejsca",
       "itemsBadge": "Do odkrycia",
-      "itemsTitle": "Miejsca do odkrycia w tej strefie",
-      "emptyItemsTitle": "Brak miejsca w tej strefie",
-      "emptyItemsMessage": "Żadne publiczne miejsce nie jest obecnie powiązane z tą strefą."
+      "itemsTitle": "Ciekawe miejsca do odkrycia w tej strefie",
+      "emptyItemsTitle": "Brak ciekawego miejsca w tej strefie",
+      "emptyItemsMessage": "Żadne publiczne ciekawe miejsce nie jest obecnie powiązane z tą strefą."
     },
     "statusFilters": {
       "label": "Etap cyklu życia",
@@ -398,11 +398,11 @@
       },
       "closedDefinitively": {
         "title": "Park zamknięty na stałe",
-        "body": "Ta strona zachowuje historię parku, jego miejsc i wcześniejszych wizyt."
+        "body": "Ta strona zachowuje historię parku, jego ciekawych miejsc i wcześniejszych wizyt."
       },
       "cancelled": {
         "title": "Anulowany projekt",
-        "body": "Ta strona dokumentuje porzucony projekt; zapowiedziane miejsca nie tworzą parku możliwego do odwiedzenia."
+        "body": "Ta strona dokumentuje porzucony projekt; zapowiedziane ciekawe miejsca nie tworzą parku możliwego do odwiedzenia."
       }
     },
     "closedFilters": {

@@ -55,7 +55,7 @@
       "rideCount": "{{count}} vuelta(s)",
       "ratingDetail": "{{rating}} / 5 · {{count}} valoración(es)",
       "approximate": "{{count}} de {{total}} visita(s) tienen una fecha aproximada ({{rate}}).",
-      "incompleteCatalog": "Algunos parques o lugares que ya no son visibles no aparecen en este resumen.",
+      "incompleteCatalog": "Algunos parques o puntos de interés que ya no son visibles no aparecen en este resumen.",
       "exact": "Cálculo {{version}}: este es el contenido exacto que se fijará y publicará.",
       "emptyTitle": "No hay visitas terminadas este año",
       "emptyDescription": "Termina al menos una visita para compartir este resumen."
@@ -93,7 +93,7 @@
       "evolutionTitle": "Una preferencia que evolucionó",
       "evolutionDetail": "De {{first}} / 5 ({{firstCount}} valoraciones) a {{last}} / 5 ({{lastCount}} valoraciones).",
       "closedTitle": "Recuerdos que se hicieron historia",
-      "closedDescription": "Estos lugares visitados durante el año ahora están cerrados o ya no se ofrecen.",
+      "closedDescription": "Estos puntos de interés visitados durante el año ahora están cerrados o ya no se ofrecen.",
       "proof": "Resumen fijado con el método {{version}} y solo con los datos públicos seleccionados.",
       "ctaTitle": "¿Cómo es tu año?",
       "ctaDescription": "Empieza gratis un borrador local, incluso sin crear una cuenta.",

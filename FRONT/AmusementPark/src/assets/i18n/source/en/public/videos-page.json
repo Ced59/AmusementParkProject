@@ -6,12 +6,12 @@
       "subtitle": "Watch videos of {{name}}: onrides, offrides, official clips and creator content.",
       "loadingTitle": "Loading videos",
       "loadingMessage": "Preparing the park videos.",
-      "loadingItemsTitle": "Loading place videos",
-      "loadingItemsMessage": "Preparing videos from places at {{name}}.",
+      "loadingItemsTitle": "Loading point of interest videos",
+      "loadingItemsMessage": "Preparing videos from points of interest at {{name}}.",
       "tabs": {
         "label": "Video sections",
         "park": "Park",
-        "items": "Park places"
+        "items": "Park points of interest"
       },
       "errorTitle": "Videos unavailable",
       "errorMessage": "The videos for this park cannot be loaded right now.",
@@ -22,13 +22,13 @@
   },
   "parkItems": {
     "videosPage": {
-      "kicker": "Place videos",
+      "kicker": "Point of interest videos",
       "title": "Videos of {{name}}",
       "subtitle": "Watch videos of {{name}} at {{park}}: onrides, offrides, reviews and official media.",
       "loadingTitle": "Loading videos",
-      "loadingMessage": "Preparing this place's videos.",
+      "loadingMessage": "Preparing this point of interest's videos.",
       "errorTitle": "Videos unavailable",
-      "errorMessage": "Videos for this place cannot be loaded right now.",
+      "errorMessage": "Videos for this point of interest cannot be loaded right now.",
       "backToItem": "Back to {{name}}",
       "backToItems": "Discover more at {{name}}",
       "backToPark": "Back to {{name}}",

@@ -56,7 +56,7 @@
     },
     "parkImages": {
       "title": "Deze beelden delen",
-      "description": "Stuur beelden van {{title}} naar iemand die de plek wil ontdekken.",
+      "description": "Stuur beelden van {{title}} naar iemand die de bezienswaardigheid wil ontdekken.",
       "text": "Bekijk beelden van {{title}} op AmusementPark."
     },
     "parkZones": {
@@ -70,9 +70,9 @@
       "text": "Ontdek {{title}} op AmusementPark."
     },
     "parkItems": {
-      "title": "Deze attracties en plekken delen",
+      "title": "Deze attracties en bezienswaardigheden delen",
       "description": "Stuur deze gids naar iemand die een bezoek plant.",
-      "text": "Bekijk attracties, shows en plekken in {{title}} op AmusementPark."
+      "text": "Bekijk attracties, shows en bezienswaardigheden in {{title}} op AmusementPark."
     },
     "parkItem": {
       "title": "Deze fiche delen",
