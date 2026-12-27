@@ -4985,7 +4985,55 @@ body.design-v2 .park-zone-page .ui-item-card {
 body.design-v2 .park-items-page .ui-item-card__visual,
 body.design-v2 .park-item-detail .ui-item-card__visual,
 body.design-v2 .park-zone-page .ui-item-card__visual {
+  background: var(--v2-surface-2);
   border-radius: var(--v2-radius-md);
+}
+
+// Chips inside the item card (lifecycle, category, type, zone) take
+// the night glass skin already used on the park card badges, over a
+// photo as on the plain band: no v1 tinted chip background remains in
+// any variant of the card.
+body.design-v2 .park-items-page .ui-item-card .app-chip,
+body.design-v2 .park-item-detail .ui-item-card .app-chip,
+body.design-v2 .park-zone-page .ui-item-card .app-chip {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: rgba(14, 26, 51, 0.88);
+  color: #f7f3e8;
+  font-weight: 700;
+}
+
+body.design-v2 .park-items-page .ui-item-card .app-chip--gold,
+body.design-v2 .park-item-detail .ui-item-card .app-chip--gold,
+body.design-v2 .park-zone-page .ui-item-card .app-chip--gold {
+  color: var(--v2-sun);
+}
+
+body.design-v2 .park-items-page .ui-item-card .app-chip--sky,
+body.design-v2 .park-item-detail .ui-item-card .app-chip--sky,
+body.design-v2 .park-zone-page .ui-item-card .app-chip--sky {
+  color: var(--v2-sky);
+}
+
+body.design-v2 .park-items-page .ui-item-card .app-chip--rose,
+body.design-v2 .park-item-detail .ui-item-card .app-chip--rose,
+body.design-v2 .park-zone-page .ui-item-card .app-chip--rose,
+body.design-v2 .park-items-page .ui-item-card .app-chip--primary,
+body.design-v2 .park-item-detail .ui-item-card .app-chip--primary,
+body.design-v2 .park-zone-page .ui-item-card .app-chip--primary {
+  color: #ff8a7a;
+}
+
+body.design-v2 .park-items-page .ui-item-card .app-chip--lime,
+body.design-v2 .park-item-detail .ui-item-card .app-chip--lime,
+body.design-v2 .park-zone-page .ui-item-card .app-chip--lime {
+  color: #cde86b;
+}
+
+body.design-v2 .park-items-page .ui-item-card .app-chip--purple,
+body.design-v2 .park-item-detail .ui-item-card .app-chip--purple,
+body.design-v2 .park-zone-page .ui-item-card .app-chip--purple {
+  color: #c4a7ff;
 }
 
 body.design-v2 .park-items-page .ui-item-card__title,
@@ -5021,6 +5069,7 @@ body.design-v2 .park-items-page .ui-item-card__footer,
 body.design-v2 .park-item-detail .ui-item-card__footer,
 body.design-v2 .park-zone-page .ui-item-card__footer {
   border-top: 2px dashed var(--v2-line);
+  padding-top: 1rem;
   color: var(--v2-text-muted);
 }
 
@@ -5029,6 +5078,20 @@ body.design-v2 .park-item-detail .ui-item-card__icon,
 body.design-v2 .park-zone-page .ui-item-card__icon {
   background: var(--v2-sun);
   color: var(--v2-on-sun);
+}
+
+// Items, zones and zone detail: these three pages still wrap their
+// content in the v1 .page-shell frame (greenish dark surface, border,
+// padding). The shell paints nothing in v2: the inner panels carry the
+// design, exactly like on the other migrated pages, so the pages share
+// the same useful width and the same page background.
+body.design-v2 .park-items-page.page-shell,
+body.design-v2 .park-zones-page.page-shell,
+body.design-v2 .park-zone-page.page-shell {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
 }
 
 // Items: the workbench is the ticket panel that carries the hero, the
@@ -7794,6 +7857,55 @@ body.design-v2 .park-item-detail .height-requirement-summary {
   border-radius: var(--v2-radius-md);
 }
 
+// Access conditions, inner blocks: the height requirement items, the
+// condition icons and the data row icons kept their encapsulated v1
+// skin inside the repainted cards. They now share the v2 inner card
+// skin, keeping the real condition tone (--access-tone) for the icons
+// and the panel top strip falling back to the v2 sun instead of the
+// v1 orange.
+body.design-v2 .park-item-detail .height-requirement-summary__item {
+  background: var(--v2-surface-2);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-item-detail .height-requirement-summary__item strong {
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-item-detail .height-requirement-summary__label {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-item-detail .access-condition-card__icon,
+body.design-v2 .park-item-detail .height-requirement-summary__icon {
+  background: color-mix(in srgb, var(--access-tone, var(--v2-sky)) 14%, transparent);
+  color: var(--access-tone, var(--v2-sky));
+}
+
+body.design-v2 .park-item-detail .access-condition-card__icon {
+  border-radius: var(--v2-radius-md);
+}
+
+body.design-v2 .park-item-detail .height-requirement-summary__icon {
+  border-radius: var(--v2-radius-sm);
+}
+
+body.design-v2 .park-item-detail .access-panel .detail-data-row__icon {
+  background: color-mix(in srgb, var(--access-tone, var(--v2-sky)) 14%, transparent);
+  border-radius: var(--v2-radius-sm);
+  color: var(--access-tone, var(--v2-sky));
+}
+
+body.design-v2 .park-item-detail .access-panel p {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .park-item-detail .access-panel::before {
+  background: var(--item-tone, var(--v2-sun));
+}
+
 // Item subpages: shared heading and muted groups first.
 body.design-v2 .park-item-subpage .photo-carousel__caption strong,
 body.design-v2 .park-item-subpage .photo-carousel-tags h3,
@@ -7966,4 +8078,400 @@ body.design-v2 .park-item-subpage .comments-language-filter select {
   border-radius: var(--v2-radius-pill);
   color: var(--v2-text);
   font-weight: 600;
+}
+
+// --- Lot 6.2.5 sweep: v1 background leftovers on the migrated
+// surfaces (lots 1 to 5). Each rule below repaints, in the v2
+// palette, an element whose background still came from the v1
+// surface family (--app-surface, --app-surface-2, --app-bg, #151a17
+// and their color-mix bases) under body.design-v2. Deliberate logo
+// mattes (--app-logo-surface, a constant cream in both themes) are
+// intentionally left alone.
+
+// Chips on the home and parks pages outside the card-specific
+// rules (results head, map toolbar): the shared subpage chip skin.
+body.design-v2 .home-page .app-chip,
+body.design-v2 .parks-page .app-chip {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 500;
+}
+
+body.design-v2 .home-page .app-chip--sky,
+body.design-v2 .parks-page .app-chip--sky {
+  border-color: transparent;
+  background: var(--v2-sky);
+  color: var(--v2-night);
+}
+
+body.design-v2 .home-page .app-chip--gold,
+body.design-v2 .parks-page .app-chip--gold {
+  border-color: transparent;
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .home-page .app-chip--lime,
+body.design-v2 .parks-page .app-chip--lime,
+body.design-v2 .home-page .app-chip--primary,
+body.design-v2 .parks-page .app-chip--primary {
+  border-color: transparent;
+  background: var(--v2-coral);
+  color: var(--v2-on-coral);
+}
+
+// Search result card: the status chip (e.g. "closed for good") kept
+// its v1 tinted background; it takes the night glass skin of the
+// park card badges, and the visual band and the logo placeholder
+// leave the v1 surface for the v2 inner surface and the sun disc.
+body.design-v2 .home-page .ui-search-result-card .app-chip,
+body.design-v2 .parks-page .ui-search-result-card .app-chip {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: rgba(14, 26, 51, 0.88);
+  color: #f7f3e8;
+  font-weight: 700;
+}
+
+body.design-v2 .home-page .ui-search-result-card .app-chip--gold,
+body.design-v2 .parks-page .ui-search-result-card .app-chip--gold {
+  color: var(--v2-sun);
+}
+
+body.design-v2 .home-page .ui-search-result-card .app-chip--sky,
+body.design-v2 .parks-page .ui-search-result-card .app-chip--sky {
+  color: var(--v2-sky);
+}
+
+body.design-v2 .home-page .ui-search-result-card .app-chip--rose,
+body.design-v2 .parks-page .ui-search-result-card .app-chip--rose,
+body.design-v2 .home-page .ui-search-result-card .app-chip--primary,
+body.design-v2 .parks-page .ui-search-result-card .app-chip--primary {
+  color: #ff8a7a;
+}
+
+body.design-v2 .home-page .ui-search-result-card .app-chip--lime,
+body.design-v2 .parks-page .ui-search-result-card .app-chip--lime {
+  color: #cde86b;
+}
+
+body.design-v2 .home-page .ui-search-result-card .app-chip--purple,
+body.design-v2 .parks-page .ui-search-result-card .app-chip--purple {
+  color: #c4a7ff;
+}
+
+body.design-v2 .home-page .ui-search-result-card__visual,
+body.design-v2 .parks-page .ui-search-result-card__visual {
+  background: var(--v2-surface-2);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+}
+
+body.design-v2 .home-page .ui-search-result-card__placeholder,
+body.design-v2 .parks-page .ui-search-result-card__placeholder {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+// Park and featured park cards: the no-media placeholder band and
+// the featured media band leave the v1 map green; the distance
+// detail pill leaves the v1 inner surface.
+body.design-v2 .home-page .ui-park-card__visual--placeholder,
+body.design-v2 .parks-page .ui-park-card__visual--placeholder {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .home-page .ui-featured-park-card__visual,
+body.design-v2 .parks-page .ui-featured-park-card__visual {
+  background: color-mix(in srgb, var(--featured-park-accent) 12%, var(--v2-surface-2));
+}
+
+body.design-v2 .home-page .ui-park-card__detail--distance,
+body.design-v2 .parks-page .ui-park-card__detail--distance {
+  background: var(--v2-surface-2);
+}
+
+// Park detail zones section: the zone cards and the zone tabs kept
+// the plain v1 surface inside the repainted page.
+body.design-v2 .park-detail .public-zone-card,
+body.design-v2 .park-items-page .public-zone-card {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .zone-tab {
+  background: var(--v2-surface-2);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .zone-tab:hover {
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-detail .zone-tab strong {
+  color: var(--v2-coral);
+}
+
+// Items page zone list: these zone cards (not the zones page ones)
+// kept the v1 surface and the v1 primary left rule.
+body.design-v2 .park-items-page .zone-card {
+  background: var(--v2-surface-2);
+  border-left: 6px solid var(--v2-coral);
+  border-radius: var(--v2-radius-md);
+}
+
+body.design-v2 .park-items-page .zone-card--active {
+  background: color-mix(in srgb, var(--v2-coral) 8%, var(--v2-surface-2));
+  border-color: color-mix(in srgb, var(--v2-coral) 46%, var(--v2-line));
+}
+
+// Manufacturers: the card media band, the logo image matte and the
+// group letter leave their v1 surface mixes.
+body.design-v2 .manufacturers-page .manufacturer-card__media {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .manufacturers-page .manufacturer-card__image {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .manufacturers-page .manufacturers-group__letter {
+  background: color-mix(in srgb, var(--v2-coral) 12%, var(--v2-surface));
+}
+
+// Pricing page inners: meta and notes boxes, history table header
+// row, method box and the currency change badge.
+body.design-v2 .park-pricing-page .park-pricing-meta {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-pricing-page .park-pricing-notes {
+  background: color-mix(in srgb, var(--v2-coral) 7%, var(--v2-surface-2));
+}
+
+body.design-v2 .park-pricing-page .park-pricing-history-table__row--header {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-pricing-page .park-pricing-history__method {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-pricing-page .park-pricing-history-card__currency-change {
+  background: color-mix(in srgb, var(--v2-sun) 14%, var(--v2-surface-2));
+}
+
+// Park map page: the items map categories panel and the official
+// maps year select leave the v1 surfaces.
+body.design-v2 .park-map-page .park-items-map__categories,
+body.design-v2 .park-detail .park-items-map__categories {
+  background: var(--v2-surface-2);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+}
+
+body.design-v2 .park-map-page .official-maps__year select {
+  background: var(--v2-bg);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-text);
+}
+
+// Subpage hero banner: the photo frame and its placeholder were
+// painted with the literal v1 page background (#151a17). Scoped
+// like every other banner rule: the history heroes (lot 6) reuse
+// the component and keep the v1 skin.
+body.design-v2 .park-zones-page .park-subpage-hero-banner__photo,
+body.design-v2 .park-items-page .park-subpage-hero-banner__photo,
+body.design-v2 .park-images-page .park-subpage-hero-banner__photo,
+body.design-v2 .park-map-page .park-subpage-hero-banner__photo,
+body.design-v2 .park-weather-page .park-subpage-hero-banner__photo,
+body.design-v2 .park-opening-hours-page .park-subpage-hero-banner__photo,
+body.design-v2 .park-pricing-page .park-subpage-hero-banner__photo,
+body.design-v2 app-park-videos-page .park-subpage-hero-banner__photo,
+body.design-v2 .park-item-subpage .park-subpage-hero-banner__photo,
+body.design-v2 .comments-page--park .park-subpage-hero-banner__photo {
+  background: var(--v2-night);
+}
+
+body.design-v2 .park-zones-page .park-subpage-hero-banner__photo-placeholder,
+body.design-v2 .park-items-page .park-subpage-hero-banner__photo-placeholder,
+body.design-v2 .park-images-page .park-subpage-hero-banner__photo-placeholder,
+body.design-v2 .park-map-page .park-subpage-hero-banner__photo-placeholder,
+body.design-v2 .park-weather-page .park-subpage-hero-banner__photo-placeholder,
+body.design-v2 .park-opening-hours-page .park-subpage-hero-banner__photo-placeholder,
+body.design-v2 .park-pricing-page .park-subpage-hero-banner__photo-placeholder,
+body.design-v2 app-park-videos-page .park-subpage-hero-banner__photo-placeholder,
+body.design-v2 .park-item-subpage .park-subpage-hero-banner__photo-placeholder,
+body.design-v2 .comments-page--park .park-subpage-hero-banner__photo-placeholder {
+  background: color-mix(in srgb, var(--v2-coral) 18%, var(--v2-night));
+}
+
+// Main photos: the park photo frame, the item photo caption bar,
+// the item photo link and the item hero photo frame.
+body.design-v2 .park-detail .park-main-photo__link {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-item-detail .item-main-photo__caption {
+  background: var(--v2-surface-2);
+  border-top: 2px dashed var(--v2-line);
+}
+
+body.design-v2 .park-item-detail .item-main-photo__link {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-item-detail .item-detail-hero__photo {
+  background: var(--v2-surface-2);
+}
+
+// Item detail passport ride panel: the form controls, quantity
+// stepper, notices and the embedded rating input painted translucent
+// v1 page background mixes over the v2 panel.
+body.design-v2 .park-item-detail .passport-ride__field input,
+body.design-v2 .park-item-detail .passport-ride__field select,
+body.design-v2 .park-item-detail .passport-ride__quantity button,
+body.design-v2 .park-item-detail .passport-ride__quantity input,
+body.design-v2 .park-item-detail .passport-ride__message > button {
+  background: color-mix(in srgb, var(--v2-bg) 76%, transparent);
+}
+
+body.design-v2 .park-item-detail .passport-ride__inline-state,
+body.design-v2 .park-item-detail .passport-ride__notice,
+body.design-v2 .park-item-detail .passport-ride__time-unavailable {
+  background: color-mix(in srgb, var(--v2-bg) 65%, transparent);
+}
+
+body.design-v2 .park-item-detail .passport-ride .app-rating-input {
+  background: color-mix(in srgb, var(--v2-coral) 5%, var(--v2-surface-2));
+}
+
+body.design-v2 .park-item-detail .passport-ride .app-rating-input__step {
+  background: var(--v2-surface);
+}
+
+body.design-v2 .park-item-detail .passport-ride .app-rating-input__range::-webkit-slider-runnable-track {
+  background: color-mix(in srgb, var(--v2-coral) 22%, var(--v2-surface-2));
+}
+
+body.design-v2 .park-item-detail .passport-ride .app-rating-input__range::-moz-range-track {
+  background: var(--v2-surface-2);
+}
+
+// Photo carousel and lightbox (park images page and item images
+// subpage): caption bar, placeholders, map slot, fullscreen hint,
+// lightbox dialog and close button.
+body.design-v2 .park-images-page .photo-carousel__caption,
+body.design-v2 .park-item-subpage .photo-carousel__caption {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-images-page .photo-carousel__placeholder,
+body.design-v2 .park-item-subpage .photo-carousel__placeholder,
+body.design-v2 .park-images-page .photo-carousel-strip__placeholder,
+body.design-v2 .park-item-subpage .photo-carousel-strip__placeholder,
+body.design-v2 .park-images-page .photo-lightbox__placeholder,
+body.design-v2 .park-item-subpage .photo-lightbox__placeholder,
+body.design-v2 .park-images-page .photo-lightbox__thumb-placeholder,
+body.design-v2 .park-item-subpage .photo-lightbox__thumb-placeholder {
+  background: color-mix(in srgb, var(--photo-tone) 9%, var(--v2-surface-2));
+}
+
+body.design-v2 .park-images-page .photo-carousel-map__slot,
+body.design-v2 .park-item-subpage .photo-carousel-map__slot {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-images-page .photo-carousel__fullscreen-hint,
+body.design-v2 .park-item-subpage .photo-carousel__fullscreen-hint {
+  background: rgba(14, 26, 51, 0.88);
+  color: #f7f3e8;
+}
+
+body.design-v2 .park-images-page .photo-lightbox__dialog,
+body.design-v2 .park-item-subpage .photo-lightbox__dialog {
+  background: var(--v2-surface);
+}
+
+body.design-v2 .park-images-page .photo-lightbox__close,
+body.design-v2 .park-item-subpage .photo-lightbox__close {
+  background: var(--v2-surface);
+}
+
+// Rankings surfaces: the rating evidence panel and badge, the
+// rating tree rows and the ranking rank bubbles rebased on the v2
+// surfaces (their tone colors are kept).
+body.design-v2 .rankings-page .rating-evidence__panel,
+body.design-v2 .shared-user-rankings .rating-evidence__panel {
+  background: color-mix(in srgb, var(--evidence-tone) 5%, var(--v2-surface-2));
+}
+
+body.design-v2 .rankings-page .rating-evidence__badge,
+body.design-v2 .shared-user-rankings .rating-evidence__badge {
+  background: color-mix(in srgb, var(--evidence-tone) 11%, var(--v2-surface));
+}
+
+body.design-v2 .rankings-page .rating-tree__park,
+body.design-v2 .shared-user-rankings .rating-tree__park {
+  background: var(--v2-surface);
+}
+
+body.design-v2 .rankings-page .rating-tree__rank,
+body.design-v2 .shared-user-rankings .rating-tree__rank,
+body.design-v2 .rankings-page .rating-ranking-list__rank,
+body.design-v2 .shared-user-rankings .rating-ranking-list__rank {
+  background: color-mix(in srgb, var(--v2-sun) 18%, var(--v2-surface-2));
+}
+
+// Sharing dialogs on the migrated pages: the share report panel and
+// the owner moderation notice rebased on the v2 surface.
+body.design-v2 .public-share-report {
+  background: color-mix(in srgb, var(--v2-surface) 92%, transparent);
+}
+
+body.design-v2 .owner-moderation {
+  background: color-mix(in srgb, var(--v2-sun) 10%, var(--v2-surface-2));
+}
+
+// Global chrome over the migrated pages: the cookie consent inner
+// frame (the host already paints the v2 surface), the language
+// dialog and the park navigation tree icons.
+body.design-v2 .app-cookie-consent__inner {
+  background: transparent;
+}
+
+body.design-v2 .app-language-dialog__shell {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .app-language-dialog .language-option {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .app-language-dialog .language-option--active {
+  background: color-mix(in srgb, var(--v2-sun) 16%, var(--v2-surface-2));
+}
+
+body.design-v2 .app-public-park-tree__icon {
+  background: color-mix(in srgb, var(--v2-coral) 12%, var(--v2-surface-2));
+}
+
+// Parks world map: the error state icon bubble rebased on the v2
+// surface.
+body.design-v2 .parks-map__state--error i {
+  background: color-mix(in srgb, var(--v2-coral) 14%, var(--v2-surface));
 }

@@ -56,7 +56,7 @@
     },
     "parkImages": {
       "title": "Partager ces images",
-      "description": "Envoie les images de {{title}} à quelqu’un qui veut se faire une idée du lieu.",
+      "description": "Envoie les images de {{title}} à quelqu’un qui veut se faire une idée du point d’intérêt.",
       "text": "Regarde les images de {{title}} sur AmusementPark."
     },
     "parkZones": {
@@ -70,9 +70,9 @@
       "text": "Découvre {{title}} sur AmusementPark."
     },
     "parkItems": {
-      "title": "Partager ces attractions et lieux",
+      "title": "Partager ces attractions et points d’intérêt",
       "description": "Envoie ce guide à quelqu’un qui prépare sa visite.",
-      "text": "Parcours les attractions, spectacles et lieux de {{title}} sur AmusementPark."
+      "text": "Parcours les attractions, spectacles et points d’intérêt de {{title}} sur AmusementPark."
     },
     "parkItem": {
       "title": "Partager cette fiche",

@@ -1,6 +1,20 @@
 {
-  "version": "6.2.4",
+  "version": "6.2.5",
   "history": [
+    {
+      "version": "6.2.5",
+      "releasedAt": "2026-12-27",
+      "labels": {
+        "fr": "Les « Lieux » deviennent des « Points d’intérêt » dans tout le site, et l’aperçu du nouveau design « fun » nettoie les derniers fonds de l’ancien design sur les cartes et les conditions d’accès",
+        "en": "“Places” become “Points of interest” across the whole site, and the new 'fun' design preview cleans the last old-design backgrounds on the cards and access conditions",
+        "de": "„Orte“ werden auf der gesamten Website zu „Sehenswürdigkeiten“, und die Vorschau des neuen „Fun“-Designs entfernt die letzten Hintergründe des alten Designs auf Karten und Zugangsbedingungen",
+        "nl": "“Plekken” worden op de hele site “Bezienswaardigheden”, en de preview van het nieuwe 'fun'-ontwerp verwijdert de laatste achtergronden van het oude ontwerp op kaarten en toegangsvoorwaarden",
+        "it": "I «Luoghi» diventano «Punti di interesse» in tutto il sito e l’anteprima del nuovo design «fun» rimuove gli ultimi sfondi del vecchio design su schede e condizioni di accesso",
+        "es": "Los «Lugares» se convierten en «Puntos de interés» en todo el sitio, y la vista previa del nuevo diseño «fun» elimina los últimos fondos del diseño antiguo en las tarjetas y las condiciones de acceso",
+        "pl": "„Miejsca” stają się „Ciekawymi miejscami” w całym serwisie, a podgląd nowego projektu „fun” usuwa ostatnie tła starego projektu na kartach i w warunkach dostępu",
+        "pt": "Os «Locais» passam a «Pontos de interesse» em todo o site, e a pré-visualização do novo design «fun» remove os últimos fundos do design antigo nos cartões e nas condições de acesso"
+      }
+    },
     {
       "version": "6.2.4",
       "releasedAt": "2026-12-27",

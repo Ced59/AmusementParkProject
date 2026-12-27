@@ -2366,7 +2366,7 @@
       "rideCount": "{{count}} vuelta(s)",
       "ratingDetail": "{{rating}} / 5 · {{count}} valoración(es)",
       "approximate": "{{count}} de {{total}} visita(s) tienen una fecha aproximada ({{rate}}).",
-      "incompleteCatalog": "Algunos parques o lugares que ya no son visibles no aparecen en este resumen.",
+      "incompleteCatalog": "Algunos parques o puntos de interés que ya no son visibles no aparecen en este resumen.",
       "exact": "Cálculo {{version}}: este es el contenido exacto que se fijará y publicará.",
       "emptyTitle": "No hay visitas terminadas este año",
       "emptyDescription": "Termina al menos una visita para compartir este resumen."
@@ -2404,7 +2404,7 @@
       "evolutionTitle": "Una preferencia que evolucionó",
       "evolutionDetail": "De {{first}} / 5 ({{firstCount}} valoraciones) a {{last}} / 5 ({{lastCount}} valoraciones).",
       "closedTitle": "Recuerdos que se hicieron historia",
-      "closedDescription": "Estos lugares visitados durante el año ahora están cerrados o ya no se ofrecen.",
+      "closedDescription": "Estos puntos de interés visitados durante el año ahora están cerrados o ya no se ofrecen.",
       "proof": "Resumen fijado con el método {{version}} y solo con los datos públicos seleccionados.",
       "ctaTitle": "¿Cómo es tu año?",
       "ctaDescription": "Empieza gratis un borrador local, incluso sin crear una cuenta.",
@@ -6099,7 +6099,7 @@
       "LOGO": "Logo",
       "AVATAR": "Avatar",
       "PARK": "Foto del parque",
-      "PARK_ITEM": "Foto de lugar",
+      "PARK_ITEM": "Foto de punto de interés",
       "OPERATOR": "Foto de operador",
       "MANUFACTURER": "Foto de fabricante",
       "FOUNDER": "Foto de fundador",
@@ -6994,7 +6994,7 @@
       "park": "Parque",
       "attractions": "Atracciones",
       "everywhere": "Todo",
-      "parkItems": "Atracciones, espectáculos y lugares",
+      "parkItems": "Atracciones, espectáculos y puntos de interés",
       "attractionsWithStandalone": "Atracciones + aisladas",
       "standaloneAttractions": "Solo atracciones aisladas",
       "operators": "Operadores",
@@ -7113,7 +7113,7 @@
       "errorTitle": "Error en la búsqueda",
       "errorMessage": "No se pudieron cargar los resultados de búsqueda.",
       "emptyTitle": "No se encontró ningún resultado",
-      "emptyMessage": "Ningún parque o lugar coincide con tu búsqueda por ahora.",
+      "emptyMessage": "Ningún parque o punto de interés coincide con tu búsqueda por ahora.",
       "hintTitle": "Inicia tu búsqueda",
       "hintMessage": "Escribe el nombre de un parque o una atracción, o elige una categoría para empezar.",
       "openResult": "Abrir",
@@ -7196,10 +7196,10 @@
   },
   "parkExplorer": {
     "headerChip": "Exploración del parque",
-    "subtitle": "Explora el parque a través de sus zonas y las principales categorías de lugares que contiene.",
+    "subtitle": "Explora el parque a través de sus zonas y las principales categorías de puntos de interés que contiene.",
     "overviewTitle": "Todo el parque",
-    "unassignedTitle": "Lugares sin zona",
-    "totalItems": "{{count}} lugar(es)",
+    "unassignedTitle": "Puntos de interés sin zona",
+    "totalItems": "{{count}} punto(s) de interés",
     "byCategory": "Por categoría",
     "byType": "Por tipo",
     "loading": "Cargando exploración...",
@@ -7653,7 +7653,7 @@
   "parkItems": {
     "actions": {
       "viewDetails": "Ver ficha",
-      "backToItems": "Volver a los lugares del parque",
+      "backToItems": "Volver a los puntos de interés del parque",
       "backToPark": "Volver al parque",
       "videos": "Vídeos",
       "history": "Historia"
@@ -7674,19 +7674,19 @@
       "closedOnly": "Cerrados"
     },
     "list": {
-      "subtitle": "Explora las atracciones, espectáculos, restaurantes, tiendas y servicios del parque, y abre la ficha detallada de cada lugar.",
-      "loadingTitle": "Cargando lugares por descubrir",
-      "loadingMessage": "Se están cargando las atracciones, espectáculos y lugares del parque.",
-      "errorTitle": "No se pueden cargar los lugares del parque",
-      "errorMessage": "No se han podido cargar los lugares por descubrir de este parque.",
+      "subtitle": "Explora las atracciones, espectáculos, restaurantes, tiendas y servicios del parque, y abre la ficha detallada de cada punto de interés.",
+      "loadingTitle": "Cargando puntos de interés por descubrir",
+      "loadingMessage": "Se están cargando las atracciones, espectáculos y puntos de interés del parque.",
+      "errorTitle": "No se pueden cargar los puntos de interés del parque",
+      "errorMessage": "No se han podido cargar los puntos de interés por descubrir de este parque.",
       "emptyTitle": "Nada por descubrir todavía",
-      "emptyMessage": "No hay ninguna atracción, espectáculo o lugar público disponible actualmente para este parque.",
-      "emptyFilteredTitle": "Ningún lugar coincide",
-      "emptyFilteredMessage": "Amplía los filtros o restablécelos para ver más lugares.",
+      "emptyMessage": "No hay ninguna atracción, espectáculo o punto de interés público disponible actualmente para este parque.",
+      "emptyFilteredTitle": "Ningún punto de interés coincide",
+      "emptyFilteredMessage": "Amplía los filtros o restablécelos para ver más puntos de interés.",
       "filteredResults": "Resultados filtrados",
-      "resultsCount": "Mostrando {{start}} a {{end}} de {{total}} lugar(es)",
+      "resultsCount": "Mostrando {{start}} a {{end}} de {{total}} punto(s) de interés",
       "backToPark": "Volver a {{name}}",
-      "titleWithPark": "Lugares de {{name}}"
+      "titleWithPark": "Puntos de interés de {{name}}"
     },
     "detail": {
       "loadingTitle": "Cargando ficha",
@@ -7705,7 +7705,7 @@
       "locationKicker": "Ubicación",
       "locationTitle": "Ubicación dentro del parque",
       "preciseLocationSubtitle": "Hay puntos precisos disponibles, por lo que el mapa muestra esas ubicaciones específicas.",
-      "generalLocationSubtitle": "No se ha indicado una ubicación específica: el mapa solo muestra la ubicación general de este lugar.",
+      "generalLocationSubtitle": "No se ha indicado una ubicación específica: el mapa solo muestra la ubicación general de este punto de interés.",
       "preciseLocationBadge": "Punto preciso",
       "generalLocationBadge": "Ubicación general",
       "relatedKicker": "Descubre también",
@@ -7719,7 +7719,7 @@
       "navigationTitle": "Navegación",
       "locationSubtitle": "Selecciona un punto para resaltarlo en el mapa o abrir la ruta desde el marcador.",
       "showLocationOnMap": "Mostrar en el mapa",
-      "noGeolocationMessage": "Sin geolocalización para este lugar"
+      "noGeolocationMessage": "Sin geolocalización para este punto de interés"
     },
     "fields": {
       "category": "Categoría",
@@ -7857,13 +7857,13 @@
       }
     },
     "imagesPage": {
-      "kicker": "Galería del lugar",
+      "kicker": "Galería del punto de interés",
       "title": "Imágenes de {{name}}",
       "subtitle": "Explora imágenes de {{name}} en {{park}}: detalles, ambiente, puntos de vista y fotos geolocalizadas cuando estén disponibles.",
       "loadingTitle": "Cargando imágenes",
-      "loadingMessage": "Preparando la galería del lugar.",
+      "loadingMessage": "Preparando la galería del punto de interés.",
       "errorTitle": "Imágenes no disponibles",
-      "errorMessage": "Las imágenes de este lugar no se pueden cargar por ahora.",
+      "errorMessage": "Las imágenes de este punto de interés no se pueden cargar por ahora.",
       "backToItem": "Volver a {{name}}",
       "backToItems": "Por descubrir en {{name}}",
       "backToPark": "Volver a {{name}}",
@@ -7886,9 +7886,9 @@
     "zoneFocus": {
       "badge": "Zona del parque",
       "overviewBadge": "Mapa en vivo",
-      "overviewDescription": "Visualiza los lugares mostrados para {{park}} según los filtros activos.",
-      "zoneFallbackDescription": "Esta zona agrupa los lugares mostrados actualmente. Usa los filtros para afinar la selección.",
-      "totalItems": "Lugares en la zona",
+      "overviewDescription": "Visualiza los puntos de interés mostrados para {{park}} según los filtros activos.",
+      "zoneFallbackDescription": "Esta zona agrupa los puntos de interés mostrados actualmente. Usa los filtros para afinar la selección.",
+      "totalItems": "Puntos de interés en la zona",
       "totalItemsHint": "Por descubrir",
       "displayedItems": "Mostrados",
       "displayedItemsHint": "Tras filtros",
@@ -7896,7 +7896,7 @@
       "mapMarkersHint": "Geolocalizados",
       "mapPanelTitle": "Referencias del mapa",
       "mapPanelHeading": "Mapa filtrado en tiempo real",
-      "mapPanelText": "El mapa sigue la selección actual: zona, categoría, tipo y búsqueda. Los marcadores personalizados se adaptan al tipo exacto de cada lugar.",
+      "mapPanelText": "El mapa sigue la selección actual: zona, categoría, tipo y búsqueda. Los marcadores personalizados se adaptan al tipo exacto de cada punto de interés.",
       "zoneMapHeading": "Mapa zona {{name}}",
       "parkMapHeading": "Mapa {{name}}",
       "allMapItems": "Todos"
@@ -7911,17 +7911,17 @@
       "unknown": "Desconocido"
     },
     "unlocated": {
-      "title": "{{count}} lugar(es) fuera del mapa",
+      "title": "{{count}} punto(s) de interés fuera del mapa",
       "subtitle": "No están geolocalizados, pero puedes abrirlos aquí."
     },
     "videosPage": {
-      "kicker": "Vídeos del lugar",
+      "kicker": "Vídeos del punto de interés",
       "title": "Vídeos de {{name}}",
       "subtitle": "Mira vídeos de {{name}} en {{park}}: onrides, offrides, reseñas y contenido oficial.",
       "loadingTitle": "Cargando vídeos",
-      "loadingMessage": "Preparando los vídeos de este lugar.",
+      "loadingMessage": "Preparando los vídeos de este punto de interés.",
       "errorTitle": "Vídeos no disponibles",
-      "errorMessage": "No se pueden cargar los vídeos de este lugar por ahora.",
+      "errorMessage": "No se pueden cargar los vídeos de este punto de interés por ahora.",
       "backToItem": "Volver a {{name}}",
       "backToItems": "Descubrir más en {{name}}",
       "backToPark": "Volver a {{name}}",
@@ -8027,6 +8027,7 @@
       "viewAll": "Ver todas las fechas y horarios",
       "loading": "Cargando horarios",
       "notDefined": "Horarios no indicados",
+      "nextOpening": "Próxima apertura el {{date}} · {{hours}}",
       "weeklyTitle": "Horarios habituales",
       "weeklyHint": "Los horarios habituales pueden variar en determinadas fechas.",
       "viewSource": "Consultar la fuente de los horarios"
@@ -8210,10 +8211,10 @@
     "summary": {
       "badge": "Contenido del parque",
       "title": "Explora lo que ofrece este parque",
-      "subtitle": "Elige una categoría para encontrar rápidamente atracciones, restaurantes y lugares del parque.",
-      "viewAllItems": "Lugares del parque",
-      "totalItems": "Lugares por descubrir",
-      "unassignedItems": "Lugares sin zona"
+      "subtitle": "Elige una categoría para encontrar rápidamente atracciones, restaurantes y puntos de interés del parque.",
+      "viewAllItems": "Puntos de interés del parque",
+      "totalItems": "Puntos de interés por descubrir",
+      "unassignedItems": "Puntos de interés sin zona"
     }
   },
   "parkWeather": {
@@ -8386,10 +8387,10 @@
       "zones": {
         "badge": "Zonas del parque",
         "title": "Zonas y lands",
-        "subtitle": "Encuentra rápidamente las atracciones, espectáculos y lugares asociados a cada zona del parque.",
+        "subtitle": "Encuentra rápidamente las atracciones, espectáculos y puntos de interés asociados a cada zona del parque.",
         "visible": "Visible",
         "hidden": "Oculta",
-        "open": "Ver los lugares de la zona",
+        "open": "Ver los puntos de interés de la zona",
         "noDescription": "Todavía no hay una descripción disponible para esta zona.",
         "slug": "Slug",
         "sortOrder": "Orden",
@@ -8399,12 +8400,12 @@
         "zones": "Zonas"
       },
       "itemsMap": {
-        "badge": "Lugares del parque",
-        "title": "Mapa de lugares del parque",
+        "badge": "Puntos de interés del parque",
+        "title": "Mapa de puntos de interés del parque",
         "subtitle": "Encuentra atracciones, espectáculos, restaurantes, tiendas y otros puntos de interés geolocalizados de este parque, y filtra el mapa por zona o categoría.",
         "categoriesTitle": "Categorías",
-        "emptyTitle": "Ningún lugar geolocalizado",
-        "emptyMessage": "Ningún lugar geolocalizado coincide actualmente con los filtros seleccionados."
+        "emptyTitle": "Ningún punto de interés geolocalizado",
+        "emptyMessage": "Ningún punto de interés geolocalizado coincide actualmente con los filtros seleccionados."
       },
       "comingSoon": {
         "badge": "Próximamente",
@@ -8532,7 +8533,7 @@
     "photos": {
       "kicker": "Fotos",
       "title": "Fotos",
-      "subtitle": "Fotos generales del parque e imágenes de atracciones y lugares, filtrables por tipo.",
+      "subtitle": "Fotos generales del parque e imágenes de atracciones y puntos de interés, filtrables por tipo.",
       "current": "Actual",
       "openItem": "Abrir la ficha de {{name}}",
       "categories": {
@@ -8584,20 +8585,20 @@
       "tabs": {
         "label": "Fuentes de imágenes del parque",
         "park": "Fotos del parque",
-        "items": "Fotos de lugares"
+        "items": "Fotos de puntos de interés"
       },
-      "loadingItemsTitle": "Cargando fotos de lugares",
-      "loadingItemsMessage": "Se están cargando las fotos de lugares de {{name}}.",
+      "loadingItemsTitle": "Cargando fotos de puntos de interés",
+      "loadingItemsMessage": "Se están cargando las fotos de puntos de interés de {{name}}.",
       "loadMore": "Cargar más imágenes",
       "loadingMore": "Cargando…",
       "emptyTitle": "No hay imágenes publicadas",
       "emptyMessage": "Todavía no hay imágenes publicadas disponibles para {{name}}.",
-      "emptyItemsMessage": "Todavía no hay fotos publicadas de lugares disponibles para {{name}}."
+      "emptyItemsMessage": "Todavía no hay fotos publicadas de puntos de interés disponibles para {{name}}."
     },
     "mapPage": {
       "kicker": "Mapa del parque",
       "title": "Mapa de {{name}}",
-      "subtitle": "Explora los lugares de {{name}} en el mapa interactivo o consulta los mapas oficiales disponibles.",
+      "subtitle": "Explora los puntos de interés de {{name}} en el mapa interactivo o consulta los mapas oficiales disponibles.",
       "loadingTitle": "Cargando el mapa",
       "loadingMessage": "Preparando los marcadores del parque.",
       "errorTitle": "Mapa no disponible",
@@ -8626,7 +8627,7 @@
     "zones": {
       "badge": "Zonas del parque",
       "title": "Zonas de {{park}}",
-      "subtitle": "{{count}} zona(s) que agrupan {{total}} lugar(es) público(s) por descubrir.",
+      "subtitle": "{{count}} zona(s) que agrupan {{total}} punto(s) de interés público(s) por descubrir.",
       "loadingTitle": "Cargando zonas",
       "loadingMessage": "Se están cargando las zonas del parque.",
       "errorTitle": "No se pueden cargar las zonas",
@@ -8651,16 +8652,16 @@
       "errorMessage": "No se pudo cargar la zona del parque.",
       "emptyTitle": "Zona no disponible",
       "emptyMessage": "La zona solicitada no está disponible.",
-      "totalItems": "Lugares",
+      "totalItems": "Puntos de interés",
       "totalItemsHint": "Por descubrir",
       "mapMarkers": "Marcadores",
       "mapMarkersHint": "Geolocalizados",
       "mapBadge": "Mapa de la zona",
-      "mapTitle": "Lugares geolocalizados",
+      "mapTitle": "Puntos de interés geolocalizados",
       "itemsBadge": "Por descubrir",
-      "itemsTitle": "Lugares por descubrir en esta zona",
-      "emptyItemsTitle": "Ningún lugar en esta zona",
-      "emptyItemsMessage": "No hay ningún lugar público vinculado actualmente a esta zona."
+      "itemsTitle": "Puntos de interés por descubrir en esta zona",
+      "emptyItemsTitle": "Ningún punto de interés en esta zona",
+      "emptyItemsMessage": "No hay ningún punto de interés público vinculado actualmente a esta zona."
     },
     "statusFilters": {
       "label": "Etapa del ciclo de vida",
@@ -8681,11 +8682,11 @@
       },
       "closedDefinitively": {
         "title": "Parque cerrado definitivamente",
-        "body": "Esta página conserva la historia del parque, sus lugares y las visitas pasadas."
+        "body": "Esta página conserva la historia del parque, sus puntos de interés y las visitas pasadas."
       },
       "cancelled": {
         "title": "Proyecto cancelado",
-        "body": "Esta página documenta un proyecto abandonado; los lugares anunciados no representan un parque visitable."
+        "body": "Esta página documenta un proyecto abandonado; los puntos de interés anunciados no representan un parque visitable."
       }
     },
     "closedFilters": {
@@ -8717,12 +8718,12 @@
       "subtitle": "Mira vídeos de {{name}}: onrides, offrides, clips oficiales y contenido de creadores.",
       "loadingTitle": "Cargando vídeos",
       "loadingMessage": "Preparando los vídeos del parque.",
-      "loadingItemsTitle": "Cargando vídeos de lugares",
-      "loadingItemsMessage": "Preparando vídeos de lugares de {{name}}.",
+      "loadingItemsTitle": "Cargando vídeos de puntos de interés",
+      "loadingItemsMessage": "Preparando vídeos de puntos de interés de {{name}}.",
       "tabs": {
         "label": "Secciones de vídeos",
         "park": "Parque",
-        "items": "Lugares del parque"
+        "items": "Puntos de interés del parque"
       },
       "errorTitle": "Vídeos no disponibles",
       "errorMessage": "No se pueden cargar los vídeos de este parque por ahora.",
@@ -8733,16 +8734,16 @@
   },
   "publicCounts": {
     "place": {
-      "one": "Lugar por descubrir",
-      "few": "Lugares por descubrir",
-      "many": "Lugares por descubrir",
-      "other": "Lugares por descubrir"
+      "one": "Punto de interés por descubrir",
+      "few": "Puntos de interés por descubrir",
+      "many": "Puntos de interés por descubrir",
+      "other": "Puntos de interés por descubrir"
     },
     "placeWithCount": {
-      "one": "{{count}} lugar",
-      "few": "{{count}} lugares",
-      "many": "{{count}} lugares",
-      "other": "{{count}} lugares"
+      "one": "{{count}} punto de interés",
+      "few": "{{count}} puntos de interés",
+      "many": "{{count}} puntos de interés",
+      "other": "{{count}} puntos de interés"
     },
     "rollerCoaster": {
       "one": "Montaña rusa",
@@ -8781,10 +8782,10 @@
       "other": "{{count}} parques en el mapa"
     },
     "placeOnMap": {
-      "one": "{{count}} lugar en el mapa",
-      "few": "{{count}} lugares en el mapa",
-      "many": "{{count}} lugares en el mapa",
-      "other": "{{count}} lugares en el mapa"
+      "one": "{{count}} punto de interés en el mapa",
+      "few": "{{count}} puntos de interés en el mapa",
+      "many": "{{count}} puntos de interés en el mapa",
+      "other": "{{count}} puntos de interés en el mapa"
     },
     "standaloneAttractionOnMap": {
       "one": "{{count}} atracción aislada en el mapa",
@@ -8799,16 +8800,16 @@
       "other": "{{count}} resultados"
     },
     "unlocatedPlace": {
-      "one": "{{count}} lugar fuera del mapa",
-      "few": "{{count}} lugares fuera del mapa",
-      "many": "{{count}} lugares fuera del mapa",
-      "other": "{{count}} lugares fuera del mapa"
+      "one": "{{count}} punto de interés fuera del mapa",
+      "few": "{{count}} puntos de interés fuera del mapa",
+      "many": "{{count}} puntos de interés fuera del mapa",
+      "other": "{{count}} puntos de interés fuera del mapa"
     },
     "resultRange": {
-      "one": "Mostrando {{start}} a {{end}} de {{total}} lugar",
-      "few": "Mostrando {{start}} a {{end}} de {{total}} lugares",
-      "many": "Mostrando {{start}} a {{end}} de {{total}} lugares",
-      "other": "Mostrando {{start}} a {{end}} de {{total}} lugares"
+      "one": "Mostrando {{start}} a {{end}} de {{total}} punto de interés",
+      "few": "Mostrando {{start}} a {{end}} de {{total}} puntos de interés",
+      "many": "Mostrando {{start}} a {{end}} de {{total}} puntos de interés",
+      "other": "Mostrando {{start}} a {{end}} de {{total}} puntos de interés"
     },
     "rating": {
       "one": "{{count}} valoración",
@@ -8957,28 +8958,28 @@
       },
       "messages": {
         "noEvidence": {
-          "one": "Ningún colaborador único ha valorado todavía este lugar. Ni la media ni la posición se consideran consolidadas.",
-          "other": "Ningún colaborador único ha valorado todavía este lugar. Ni la media ni la posición se consideran consolidadas."
+          "one": "Ningún colaborador único ha valorado todavía este punto de interés. Ni la media ni la posición se consideran consolidadas.",
+          "other": "Ningún colaborador único ha valorado todavía este punto de interés. Ni la media ni la posición se consideran consolidadas."
         },
         "insufficient": {
-          "one": "{{count}} persona ha valorado este lugar. La media actual sigue visible, pero hacen falta {{threshold}} colaboradores únicos para entrar en la clasificación.",
-          "other": "{{count}} personas han valorado este lugar. La media actual sigue visible, pero hacen falta {{threshold}} colaboradores únicos para entrar en la clasificación."
+          "one": "{{count}} persona ha valorado este punto de interés. La media actual sigue visible, pero hacen falta {{threshold}} colaboradores únicos para entrar en la clasificación.",
+          "other": "{{count}} personas han valorado este punto de interés. La media actual sigue visible, pero hacen falta {{threshold}} colaboradores únicos para entrar en la clasificación."
         },
         "provisional": {
           "one": "Tendencia provisional: {{count}} colaborador único de los {{threshold}} necesarios para la clasificación.",
           "other": "Tendencia provisional: {{count}} colaboradores únicos de los {{threshold}} necesarios para la clasificación."
         },
         "insufficientWithoutThreshold": {
-          "one": "{{count}} persona ha valorado este lugar, pero la muestra sigue siendo insuficiente. El umbral exacto de entrada en la clasificación no está disponible en este momento.",
-          "other": "{{count}} personas han valorado este lugar, pero la muestra sigue siendo insuficiente. El umbral exacto de entrada en la clasificación no está disponible en este momento."
+          "one": "{{count}} persona ha valorado este punto de interés, pero la muestra sigue siendo insuficiente. El umbral exacto de entrada en la clasificación no está disponible en este momento.",
+          "other": "{{count}} personas han valorado este punto de interés, pero la muestra sigue siendo insuficiente. El umbral exacto de entrada en la clasificación no está disponible en este momento."
         },
         "provisionalWithoutThreshold": {
           "one": "La tendencia sigue siendo provisional con {{count}} colaborador único. El umbral exacto de entrada en la clasificación no está disponible en este momento.",
           "other": "La tendencia sigue siendo provisional con {{count}} colaboradores únicos. El umbral exacto de entrada en la clasificación no está disponible en este momento."
         },
         "parkDirectProvisional": {
-          "one": "Tendencia provisional del parque: {{count}} persona ha valorado directamente el parque. Las valoraciones de sus lugares aportan evidencia, pero no sustituyen las valoraciones directas necesarias.",
-          "other": "Tendencia provisional del parque: {{count}} personas han valorado directamente el parque. Las valoraciones de sus lugares aportan evidencia, pero no sustituyen las valoraciones directas necesarias."
+          "one": "Tendencia provisional del parque: {{count}} persona ha valorado directamente el parque. Las valoraciones de sus puntos de interés aportan evidencia, pero no sustituyen las valoraciones directas necesarias.",
+          "other": "Tendencia provisional del parque: {{count}} personas han valorado directamente el parque. Las valoraciones de sus puntos de interés aportan evidencia, pero no sustituyen las valoraciones directas necesarias."
         },
         "ranked": {
           "one": "Puesto n.º {{rank}} según el método {{version}}, con {{count}} colaborador único.",
@@ -9002,8 +9003,8 @@
       "composition": {
         "title": "Composición de la evidencia del parque",
         "directContributors": "Colaboradores del parque",
-        "itemContributors": "Colaboradores de los lugares",
-        "eligibleItems": "Lugares admisibles",
+        "itemContributors": "Colaboradores de los puntos de interés",
+        "eligibleItems": "Puntos de interés admisibles",
         "eligibleCategories": "Categorías admisibles"
       },
       "reasonLabel": "Motivo:",
@@ -9011,7 +9012,7 @@
         "noRatings": "ninguna valoración considerada",
         "tooFewUniqueContributors": "todavía no hay suficientes colaboradores únicos",
         "tooFewComparableEntries": "no hay suficientes elementos comparables en esta selección",
-        "insufficientItemCoverage": "no hay suficientes lugares admisibles",
+        "insufficientItemCoverage": "no hay suficientes puntos de interés admisibles",
         "insufficientCategoryCoverage": "no hay suficientes categorías cubiertas",
         "targetUnavailable": "elemento no disponible en la clasificación actual",
         "targetExcluded": "elemento excluido mediante una decisión controlada",
@@ -9028,14 +9029,14 @@
     "profile": {
       "kicker": "Mi ranking",
       "title": "Tu ranking personal",
-      "subtitle": "Ordena los parques y lugares que valoraste según tus propias preferencias.",
+      "subtitle": "Ordena los parques y puntos de interés que valoraste según tus propias preferencias.",
       "unavailable": {
         "park": "Parque no disponible",
-        "target": "Lugar no disponible"
+        "target": "Punto de interés no disponible"
       },
       "loading": "Cargando tu ranking...",
       "emptyTitle": "Aún no hay valoraciones",
-      "emptyText": "Valora un parque o un lugar para empezar tu vista personal.",
+      "emptyText": "Valora un parque o un punto de interés para empezar tu vista personal.",
       "stats": {
         "total": "Valoraciones",
         "average": "Tu media",
@@ -9058,7 +9059,7 @@
       "insightsSubtitle": "Compara tus medias por parque y categoría.",
       "searchLabel": "Buscar en tu ranking",
       "searchPlaceholder": "Encontrar un parque en tu ranking",
-      "parkItemSearchPlaceholder": "Encontrar un lugar o su parque",
+      "parkItemSearchPlaceholder": "Encontrar un punto de interés o su parque",
       "yourRatingLabel": "Tu valoración",
       "searchAction": "Buscar",
       "clearSearch": "Borrar búsqueda",
@@ -9070,14 +9071,14 @@
       },
       "loadMore": "Cargar más notas",
       "loadingMore": "Cargando parques...",
-      "loadMoreItems": "Cargar más lugares",
-      "loadingMoreItems": "Cargando lugares..."
+      "loadMoreItems": "Cargar más puntos de interés",
+      "loadingMoreItems": "Cargando puntos de interés..."
     },
     "rankings": {
       "kicker": "Favoritos visitantes",
       "title": "Rankings",
-      "subtitle": "Descubre los parques y lugares que gustan de forma más constante a los visitantes.",
-      "reliableHint": "El orden favorece los lugares que se mantienen bien valorados.",
+      "subtitle": "Descubre los parques y puntos de interés que gustan de forma más constante a los visitantes.",
+      "reliableHint": "El orden favorece los puntos de interés que se mantienen bien valorados.",
       "loading": "Cargando rankings...",
       "empty": "No hay ranking disponible por ahora.",
       "parkFallback": "Parque",
@@ -9129,18 +9130,18 @@
       "scoreAria": "Nota {{value}} de 5",
       "rankingScore": "Puntuación agregada del ranking",
       "parkSignal": "Valoración directa del parque",
-      "itemsSignal": "Media de todos los lugares",
+      "itemsSignal": "Media de todos los puntos de interés",
       "attractionTypeLabel": "Tipo de atracción",
       "allAttractionTypes": "Todos los tipos de atracción",
       "searchLabel": "Buscar en el ranking",
       "searchPlaceholder": "Encontrar un parque en el ranking",
-      "parkItemSearchPlaceholder": "Encontrar un lugar o su parque",
+      "parkItemSearchPlaceholder": "Encontrar un punto de interés o su parque",
       "searchAction": "Buscar",
       "clearSearch": "Borrar búsqueda",
       "loadMore": "Cargar más parques",
       "loadingMore": "Cargando parques...",
-      "loadMoreItems": "Cargar más lugares",
-      "loadingMoreItems": "Cargando lugares..."
+      "loadMoreItems": "Cargar más puntos de interés",
+      "loadingMoreItems": "Cargando puntos de interés..."
     },
     "methodology": {
       "actions": {
@@ -9190,7 +9191,7 @@
       },
       "parkScore": {
         "title": "Puntuación compuesta de un parque",
-        "text": "Con pruebas suficientes, combina un {{directWeight}} % de valoraciones directas del parque y un {{itemWeight}} % de sus lugares. Las categorías pesan igual. Se necesitan {{itemMinimum}} lugares aptos en {{categoryMinimum}} categorías con al menos {{perCategoryMinimum}} lugares cada una."
+        "text": "Con pruebas suficientes, combina un {{directWeight}} % de valoraciones directas del parque y un {{itemWeight}} % de sus puntos de interés. Las categorías pesan igual. Se necesitan {{itemMinimum}} puntos de interés aptos en {{categoryMinimum}} categorías con al menos {{perCategoryMinimum}} puntos de interés cada una."
       },
       "evidence": {
         "title": "Umbrales y niveles de prueba",
@@ -9216,7 +9217,7 @@
       },
       "lifecycle": {
         "title": "Cierres y ciclo de vida",
-        "text": "Solo los parques y lugares públicos actualmente operativos entran en la clasificación vigente. Las valoraciones históricas pueden seguir visibles sin generar un puesto actual."
+        "text": "Solo los parques y puntos de interés públicos actualmente operativos entran en la clasificación vigente. Las valoraciones históricas pueden seguir visibles sin generar un puesto actual."
       },
       "moderation": {
         "title": "Moderación y exclusiones",
@@ -9250,7 +9251,7 @@
     },
     "targetTypes": {
       "Park": "Parques",
-      "ParkItem": "Lugares"
+      "ParkItem": "Puntos de interés"
     },
     "categories": {
       "Attraction": "Atracciones",
@@ -9261,7 +9262,7 @@
       "Shop": "Tiendas",
       "Service": "Servicios",
       "Transport": "Transportes",
-      "Other": "Otros lugares"
+      "Other": "Otros puntos de interés"
     },
     "share": {
       "manage": {
@@ -9410,7 +9411,7 @@
     },
     "parkImages": {
       "title": "Compartir estas imágenes",
-      "description": "Envía imágenes de {{title}} a alguien que quiera hacerse una idea del lugar.",
+      "description": "Envía imágenes de {{title}} a alguien que quiera hacerse una idea del punto de interés.",
       "text": "Mira imágenes de {{title}} en AmusementPark."
     },
     "parkZones": {
@@ -9424,9 +9425,9 @@
       "text": "Descubre {{title}} en AmusementPark."
     },
     "parkItems": {
-      "title": "Compartir estas atracciones y lugares",
+      "title": "Compartir estas atracciones y puntos de interés",
       "description": "Envía esta guía a alguien que esté preparando su visita.",
-      "text": "Explora atracciones, espectáculos y lugares de {{title}} en AmusementPark."
+      "text": "Explora atracciones, espectáculos y puntos de interés de {{title}} en AmusementPark."
     },
     "parkItem": {
       "title": "Compartir esta ficha",

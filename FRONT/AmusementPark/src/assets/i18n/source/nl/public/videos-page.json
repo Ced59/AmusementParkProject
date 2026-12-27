@@ -7,11 +7,11 @@
       "loadingTitle": "Video's laden",
       "loadingMessage": "Parkvideo's worden voorbereid.",
       "loadingItemsTitle": "Plekvideo's laden",
-      "loadingItemsMessage": "Video's van plekken in {{name}} worden voorbereid.",
+      "loadingItemsMessage": "Video's van bezienswaardigheden in {{name}} worden voorbereid.",
       "tabs": {
         "label": "Videosecties",
         "park": "Park",
-        "items": "Plekken in het park"
+        "items": "Bezienswaardigheden in het park"
       },
       "errorTitle": "Video's niet beschikbaar",
       "errorMessage": "De video's van dit park kunnen momenteel niet worden geladen.",
@@ -22,13 +22,13 @@
   },
   "parkItems": {
     "videosPage": {
-      "kicker": "Video's van de plek",
+      "kicker": "Video's van de bezienswaardigheid",
       "title": "Video's van {{name}}",
       "subtitle": "Bekijk video's van {{name}} in {{park}}: onrides, offrides, reviews en officiële media.",
       "loadingTitle": "Video's laden",
-      "loadingMessage": "De video's van deze plek worden voorbereid.",
+      "loadingMessage": "De video's van deze bezienswaardigheid worden voorbereid.",
       "errorTitle": "Video's niet beschikbaar",
-      "errorMessage": "De video's van deze plek kunnen momenteel niet worden geladen.",
+      "errorMessage": "De video's van deze bezienswaardigheid kunnen momenteel niet worden geladen.",
       "backToItem": "Terug naar {{name}}",
       "backToItems": "Meer ontdekken in {{name}}",
       "backToPark": "Terug naar {{name}}",

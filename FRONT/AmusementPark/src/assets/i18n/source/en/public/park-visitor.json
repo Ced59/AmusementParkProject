@@ -3,10 +3,10 @@
     "summary": {
       "badge": "Park content",
       "title": "Explore what this park contains",
-      "subtitle": "Pick a category to quickly find the rides, restaurants and places available in this park.",
-      "viewAllItems": "Places in the park",
-      "totalItems": "Places to discover",
-      "unassignedItems": "Places without a zone"
+      "subtitle": "Pick a category to quickly find the rides, restaurants and points of interest available in this park.",
+      "viewAllItems": "Points of interest in the park",
+      "totalItems": "Points of interest to discover",
+      "unassignedItems": "Points of interest without a zone"
     }
   }
 }

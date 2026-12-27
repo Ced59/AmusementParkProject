@@ -2,7 +2,7 @@
   "parkItems": {
     "actions": {
       "viewDetails": "Voir la fiche",
-      "backToItems": "Retour aux lieux du parc",
+      "backToItems": "Retour aux points d’intérêt du parc",
       "backToPark": "Retour au parc",
       "videos": "Vidéos",
       "history": "Histoire"
@@ -23,19 +23,19 @@
       "closedOnly": "Fermés"
     },
     "list": {
-      "subtitle": "Explore les attractions, spectacles, restaurants, boutiques et services de ce parc, puis ouvre la fiche détaillée de chaque lieu.",
-      "loadingTitle": "Chargement des lieux à découvrir",
-      "loadingMessage": "Les attractions, spectacles et lieux du parc sont en cours de chargement.",
-      "errorTitle": "Impossible de charger les lieux du parc",
-      "errorMessage": "Les lieux à découvrir dans ce parc n'ont pas pu être chargés.",
+      "subtitle": "Explore les attractions, spectacles, restaurants, boutiques et services de ce parc, puis ouvre la fiche détaillée de chaque point d’intérêt.",
+      "loadingTitle": "Chargement des points d’intérêt à découvrir",
+      "loadingMessage": "Les attractions, spectacles et points d’intérêt du parc sont en cours de chargement.",
+      "errorTitle": "Impossible de charger les points d’intérêt du parc",
+      "errorMessage": "Les points d’intérêt à découvrir dans ce parc n'ont pas pu être chargés.",
       "emptyTitle": "Rien à découvrir pour le moment",
-      "emptyMessage": "Aucune attraction, spectacle ou lieu public n'est actuellement disponible pour ce parc.",
-      "emptyFilteredTitle": "Aucun lieu correspondant",
-      "emptyFilteredMessage": "Essaie d’élargir tes filtres ou réinitialise-les pour voir plus de lieux.",
+      "emptyMessage": "Aucune attraction, spectacle ou point d’intérêt public n'est actuellement disponible pour ce parc.",
+      "emptyFilteredTitle": "Aucun point d’intérêt correspondant",
+      "emptyFilteredMessage": "Essaie d’élargir tes filtres ou réinitialise-les pour voir plus de points d’intérêt.",
       "filteredResults": "Résultats filtrés",
-      "resultsCount": "Affichage de {{start}} à {{end}} sur {{total}} lieu(x)",
+      "resultsCount": "Affichage de {{start}} à {{end}} sur {{total}} point(s) d’intérêt",
       "backToPark": "Retour à {{name}}",
-      "titleWithPark": "Lieux de {{name}}"
+      "titleWithPark": "Points d’intérêt de {{name}}"
     },
     "detail": {
       "loadingTitle": "Chargement de la fiche",
@@ -54,7 +54,7 @@
       "locationKicker": "Localisation",
       "locationTitle": "Localisation dans le parc",
       "preciseLocationSubtitle": "Des points précis sont renseignés : la carte affiche donc ces localisations spécifiques.",
-      "generalLocationSubtitle": "Aucune localisation spécifique n'est renseignée : la carte affiche seulement la localisation générale de ce lieu.",
+      "generalLocationSubtitle": "Aucune localisation spécifique n'est renseignée : la carte affiche seulement la localisation générale de ce point d’intérêt.",
       "preciseLocationBadge": "Point précis",
       "generalLocationBadge": "Fallback général",
       "relatedKicker": "À découvrir aussi",
@@ -68,7 +68,7 @@
       "navigationTitle": "Navigation",
       "locationSubtitle": "Sélectionne un point pour le retrouver sur la carte ou ouvrir un itinéraire depuis le marqueur.",
       "showLocationOnMap": "Afficher sur la carte",
-      "noGeolocationMessage": "Pas de géolocalisation pour ce lieu"
+      "noGeolocationMessage": "Pas de géolocalisation pour ce point d’intérêt"
     },
     "fields": {
       "category": "Catégorie",
@@ -206,13 +206,13 @@
       }
     },
     "imagesPage": {
-      "kicker": "Galerie du lieu",
+      "kicker": "Galerie du point d’intérêt",
       "title": "Images de {{name}}",
       "subtitle": "Explore les images de {{name}} à {{park}} : détails, ambiance, angles de vue et photos géolocalisées quand elles sont disponibles.",
       "loadingTitle": "Chargement des images",
-      "loadingMessage": "Préparation de la galerie du lieu.",
+      "loadingMessage": "Préparation de la galerie du point d’intérêt.",
       "errorTitle": "Images indisponibles",
-      "errorMessage": "Les images de ce lieu ne peuvent pas être chargées pour le moment.",
+      "errorMessage": "Les images de ce point d’intérêt ne peuvent pas être chargées pour le moment.",
       "backToItem": "Retour à {{name}}",
       "backToItems": "À découvrir à {{name}}",
       "backToPark": "Retour à {{name}}",
@@ -235,9 +235,9 @@
     "zoneFocus": {
       "badge": "Zone du parc",
       "overviewBadge": "Carte instantanée",
-      "overviewDescription": "Visualise les lieux affichés pour {{park}} selon les filtres actifs.",
-      "zoneFallbackDescription": "Cette zone regroupe les lieux actuellement affichés. Utilise les filtres pour affiner la sélection.",
-      "totalItems": "Lieux dans la zone",
+      "overviewDescription": "Visualise les points d’intérêt affichés pour {{park}} selon les filtres actifs.",
+      "zoneFallbackDescription": "Cette zone regroupe les points d’intérêt actuellement affichés. Utilise les filtres pour affiner la sélection.",
+      "totalItems": "Points d’intérêt dans la zone",
       "totalItemsHint": "À découvrir",
       "displayedItems": "Affichés",
       "displayedItemsHint": "Après filtres",
@@ -245,7 +245,7 @@
       "mapMarkersHint": "Géolocalisés",
       "mapPanelTitle": "Repères carte",
       "mapPanelHeading": "Carte filtrée en temps réel",
-      "mapPanelText": "La carte suit la sélection courante : zone, catégorie, type et recherche. Les marqueurs personnalisés restent adaptés au type précis de chaque lieu.",
+      "mapPanelText": "La carte suit la sélection courante : zone, catégorie, type et recherche. Les marqueurs personnalisés restent adaptés au type précis de chaque point d’intérêt.",
       "zoneMapHeading": "Carte Zone {{name}}",
       "parkMapHeading": "Carte {{name}}",
       "allMapItems": "Tous"
@@ -260,7 +260,7 @@
       "unknown": "Inconnu"
     },
     "unlocated": {
-      "title": "{{count}} lieu(x) sans carte",
+      "title": "{{count}} point(s) d’intérêt sans carte",
       "subtitle": "Ils ne sont pas géolocalisés, mais restent accessibles ici."
     }
   }

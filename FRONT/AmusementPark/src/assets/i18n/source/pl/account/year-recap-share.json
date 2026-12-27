@@ -55,7 +55,7 @@
       "rideCount": "{{count}} przejazdów(y)",
       "ratingDetail": "{{rating}} / 5 · {{count}} ocen(y)",
       "approximate": "{{count}} z {{total}} wizyt ma przybliżoną datę ({{rate}}).",
-      "incompleteCatalog": "Niektóre parki lub miejsca, które nie są już widoczne, pominięto w podsumowaniu.",
+      "incompleteCatalog": "Niektóre parki lub ciekawe miejsca, które nie są już widoczne, pominięto w podsumowaniu.",
       "exact": "Obliczenie {{version}}: dokładnie ta treść zostanie utrwalona i opublikowana.",
       "emptyTitle": "Brak zakończonych wizyt w tym roku",
       "emptyDescription": "Zakończ co najmniej jedną wizytę, aby udostępnić podsumowanie."
@@ -93,7 +93,7 @@
       "evolutionTitle": "Upodobanie, które się zmieniło",
       "evolutionDetail": "Od {{first}} / 5 ({{firstCount}} ocen) do {{last}} / 5 ({{lastCount}} ocen).",
       "closedTitle": "Wspomnienia, które stały się historią",
-      "closedDescription": "Te odwiedzone miejsca są obecnie zamknięte lub nie są już dostępne.",
+      "closedDescription": "Te odwiedzone ciekawe miejsca są obecnie zamknięte lub nie są już dostępne.",
       "proof": "Podsumowanie utrwalono metodą {{version}} wyłącznie z wybranych danych publicznych.",
       "ctaTitle": "Jak wygląda Twój rok?",
       "ctaDescription": "Zacznij bezpłatny lokalny szkic, nawet bez zakładania konta.",

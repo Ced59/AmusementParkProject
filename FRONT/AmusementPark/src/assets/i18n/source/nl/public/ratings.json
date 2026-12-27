@@ -25,20 +25,20 @@
       "detailsAction": "Waarom deze status?",
       "levels": { "noEvidence": "Geen onderbouwing", "insufficient": "Onvoldoende gegevens", "provisional": "Voorlopige trend", "eligible": "Toelaatbaar", "established": "Gevestigd", "strongEvidence": "Sterke onderbouwing", "excluded": "Uitgesloten" },
       "messages": {
-        "noEvidence": { "one": "Nog geen unieke bijdrager heeft deze plek beoordeeld. Een gemiddelde of positie geldt daarom niet als gevestigd.", "other": "Nog geen unieke bijdrager heeft deze plek beoordeeld. Een gemiddelde of positie geldt daarom niet als gevestigd." },
-        "insufficient": { "one": "{{count}} persoon heeft deze plek beoordeeld. Het huidige gemiddelde blijft zichtbaar, maar voor de ranglijst zijn {{threshold}} unieke bijdragers nodig.", "other": "{{count}} personen hebben deze plek beoordeeld. Het huidige gemiddelde blijft zichtbaar, maar voor de ranglijst zijn {{threshold}} unieke bijdragers nodig." },
+        "noEvidence": { "one": "Nog geen unieke bijdrager heeft deze bezienswaardigheid beoordeeld. Een gemiddelde of positie geldt daarom niet als gevestigd.", "other": "Nog geen unieke bijdrager heeft deze bezienswaardigheid beoordeeld. Een gemiddelde of positie geldt daarom niet als gevestigd." },
+        "insufficient": { "one": "{{count}} persoon heeft deze bezienswaardigheid beoordeeld. Het huidige gemiddelde blijft zichtbaar, maar voor de ranglijst zijn {{threshold}} unieke bijdragers nodig.", "other": "{{count}} personen hebben deze bezienswaardigheid beoordeeld. Het huidige gemiddelde blijft zichtbaar, maar voor de ranglijst zijn {{threshold}} unieke bijdragers nodig." },
         "provisional": { "one": "Voorlopige trend: {{count}} unieke bijdrager van de {{threshold}} die voor de ranglijst nodig zijn.", "other": "Voorlopige trend: {{count}} unieke bijdragers van de {{threshold}} die voor de ranglijst nodig zijn." },
-        "insufficientWithoutThreshold": { "one": "{{count}} persoon heeft deze plek beoordeeld, maar de steekproef blijft te klein. De exacte drempel voor de ranglijst is momenteel niet beschikbaar.", "other": "{{count}} personen hebben deze plek beoordeeld, maar de steekproef blijft te klein. De exacte drempel voor de ranglijst is momenteel niet beschikbaar." },
+        "insufficientWithoutThreshold": { "one": "{{count}} persoon heeft deze bezienswaardigheid beoordeeld, maar de steekproef blijft te klein. De exacte drempel voor de ranglijst is momenteel niet beschikbaar.", "other": "{{count}} personen hebben deze bezienswaardigheid beoordeeld, maar de steekproef blijft te klein. De exacte drempel voor de ranglijst is momenteel niet beschikbaar." },
         "provisionalWithoutThreshold": { "one": "De trend blijft voorlopig met {{count}} unieke bijdrager. De exacte drempel voor de ranglijst is momenteel niet beschikbaar.", "other": "De trend blijft voorlopig met {{count}} unieke bijdragers. De exacte drempel voor de ranglijst is momenteel niet beschikbaar." },
-        "parkDirectProvisional": { "one": "Voorlopige parktrend: {{count}} persoon heeft het park rechtstreeks beoordeeld. Beoordelingen van de plekken leveren extra bewijs, maar vervangen de vereiste rechtstreekse parkbeoordelingen niet.", "other": "Voorlopige parktrend: {{count}} personen hebben het park rechtstreeks beoordeeld. Beoordelingen van de plekken leveren extra bewijs, maar vervangen de vereiste rechtstreekse parkbeoordelingen niet." },
+        "parkDirectProvisional": { "one": "Voorlopige parktrend: {{count}} persoon heeft het park rechtstreeks beoordeeld. Beoordelingen van de bezienswaardigheden leveren extra bewijs, maar vervangen de vereiste rechtstreekse parkbeoordelingen niet.", "other": "Voorlopige parktrend: {{count}} personen hebben het park rechtstreeks beoordeeld. Beoordelingen van de bezienswaardigheden leveren extra bewijs, maar vervangen de vereiste rechtstreekse parkbeoordelingen niet." },
         "ranked": { "one": "Positie {{rank}} volgens methode {{version}}, met {{count}} unieke bijdrager.", "other": "Positie {{rank}} volgens methode {{version}}, met {{count}} unieke bijdragers." },
         "eligibleWithoutRank": { "one": "De individuele drempel is bereikt met {{count}} unieke bijdrager, maar voor deze selectie wordt geen hoofdpositie gepubliceerd.", "other": "De individuele drempel is bereikt met {{count}} unieke bijdragers, maar voor deze selectie wordt geen hoofdpositie gepubliceerd." },
         "excluded": { "one": "Dit doel is uitgesloten van de huidige ranglijst. Het historische gemiddelde kan zichtbaar blijven als nuttige context.", "other": "Dit doel is uitgesloten van de huidige ranglijst. Het historische gemiddelde kan zichtbaar blijven als nuttige context." }
       },
       "facts": { "uniqueContributors": "Unieke bijdragers", "observations": "Meegetelde beoordelingen", "parkObservations": "Beoordelingen die als bewijs meetellen", "nextEvidenceThreshold": "Volgend bewijsniveau" },
-      "composition": { "title": "Onderbouwing van het park", "directContributors": "Bijdragers aan het park", "itemContributors": "Bijdragers aan plekken", "eligibleItems": "Toelaatbare plekken", "eligibleCategories": "Toelaatbare categorieën" },
+      "composition": { "title": "Onderbouwing van het park", "directContributors": "Bijdragers aan het park", "itemContributors": "Bijdragers aan bezienswaardigheden", "eligibleItems": "Toelaatbare bezienswaardigheden", "eligibleCategories": "Toelaatbare categorieën" },
       "reasonLabel": "Reden:",
-      "reasons": { "noRatings": "geen meegetelde beoordeling", "tooFewUniqueContributors": "nog niet genoeg unieke bijdragers", "tooFewComparableEntries": "niet genoeg vergelijkbare resultaten in deze selectie", "insufficientItemCoverage": "niet genoeg toelaatbare plekken", "insufficientCategoryCoverage": "niet genoeg gedekte categorieën", "targetUnavailable": "doel niet beschikbaar in de huidige ranglijst", "targetExcluded": "doel uitgesloten via een gecontroleerde beslissing", "aggregateIntegrityFailure": "integriteitscontrole van het totaal niet geslaagd", "unsupportedComposition": "niet-ondersteunde parksamenstelling" }
+      "reasons": { "noRatings": "geen meegetelde beoordeling", "tooFewUniqueContributors": "nog niet genoeg unieke bijdragers", "tooFewComparableEntries": "niet genoeg vergelijkbare resultaten in deze selectie", "insufficientItemCoverage": "niet genoeg toelaatbare bezienswaardigheden", "insufficientCategoryCoverage": "niet genoeg gedekte categorieën", "targetUnavailable": "doel niet beschikbaar in de huidige ranglijst", "targetExcluded": "doel uitgesloten via een gecontroleerde beslissing", "aggregateIntegrityFailure": "integriteitscontrole van het totaal niet geslaagd", "unsupportedComposition": "niet-ondersteunde parksamenstelling" }
     },
     "tree": {
       "detailAction": "Details bekijken",
@@ -49,11 +49,11 @@
     "profile": {
       "kicker": "Mijn ranglijst",
       "title": "Jouw persoonlijke ranglijst",
-      "subtitle": "Rangschik de parken en plekken die je beoordeelde volgens je eigen voorkeuren.",
-      "unavailable": { "park": "Park niet beschikbaar", "target": "Locatie niet beschikbaar" },
+      "subtitle": "Rangschik de parken en bezienswaardigheden die je beoordeelde volgens je eigen voorkeuren.",
+      "unavailable": { "park": "Park niet beschikbaar", "target": "Bezienswaardigheid niet beschikbaar" },
       "loading": "Je ranglijst wordt geladen...",
       "emptyTitle": "Nog geen beoordeling",
-      "emptyText": "Beoordeel een park of plek om je persoonlijke overzicht te starten.",
+      "emptyText": "Beoordeel een park of bezienswaardigheid om je persoonlijke overzicht te starten.",
       "stats": {
         "total": "Beoordelingen",
         "average": "Jouw gemiddelde",
@@ -71,21 +71,21 @@
       "insightsSubtitle": "Vergelijk je gemiddelden per park en categorie.",
       "searchLabel": "Zoek in je ranglijst",
       "searchPlaceholder": "Vind een park in je ranglijst",
-      "parkItemSearchPlaceholder": "Vind een plek of het bijbehorende park",
+      "parkItemSearchPlaceholder": "Vind een bezienswaardigheid of het bijbehorende park",
       "yourRatingLabel": "Jouw beoordeling",
       "searchAction": "Zoeken",
       "clearSearch": "Zoekopdracht wissen",
       "ratingCount": { "one": "{{count}} beoordeling", "few": "{{count}} beoordelingen", "many": "{{count}} beoordelingen", "other": "{{count}} beoordelingen" },
       "loadMore": "Meer beoordelingen laden",
       "loadingMore": "Parken laden...",
-      "loadMoreItems": "Meer plekken laden",
-      "loadingMoreItems": "Plekken laden..."
+      "loadMoreItems": "Meer bezienswaardigheden laden",
+      "loadingMoreItems": "Bezienswaardigheden laden..."
     },
     "rankings": {
       "kicker": "Bezoekersfavorieten",
       "title": "Ranglijsten",
-      "subtitle": "Ontdek parken en plekken die bezoekers blijvend waarderen.",
-      "reliableHint": "De volgorde geeft voorrang aan plekken die lang goed beoordeeld blijven.",
+      "subtitle": "Ontdek parken en bezienswaardigheden die bezoekers blijvend waarderen.",
+      "reliableHint": "De volgorde geeft voorrang aan bezienswaardigheden die lang goed beoordeeld blijven.",
       "loading": "Ranglijsten worden geladen...",
       "empty": "Er is nog geen ranglijst beschikbaar.",
       "parkFallback": "Park",
@@ -117,18 +117,18 @@
       "scoreAria": "Beoordeling {{value}} van 5",
       "rankingScore": "Samengestelde ranglijstscore",
       "parkSignal": "Directe parkbeoordeling",
-      "itemsSignal": "Gemiddelde van alle plekken",
+      "itemsSignal": "Gemiddelde van alle bezienswaardigheden",
       "attractionTypeLabel": "Attractietype",
       "allAttractionTypes": "Alle attractietypes",
       "searchLabel": "Zoek in de ranglijst",
       "searchPlaceholder": "Vind een park in de ranglijst",
-      "parkItemSearchPlaceholder": "Vind een plek of het bijbehorende park",
+      "parkItemSearchPlaceholder": "Vind een bezienswaardigheid of het bijbehorende park",
       "searchAction": "Zoeken",
       "clearSearch": "Zoekopdracht wissen",
       "loadMore": "Meer parken laden",
       "loadingMore": "Parken laden...",
-      "loadMoreItems": "Meer plekken laden",
-      "loadingMoreItems": "Plekken laden..."
+      "loadMoreItems": "Meer bezienswaardigheden laden",
+      "loadingMoreItems": "Bezienswaardigheden laden..."
     },
     "methodology": {
       "actions": { "rankings": "Begrijp de methode", "ratingZone": "Hoe deze beoordeling meetelt in de ranglijst" },
@@ -140,10 +140,10 @@
       "contributors": { "title": "Bijdragers en waarnemingen", "text": "Een unieke bijdrager is één afzonderlijk account met een behouden beoordeling. Een waarneming is één opgeslagen beoordeling; bewijsdrempels gebruiken unieke bijdragers, niet alleen technisch volume." },
       "scale": { "title": "Beoordelingsschaal", "text": "Bezoekers beoordelen van {{minimum}} tot {{maximum}} in stappen van {{step}}. Het ruwe gemiddelde blijft zichtbaar, maar de ranglijst gebruikt een gestabiliseerde score." },
       "bayesian": { "title": "Waarom een Bayesiaanse score?", "simple": "Een doel met weinig beoordelingen wordt naar een referentiegemiddelde van {{priorMean}} getrokken, met een startgewicht van {{priorWeight}} beoordelingen. Die invloed neemt af naarmate echte bijdragen toenemen.", "formulaAccessible": "De score is het gemiddelde maal het aantal beoordelingen plus het referentiegemiddelde {{priorMean}} maal gewicht {{priorWeight}}, gedeeld door het aantal beoordelingen plus dat gewicht." },
-      "parkScore": { "title": "Samengestelde parkscore", "text": "Bij voldoende bewijs bestaat de score voor {{directWeight}}% uit directe parkbeoordelingen en voor {{itemWeight}}% uit beoordelingen van plekken. Categorieën wegen gelijk. Er zijn minstens {{itemMinimum}} geschikte plekken nodig in {{categoryMinimum}} categorieën met elk minstens {{perCategoryMinimum}} plekken." },
+      "parkScore": { "title": "Samengestelde parkscore", "text": "Bij voldoende bewijs bestaat de score voor {{directWeight}}% uit directe parkbeoordelingen en voor {{itemWeight}}% uit beoordelingen van bezienswaardigheden. Categorieën wegen gelijk. Er zijn minstens {{itemMinimum}} geschikte bezienswaardigheden nodig in {{categoryMinimum}} categorieën met elk minstens {{perCategoryMinimum}} bezienswaardigheden." },
         "evidence": { "title": "Bewijsniveaus en drempels", "text": "Het bewijsniveau staat altijd bij de score en beschrijft de sterkte zonder alleen op de badgekleur te steunen.", "tableLabel": "Schuifbare tabel met bewijsniveaus", "level": "Niveau", "contributors": "Unieke bijdragers", "rankingEffect": "Effect op ranglijst", "provisional": "Voorlopig", "eligible": "Geschikt", "established": "Gevestigd", "strong": "Sterk bewijs", "provisionalEffect": "Score zichtbaar, maar geen hoofdrang", "eligibleEffect": "Kan in de hoofdranglijst", "establishedEffect": "Stevige steekproef", "strongEffect": "Zeer robuuste steekproef", "publication": "Een hoofdranglijst verschijnt pas met minstens {{minimumEntries}} geschikte vermeldingen. Onder de voorlopige drempel is het bewijs onvoldoende.", "rolloutActive": "Regels nu actief: gepubliceerde ranglijsten passen deze drempels toe en tonen geen rang als het bewijs onvoldoende blijft." },
       "ties": { "title": "Gelijke standen", "text": "Scores met minder dan {{epsilon}} verschil zijn gelijk. De competitierangschikking geldt: na twee nummers 1 volgt nummer 3." },
-      "lifecycle": { "title": "Sluitingen en levenscyclus", "text": "Alleen openbare parken en plekken die nu actief zijn tellen mee. Historische beoordelingen kunnen zichtbaar blijven, maar leveren geen huidige rang op." },
+      "lifecycle": { "title": "Sluitingen en levenscyclus", "text": "Alleen openbare parken en bezienswaardigheden die nu actief zijn tellen mee. Historische beoordelingen kunnen zichtbaar blijven, maar leveren geen huidige rang op." },
       "moderation": { "title": "Moderatie en uitsluitingen", "text": "Ongeldige, dubbele of aan een uitgesloten doel gekoppelde beoordelingen tellen niet mee. Integriteitscontroles kunnen een rang achterhouden in plaats van een twijfelachtig resultaat te tonen." },
       "recalculation": { "title": "Wanneer posities opnieuw worden berekend", "text": "Na relevante wijzigingen in beoordelingen of de openbare status worden resultaten opnieuw berekend. Alleen een volledige, samenhangende publicatie vervangt de vorige." },
       "history": { "title": "Geschiedenis van de methodologie", "intro": "Elke versie zet haar parameters vast, zodat resultaten later uitlegbaar blijven.", "reason": "Reden", "effect": "Verwacht effect", "previous": "Vorige versie", "none": "Eerste versie", "recomputation": "Bij een nieuwe methodologie kunnen gegevens opnieuw worden berekend. Een positie kan dus veranderen zonder nieuwe beoordeling." },
@@ -152,7 +152,7 @@
     },
     "targetTypes": {
       "Park": "Parken",
-      "ParkItem": "Plekken"
+      "ParkItem": "Bezienswaardigheden"
     },
     "categories": {
       "Attraction": "Attracties",
@@ -163,7 +163,7 @@
       "Shop": "Winkels",
       "Service": "Services",
       "Transport": "Vervoer",
-      "Other": "Andere plekken"
+      "Other": "Andere bezienswaardigheden"
     },
     "share": {
       "manage": {

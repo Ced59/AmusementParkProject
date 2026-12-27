@@ -1248,7 +1248,7 @@ describe('SeoService', () => {
       'Parc Démo : attractions et spectacles — Amusement Parks Fun',
     );
     expect(readMetaContent('meta[name="description"]')).toBe(
-      'Découvre les 191 lieux répertoriés de Parc Démo : attractions, spectacles, restaurants, boutiques et lieux pratiques.',
+      'Découvre les 191 points d’intérêt répertoriés de Parc Démo : attractions, spectacles, restaurants, boutiques et points d’intérêt pratiques.',
     );
   });
 
@@ -1266,7 +1266,7 @@ describe('SeoService', () => {
       'Demo Park: attractions, shows, restaurants and shops — Amusement Parks Fun',
     );
     expect(readMetaContent('meta[name="description"]')).toBe(
-      'Demo Park has 191 listed places to explore: attractions, shows, restaurants, shops and practical spots.',
+      'Demo Park has 191 listed points of interest to explore: attractions, shows, restaurants, shops and practical spots.',
     );
   });
 
@@ -1278,7 +1278,7 @@ describe('SeoService', () => {
     );
 
     expect(readMetaContent('meta[name="description"]')).toBe(
-      'Découvre les attractions, spectacles, restaurants, boutiques et lieux pratiques de Parc Démo.',
+      'Découvre les attractions, spectacles, restaurants, boutiques et points d’intérêt pratiques de Parc Démo.',
     );
   });
 
@@ -2512,7 +2512,7 @@ describe('SeoService', () => {
       'http://localhost:4200/en/park/park-1/europa-park/zone/zone-1/monaco-themed-area',
     );
     expect(readMetaContent('meta[name="description"]')).toContain(
-      '12 listed places',
+      '12 listed points of interest',
     );
   });
 
@@ -2529,7 +2529,7 @@ describe('SeoService', () => {
     expect(documentRef.title).toBe('Zones de Phantasialand — Amusement Parks Fun');
     expect(readMetaContent('meta[name="description"]')).toContain('6 zones');
     expect(readMetaContent('meta[name="description"]')).toContain(
-      '42 lieux répertoriés',
+      '42 points d’intérêt répertoriés',
     );
   });
 
@@ -2897,7 +2897,7 @@ describe('SeoService', () => {
 
     expect(documentRef.title).toBe('Carte de Parc Demo — Amusement Parks Fun');
     expect(readMetaContent('meta[name="description"]')).toBe(
-      'Explore les lieux géolocalisés et les plans officiels disponibles de Parc Demo.',
+      'Explore les points d’intérêt géolocalisés et les plans officiels disponibles de Parc Demo.',
     );
   });
 

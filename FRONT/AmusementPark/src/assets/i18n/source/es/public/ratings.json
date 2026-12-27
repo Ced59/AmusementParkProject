@@ -25,20 +25,20 @@
       "detailsAction": "¿Por qué este estado?",
       "levels": { "noEvidence": "Sin evidencia", "insufficient": "Datos insuficientes", "provisional": "Tendencia provisional", "eligible": "Admisible", "established": "Consolidado", "strongEvidence": "Evidencia sólida", "excluded": "Excluido" },
       "messages": {
-        "noEvidence": { "one": "Ningún colaborador único ha valorado todavía este lugar. Ni la media ni la posición se consideran consolidadas.", "other": "Ningún colaborador único ha valorado todavía este lugar. Ni la media ni la posición se consideran consolidadas." },
-        "insufficient": { "one": "{{count}} persona ha valorado este lugar. La media actual sigue visible, pero hacen falta {{threshold}} colaboradores únicos para entrar en la clasificación.", "other": "{{count}} personas han valorado este lugar. La media actual sigue visible, pero hacen falta {{threshold}} colaboradores únicos para entrar en la clasificación." },
+        "noEvidence": { "one": "Ningún colaborador único ha valorado todavía este punto de interés. Ni la media ni la posición se consideran consolidadas.", "other": "Ningún colaborador único ha valorado todavía este punto de interés. Ni la media ni la posición se consideran consolidadas." },
+        "insufficient": { "one": "{{count}} persona ha valorado este punto de interés. La media actual sigue visible, pero hacen falta {{threshold}} colaboradores únicos para entrar en la clasificación.", "other": "{{count}} personas han valorado este punto de interés. La media actual sigue visible, pero hacen falta {{threshold}} colaboradores únicos para entrar en la clasificación." },
         "provisional": { "one": "Tendencia provisional: {{count}} colaborador único de los {{threshold}} necesarios para la clasificación.", "other": "Tendencia provisional: {{count}} colaboradores únicos de los {{threshold}} necesarios para la clasificación." },
-        "insufficientWithoutThreshold": { "one": "{{count}} persona ha valorado este lugar, pero la muestra sigue siendo insuficiente. El umbral exacto de entrada en la clasificación no está disponible en este momento.", "other": "{{count}} personas han valorado este lugar, pero la muestra sigue siendo insuficiente. El umbral exacto de entrada en la clasificación no está disponible en este momento." },
+        "insufficientWithoutThreshold": { "one": "{{count}} persona ha valorado este punto de interés, pero la muestra sigue siendo insuficiente. El umbral exacto de entrada en la clasificación no está disponible en este momento.", "other": "{{count}} personas han valorado este punto de interés, pero la muestra sigue siendo insuficiente. El umbral exacto de entrada en la clasificación no está disponible en este momento." },
         "provisionalWithoutThreshold": { "one": "La tendencia sigue siendo provisional con {{count}} colaborador único. El umbral exacto de entrada en la clasificación no está disponible en este momento.", "other": "La tendencia sigue siendo provisional con {{count}} colaboradores únicos. El umbral exacto de entrada en la clasificación no está disponible en este momento." },
-        "parkDirectProvisional": { "one": "Tendencia provisional del parque: {{count}} persona ha valorado directamente el parque. Las valoraciones de sus lugares aportan evidencia, pero no sustituyen las valoraciones directas necesarias.", "other": "Tendencia provisional del parque: {{count}} personas han valorado directamente el parque. Las valoraciones de sus lugares aportan evidencia, pero no sustituyen las valoraciones directas necesarias." },
+        "parkDirectProvisional": { "one": "Tendencia provisional del parque: {{count}} persona ha valorado directamente el parque. Las valoraciones de sus puntos de interés aportan evidencia, pero no sustituyen las valoraciones directas necesarias.", "other": "Tendencia provisional del parque: {{count}} personas han valorado directamente el parque. Las valoraciones de sus puntos de interés aportan evidencia, pero no sustituyen las valoraciones directas necesarias." },
         "ranked": { "one": "Puesto n.º {{rank}} según el método {{version}}, con {{count}} colaborador único.", "other": "Puesto n.º {{rank}} según el método {{version}}, con {{count}} colaboradores únicos." },
         "eligibleWithoutRank": { "one": "El umbral individual se alcanza con {{count}} colaborador único, pero no se publica un puesto principal para esta selección.", "other": "El umbral individual se alcanza con {{count}} colaboradores únicos, pero no se publica un puesto principal para esta selección." },
         "excluded": { "one": "Este elemento está excluido de la clasificación actual. Su media histórica puede seguir visible cuando aporta un contexto útil.", "other": "Este elemento está excluido de la clasificación actual. Su media histórica puede seguir visible cuando aporta un contexto útil." }
       },
       "facts": { "uniqueContributors": "Colaboradores únicos", "observations": "Valoraciones consideradas", "parkObservations": "Valoraciones consideradas como evidencia", "nextEvidenceThreshold": "Siguiente nivel de evidencia" },
-      "composition": { "title": "Composición de la evidencia del parque", "directContributors": "Colaboradores del parque", "itemContributors": "Colaboradores de los lugares", "eligibleItems": "Lugares admisibles", "eligibleCategories": "Categorías admisibles" },
+      "composition": { "title": "Composición de la evidencia del parque", "directContributors": "Colaboradores del parque", "itemContributors": "Colaboradores de los puntos de interés", "eligibleItems": "Puntos de interés admisibles", "eligibleCategories": "Categorías admisibles" },
       "reasonLabel": "Motivo:",
-      "reasons": { "noRatings": "ninguna valoración considerada", "tooFewUniqueContributors": "todavía no hay suficientes colaboradores únicos", "tooFewComparableEntries": "no hay suficientes elementos comparables en esta selección", "insufficientItemCoverage": "no hay suficientes lugares admisibles", "insufficientCategoryCoverage": "no hay suficientes categorías cubiertas", "targetUnavailable": "elemento no disponible en la clasificación actual", "targetExcluded": "elemento excluido mediante una decisión controlada", "aggregateIntegrityFailure": "control de integridad del agregado no superado", "unsupportedComposition": "composición del parque no compatible" }
+      "reasons": { "noRatings": "ninguna valoración considerada", "tooFewUniqueContributors": "todavía no hay suficientes colaboradores únicos", "tooFewComparableEntries": "no hay suficientes elementos comparables en esta selección", "insufficientItemCoverage": "no hay suficientes puntos de interés admisibles", "insufficientCategoryCoverage": "no hay suficientes categorías cubiertas", "targetUnavailable": "elemento no disponible en la clasificación actual", "targetExcluded": "elemento excluido mediante una decisión controlada", "aggregateIntegrityFailure": "control de integridad del agregado no superado", "unsupportedComposition": "composición del parque no compatible" }
     },
     "tree": {
       "detailAction": "Ver detalle",
@@ -49,11 +49,11 @@
     "profile": {
       "kicker": "Mi ranking",
       "title": "Tu ranking personal",
-      "subtitle": "Ordena los parques y lugares que valoraste según tus propias preferencias.",
-      "unavailable": { "park": "Parque no disponible", "target": "Lugar no disponible" },
+      "subtitle": "Ordena los parques y puntos de interés que valoraste según tus propias preferencias.",
+      "unavailable": { "park": "Parque no disponible", "target": "Punto de interés no disponible" },
       "loading": "Cargando tu ranking...",
       "emptyTitle": "Aún no hay valoraciones",
-      "emptyText": "Valora un parque o un lugar para empezar tu vista personal.",
+      "emptyText": "Valora un parque o un punto de interés para empezar tu vista personal.",
       "stats": {
         "total": "Valoraciones",
         "average": "Tu media",
@@ -71,21 +71,21 @@
       "insightsSubtitle": "Compara tus medias por parque y categoría.",
       "searchLabel": "Buscar en tu ranking",
       "searchPlaceholder": "Encontrar un parque en tu ranking",
-      "parkItemSearchPlaceholder": "Encontrar un lugar o su parque",
+      "parkItemSearchPlaceholder": "Encontrar un punto de interés o su parque",
       "yourRatingLabel": "Tu valoración",
       "searchAction": "Buscar",
       "clearSearch": "Borrar búsqueda",
       "ratingCount": { "one": "{{count}} nota", "few": "{{count}} notas", "many": "{{count}} notas", "other": "{{count}} notas" },
       "loadMore": "Cargar más notas",
       "loadingMore": "Cargando parques...",
-      "loadMoreItems": "Cargar más lugares",
-      "loadingMoreItems": "Cargando lugares..."
+      "loadMoreItems": "Cargar más puntos de interés",
+      "loadingMoreItems": "Cargando puntos de interés..."
     },
     "rankings": {
       "kicker": "Favoritos visitantes",
       "title": "Rankings",
-      "subtitle": "Descubre los parques y lugares que gustan de forma más constante a los visitantes.",
-      "reliableHint": "El orden favorece los lugares que se mantienen bien valorados.",
+      "subtitle": "Descubre los parques y puntos de interés que gustan de forma más constante a los visitantes.",
+      "reliableHint": "El orden favorece los puntos de interés que se mantienen bien valorados.",
       "loading": "Cargando rankings...",
       "empty": "No hay ranking disponible por ahora.",
       "parkFallback": "Parque",
@@ -117,18 +117,18 @@
       "scoreAria": "Nota {{value}} de 5",
       "rankingScore": "Puntuación agregada del ranking",
       "parkSignal": "Valoración directa del parque",
-      "itemsSignal": "Media de todos los lugares",
+      "itemsSignal": "Media de todos los puntos de interés",
       "attractionTypeLabel": "Tipo de atracción",
       "allAttractionTypes": "Todos los tipos de atracción",
       "searchLabel": "Buscar en el ranking",
       "searchPlaceholder": "Encontrar un parque en el ranking",
-      "parkItemSearchPlaceholder": "Encontrar un lugar o su parque",
+      "parkItemSearchPlaceholder": "Encontrar un punto de interés o su parque",
       "searchAction": "Buscar",
       "clearSearch": "Borrar búsqueda",
       "loadMore": "Cargar más parques",
       "loadingMore": "Cargando parques...",
-      "loadMoreItems": "Cargar más lugares",
-      "loadingMoreItems": "Cargando lugares..."
+      "loadMoreItems": "Cargar más puntos de interés",
+      "loadingMoreItems": "Cargando puntos de interés..."
     },
     "methodology": {
       "actions": { "rankings": "Entender el método", "ratingZone": "Cómo influye esta valoración en la clasificación" },
@@ -140,10 +140,10 @@
       "contributors": { "title": "Colaboradores y observaciones", "text": "Un colaborador único es una cuenta distinta con una valoración retenida. Una observación es una valoración registrada: los umbrales usan colaboradores únicos, no solo volumen técnico." },
       "scale": { "title": "Escala de valoración", "text": "Cada visitante puntúa de {{minimum}} a {{maximum}} en pasos de {{step}}. La media bruta sigue visible, pero la clasificación usa una puntuación estabilizada." },
       "bayesian": { "title": "¿Por qué una puntuación bayesiana?", "simple": "Un objetivo con pocas valoraciones se acerca a una media de referencia de {{priorMean}}, con un peso inicial equivalente a {{priorWeight}} valoraciones. Esa influencia disminuye al crecer las aportaciones reales.", "formulaAccessible": "La puntuación es la media por el número de valoraciones más la media de referencia {{priorMean}} por su peso {{priorWeight}}, dividido entre el número de valoraciones más ese peso." },
-      "parkScore": { "title": "Puntuación compuesta de un parque", "text": "Con pruebas suficientes, combina un {{directWeight}} % de valoraciones directas del parque y un {{itemWeight}} % de sus lugares. Las categorías pesan igual. Se necesitan {{itemMinimum}} lugares aptos en {{categoryMinimum}} categorías con al menos {{perCategoryMinimum}} lugares cada una." },
+      "parkScore": { "title": "Puntuación compuesta de un parque", "text": "Con pruebas suficientes, combina un {{directWeight}} % de valoraciones directas del parque y un {{itemWeight}} % de sus puntos de interés. Las categorías pesan igual. Se necesitan {{itemMinimum}} puntos de interés aptos en {{categoryMinimum}} categorías con al menos {{perCategoryMinimum}} puntos de interés cada una." },
         "evidence": { "title": "Umbrales y niveles de prueba", "text": "El nivel acompaña siempre a la puntuación y explica la solidez de la muestra sin depender del color.", "tableLabel": "Tabla desplazable de niveles de prueba", "level": "Nivel", "contributors": "Colaboradores únicos", "rankingEffect": "Efecto en la clasificación", "provisional": "Provisional", "eligible": "Apto", "established": "Consolidado", "strong": "Prueba sólida", "provisionalEffect": "Puntuación visible, sin puesto principal", "eligibleEffect": "Puede entrar en la clasificación principal", "establishedEffect": "Muestra consolidada", "strongEffect": "Muestra muy robusta", "publication": "La clasificación principal solo se publica con al menos {{minimumEntries}} entradas aptas. Por debajo del umbral provisional, la prueba es insuficiente.", "rolloutActive": "Reglas ya activas: las clasificaciones publicadas aplican estos umbrales y ocultan los puestos cuando las pruebas siguen siendo insuficientes." },
       "ties": { "title": "Empates", "text": "Dos puntuaciones separadas por menos de {{epsilon}} empatan. Se usa la clasificación de competición: tras dos primeros puestos, el siguiente es el tercero." },
-      "lifecycle": { "title": "Cierres y ciclo de vida", "text": "Solo los parques y lugares públicos actualmente operativos entran en la clasificación vigente. Las valoraciones históricas pueden seguir visibles sin generar un puesto actual." },
+      "lifecycle": { "title": "Cierres y ciclo de vida", "text": "Solo los parques y puntos de interés públicos actualmente operativos entran en la clasificación vigente. Las valoraciones históricas pueden seguir visibles sin generar un puesto actual." },
       "moderation": { "title": "Moderación y exclusiones", "text": "Las valoraciones inválidas, duplicadas o ligadas a un objetivo excluido no cuentan. Los controles de integridad pueden retener un puesto antes que publicar un resultado dudoso." },
       "recalculation": { "title": "Cuándo se recalculan las posiciones", "text": "Los resultados se recalculan tras cambios relevantes en valoraciones o estado público. Solo una publicación completa y coherente sustituye a la anterior." },
       "history": { "title": "Historial de metodologías", "intro": "Cada versión fija sus parámetros para que los resultados sigan siendo explicables.", "reason": "Motivo", "effect": "Efecto esperado", "previous": "Versión anterior", "none": "Primera versión", "recomputation": "Con una nueva metodología, los datos pueden recalcularse. Una posición puede cambiar incluso sin nuevas valoraciones." },
@@ -152,7 +152,7 @@
     },
     "targetTypes": {
       "Park": "Parques",
-      "ParkItem": "Lugares"
+      "ParkItem": "Puntos de interés"
     },
     "categories": {
       "Attraction": "Atracciones",
@@ -163,7 +163,7 @@
       "Shop": "Tiendas",
       "Service": "Servicios",
       "Transport": "Transportes",
-      "Other": "Otros lugares"
+      "Other": "Otros puntos de interés"
     },
     "share": {
       "manage": {

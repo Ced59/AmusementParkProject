@@ -1,10 +1,10 @@
 {
   "parkExplorer": {
     "headerChip": "Eksploracja parku",
-    "subtitle": "Przeglądaj park poprzez jego strefy i główne kategorie miejsc, które zawiera.",
+    "subtitle": "Przeglądaj park poprzez jego strefy i główne kategorie ciekawych miejsc, które zawiera.",
     "overviewTitle": "Cały park",
-    "unassignedTitle": "Miejsca bez strefy",
-    "totalItems": "{{count}} miejsc(a)",
+    "unassignedTitle": "Ciekawe miejsca bez strefy",
+    "totalItems": "{{count}} ciekawych miejsc",
     "byCategory": "Według kategorii",
     "byType": "Według typu",
     "loading": "Ładowanie eksploracji...",

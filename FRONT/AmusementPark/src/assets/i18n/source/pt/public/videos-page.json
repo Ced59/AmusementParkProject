@@ -6,12 +6,12 @@
       "subtitle": "Vê vídeos de {{name}}: onrides, offrides, clips oficiais e conteúdos de criadores.",
       "loadingTitle": "A carregar vídeos",
       "loadingMessage": "A preparar os vídeos do parque.",
-      "loadingItemsTitle": "A carregar vídeos de locais",
-      "loadingItemsMessage": "A preparar vídeos dos locais de {{name}}.",
+      "loadingItemsTitle": "A carregar vídeos de pontos de interesse",
+      "loadingItemsMessage": "A preparar vídeos dos pontos de interesse de {{name}}.",
       "tabs": {
         "label": "Secções de vídeos",
         "park": "Parque",
-        "items": "Locais do parque"
+        "items": "Pontos de interesse do parque"
       },
       "errorTitle": "Vídeos indisponíveis",
       "errorMessage": "Não foi possível carregar os vídeos deste parque de momento.",
@@ -22,13 +22,13 @@
   },
   "parkItems": {
     "videosPage": {
-      "kicker": "Vídeos do local",
+      "kicker": "Vídeos do ponto de interesse",
       "title": "Vídeos de {{name}}",
       "subtitle": "Vê vídeos de {{name}} em {{park}}: onrides, offrides, análises e media oficiais.",
       "loadingTitle": "A carregar vídeos",
-      "loadingMessage": "A preparar os vídeos deste local.",
+      "loadingMessage": "A preparar os vídeos deste ponto de interesse.",
       "errorTitle": "Vídeos indisponíveis",
-      "errorMessage": "Não foi possível carregar os vídeos deste local de momento.",
+      "errorMessage": "Não foi possível carregar os vídeos deste ponto de interesse de momento.",
       "backToItem": "Voltar a {{name}}",
       "backToItems": "A descobrir em {{name}}",
       "backToPark": "Voltar a {{name}}",

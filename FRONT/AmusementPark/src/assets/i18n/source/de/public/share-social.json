@@ -70,9 +70,9 @@
       "text": "Entdecke {{title}} auf AmusementPark."
     },
     "parkItems": {
-      "title": "Diese Attraktionen und Orte teilen",
+      "title": "Diese Attraktionen und Sehenswürdigkeiten teilen",
       "description": "Sende diesen Guide an jemanden, der den Besuch plant.",
-      "text": "Entdecke Attraktionen, Shows und Orte in {{title}} auf AmusementPark."
+      "text": "Entdecke Attraktionen, Shows und Sehenswürdigkeiten in {{title}} auf AmusementPark."
     },
     "parkItem": {
       "title": "Diese Seite teilen",
