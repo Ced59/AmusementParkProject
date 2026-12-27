@@ -125,9 +125,9 @@
     <string name="visit_state_finished">Visita terminada</string>
     <string name="visit_date">Data local: %1$s</string>
     <string name="visit_failed">Não foi possível atualizar a sessão de visita. A tua sessão guardada está inalterada; tenta novamente.</string>
-    <string name="visit_storage_blocked_title">Os seus dados de visita estão protegidos</string>
-    <string name="visit_storage_blocked_newer">Esta versão da aplicação não consegue abrir o seu registo de visita porque foi escrito por uma versão mais recente. Nada foi alterado ou apagado: as suas visitas continuam guardadas neste dispositivo. Atualize a aplicação para as recuperar.</string>
-    <string name="visit_storage_blocked_damaged">O seu registo de visita não pôde ser aberto em segurança, por isso nada foi alterado ou apagado: as suas visitas continuam guardadas neste dispositivo. Reinicie a aplicação; se esta mensagem persistir, mantenha a aplicação instalada — uma atualização futura poderá recuperar os dados.</string>
+    <string name="visit_storage_blocked_title">Os teus dados de visita estão protegidos</string>
+    <string name="visit_storage_blocked_newer">Esta versão da aplicação não consegue abrir o teu registo de visita porque foi escrito por uma versão mais recente. Nada foi alterado ou apagado: as tuas visitas continuam guardadas neste dispositivo. Atualiza a aplicação para as recuperares.</string>
+    <string name="visit_storage_blocked_damaged">O teu registo de visita não pôde ser aberto em segurança, por isso nada foi alterado ou apagado: as tuas visitas continuam guardadas neste dispositivo. Reinicia a aplicação; se esta mensagem persistir, mantém a aplicação instalada — uma atualização futura poderá recuperar os dados.</string>
     <string name="visit_open">Abrir a visita</string>
     <string name="visit_pack_none">Nenhum pacote transferido neste dispositivo — a visita fica guardada localmente.</string>
     <string name="visit_ride_record">Marcar como feito</string>
