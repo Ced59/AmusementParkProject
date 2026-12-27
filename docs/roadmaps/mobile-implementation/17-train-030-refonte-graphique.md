@@ -203,6 +203,21 @@ Android n'a pas de double de test JVM (AndroidKeyStore) : sa migration
 suit le même patron que les retraits et sera prouvée par la recette
 physique (restauration locale de l'ancre sur l'installation existante).
 
+**Correctif P2 (revue Codex, même lot).** La première forme de la
+migration UTC remplaçait la clé principale avant l'écriture durable du
+reçu migré : une interruption entre les deux perdait l'ancre locale. La
+migration est désormais étagée (`PilotUtcStagedMigration`) : le reçu
+migré est d'abord scellé durablement sous la liaison courante dans une
+paire séparée (alias et fichier « staged »), puis seulement promu dans
+la paire principale, la paire étagée étant supprimée en dernier. Toute
+interruption se reprend à la lecture suivante — avant l'étage, la paire
+héritée est intacte ; après l'étage, la promotion repart de la copie
+étagée même si la clé principale a déjà été remplacée. L'ordre et la
+reprise sont couverts par `PilotUtcStagedMigrationTest` (double en
+mémoire reproduisant le remplacement de clé avant écriture) ; le store
+lui-même reste sans double JVM (AndroidKeyStore/AtomicFile), limite
+inchangée, preuve finale par la recette physique.
+
 **Suite.** Le lot 3 (visite accessible, PR #1594) sera réaligné sur ce
 correctif après son merge, puis re-recetté physiquement avec la surface
 pilote restaurée.
