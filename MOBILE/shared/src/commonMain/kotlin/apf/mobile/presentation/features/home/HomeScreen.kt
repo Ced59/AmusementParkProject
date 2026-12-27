@@ -25,6 +25,11 @@ internal fun HomeScreen(environment: Environment, version: String, onboarding: B
         // shell composes the field dashboard into this slot; it renders
         // nothing when no session is open, and the home screen itself
         // knows nothing about sessions or packs.
+        // Train 0.3 lot 3: the same slot carries the visit entry panel
+        // when no visit exists (installed park → start, no park →
+        // install), and the unbuilt « coming next » panel that used to
+        // announce Visit and Passport here is gone — a feature is only
+        // announced once it exists (Passport returns with the V1 train).
         visitSection()
         if (onboarding) ApfPanel {
             ApfHeading(stringResource(Res.string.welcome))
@@ -36,13 +41,6 @@ internal fun HomeScreen(environment: Environment, version: String, onboarding: B
             ApfHeading(stringResource(Res.string.home_title), major = true)
             Text(stringResource(Res.string.intro))
             ApfAction(stringResource(Res.string.explore), true, onExplore, modifier = Modifier.fillMaxWidth())
-        }
-        ApfPanel {
-            ApfHeading(stringResource(Res.string.upcoming))
-            // Lot 2 dressing: the mockups' mini-rows with the sun
-            // "coming soon" tag, replacing the two plain text lines.
-            UpcomingRow(stringResource(Res.string.nav_visit))
-            UpcomingRow(stringResource(Res.string.nav_passport))
         }
     }
 }

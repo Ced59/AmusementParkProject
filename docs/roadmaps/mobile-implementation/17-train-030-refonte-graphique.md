@@ -55,7 +55,7 @@ de 4,5:1 gardé par `ApfThemeTest` ; l'encre nuit donne ≥ 5,0:1 partout.
 
 ## Lot 2 — habillage écran par écran (27/12/2026)
 
-Préparation locale terminée, en attente du push unique du lot. Version
+Fusionné (PR #1591, merge `0dea95a05`). Version
 mobile inchangée (**0.3.0**, compteurs Android 17 / iOS 15 : aucun bump
 marketing, le validateur n'exige un compteur que si la version
 marketing change ; le canal Dev alloue ses propres codes).
@@ -132,6 +132,65 @@ encre nuit fixe dans les deux thèmes) branché en un point unique de
 branchement futur (champ domaine + projection générée + chargeur
 d'images + décision droits/hors-ligne), qui fera l'objet d'un lot dédié.
 
+## Lot 3 — rendre la visite accessible (27/12/2026)
+
+Préparation locale terminée, en attente du push unique du lot. Version
+mobile inchangée (**0.3.0**, compteurs Android 17 / iOS 15).
+
+Constat, fait à la recette physique du lot 2 : le propriétaire ne
+retrouvait **ni où démarrer une visite, ni où voir le rapport**. État
+vérifié dans le code : le démarrage d'une visite et le carnet/récap ne
+vivent que sur la page locale d'un parc installé (`PilotLocalCatalog`,
+atteint depuis « Moi » → panneau des téléchargements → ouverture de la
+copie vérifiée), tandis que l'Accueil affichait un panneau « À venir »
+dont les lignes Visite et Passeport n'ouvrent rien — reste de l'écran
+d'origine, habillé au lot 2.
+
+- **Panneau « À venir » supprimé** de l'Accueil (`HomeScreen`) ;
+  composant `UpcomingRow` retiré, clés `upcoming` et `soon_label`
+  retirées des 8 langues. Les clés `nav_visit` / `nav_passport` /
+  `nav_soon` restent : la barre de navigation s'en sert pour les
+  destinations non disponibles. Le Passeport ne réapparaîtra que
+  lorsqu'il existera (train V1).
+- **Vrai panneau d'entrée visite** sur l'Accueil (`VisitHomePanel`,
+  composé par le shell dans le même slot que le tableau de bord) :
+  la répartition est une dérivation pure testée (`visitHomeSection`,
+  `VisitHomeSectionTest` en commonTest) des états déjà lus par le
+  tableau de bord — exactement une surface visible à la fois :
+  - **visite existante** — session ouverte (brouillon compris), échec
+    de lecture, récapitulatif en attente ou stockage protégé
+    (IMP-032) : le tableau de bord seul, le panneau d'entrée ne rend
+    rien (aucun doublon, aucun démarrage offert quand le stockage est
+    protégé) ;
+  - **parc installé utilisable** : le panneau nomme le parc installé
+    et son action « Démarrer la visite » navigue vers « Moi » — la
+    route réelle de la page locale, prouvée dans le code :
+    `PilotLocalCatalog` n'est composé que par `PilotInstalledPanel`,
+    lui-même composé uniquement dans `AppearanceScreen` (destination
+    « Moi »), et c'est déjà la cible de l'action « Ouvrir la visite »
+    du tableau de bord. Aucune session n'est créée depuis l'Accueil :
+    le démarrage reste le tap explicite du panneau de session du
+    catalogue local vérifié (IMP-027) ;
+  - **aucun parc utilisable** (aucune copie, ou copie expirée/retirée/
+    inutilisable) : ligne explicative « Installe un parc pour
+    démarrer une visite » (nouvelle clé `visit_home_install`, 8
+    langues, parité vérifiée : 325 clés × 8) et action vers Explorer,
+    dont la fiche publique du parc pilote porte le téléchargement.
+  - États non lus (session ou pack pas encore chargés) et composition
+    sans port visite : rien n'est affiché — l'Accueil n'annonce jamais
+    un état qu'il n'a pas lu.
+- **Multi-parcs** : le port pilote actuel est lié à un seul parc
+  vérifié (`OfflineDownloads.parkId` / `parkName`) ; « le parc
+  installé » n'est donc jamais un choix arbitraire. Si un port
+  multi-parcs arrive, la même dérivation sera alimentée par sa liste
+  d'installés et mènera à la liste plutôt qu'à un parc choisi.
+- **Non-changements délibérés** : modèle de visite, panneaux de la
+  page locale (`VisitSessionPanel`, `VisitJournalPanel`,
+  `VisitCarnetPanel`), destinations et routes, testTags existants —
+  inchangés. Nouveaux testTags : `visit:home`, `visit:home-start`,
+  `visit:home-explore`. Aucun jeton de couleur nouveau : le panneau
+  réutilise `ApfPanel` / `ApfAction` / textes du thème, couples déjà
+  gardés par `ApfThemeTest` (inchangé).
 ## Lot 4 — correctif provisioning pilote (27/12/2026)
 
 **Symptôme.** Sur les builds 0.3.0 recettés aux lots 1 et 2, toute la
