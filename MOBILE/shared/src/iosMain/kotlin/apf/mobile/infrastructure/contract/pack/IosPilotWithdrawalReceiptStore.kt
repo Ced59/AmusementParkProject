@@ -16,8 +16,8 @@ import platform.Foundation.NSBundle
  */
 internal class IosPilotWithdrawalReceiptStore private constructor(
     base: PilotPrivateFile,
-    parkId: String,
-    authorityId: String,
+    private val parkId: String,
+    private val authorityId: String,
     authorityPin: String,
     legacyAuthorityPins: List<String>,
     private val item: IosWithdrawalKeychain,

@@ -38,8 +38,8 @@ import javax.crypto.spec.SecretKeySpec
  */
 internal class AndroidPilotWithdrawalReceiptStore private constructor(
     baseDirectory: File,
-    parkId: String,
-    authorityId: String,
+    private val parkId: String,
+    private val authorityId: String,
     authorityPin: String,
     legacyAuthorityPins: List<String>,
     private val keys: WithdrawalKeys,
