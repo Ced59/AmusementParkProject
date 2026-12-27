@@ -38,60 +38,70 @@
     </div>
   }
 
-  <div class="park-items-map__body">
-    <app-ui-map-slot
-      class="park-items-map__slot"
-      [available]="hasFilteredMarkers"
-      minHeight="28rem"
-      placeholderTitleKey="parks.detail.itemsMap.emptyTitle"
-      placeholderMessageKey="parks.detail.itemsMap.emptyMessage">
-      <app-leaflet-map
-        [center]="center"
-        [zoom]="17"
-        [fitBounds]="true"
-        [fitBoundsMaxZoom]="17"
-        [markers]="navigationMarkers">
-      </app-leaflet-map>
-    </app-ui-map-slot>
+  @if (hasAnyMarkers) {
+    <div class="park-items-map__body">
+      <app-ui-map-slot
+        class="park-items-map__slot"
+        [available]="hasFilteredMarkers"
+        [minHeight]="hasFilteredMarkers ? '28rem' : '12rem'"
+        placeholderTitleKey="parks.detail.itemsMap.emptyTitle"
+        placeholderMessageKey="parks.detail.itemsMap.emptyMessage">
+        <app-leaflet-map
+          [center]="center"
+          [zoom]="17"
+          [fitBounds]="true"
+          [fitBoundsMaxZoom]="17"
+          [markers]="navigationMarkers">
+        </app-leaflet-map>
+      </app-ui-map-slot>
 
-    @if (hasCategoryFilters) {
-      <aside class="park-items-map__categories" aria-label="Category filters">
-        <span class="park-items-map__categories-title">{{ 'parks.detail.itemsMap.categoriesTitle' | translate }}</span>
+      @if (hasCategoryFilters) {
+        <aside class="park-items-map__categories" aria-label="Category filters">
+          <span class="park-items-map__categories-title">{{ 'parks.detail.itemsMap.categoriesTitle' | translate }}</span>
 
-        <button
-          type="button"
-          class="park-items-map__category-button"
-          [class.park-items-map__category-button--active]="isSelectedCategory(null)"
-          (click)="selectCategory(null)">
-          <span class="park-items-map__category-icon"><i class="pi pi-th-large" aria-hidden="true"></i></span>
-          <span>{{ 'parkItems.filters.allCategories' | translate }}</span>
-          <strong>{{ map?.markers?.length ?? 0 }}</strong>
-        </button>
-
-        @for (category of map?.categoryFilters ?? []; track category.key) {
           <button
             type="button"
             class="park-items-map__category-button"
-            [class.park-items-map__category-button--active]="isSelectedCategory(category.key)"
-            (click)="selectCategory(category.key)">
-            <span class="park-items-map__category-icon">
-              @if (category.iconClass) {
-                <i [class]="category.iconClass" aria-hidden="true"></i>
-              }
-            </span>
-            <span>
-              @if (category.labelKey) {
-                {{ category.labelKey | translate }}
-              } @else {
-                {{ category.labelText }}
-              }
-            </span>
-            <strong>{{ category.count }}</strong>
+            [class.park-items-map__category-button--active]="isSelectedCategory(null)"
+            (click)="selectCategory(null)">
+            <span class="park-items-map__category-icon"><i class="pi pi-th-large" aria-hidden="true"></i></span>
+            <span>{{ 'parkItems.filters.allCategories' | translate }}</span>
+            <strong>{{ map?.markers?.length ?? 0 }}</strong>
           </button>
-        }
-      </aside>
-    }
-  </div>
+
+          @for (category of map?.categoryFilters ?? []; track category.key) {
+            <button
+              type="button"
+              class="park-items-map__category-button"
+              [class.park-items-map__category-button--active]="isSelectedCategory(category.key)"
+              (click)="selectCategory(category.key)">
+              <span class="park-items-map__category-icon">
+                @if (category.iconClass) {
+                  <i [class]="category.iconClass" aria-hidden="true"></i>
+                }
+              </span>
+              <span>
+                @if (category.labelKey) {
+                  {{ category.labelKey | translate }}
+                } @else {
+                  {{ category.labelText }}
+                }
+              </span>
+              <strong>{{ category.count }}</strong>
+            </button>
+          }
+        </aside>
+      }
+    </div>
+  } @else {
+    <app-empty-state
+      class="compact-empty-state"
+      variant="public"
+      iconClass="pi pi-map"
+      titleKey="parks.detail.itemsMap.emptyTitle"
+      messageKey="parks.detail.itemsMap.noGeolocatedMessage">
+    </app-empty-state>
+  }
 
   <app-unlocated-items-panel
     [items]="map?.unlocatedItems ?? []"

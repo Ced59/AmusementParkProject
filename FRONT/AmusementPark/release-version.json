@@ -1,6 +1,20 @@
 {
-  "version": "6.2.5",
+  "version": "6.2.6",
   "history": [
+    {
+      "version": "6.2.6",
+      "releasedAt": "2026-12-27",
+      "labels": {
+        "fr": "La carte d’un parc ne s’affiche plus quand aucun point d’intérêt n’est géolocalisé, au lieu d’un grand panneau vide",
+        "en": "A park map no longer shows when no point of interest is geolocated, instead of a large empty panel",
+        "de": "Die Karte eines Parks wird nicht mehr angezeigt, wenn keine Sehenswürdigkeit geolokalisiert ist, statt einer großen leeren Fläche",
+        "nl": "De kaart van een park wordt niet meer weergegeven als geen enkele bezienswaardigheid is gegeolokaliseerd, in plaats van een groot leeg paneel",
+        "it": "La mappa di un parco non viene più mostrata quando nessun punto di interesse è geolocalizzato, al posto di un grande pannello vuoto",
+        "es": "El mapa de un parque ya no se muestra cuando ningún punto de interés está geolocalizado, en lugar de un gran panel vacío",
+        "pl": "Mapa parku nie jest już wyświetlana, gdy żadne ciekawe miejsce nie jest geolokalizowane, zamiast wielkiego pustego panelu",
+        "pt": "O mapa de um parque já não é mostrado quando nenhum ponto de interesse está geolocalizado, em vez de um grande painel vazio"
+      }
+    },
     {
       "version": "6.2.5",
       "releasedAt": "2026-12-27",

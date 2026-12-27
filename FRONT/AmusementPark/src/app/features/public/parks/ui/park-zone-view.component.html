@@ -64,7 +64,7 @@
       </div>
     </section>
 
-    <section class="zone-map" appUiSurface="panel" appUiSurfacePadding="regular">
+    <section class="zone-map" appUiSurface="panel" appUiSurfacePadding="regular" *ngIf="currentPage.map.hasMarkers">
       <div class="zone-map__header">
         <div>
           <app-ui-kicker iconClass="pi pi-map">{{ 'parks.zone.mapBadge' | translate }}</app-ui-kicker>

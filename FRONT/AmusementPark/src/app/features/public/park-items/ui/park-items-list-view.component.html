@@ -61,20 +61,21 @@
 
       @if (zoneFocus(); as focus) {
         <div class="items-map-panel">
-          <app-ui-map-slot
-            class="items-map-panel__slot"
-            [available]="focus.map.hasMarkers"
-            minHeight="23rem"
-            placeholderTitleKey="parks.detail.itemsMap.emptyTitle"
-            placeholderMessageKey="parks.detail.itemsMap.emptyMessage">
-            <app-leaflet-map
-              [center]="focus.map.center"
-              [zoom]="16"
-              [fitBounds]="true"
-              [fitBoundsMaxZoom]="17"
-              [markers]="zoneNavigationMarkers">
-            </app-leaflet-map>
-          </app-ui-map-slot>
+          @if (focus.map.hasMarkers) {
+            <app-ui-map-slot
+              class="items-map-panel__slot"
+              minHeight="23rem"
+              placeholderTitleKey="parks.detail.itemsMap.emptyTitle"
+              placeholderMessageKey="parks.detail.itemsMap.emptyMessage">
+              <app-leaflet-map
+                [center]="focus.map.center"
+                [zoom]="16"
+                [fitBounds]="true"
+                [fitBoundsMaxZoom]="17"
+                [markers]="zoneNavigationMarkers">
+              </app-leaflet-map>
+            </app-ui-map-slot>
+          }
 
           @if (focus.topTypeHighlights.length > 0) {
             <div class="items-map-panel__chips">
