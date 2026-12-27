@@ -8027,6 +8027,7 @@
       "viewAll": "Alle Daten und Zeiten ansehen",
       "loading": "Zeiten werden geladen",
       "notDefined": "Öffnungszeiten nicht angegeben",
+      "nextOpening": "Nächste Öffnung am {{date}} · {{hours}}",
       "weeklyTitle": "Übliche Öffnungszeiten",
       "weeklyHint": "Die üblichen Öffnungszeiten können an einzelnen Tagen abweichen.",
       "viewSource": "Quelle der Öffnungszeiten ansehen"
