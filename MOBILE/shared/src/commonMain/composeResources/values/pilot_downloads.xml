@@ -133,7 +133,6 @@
     <string name="visit_pack_none">No pack downloaded on this device — the visit stays stored locally.</string>
     <string name="visit_ride_record">Mark as done</string>
     <string name="visit_ride_item_count">Rides: %1$d</string>
-    <string name="visit_rides_count">Rides recorded: %1$d</string>
     <string name="visit_entry_count">Recorded: %1$d</string>
     <string name="visit_entry_last">Last: %1$s</string>
     <string name="visit_entry_undo">Undo this entry</string>
@@ -144,7 +143,6 @@
     <string name="visit_entry_record_shop">Record this shop visit</string>
     <string name="visit_entry_record_service">Record this service</string>
     <string name="visit_journal_title">Day journal</string>
-    <string name="visit_journal_entries_count">Entries recorded: %1$d</string>
     <string name="visit_journal_empty">No entry yet — record a ride or an experience from an item sheet.</string>
     <string name="visit_entry_kind_ride">Ride</string>
     <string name="visit_entry_kind_show">Show seen</string>
@@ -163,9 +161,10 @@
     <string name="visit_finish_confirm_text">End this visit? Its journal moves to your logbook, read-only. You can reopen the same visit later — nothing is shared or sent anywhere.</string>
     <string name="visit_reminder">This visit started on %1$s and is still open. Resume it or end it whenever you are ready — nothing is ever closed automatically.</string>
     <string name="visit_recap_title">Visit summary</string>
-    <string name="visit_recap_kind_count">%1$s: %2$d</string>
-    <string name="visit_recap_distinct">Different places recorded: %1$d</string>
-    <string name="visit_recap_duration">Visit duration: %1$s</string>
+    <string name="stat_entries">Entries</string>
+    <string name="stat_rides">Rides</string>
+    <string name="stat_distinct_places">Different places</string>
+    <string name="stat_duration">Duration</string>
     <string name="visit_duration_hours_minutes">%1$d h %2$d min</string>
     <string name="visit_duration_hours">%1$d h</string>
     <string name="visit_duration_minutes">%1$d min</string>

@@ -1,8 +1,8 @@
 package apf.mobile.presentation.features.visit
 
-import apf.mobile.domain.VisitEntryKind
 import apf.mobile.domain.VisitJournalEntry
 import apf.mobile.presentation.designsystem.components.*
+import apf.mobile.presentation.designsystem.theme.apfColors
 import apf.mobile.resources.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -34,25 +34,20 @@ internal fun VisitJournalPanel(holder: VisitSessionStateHolder) {
     ApfPanel(Modifier.testTag("visit:journal")) {
         ApfHeading(stringResource(Res.string.visit_journal_title))
         if (state.entryCount > 0) {
-            Text(stringResource(Res.string.visit_rides_count, state.rideCount),
-                modifier = Modifier.testTag("visit:journal-rides-count"))
-            Text(stringResource(Res.string.visit_journal_entries_count, state.entryCount),
+            // Lot 2 dressing: totals as the mockups' label/figure rows.
+            ApfStatRow(stringResource(Res.string.stat_entries), state.entryCount.toString(),
                 modifier = Modifier.testTag("visit:journal-entries-count"))
+            ApfStatRow(stringResource(Res.string.stat_rides), state.rideCount.toString(),
+                separated = true, modifier = Modifier.testTag("visit:journal-rides-count"))
         } else {
             ApfStatus(stringResource(Res.string.visit_journal_empty))
         }
-        state.entries.forEach { entry ->
+        state.entries.forEachIndexed { index, entry ->
+            if (index > 0) HorizontalDivider(color = apfColors.weakLine)
             Column(Modifier.testTag("visit:journal-entry-${entry.id}"),
                 verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("${holder.localTimeOf(entry)} · ${entry.itemName}",
-                    style = MaterialTheme.typography.titleSmall)
-                Text(stringResource(when (entry.kind) {
-                    VisitEntryKind.RIDE -> Res.string.visit_entry_kind_ride
-                    VisitEntryKind.SHOW -> Res.string.visit_entry_kind_show
-                    VisitEntryKind.MEAL -> Res.string.visit_entry_kind_meal
-                    VisitEntryKind.SHOP -> Res.string.visit_entry_kind_shop
-                    VisitEntryKind.SERVICE -> Res.string.visit_entry_kind_service
-                }))
+                // Lot 2 dressing: time — name — kind tag, as in the mockups.
+                VisitEntryRow(holder.localTimeOf(entry), entry.itemName, entry.kind)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ApfAction(stringResource(Res.string.visit_entry_edit_time), !state.busy,
                         { pendingEdit = entry }, primary = false,

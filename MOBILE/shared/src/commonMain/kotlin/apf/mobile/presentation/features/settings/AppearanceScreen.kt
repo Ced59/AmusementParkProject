@@ -3,11 +3,9 @@ package apf.mobile.presentation.features.settings
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import apf.mobile.application.Appearance
 import apf.mobile.application.LocalDiagnostics
@@ -35,16 +33,8 @@ internal fun AppearanceScreen(current: Appearance, diagnostics: LocalDiagnostics
         ApfHeading(stringResource(Res.string.nav_me), major = true)
         ApfPanel {
             ApfHeading(stringResource(Res.string.appearance))
-            Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Appearance.entries.forEach { option ->
-                    val label = when (option) {
-                        Appearance.SYSTEM -> stringResource(Res.string.theme_system)
-                        Appearance.LIGHT -> stringResource(Res.string.theme_light)
-                        Appearance.DARK -> stringResource(Res.string.theme_dark)
-                    }
-                    ApfChoiceChip(label, current == option, true, modifier = Modifier.testTag("appearance:" + option.name)) { onChange(option) }
-                }
-            }
+            // Lot 2 dressing: the mockups' segmented pill selector.
+            AppearanceSelector(current, onChange)
         }
         ApfPanel {
             ApfHeading(stringResource(Res.string.privacy))

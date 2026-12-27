@@ -4,12 +4,19 @@ import apf.mobile.domain.VisitEntryKind
 import apf.mobile.domain.VisitJournalEntry
 import apf.mobile.domain.VisitRecap
 import apf.mobile.presentation.designsystem.components.*
+import apf.mobile.presentation.designsystem.theme.apfColors
 import apf.mobile.resources.*
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 
@@ -73,8 +80,15 @@ internal fun VisitCarnetPanel(holder: VisitSessionStateHolder) {
             }
         }
         // MOB-PASS-01: the logbook is local-only, and the user is told
-        // what that means before they rely on it.
-        ApfStatus(stringResource(Res.string.visit_local_only_warning))
+        // what that means before they rely on it. Lot 2 dressing: the
+        // mockups' framed note box on the secondary surface.
+        Surface(shape = RoundedCornerShape(18.dp), color = apfColors.panelSoft,
+            contentColor = apfColors.ink, border = BorderStroke(2.dp, apfColors.strongLine)) {
+            Text(stringResource(Res.string.visit_local_only_warning),
+                modifier = Modifier.padding(horizontal = 15.dp, vertical = 13.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+        }
         if (state.failed) ApfStatus(stringResource(Res.string.visit_failed))
     }
 }
@@ -91,25 +105,22 @@ internal fun VisitRecapBlock(holder: VisitSessionStateHolder, recap: VisitRecap)
         style = MaterialTheme.typography.titleMedium,
         modifier = Modifier.testTag("visit:recap-date"))
     if (recap.totalEntries > 0) {
-        Text(stringResource(Res.string.visit_journal_entries_count, recap.totalEntries),
+        // Lot 2 dressing: the recap totals as the mockups' label/figure
+        // rows (entries, rides, per-kind counts, distinct places,
+        // duration) — same figures, same order, same test tags.
+        ApfStatRow(stringResource(Res.string.stat_entries), recap.totalEntries.toString(),
             modifier = Modifier.testTag("visit:recap-entries-count"))
-        Text(stringResource(Res.string.visit_rides_count, recap.rideCount),
-            modifier = Modifier.testTag("visit:recap-rides-count"))
+        ApfStatRow(stringResource(Res.string.stat_rides), recap.rideCount.toString(),
+            separated = true, modifier = Modifier.testTag("visit:recap-rides-count"))
         VisitEntryKind.entries.forEach { kind ->
             val count = recap.countsByKind[kind] ?: 0
             if (count > 0) {
-                Text(stringResource(Res.string.visit_recap_kind_count,
-                    stringResource(when (kind) {
-                        VisitEntryKind.RIDE -> Res.string.visit_entry_kind_ride
-                        VisitEntryKind.SHOW -> Res.string.visit_entry_kind_show
-                        VisitEntryKind.MEAL -> Res.string.visit_entry_kind_meal
-                        VisitEntryKind.SHOP -> Res.string.visit_entry_kind_shop
-                        VisitEntryKind.SERVICE -> Res.string.visit_entry_kind_service
-                    }), count), modifier = Modifier.testTag("visit:recap-kind-${kind.stored}"))
+                ApfStatRow(visitKindLabel(kind), count.toString(),
+                    separated = true, modifier = Modifier.testTag("visit:recap-kind-${kind.stored}"))
             }
         }
-        Text(stringResource(Res.string.visit_recap_distinct, recap.distinctItems),
-            modifier = Modifier.testTag("visit:recap-distinct"))
+        ApfStatRow(stringResource(Res.string.stat_distinct_places), recap.distinctItems.toString(),
+            separated = true, modifier = Modifier.testTag("visit:recap-distinct"))
     } else {
         ApfStatus(stringResource(Res.string.visit_journal_empty))
     }
@@ -119,11 +130,11 @@ internal fun VisitRecapBlock(holder: VisitSessionStateHolder, recap: VisitRecap)
         val totalMinutes = duration.inWholeMinutes
         val hours = totalMinutes / 60
         val minutes = totalMinutes % 60
-        Text(stringResource(Res.string.visit_recap_duration, when {
+        ApfStatRow(stringResource(Res.string.stat_duration), when {
             hours > 0 && minutes > 0 -> stringResource(Res.string.visit_duration_hours_minutes, hours, minutes)
             hours > 0 -> stringResource(Res.string.visit_duration_hours, hours)
             else -> stringResource(Res.string.visit_duration_minutes, minutes)
-        }), modifier = Modifier.testTag("visit:recap-duration"))
+        }, separated = recap.totalEntries > 0, modifier = Modifier.testTag("visit:recap-duration"))
     }
     recap.entries.forEach { entry -> CarnetEntryRow(holder, entry) }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -136,19 +147,10 @@ internal fun VisitRecapBlock(holder: VisitSessionStateHolder, recap: VisitRecap)
     }
 }
 
-/** One read-only journal line: local time, item name, kind label. No
- * action is ever offered on a finished journal (IMP-031 carnet rule). */
+/** One read-only journal line: local time, item name, kind tag. No
+ * action is ever offered on a finished journal (IMP-031 carnet rule).
+ * Lot 2 dressing: the shared time — name — kind tag row. */
 @Composable
 private fun CarnetEntryRow(holder: VisitSessionStateHolder, entry: VisitJournalEntry) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text("${holder.localTimeOf(entry)} · ${entry.itemName}",
-            style = MaterialTheme.typography.titleSmall)
-        Text(stringResource(when (entry.kind) {
-            VisitEntryKind.RIDE -> Res.string.visit_entry_kind_ride
-            VisitEntryKind.SHOW -> Res.string.visit_entry_kind_show
-            VisitEntryKind.MEAL -> Res.string.visit_entry_kind_meal
-            VisitEntryKind.SHOP -> Res.string.visit_entry_kind_shop
-            VisitEntryKind.SERVICE -> Res.string.visit_entry_kind_service
-        }))
-    }
+    VisitEntryRow(holder.localTimeOf(entry), entry.itemName, entry.kind)
 }

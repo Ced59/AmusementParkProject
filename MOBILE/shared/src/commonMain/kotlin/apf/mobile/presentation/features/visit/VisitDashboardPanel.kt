@@ -50,12 +50,8 @@ internal fun VisitDashboardPanel(holder: VisitDashboardStateHolder, onOpenVisit:
         if (session != null) {
             Text(stringResource(Res.string.visit_date, session.localDate),
                 modifier = Modifier.testTag("visit:dashboard-date"))
-            ApfStatus(stringResource(when (session.state) {
-                VisitSessionState.DRAFT -> Res.string.visit_state_draft
-                VisitSessionState.ACTIVE -> Res.string.visit_state_active
-                VisitSessionState.PAUSED -> Res.string.visit_state_paused
-                VisitSessionState.FINISHED -> Res.string.visit_state_finished
-            }))
+            // Lot 2 dressing: the state is the mockups' coloured tag chip.
+            VisitStateChip(session.state)
             // IMP-031: forgotten-visit reminder on the home surface —
             // the first thing seen when the app opens. Gentle and
             // visible; nothing is closed automatically (MOB-VIS-06).
@@ -75,16 +71,26 @@ internal fun VisitDashboardPanel(holder: VisitDashboardStateHolder, onOpenVisit:
         ApfAction(stringResource(Res.string.visit_open), true, onOpenVisit,
             modifier = Modifier.fillMaxWidth().testTag("visit:dashboard-open"))
         if (session != null) {
+            // Lot 2 dressing: the home card of the mockups carries the
+            // committed ride total as a label/figure stat row.
+            if (sessionState.rideCount > 0) {
+                ApfStatRow(stringResource(Res.string.stat_rides), sessionState.rideCount.toString(),
+                    modifier = Modifier.testTag("visit:dashboard-rides-count"))
+            }
             when (session.state) {
                 VisitSessionState.DRAFT -> ApfAction(stringResource(Res.string.visit_start),
                     !sessionState.busy, sessionHolder::start,
                     primary = false, modifier = Modifier.testTag("visit:dashboard-start"))
                 VisitSessionState.ACTIVE -> {
-                    ApfAction(stringResource(Res.string.visit_pause), !sessionState.busy, sessionHolder::pause,
-                        primary = false, modifier = Modifier.testTag("visit:dashboard-pause"))
-                    ApfAction(stringResource(Res.string.visit_finish), !sessionState.busy,
-                        { pendingFinish = true },
-                        primary = false, modifier = Modifier.testTag("visit:dashboard-finish"))
+                    // Lot 2 dressing: the mockups' side-by-side pair —
+                    // pause secondary, finish as the primary action.
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ApfAction(stringResource(Res.string.visit_pause), !sessionState.busy, sessionHolder::pause,
+                            primary = false, modifier = Modifier.weight(1f).testTag("visit:dashboard-pause"))
+                        ApfAction(stringResource(Res.string.visit_finish), !sessionState.busy,
+                            { pendingFinish = true },
+                            modifier = Modifier.weight(1f).testTag("visit:dashboard-finish"))
+                    }
                 }
                 VisitSessionState.PAUSED -> {
                     ApfAction(stringResource(Res.string.visit_resume), !sessionState.busy, sessionHolder::resume,

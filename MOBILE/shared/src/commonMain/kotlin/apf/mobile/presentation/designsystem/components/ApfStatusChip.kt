@@ -9,13 +9,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import apf.mobile.presentation.designsystem.theme.apfColors
-import apf.mobile.presentation.designsystem.theme.ApfSurfaceShape
+import apf.mobile.presentation.designsystem.theme.ApfPillShape
 
-/** Read-only status, not a fake action. The label remains visible and announced. */
+/** Read-only status, not a fake action. The label remains visible and announced.
+ * Train 0.3 lot 2: pill outline chip on the field surface, like the
+ * mockups' badges (environment/version, page indicator). */
 @Composable
 internal fun ApfStatusChip(text: String) {
-    Surface(shape = ApfSurfaceShape, color = apfColors.panel,
-        contentColor = apfColors.ink, border = BorderStroke(1.dp, apfColors.line)) {
+    val p = apfColors
+    Surface(shape = ApfPillShape, color = p.field,
+        contentColor = p.ink, border = BorderStroke(1.dp, p.line)) {
         Text(text, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             style = MaterialTheme.typography.labelLarge)
     }

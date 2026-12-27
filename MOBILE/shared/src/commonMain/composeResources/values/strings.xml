@@ -6,10 +6,10 @@
     <string name="search">Search</string>
     <string name="back">Back to parks</string>
     <string name="discover">Discover</string>
-    <string name="attractions">Attractions: %1$d</string>
-    <string name="shows">Shows: %1$d</string>
-    <string name="restaurants">Restaurants: %1$d</string>
-    <string name="shops">Shops: %1$d</string>
+    <string name="stat_attractions">Attractions</string>
+    <string name="stat_shows">Shows</string>
+    <string name="stat_restaurants">Restaurants</string>
+    <string name="stat_shops">Shops</string>
     <string name="no_stats">Statistics are unavailable.</string>
     <string name="source">Source: Amusement Parks Fun public catalogue</string>
     <string name="staging_missing">No staging server configured.</string>
@@ -30,6 +30,7 @@
     <string name="nav_passport">Passport</string>
     <string name="nav_me">Me</string>
     <string name="nav_soon">%1$s · Coming soon</string>
+    <string name="soon_label">Coming soon</string>
     <string name="home_title">Discover amusement parks</string>
     <string name="appearance">Appearance</string>
     <string name="theme_system">Follow system</string>

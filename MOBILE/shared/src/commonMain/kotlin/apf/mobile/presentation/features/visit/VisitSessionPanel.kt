@@ -68,12 +68,8 @@ internal fun VisitSessionPanel(holder: VisitSessionStateHolder, parkName: String
         } else {
             Text(stringResource(Res.string.visit_date, session.localDate),
                 modifier = Modifier.testTag("visit:date"))
-            ApfStatus(stringResource(when (session.state) {
-                VisitSessionState.DRAFT -> Res.string.visit_state_draft
-                VisitSessionState.ACTIVE -> Res.string.visit_state_active
-                VisitSessionState.PAUSED -> Res.string.visit_state_paused
-                VisitSessionState.FINISHED -> Res.string.visit_state_finished
-            }))
+            // Lot 2 dressing: the state is the mockups' coloured tag chip.
+            VisitStateChip(session.state)
             // IMP-031: forgotten-visit reminder — an open visit started
             // on an earlier local day is still open. A gentle, visible
             // invitation to resume or finish it; nothing is ever closed
@@ -84,19 +80,24 @@ internal fun VisitSessionPanel(holder: VisitSessionStateHolder, parkName: String
                 }
             }
             // IMP-029: total of committed ride occurrences of this session.
+            // Lot 2 dressing: the mockups' label/figure stat row.
             if (state.rideCount > 0) {
-                Text(stringResource(Res.string.visit_rides_count, state.rideCount),
+                ApfStatRow(stringResource(Res.string.stat_rides), state.rideCount.toString(),
                     modifier = Modifier.testTag("visit:rides-count"))
             }
             when (session.state) {
                 VisitSessionState.DRAFT -> ApfAction(stringResource(Res.string.visit_start),
                     !state.busy, holder::start, modifier = Modifier.testTag("visit:start"))
                 VisitSessionState.ACTIVE -> {
-                    ApfAction(stringResource(Res.string.visit_pause), !state.busy, holder::pause,
-                        primary = false, modifier = Modifier.testTag("visit:pause"))
-                    ApfAction(stringResource(Res.string.visit_finish), !state.busy,
-                        { pendingFinish = true },
-                        primary = false, modifier = Modifier.testTag("visit:finish"))
+                    // Lot 2 dressing: the mockups' side-by-side pair —
+                    // pause secondary, finish as the primary action.
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ApfAction(stringResource(Res.string.visit_pause), !state.busy, holder::pause,
+                            primary = false, modifier = Modifier.weight(1f).testTag("visit:pause"))
+                        ApfAction(stringResource(Res.string.visit_finish), !state.busy,
+                            { pendingFinish = true },
+                            modifier = Modifier.weight(1f).testTag("visit:finish"))
+                    }
                 }
                 VisitSessionState.PAUSED -> {
                     ApfAction(stringResource(Res.string.visit_resume), !state.busy, holder::resume,
