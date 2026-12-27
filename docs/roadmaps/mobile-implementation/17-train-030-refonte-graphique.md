@@ -7,6 +7,15 @@
 > Direction validée par le propriétaire le 27/12/2026 sur maquettes
 > (Space « Maquettes design mobile — Amusement Parks Fun », 6 écrans réels,
 > clair + sombre) : cohérence avec la nouvelle identité « fun » du site.
+>
+> **Statut : train CLOS le 27 décembre 2026.** Les 4 lots sont fusionnés
+> et recettés : lot 1 fondations (#1590), lot 2 habillage (#1591),
+> lot 3 visite accessible depuis l'Accueil (#1601, remplaçant #1594),
+> lot 4 correctif provisioning 0.3.0 (#1596, avec republication serveur
+> du pack en r2). Prochain train : **V1**
+> ([02-android-v1.md](02-android-v1.md)) — son ouverture intégrera les
+> exigences de robustesse consignées après l'incident serving du
+> 27/12/2026 et le lot « installation express ».
 
 ## Arbitrages du propriétaire (27/12/2026)
 
@@ -134,7 +143,17 @@ d'images + décision droits/hors-ligne), qui fera l'objet d'un lot dédié.
 
 ## Lot 3 — rendre la visite accessible (27/12/2026)
 
-Préparation locale terminée, en attente du push unique du lot. Version
+Fusionné le 27/12/2026 (PR #1601, remplaçant #1594 devenue « dirty »
+après un réalignement poussé par le connecteur ; contenu identique à
+l'arbre rebasé prouvé). Candidat APF Dev 15606 (SHA-256 `a5132526…`),
+CI complète verte sur le head `b46496acd` (run 52164936131), revue
+Codex claire. **Re-recette physique validée par le propriétaire le
+27/12/2026 à 21 h 44** : panneau « Visite locale » présent sur
+l'Accueil (« À venir » disparu), visite démarrée depuis le panneau,
+état « Visite en cours » (Ouvrir/Pause/Terminer), carte et points
+affichés, tours enregistrés (Rhaegal ×2), récapitulatif cohérent
+(2 enregistrements, 2 tours), carnet intact, pack r2 lisible hors
+connexion jusqu'au 2027-12-17. Merge squash `d123837a`. Version
 mobile inchangée (**0.3.0**, compteurs Android 17 / iOS 15).
 
 Constat, fait à la recette physique du lot 2 : le propriétaire ne
@@ -338,3 +357,10 @@ habillent les écrans un par un (Accueil, Explorer, fiche parc — hero
 photo/dégradé —, visite et journal, carnet, Moi), avec recette physique
 du propriétaire à chaque lot visible. Aucune fonction nouvelle, aucun
 écran placeholder : seuls les écrans réels sont habillés.
+
+**Clôture du train (27/12/2026)** : les 4 lots sont fusionnés et
+recettés, le train 0.3 est clos. La suite est le **train V1**
+([02-android-v1.md](02-android-v1.md) : catalogue public en ligne
+d'abord, distribution publique des packs, puis photos dans les packs),
+ouvert avec les exigences de robustesse issues de l'incident serving
+du 27/12/2026 et le lot « installation express » décidé le même jour.
