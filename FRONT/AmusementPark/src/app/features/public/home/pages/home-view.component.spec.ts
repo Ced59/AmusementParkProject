@@ -222,27 +222,37 @@ describe('HomeViewComponent', () => {
   });
 
   it('keeps the complete visible hero card text in its native accessible link name', () => {
-    const fixture: ComponentFixture<HomeViewComponent> = createComponent([]);
-    const park: ParkCardModel = {
-      id: 'park-1', name: 'Example Park', countryCode: 'FR', city: 'Paris',
-      status: 'Operating', statusLabelKey: null, statusIconClass: null,
-      statusTone: 'lime', latitude: null, longitude: null, logoImageId: null,
-      websiteUrl: null, locationLine: 'Paris · France', addressLine: null,
-      coordinatesLine: null, shortDescription: null, metrics: [],
-      isClosedDefinitively: false, isOpenToVisitors: true,
-    };
-    fixture.componentInstance.heroFeaturedParks = signal<ParkCardModel[]>([park]).asReadonly();
+    // This is the legacy (v1) hero card: since the lot 9 switch the
+    // legacy variant is pinned through the explicit v1 fallback
+    // cookie, like the v2 tests below pin theirs through the v2 one.
+    document.cookie = 'amusementpark_design=v1; path=/';
+    try {
+      const fixture: ComponentFixture<HomeViewComponent> = createComponent([]);
+      const park: ParkCardModel = {
+        id: 'park-1', name: 'Example Park', countryCode: 'FR', city: 'Paris',
+        status: 'Operating', statusLabelKey: null, statusIconClass: null,
+        statusTone: 'lime', latitude: null, longitude: null, logoImageId: null,
+        websiteUrl: null, locationLine: 'Paris · France', addressLine: null,
+        coordinatesLine: null, shortDescription: null, metrics: [],
+        isClosedDefinitively: false, isOpenToVisitors: true,
+      };
+      fixture.componentInstance.heroFeaturedParks = signal<ParkCardModel[]>([park]).asReadonly();
 
-    fixture.detectChanges();
+      fixture.detectChanges();
 
-    const card: HTMLAnchorElement = fixture.nativeElement.querySelector('a.home-hero-card');
-    expect(card.getAttribute('href')).toBe('/en/park/park-1/example-park');
-    expect(card.hasAttribute('aria-label')).toBe(false);
-    expect(card.hasAttribute('aria-labelledby')).toBe(false);
-    expect(card.textContent).toContain('Example Park');
-    expect(card.textContent).toContain('Paris · France');
-    expect(card.querySelector('.home-hero-card__tag')?.textContent?.trim()).toBeTruthy();
-    expect(card.querySelector('.home-hero-card__media')?.getAttribute('aria-hidden')).toBe('true');
+      const card: HTMLAnchorElement = fixture.nativeElement.querySelector('a.home-hero-card');
+      expect(card.getAttribute('href')).toBe('/en/park/park-1/example-park');
+      expect(card.hasAttribute('aria-label')).toBe(false);
+      expect(card.hasAttribute('aria-labelledby')).toBe(false);
+      expect(card.textContent).toContain('Example Park');
+      expect(card.textContent).toContain('Paris · France');
+      expect(card.querySelector('.home-hero-card__tag')?.textContent?.trim()).toBeTruthy();
+      expect(card.querySelector('.home-hero-card__media')?.getAttribute('aria-hidden')).toBe('true');
+    } finally {
+      document.cookie = 'amusementpark_design=; Max-Age=0; path=/';
+      document.documentElement.classList.remove('design-v2');
+      document.body.classList.remove('design-v2');
+    }
   });
   it('shows the featured park photo in the hero with the search integrated and no empty hint', () => {
     const fixture: ComponentFixture<HomeViewComponent> = createComponent([]);
@@ -393,21 +403,28 @@ describe('HomeViewComponent', () => {
   });
 
   it('renders no autocomplete close cross in v1', () => {
-    const fixture: ComponentFixture<HomeViewComponent> = createComponent(
-      [createSearchResult('park_1', 'Park', 'Boudewijn Seapark')],
-      'Boud',
-    );
-    fixture.detectChanges();
+    document.cookie = 'amusementpark_design=v1; path=/';
+    try {
+      const fixture: ComponentFixture<HomeViewComponent> = createComponent(
+        [createSearchResult('park_1', 'Park', 'Boudewijn Seapark')],
+        'Boud',
+      );
+      fixture.detectChanges();
 
-    expect(
-      fixture.nativeElement.querySelector(
-        'button.home-search-autocomplete-list__close',
-      ),
-    ).toBeNull();
-    const list: HTMLElement = fixture.nativeElement.querySelector(
-      '.home-search-autocomplete-list',
-    );
-    expect(list.hidden).toBe(false);
+      expect(
+        fixture.nativeElement.querySelector(
+          'button.home-search-autocomplete-list__close',
+        ),
+      ).toBeNull();
+      const list: HTMLElement = fixture.nativeElement.querySelector(
+        '.home-search-autocomplete-list',
+      );
+      expect(list.hidden).toBe(false);
+    } finally {
+      document.cookie = 'amusementpark_design=; Max-Age=0; path=/';
+      document.documentElement.classList.remove('design-v2');
+      document.body.classList.remove('design-v2');
+    }
   });
 });
 

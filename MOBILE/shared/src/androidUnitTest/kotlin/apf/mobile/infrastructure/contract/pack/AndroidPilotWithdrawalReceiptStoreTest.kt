@@ -27,8 +27,9 @@ class AndroidPilotWithdrawalReceiptStoreTest {
         val first = byteArrayOf(1, 2, 3)
         val second = byteArrayOf(4, 5, 6)
         var allowSync = true
-        fun store(park: String = "park", authority: String = "withdraw", pin: String = "a".repeat(64)) =
-            AndroidPilotWithdrawalReceiptStore.forTest(root, park, authority, pin, keys) { check(allowSync) }
+        fun store(park: String = "park", authority: String = "withdraw", pin: String = "a".repeat(64),
+                  legacyPins: List<String> = emptyList()) =
+            AndroidPilotWithdrawalReceiptStore.forTest(root, park, authority, pin, keys, legacyPins) { check(allowSync) }
         fun slot(i: Int) = File(root, "apf-withdrawals-v1.$i")
         fun initMarker() = File(root, "apf-withdrawals-v1.init")
     }
@@ -57,6 +58,40 @@ class AndroidPilotWithdrawalReceiptStoreTest {
             keys.active = null
             assertNull(store().readAuthenticated())
             assertFalse(store().initializeNewInstallation())
+        }
+    }
+
+    @Test fun pinChangeMigratesCommittedHistoryToTheNewBinding() = runTest {
+        exercise {
+            val oldPin = "b".repeat(64)
+            val newPin = "a".repeat(64)
+            assertTrue(store(pin = oldPin).initializeNewInstallation())
+            assertTrue(store(pin = oldPin).compareAndReplaceAuthenticated(empty, first))
+            // The new pin alone cannot open the legacy-bound record, and a
+            // wrong legacy declaration migrates nothing.
+            assertNull(store(pin = newPin).readAuthenticated())
+            assertNull(store(pin = newPin, legacyPins = listOf("c".repeat(64))).readAuthenticated())
+            // Declaring the legacy pin migrates on first read and serves the
+            // exact committed history; the store stays fully usable.
+            val migrated = store(pin = newPin, legacyPins = listOf(oldPin))
+            assertContentEquals(first, migrated.readAuthenticated())
+            assertTrue(migrated.compareAndReplaceAuthenticated(first, second))
+            // After migration the new pin alone reads the history and the old
+            // pin opens nothing (the migration commit replaced the key).
+            assertContentEquals(second, store(pin = newPin).readAuthenticated())
+            assertNull(store(pin = oldPin).readAuthenticated())
+            assertFalse(store(pin = newPin).initializeNewInstallation())
+        }
+    }
+
+    @Test fun pinChangeMigratesTheEmptyHistorySentinel() = runTest {
+        exercise {
+            val oldPin = "b".repeat(64)
+            assertTrue(store(pin = oldPin).initializeNewInstallation())
+            val migrated = store(legacyPins = listOf(oldPin))
+            assertContentEquals(empty, migrated.readAuthenticated())
+            assertContentEquals(empty, store().readAuthenticated())
+            assertNull(store(pin = oldPin).readAuthenticated())
         }
     }
 

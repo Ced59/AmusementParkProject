@@ -29,12 +29,19 @@ import javax.crypto.spec.SecretKeySpec
  * never published and may be discarded and retried; committed history has no
  * marker (a later initialize attempt or receipt write retires a leftover one),
  * so a missing key with slot files but no marker still fails closed.
+ *
+ * A provisioning re-pin (same authority, new approved pin) changes only the
+ * AAD, never the key: a record sealed under a declared legacy pin is migrated
+ * on first read by re-committing its exact authenticated bytes under the
+ * current pin. History is preserved across in-place upgrades; no enrolment
+ * reset and no app-data deletion is ever required by a re-pin.
  */
 internal class AndroidPilotWithdrawalReceiptStore private constructor(
     baseDirectory: File,
-    parkId: String,
-    authorityId: String,
+    private val parkId: String,
+    private val authorityId: String,
     authorityPin: String,
+    legacyAuthorityPins: List<String>,
     private val keys: WithdrawalKeys,
     private val syncDirectory: (File) -> Unit,
 ) : PilotWithdrawalReceiptStore {
@@ -42,7 +49,15 @@ internal class AndroidPilotWithdrawalReceiptStore private constructor(
     // check below compares canonical and absolute paths, so a symlinked
     // app-data path must not make every operation fail closed.
     private val directory = baseDirectory.canonicalFile
-    private val aad = "APF-WITHDRAWALS-LOCAL-V1:$parkId:fr:essential:$authorityId:$authorityPin"
+    private fun aadFor(pin: String) = "APF-WITHDRAWALS-LOCAL-V1:$parkId:fr:essential:$authorityId:$pin"
+    private val aad = aadFor(authorityPin)
+    // Bindings of previously distributed provisioning material. A record
+    // sealed under a legacy binding is migrated on first read: the exact
+    // authenticated bytes are re-committed under the current binding (new
+    // slot, new key). A legacy binding never authorizes a write of new
+    // content and never falls back silently — an unreadable record still
+    // fails closed.
+    private val legacyAads = legacyAuthorityPins.map(::aadFor)
     private val slots = List(2) { File(directory, "apf-withdrawals-v1.$it") }
     private val lockFile = File(directory, "apf-withdrawals-v1.lock")
     private val initMarker = File(directory, "apf-withdrawals-v1.init")
@@ -56,11 +71,13 @@ internal class AndroidPilotWithdrawalReceiptStore private constructor(
     init {
         require(pilotWithdrawalId.matches(parkId) && pilotWithdrawalId.matches(authorityId))
         require(Regex("[a-f0-9]{64}").matches(authorityPin))
+        require(legacyAuthorityPins.all { Regex("[a-f0-9]{64}").matches(it) && it != authorityPin })
     }
 
-    constructor(context: Context, parkId: String, authorityId: String, authorityPin: String) :
+    constructor(context: Context, parkId: String, authorityId: String, authorityPin: String,
+                legacyAuthorityPins: List<String> = emptyList()) :
         this(context.applicationContext.noBackupFilesDir, parkId, authorityId, authorityPin,
-            DeviceWithdrawalKeys(), { directory ->
+            legacyAuthorityPins, DeviceWithdrawalKeys(), { directory ->
                 val fd = Os.open(directory.absolutePath, OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW, 0)
                 try {
                     require(OsConstants.S_ISDIR(Os.fstat(fd).st_mode))
@@ -153,14 +170,32 @@ internal class AndroidPilotWithdrawalReceiptStore private constructor(
 
     private fun current(): Current? {
         val key = keys.current() ?: return null
-        return slots.indices.mapNotNull { slot ->
-            open(slot, key)?.let {
-                Current(slot, if (it.contentEquals(sentinel)) byteArrayOf() else it)
-            }
-        }.singleOrNull()
+        currentUnder(key, aad)?.let { return Current(it.slot, mapped(it.bytes)) }
+        // Provisioning re-pin migration: a record sealed under a legacy
+        // binding still authenticates with the same key (the pin only enters
+        // the AAD). Re-commit its exact raw bytes under the current binding;
+        // the commit replaces the key, so the legacy record becomes
+        // unreadable in the same step. Any failure fails closed, exactly
+        // like an unreadable current record.
+        for (legacyAad in legacyAads) {
+            val legacy = currentUnder(key, legacyAad) ?: continue
+            if (!commit(1 - legacy.slot, legacy.bytes)) return null
+            val migrated = currentUnder(checkNotNull(keys.current()), aad) ?: return null
+            return Current(migrated.slot, mapped(migrated.bytes))
+        }
+        return null
     }
 
-    private fun open(slot: Int, key: SecretKey): ByteArray? {
+    private fun mapped(raw: ByteArray) = if (raw.contentEquals(sentinel)) byteArrayOf() else raw
+
+    // The single record decryptable under one binding, raw bytes (sentinel
+    // byte preserved), or null when zero or several slots open.
+    private fun currentUnder(key: SecretKey, bindingAad: String): Current? =
+        slots.indices.mapNotNull { slot ->
+            open(slot, key, bindingAad)?.let { Current(slot, it) }
+        }.singleOrNull()
+
+    private fun open(slot: Int, key: SecretKey, bindingAad: String = aad): ByteArray? {
         val file = slots[slot]
         val size = file.length()
         if (size !in 28L..(limit + 28L)) return null
@@ -171,7 +206,7 @@ internal class AndroidPilotWithdrawalReceiptStore private constructor(
         }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, record, 0, 12))
-        cipher.updateAAD("$aad:$slot".encodeToByteArray())
+        cipher.updateAAD("$bindingAad:$slot".encodeToByteArray())
         return try {
             cipher.doFinal(record, 12, record.size - 12)
         } catch (_: javax.crypto.BadPaddingException) { null } // includes AEADBadTagException
@@ -204,8 +239,10 @@ internal class AndroidPilotWithdrawalReceiptStore private constructor(
         private val processLock = Any()
 
         internal fun forTest(directory: File, parkId: String, authorityId: String, authorityPin: String,
-                             keys: WithdrawalKeys, sync: (File) -> Unit) =
-            AndroidPilotWithdrawalReceiptStore(directory, parkId, authorityId, authorityPin, keys, sync)
+                             keys: WithdrawalKeys, legacyAuthorityPins: List<String> = emptyList(),
+                             sync: (File) -> Unit) =
+            AndroidPilotWithdrawalReceiptStore(directory, parkId, authorityId, authorityPin,
+                legacyAuthorityPins, keys, sync)
     }
 }
 

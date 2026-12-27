@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "maximumInitialBytes": 1150000,
+  "maximumInitialBytes": 1250000,
   "maximumLargestLazyChunkBytes": 300000,
   "maximumTotalJavaScriptBytes": 7200000,
-  "maximumTotalStylesheetBytes": 550000
+  "maximumTotalStylesheetBytes": 600000
 }

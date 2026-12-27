@@ -4,11 +4,18 @@ import { resolve } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 
-// Lot 0 of the "fun" design migration: the preview mechanism must be
-// provably inert for the public. These checks pin the whole chain:
-// activation routes + env token in server.ts, the design fragment in the
-// SSR page cache key, the cookie replay on targeted refresh, the
-// first-paint script in index.html, and the .design-v2 scoping of every
+// The design resolution chain of the "fun" design migration. During
+// the preview phase (lots 0-8) these checks pinned that the mechanism
+// was provably inert for the public; since the lot 9 global switch
+// (7.0.0) they pin the inverted resolution: v2 by default everywhere,
+// both explicit design cookies (the v1 fallback and the owner's v2
+// activation cookie) kept in their own isolated SSR cache entries,
+// the admin routes kept on the legacy design until lot 11, and the preview
+// tooling (marker, showcase) still gated on the explicit activation
+// cookie. The chain: activation routes + env token in server.ts, the
+// design fragment in the SSR page cache key, the cookie replay on
+// targeted refresh, the first-paint script in index.html, the
+// DesignService resolution, and the .design-v2 scoping of every
 // v2 style rule.
 
 const frontRoot = resolve(import.meta.dirname, '../..');
@@ -23,21 +30,29 @@ const parkZoneTemplate = readFileSync(resolve(frontRoot, 'src/app/features/publi
 const parkHistoryTimelineTemplate = readFileSync(resolve(frontRoot, 'src/app/features/public/history/pages/park-history-timeline-page.component.html'), 'utf8');
 const parkHistoryTimelineStyles = readFileSync(resolve(frontRoot, 'src/app/features/public/history/pages/park-history-timeline-page.component.scss'), 'utf8');
 
-test('page cache key carries the design variant only from the preview cookie', () => {
+test('lot 9: page cache key isolates both explicit design cookies, the plain key stays cookieless', () => {
   assert.match(serverSource, /function readStoredDesign\(req: Request\): string \| null/);
-  assert.match(serverSource, /design === 'v2' \? design : null/);
+  assert.match(serverSource, /design === 'v1' \|\| design === 'v2' \? design : null/);
 
   const cacheKeyStart = serverSource.indexOf('function buildPageCacheKey');
   const cacheKeyEnd = serverSource.indexOf('const consentCookiePrefix');
   assert.ok(cacheKeyStart >= 0 && cacheKeyEnd > cacheKeyStart);
   const cacheKeyBody = serverSource.slice(cacheKeyStart, cacheKeyEnd);
-  assert.match(cacheKeyBody, /variants\.push\('design=v2'\)/);
+  // The stored design suffixes its own entry: v1 for the legacy
+  // fallback, v2 as isolation only for the owner's explicit cookie —
+  // its rendering is the default, but the owner-only preview marker is
+  // rendered server-side from that cookie, so an explicit session must
+  // never share the public entry (Codex finding on the lot 9 PR).
+  assert.match(cacheKeyBody, /const storedDesign: string \| null = readStoredDesign\(req\);/);
+  assert.match(cacheKeyBody, /variants\.push\(`design=\$\{storedDesign\}`\)/);
 });
 
-test('targeted refresh replays the design cookie so a v2 entry never re-renders as v1', () => {
+test('lot 9: targeted refresh replays the design cookie that produced each isolated entry', () => {
   const refreshStart = serverSource.indexOf('function refreshTargetedCacheKey');
   assert.ok(refreshStart >= 0);
   const refreshBody = serverSource.slice(refreshStart, refreshStart + 3000);
+  assert.match(refreshBody, /originalUrl\.hash\.includes\('design=v1'\)/);
+  assert.match(refreshBody, /refreshCookies\.push\('amusementpark_design=v1'\)/);
   assert.match(refreshBody, /originalUrl\.hash\.includes\('design=v2'\)/);
   assert.match(refreshBody, /refreshCookies\.push\('amusementpark_design=v2'\)/);
 });
@@ -48,12 +63,19 @@ test('activation links are gated by a server-side environment token, never a com
   assert.match(serverSource, /server\.get\('\/design-preview\/deactivate'/);
   // No literal token may be assigned anywhere in the server source.
   assert.doesNotMatch(serverSource, /SSR_DESIGN_PREVIEW_TOKEN'\] = '/);
-  // The cookie written by the link is the 30-day preview cookie.
+  // The cookie written by the activation link is the 30-day v2 cookie.
   assert.match(serverSource, /amusementpark_design=v2; Max-Age=\$\{designPreviewCookieMaxAgeSeconds\}/);
   assert.match(serverSource, /const designPreviewCookieMaxAgeSeconds = 30 \* 24 \* 60 \* 60;/);
+  // Since lot 9 the deactivation link seeds the legacy fallback cookie
+  // with the same 30-day lifetime instead of deleting the cookie.
+  assert.match(serverSource, /amusementpark_design=v1; Max-Age=\$\{designPreviewCookieMaxAgeSeconds\}/);
+  const toggleStart = serverSource.indexOf('function handleDesignPreviewToggle');
+  const toggleEnd = serverSource.indexOf('function resolveDesignPreviewRedirectTarget');
+  assert.ok(toggleStart >= 0 && toggleEnd > toggleStart);
+  assert.doesNotMatch(serverSource.slice(toggleStart, toggleEnd), /Max-Age=0/);
 });
 
-test('first-paint design script sets the class only with the preview cookie', () => {
+test('lot 9 first-paint design script: the class by default, except the v1 fallback cookie and the admin routes', () => {
   const script = indexHtml.match(/<script data-app-design-init>([\s\S]*?)<\/script>/)?.[1];
   assert.ok(script, 'index.html must carry the data-app-design-init script');
 
@@ -69,22 +91,48 @@ test('first-paint design script sets the class only with the preview cookie', ()
     };
   };
 
-  for (const [cookie, expected] of [
-    ['amusementpark_theme=dark; amusementpark_design=v2', true],
-    ['amusementpark_theme=dark', false],
-    ['amusementpark_design=v1', false],
-    ['', false]
+  for (const [cookie, pathname, expected] of [
+    ['amusementpark_theme=dark; amusementpark_design=v2', '/fr', true],
+    ['amusementpark_theme=dark', '/fr', true],
+    ['amusementpark_design=v1', '/fr', false],
+    ['', '/fr', true],
+    ['', '/fr/parks', true],
+    ['', '/fr/admin', false],
+    ['amusementpark_design=v2', '/fr/admin/parks', false],
+    ['amusementpark_design=v1', '/en/admin', false]
   ]) {
     const documentElement = createElement();
     const body = createElement();
     runInNewContext(script, {
-      document: { documentElement, body, cookie }
+      document: { documentElement, body, cookie },
+      window: { location: { pathname } }
     });
-    assert.equal(documentElement.classes.has('design-v2'), expected, `cookie: ${cookie}`);
-    assert.equal(body.classes.has('design-v2'), expected, `cookie: ${cookie}`);
+    assert.equal(documentElement.classes.has('design-v2'), expected, `cookie: ${cookie} @ ${pathname}`);
+    assert.equal(body.classes.has('design-v2'), expected, `cookie: ${cookie} @ ${pathname}`);
   }
 
   assert.ok(indexHtml.indexOf('data-app-design-init') < indexHtml.indexOf('<app-root '));
+});
+
+test('lot 9 (7.0.0): the switch — default v2 resolution, admin suspension, preview tooling stays cookie-gated', () => {
+  const designService = readFileSync(resolve(frontRoot, 'src/app/services/design/design.service.ts'), 'utf8');
+  const appComponent = readFileSync(resolve(frontRoot, 'src/app/app.component.ts'), 'utf8');
+
+  // The service resolves v2 unless the explicit v1 fallback cookie is
+  // present (browser and SSR request alike), and it can re-resolve the
+  // class per navigation target, admin routes excluded.
+  assert.match(designService, /readRequestCookieValue\(\) !== 'v1'/);
+  assert.match(designService, /readBrowserCookieValue\(\) !== 'v1'/);
+  assert.match(designService, /syncDesignWithRoute\(url: string\)/);
+  assert.match(designService, /segments\[1\] === 'admin'/);
+  assert.match(designService, /hasExplicitV2DesignCookie\(\)/);
+
+  // AppComponent re-syncs the class on every navigation start, and the
+  // preview marker keeps its explicit-cookie trigger: the public,
+  // which carries no design cookie, never sees it.
+  assert.match(appComponent, /event instanceof NavigationStart/);
+  assert.match(appComponent, /this\.designService\.syncDesignWithRoute\(event\.url\)/);
+  assert.match(appComponent, /designService\.hasExplicitV2DesignCookie\(\)/);
 });
 
 test('lot 1 skins the public shells and completes the primitives in the v2 scope', () => {
@@ -131,7 +179,9 @@ test('lot 1 showcase page is client-rendered, noindex and never linked', () => {
   assert.match(routesSource, /path: 'design-preview'/);
   assert.match(serverRoutesSource, /\{ path: ':lang\/design-preview', renderMode: RenderMode\.Client \}/);
   assert.match(showcaseSource, /noindex,nofollow/);
-  assert.match(showcaseSource, /isDesignV2Active\(\)/);
+  // Lot 9: the showcase stays gated on the owner's explicit activation
+  // cookie, not on the (now default) resolved design.
+  assert.match(showcaseSource, /hasExplicitV2DesignCookie\(\)/);
 
   // No menu, header or footer may link to the showcase.
   for (const shellTemplate of [
@@ -1545,4 +1595,214 @@ test('correctif 6.4.1: technical pages coherence — sticker padding, last v1 ba
   assert.match(designStyles, /body\.design-v2 \.technical-category-list \{\s*gap: 2rem;/);
   assert.match(designStyles, /body\.design-v2 \.technical-card-grid \{\s*gap: 1\.1rem;/);
   assert.match(designStyles, /body\.design-v2 \.technical-card \{\s*gap: 0\.85rem;\s*padding: 1\.35rem;/);
+});
+
+test('lot 8 (6.5.0): the account area takes the v2 skin, shared components first, watch components fenced to the notifications page', () => {
+  // Shared first, scoped by the account shell (auth pages and the
+  // whole profile module live inside it) and by the public page
+  // roots of the lot (park-fit, trip invitation, local passport):
+  // buttons in every tone used by the area — primary ticket, ghost
+  // outline, soft pill, rose coral ticket, lime sun ticket.
+  assert.match(designStyles, /body\.design-v2 \.app-account-layout \.app-button--primary,\s*body\.design-v2 \.park-fit-page \.app-button--primary,/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-button--primary \{\s*border: 0;\s*border-radius: var\(--v2-radius-pill\);\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-button--ghost \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-button--rose \{\s*border: 0;\s*border-radius: var\(--v2-radius-pill\);\s*background: var\(--v2-coral\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-button--lime \{\s*border: 0;\s*border-radius: var\(--v2-radius-pill\);\s*background: var\(--v2-sun\);/);
+
+  // Kicker stickers and chips follow the public grammar, tones
+  // included (sky stays sky, the warm chip tones land on the sun).
+  assert.match(designStyles, /body\.design-v2 \.app-account-layout \.app-kicker,\s*body\.design-v2 \.park-fit-page \.app-kicker,/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-kicker--sky \{\s*background: var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-chip--gold \{\s*border-color: transparent;\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-chip--rose,\s*body\.design-v2 \.app-account-layout \.app-chip--purple,/);
+
+  // The surface family the whole area is built on (appUiSurface):
+  // panels take the ticket card, soft and lift the inner surface,
+  // heroes the sun top rule, filters their sun top bar.
+  assert.match(designStyles, /body\.design-v2 \.app-account-layout \.app-surface,\s*body\.design-v2 \.park-fit-page \.app-surface,/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-surface \{\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-lg\);\s*background: var\(--v2-surface\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-surface--hero \{\s*border-top: 4px solid var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-surface--filter::before \{\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-callout--danger \{\s*border-color: color-mix\(in srgb, var\(--v2-coral\) 42%, var\(--v2-line\)\);/);
+
+  // Page states, pagination, fields and dialogs are shared too:
+  // dashed ticket notices, the sun current page, the v2 field
+  // treatment with the sky focus, sun-accented checkboxes.
+  assert.match(designStyles, /body\.design-v2 \.app-account-layout \.app-page-state \.app-empty-state,\s*body\.design-v2 \.park-fit-page \.app-page-state \.app-empty-state,/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-page-state \.public-empty-state \{\s*border: 2px dashed var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-pagination \.p-paginator \.p-paginator-page\.p-highlight \{\s*border-color: transparent;\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-input,\s*body\.design-v2 \.app-account-layout \.app-select,/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor textarea:focus \{\s*border-color: var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor input\[type='radio'\] \{\s*accent-color: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.p-dialog \{\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-lg\);/);
+  assert.match(designStyles, /body\.design-v2 \.app-account-layout \.public-share-panel,\s*body\.design-v2 \.park-fit-page \.public-share-panel,/);
+  // (The group closes on the .park-detail selector, as in lots 4
+  // and 6, which keeps the lot 3 fencing guard green.)
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.public-share-panel,\s*body\.design-v2 \.park-detail \.public-share-panel \{\s*background: var\(--v2-surface\);\s*border: 2px solid var\(--v2-line\);\s*border-top: 4px solid var\(--v2-sky\);/);
+
+  // The account shell: gradient page, inner-surface aside with the
+  // sun rule replacing the v1 orange, card content panel.
+  assert.match(designStyles, /body\.design-v2 \.app-account-layout \{\s*background: linear-gradient\(180deg, var\(--v2-bg\) 0, var\(--v2-bg-2\) 480px, var\(--v2-bg\) 100%\);/);
+  assert.match(designStyles, /body\.design-v2 \.app-account-layout__aside \{\s*border: 2px solid var\(--v2-line\);\s*border-top: 4px solid var\(--v2-sun\);\s*border-radius: var\(--v2-radius-lg\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.app-account-layout__content \{\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-lg\);\s*background: var\(--v2-surface\);/);
+
+  // Authentication: the form card keeps its per-mode top rule
+  // (sky sign-in, sun register), feedback keeps its meaning, and
+  // the header modal carries its own scoped set.
+  assert.match(designStyles, /body\.design-v2 \.auth-form-card--login \{\s*border-top: 4px solid var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.auth-form-card--register \{\s*border-top: 4px solid var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.auth-feedback--error \{\s*border-color: color-mix\(in srgb, var\(--v2-coral\) 45%, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.auth-form__link \{\s*color: var\(--v2-sky\);/);
+  // Light mode: the pure sky link on the white card is below 3:1,
+  // so the link deepens toward the night ink (Codex finding on
+  // #1595, fixed in the same lot).
+  assert.match(designStyles, /body\.design-v2\.light-mode \.auth-form__link \{\s*color: color-mix\(in srgb, var\(--v2-sky\) 55%, var\(--v2-night\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.auth-modal-shell \.app-button--primary \{\s*border: 0;\s*border-radius: var\(--v2-radius-pill\);\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.auth-modal-shell \.app-input,/);
+
+  // Profile page: hero, passport entries (gold to sun, collections
+  // rose to coral), the tab rail's sun active state, the ratings
+  // panel, the deletion warning and the token handoff field.
+  assert.match(designStyles, /body\.design-v2 \.profile-page \.profile-hero \{\s*border-color: var\(--v2-line\);\s*border-top: 4px solid var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.profile-page \.profile-passport-entry \{\s*border: 2px solid color-mix\(in srgb, var\(--v2-sun\) 45%, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.profile-page \.profile-passport-entry--collections \.profile-passport-entry__icon \{\s*background: var\(--v2-coral\);/);
+  assert.match(designStyles, /body\.design-v2 \.profile-page \.profile-tabs__button--active \{\s*border-color: color-mix\(in srgb, var\(--v2-sun\) 55%, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.profile-ratings \.profile-ratings__filter--active \{\s*border-color: color-mix\(in srgb, var\(--v2-sun\) 55%, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.account-deletion \.account-deletion__warning \{\s*border-radius: var\(--v2-radius-md\);\s*background: color-mix\(in srgb, var\(--v2-coral\) 12%, var\(--v2-surface-2\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.editor-handoff \.editor-handoff__textarea \{\s*border: 2px solid var\(--v2-line\);/);
+
+  // Passport: heroes keep their hue (gold to sun, sky stays sky),
+  // charts follow (primary bars sun, secondary sky), the editor's
+  // selected attraction and deletion zone are sun and coral.
+  assert.match(designStyles, /body\.design-v2 \.passport-overview \.passport-overview__hero \{\s*border-color: var\(--v2-line\);\s*border-top: 4px solid var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.passport-global-statistics \.passport-global-statistics__hero \{\s*border-color: var\(--v2-line\);\s*border-top: 4px solid var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.passport-chart \.passport-chart__bar--primary \{\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.passport-chart \.passport-chart__bar--secondary \{\s*background: var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.rating-chart \.rating-chart__bar--park \{\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.visit-share,\s*body\.design-v2 \.year-share \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.passport-editor \.passport-attraction--selected \{\s*border-color: color-mix\(in srgb, var\(--v2-sun\) 55%, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.passport-editor \.passport-visit-deletion \{\s*border-radius: var\(--v2-radius-lg\);\s*background: color-mix\(in srgb, var\(--v2-coral\) 6%, var\(--v2-surface-2\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.passport-precision button\[aria-pressed='true'\] \{\s*background: color-mix\(in srgb, var\(--v2-sun\) 14%, var\(--v2-surface\)\);/);
+
+  // Trips: sun step badges, the trip card the v1 geometry left
+  // bare, preference choices tinted by meaning, the save bar.
+  assert.match(designStyles, /body\.design-v2 \.trip-overview-page \.trip-section__step,\s*body\.design-v2 \.trip-export-page \.trip-export-section__step,/);
+  assert.match(designStyles, /body\.design-v2 \.trip-list-page \.trip-card \{\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-lg\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.trip-preferences-page \.preference-choice--wanttodo\.preference-choice--active \{\s*background: color-mix\(in srgb, var\(--v2-coral\) 10%, var\(--v2-surface-2\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.trip-preferences-page \.preference-choice--optional\.preference-choice--active \{\s*background: color-mix\(in srgb, var\(--v2-sky\) 10%, var\(--v2-surface-2\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.trip-preferences-page \.preference-savebar \{\s*border-top: 2px solid var\(--v2-line\);/);
+
+  // Collections and notifications; the watch components are fenced
+  // by the notifications page root — they also render on the
+  // public park and item pages, which keep their lots 3 and 5
+  // treatment (negative control, on top of the global scoping
+  // test that already covers every selector of this file).
+  assert.match(designStyles, /body\.design-v2 \.collections-page \.collections-page__filter--active \{\s*border-color: color-mix\(in srgb, var\(--v2-coral\) 55%, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.notifications-page \.watch-action__group--selected \{\s*background: color-mix\(in srgb, var\(--v2-sky\) 12%, var\(--v2-surface-2\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.notifications-page \.live-alert__duration \.live-alert__duration--selected \{/);
+  assert.doesNotMatch(designStyles, /body\.design-v2 \.watch-action/);
+  assert.doesNotMatch(designStyles, /body\.design-v2 \.live-alert/);
+  assert.doesNotMatch(designStyles, /body\.design-v2 \.live-inbox/);
+
+  // Park-fit (account profiles and public wizard), the public
+  // trip invitation and the local passport.
+  assert.match(designStyles, /body\.design-v2 \.park-fit-profiles \.park-fit-profiles__avatar \{\s*background: var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-fit-page \.park-fit-preference--selected \{\s*border-color: color-mix\(in srgb, var\(--v2-sun\) 55%, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-fit-results \.park-fit-result-card__rank \{\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-fit-trust-notice \{\s*border: 2px solid color-mix\(in srgb, var\(--v2-sky\) 35%, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.invitation-page \.invitation-card-public \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-passport \.anonymous-draft-card \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.anonymous-editor__ride-form \{\s*border-radius: var\(--v2-radius-md\);\s*background: color-mix\(in srgb, var\(--v2-sun\) 6%, var\(--v2-surface\)\);/);
+});
+
+test('correctif 6.5.1: account area sweep — the v1 backgrounds lot 8 left behind take the v2 skin', () => {
+  // Profile settings: the field rows (mail, preferred language,
+  // preferred units) were never repainted and kept the v1
+  // inner-surface wash inside the v2 settings panel.
+  assert.match(designStyles, /body\.design-v2 \.profile-page \.profile-row \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+
+  // The personal ranking page: the filter rail, the search band
+  // and the insights block take the v2 inner surface, the chart
+  // card the full surface, its bar tracks the inner surface.
+  assert.match(designStyles, /body\.design-v2 \.profile-ratings \.profile-ratings__navigation,\s*body\.design-v2 \.profile-ratings \.profile-ratings__insights \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.profile-ratings \.profile-ratings__search \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.profile-ratings \.profile-ratings__insights-icon \{\s*background: color-mix\(in srgb, var\(--v2-sky\) 14%, var\(--v2-surface\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.profile-ratings \.profile-rating-chart \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.profile-ratings \.profile-rating-bar__track \{\s*background: var\(--v2-surface-2\);/);
+
+  // The rating tree and the ranking list inside the account:
+  // lot 7 rebased their park cards and rank discs for the public
+  // rankings pages only; framed by the ratings panel, the same
+  // treatment reaches the personal page.
+  assert.match(designStyles, /body\.design-v2 \.profile-ratings \.rating-tree__park \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.profile-ratings \.rating-tree__rank,\s*body\.design-v2 \.profile-ratings \.rating-ranking-list__rank \{\s*background: color-mix\(in srgb, var\(--v2-sun\) 18%, var\(--v2-surface-2\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.profile-ratings \.rating-tree__toggle \{\s*border-color: color-mix\(in srgb, var\(--v2-sun\) 55%, var\(--v2-line\)\);/);
+
+  // The rating suggestions above the ranking: the shell was
+  // repainted in lot 8, the suggestion cards and their metric
+  // tiles were not.
+  assert.match(designStyles, /body\.design-v2 \.rating-suggestions \.rating-suggestion \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.rating-suggestions \.rating-suggestion__metrics > div \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+
+  // The ranking share control ("Partage ton classement") was
+  // never repainted at all: card with its sun top rule, icon,
+  // sky-framed editor, choices with their sun checks, privacy
+  // blocks and the sun-tinted preview.
+  assert.match(designStyles, /body\.design-v2 \.ranking-share \{\s*border: 2px solid var\(--v2-line\);\s*border-top: 4px solid var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.ranking-share \.ranking-share__icon \{\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.ranking-share \.ranking-share-editor \{\s*border: 2px solid color-mix\(in srgb, var\(--v2-sky\) 35%, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.ranking-share \.ranking-share-choice \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.ranking-share \.ranking-share-choice--required \.ranking-share-choice__check,\s*body\.design-v2 \.ranking-share \.ranking-share-choice input:checked \+ \.ranking-share-choice__check \{\s*border-color: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.ranking-share \.ranking-share-choice__badge \{\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.ranking-share \.ranking-share-privacy article \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.ranking-share \.ranking-share-preview \{\s*border: 2px solid color-mix\(in srgb, var\(--v2-sun\) 45%, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.ranking-share \.ranking-share-preview__stats span \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+
+  // Passport leftovers of the same sweep: the stat card itself
+  // (lot 8 only repainted its icon), the quick-create form
+  // sections, the share editors, the plain statistics hero with
+  // its sky top rule, the visit editor's selection card and its
+  // quantity/order buttons, and the year recap card's chips.
+  assert.match(designStyles, /body\.design-v2 \.passport-stat-card \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.passport-form-section \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.visit-share \.visit-share-editor \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface\);/);
+  assert.match(designStyles, /body\.design-v2 \.year-share \.year-share-editor \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.year-recap-card \.year-recap-card__facts span \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.year-recap-card \.year-recap-card__proof,/);
+  assert.match(designStyles, /body\.design-v2 \.passport-statistics-page \.passport-statistics-page__hero \{\s*border-color: var\(--v2-line\);\s*border-top: 4px solid var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.passport-editor \.passport-selection-card \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.passport-editor \.passport-attraction__quantity button,\s*body\.design-v2 \.passport-editor \.passport-occurrence__order button \{\s*background: var\(--v2-surface-2\);/);
+
+  // Trips leftovers: the invitation panel's preview and created
+  // blocks, the export page's cards, day blocks and fact tiles
+  // (screen only, so its print rules keep their white
+  // backgrounds), the summary's plain signal — never its
+  // conflict or priority variants, whose semantic backgrounds
+  // lot 8 owns — official and editor blocks and its lime
+  // decision family on the sun, and the coherence page's blocks.
+  assert.match(designStyles, /body\.design-v2 \.invitation-panel \.invitation-preview,\s*body\.design-v2 \.invitation-panel \.invitation-created \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \{\s*@media screen \{\s*\.trip-export-page \.trip-export-card,\s*\.trip-export-page \.trip-export-day,\s*\.trip-export-page \.trip-export-facts > div \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.trip-summary-page \.trip-summary-signal:not\(\.trip-summary-signal--conflict\):not\(\.trip-summary-signal--priority\),\s*body\.design-v2 \.trip-summary-page \.trip-summary-official,\s*body\.design-v2 \.trip-summary-page \.trip-summary-editor \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.trip-summary-page \.trip-summary-decision \{\s*border-radius: var\(--v2-radius-md\);\s*background: color-mix\(in srgb, var\(--v2-sun\) 10%, var\(--v2-surface-2\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.trip-summary-page \.trip-summary-decision__icon \{\s*background: color-mix\(in srgb, var\(--v2-sun\) 18%, var\(--v2-surface\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.trip-summary-page \.trip-summary-decision-picker \.trip-summary-decision-choice--active \{\s*background: color-mix\(in srgb, var\(--v2-sun\) 12%, var\(--v2-surface-2\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.trip-coherence-page \.trip-coherence-issue,\s*body\.design-v2 \.trip-coherence-page \.trip-coherence-day,\s*body\.design-v2 \.trip-coherence-page \.trip-coherence-route \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+
+  // Notifications: the live-alert type buttons join the fenced
+  // watch family — the notifications page root frames them, so
+  // the component keeps its lots 3 and 5 treatment on the
+  // public park and item pages.
+  assert.match(designStyles, /body\.design-v2 \.notifications-page \.live-alert__types button \{\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.notifications-page \.live-alert__types \.live-alert__type--selected \{\s*background: color-mix\(in srgb, var\(--v2-sky\) 13%, var\(--v2-surface-2\)\);/);
+
+  // Negative controls for this corrective: the rating tree
+  // stays fenced to the ratings panel (the public rankings
+  // pages keep exactly their lot 7 rules, no unscoped v2 rule
+  // may appear for it — the ranking list's own global rules
+  // only carry its typography, never a background), and the
+  // live-alert family stays fenced to the notifications page,
+  // as lot 8 already pinned for the watch components.
+  assert.doesNotMatch(designStyles, /body\.design-v2 \.rating-tree/);
+  assert.match(designStyles, /body\.design-v2 \.rating-ranking-list__rank \{\s*font-family: var\(--v2-font-display\);/);
+  assert.doesNotMatch(designStyles, /body\.design-v2 \.live-alert/);
 });

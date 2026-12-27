@@ -1,6 +1,48 @@
 {
-  "version": "6.4.1",
+  "version": "7.0.0",
   "history": [
+    {
+      "version": "7.0.0",
+      "releasedAt": "2026-12-27",
+      "labels": {
+        "fr": "Le nouveau design « fun » devient le design du site pour tout le monde",
+        "en": "The new 'fun' design becomes the site design for everyone",
+        "de": "Das neue „Fun“-Design wird zum Design der Website für alle",
+        "nl": "Het nieuwe 'fun'-ontwerp wordt het ontwerp van de site voor iedereen",
+        "it": "Il nuovo design « fun » diventa il design del sito per tutti",
+        "es": "El nuevo diseño « fun » se convierte en el diseño del sitio para todos",
+        "pl": "Nowy projekt „fun” staje się projektem witryny dla wszystkich",
+        "pt": "O novo design « fun » torna-se o design do site para todos"
+      }
+    },
+    {
+      "version": "6.5.1",
+      "releasedAt": "2026-12-27",
+      "labels": {
+        "fr": "L’aperçu du nouveau design harmonise les réglages du profil et la page de classement personnel",
+        "en": "The new design preview brings the profile settings and the personal ranking page into line",
+        "de": "Die Vorschau des neuen Designs stimmt die Profileinstellungen und die persönliche Ranglistenseite aufeinander ab",
+        "nl": "De preview van het nieuwe ontwerp brengt de profielinstellingen en de persoonlijke ranglijstpagina op één lijn",
+        "it": "L’anteprima del nuovo design allinea le impostazioni del profilo e la pagina della classifica personale",
+        "es": "La vista previa del nuevo diseño armoniza los ajustes del perfil y la página de clasificación personal",
+        "pl": "Podgląd nowego projektu ujednolica ustawienia profilu i stronę osobistego rankingu",
+        "pt": "A pré-visualização do novo design harmoniza as definições do perfil e a página de classificação pessoal"
+      }
+    },
+    {
+      "version": "6.5.0",
+      "releasedAt": "2026-12-27",
+      "labels": {
+        "fr": "L’aperçu du nouveau design « fun » habille tout l’espace compte : profil, passeport, voyages, collections, notifications et park-fit",
+        "en": "The new 'fun' design preview dresses the whole account area: profile, passport, trips, collections, notifications and park-fit",
+        "de": "Die Vorschau des neuen „Fun“-Designs kleidet den gesamten Kontobereich neu ein: Profil, Pass, Reisen, Sammlungen, Mitteilungen und Park-Fit",
+        "nl": "De preview van het nieuwe 'fun'-ontwerp kleedt de hele accountomgeving nieuw aan: profiel, paspoort, reizen, collecties, meldingen en park-fit",
+        "it": "L’anteprima del nuovo design «fun» veste tutta l’area account: profilo, passaporto, viaggi, collezioni, notifiche e park-fit",
+        "es": "La vista previa del nuevo diseño «fun» viste toda la zona de cuenta: perfil, pasaporte, viajes, colecciones, notificaciones y park-fit",
+        "pl": "Podgląd nowego projektu „fun” ubiera całą strefę konta: profil, paszport, podróże, kolekcje, powiadomienia i park-fit",
+        "pt": "A pré-visualização do novo design «fun» veste toda a área de conta: perfil, passaporte, viagens, coleções, notificações e park-fit"
+      }
+    },
     {
       "version": "6.4.1",
       "releasedAt": "2026-12-27",

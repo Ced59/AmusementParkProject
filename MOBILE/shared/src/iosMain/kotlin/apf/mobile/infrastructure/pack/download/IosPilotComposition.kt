@@ -57,7 +57,8 @@ internal class IosPilotComposition private constructor(
                 require(withdrawalAuthority.parkId == parkId)
                 withdrawalAuthority.requireIndependentOf(pinned.trust())
                 val receipts = IosPilotWithdrawalReceiptStore(parkId,
-                    withdrawalAuthority.keyId, withdrawalAuthority.pin)
+                    withdrawalAuthority.keyId, withdrawalAuthority.pin,
+                    approved.legacyWithdrawalAuthorityPins)
                 val transport = PilotWithdrawalHttpTransport(clockHttp, withdrawalAuthority)
                 val withdrawals = PilotWithdrawalSession(parkId, withdrawalAuthority.keyId,
                     IosPackSignatureVerifier(withdrawalAuthority.verifierKeys()), receipts,

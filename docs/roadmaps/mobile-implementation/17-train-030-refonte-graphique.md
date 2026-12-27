@@ -191,6 +191,143 @@ d'origine, habillé au lot 2.
   `visit:home-explore`. Aucun jeton de couleur nouveau : le panneau
   réutilise `ApfPanel` / `ApfAction` / textes du thème, couples déjà
   gardés par `ApfThemeTest` (inchangé).
+## Lot 4 — correctif provisioning pilote (27/12/2026)
+
+**Symptôme.** Sur les builds 0.3.0 recettés aux lots 1 et 2, toute la
+surface pilote a disparu de l'application : panneau des téléchargements,
+catalogue local du parc installé, démarrage et reprise de visite, carnet,
+et tableau de bord de visite sur l'Accueil. Le propriétaire ne retrouvait
+plus où démarrer une visite ni voir le rapport d'une visite terminée —
+seuls le catalogue public et les panneaux de test Dev restaient visibles.
+Les données de visite ne sont **pas** perdues : les sessions vivent dans
+leur propre base, indépendante du pack, et réapparaissent dès que la
+surface pilote se recompose.
+
+**Cause racine (prouvée dans le code).** Le matériel public de
+provisioning pilote embarqué à la Gate B (DEC-020,
+`DevPilotProvisioning.approvedMaterial()`) porte `"appVersion":"0.2.4"`
+dans ses trois documents (configuration, autorité UTC, autorité de
+retrait). `PilotApprovedConfiguration.read` exige une égalité stricte
+entre cette version et la version réelle du build, et chaque autorité
+exige la même version que la configuration. Le bump 0.3.0 du lot 1 n'a
+pas ré-épinglé le matériel : `DevPilotProvisioning.load("0.3.0")` échoue
+donc systématiquement, `rememberAndroidPilotDownloads` retombe à `null`
+en silence, et aucune surface pilote n'est composée.
+
+**Angle mort des recettes des lots 1 et 2.** Les recettes physiques des
+lots 1 et 2 ont validé le design (palette, navigation, écrans habillés)
+sans rouvrir la visite : la surface pilote était déjà invisible en
+0.3.0 et personne ne l'a remarqué, faute d'un point de contrôle
+« surface pilote présente » dans la grille de recette du train. Ce
+point est désormais acquis pour les lots suivants : toute recette d'un
+build dont la version change doit vérifier la présence du panneau des
+téléchargements et du catalogue local.
+
+**Correctif.** Dans `DevPilotProvisioning.approvedMaterial()` :
+`appVersion` passe de `0.2.4` à `0.3.0` dans les trois documents et les
+trois épingles (`configurationPin`, `utcAuthorityPin`,
+`withdrawalAuthorityPin`) sont recalculées — SHA-256 hexadécimal des
+octets exacts de chaque document, sans newline finale. Les octets du
+registry sont inchangés, donc le `registrySha256` porté par la
+configuration ne change pas. Aucune clé, aucun endpoint, aucun périmètre
+ne change : seuls la version et ses empreintes bougent. Le test
+`PilotUtcAuthorityTest` fige désormais le nouveau contrat :
+`load("0.3.0")` réussit, `load("0.2.4")` échoue. Version mobile
+conservée : **0.3.0** (correctif dans le train, aucun bump).
+
+**Migration des reçus persistés (finding Codex P1 sur la PR, corrigé
+dans ce même lot).** Les épingles ne servent pas qu'à vérifier les
+documents : l'épingle de retrait entre dans l'AAD des reçus de retrait
+persistés (`AndroidPilotWithdrawalReceiptStore`,
+`IosPilotWithdrawalReceiptStore`), et le couple
+configuration:UTC (`receiptBinding`) entre dans l'AAD du reçu d'horloge
+authentifiée (`AndroidPilotUtcReceiptStore`). Sans migration, une
+installation existante enrôlée en 0.2.4 devenait illisible : historique
+de retrait impossible à relire, enrôlement refusé (clé et fichiers déjà
+présents), restauration locale de l'ancre UTC perdue — en contradiction
+avec la règle de mise à jour en place sans perte de données. Les clés,
+elles, ne dépendent pas des épingles (elles n'entrent que dans l'AAD) :
+chaque store déclare donc les anciennes liaisons comme sources de
+migration — lecture unique sous l'ancienne liaison, re-scellement
+immédiat des octets authentiques exacts sous la liaison courante (nouvel
+emplacement et nouvelle clé pour les retraits Android, re-liaison du
+même enregistrement Keychain sur iOS, nouvelle clé pour le reçu UTC).
+Les anciennes épingles sont conservées dans `DevPilotProvisioning`
+uniquement comme sources de migration locale : elles ne valident plus
+aucun document d'autorité, toujours lus sous les seules épingles
+courantes. Tests ajoutés : migration de l'historique engagé et du
+sentinel vide (Android), re-liaison de l'enregistrement (iOS), contrat
+des épingles legacy figé dans `PilotUtcAuthorityTest`. Le store UTC
+Android n'a pas de double de test JVM (AndroidKeyStore) : sa migration
+suit le même patron que les retraits et sera prouvée par la recette
+physique (restauration locale de l'ancre sur l'installation existante).
+
+**Correctif P2 (revue Codex, même lot).** La première forme de la
+migration UTC remplaçait la clé principale avant l'écriture durable du
+reçu migré : une interruption entre les deux perdait l'ancre locale. La
+migration est désormais étagée (`PilotUtcStagedMigration`) : le reçu
+migré est d'abord scellé durablement sous la liaison courante dans une
+paire séparée (alias et fichier « staged »), puis seulement promu dans
+la paire principale, la paire étagée étant supprimée en dernier. Toute
+interruption se reprend à la lecture suivante — avant l'étage, la paire
+héritée est intacte ; après l'étage, la promotion repart de la copie
+étagée même si la clé principale a déjà été remplacée. L'ordre et la
+reprise sont couverts par `PilotUtcStagedMigrationTest` (double en
+mémoire reproduisant le remplacement de clé avant écriture) ; le store
+lui-même reste sans double JVM (AndroidKeyStore/AtomicFile), limite
+inchangée, preuve finale par la recette physique.
+
+**Suite.** Le lot 3 (visite accessible, PR #1594) sera réaligné sur ce
+correctif après son merge, puis re-recetté physiquement avec la surface
+pilote restaurée.
+
+**Pendant serveur et republication r2 (27/12/2026).** Le correctif
+client ne suffisait pas : la vérification « Vérifier la disponibilité »
+restait en échec générique sur le build 15523, serving pourtant rouvert
+(epoch 6, DEC-021). Diagnostic prouvé le 27/12/2026 depuis le VPS :
+catalogue en `appVersion=0.3.0` → **404**, en `appVersion=0.2.4` →
+**401 + défi**. Deux verrous côté serveur : (a) le filtre
+`OfflinePackDeviceAccess` compare la version demandée à
+`generation.json` (`AppVersion` resté 0.2.4) ; (b) le manifeste signé r1
+fige la compatibilité **0.2.0-0.2.99** (`PackManifestValidator`, règle
+`app_version`), donc même le grant franchi, la lecture du manifeste
+refusait 0.3.0.
+
+Décision du propriétaire (27/12/2026, 18:40) : republication du pack en
+**r2** avec compatibilité **0.3.0-0.9.99** (Android et iOS) — couvre
+tout le pilote jusqu'à la 1.0, évite une republication à chaque train
+(voir la note de décision
+[18-decision-compatibilite-pack-030-099.md](18-decision-compatibilite-pack-030-099.md)).
+
+Opération exécutée par script opérateur : une première version du
+script a échoué sans effet durable (epoch écrite en chaîne par
+concaténation JavaScript de `NumberLong` dans mongosh, API en boucle de
+crash, état restauré intégralement par script de réparation) ; la
+republication a ensuite réussi avec `apf-republication-r2-v2.sh`
+(SHA-256 `9a85b7dd9228708a43ef4740b4bf315c3668f59ec5b33f29c638f97e92baa9b2`,
+bascules à froid, API arrêtée). Empreinte de projection rejouée sur le
+catalogue actuel : `27f4bb0762b1ae959bfcf074762095e5ebfe59caa2d5ea7c4fac7597f1bdb440`
+(40 items, 0 zone, 64 points) ; nouvelle approbation r2 (séquence 2,
+template r1 hormis révision, dates du jour et compatibilité),
+expiration DEC-019 **inchangée au 2027-12-17** (validité 1 an de
+l'approbation du parc ; la republication ne rouvre pas une année de
+droits) ; `generation.json` `AppVersion` 0.2.4 → 0.3.0 ; publication r2
+prouvée en base ; serving rouvert sur r2 (epoch 75) ; discrimination
+finale vérifiée par le script : 0.3.0 → 401 + défi, 0.2.4 → 404.
+
+Preuve physique S24 (27/12/2026 au soir, build 15523) : la copie r1
+héritée, inutilisable en 0.3.0 (revérification locale rejetée, manifeste
+borné 0.2.99), a été retirée ; r2 proposée, téléchargement confirmé et
+installé (« Catalogue installé. ») ; résumé Moi ouvrable, visite et
+carnet intacts (5 visites). Recette du lot 4 validée par le
+propriétaire, PR #1596 mergée (merge `1e7ca0b1`).
+
+**Leçon durable : tout bump de version mobile (même MINOR de train)
+exige la vérification conjointe des trois épinglages** — matériel
+client embarqué, `generation.json` serveur, plage de compatibilité du
+manifeste publié ; si la version sort de la plage publiée, une
+republication de pack est requise. Point ajouté à la grille de recette
+du train (avec « surface pilote présente » acquis au lot 4).
 
 ## Périmètre et suites
 
