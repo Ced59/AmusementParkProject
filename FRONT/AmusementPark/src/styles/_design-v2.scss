@@ -10258,3 +10258,706 @@ body.design-v2 .standalone-attraction-page .ui-park-card__badges .app-chip {
   color: #f7f3e8;
   font-weight: 700;
 }
+
+// --- Lot 7 (6.4.0): shared public pages and remaining technical pages
+// (G9 + technical pages)
+//
+// The last public page family still in the v1 skin: the shared pages a
+// visitor opens from a link somebody sent them (shared passport visits,
+// year recaps, passport profiles and profile comparisons, shared user
+// rankings) and the remaining public technical pages (index, detail and
+// the public sitemap). These pages are seen by visitors who never carry
+// the preview cookie: every rule below stays inert without the
+// design-v2 class, and the sharing mechanisms themselves (link
+// generation, anonymous access) are untouched — this lot is paint only.
+// Shared components first, as in every lot: buttons, kickers,
+// breadcrumbs, heroes and page states for every scope of the lot, then
+// the page families.
+
+// Buttons on the lot 7 pages: same ticket treatment as the lot 2 pages.
+body.design-v2 .shared-visit .app-button--primary,
+body.design-v2 .shared-year .app-button--primary,
+body.design-v2 .shared-passport .app-button--primary,
+body.design-v2 .profile-comparison .app-button--primary,
+body.design-v2 .shared-user-rankings .app-button--primary,
+body.design-v2 .technical-index .app-button--primary,
+body.design-v2 .technical-detail .app-button--primary,
+body.design-v2 .sitemap-page .app-button--primary {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .shared-visit .app-button--ghost,
+body.design-v2 .shared-year .app-button--ghost,
+body.design-v2 .shared-passport .app-button--ghost,
+body.design-v2 .profile-comparison .app-button--ghost,
+body.design-v2 .shared-user-rankings .app-button--ghost,
+body.design-v2 .technical-index .app-button--ghost,
+body.design-v2 .technical-detail .app-button--ghost,
+body.design-v2 .sitemap-page .app-button--ghost {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: transparent;
+  color: var(--v2-text);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+body.design-v2 .shared-visit .app-button--soft,
+body.design-v2 .shared-year .app-button--soft,
+body.design-v2 .shared-passport .app-button--soft,
+body.design-v2 .profile-comparison .app-button--soft,
+body.design-v2 .shared-user-rankings .app-button--soft,
+body.design-v2 .technical-index .app-button--soft,
+body.design-v2 .technical-detail .app-button--soft,
+body.design-v2 .sitemap-page .app-button--soft {
+  border: 2px solid transparent;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+// Kickers on the lot 7 pages: the sun sticker of the earlier lots.
+body.design-v2 .shared-visit__kicker,
+body.design-v2 .shared-year__kicker,
+body.design-v2 .shared-passport__kicker,
+body.design-v2 .profile-comparison__kicker,
+body.design-v2 .shared-user-rankings__kicker,
+body.design-v2 .technical-index__kicker {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transform: rotate(-1.5deg);
+  box-shadow: var(--v2-shadow-hard);
+}
+
+// Breadcrumbs on the shared pages: quiet links, coral on hover, the
+// current step in full ink.
+body.design-v2 .shared-visit__breadcrumb a,
+body.design-v2 .shared-year__breadcrumb a,
+body.design-v2 .shared-passport__breadcrumb a,
+body.design-v2 .profile-comparison__breadcrumb a {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .shared-visit__breadcrumb a:hover,
+body.design-v2 .shared-year__breadcrumb a:hover,
+body.design-v2 .shared-passport__breadcrumb a:hover,
+body.design-v2 .profile-comparison__breadcrumb a:hover {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .shared-visit__breadcrumb span,
+body.design-v2 .shared-year__breadcrumb span,
+body.design-v2 .shared-passport__breadcrumb span,
+body.design-v2 .profile-comparison__breadcrumb span {
+  color: var(--v2-text);
+}
+
+// Heroes: the sun top rule and the display title, like the other heroes.
+body.design-v2 .shared-visit__hero,
+body.design-v2 .shared-year__hero,
+body.design-v2 .shared-passport__hero,
+body.design-v2 .profile-comparison__hero,
+body.design-v2 .shared-user-rankings__hero,
+body.design-v2 .technical-index__hero,
+body.design-v2 .technical-detail__hero,
+body.design-v2 .sitemap-hero {
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .shared-visit h1,
+body.design-v2 .shared-year h1,
+body.design-v2 .shared-passport h1,
+body.design-v2 .profile-comparison h1,
+body.design-v2 .shared-user-rankings h1,
+body.design-v2 .technical-index h1,
+body.design-v2 .technical-detail h1,
+body.design-v2 .sitemap-page h1 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .shared-visit h2,
+body.design-v2 .shared-year h2,
+body.design-v2 .shared-passport h2,
+body.design-v2 .profile-comparison h2,
+body.design-v2 .shared-user-rankings h2,
+body.design-v2 .technical-index h2,
+body.design-v2 .technical-detail h2,
+body.design-v2 .sitemap-page h2 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .shared-visit__hero p,
+body.design-v2 .shared-year__hero p,
+body.design-v2 .shared-passport__hero p,
+body.design-v2 .profile-comparison__hero p,
+body.design-v2 .shared-user-rankings__hero p,
+body.design-v2 .technical-index__hero p,
+body.design-v2 .technical-detail__hero p {
+  color: var(--v2-text-muted);
+}
+
+// Page states (loading, error, link not found): one quiet card, the
+// state icon on a sun disc. These are the only blocks a visitor with a
+// dead share link ever sees, so they take the full treatment too.
+body.design-v2 .shared-visit__state,
+body.design-v2 .shared-year__state,
+body.design-v2 .shared-passport__state,
+body.design-v2 .profile-comparison__state,
+body.design-v2 .shared-user-rankings__state,
+body.design-v2 .technical-index__state,
+body.design-v2 .technical-detail__state,
+body.design-v2 .sitemap-state {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .shared-visit__state > i,
+body.design-v2 .shared-year__state > i,
+body.design-v2 .shared-passport__state > i,
+body.design-v2 .profile-comparison__state > i,
+body.design-v2 .shared-user-rankings__state > i,
+body.design-v2 .technical-index__state > i,
+body.design-v2 .technical-detail__state > i {
+  border-radius: 50%;
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .shared-visit__state p,
+body.design-v2 .shared-year__state p,
+body.design-v2 .shared-passport__state p,
+body.design-v2 .profile-comparison__state p,
+body.design-v2 .shared-user-rankings__state p,
+body.design-v2 .technical-index__state p,
+body.design-v2 .technical-detail__state p,
+body.design-v2 .sitemap-state p {
+  color: var(--v2-text-muted);
+}
+
+// --- Shared passport pages: story panels, scoreboards and cards.
+// The four shared passport pages share one grammar: a story panel
+// holding stat cards, highlight cards, list rows and quiet notice
+// panels, all rebased on the v2 surfaces.
+
+body.design-v2 .shared-visit__story,
+body.design-v2 .shared-year__story,
+body.design-v2 .shared-passport__story,
+body.design-v2 .profile-comparison__story {
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .shared-visit__scoreboard,
+body.design-v2 .shared-year__scoreboard {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .shared-visit__scoreboard article,
+body.design-v2 .shared-year__scoreboard article {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .shared-visit__scoreboard strong,
+body.design-v2 .shared-year__scoreboard strong {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .shared-visit__scoreboard span,
+body.design-v2 .shared-year__scoreboard span {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .shared-visit__scoreboard i,
+body.design-v2 .shared-year__scoreboard i {
+  color: var(--v2-sun);
+}
+
+body.design-v2 .shared-visit__highlights article,
+body.design-v2 .shared-year__highlights article,
+body.design-v2 .shared-passport__metrics article,
+body.design-v2 .shared-passport__ratings article,
+body.design-v2 .shared-passport__countries article,
+body.design-v2 .shared-passport__timeline article,
+body.design-v2 .shared-year__ratings article {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .shared-visit__highlights strong,
+body.design-v2 .shared-year__highlights strong,
+body.design-v2 .shared-passport__metrics strong,
+body.design-v2 .shared-passport__ratings strong,
+body.design-v2 .shared-year__ratings strong {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .shared-visit__highlights p,
+body.design-v2 .shared-year__highlights p,
+body.design-v2 .shared-passport__metrics span,
+body.design-v2 .shared-passport__ratings span,
+body.design-v2 .shared-passport__countries span {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .shared-visit blockquote,
+body.design-v2 .shared-year blockquote,
+body.design-v2 .shared-passport blockquote {
+  border-left: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .shared-visit__stamp,
+body.design-v2 .shared-year__seal {
+  border-color: var(--v2-sun);
+  color: var(--v2-sun);
+  font-family: var(--v2-font-display);
+}
+
+body.design-v2 .shared-visit__timeline li {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .shared-visit__timeline-number {
+  border-radius: 50%;
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .shared-visit__timeline li p,
+body.design-v2 .shared-visit__caption {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .shared-visit__caption i {
+  color: var(--v2-sky);
+}
+
+body.design-v2 .shared-visit__limits,
+body.design-v2 .shared-visit__cta,
+body.design-v2 .shared-year__proof,
+body.design-v2 .shared-year__notice,
+body.design-v2 .shared-passport__comparison,
+body.design-v2 .shared-passport__notice,
+body.design-v2 .shared-passport__proof,
+body.design-v2 .profile-comparison__proof,
+body.design-v2 .profile-comparison__notice {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .shared-visit__park-link {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .shared-visit__park-link:hover {
+  border-color: var(--v2-sun);
+}
+
+body.design-v2 .shared-visit__footer-grid > *,
+body.design-v2 .shared-year__footer > aside,
+body.design-v2 .shared-passport__footer > aside {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .shared-year__parks li,
+body.design-v2 .shared-passport__parks li,
+body.design-v2 .shared-passport__ranking li {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .shared-year__rank,
+body.design-v2 .shared-passport__rank,
+body.design-v2 .shared-passport__ranking li > span {
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--v2-sun) 18%, var(--v2-surface-2));
+  color: var(--v2-text);
+  font-weight: 700;
+}
+
+body.design-v2 .shared-year__categories span,
+body.design-v2 .shared-passport__missed span {
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .shared-year__trend span {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .shared-passport__avatar {
+  border: 2px solid var(--v2-line);
+  border-radius: 50%;
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+// Profile comparison: people cards, park cards, rating bars and the
+// year strip take the same card grammar; the rating bar fill is the sun.
+body.design-v2 .profile-comparison__people > div,
+body.design-v2 .profile-comparison__park-grid article,
+body.design-v2 .profile-comparison__rating-list article,
+body.design-v2 .profile-comparison__year-strip article,
+body.design-v2 .profile-comparison__discoveries > div {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .profile-comparison__people span,
+body.design-v2 .profile-comparison__park-grid dt,
+body.design-v2 .profile-comparison__discoveries p {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .profile-comparison__park-grid dd {
+  color: var(--v2-text);
+  font-weight: 600;
+}
+
+body.design-v2 .profile-comparison__signal {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .profile-comparison__signal span {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .profile-comparison__chips span {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  font-weight: 600;
+}
+
+body.design-v2 .profile-comparison__rating-bars > span {
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .profile-comparison__rating-bars > span i {
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+}
+
+body.design-v2 .profile-comparison__rating-bars small {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .profile-comparison__empty {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text-muted);
+}
+
+// --- Shared user rankings: summary stubs, filter panel and results.
+// The ranking rows themselves (rating tree, ranking list, evidence
+// panels) already take the v2 surfaces from the earlier sweeps; this
+// lot paints the page frame around them.
+
+body.design-v2 .shared-user-rankings__summary article {
+  border: 2px solid var(--v2-line);
+  border-left: 6px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .shared-user-rankings__filters-panel {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .shared-user-rankings__search input {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .shared-user-rankings__attraction-filters button {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  font-weight: 600;
+}
+
+body.design-v2 .shared-user-rankings__results-header {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .shared-user-rankings__empty {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .shared-user-rankings__cta {
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .shared-user-rankings__cta-icon {
+  border-radius: 50%;
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .shared-user-rankings__footer-grid > * {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+// --- Technical pages: index cards by category, and the detail blocks.
+// The technical pages keep their editorial density; the v2 skin only
+// re-bases their surfaces, nodes and tables on the night/cream tokens.
+
+body.design-v2 .technical-category {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .technical-category__icon {
+  border-radius: 50%;
+  background: var(--v2-surface-2);
+  color: var(--v2-sun);
+}
+
+body.design-v2 .technical-card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .technical-card:hover {
+  border-color: var(--v2-sun);
+}
+
+body.design-v2 .technical-card__category {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .technical-detail__back {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  font-weight: 600;
+}
+
+body.design-v2 .technical-detail__back:hover {
+  border-color: var(--v2-sun);
+}
+
+body.design-v2 .technical-detail__category {
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .technical-block {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .technical-block--callout {
+  border-left: 6px solid var(--v2-sky);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .technical-block--quote {
+  border-left: 6px solid var(--v2-sun);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .technical-block__caption {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .technical-metric {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .technical-metric strong {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .technical-table-wrap {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+}
+
+body.design-v2 .technical-table th {
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .technical-table td {
+  border-color: var(--v2-line);
+  color: var(--v2-text);
+}
+
+body.design-v2 .technical-diagram__node {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .technical-diagram__node--input {
+  border-top: 4px solid var(--v2-sky);
+}
+
+body.design-v2 .technical-diagram__node--system {
+  border-top: 4px solid var(--v2-sun);
+}
+
+body.design-v2 .technical-diagram__node--train {
+  border-top: 4px solid var(--v2-coral);
+}
+
+body.design-v2 .technical-link-list a {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .technical-link-list a:hover {
+  border-color: var(--v2-sun);
+}
+
+body.design-v2 .technical-rich-text a {
+  color: var(--v2-sky);
+}
+
+// --- Public sitemap: the navigation tree on the v2 shell. The hero
+// diagram nodes keep their identity colors; the shell and the tree
+// rows take the v2 surfaces.
+
+body.design-v2 .sitemap-shell {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .sitemap-shell__language {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .sitemap-tree__link {
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-text);
+}
+
+body.design-v2 .sitemap-tree__link:hover {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .sitemap-tree__label {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .sitemap-tree__toggle {
+  border: 2px solid var(--v2-line);
+  border-radius: 50%;
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
