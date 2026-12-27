@@ -10334,6 +10334,7 @@ body.design-v2 .technical-index__kicker {
   border: 0;
   border-radius: var(--v2-radius-pill);
   background: var(--v2-sun);
+  padding: 0.38rem 0.9rem;
   color: var(--v2-on-sun);
   font-family: var(--v2-font-display);
   font-weight: 600;
@@ -10823,6 +10824,7 @@ body.design-v2 .technical-detail__back {
   border: 2px solid var(--v2-line);
   border-radius: var(--v2-radius-pill);
   background: var(--v2-surface);
+  padding: 0.38rem 0.9rem;
   color: var(--v2-text);
   font-weight: 600;
 }
@@ -10834,6 +10836,7 @@ body.design-v2 .technical-detail__back:hover {
 body.design-v2 .technical-detail__category {
   border-radius: var(--v2-radius-pill);
   background: var(--v2-sun);
+  padding: 0.38rem 0.9rem;
   color: var(--v2-on-sun);
   font-family: var(--v2-font-display);
   font-weight: 600;
@@ -10880,14 +10883,19 @@ body.design-v2 .technical-table-wrap {
   background: var(--v2-surface);
 }
 
-body.design-v2 .technical-table th {
+// The table rules carry the extra .technical-detail compound: the
+// encapsulated v1 rule (.technical-table th, two compounds once the
+// encapsulation attributes land) outranks a plain two-class global
+// rule, which is why the v1 olive header survived lot 7 (fixed in
+// 6.4.1, see the coherence section at the end of this file).
+body.design-v2 .technical-detail .technical-table th {
   background: var(--v2-surface-2);
   color: var(--v2-text);
   font-family: var(--v2-font-display);
   font-weight: 600;
 }
 
-body.design-v2 .technical-table td {
+body.design-v2 .technical-detail .technical-table td {
   border-color: var(--v2-line);
   color: var(--v2-text);
 }
@@ -10911,14 +10919,17 @@ body.design-v2 .technical-diagram__node--train {
   border-top: 4px solid var(--v2-coral);
 }
 
-body.design-v2 .technical-link-list a {
+// Same specificity story as the table above: the encapsulated v1
+// link rule (two compounds) outranked the plain lot 7 rule, so the
+// link cards kept their v1 dark-mix background (fixed in 6.4.1).
+body.design-v2 .technical-detail .technical-link-list a {
   border: 2px solid var(--v2-line);
   border-radius: var(--v2-radius-md);
   background: var(--v2-surface-2);
   color: var(--v2-text);
 }
 
-body.design-v2 .technical-link-list a:hover {
+body.design-v2 .technical-detail .technical-link-list a:hover {
   border-color: var(--v2-sun);
 }
 
@@ -10960,4 +10971,61 @@ body.design-v2 .sitemap-tree__toggle {
   border-radius: 50%;
   background: var(--v2-surface-2);
   color: var(--v2-text);
+}
+
+// --- Correctif 6.4.1: coherence pass on the technical pages, from the
+// owner's lot 7 acceptance. Coherence only — the technical section
+// gets a full redesign later; nothing here changes structure or
+// content. Three findings: the lot 7 stickers had no padding (fixed
+// in place in the lot 7 rules above, with the shared kicker padding
+// of _chips.scss), a few v1 backgrounds survived on the detail page,
+// and the technical index list read too dense once framed as cards.
+
+// Detail page, remaining v1 backgrounds: the columns block cards
+// (the "technical sub-assemblies") were never painted by lot 7, the
+// diagram container kept its v1 surface, the media image kept its
+// v1 backdrop, and the chain-lift wheel disc kept its v1 fill. The
+// table header and the link cards are handled in place in the lot 7
+// section (their encapsulated v1 rules needed the extra compound).
+body.design-v2 .technical-column {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .technical-diagram {
+  border-color: var(--v2-line);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .technical-detail .technical-block--media img {
+  border-color: var(--v2-line);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .technical-detail .technical-diagram[data-diagram-key='chain-lift']::after {
+  background: var(--v2-surface-2);
+}
+
+// Technical index: air the list out. Lot 7 framed each category as a
+// card but the v1 geometry had no inner padding at all, so the
+// content touched the frame; the category rhythm and the card grid
+// open up to the spacing the other v2 lists use.
+body.design-v2 .technical-category {
+  gap: 1.25rem;
+  padding: clamp(1.15rem, 3vw, 1.6rem);
+}
+
+body.design-v2 .technical-category-list {
+  gap: 2rem;
+}
+
+body.design-v2 .technical-card-grid {
+  gap: 1.1rem;
+}
+
+body.design-v2 .technical-card {
+  gap: 0.85rem;
+  padding: 1.35rem;
 }

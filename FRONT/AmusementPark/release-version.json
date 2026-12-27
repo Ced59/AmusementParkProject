@@ -1,6 +1,20 @@
 {
-  "version": "6.4.0",
+  "version": "6.4.1",
   "history": [
+    {
+      "version": "6.4.1",
+      "releasedAt": "2026-12-27",
+      "labels": {
+        "fr": "L’aperçu du nouveau design rend les pages techniques plus cohérentes et plus lisibles",
+        "en": "The new design preview makes the technical pages more consistent and easier to read",
+        "de": "Die Vorschau des neuen Designs macht die Technikseiten einheitlicher und besser lesbar",
+        "nl": "De preview van het nieuwe ontwerp maakt de technische pagina's samenhangender en beter leesbaar",
+        "it": "L’anteprima del nuovo design rende le pagine tecniche più coerenti e più leggibili",
+        "es": "La vista previa del nuevo diseño hace las páginas técnicas más coherentes y más legibles",
+        "pl": "Podgląd nowego projektu sprawia, że strony techniczne są spójniejsze i czytelniejsze",
+        "pt": "A pré-visualização do novo design torna as páginas técnicas mais coerentes e mais legíveis"
+      }
+    },
     {
       "version": "6.4.0",
       "releasedAt": "2026-12-27",
