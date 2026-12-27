@@ -1238,14 +1238,14 @@ export class PublicParkNavigationTreeFacade {
 
   private resolveParkItemsListLabel(language: string, parkLabel: string): string {
     const labels: Record<string, string> = {
-      fr: `Lieux de ${parkLabel}`,
-      en: `Places at ${parkLabel}`,
-      es: `Lugares de ${parkLabel}`,
-      de: `Orte in ${parkLabel}`,
-      it: `Luoghi di ${parkLabel}`,
-      nl: `Plekken in ${parkLabel}`,
-      pl: `Miejsca w ${parkLabel}`,
-      pt: `Locais de ${parkLabel}`
+      fr: `Points d’intérêt de ${parkLabel}`,
+      en: `Points of interest at ${parkLabel}`,
+      es: `Puntos de interés de ${parkLabel}`,
+      de: `Sehenswürdigkeiten in ${parkLabel}`,
+      it: `Punti di interesse di ${parkLabel}`,
+      nl: `Bezienswaardigheden in ${parkLabel}`,
+      pl: `Ciekawe miejsca w ${parkLabel}`,
+      pt: `Pontos de interesse de ${parkLabel}`
     };
 
     return labels[language] ?? labels['en'];

@@ -3,10 +3,10 @@
     "summary": {
       "badge": "Parkinhalt",
       "title": "Entdecke, was dieser Park bietet",
-      "subtitle": "Wähle eine Kategorie, um Attraktionen, Restaurants und Orte in diesem Park schnell zu finden.",
-      "viewAllItems": "Orte im Park",
-      "totalItems": "Orte zum Entdecken",
-      "unassignedItems": "Orte ohne Bereich"
+      "subtitle": "Wähle eine Kategorie, um Attraktionen, Restaurants und Sehenswürdigkeiten in diesem Park schnell zu finden.",
+      "viewAllItems": "Sehenswürdigkeiten im Park",
+      "totalItems": "Sehenswürdigkeiten zum Entdecken",
+      "unassignedItems": "Sehenswürdigkeiten ohne Bereich"
     }
   }
 }

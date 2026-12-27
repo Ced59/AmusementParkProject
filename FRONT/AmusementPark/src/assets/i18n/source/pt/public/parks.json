@@ -103,10 +103,10 @@
       "zones": {
         "badge": "Zonas do parque",
         "title": "Zonas e lands",
-        "subtitle": "Encontra rapidamente as atrações, espetáculos e locais associados a cada zona do parque.",
+        "subtitle": "Encontra rapidamente as atrações, espetáculos e pontos de interesse associados a cada zona do parque.",
         "visible": "Visível",
         "hidden": "Oculta",
-        "open": "Ver os locais da zona",
+        "open": "Ver os pontos de interesse da zona",
         "noDescription": "Ainda não há descrição disponível para está zona.",
         "slug": "Slug",
         "sortOrder": "Ordem",
@@ -116,12 +116,12 @@
         "zones": "Zonas"
       },
       "itemsMap": {
-        "badge": "Locais do parque",
-        "title": "Mapa dos locais do parque",
+        "badge": "Pontos de interesse do parque",
+        "title": "Mapa dos pontos de interesse do parque",
         "subtitle": "Encontra atrações, espetáculos, restaurantes, lojas e outros pontos de interesse geolocalizados deste parque, depois filtra o mapa por zona ou categoria.",
         "categoriesTitle": "Categorias",
-        "emptyTitle": "Nenhum local geolocalizado",
-        "emptyMessage": "Nenhum local geolocalizado corresponde neste momento aos filtros selecionados."
+        "emptyTitle": "Nenhum ponto de interesse geolocalizado",
+        "emptyMessage": "Nenhum ponto de interesse geolocalizado corresponde neste momento aos filtros selecionados."
       },
       "comingSoon": {
         "badge": "Em breve",
@@ -249,7 +249,7 @@
     "photos": {
       "kicker": "Fotos",
       "title": "Fotos",
-      "subtitle": "Fotos gerais do parque e imagens de atrações e locais, filtráveis por tipo.",
+      "subtitle": "Fotos gerais do parque e imagens de atrações e pontos de interesse, filtráveis por tipo.",
       "current": "Atual",
       "openItem": "Abrir a ficha de {{name}}",
       "categories": {
@@ -301,20 +301,20 @@
       "tabs": {
         "label": "Vista da galeria",
         "park": "Fotos do parque",
-        "items": "Fotos dos locais"
+        "items": "Fotos dos pontos de interesse"
       },
       "loadMore": "Carregar mais imagens",
       "loadingMore": "A carregar…",
-      "loadingItemsTitle": "A carregar fotos dos locais",
-      "loadingItemsMessage": "A preparar as fotos dos locais de {{name}}.",
+      "loadingItemsTitle": "A carregar fotos dos pontos de interesse",
+      "loadingItemsMessage": "A preparar as fotos dos pontos de interesse de {{name}}.",
       "emptyTitle": "Sem imagens publicadas",
       "emptyMessage": "Ainda não há imagens publicadas disponíveis para {{name}}.",
-      "emptyItemsMessage": "Ainda não há fotos publicadas dos locais disponíveis para {{name}}."
+      "emptyItemsMessage": "Ainda não há fotos publicadas dos pontos de interesse disponíveis para {{name}}."
     },
     "mapPage": {
       "kicker": "Mapa do parque",
       "title": "Mapa de {{name}}",
-      "subtitle": "Explora os locais de {{name}} no mapa interativo ou consulta os mapas oficiais disponíveis.",
+      "subtitle": "Explora os pontos de interesse de {{name}} no mapa interativo ou consulta os mapas oficiais disponíveis.",
       "loadingTitle": "A carregar mapa",
       "loadingMessage": "A preparar os marcadores do parque.",
       "errorTitle": "Mapa indisponível",
@@ -343,7 +343,7 @@
     "zones": {
       "badge": "Zonas do parque",
       "title": "Zonas de {{park}}",
-      "subtitle": "{{count}} zona(s) que agrupam {{total}} local(is) público(s) a descobrir.",
+      "subtitle": "{{count}} zona(s) que agrupam {{total}} ponto(s) de interesse público(s) a descobrir.",
       "loadingTitle": "A carregar zonas",
       "loadingMessage": "As zonas do parque estão a carregar.",
       "errorTitle": "Não foi possível carregar as zonas",
@@ -368,16 +368,16 @@
       "errorMessage": "Não foi possível carregar a zona do parque.",
       "emptyTitle": "Zona indisponível",
       "emptyMessage": "A zona solicitada não está disponível.",
-      "totalItems": "Locais",
+      "totalItems": "Pontos de interesse",
       "totalItemsHint": "A descobrir",
       "mapMarkers": "Marcadores",
       "mapMarkersHint": "Geolocalizados",
       "mapBadge": "Mapa da zona",
-      "mapTitle": "Locais geolocalizados",
+      "mapTitle": "Pontos de interesse geolocalizados",
       "itemsBadge": "A descobrir",
-      "itemsTitle": "Locais a descobrir nesta zona",
-      "emptyItemsTitle": "Nenhum local nesta zona",
-      "emptyItemsMessage": "Nenhum local público está atualmente ligado a está zona."
+      "itemsTitle": "Pontos de interesse a descobrir nesta zona",
+      "emptyItemsTitle": "Nenhum ponto de interesse nesta zona",
+      "emptyItemsMessage": "Nenhum ponto de interesse público está atualmente ligado a está zona."
     },
     "statusFilters": {
       "label": "Fase do ciclo de vida",
@@ -398,11 +398,11 @@
       },
       "closedDefinitively": {
         "title": "Parque fechado definitivamente",
-        "body": "Esta página preserva a história do parque, dos seus locais e das visitas anteriores."
+        "body": "Esta página preserva a história do parque, dos seus pontos de interesse e das visitas anteriores."
       },
       "cancelled": {
         "title": "Projeto cancelado",
-        "body": "Esta página documenta um projeto abandonado; os locais anunciados não representam um parque visitável."
+        "body": "Esta página documenta um projeto abandonado; os pontos de interesse anunciados não representam um parque visitável."
       }
     },
     "closedFilters": {

@@ -103,10 +103,10 @@
       "zones": {
         "badge": "Parkzones",
         "title": "Zones en lands",
-        "subtitle": "Vind snel de attracties, shows en plekken die bij elke parkzone horen.",
+        "subtitle": "Vind snel de attracties, shows en bezienswaardigheden die bij elke parkzone horen.",
         "visible": "Zichtbaar",
         "hidden": "Verborgen",
-        "open": "Plekken in de zone bekijken",
+        "open": "Bezienswaardigheden in de zone bekijken",
         "noDescription": "Er is nog geen beschrijving beschikbaar voor deze zone.",
         "slug": "Slug",
         "sortOrder": "Volgorde",
@@ -116,12 +116,12 @@
         "zones": "Zones"
       },
       "itemsMap": {
-        "badge": "Plekken in het park",
-        "title": "Kaart met plekken in het park",
+        "badge": "Bezienswaardigheden in het park",
+        "title": "Kaart met bezienswaardigheden in het park",
         "subtitle": "Vind geolokaliseerde attracties, shows, restaurants, winkels en andere aandachtspunten in dit park en filter de kaart op zone of categorie.",
         "categoriesTitle": "Categorieën",
-        "emptyTitle": "Geen geolokaliseerde plek",
-        "emptyMessage": "Geen geolokaliseerde plek past momenteel bij de gekozen filters."
+        "emptyTitle": "Geen geolokaliseerde bezienswaardigheid",
+        "emptyMessage": "Geen geolokaliseerde bezienswaardigheid past momenteel bij de gekozen filters."
       },
       "comingSoon": {
         "badge": "Binnenkort",
@@ -249,7 +249,7 @@
     "photos": {
       "kicker": "Foto’s",
       "title": "Foto’s",
-      "subtitle": "Algemene parkfoto's en beelden van attracties en plekken, filterbaar op type.",
+      "subtitle": "Algemene parkfoto's en beelden van attracties en bezienswaardigheden, filterbaar op type.",
       "current": "Huidig",
       "openItem": "Detailpagina van {{name}} openen",
       "categories": {
@@ -301,20 +301,20 @@
       "tabs": {
         "label": "Bronnen van parkbeelden",
         "park": "Parkfoto's",
-        "items": "Foto's van plekken"
+        "items": "Foto's van bezienswaardigheden"
       },
-      "loadingItemsTitle": "Foto's van plekken laden",
-      "loadingItemsMessage": "De foto's van plekken in {{name}} worden geladen.",
+      "loadingItemsTitle": "Foto's van bezienswaardigheden laden",
+      "loadingItemsMessage": "De foto's van bezienswaardigheden in {{name}} worden geladen.",
       "loadMore": "Meer afbeeldingen laden",
       "loadingMore": "Laden…",
       "emptyTitle": "Geen gepubliceerde afbeeldingen",
       "emptyMessage": "Er zijn nog geen gepubliceerde afbeeldingen beschikbaar voor {{name}}.",
-      "emptyItemsMessage": "Er zijn nog geen gepubliceerde foto's van plekken beschikbaar voor {{name}}."
+      "emptyItemsMessage": "Er zijn nog geen gepubliceerde foto's van bezienswaardigheden beschikbaar voor {{name}}."
     },
     "mapPage": {
       "kicker": "Parkkaart",
       "title": "Kaart van {{name}}",
-      "subtitle": "Verken de locaties van {{name}} op de interactieve kaart of bekijk de beschikbare officiële parkplattegronden.",
+      "subtitle": "Verken de bezienswaardigheden van {{name}} op de interactieve kaart of bekijk de beschikbare officiële parkplattegronden.",
       "loadingTitle": "Kaart laden",
       "loadingMessage": "De parkmarkeringen worden voorbereid.",
       "errorTitle": "Kaart niet beschikbaar",
@@ -343,7 +343,7 @@
     "zones": {
       "badge": "Parkzones",
       "title": "Zones van {{park}}",
-      "subtitle": "{{count}} zone(s) met {{total}} openbare plek(ken) om te ontdekken.",
+      "subtitle": "{{count}} zone(s) met {{total}} openbare bezienswaardigheden om te ontdekken.",
       "loadingTitle": "Zones laden",
       "loadingMessage": "De parkzones worden geladen.",
       "errorTitle": "Zones kunnen niet worden geladen",
@@ -368,16 +368,16 @@
       "errorMessage": "De parkzone kon niet worden geladen.",
       "emptyTitle": "Zone niet beschikbaar",
       "emptyMessage": "De gevraagde zone is niet beschikbaar.",
-      "totalItems": "Plekken",
+      "totalItems": "Bezienswaardigheden",
       "totalItemsHint": "Te ontdekken",
       "mapMarkers": "Markeringen",
       "mapMarkersHint": "Geolokaliseerd",
       "mapBadge": "Zonekaart",
-      "mapTitle": "Geolokaliseerde plekken",
+      "mapTitle": "Geolokaliseerde bezienswaardigheden",
       "itemsBadge": "Te ontdekken",
-      "itemsTitle": "Plekken om te ontdekken in deze zone",
-      "emptyItemsTitle": "Geen plek in deze zone",
-      "emptyItemsMessage": "Er is momenteel geen openbare plek aan deze zone gekoppeld."
+      "itemsTitle": "Bezienswaardigheden om te ontdekken in deze zone",
+      "emptyItemsTitle": "Geen bezienswaardigheid in deze zone",
+      "emptyItemsMessage": "Er is momenteel geen openbare bezienswaardigheid aan deze zone gekoppeld."
     },
     "statusFilters": {
       "label": "Levenscyclusfase",
@@ -398,11 +398,11 @@
       },
       "closedDefinitively": {
         "title": "Definitief gesloten park",
-        "body": "Deze pagina bewaart de geschiedenis van het park, de locaties en eerdere bezoeken."
+        "body": "Deze pagina bewaart de geschiedenis van het park, de bezienswaardigheden en eerdere bezoeken."
       },
       "cancelled": {
         "title": "Geannuleerd project",
-        "body": "Deze pagina documenteert een stopgezet project; de aangekondigde locaties vormen geen bezoekbaar park."
+        "body": "Deze pagina documenteert een stopgezet project; de aangekondigde bezienswaardigheden vormen geen bezoekbaar park."
       }
     },
     "closedFilters": {

@@ -3,10 +3,10 @@
     "summary": {
       "badge": "Contenido del parque",
       "title": "Explora lo que ofrece este parque",
-      "subtitle": "Elige una categoría para encontrar rápidamente atracciones, restaurantes y lugares del parque.",
-      "viewAllItems": "Lugares del parque",
-      "totalItems": "Lugares por descubrir",
-      "unassignedItems": "Lugares sin zona"
+      "subtitle": "Elige una categoría para encontrar rápidamente atracciones, restaurantes y puntos de interés del parque.",
+      "viewAllItems": "Puntos de interés del parque",
+      "totalItems": "Puntos de interés por descubrir",
+      "unassignedItems": "Puntos de interés sin zona"
     }
   }
 }

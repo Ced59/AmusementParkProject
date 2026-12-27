@@ -2,7 +2,7 @@
   "parkItems": {
     "actions": {
       "viewDetails": "Zobacz stronę",
-      "backToItems": "Wróć do miejsc w parku",
+      "backToItems": "Wróć do ciekawych miejsc w parku",
       "backToPark": "Wróć do parku",
       "videos": "Filmy",
       "history": "Historia"
@@ -23,19 +23,19 @@
       "closedOnly": "Zamknięte"
     },
     "list": {
-      "subtitle": "Przeglądaj atrakcje, pokazy, restauracje, sklepy i usługi parku, a potem otwieraj szczegółowe strony każdego miejsca.",
-      "loadingTitle": "Ładowanie miejsc do odkrycia",
-      "loadingMessage": "Atrakcje, pokazy i miejsca w parku są ładowane.",
-      "errorTitle": "Nie można wczytać miejsc w parku",
-      "errorMessage": "Nie udało się wczytać miejsc do odkrycia w tym parku.",
+      "subtitle": "Przeglądaj atrakcje, pokazy, restauracje, sklepy i usługi parku, a potem otwieraj szczegółowe strony każdego ciekawego miejsca.",
+      "loadingTitle": "Ładowanie ciekawych miejsc do odkrycia",
+      "loadingMessage": "Atrakcje, pokazy i ciekawe miejsca w parku są ładowane.",
+      "errorTitle": "Nie można wczytać ciekawych miejsc w parku",
+      "errorMessage": "Nie udało się wczytać ciekawych miejsc do odkrycia w tym parku.",
       "emptyTitle": "Na razie nie ma nic do odkrycia",
-      "emptyMessage": "Dla tego parku nie ma obecnie publicznych atrakcji, pokazów ani miejsc.",
-      "emptyFilteredTitle": "Brak pasującego miejsca",
-      "emptyFilteredMessage": "Rozszerz filtry albo zresetuj je, aby zobaczyć więcej miejsc.",
+      "emptyMessage": "Dla tego parku nie ma obecnie publicznych atrakcji, pokazów ani ciekawych miejsc.",
+      "emptyFilteredTitle": "Brak pasującego ciekawego miejsca",
+      "emptyFilteredMessage": "Rozszerz filtry albo zresetuj je, aby zobaczyć więcej ciekawych miejsc.",
       "filteredResults": "Wyniki filtrowane",
-      "resultsCount": "Wyświetlanie od {{start}} do {{end}} z {{total}} miejsc(a)",
+      "resultsCount": "Wyświetlanie od {{start}} do {{end}} z {{total}} ciekawych miejsc",
       "backToPark": "Wróć do {{name}}",
-      "titleWithPark": "Miejsca w {{name}}"
+      "titleWithPark": "Ciekawe miejsca w {{name}}"
     },
     "detail": {
       "loadingTitle": "Ładowanie strony",
@@ -54,7 +54,7 @@
       "locationKicker": "Lokalizacja",
       "locationTitle": "Lokalizacja w parku",
       "preciseLocationSubtitle": "Dostępne są dokładne punkty, więc mapa pokazuje te konkretne lokalizacje.",
-      "generalLocationSubtitle": "Nie podano dokładnej lokalizacji: mapa pokazuje tylko ogólne położenie tego miejsca.",
+      "generalLocationSubtitle": "Nie podano dokładnej lokalizacji: mapa pokazuje tylko ogólne położenie tego ciekawego miejsca.",
       "preciseLocationBadge": "Dokładny punkt",
       "generalLocationBadge": "Lokalizacja ogólna",
       "relatedKicker": "Odkryj także",
@@ -68,7 +68,7 @@
       "navigationTitle": "Nawigacja",
       "locationSubtitle": "Wybierz punkt, aby wyróżnić go na mapie albo otworzyć trasę z poziomu znacznika.",
       "showLocationOnMap": "Pokaż na mapie",
-      "noGeolocationMessage": "Brak geolokalizacji dla tego miejsca"
+      "noGeolocationMessage": "Brak geolokalizacji dla tego ciekawego miejsca"
     },
     "fields": {
       "category": "Kategoria",
@@ -206,13 +206,13 @@
       }
     },
     "imagesPage": {
-      "kicker": "Galeria miejsca",
+      "kicker": "Galeria ciekawego miejsca",
       "title": "Zdjęcia {{name}}",
       "subtitle": "Odkrywaj zdjęcia {{name}} w {{park}}: detale, atmosferę, ujęcia i geolokalizowane fotografie, gdy są dostępne.",
       "loadingTitle": "Ładowanie zdjęć",
-      "loadingMessage": "Przygotowywanie galerii miejsca.",
+      "loadingMessage": "Przygotowywanie galerii ciekawego miejsca.",
       "errorTitle": "Zdjęcia niedostępne",
-      "errorMessage": "Nie można teraz wczytać zdjęć tego miejsca.",
+      "errorMessage": "Nie można teraz wczytać zdjęć tego ciekawego miejsca.",
       "backToItem": "Wróć do {{name}}",
       "backToItems": "Odkrywaj więcej w {{name}}",
       "backToPark": "Wróć do {{name}}",
@@ -235,9 +235,9 @@
     "zoneFocus": {
       "badge": "Strefa parku",
       "overviewBadge": "Mapa na żywo",
-      "overviewDescription": "Zobacz miejsca aktualnie wyświetlane dla {{park}} zgodnie z aktywnymi filtrami.",
-      "zoneFallbackDescription": "Ta strefa grupuje aktualnie wyświetlane miejsca. Użyj filtrów, aby zawęzić wybór.",
-      "totalItems": "Miejsca w strefie",
+      "overviewDescription": "Zobacz ciekawe miejsca aktualnie wyświetlane dla {{park}} zgodnie z aktywnymi filtrami.",
+      "zoneFallbackDescription": "Ta strefa grupuje aktualnie wyświetlane ciekawe miejsca. Użyj filtrów, aby zawęzić wybór.",
+      "totalItems": "Ciekawe miejsca w strefie",
       "totalItemsHint": "Do odkrycia",
       "displayedItems": "Wyświetlane",
       "displayedItemsHint": "Po filtrach",
@@ -245,7 +245,7 @@
       "mapMarkersHint": "Geolokalizowane",
       "mapPanelTitle": "Punkty mapy",
       "mapPanelHeading": "Mapa filtrowana w czasie rzeczywistym",
-      "mapPanelText": "Mapa podąża za aktualnym wyborem: strefą, kategorią, typem i wyszukiwaniem. Niestandardowe znaczniki pozostają dopasowane do dokładnego typu miejsca.",
+      "mapPanelText": "Mapa podąża za aktualnym wyborem: strefą, kategorią, typem i wyszukiwaniem. Niestandardowe znaczniki pozostają dopasowane do dokładnego typu ciekawego miejsca.",
       "zoneMapHeading": "Mapa strefy {{name}}",
       "parkMapHeading": "Mapa {{name}}",
       "allMapItems": "Wszystkie"
@@ -260,7 +260,7 @@
       "unknown": "Nieznane"
     },
     "unlocated": {
-      "title": "{{count}} miejsce/a poza map?",
+      "title": "{{count}} ciekawe miejsca poza mapą",
       "subtitle": "Nie maj? geolokalizacji, ale otworzysz je tutaj."
     }
   }

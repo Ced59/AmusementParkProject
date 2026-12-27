@@ -6,12 +6,12 @@
       "subtitle": "Oglądaj filmy z {{name}}: onride’y, offride’y, oficjalne klipy i treści twórców.",
       "loadingTitle": "Ładowanie filmów",
       "loadingMessage": "Przygotowywanie filmów parku.",
-      "loadingItemsTitle": "Ładowanie filmów miejsc",
-      "loadingItemsMessage": "Przygotowywanie filmów miejsc w {{name}}.",
+      "loadingItemsTitle": "Ładowanie filmów ciekawych miejsc",
+      "loadingItemsMessage": "Przygotowywanie filmów ciekawych miejsc w {{name}}.",
       "tabs": {
         "label": "Sekcje filmów",
         "park": "Park",
-        "items": "Miejsca w parku"
+        "items": "Ciekawe miejsca w parku"
       },
       "errorTitle": "Filmy niedostępne",
       "errorMessage": "Nie można teraz wczytać filmów tego parku.",
@@ -22,13 +22,13 @@
   },
   "parkItems": {
     "videosPage": {
-      "kicker": "Filmy miejsca",
+      "kicker": "Filmy ciekawego miejsca",
       "title": "Filmy z {{name}}",
       "subtitle": "Oglądaj filmy z {{name}} w {{park}}: onride’y, offride’y, recenzje i oficjalne materiały.",
       "loadingTitle": "Ładowanie filmów",
-      "loadingMessage": "Przygotowywanie filmów tego miejsca.",
+      "loadingMessage": "Przygotowywanie filmów tego ciekawego miejsca.",
       "errorTitle": "Filmy niedostępne",
-      "errorMessage": "Nie można teraz wczytać filmów tego miejsca.",
+      "errorMessage": "Nie można teraz wczytać filmów tego ciekawego miejsca.",
       "backToItem": "Wróć do {{name}}",
       "backToItems": "Odkrywaj więcej w {{name}}",
       "backToPark": "Wróć do {{name}}",

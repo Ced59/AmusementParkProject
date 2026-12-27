@@ -6,12 +6,12 @@
       "subtitle": "Regarde les vidéos de {{name}} : onrides, offrides, clips officiels et contenus créateurs.",
       "loadingTitle": "Chargement des vidéos",
       "loadingMessage": "Préparation des vidéos du parc.",
-      "loadingItemsTitle": "Chargement des vidéos des lieux",
-      "loadingItemsMessage": "Préparation des vidéos des lieux de {{name}}.",
+      "loadingItemsTitle": "Chargement des vidéos des points d’intérêt",
+      "loadingItemsMessage": "Préparation des vidéos des points d’intérêt de {{name}}.",
       "tabs": {
         "label": "Sections vidéos",
         "park": "Parc",
-        "items": "Lieux du parc"
+        "items": "Points d’intérêt du parc"
       },
       "errorTitle": "Vidéos indisponibles",
       "errorMessage": "Impossible de charger les vidéos de ce parc pour le moment.",
@@ -22,13 +22,13 @@
   },
   "parkItems": {
     "videosPage": {
-      "kicker": "Vidéos du lieu",
+      "kicker": "Vidéos du point d’intérêt",
       "title": "Vidéos de {{name}}",
       "subtitle": "Regarde les vidéos de {{name}} à {{park}} : onrides, offrides, avis et médias officiels.",
       "loadingTitle": "Chargement des vidéos",
-      "loadingMessage": "Préparation des vidéos du lieu.",
+      "loadingMessage": "Préparation des vidéos du point d’intérêt.",
       "errorTitle": "Vidéos indisponibles",
-      "errorMessage": "Impossible de charger les vidéos de ce lieu pour le moment.",
+      "errorMessage": "Impossible de charger les vidéos de ce point d’intérêt pour le moment.",
       "backToItem": "Retour à {{name}}",
       "backToItems": "À découvrir à {{name}}",
       "backToPark": "Retour à {{name}}",

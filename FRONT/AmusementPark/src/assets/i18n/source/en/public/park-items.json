@@ -2,7 +2,7 @@
   "parkItems": {
     "actions": {
       "viewDetails": "View page",
-      "backToItems": "Back to places in the park",
+      "backToItems": "Back to points of interest in the park",
       "backToPark": "Back to park",
       "videos": "Videos",
       "history": "History"
@@ -24,18 +24,18 @@
     },
     "list": {
       "subtitle": "Explore the park's attractions, shows, restaurants, shops and services, then open each detailed page.",
-      "loadingTitle": "Loading places to discover",
-      "loadingMessage": "The park's attractions, shows and places are loading.",
-      "errorTitle": "Unable to load park places",
-      "errorMessage": "Places to discover in this park could not be loaded.",
+      "loadingTitle": "Loading points of interest to discover",
+      "loadingMessage": "The park's attractions, shows and points of interest are loading.",
+      "errorTitle": "Unable to load park points of interest",
+      "errorMessage": "Points of interest to discover in this park could not be loaded.",
       "emptyTitle": "Nothing to discover yet",
-      "emptyMessage": "No public attraction, show or place is available for this park yet.",
-      "emptyFilteredTitle": "No matching place",
-      "emptyFilteredMessage": "Try widening your filters or reset them to see more places.",
+      "emptyMessage": "No public attraction, show or point of interest is available for this park yet.",
+      "emptyFilteredTitle": "No matching point of interest",
+      "emptyFilteredMessage": "Try widening your filters or reset them to see more points of interest.",
       "filteredResults": "Filtered results",
-      "resultsCount": "Showing {{start}} to {{end}} of {{total}} place(s)",
+      "resultsCount": "Showing {{start}} to {{end}} of {{total}} point(s) of interest",
       "backToPark": "Back to {{name}}",
-      "titleWithPark": "{{name}} places"
+      "titleWithPark": "{{name}} points of interest"
     },
     "detail": {
       "loadingTitle": "Loading page",
@@ -54,7 +54,7 @@
       "locationKicker": "Location",
       "locationTitle": "Location inside the park",
       "preciseLocationSubtitle": "Precise points are available, so the map displays these specific locations.",
-      "generalLocationSubtitle": "No specific location is available: the map only shows this place's general location.",
+      "generalLocationSubtitle": "No specific location is available: the map only shows this point of interest's general location.",
       "preciseLocationBadge": "Precise point",
       "generalLocationBadge": "General fallback",
       "relatedKicker": "Discover too",
@@ -68,7 +68,7 @@
       "navigationTitle": "Navigation",
       "locationSubtitle": "Select a point to highlight it on the map or open directions from the marker.",
       "showLocationOnMap": "Show on map",
-      "noGeolocationMessage": "No geolocation for this place"
+      "noGeolocationMessage": "No geolocation for this point of interest"
     },
     "fields": {
       "category": "Category",
@@ -206,13 +206,13 @@
       }
     },
     "imagesPage": {
-      "kicker": "Place gallery",
+      "kicker": "Point of interest gallery",
       "title": "Images of {{name}}",
       "subtitle": "Explore images of {{name}} at {{park}}: details, atmosphere, viewpoints and geolocated photos when available.",
       "loadingTitle": "Loading images",
-      "loadingMessage": "Preparing this place gallery.",
+      "loadingMessage": "Preparing this point of interest gallery.",
       "errorTitle": "Images unavailable",
-      "errorMessage": "Images for this place cannot be loaded right now.",
+      "errorMessage": "Images for this point of interest cannot be loaded right now.",
       "backToItem": "Back to {{name}}",
       "backToItems": "Discover more at {{name}}",
       "backToPark": "Back to {{name}}",
@@ -235,9 +235,9 @@
     "zoneFocus": {
       "badge": "Park zone",
       "overviewBadge": "Live map",
-      "overviewDescription": "View the places currently displayed for {{park}} according to the active filters.",
-      "zoneFallbackDescription": "This zone groups the currently displayed places. Use filters to refine the selection.",
-      "totalItems": "Places in zone",
+      "overviewDescription": "View the points of interest currently displayed for {{park}} according to the active filters.",
+      "zoneFallbackDescription": "This zone groups the currently displayed points of interest. Use filters to refine the selection.",
+      "totalItems": "Points of interest in zone",
       "totalItemsHint": "To discover",
       "displayedItems": "Displayed",
       "displayedItemsHint": "After filters",
@@ -245,7 +245,7 @@
       "mapMarkersHint": "Geolocated",
       "mapPanelTitle": "Map cues",
       "mapPanelHeading": "Real-time filtered map",
-      "mapPanelText": "The map follows the current selection: zone, category, type and search. Custom markers stay adapted to each precise place type.",
+      "mapPanelText": "The map follows the current selection: zone, category, type and search. Custom markers stay adapted to each precise point of interest type.",
       "zoneMapHeading": "Map Zone {{name}}",
       "parkMapHeading": "{{name}} map",
       "allMapItems": "All"
@@ -260,7 +260,7 @@
       "unknown": "Unknown"
     },
     "unlocated": {
-      "title": "{{count}} place(s) off map",
+      "title": "{{count}} point(s) of interest off map",
       "subtitle": "They are not geolocated, but you can still open them here."
     }
   }

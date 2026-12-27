@@ -6,12 +6,12 @@
       "subtitle": "Sieh dir Videos von {{name}} an: Onrides, Offrides, offizielle Clips und Creator-Inhalte.",
       "loadingTitle": "Videos werden geladen",
       "loadingMessage": "Parkvideos werden vorbereitet.",
-      "loadingItemsTitle": "Videos der Orte werden geladen",
-      "loadingItemsMessage": "Videos von Orten in {{name}} werden vorbereitet.",
+      "loadingItemsTitle": "Videos der Sehenswürdigkeiten werden geladen",
+      "loadingItemsMessage": "Videos von Sehenswürdigkeiten in {{name}} werden vorbereitet.",
       "tabs": {
         "label": "Videobereiche",
         "park": "Park",
-        "items": "Orte im Park"
+        "items": "Sehenswürdigkeiten im Park"
       },
       "errorTitle": "Videos nicht verfügbar",
       "errorMessage": "Die Videos dieses Parks können derzeit nicht geladen werden.",
@@ -22,13 +22,13 @@
   },
   "parkItems": {
     "videosPage": {
-      "kicker": "Videos des Ortes",
+      "kicker": "Videos der Sehenswürdigkeit",
       "title": "Videos von {{name}}",
       "subtitle": "Sieh dir Videos von {{name}} in {{park}} an: Onrides, Offrides, Bewertungen und offizielle Medien.",
       "loadingTitle": "Videos werden geladen",
-      "loadingMessage": "Die Videos dieses Ortes werden vorbereitet.",
+      "loadingMessage": "Die Videos dieser Sehenswürdigkeit werden vorbereitet.",
       "errorTitle": "Videos nicht verfügbar",
-      "errorMessage": "Die Videos dieses Ortes können derzeit nicht geladen werden.",
+      "errorMessage": "Die Videos dieser Sehenswürdigkeit können derzeit nicht geladen werden.",
       "backToItem": "Zurück zu {{name}}",
       "backToItems": "Mehr entdecken in {{name}}",
       "backToPark": "Zurück zu {{name}}",

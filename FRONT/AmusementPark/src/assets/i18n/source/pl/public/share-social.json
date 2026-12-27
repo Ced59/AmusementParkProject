@@ -56,7 +56,7 @@
     },
     "parkImages": {
       "title": "Udostępnij te zdjęcia",
-      "description": "Wyślij zdjęcia {{title}} komuś, kto chce poczuć klimat tego miejsca.",
+      "description": "Wyślij zdjęcia {{title}} komuś, kto chce poczuć klimat tego ciekawego miejsca.",
       "text": "Zobacz zdjęcia {{title}} w AmusementPark."
     },
     "parkZones": {
@@ -70,9 +70,9 @@
       "text": "Odkryj {{title}} w AmusementPark."
     },
     "parkItems": {
-      "title": "Udostępnij te atrakcje i miejsca",
+      "title": "Udostępnij te atrakcje i ciekawe miejsca",
       "description": "Wyślij ten przewodnik komuś, kto planuje wizytę.",
-      "text": "Przeglądaj atrakcje, pokazy i miejsca w {{title}} na AmusementPark."
+      "text": "Przeglądaj atrakcje, pokazy i ciekawe miejsca w {{title}} na AmusementPark."
     },
     "parkItem": {
       "title": "Udostępnij tę kartę",

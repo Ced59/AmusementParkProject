@@ -716,7 +716,7 @@ const PARK_MAP_SEO_COPY: Record<string, ParkMapSeoCopy> = {
     interactiveTitlePrefix: 'Interactive map of',
     officialTitlePrefix: 'Official maps of',
     parkFallback: 'this park',
-    description: (parkName: string, locationLabel: string): string => `Explore geolocated places and available official maps for ${parkName}${locationLabel ? ` in ${locationLabel}` : ''}.`,
+    description: (parkName: string, locationLabel: string): string => `Explore geolocated points of interest and available official maps for ${parkName}${locationLabel ? ` in ${locationLabel}` : ''}.`,
     interactiveDescription: (parkName: string, locationLabel: string): string => `Interactive map of ${parkName}${locationLabel ? ` in ${locationLabel}` : ''}.`,
     officialDescription: (parkName: string, locationLabel: string): string => `Browse the official maps of ${parkName}${locationLabel ? ` in ${locationLabel}` : ''}, organized by year.`
   },
@@ -725,7 +725,7 @@ const PARK_MAP_SEO_COPY: Record<string, ParkMapSeoCopy> = {
     interactiveTitlePrefix: 'Carte interactive de',
     officialTitlePrefix: 'Plans officiels de',
     parkFallback: 'ce parc',
-    description: (parkName: string, locationLabel: string): string => `Explore les lieux géolocalisés et les plans officiels disponibles de ${parkName}${locationLabel ? ` à ${locationLabel}` : ''}.`,
+    description: (parkName: string, locationLabel: string): string => `Explore les points d’intérêt géolocalisés et les plans officiels disponibles de ${parkName}${locationLabel ? ` à ${locationLabel}` : ''}.`,
     interactiveDescription: (parkName: string, locationLabel: string): string => `Carte interactive de ${parkName}${locationLabel ? ` à ${locationLabel}` : ''}.`,
     officialDescription: (parkName: string, locationLabel: string): string => `Consulte les plans officiels de ${parkName}${locationLabel ? ` à ${locationLabel}` : ''}, classés par année.`
   },
@@ -734,7 +734,7 @@ const PARK_MAP_SEO_COPY: Record<string, ParkMapSeoCopy> = {
     interactiveTitlePrefix: 'Mapa interactivo de',
     officialTitlePrefix: 'Mapas oficiales de',
     parkFallback: 'este parque',
-    description: (parkName: string, locationLabel: string): string => `Explora los lugares geolocalizados y los mapas oficiales disponibles de ${parkName}${locationLabel ? ` en ${locationLabel}` : ''}.`,
+    description: (parkName: string, locationLabel: string): string => `Explora los puntos de interés geolocalizados y los mapas oficiales disponibles de ${parkName}${locationLabel ? ` en ${locationLabel}` : ''}.`,
     interactiveDescription: (parkName: string, locationLabel: string): string => `Mapa interactivo de ${parkName}${locationLabel ? ` en ${locationLabel}` : ''}.`,
     officialDescription: (parkName: string, locationLabel: string): string => `Consulta los mapas oficiales de ${parkName}${locationLabel ? ` en ${locationLabel}` : ''}, organizados por año.`
   },
@@ -743,7 +743,7 @@ const PARK_MAP_SEO_COPY: Record<string, ParkMapSeoCopy> = {
     interactiveTitlePrefix: 'Interaktive Karte von',
     officialTitlePrefix: 'Offizielle Parkpläne von',
     parkFallback: 'diesem Park',
-    description: (parkName: string, locationLabel: string): string => `Entdecke geolokalisierte Orte und verfügbare offizielle Parkpläne von ${parkName}${locationLabel ? ` in ${locationLabel}` : ''}.`,
+    description: (parkName: string, locationLabel: string): string => `Entdecke geolokalisierte Sehenswürdigkeiten und verfügbare offizielle Parkpläne von ${parkName}${locationLabel ? ` in ${locationLabel}` : ''}.`,
     interactiveDescription: (parkName: string, locationLabel: string): string => `Interaktive Karte von ${parkName}${locationLabel ? ` in ${locationLabel}` : ''}.`,
     officialDescription: (parkName: string, locationLabel: string): string => `Sieh dir die offiziellen Parkpläne von ${parkName}${locationLabel ? ` in ${locationLabel}` : ''} nach Jahr an.`
   },
@@ -752,7 +752,7 @@ const PARK_MAP_SEO_COPY: Record<string, ParkMapSeoCopy> = {
     interactiveTitlePrefix: 'Mappa interattiva di',
     officialTitlePrefix: 'Mappe ufficiali di',
     parkFallback: 'questo parco',
-    description: (parkName: string, locationLabel: string): string => `Esplora i luoghi geolocalizzati e le mappe ufficiali disponibili di ${parkName}${locationLabel ? ` a ${locationLabel}` : ''}.`,
+    description: (parkName: string, locationLabel: string): string => `Esplora i punti di interesse geolocalizzati e le mappe ufficiali disponibili di ${parkName}${locationLabel ? ` a ${locationLabel}` : ''}.`,
     interactiveDescription: (parkName: string, locationLabel: string): string => `Mappa interattiva di ${parkName}${locationLabel ? ` a ${locationLabel}` : ''}.`,
     officialDescription: (parkName: string, locationLabel: string): string => `Consulta le mappe ufficiali di ${parkName}${locationLabel ? ` a ${locationLabel}` : ''}, organizzate per anno.`
   },
@@ -761,7 +761,7 @@ const PARK_MAP_SEO_COPY: Record<string, ParkMapSeoCopy> = {
     interactiveTitlePrefix: 'Interactieve kaart van',
     officialTitlePrefix: 'Officiële parkplattegronden van',
     parkFallback: 'dit park',
-    description: (parkName: string, locationLabel: string): string => `Verken de locaties en beschikbare officiële parkplattegronden van ${parkName}${locationLabel ? ` in ${locationLabel}` : ''}.`,
+    description: (parkName: string, locationLabel: string): string => `Verken de bezienswaardigheden en beschikbare officiële parkplattegronden van ${parkName}${locationLabel ? ` in ${locationLabel}` : ''}.`,
     interactiveDescription: (parkName: string, locationLabel: string): string => `Interactieve kaart van ${parkName}${locationLabel ? ` in ${locationLabel}` : ''}.`,
     officialDescription: (parkName: string, locationLabel: string): string => `Bekijk de officiële parkplattegronden van ${parkName}${locationLabel ? ` in ${locationLabel}` : ''}, gerangschikt per jaar.`
   },
@@ -770,7 +770,7 @@ const PARK_MAP_SEO_COPY: Record<string, ParkMapSeoCopy> = {
     interactiveTitlePrefix: 'Interaktywna mapa',
     officialTitlePrefix: 'Oficjalne mapy parku',
     parkFallback: 'tego parku',
-    description: (parkName: string, locationLabel: string): string => `Przeglądaj geolokalizowane miejsca i dostępne oficjalne mapy parku ${parkName}${locationLabel ? ` w ${locationLabel}` : ''}.`,
+    description: (parkName: string, locationLabel: string): string => `Przeglądaj geolokalizowane ciekawe miejsca i dostępne oficjalne mapy parku ${parkName}${locationLabel ? ` w ${locationLabel}` : ''}.`,
     interactiveDescription: (parkName: string, locationLabel: string): string => `Interaktywna mapa parku ${parkName}${locationLabel ? ` w ${locationLabel}` : ''}.`,
     officialDescription: (parkName: string, locationLabel: string): string => `Przeglądaj oficjalne mapy parku ${parkName}${locationLabel ? ` w ${locationLabel}` : ''}, uporządkowane według roku.`
   },
@@ -779,7 +779,7 @@ const PARK_MAP_SEO_COPY: Record<string, ParkMapSeoCopy> = {
     interactiveTitlePrefix: 'Mapa interativo de',
     officialTitlePrefix: 'Mapas oficiais de',
     parkFallback: 'este parque',
-    description: (parkName: string, locationLabel: string): string => `Explora os locais geolocalizados e os mapas oficiais disponíveis de ${parkName}${locationLabel ? ` em ${locationLabel}` : ''}.`,
+    description: (parkName: string, locationLabel: string): string => `Explora os pontos de interesse geolocalizados e os mapas oficiais disponíveis de ${parkName}${locationLabel ? ` em ${locationLabel}` : ''}.`,
     interactiveDescription: (parkName: string, locationLabel: string): string => `Mapa interativo de ${parkName}${locationLabel ? ` em ${locationLabel}` : ''}.`,
     officialDescription: (parkName: string, locationLabel: string): string => `Consulta os mapas oficiais de ${parkName}${locationLabel ? ` em ${locationLabel}` : ''}, organizados por ano.`
   }
@@ -792,8 +792,8 @@ const PARK_ITEMS_SEO_COPY: Record<string, ParkItemsSeoCopy> = {
     title: (parkName: string): string => `${parkName}: attractions, shows, restaurants and shops`,
     shortTitle: (parkName: string): string => `${parkName}: attractions and shows`,
     description: (parkName: string, totalItems: number): string => totalItems > 0
-      ? `${parkName} has ${totalItems} listed places to explore: attractions, shows, restaurants, shops and practical spots.`
-      : `Browse attractions, shows, restaurants, shops and practical places at ${parkName}.`
+      ? `${parkName} has ${totalItems} listed points of interest to explore: attractions, shows, restaurants, shops and practical spots.`
+      : `Browse attractions, shows, restaurants, shops and practical points of interest at ${parkName}.`
   },
   fr: {
     parkFallback: 'ce parc',
@@ -801,8 +801,8 @@ const PARK_ITEMS_SEO_COPY: Record<string, ParkItemsSeoCopy> = {
     title: (parkName: string): string => `${parkName} : attractions, spectacles, restaurants et boutiques`,
     shortTitle: (parkName: string): string => `${parkName} : attractions et spectacles`,
     description: (parkName: string, totalItems: number): string => totalItems > 0
-      ? `Découvre les ${totalItems} lieux répertoriés de ${parkName} : attractions, spectacles, restaurants, boutiques et lieux pratiques.`
-      : `Découvre les attractions, spectacles, restaurants, boutiques et lieux pratiques de ${parkName}.`
+      ? `Découvre les ${totalItems} points d’intérêt répertoriés de ${parkName} : attractions, spectacles, restaurants, boutiques et points d’intérêt pratiques.`
+      : `Découvre les attractions, spectacles, restaurants, boutiques et points d’intérêt pratiques de ${parkName}.`
   },
   es: {
     parkFallback: 'este parque',
@@ -810,8 +810,8 @@ const PARK_ITEMS_SEO_COPY: Record<string, ParkItemsSeoCopy> = {
     title: (parkName: string): string => `${parkName}: atracciones, espectáculos, restaurantes y tiendas`,
     shortTitle: (parkName: string): string => `${parkName}: atracciones y espectáculos`,
     description: (parkName: string, totalItems: number): string => totalItems > 0
-      ? `Explora los ${totalItems} lugares catalogados de ${parkName}: atracciones, espectáculos, restaurantes, tiendas y lugares prácticos.`
-      : `Explora atracciones, espectáculos, restaurantes, tiendas y lugares prácticos de ${parkName}.`
+      ? `Explora los ${totalItems} puntos de interés catalogados de ${parkName}: atracciones, espectáculos, restaurantes, tiendas y puntos de interés prácticos.`
+      : `Explora atracciones, espectáculos, restaurantes, tiendas y puntos de interés prácticos de ${parkName}.`
   },
   de: {
     parkFallback: 'diesem Park',
@@ -819,8 +819,8 @@ const PARK_ITEMS_SEO_COPY: Record<string, ParkItemsSeoCopy> = {
     title: (parkName: string): string => `${parkName}: Attraktionen, Shows, Restaurants und Shops`,
     shortTitle: (parkName: string): string => `${parkName}: Attraktionen und Shows`,
     description: (parkName: string, totalItems: number): string => totalItems > 0
-      ? `Entdecke die ${totalItems} gelisteten Orte in ${parkName}: Attraktionen, Shows, Restaurants, Shops und praktische Orte.`
-      : `Entdecke Attraktionen, Shows, Restaurants, Shops und praktische Orte in ${parkName}.`
+      ? `Entdecke die ${totalItems} gelisteten Sehenswürdigkeiten in ${parkName}: Attraktionen, Shows, Restaurants, Shops und praktische Sehenswürdigkeiten.`
+      : `Entdecke Attraktionen, Shows, Restaurants, Shops und praktische Sehenswürdigkeiten in ${parkName}.`
   },
   it: {
     parkFallback: 'questo parco',
@@ -828,8 +828,8 @@ const PARK_ITEMS_SEO_COPY: Record<string, ParkItemsSeoCopy> = {
     title: (parkName: string): string => `${parkName}: attrazioni, spettacoli, ristoranti e negozi`,
     shortTitle: (parkName: string): string => `${parkName}: attrazioni e spettacoli`,
     description: (parkName: string, totalItems: number): string => totalItems > 0
-      ? `Esplora i ${totalItems} luoghi elencati di ${parkName}: attrazioni, spettacoli, ristoranti, negozi e luoghi utili.`
-      : `Esplora attrazioni, spettacoli, ristoranti, negozi e luoghi utili di ${parkName}.`
+      ? `Esplora i ${totalItems} punti di interesse elencati di ${parkName}: attrazioni, spettacoli, ristoranti, negozi e punti di interesse utili.`
+      : `Esplora attrazioni, spettacoli, ristoranti, negozi e punti di interesse utili di ${parkName}.`
   },
   nl: {
     parkFallback: 'dit park',
@@ -837,8 +837,8 @@ const PARK_ITEMS_SEO_COPY: Record<string, ParkItemsSeoCopy> = {
     title: (parkName: string): string => `${parkName}: attracties, shows, restaurants en winkels`,
     shortTitle: (parkName: string): string => `${parkName}: attracties en shows`,
     description: (parkName: string, totalItems: number): string => totalItems > 0
-      ? `Ontdek de ${totalItems} vermelde plekken in ${parkName}: attracties, shows, restaurants, winkels en praktische plekken.`
-      : `Ontdek attracties, shows, restaurants, winkels en praktische plekken in ${parkName}.`
+      ? `Ontdek de ${totalItems} vermelde bezienswaardigheden in ${parkName}: attracties, shows, restaurants, winkels en praktische bezienswaardigheden.`
+      : `Ontdek attracties, shows, restaurants, winkels en praktische bezienswaardigheden in ${parkName}.`
   },
   pl: {
     parkFallback: 'tym parku',
@@ -846,8 +846,8 @@ const PARK_ITEMS_SEO_COPY: Record<string, ParkItemsSeoCopy> = {
     title: (parkName: string): string => `${parkName}: atrakcje, pokazy, restauracje i sklepy`,
     shortTitle: (parkName: string): string => `${parkName}: atrakcje i pokazy`,
     description: (parkName: string, totalItems: number): string => totalItems > 0
-      ? `Odkryj ${totalItems} miejsc w ${parkName}: atrakcje, pokazy, restauracje, sklepy i praktyczne miejsca.`
-      : `Przeglądaj atrakcje, pokazy, restauracje, sklepy i praktyczne miejsca w ${parkName}.`
+      ? `Odkryj ${totalItems} ciekawych miejsc w ${parkName}: atrakcje, pokazy, restauracje, sklepy i praktyczne ciekawe miejsca.`
+      : `Przeglądaj atrakcje, pokazy, restauracje, sklepy i praktyczne ciekawe miejsca w ${parkName}.`
   },
   pt: {
     parkFallback: 'este parque',
@@ -855,8 +855,8 @@ const PARK_ITEMS_SEO_COPY: Record<string, ParkItemsSeoCopy> = {
     title: (parkName: string): string => `${parkName}: atrações, espetáculos, restaurantes e lojas`,
     shortTitle: (parkName: string): string => `${parkName}: atrações e espetáculos`,
     description: (parkName: string, totalItems: number): string => totalItems > 0
-      ? `Explora os ${totalItems} locais listados de ${parkName}: atrações, espetáculos, restaurantes, lojas e locais práticos.`
-      : `Explora atrações, espetáculos, restaurantes, lojas e locais práticos de ${parkName}.`
+      ? `Explora os ${totalItems} pontos de interesse listados de ${parkName}: atrações, espetáculos, restaurantes, lojas e pontos de interesse práticos.`
+      : `Explora atrações, espetáculos, restaurantes, lojas e pontos de interesse práticos de ${parkName}.`
   }
 };
 
@@ -1095,8 +1095,8 @@ const PARK_ZONES_SEO_COPY: Record<string, ParkZonesSeoCopy> = {
     title: (parkName: string): string => `${parkName} themed zones`,
     description: (parkName: string, zoneCount: number, totalItems: number): string => {
       const zoneLabel: string = zoneCount > 0 ? `${zoneCount} themed zones` : 'the themed zones';
-      const itemLabel: string = totalItems > 0 ? ` with ${totalItems} listed places` : '';
-      return `Browse ${zoneLabel} of ${parkName}${itemLabel}: attractions, restaurants, shops and useful places.`;
+      const itemLabel: string = totalItems > 0 ? ` with ${totalItems} listed points of interest` : '';
+      return `Browse ${zoneLabel} of ${parkName}${itemLabel}: attractions, restaurants, shops and useful points of interest.`;
     }
   },
   fr: {
@@ -1105,7 +1105,7 @@ const PARK_ZONES_SEO_COPY: Record<string, ParkZonesSeoCopy> = {
     title: (parkName: string): string => `Zones de ${parkName}`,
     description: (parkName: string, zoneCount: number, totalItems: number): string => {
       const zoneLabel: string = zoneCount > 0 ? `${zoneCount} zones` : 'les zones';
-      const itemLabel: string = totalItems > 0 ? ` avec ${totalItems} lieux répertoriés` : '';
+      const itemLabel: string = totalItems > 0 ? ` avec ${totalItems} points d’intérêt répertoriés` : '';
       return `Découvre ${zoneLabel} de ${parkName}${itemLabel} : attractions, restaurants, boutiques et points utiles.`;
     }
   },
@@ -1115,8 +1115,8 @@ const PARK_ZONES_SEO_COPY: Record<string, ParkZonesSeoCopy> = {
     title: (parkName: string): string => `Zonas de ${parkName}`,
     description: (parkName: string, zoneCount: number, totalItems: number): string => {
       const zoneLabel: string = zoneCount > 0 ? `${zoneCount} zonas` : 'las zonas';
-      const itemLabel: string = totalItems > 0 ? ` con ${totalItems} lugares listados` : '';
-      return `Explora ${zoneLabel} de ${parkName}${itemLabel}: atracciones, restaurantes, tiendas y lugares útiles.`;
+      const itemLabel: string = totalItems > 0 ? ` con ${totalItems} puntos de interés listados` : '';
+      return `Explora ${zoneLabel} de ${parkName}${itemLabel}: atracciones, restaurantes, tiendas y puntos de interés útiles.`;
     }
   },
   de: {
@@ -1125,8 +1125,8 @@ const PARK_ZONES_SEO_COPY: Record<string, ParkZonesSeoCopy> = {
     title: (parkName: string): string => `Themenbereiche von ${parkName}`,
     description: (parkName: string, zoneCount: number, totalItems: number): string => {
       const zoneLabel: string = zoneCount > 0 ? `${zoneCount} Themenbereiche` : 'die Themenbereiche';
-      const itemLabel: string = totalItems > 0 ? ` mit ${totalItems} gelisteten Orten` : '';
-      return `Entdecke ${zoneLabel} von ${parkName}${itemLabel}: Attraktionen, Restaurants, Shops und praktische Orte.`;
+      const itemLabel: string = totalItems > 0 ? ` mit ${totalItems} gelisteten Sehenswürdigkeiten` : '';
+      return `Entdecke ${zoneLabel} von ${parkName}${itemLabel}: Attraktionen, Restaurants, Shops und praktische Sehenswürdigkeiten.`;
     }
   },
   it: {
@@ -1135,8 +1135,8 @@ const PARK_ZONES_SEO_COPY: Record<string, ParkZonesSeoCopy> = {
     title: (parkName: string): string => `Zone di ${parkName}`,
     description: (parkName: string, zoneCount: number, totalItems: number): string => {
       const zoneLabel: string = zoneCount > 0 ? `${zoneCount} zone` : 'le zone';
-      const itemLabel: string = totalItems > 0 ? ` con ${totalItems} luoghi elencati` : '';
-      return `Esplora ${zoneLabel} di ${parkName}${itemLabel}: attrazioni, ristoranti, negozi e luoghi utili.`;
+      const itemLabel: string = totalItems > 0 ? ` con ${totalItems} punti di interesse elencati` : '';
+      return `Esplora ${zoneLabel} di ${parkName}${itemLabel}: attrazioni, ristoranti, negozi e punti di interesse utili.`;
     }
   },
   nl: {
@@ -1145,8 +1145,8 @@ const PARK_ZONES_SEO_COPY: Record<string, ParkZonesSeoCopy> = {
     title: (parkName: string): string => `Zones van ${parkName}`,
     description: (parkName: string, zoneCount: number, totalItems: number): string => {
       const zoneLabel: string = zoneCount > 0 ? `${zoneCount} zones` : 'de zones';
-      const itemLabel: string = totalItems > 0 ? ` met ${totalItems} plekken` : '';
-      return `Bekijk ${zoneLabel} van ${parkName}${itemLabel}: attracties, restaurants, winkels en handige plekken.`;
+      const itemLabel: string = totalItems > 0 ? ` met ${totalItems} bezienswaardigheden` : '';
+      return `Bekijk ${zoneLabel} van ${parkName}${itemLabel}: attracties, restaurants, winkels en handige bezienswaardigheden.`;
     }
   },
   pl: {
@@ -1155,8 +1155,8 @@ const PARK_ZONES_SEO_COPY: Record<string, ParkZonesSeoCopy> = {
     title: (parkName: string): string => `Strefy parku ${parkName}`,
     description: (parkName: string, zoneCount: number, totalItems: number): string => {
       const zoneLabel: string = zoneCount > 0 ? `${zoneCount} stref` : 'strefy';
-      const itemLabel: string = totalItems > 0 ? ` z ${totalItems} miejscami` : '';
-      return `Przeglądaj ${zoneLabel} parku ${parkName}${itemLabel}: atrakcje, restauracje, sklepy i przydatne miejsca.`;
+      const itemLabel: string = totalItems > 0 ? ` z ${totalItems} ciekawymi miejscami` : '';
+      return `Przeglądaj ${zoneLabel} parku ${parkName}${itemLabel}: atrakcje, restauracje, sklepy i przydatne ciekawe miejsca.`;
     }
   },
   pt: {
@@ -1165,8 +1165,8 @@ const PARK_ZONES_SEO_COPY: Record<string, ParkZonesSeoCopy> = {
     title: (parkName: string): string => `Áreas de ${parkName}`,
     description: (parkName: string, zoneCount: number, totalItems: number): string => {
       const zoneLabel: string = zoneCount > 0 ? `${zoneCount} zonas` : 'as zonas';
-      const itemLabel: string = totalItems > 0 ? ` com ${totalItems} locais listados` : '';
-      return `Explora ${zoneLabel} de ${parkName}${itemLabel}: atrações, restaurantes, lojas e locais úteis.`;
+      const itemLabel: string = totalItems > 0 ? ` com ${totalItems} pontos de interesse listados` : '';
+      return `Explora ${zoneLabel} de ${parkName}${itemLabel}: atrações, restaurantes, lojas e pontos de interesse úteis.`;
     }
   }
 };
@@ -1177,7 +1177,7 @@ const PARK_ZONE_SEO_COPY: Record<string, ParkZoneSeoCopy> = {
     zoneFallback: 'this zone',
     title: (zoneName: string, parkName: string): string => `${zoneName} at ${parkName}`,
     description: (zoneName: string, parkName: string, totalItems: number): string => {
-      const itemLabel: string = totalItems > 0 ? `${totalItems} listed places` : 'attractions, restaurants and places';
+      const itemLabel: string = totalItems > 0 ? `${totalItems} listed points of interest` : 'attractions, restaurants and points of interest';
       return `Explore ${zoneName} at ${parkName}: ${itemLabel} in this park zone.`;
     }
   },
@@ -1186,7 +1186,7 @@ const PARK_ZONE_SEO_COPY: Record<string, ParkZoneSeoCopy> = {
     zoneFallback: 'cette zone',
     title: (zoneName: string, parkName: string): string => `${zoneName} à ${parkName}`,
     description: (zoneName: string, parkName: string, totalItems: number): string => {
-      const itemLabel: string = totalItems > 0 ? `${totalItems} lieux répertoriés` : 'attractions, restaurants et lieux';
+      const itemLabel: string = totalItems > 0 ? `${totalItems} points d’intérêt répertoriés` : 'attractions, restaurants et points d’intérêt';
       return `Explore ${zoneName} à ${parkName} : ${itemLabel} dans cette zone du parc.`;
     }
   },
@@ -1195,7 +1195,7 @@ const PARK_ZONE_SEO_COPY: Record<string, ParkZoneSeoCopy> = {
     zoneFallback: 'esta zona',
     title: (zoneName: string, parkName: string): string => `${zoneName} en ${parkName}`,
     description: (zoneName: string, parkName: string, totalItems: number): string => {
-      const itemLabel: string = totalItems > 0 ? `${totalItems} lugares listados` : 'atracciones, restaurantes y lugares';
+      const itemLabel: string = totalItems > 0 ? `${totalItems} puntos de interés listados` : 'atracciones, restaurantes y puntos de interés';
       return `Explora ${zoneName} en ${parkName}: ${itemLabel} dentro de esta zona del parque.`;
     }
   },
@@ -1204,7 +1204,7 @@ const PARK_ZONE_SEO_COPY: Record<string, ParkZoneSeoCopy> = {
     zoneFallback: 'diesem Bereich',
     title: (zoneName: string, parkName: string): string => `${zoneName} in ${parkName}`,
     description: (zoneName: string, parkName: string, totalItems: number): string => {
-      const itemLabel: string = totalItems > 0 ? `${totalItems} gelistete Orte` : 'Attraktionen, Restaurants und Orte';
+      const itemLabel: string = totalItems > 0 ? `${totalItems} gelistete Sehenswürdigkeiten` : 'Attraktionen, Restaurants und Sehenswürdigkeiten';
       return `Entdecke ${zoneName} in ${parkName}: ${itemLabel} in diesem Parkbereich.`;
     }
   },
@@ -1213,7 +1213,7 @@ const PARK_ZONE_SEO_COPY: Record<string, ParkZoneSeoCopy> = {
     zoneFallback: 'questa zona',
     title: (zoneName: string, parkName: string): string => `${zoneName} a ${parkName}`,
     description: (zoneName: string, parkName: string, totalItems: number): string => {
-      const itemLabel: string = totalItems > 0 ? `${totalItems} luoghi elencati` : 'attrazioni, ristoranti e luoghi';
+      const itemLabel: string = totalItems > 0 ? `${totalItems} punti di interesse elencati` : 'attrazioni, ristoranti e punti di interesse';
       return `Esplora ${zoneName} a ${parkName}: ${itemLabel} in questa zona del parco.`;
     }
   },
@@ -1222,7 +1222,7 @@ const PARK_ZONE_SEO_COPY: Record<string, ParkZoneSeoCopy> = {
     zoneFallback: 'deze zone',
     title: (zoneName: string, parkName: string): string => `${zoneName} bij ${parkName}`,
     description: (zoneName: string, parkName: string, totalItems: number): string => {
-      const itemLabel: string = totalItems > 0 ? `${totalItems} plekken` : 'attracties, restaurants en plekken';
+      const itemLabel: string = totalItems > 0 ? `${totalItems} bezienswaardigheden` : 'attracties, restaurants en bezienswaardigheden';
       return `Bekijk ${zoneName} in ${parkName}: ${itemLabel} in deze parkzone.`;
     }
   },
@@ -1231,7 +1231,7 @@ const PARK_ZONE_SEO_COPY: Record<string, ParkZoneSeoCopy> = {
     zoneFallback: 'tej strefie',
     title: (zoneName: string, parkName: string): string => `${zoneName} w ${parkName}`,
     description: (zoneName: string, parkName: string, totalItems: number): string => {
-      const itemLabel: string = totalItems > 0 ? `${totalItems} miejsc` : 'atrakcje, restauracje i miejsca';
+      const itemLabel: string = totalItems > 0 ? `${totalItems} ciekawych miejsc` : 'atrakcje, restauracje i ciekawe miejsca';
       return `Przeglądaj ${zoneName} w ${parkName}: ${itemLabel} w tej strefie parku.`;
     }
   },
@@ -1240,7 +1240,7 @@ const PARK_ZONE_SEO_COPY: Record<string, ParkZoneSeoCopy> = {
     zoneFallback: 'esta zona',
     title: (zoneName: string, parkName: string): string => `${zoneName} em ${parkName}`,
     description: (zoneName: string, parkName: string, totalItems: number): string => {
-      const itemLabel: string = totalItems > 0 ? `${totalItems} locais listados` : 'atrações, restaurantes e locais';
+      const itemLabel: string = totalItems > 0 ? `${totalItems} pontos de interesse listados` : 'atrações, restaurantes e pontos de interesse';
       return `Explora ${zoneName} em ${parkName}: ${itemLabel} nesta zona do parque.`;
     }
   }
@@ -1736,7 +1736,7 @@ const STANDALONE_ATTRACTION_SEO_COPY: Record<string, StandaloneAttractionSeoCopy
 const VIDEO_DETAIL_SEO_COPY: Record<string, VideoDetailSeoCopy> = {
   en: {
     parkFallback: 'Park',
-    itemFallback: 'Item',
+    itemFallback: 'Point of interest',
     videoFallback: 'Video',
     parkTitle: (videoTitle: string, parkName: string): string => `Video: ${videoTitle} at ${parkName}`,
     itemTitle: (videoTitle: string, itemName: string, parkName: string): string => `Video: ${videoTitle} for ${itemName} at ${parkName}`,
@@ -1745,7 +1745,7 @@ const VIDEO_DETAIL_SEO_COPY: Record<string, VideoDetailSeoCopy> = {
   },
   fr: {
     parkFallback: 'Parc',
-    itemFallback: 'Lieu',
+    itemFallback: 'Point d’intérêt',
     videoFallback: 'Vidéo',
     parkTitle: (videoTitle: string, parkName: string): string => `Vidéo : ${videoTitle} à ${parkName}`,
     itemTitle: (videoTitle: string, itemName: string, parkName: string): string => `Vidéo : ${videoTitle} pour ${itemName} à ${parkName}`,
@@ -1754,7 +1754,7 @@ const VIDEO_DETAIL_SEO_COPY: Record<string, VideoDetailSeoCopy> = {
   },
   es: {
     parkFallback: 'Parque',
-    itemFallback: 'Lugar',
+    itemFallback: 'Punto de interés',
     videoFallback: 'Vídeo',
     parkTitle: (videoTitle: string, parkName: string): string => `Vídeo de ${videoTitle} en ${parkName}`,
     itemTitle: (videoTitle: string, itemName: string, parkName: string): string => `Vídeo de ${videoTitle} para ${itemName} en ${parkName}`,
@@ -1763,7 +1763,7 @@ const VIDEO_DETAIL_SEO_COPY: Record<string, VideoDetailSeoCopy> = {
   },
   de: {
     parkFallback: 'Park',
-    itemFallback: 'Ort',
+    itemFallback: 'Sehenswürdigkeit',
     videoFallback: 'Video',
     parkTitle: (videoTitle: string, parkName: string): string => `Parkvideo ${videoTitle} von ${parkName}`,
     itemTitle: (videoTitle: string, itemName: string, parkName: string): string => `Video ${videoTitle} zu ${itemName} in ${parkName}`,
@@ -1772,7 +1772,7 @@ const VIDEO_DETAIL_SEO_COPY: Record<string, VideoDetailSeoCopy> = {
   },
   it: {
     parkFallback: 'Parco',
-    itemFallback: 'Luogo',
+    itemFallback: 'Punto di interesse',
     videoFallback: 'Video',
     parkTitle: (videoTitle: string, parkName: string): string => `Video ${videoTitle} di ${parkName}`,
     itemTitle: (videoTitle: string, itemName: string, parkName: string): string => `Video ${videoTitle} per ${itemName} a ${parkName}`,
@@ -1781,7 +1781,7 @@ const VIDEO_DETAIL_SEO_COPY: Record<string, VideoDetailSeoCopy> = {
   },
   pl: {
     parkFallback: 'Park',
-    itemFallback: 'Miejsce',
+    itemFallback: 'Ciekawe miejsce',
     videoFallback: 'Wideo',
     parkTitle: (videoTitle: string, parkName: string): string => `Wideo: ${videoTitle} z ${parkName}`,
     itemTitle: (videoTitle: string, itemName: string, parkName: string): string => `Wideo: ${videoTitle} dla ${itemName} w ${parkName}`,
@@ -1790,7 +1790,7 @@ const VIDEO_DETAIL_SEO_COPY: Record<string, VideoDetailSeoCopy> = {
   },
   nl: {
     parkFallback: 'Park',
-    itemFallback: 'Plek',
+    itemFallback: 'Bezienswaardigheid',
     videoFallback: 'Video',
     parkTitle: (videoTitle: string, parkName: string): string => `Videobeeld: ${videoTitle} van ${parkName}`,
     itemTitle: (videoTitle: string, itemName: string, parkName: string): string => `Videobeeld: ${videoTitle} voor ${itemName} in ${parkName}`,
@@ -1799,7 +1799,7 @@ const VIDEO_DETAIL_SEO_COPY: Record<string, VideoDetailSeoCopy> = {
   },
   pt: {
     parkFallback: 'Parque',
-    itemFallback: 'Local',
+    itemFallback: 'Ponto de interesse',
     videoFallback: 'Vídeo',
     parkTitle: (videoTitle: string, parkName: string): string => `Vídeo sobre ${videoTitle} em ${parkName}`,
     itemTitle: (videoTitle: string, itemName: string, parkName: string): string => `Vídeo sobre ${videoTitle} para ${itemName} em ${parkName}`,
@@ -4291,14 +4291,14 @@ export class SeoService {
 
   private resolveParkItemsBreadcrumbLabel(language: string, parkLabel: string): string {
     const labels: Record<string, string> = {
-      fr: `Lieux de ${parkLabel}`,
-      en: `Places at ${parkLabel}`,
-      es: `Lugares de ${parkLabel}`,
-      de: `Orte in ${parkLabel}`,
-      it: `Luoghi di ${parkLabel}`,
-      nl: `Plekken in ${parkLabel}`,
-      pl: `Miejsca w ${parkLabel}`,
-      pt: `Locais de ${parkLabel}`
+      fr: `Points d’intérêt de ${parkLabel}`,
+      en: `Points of interest at ${parkLabel}`,
+      es: `Puntos de interés de ${parkLabel}`,
+      de: `Sehenswürdigkeiten in ${parkLabel}`,
+      it: `Punti di interesse di ${parkLabel}`,
+      nl: `Bezienswaardigheden in ${parkLabel}`,
+      pl: `Ciekawe miejsca w ${parkLabel}`,
+      pt: `Pontos de interesse de ${parkLabel}`
     };
 
     return labels[language] ?? labels['en'];

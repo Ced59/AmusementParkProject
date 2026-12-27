@@ -30,7 +30,8 @@ describe('ParkDetailGlanceComponent', () => {
           closedToday: 'Fermé aujourd’hui',
           weeklyTitle: 'Horaires habituels',
           loading: 'Chargement des horaires',
-          notDefined: 'Horaires non renseignés'
+          notDefined: 'Horaires non renseignés',
+          nextOpening: 'Prochaine ouverture le {{date}} · {{hours}}'
         }
       },
       parkWeather: {
@@ -137,6 +138,99 @@ describe('ParkDetailGlanceComponent', () => {
     const text: string = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Horaires habituels');
     expect(text).not.toContain('Horaires non renseignés');
+  });
+
+  function addDaysToLocalDate(localDate: string, days: number): string {
+    const parts: string[] = localDate.split('-');
+    const date: Date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]) + days));
+    return date.toISOString().slice(0, 10);
+  }
+
+  function futureOpenDay(localDate: string): ParkOpeningHoursCalendar['days'][number] {
+    return {
+      localDate,
+      isClosed: false,
+      isDefined: true,
+      sourceKind: 'Rule',
+      timeRanges: [{ opensAt: '10:00', closesAt: '18:00', closesNextDay: false, lastAdmissionNextDay: false }]
+    };
+  }
+
+  function calendarWithDays(days: ParkOpeningHoursCalendar['days'], weeklyRules?: ParkOpeningHoursCalendar['weeklyRules']): ParkOpeningHoursCalendar {
+    return {
+      parkId: 'park-1',
+      timeZoneId: 'Europe/Paris',
+      updatedAtUtc: '2026-12-17T00:00:00Z',
+      fromDate: days[0]?.localDate ?? '2026-12-17',
+      toDate: days[days.length - 1]?.localDate ?? '2026-12-17',
+      days,
+      weeklyRules
+    };
+  }
+
+  it('announces the next dated opening when today is not defined but a future open day exists', () => {
+    const futureDate: string = addDaysToLocalDate(todayLocalDate(), 30);
+    component.park = createPark(true);
+    component.openingHours = calendarWithDays([futureOpenDay(futureDate)]);
+    fixture.detectChanges();
+
+    const text: string = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    const expectedDate: string = new Intl.DateTimeFormat('fr', {
+      day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
+    }).format(new Date(`${futureDate}T00:00:00Z`));
+    expect(text).toContain(`Prochaine ouverture le ${expectedDate} · 10:00 - 18:00`);
+    expect(text).not.toContain('Horaires non renseignés');
+  });
+
+  it('keeps the not-provided label when future days exist but none of them is an open day', () => {
+    const futureDate: string = addDaysToLocalDate(todayLocalDate(), 30);
+    component.park = createPark(true);
+    component.openingHours = calendarWithDays([{
+      localDate: futureDate,
+      isClosed: true,
+      isDefined: true,
+      sourceKind: 'Rule',
+      timeRanges: []
+    }]);
+    fixture.detectChanges();
+
+    const text: string = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Horaires non renseignés');
+    expect(text).not.toContain('Prochaine ouverture');
+  });
+
+  it('keeps the closed-today label when today is defined as closed, even with a future opening', () => {
+    const localDate: string = todayLocalDate();
+    component.park = createPark(true);
+    component.openingHours = calendarWithDays([
+      {
+        localDate,
+        isClosed: true,
+        isDefined: true,
+        sourceKind: 'Rule',
+        timeRanges: []
+      },
+      futureOpenDay(addDaysToLocalDate(localDate, 7))
+    ]);
+    fixture.detectChanges();
+
+    const text: string = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Fermé aujourd’hui');
+    expect(text).not.toContain('Prochaine ouverture');
+  });
+
+  it('prefers a dated future opening over the generic weekly label', () => {
+    const futureDate: string = addDaysToLocalDate(todayLocalDate(), 14);
+    component.park = createPark(true);
+    component.openingHours = calendarWithDays([futureOpenDay(futureDate)], [{
+      id: 'usual', daysOfWeek: ['Thursday'], isClosed: false, sortOrder: 1,
+      timeRanges: [{ opensAt: '11:00', closesAt: '19:00', closesNextDay: false, lastAdmissionNextDay: false }]
+    }]);
+    fixture.detectChanges();
+
+    const text: string = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Prochaine ouverture le');
+    expect(text).not.toContain('Horaires habituels');
   });
 
   it('keeps the tiles readable without horizontal overflow at mobile, tablet and desktop widths', async () => {

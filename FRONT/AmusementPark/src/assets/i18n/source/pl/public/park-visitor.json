@@ -3,10 +3,10 @@
     "summary": {
       "badge": "Zawartość parku",
       "title": "Odkryj, co oferuje ten park",
-      "subtitle": "Wybierz kategorię, aby szybko znaleźć atrakcje, restauracje i miejsca w parku.",
-      "viewAllItems": "Miejsca w parku",
-      "totalItems": "Miejsca do odkrycia",
-      "unassignedItems": "Miejsca bez strefy"
+      "subtitle": "Wybierz kategorię, aby szybko znaleźć atrakcje, restauracje i ciekawe miejsca w parku.",
+      "viewAllItems": "Ciekawe miejsca w parku",
+      "totalItems": "Ciekawe miejsca do odkrycia",
+      "unassignedItems": "Ciekawe miejsca bez strefy"
     }
   }
 }

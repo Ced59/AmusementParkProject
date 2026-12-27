@@ -6099,7 +6099,7 @@
       "LOGO": "Logo",
       "AVATAR": "Avatar",
       "PARK": "Parkfoto",
-      "PARK_ITEM": "Foto van plek",
+      "PARK_ITEM": "Foto van bezienswaardigheid",
       "OPERATOR": "Exploitantfoto",
       "MANUFACTURER": "Bouwerfoto",
       "FOUNDER": "Oprichterfoto",
@@ -6994,7 +6994,7 @@
       "park": "Park",
       "attractions": "Attracties",
       "everywhere": "Alles",
-      "parkItems": "Attracties, shows en plekken",
+      "parkItems": "Attracties, shows en bezienswaardigheden",
       "attractionsWithStandalone": "Attracties + losse",
       "standaloneAttractions": "Alleen losse attracties",
       "operators": "Exploitanten",
@@ -7113,7 +7113,7 @@
       "errorTitle": "Zoeken mislukt",
       "errorMessage": "De zoekresultaten konden niet worden geladen.",
       "emptyTitle": "Geen resultaat gevonden",
-      "emptyMessage": "Er past momenteel geen park of plek bij je zoekopdracht.",
+      "emptyMessage": "Er past momenteel geen park of bezienswaardigheid bij je zoekopdracht.",
       "hintTitle": "Start je zoekopdracht",
       "hintMessage": "Typ de naam van een park of attractie, of kies een categorie om te beginnen.",
       "openResult": "Openen",
@@ -7196,10 +7196,10 @@
   },
   "parkExplorer": {
     "headerChip": "Parkverkenning",
-    "subtitle": "Verken het park via de zones en de belangrijkste categorieën plekken die het bevat.",
+    "subtitle": "Verken het park via de zones en de belangrijkste categorieën bezienswaardigheden die het bevat.",
     "overviewTitle": "Hele park",
-    "unassignedTitle": "Plekken zonder zone",
-    "totalItems": "{{count}} plek(ken)",
+    "unassignedTitle": "Bezienswaardigheden zonder zone",
+    "totalItems": "{{count}} bezienswaardigheden",
     "byCategory": "Per categorie",
     "byType": "Per type",
     "loading": "Verkenning wordt geladen...",
@@ -7653,7 +7653,7 @@
   "parkItems": {
     "actions": {
       "viewDetails": "Pagina bekijken",
-      "backToItems": "Terug naar plekken in het park",
+      "backToItems": "Terug naar bezienswaardigheden in het park",
       "backToPark": "Terug naar het park",
       "videos": "Video's",
       "history": "Geschiedenis"
@@ -7675,18 +7675,18 @@
     },
     "list": {
       "subtitle": "Ontdek de attracties, shows, restaurants, winkels en services van dit park en open elke detailpagina.",
-      "loadingTitle": "Plekken om te ontdekken laden",
-      "loadingMessage": "De attracties, shows en plekken van het park worden geladen.",
+      "loadingTitle": "Bezienswaardigheden om te ontdekken laden",
+      "loadingMessage": "De attracties, shows en bezienswaardigheden van het park worden geladen.",
       "errorTitle": "Kan parkplekken niet laden",
-      "errorMessage": "De plekken om te ontdekken in dit park konden niet worden geladen.",
+      "errorMessage": "De bezienswaardigheden om te ontdekken in dit park konden niet worden geladen.",
       "emptyTitle": "Nog niets te ontdekken",
-      "emptyMessage": "Er is momenteel geen openbare attractie, show of plek beschikbaar voor dit park.",
-      "emptyFilteredTitle": "Geen passende plek",
-      "emptyFilteredMessage": "Maak je filters ruimer of reset ze om meer plekken te zien.",
+      "emptyMessage": "Er is momenteel geen openbare attractie, show of bezienswaardigheid beschikbaar voor dit park.",
+      "emptyFilteredTitle": "Geen passende bezienswaardigheid",
+      "emptyFilteredMessage": "Maak je filters ruimer of reset ze om meer bezienswaardigheden te zien.",
       "filteredResults": "Gefilterde resultaten",
-      "resultsCount": "Weergave {{start}} tot {{end}} van {{total}} plek(ken)",
+      "resultsCount": "Weergave {{start}} tot {{end}} van {{total}} bezienswaardigheden",
       "backToPark": "Terug naar {{name}}",
-      "titleWithPark": "Plekken in {{name}}"
+      "titleWithPark": "Bezienswaardigheden in {{name}}"
     },
     "detail": {
       "loadingTitle": "Pagina laden",
@@ -7705,7 +7705,7 @@
       "locationKicker": "Locatie",
       "locationTitle": "Locatie in het park",
       "preciseLocationSubtitle": "Er zijn precieze punten beschikbaar, dus de kaart toont deze specifieke locaties.",
-      "generalLocationSubtitle": "Er is geen specifieke locatie ingevuld: de kaart toont alleen de algemene locatie van deze plek.",
+      "generalLocationSubtitle": "Er is geen specifieke locatie ingevuld: de kaart toont alleen de algemene locatie van deze bezienswaardigheid.",
       "preciseLocationBadge": "Exact punt",
       "generalLocationBadge": "Algemene locatie",
       "relatedKicker": "Ook ontdekken",
@@ -7719,7 +7719,7 @@
       "navigationTitle": "Navigatie",
       "locationSubtitle": "Selecteer een punt om het op de kaart te markeren of een route via de marker te openen.",
       "showLocationOnMap": "Toon op kaart",
-      "noGeolocationMessage": "Geen geolocatie voor deze plek"
+      "noGeolocationMessage": "Geen geolocatie voor deze bezienswaardigheid"
     },
     "fields": {
       "category": "Categorie",
@@ -7857,13 +7857,13 @@
       }
     },
     "imagesPage": {
-      "kicker": "Galerij van de plek",
+      "kicker": "Galerij van de bezienswaardigheid",
       "title": "Afbeeldingen van {{name}}",
       "subtitle": "Ontdek afbeeldingen van {{name}} in {{park}}: details, sfeer, standpunten en geolokaliseerde foto's wanneer beschikbaar.",
       "loadingTitle": "Afbeeldingen laden",
-      "loadingMessage": "De galerij van deze plek wordt voorbereid.",
+      "loadingMessage": "De galerij van deze bezienswaardigheid wordt voorbereid.",
       "errorTitle": "Afbeeldingen niet beschikbaar",
-      "errorMessage": "De beelden van deze plek kunnen momenteel niet worden geladen.",
+      "errorMessage": "De beelden van deze bezienswaardigheid kunnen momenteel niet worden geladen.",
       "backToItem": "Terug naar {{name}}",
       "backToItems": "Meer ontdekken in {{name}}",
       "backToPark": "Terug naar {{name}}",
@@ -7886,9 +7886,9 @@
     "zoneFocus": {
       "badge": "Parkzone",
       "overviewBadge": "Live kaart",
-      "overviewDescription": "Bekijk de momenteel getoonde plekken voor {{park}} volgens de actieve filters.",
-      "zoneFallbackDescription": "Deze zone groepeert de plekken die nu worden getoond. Gebruik filters om de selectie te verfijnen.",
-      "totalItems": "Plekken in zone",
+      "overviewDescription": "Bekijk de momenteel getoonde bezienswaardigheden voor {{park}} volgens de actieve filters.",
+      "zoneFallbackDescription": "Deze zone groepeert de bezienswaardigheden die nu worden getoond. Gebruik filters om de selectie te verfijnen.",
+      "totalItems": "Bezienswaardigheden in zone",
       "totalItemsHint": "Te ontdekken",
       "displayedItems": "Getoond",
       "displayedItemsHint": "Na filters",
@@ -7896,7 +7896,7 @@
       "mapMarkersHint": "Geolokaliseerd",
       "mapPanelTitle": "Kaartpunten",
       "mapPanelHeading": "Realtime gefilterde kaart",
-      "mapPanelText": "De kaart volgt de huidige selectie: zone, categorie, type en zoekopdracht. De aangepaste markers blijven afgestemd op het exacte type plek.",
+      "mapPanelText": "De kaart volgt de huidige selectie: zone, categorie, type en zoekopdracht. De aangepaste markers blijven afgestemd op het exacte type bezienswaardigheid.",
       "zoneMapHeading": "Kaart zone {{name}}",
       "parkMapHeading": "Kaart {{name}}",
       "allMapItems": "Alles"
@@ -7911,17 +7911,17 @@
       "unknown": "Onbekend"
     },
     "unlocated": {
-      "title": "{{count}} plek(ken) buiten kaart",
+      "title": "{{count}} bezienswaardigheden buiten de kaart",
       "subtitle": "Ze zijn niet geolokaliseerd, maar je kunt ze hier openen."
     },
     "videosPage": {
-      "kicker": "Video's van de plek",
+      "kicker": "Video's van de bezienswaardigheid",
       "title": "Video's van {{name}}",
       "subtitle": "Bekijk video's van {{name}} in {{park}}: onrides, offrides, reviews en officiële media.",
       "loadingTitle": "Video's laden",
-      "loadingMessage": "De video's van deze plek worden voorbereid.",
+      "loadingMessage": "De video's van deze bezienswaardigheid worden voorbereid.",
       "errorTitle": "Video's niet beschikbaar",
-      "errorMessage": "De video's van deze plek kunnen momenteel niet worden geladen.",
+      "errorMessage": "De video's van deze bezienswaardigheid kunnen momenteel niet worden geladen.",
       "backToItem": "Terug naar {{name}}",
       "backToItems": "Meer ontdekken in {{name}}",
       "backToPark": "Terug naar {{name}}",
@@ -8027,6 +8027,7 @@
       "viewAll": "Bekijk alle data en tijden",
       "loading": "Tijden laden",
       "notDefined": "Openingstijden niet vermeld",
+      "nextOpening": "Volgende opening op {{date}} · {{hours}}",
       "weeklyTitle": "Gebruikelijke openingstijden",
       "weeklyHint": "De gebruikelijke tijden kunnen op bepaalde datums afwijken.",
       "viewSource": "Bron van de openingstijden bekijken"
@@ -8210,10 +8211,10 @@
     "summary": {
       "badge": "Parkinhoud",
       "title": "Ontdek wat dit park biedt",
-      "subtitle": "Kies een categorie om attracties, restaurants en plekken in dit park snel te vinden.",
-      "viewAllItems": "Plekken in het park",
-      "totalItems": "Plekken om te ontdekken",
-      "unassignedItems": "Plekken zonder zone"
+      "subtitle": "Kies een categorie om attracties, restaurants en bezienswaardigheden in dit park snel te vinden.",
+      "viewAllItems": "Bezienswaardigheden in het park",
+      "totalItems": "Bezienswaardigheden om te ontdekken",
+      "unassignedItems": "Bezienswaardigheden zonder zone"
     }
   },
   "parkWeather": {
@@ -8386,10 +8387,10 @@
       "zones": {
         "badge": "Parkzones",
         "title": "Zones en lands",
-        "subtitle": "Vind snel de attracties, shows en plekken die bij elke parkzone horen.",
+        "subtitle": "Vind snel de attracties, shows en bezienswaardigheden die bij elke parkzone horen.",
         "visible": "Zichtbaar",
         "hidden": "Verborgen",
-        "open": "Plekken in de zone bekijken",
+        "open": "Bezienswaardigheden in de zone bekijken",
         "noDescription": "Er is nog geen beschrijving beschikbaar voor deze zone.",
         "slug": "Slug",
         "sortOrder": "Volgorde",
@@ -8399,12 +8400,12 @@
         "zones": "Zones"
       },
       "itemsMap": {
-        "badge": "Plekken in het park",
-        "title": "Kaart met plekken in het park",
+        "badge": "Bezienswaardigheden in het park",
+        "title": "Kaart met bezienswaardigheden in het park",
         "subtitle": "Vind geolokaliseerde attracties, shows, restaurants, winkels en andere aandachtspunten in dit park en filter de kaart op zone of categorie.",
         "categoriesTitle": "Categorieën",
-        "emptyTitle": "Geen geolokaliseerde plek",
-        "emptyMessage": "Geen geolokaliseerde plek past momenteel bij de gekozen filters."
+        "emptyTitle": "Geen geolokaliseerde bezienswaardigheid",
+        "emptyMessage": "Geen geolokaliseerde bezienswaardigheid past momenteel bij de gekozen filters."
       },
       "comingSoon": {
         "badge": "Binnenkort",
@@ -8532,7 +8533,7 @@
     "photos": {
       "kicker": "Foto’s",
       "title": "Foto’s",
-      "subtitle": "Algemene parkfoto's en beelden van attracties en plekken, filterbaar op type.",
+      "subtitle": "Algemene parkfoto's en beelden van attracties en bezienswaardigheden, filterbaar op type.",
       "current": "Huidig",
       "openItem": "Detailpagina van {{name}} openen",
       "categories": {
@@ -8584,20 +8585,20 @@
       "tabs": {
         "label": "Bronnen van parkbeelden",
         "park": "Parkfoto's",
-        "items": "Foto's van plekken"
+        "items": "Foto's van bezienswaardigheden"
       },
-      "loadingItemsTitle": "Foto's van plekken laden",
-      "loadingItemsMessage": "De foto's van plekken in {{name}} worden geladen.",
+      "loadingItemsTitle": "Foto's van bezienswaardigheden laden",
+      "loadingItemsMessage": "De foto's van bezienswaardigheden in {{name}} worden geladen.",
       "loadMore": "Meer afbeeldingen laden",
       "loadingMore": "Laden…",
       "emptyTitle": "Geen gepubliceerde afbeeldingen",
       "emptyMessage": "Er zijn nog geen gepubliceerde afbeeldingen beschikbaar voor {{name}}.",
-      "emptyItemsMessage": "Er zijn nog geen gepubliceerde foto's van plekken beschikbaar voor {{name}}."
+      "emptyItemsMessage": "Er zijn nog geen gepubliceerde foto's van bezienswaardigheden beschikbaar voor {{name}}."
     },
     "mapPage": {
       "kicker": "Parkkaart",
       "title": "Kaart van {{name}}",
-      "subtitle": "Verken de locaties van {{name}} op de interactieve kaart of bekijk de beschikbare officiële parkplattegronden.",
+      "subtitle": "Verken de bezienswaardigheden van {{name}} op de interactieve kaart of bekijk de beschikbare officiële parkplattegronden.",
       "loadingTitle": "Kaart laden",
       "loadingMessage": "De parkmarkeringen worden voorbereid.",
       "errorTitle": "Kaart niet beschikbaar",
@@ -8626,7 +8627,7 @@
     "zones": {
       "badge": "Parkzones",
       "title": "Zones van {{park}}",
-      "subtitle": "{{count}} zone(s) met {{total}} openbare plek(ken) om te ontdekken.",
+      "subtitle": "{{count}} zone(s) met {{total}} openbare bezienswaardigheden om te ontdekken.",
       "loadingTitle": "Zones laden",
       "loadingMessage": "De parkzones worden geladen.",
       "errorTitle": "Zones kunnen niet worden geladen",
@@ -8651,16 +8652,16 @@
       "errorMessage": "De parkzone kon niet worden geladen.",
       "emptyTitle": "Zone niet beschikbaar",
       "emptyMessage": "De gevraagde zone is niet beschikbaar.",
-      "totalItems": "Plekken",
+      "totalItems": "Bezienswaardigheden",
       "totalItemsHint": "Te ontdekken",
       "mapMarkers": "Markeringen",
       "mapMarkersHint": "Geolokaliseerd",
       "mapBadge": "Zonekaart",
-      "mapTitle": "Geolokaliseerde plekken",
+      "mapTitle": "Geolokaliseerde bezienswaardigheden",
       "itemsBadge": "Te ontdekken",
-      "itemsTitle": "Plekken om te ontdekken in deze zone",
-      "emptyItemsTitle": "Geen plek in deze zone",
-      "emptyItemsMessage": "Er is momenteel geen openbare plek aan deze zone gekoppeld."
+      "itemsTitle": "Bezienswaardigheden om te ontdekken in deze zone",
+      "emptyItemsTitle": "Geen bezienswaardigheid in deze zone",
+      "emptyItemsMessage": "Er is momenteel geen openbare bezienswaardigheid aan deze zone gekoppeld."
     },
     "statusFilters": {
       "label": "Levenscyclusfase",
@@ -8681,11 +8682,11 @@
       },
       "closedDefinitively": {
         "title": "Definitief gesloten park",
-        "body": "Deze pagina bewaart de geschiedenis van het park, de locaties en eerdere bezoeken."
+        "body": "Deze pagina bewaart de geschiedenis van het park, de bezienswaardigheden en eerdere bezoeken."
       },
       "cancelled": {
         "title": "Geannuleerd project",
-        "body": "Deze pagina documenteert een stopgezet project; de aangekondigde locaties vormen geen bezoekbaar park."
+        "body": "Deze pagina documenteert een stopgezet project; de aangekondigde bezienswaardigheden vormen geen bezoekbaar park."
       }
     },
     "closedFilters": {
@@ -8718,11 +8719,11 @@
       "loadingTitle": "Video's laden",
       "loadingMessage": "Parkvideo's worden voorbereid.",
       "loadingItemsTitle": "Plekvideo's laden",
-      "loadingItemsMessage": "Video's van plekken in {{name}} worden voorbereid.",
+      "loadingItemsMessage": "Video's van bezienswaardigheden in {{name}} worden voorbereid.",
       "tabs": {
         "label": "Videosecties",
         "park": "Park",
-        "items": "Plekken in het park"
+        "items": "Bezienswaardigheden in het park"
       },
       "errorTitle": "Video's niet beschikbaar",
       "errorMessage": "De video's van dit park kunnen momenteel niet worden geladen.",
@@ -8733,16 +8734,16 @@
   },
   "publicCounts": {
     "place": {
-      "one": "Plek om te ontdekken",
-      "few": "Plekken om te ontdekken",
-      "many": "Plekken om te ontdekken",
-      "other": "Plekken om te ontdekken"
+      "one": "Bezienswaardigheid om te ontdekken",
+      "few": "Bezienswaardigheden om te ontdekken",
+      "many": "Bezienswaardigheden om te ontdekken",
+      "other": "Bezienswaardigheden om te ontdekken"
     },
     "placeWithCount": {
-      "one": "{{count}} plek",
-      "few": "{{count}} plekken",
-      "many": "{{count}} plekken",
-      "other": "{{count}} plekken"
+      "one": "{{count}} bezienswaardigheid",
+      "few": "{{count}} bezienswaardigheden",
+      "many": "{{count}} bezienswaardigheden",
+      "other": "{{count}} bezienswaardigheden"
     },
     "rollerCoaster": {
       "one": "Achtbaan",
@@ -8781,10 +8782,10 @@
       "other": "{{count}} parken op de kaart"
     },
     "placeOnMap": {
-      "one": "{{count}} locatie op de kaart",
-      "few": "{{count}} locaties op de kaart",
-      "many": "{{count}} locaties op de kaart",
-      "other": "{{count}} locaties op de kaart"
+      "one": "{{count}} bezienswaardigheid op de kaart",
+      "few": "{{count}} bezienswaardigheden op de kaart",
+      "many": "{{count}} bezienswaardigheden op de kaart",
+      "other": "{{count}} bezienswaardigheden op de kaart"
     },
     "standaloneAttractionOnMap": {
       "one": "{{count}} losstaande attractie op de kaart",
@@ -8799,16 +8800,16 @@
       "other": "{{count}} resultaten"
     },
     "unlocatedPlace": {
-      "one": "{{count}} plek buiten de kaart",
-      "few": "{{count}} plekken buiten de kaart",
-      "many": "{{count}} plekken buiten de kaart",
-      "other": "{{count}} plekken buiten de kaart"
+      "one": "{{count}} bezienswaardigheid buiten de kaart",
+      "few": "{{count}} bezienswaardigheden buiten de kaart",
+      "many": "{{count}} bezienswaardigheden buiten de kaart",
+      "other": "{{count}} bezienswaardigheden buiten de kaart"
     },
     "resultRange": {
-      "one": "Weergave {{start}} tot {{end}} van {{total}} plek",
-      "few": "Weergave {{start}} tot {{end}} van {{total}} plekken",
-      "many": "Weergave {{start}} tot {{end}} van {{total}} plekken",
-      "other": "Weergave {{start}} tot {{end}} van {{total}} plekken"
+      "one": "Weergave {{start}} tot {{end}} van {{total}} bezienswaardigheid",
+      "few": "Weergave {{start}} tot {{end}} van {{total}} bezienswaardigheden",
+      "many": "Weergave {{start}} tot {{end}} van {{total}} bezienswaardigheden",
+      "other": "Weergave {{start}} tot {{end}} van {{total}} bezienswaardigheden"
     },
     "rating": {
       "one": "{{count}} beoordeling",
@@ -8957,28 +8958,28 @@
       },
       "messages": {
         "noEvidence": {
-          "one": "Nog geen unieke bijdrager heeft deze plek beoordeeld. Een gemiddelde of positie geldt daarom niet als gevestigd.",
-          "other": "Nog geen unieke bijdrager heeft deze plek beoordeeld. Een gemiddelde of positie geldt daarom niet als gevestigd."
+          "one": "Nog geen unieke bijdrager heeft deze bezienswaardigheid beoordeeld. Een gemiddelde of positie geldt daarom niet als gevestigd.",
+          "other": "Nog geen unieke bijdrager heeft deze bezienswaardigheid beoordeeld. Een gemiddelde of positie geldt daarom niet als gevestigd."
         },
         "insufficient": {
-          "one": "{{count}} persoon heeft deze plek beoordeeld. Het huidige gemiddelde blijft zichtbaar, maar voor de ranglijst zijn {{threshold}} unieke bijdragers nodig.",
-          "other": "{{count}} personen hebben deze plek beoordeeld. Het huidige gemiddelde blijft zichtbaar, maar voor de ranglijst zijn {{threshold}} unieke bijdragers nodig."
+          "one": "{{count}} persoon heeft deze bezienswaardigheid beoordeeld. Het huidige gemiddelde blijft zichtbaar, maar voor de ranglijst zijn {{threshold}} unieke bijdragers nodig.",
+          "other": "{{count}} personen hebben deze bezienswaardigheid beoordeeld. Het huidige gemiddelde blijft zichtbaar, maar voor de ranglijst zijn {{threshold}} unieke bijdragers nodig."
         },
         "provisional": {
           "one": "Voorlopige trend: {{count}} unieke bijdrager van de {{threshold}} die voor de ranglijst nodig zijn.",
           "other": "Voorlopige trend: {{count}} unieke bijdragers van de {{threshold}} die voor de ranglijst nodig zijn."
         },
         "insufficientWithoutThreshold": {
-          "one": "{{count}} persoon heeft deze plek beoordeeld, maar de steekproef blijft te klein. De exacte drempel voor de ranglijst is momenteel niet beschikbaar.",
-          "other": "{{count}} personen hebben deze plek beoordeeld, maar de steekproef blijft te klein. De exacte drempel voor de ranglijst is momenteel niet beschikbaar."
+          "one": "{{count}} persoon heeft deze bezienswaardigheid beoordeeld, maar de steekproef blijft te klein. De exacte drempel voor de ranglijst is momenteel niet beschikbaar.",
+          "other": "{{count}} personen hebben deze bezienswaardigheid beoordeeld, maar de steekproef blijft te klein. De exacte drempel voor de ranglijst is momenteel niet beschikbaar."
         },
         "provisionalWithoutThreshold": {
           "one": "De trend blijft voorlopig met {{count}} unieke bijdrager. De exacte drempel voor de ranglijst is momenteel niet beschikbaar.",
           "other": "De trend blijft voorlopig met {{count}} unieke bijdragers. De exacte drempel voor de ranglijst is momenteel niet beschikbaar."
         },
         "parkDirectProvisional": {
-          "one": "Voorlopige parktrend: {{count}} persoon heeft het park rechtstreeks beoordeeld. Beoordelingen van de plekken leveren extra bewijs, maar vervangen de vereiste rechtstreekse parkbeoordelingen niet.",
-          "other": "Voorlopige parktrend: {{count}} personen hebben het park rechtstreeks beoordeeld. Beoordelingen van de plekken leveren extra bewijs, maar vervangen de vereiste rechtstreekse parkbeoordelingen niet."
+          "one": "Voorlopige parktrend: {{count}} persoon heeft het park rechtstreeks beoordeeld. Beoordelingen van de bezienswaardigheden leveren extra bewijs, maar vervangen de vereiste rechtstreekse parkbeoordelingen niet.",
+          "other": "Voorlopige parktrend: {{count}} personen hebben het park rechtstreeks beoordeeld. Beoordelingen van de bezienswaardigheden leveren extra bewijs, maar vervangen de vereiste rechtstreekse parkbeoordelingen niet."
         },
         "ranked": {
           "one": "Positie {{rank}} volgens methode {{version}}, met {{count}} unieke bijdrager.",
@@ -9002,8 +9003,8 @@
       "composition": {
         "title": "Onderbouwing van het park",
         "directContributors": "Bijdragers aan het park",
-        "itemContributors": "Bijdragers aan plekken",
-        "eligibleItems": "Toelaatbare plekken",
+        "itemContributors": "Bijdragers aan bezienswaardigheden",
+        "eligibleItems": "Toelaatbare bezienswaardigheden",
         "eligibleCategories": "Toelaatbare categorieën"
       },
       "reasonLabel": "Reden:",
@@ -9011,7 +9012,7 @@
         "noRatings": "geen meegetelde beoordeling",
         "tooFewUniqueContributors": "nog niet genoeg unieke bijdragers",
         "tooFewComparableEntries": "niet genoeg vergelijkbare resultaten in deze selectie",
-        "insufficientItemCoverage": "niet genoeg toelaatbare plekken",
+        "insufficientItemCoverage": "niet genoeg toelaatbare bezienswaardigheden",
         "insufficientCategoryCoverage": "niet genoeg gedekte categorieën",
         "targetUnavailable": "doel niet beschikbaar in de huidige ranglijst",
         "targetExcluded": "doel uitgesloten via een gecontroleerde beslissing",
@@ -9028,14 +9029,14 @@
     "profile": {
       "kicker": "Mijn ranglijst",
       "title": "Jouw persoonlijke ranglijst",
-      "subtitle": "Rangschik de parken en plekken die je beoordeelde volgens je eigen voorkeuren.",
+      "subtitle": "Rangschik de parken en bezienswaardigheden die je beoordeelde volgens je eigen voorkeuren.",
       "unavailable": {
         "park": "Park niet beschikbaar",
-        "target": "Locatie niet beschikbaar"
+        "target": "Bezienswaardigheid niet beschikbaar"
       },
       "loading": "Je ranglijst wordt geladen...",
       "emptyTitle": "Nog geen beoordeling",
-      "emptyText": "Beoordeel een park of plek om je persoonlijke overzicht te starten.",
+      "emptyText": "Beoordeel een park of bezienswaardigheid om je persoonlijke overzicht te starten.",
       "stats": {
         "total": "Beoordelingen",
         "average": "Jouw gemiddelde",
@@ -9058,7 +9059,7 @@
       "insightsSubtitle": "Vergelijk je gemiddelden per park en categorie.",
       "searchLabel": "Zoek in je ranglijst",
       "searchPlaceholder": "Vind een park in je ranglijst",
-      "parkItemSearchPlaceholder": "Vind een plek of het bijbehorende park",
+      "parkItemSearchPlaceholder": "Vind een bezienswaardigheid of het bijbehorende park",
       "yourRatingLabel": "Jouw beoordeling",
       "searchAction": "Zoeken",
       "clearSearch": "Zoekopdracht wissen",
@@ -9070,14 +9071,14 @@
       },
       "loadMore": "Meer beoordelingen laden",
       "loadingMore": "Parken laden...",
-      "loadMoreItems": "Meer plekken laden",
-      "loadingMoreItems": "Plekken laden..."
+      "loadMoreItems": "Meer bezienswaardigheden laden",
+      "loadingMoreItems": "Bezienswaardigheden laden..."
     },
     "rankings": {
       "kicker": "Bezoekersfavorieten",
       "title": "Ranglijsten",
-      "subtitle": "Ontdek parken en plekken die bezoekers blijvend waarderen.",
-      "reliableHint": "De volgorde geeft voorrang aan plekken die lang goed beoordeeld blijven.",
+      "subtitle": "Ontdek parken en bezienswaardigheden die bezoekers blijvend waarderen.",
+      "reliableHint": "De volgorde geeft voorrang aan bezienswaardigheden die lang goed beoordeeld blijven.",
       "loading": "Ranglijsten worden geladen...",
       "empty": "Er is nog geen ranglijst beschikbaar.",
       "parkFallback": "Park",
@@ -9129,18 +9130,18 @@
       "scoreAria": "Beoordeling {{value}} van 5",
       "rankingScore": "Samengestelde ranglijstscore",
       "parkSignal": "Directe parkbeoordeling",
-      "itemsSignal": "Gemiddelde van alle plekken",
+      "itemsSignal": "Gemiddelde van alle bezienswaardigheden",
       "attractionTypeLabel": "Attractietype",
       "allAttractionTypes": "Alle attractietypes",
       "searchLabel": "Zoek in de ranglijst",
       "searchPlaceholder": "Vind een park in de ranglijst",
-      "parkItemSearchPlaceholder": "Vind een plek of het bijbehorende park",
+      "parkItemSearchPlaceholder": "Vind een bezienswaardigheid of het bijbehorende park",
       "searchAction": "Zoeken",
       "clearSearch": "Zoekopdracht wissen",
       "loadMore": "Meer parken laden",
       "loadingMore": "Parken laden...",
-      "loadMoreItems": "Meer plekken laden",
-      "loadingMoreItems": "Plekken laden..."
+      "loadMoreItems": "Meer bezienswaardigheden laden",
+      "loadingMoreItems": "Bezienswaardigheden laden..."
     },
     "methodology": {
       "actions": {
@@ -9190,7 +9191,7 @@
       },
       "parkScore": {
         "title": "Samengestelde parkscore",
-        "text": "Bij voldoende bewijs bestaat de score voor {{directWeight}}% uit directe parkbeoordelingen en voor {{itemWeight}}% uit beoordelingen van plekken. Categorieën wegen gelijk. Er zijn minstens {{itemMinimum}} geschikte plekken nodig in {{categoryMinimum}} categorieën met elk minstens {{perCategoryMinimum}} plekken."
+        "text": "Bij voldoende bewijs bestaat de score voor {{directWeight}}% uit directe parkbeoordelingen en voor {{itemWeight}}% uit beoordelingen van bezienswaardigheden. Categorieën wegen gelijk. Er zijn minstens {{itemMinimum}} geschikte bezienswaardigheden nodig in {{categoryMinimum}} categorieën met elk minstens {{perCategoryMinimum}} bezienswaardigheden."
       },
       "evidence": {
         "title": "Bewijsniveaus en drempels",
@@ -9216,7 +9217,7 @@
       },
       "lifecycle": {
         "title": "Sluitingen en levenscyclus",
-        "text": "Alleen openbare parken en plekken die nu actief zijn tellen mee. Historische beoordelingen kunnen zichtbaar blijven, maar leveren geen huidige rang op."
+        "text": "Alleen openbare parken en bezienswaardigheden die nu actief zijn tellen mee. Historische beoordelingen kunnen zichtbaar blijven, maar leveren geen huidige rang op."
       },
       "moderation": {
         "title": "Moderatie en uitsluitingen",
@@ -9250,7 +9251,7 @@
     },
     "targetTypes": {
       "Park": "Parken",
-      "ParkItem": "Plekken"
+      "ParkItem": "Bezienswaardigheden"
     },
     "categories": {
       "Attraction": "Attracties",
@@ -9261,7 +9262,7 @@
       "Shop": "Winkels",
       "Service": "Services",
       "Transport": "Vervoer",
-      "Other": "Andere plekken"
+      "Other": "Andere bezienswaardigheden"
     },
     "share": {
       "manage": {
@@ -9410,7 +9411,7 @@
     },
     "parkImages": {
       "title": "Deze beelden delen",
-      "description": "Stuur beelden van {{title}} naar iemand die de plek wil ontdekken.",
+      "description": "Stuur beelden van {{title}} naar iemand die de bezienswaardigheid wil ontdekken.",
       "text": "Bekijk beelden van {{title}} op AmusementPark."
     },
     "parkZones": {
@@ -9424,9 +9425,9 @@
       "text": "Ontdek {{title}} op AmusementPark."
     },
     "parkItems": {
-      "title": "Deze attracties en plekken delen",
+      "title": "Deze attracties en bezienswaardigheden delen",
       "description": "Stuur deze gids naar iemand die een bezoek plant.",
-      "text": "Bekijk attracties, shows en plekken in {{title}} op AmusementPark."
+      "text": "Bekijk attracties, shows en bezienswaardigheden in {{title}} op AmusementPark."
     },
     "parkItem": {
       "title": "Deze fiche delen",

@@ -103,10 +103,10 @@
       "zones": {
         "badge": "Park zones",
         "title": "Zones and lands",
-        "subtitle": "Quickly find the attractions, shows and places linked to each park zone.",
+        "subtitle": "Quickly find the attractions, shows and points of interest linked to each park zone.",
         "visible": "Visible",
         "hidden": "Hidden",
-        "open": "View places in the zone",
+        "open": "View points of interest in the zone",
         "noDescription": "No description is available for this zone yet.",
         "slug": "Slug",
         "sortOrder": "Order",
@@ -116,12 +116,12 @@
         "zones": "Zones"
       },
       "itemsMap": {
-        "badge": "Park places",
-        "title": "Map of park places",
+        "badge": "Park points of interest",
+        "title": "Map of park points of interest",
         "subtitle": "Find geolocated attractions, shows, restaurants, shops and other points of interest in this park, then filter the map by zone or category.",
         "categoriesTitle": "Categories",
-        "emptyTitle": "No geolocated place",
-        "emptyMessage": "No geolocated place currently matches the selected filters."
+        "emptyTitle": "No geolocated point of interest",
+        "emptyMessage": "No geolocated point of interest currently matches the selected filters."
       },
       "comingSoon": {
         "badge": "Coming soon",
@@ -249,7 +249,7 @@
     "photos": {
       "kicker": "Photos",
       "title": "Photos",
-      "subtitle": "General park photos and visuals from attractions and places, filterable by type.",
+      "subtitle": "General park photos and visuals from attractions and points of interest, filterable by type.",
       "current": "Current",
       "openItem": "Open {{name}} detail page",
       "categories": {
@@ -301,20 +301,20 @@
       "tabs": {
         "label": "Park image sources",
         "park": "Park photos",
-        "items": "Place photos"
+        "items": "Point of interest photos"
       },
-      "loadingItemsTitle": "Loading place photos",
-      "loadingItemsMessage": "The place photos for {{name}} are being loaded.",
+      "loadingItemsTitle": "Loading point of interest photos",
+      "loadingItemsMessage": "The point of interest photos for {{name}} are being loaded.",
       "loadMore": "Load more images",
       "loadingMore": "Loading…",
       "emptyTitle": "No published images",
       "emptyMessage": "No published image is available for {{name}} yet.",
-      "emptyItemsMessage": "No published place photo is available for {{name}} yet."
+      "emptyItemsMessage": "No published point of interest photo is available for {{name}} yet."
     },
     "mapPage": {
       "kicker": "Park map",
       "title": "Map of {{name}}",
-      "subtitle": "Explore geolocated places at {{name}} on the interactive map or browse the available official maps.",
+      "subtitle": "Explore geolocated points of interest at {{name}} on the interactive map or browse the available official maps.",
       "loadingTitle": "Loading map",
       "loadingMessage": "Preparing the park markers.",
       "errorTitle": "Map unavailable",
@@ -343,7 +343,7 @@
     "zones": {
       "badge": "Park zones",
       "title": "{{park}} zones",
-      "subtitle": "{{count}} zone(s) grouping {{total}} public place(s).",
+      "subtitle": "{{count}} zone(s) grouping {{total}} public point(s) of interest.",
       "loadingTitle": "Loading zones",
       "loadingMessage": "The park zones are being loaded.",
       "errorTitle": "Unable to load zones",
@@ -368,16 +368,16 @@
       "errorMessage": "The park zone could not be loaded.",
       "emptyTitle": "Zone unavailable",
       "emptyMessage": "The requested zone is not available.",
-      "totalItems": "Places",
+      "totalItems": "Points of interest",
       "totalItemsHint": "To discover",
       "mapMarkers": "Markers",
       "mapMarkersHint": "Geolocated",
       "mapBadge": "Zone map",
-      "mapTitle": "Geolocated places",
+      "mapTitle": "Geolocated points of interest",
       "itemsBadge": "To discover",
-      "itemsTitle": "Places to discover in this zone",
-      "emptyItemsTitle": "No place in this zone",
-      "emptyItemsMessage": "No public place is currently attached to this zone."
+      "itemsTitle": "Points of interest to discover in this zone",
+      "emptyItemsTitle": "No point of interest in this zone",
+      "emptyItemsMessage": "No public point of interest is currently attached to this zone."
     },
     "statusFilters": {
       "label": "Lifecycle stage",
@@ -398,11 +398,11 @@
       },
       "closedDefinitively": {
         "title": "Permanently closed park",
-        "body": "This page preserves the history of the park, its places and past visits."
+        "body": "This page preserves the history of the park, its points of interest and past visits."
       },
       "cancelled": {
         "title": "Cancelled project",
-        "body": "This page documents an abandoned project; the announced places do not represent a visitable park."
+        "body": "This page documents an abandoned project; the announced points of interest do not represent a visitable park."
       }
     },
     "closedFilters": {

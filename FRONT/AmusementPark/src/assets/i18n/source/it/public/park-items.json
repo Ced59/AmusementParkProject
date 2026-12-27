@@ -2,7 +2,7 @@
   "parkItems": {
     "actions": {
       "viewDetails": "Vedi scheda",
-      "backToItems": "Torna ai luoghi del parco",
+      "backToItems": "Torna ai punti di interesse del parco",
       "backToPark": "Torna al parco",
       "videos": "Video",
       "history": "Storia"
@@ -23,19 +23,19 @@
       "closedOnly": "Chiusi"
     },
     "list": {
-      "subtitle": "Esplora attrazioni, spettacoli, ristoranti, negozi e servizi del parco, poi apri la scheda dettagliata di ogni luogo.",
-      "loadingTitle": "Caricamento dei luoghi da scoprire",
-      "loadingMessage": "Attrazioni, spettacoli e luoghi del parco sono in caricamento.",
-      "errorTitle": "Impossibile caricare i luoghi del parco",
-      "errorMessage": "I luoghi da scoprire in questo parco non sono stati caricati.",
+      "subtitle": "Esplora attrazioni, spettacoli, ristoranti, negozi e servizi del parco, poi apri la scheda dettagliata di ogni punto di interesse.",
+      "loadingTitle": "Caricamento dei punti di interesse da scoprire",
+      "loadingMessage": "Attrazioni, spettacoli e punti di interesse del parco sono in caricamento.",
+      "errorTitle": "Impossibile caricare i punti di interesse del parco",
+      "errorMessage": "I punti di interesse da scoprire in questo parco non sono stati caricati.",
       "emptyTitle": "Ancora nulla da scoprire",
-      "emptyMessage": "Nessuna attrazione, spettacolo o luogo pubblico è attualmente disponibile per questo parco.",
-      "emptyFilteredTitle": "Nessun luogo corrispondente",
-      "emptyFilteredMessage": "Prova ad ampliare i filtri o reimpostali per vedere più luoghi.",
+      "emptyMessage": "Nessuna attrazione, spettacolo o punto di interesse pubblico è attualmente disponibile per questo parco.",
+      "emptyFilteredTitle": "Nessun punto di interesse corrispondente",
+      "emptyFilteredMessage": "Prova ad ampliare i filtri o reimpostali per vedere più punti di interesse.",
       "filteredResults": "Risultati filtrati",
-      "resultsCount": "Visualizzazione da {{start}} a {{end}} su {{total}} luogo/i",
+      "resultsCount": "Visualizzazione da {{start}} a {{end}} su {{total}} punto/i di interesse",
       "backToPark": "Torna a {{name}}",
-      "titleWithPark": "Luoghi di {{name}}"
+      "titleWithPark": "Punti di interesse di {{name}}"
     },
     "detail": {
       "loadingTitle": "Caricamento della scheda",
@@ -54,7 +54,7 @@
       "locationKicker": "Posizione",
       "locationTitle": "Posizione nel parco",
       "preciseLocationSubtitle": "Sono disponibili punti precisi, quindi la mappa mostra queste posizioni specifiche.",
-      "generalLocationSubtitle": "Non è indicata una posizione specifica: la mappa mostra solo la posizione generale di questo luogo.",
+      "generalLocationSubtitle": "Non è indicata una posizione specifica: la mappa mostra solo la posizione generale di questo punto di interesse.",
       "preciseLocationBadge": "Punto preciso",
       "generalLocationBadge": "Posizione generale",
       "relatedKicker": "Scopri anche",
@@ -68,7 +68,7 @@
       "navigationTitle": "Navigazione",
       "locationSubtitle": "Seleziona un punto per evidenziarlo sulla mappa o aprire le indicazioni dal marker.",
       "showLocationOnMap": "Mostra sulla mappa",
-      "noGeolocationMessage": "Nessuna geolocalizzazione per questo luogo"
+      "noGeolocationMessage": "Nessuna geolocalizzazione per questo punto di interesse"
     },
     "fields": {
       "category": "Categoria",
@@ -206,13 +206,13 @@
       }
     },
     "imagesPage": {
-      "kicker": "Galleria del luogo",
+      "kicker": "Galleria del punto di interesse",
       "title": "Immagini di {{name}}",
       "subtitle": "Esplora le immagini di {{name}} a {{park}}: dettagli, atmosfera, punti di vista e foto geolocalizzate quando disponibili.",
       "loadingTitle": "Caricamento immagini",
-      "loadingMessage": "Preparazione della galleria del luogo.",
+      "loadingMessage": "Preparazione della galleria del punto di interesse.",
       "errorTitle": "Immagini non disponibili",
-      "errorMessage": "Le immagini di questo luogo non possono essere caricate al momento.",
+      "errorMessage": "Le immagini di questo punto di interesse non possono essere caricate al momento.",
       "backToItem": "Torna a {{name}}",
       "backToItems": "Da scoprire a {{name}}",
       "backToPark": "Torna a {{name}}",
@@ -235,9 +235,9 @@
     "zoneFocus": {
       "badge": "Zona del parco",
       "overviewBadge": "Mappa live",
-      "overviewDescription": "Visualizza i luoghi mostrati per {{park}} in base ai filtri attivi.",
-      "zoneFallbackDescription": "Questa zona raggruppa i luoghi attualmente mostrati. Usa i filtri per affinare la selezione.",
-      "totalItems": "Luoghi nella zona",
+      "overviewDescription": "Visualizza i punti di interesse mostrati per {{park}} in base ai filtri attivi.",
+      "zoneFallbackDescription": "Questa zona raggruppa i punti di interesse attualmente mostrati. Usa i filtri per affinare la selezione.",
+      "totalItems": "Punti di interesse nella zona",
       "totalItemsHint": "Da scoprire",
       "displayedItems": "Visualizzati",
       "displayedItemsHint": "Dopo i filtri",
@@ -245,7 +245,7 @@
       "mapMarkersHint": "Geolocalizzati",
       "mapPanelTitle": "Riferimenti mappa",
       "mapPanelHeading": "Mappa filtrata in tempo reale",
-      "mapPanelText": "La mappa segue la selezione corrente: zona, categoria, tipo e ricerca. I marker personalizzati restano adattati al tipo preciso di ogni luogo.",
+      "mapPanelText": "La mappa segue la selezione corrente: zona, categoria, tipo e ricerca. I marker personalizzati restano adattati al tipo preciso di ogni punto di interesse.",
       "zoneMapHeading": "Mappa zona {{name}}",
       "parkMapHeading": "Mappa {{name}}",
       "allMapItems": "Tutti"
@@ -260,7 +260,7 @@
       "unknown": "Sconosciuto"
     },
     "unlocated": {
-      "title": "{{count}} luogo/i fuori mappa",
+      "title": "{{count}} punto/i di interesse fuori mappa",
       "subtitle": "Non sono geolocalizzati, ma puoi aprirli qui."
     }
   }

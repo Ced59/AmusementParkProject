@@ -25,20 +25,20 @@
       "detailsAction": "Skąd ten status?",
       "levels": { "noEvidence": "Brak danych", "insufficient": "Niewystarczające dane", "provisional": "Trend wstępny", "eligible": "Kwalifikuje się", "established": "Ugruntowane", "strongEvidence": "Mocne dane", "excluded": "Wykluczone" },
       "messages": {
-        "noEvidence": { "one": "Żaden unikalny autor nie ocenił jeszcze tego miejsca. Ani średnia, ani pozycja nie są uznawane za ugruntowane.", "other": "Żaden unikalny autor nie ocenił jeszcze tego miejsca. Ani średnia, ani pozycja nie są uznawane za ugruntowane." },
+        "noEvidence": { "one": "Żaden unikalny autor nie ocenił jeszcze tego ciekawego miejsca. Ani średnia, ani pozycja nie są uznawane za ugruntowane.", "other": "Żaden unikalny autor nie ocenił jeszcze tego ciekawego miejsca. Ani średnia, ani pozycja nie są uznawane za ugruntowane." },
         "insufficient": { "one": "Liczba unikalnych autorów ocen: {{count}}. Obecna średnia pozostaje widoczna, ale do rankingu potrzeba {{threshold}} unikalnych autorów.", "other": "Liczba unikalnych autorów ocen: {{count}}. Obecna średnia pozostaje widoczna, ale do rankingu potrzeba {{threshold}} unikalnych autorów." },
         "provisional": { "one": "Trend wstępny: liczba unikalnych autorów to {{count}} z {{threshold}} wymaganych do rankingu.", "other": "Trend wstępny: liczba unikalnych autorów to {{count}} z {{threshold}} wymaganych do rankingu." },
         "insufficientWithoutThreshold": { "one": "Liczba unikalnych autorów ocen: {{count}}, ale próba jest nadal niewystarczająca. Dokładny próg wejścia do rankingu jest obecnie niedostępny.", "other": "Liczba unikalnych autorów ocen: {{count}}, ale próba jest nadal niewystarczająca. Dokładny próg wejścia do rankingu jest obecnie niedostępny." },
         "provisionalWithoutThreshold": { "one": "Trend pozostaje wstępny; liczba unikalnych autorów to {{count}}. Dokładny próg wejścia do rankingu jest obecnie niedostępny.", "other": "Trend pozostaje wstępny; liczba unikalnych autorów to {{count}}. Dokładny próg wejścia do rankingu jest obecnie niedostępny." },
-        "parkDirectProvisional": { "one": "Wstępny trend parku: liczba osób, które oceniły bezpośrednio park, wynosi {{count}}. Oceny jego miejsc uzupełniają dane, ale nie zastępują wymaganych bezpośrednich ocen parku.", "other": "Wstępny trend parku: liczba osób, które oceniły bezpośrednio park, wynosi {{count}}. Oceny jego miejsc uzupełniają dane, ale nie zastępują wymaganych bezpośrednich ocen parku." },
+        "parkDirectProvisional": { "one": "Wstępny trend parku: liczba osób, które oceniły bezpośrednio park, wynosi {{count}}. Oceny jego ciekawych miejsc uzupełniają dane, ale nie zastępują wymaganych bezpośrednich ocen parku.", "other": "Wstępny trend parku: liczba osób, które oceniły bezpośrednio park, wynosi {{count}}. Oceny jego ciekawych miejsc uzupełniają dane, ale nie zastępują wymaganych bezpośrednich ocen parku." },
         "ranked": { "one": "Pozycja {{rank}} według metody {{version}}; liczba unikalnych autorów: {{count}}.", "other": "Pozycja {{rank}} według metody {{version}}; liczba unikalnych autorów: {{count}}." },
         "eligibleWithoutRank": { "one": "Próg indywidualny został osiągnięty; liczba unikalnych autorów: {{count}}. Dla tego wyboru nie opublikowano jednak głównej pozycji.", "other": "Próg indywidualny został osiągnięty; liczba unikalnych autorów: {{count}}. Dla tego wyboru nie opublikowano jednak głównej pozycji." },
         "excluded": { "one": "Ten obiekt jest wykluczony z bieżącego rankingu. Jego historyczna średnia może pozostać widoczna jako przydatny kontekst.", "other": "Ten obiekt jest wykluczony z bieżącego rankingu. Jego historyczna średnia może pozostać widoczna jako przydatny kontekst." }
       },
       "facts": { "uniqueContributors": "Unikalni autorzy", "observations": "Uwzględnione oceny", "parkObservations": "Oceny uwzględnione jako dane", "nextEvidenceThreshold": "Następny poziom danych" },
-      "composition": { "title": "Skład danych parku", "directContributors": "Autorzy ocen parku", "itemContributors": "Autorzy ocen miejsc", "eligibleItems": "Kwalifikujące się miejsca", "eligibleCategories": "Kwalifikujące się kategorie" },
+      "composition": { "title": "Skład danych parku", "directContributors": "Autorzy ocen parku", "itemContributors": "Autorzy ocen ciekawych miejsc", "eligibleItems": "Kwalifikujące się ciekawe miejsca", "eligibleCategories": "Kwalifikujące się kategorie" },
       "reasonLabel": "Powód:",
-      "reasons": { "noRatings": "brak uwzględnionych ocen", "tooFewUniqueContributors": "za mało unikalnych autorów ocen", "tooFewComparableEntries": "za mało porównywalnych wyników w tym wyborze", "insufficientItemCoverage": "za mało kwalifikujących się miejsc", "insufficientCategoryCoverage": "za mało objętych kategorii", "targetUnavailable": "obiekt niedostępny w bieżącym rankingu", "targetExcluded": "obiekt wykluczony na podstawie kontrolowanej decyzji", "aggregateIntegrityFailure": "niespełniona kontrola integralności wyniku", "unsupportedComposition": "nieobsługiwany skład parku" }
+      "reasons": { "noRatings": "brak uwzględnionych ocen", "tooFewUniqueContributors": "za mało unikalnych autorów ocen", "tooFewComparableEntries": "za mało porównywalnych wyników w tym wyborze", "insufficientItemCoverage": "za mało kwalifikujących się ciekawych miejsc", "insufficientCategoryCoverage": "za mało objętych kategorii", "targetUnavailable": "obiekt niedostępny w bieżącym rankingu", "targetExcluded": "obiekt wykluczony na podstawie kontrolowanej decyzji", "aggregateIntegrityFailure": "niespełniona kontrola integralności wyniku", "unsupportedComposition": "nieobsługiwany skład parku" }
     },
     "tree": {
       "detailAction": "Zobacz szczegóły",
@@ -49,11 +49,11 @@
     "profile": {
       "kicker": "Mój ranking",
       "title": "Twój osobisty ranking",
-      "subtitle": "Uporządkuj ocenione parki i miejsca zgodnie ze swoimi preferencjami.",
-      "unavailable": { "park": "Park niedostępny", "target": "Miejsce niedostępne" },
+      "subtitle": "Uporządkuj ocenione parki i ciekawe miejsca zgodnie ze swoimi preferencjami.",
+      "unavailable": { "park": "Park niedostępny", "target": "Ciekawe miejsce niedostępne" },
       "loading": "Ładowanie twojego rankingu...",
       "emptyTitle": "Brak ocen",
-      "emptyText": "Oceń park lub miejsce, aby rozpocząć osobisty widok.",
+      "emptyText": "Oceń park lub ciekawe miejsce, aby rozpocząć osobisty widok.",
       "stats": {
         "total": "Oceny",
         "average": "Twoja średnia",
@@ -71,21 +71,21 @@
       "insightsSubtitle": "Porównaj swoje średnie według parku i kategorii.",
       "searchLabel": "Szukaj w swoim rankingu",
       "searchPlaceholder": "Znajdź park w swoim rankingu",
-      "parkItemSearchPlaceholder": "Znajdź miejsce lub jego park",
+      "parkItemSearchPlaceholder": "Znajdź ciekawe miejsce lub jego park",
       "yourRatingLabel": "Twoja ocena",
       "searchAction": "Szukaj",
       "clearSearch": "Wyczyść wyszukiwanie",
       "ratingCount": { "one": "{{count}} ocena", "few": "{{count}} oceny", "many": "{{count}} ocen", "other": "{{count}} oceny" },
       "loadMore": "Załaduj więcej ocen",
       "loadingMore": "Ładowanie parków...",
-      "loadMoreItems": "Załaduj więcej miejsc",
-      "loadingMoreItems": "Ładowanie miejsc..."
+      "loadMoreItems": "Załaduj więcej ciekawych miejsc",
+      "loadingMoreItems": "Ładowanie ciekawych miejsc..."
     },
     "rankings": {
       "kicker": "Ulubione odwiedzających",
       "title": "Rankingi",
-      "subtitle": "Odkryj parki i miejsca stale doceniane przez odwiedzających.",
-      "reliableHint": "Kolejność wyróżnia miejsca, które długo pozostają dobrze oceniane.",
+      "subtitle": "Odkryj parki i ciekawe miejsca stale doceniane przez odwiedzających.",
+      "reliableHint": "Kolejność wyróżnia ciekawe miejsca, które długo pozostają dobrze oceniane.",
       "loading": "Ładowanie rankingów...",
       "empty": "Ranking nie jest jeszcze dostępny.",
       "parkFallback": "Park",
@@ -113,22 +113,22 @@
         "hotels": "Hotele",
         "services": "Usługi"
       },
-      "calculationHint": "Łączny wynik równoważy bezpośrednie oceny parku i oceny z poszczególnych kategorii miejsc. Każda średnia pokazuje liczbę uwzględnionych pojedynczych ocen.",
+      "calculationHint": "Łączny wynik równoważy bezpośrednie oceny parku i oceny z poszczególnych kategorii ciekawych miejsc. Każda średnia pokazuje liczbę uwzględnionych pojedynczych ocen.",
       "scoreAria": "Ocena {{value}} z 5",
       "rankingScore": "Łączny wynik rankingu",
       "parkSignal": "Bezpośrednia ocena parku",
-      "itemsSignal": "Średnia wszystkich miejsc",
+      "itemsSignal": "Średnia wszystkich ciekawych miejsc",
       "attractionTypeLabel": "Typ atrakcji",
       "allAttractionTypes": "Wszystkie typy atrakcji",
       "searchLabel": "Szukaj w rankingu",
       "searchPlaceholder": "Znajdź park w rankingu",
-      "parkItemSearchPlaceholder": "Znajdź miejsce lub jego park",
+      "parkItemSearchPlaceholder": "Znajdź ciekawe miejsce lub jego park",
       "searchAction": "Szukaj",
       "clearSearch": "Wyczyść wyszukiwanie",
       "loadMore": "Załaduj więcej parków",
       "loadingMore": "Ładowanie parków...",
-      "loadMoreItems": "Załaduj więcej miejsc",
-      "loadingMoreItems": "Ładowanie miejsc..."
+      "loadMoreItems": "Załaduj więcej ciekawych miejsc",
+      "loadingMoreItems": "Ładowanie ciekawych miejsc..."
     },
     "methodology": {
       "actions": { "rankings": "Poznaj metodę", "ratingZone": "Jak ta ocena wpływa na ranking" },
@@ -140,10 +140,10 @@
       "contributors": { "title": "Autorzy i obserwacje", "text": "Unikalny autor to jedno odrębne konto z uwzględnioną oceną. Obserwacja to jedna zapisana ocena; progi dowodów opierają się na unikalnych autorach, a nie wyłącznie na technicznej liczbie wpisów." },
       "scale": { "title": "Skala ocen", "text": "Każdy odwiedzający ocenia od {{minimum}} do {{maximum}} co {{step}}. Surowa średnia pozostaje widoczna, lecz ranking korzysta ze stabilizowanego wyniku." },
       "bayesian": { "title": "Dlaczego wynik bayesowski?", "simple": "Cel z małą liczbą ocen zbliża się do średniej referencyjnej {{priorMean}}, z początkową wagą równą {{priorWeight}} ocenom. Jej wpływ maleje wraz z liczbą rzeczywistych wpisów.", "formulaAccessible": "Wynik to średnia razy liczba ocen plus średnia referencyjna {{priorMean}} razy waga {{priorWeight}}, podzielone przez liczbę ocen plus ta waga." },
-      "parkScore": { "title": "Złożony wynik parku", "text": "Przy wystarczających dowodach {{directWeight}}% wyniku pochodzi z bezpośrednich ocen parku, a {{itemWeight}}% z ocen jego miejsc. Kategorie mają równe wagi. Potrzeba {{itemMinimum}} kwalifikujących się miejsc w {{categoryMinimum}} kategoriach, po co najmniej {{perCategoryMinimum}} miejsca." },
+      "parkScore": { "title": "Złożony wynik parku", "text": "Przy wystarczających dowodach {{directWeight}}% wyniku pochodzi z bezpośrednich ocen parku, a {{itemWeight}}% z ocen jego ciekawych miejsc. Kategorie mają równe wagi. Potrzeba {{itemMinimum}} kwalifikujących się ciekawych miejsc w {{categoryMinimum}} kategoriach, po co najmniej {{perCategoryMinimum}} ciekawe miejsca." },
         "evidence": { "title": "Progi i poziomy dowodów", "text": "Poziom zawsze towarzyszy wynikowi i słownie wyjaśnia siłę próby, niezależnie od koloru odznaki.", "tableLabel": "Przewijana tabela poziomów dowodów", "level": "Poziom", "contributors": "Unikalni autorzy", "rankingEffect": "Wpływ na ranking", "provisional": "Wstępny", "eligible": "Kwalifikujący", "established": "Ugruntowany", "strong": "Mocne dowody", "provisionalEffect": "Wynik widoczny, bez głównej pozycji", "eligibleEffect": "Może wejść do głównego rankingu", "establishedEffect": "Ugruntowana próba", "strongEffect": "Bardzo solidna próba", "publication": "Główny ranking publikujemy dopiero przy co najmniej {{minimumEntries}} kwalifikujących się pozycjach. Poniżej progu wstępnego dowody są niewystarczające.", "rolloutActive": "Zasady są już aktywne: opublikowane rankingi stosują te progi i ukrywają pozycje, gdy dowody nadal są niewystarczające." },
       "ties": { "title": "Remisy", "text": "Wyniki różniące się o mniej niż {{epsilon}} są równe. Stosujemy ranking sportowy: po dwóch pierwszych miejscach następuje miejsce trzecie." },
-      "lifecycle": { "title": "Zamknięcia i cykl życia", "text": "Do bieżącego rankingu trafiają wyłącznie publiczne, obecnie działające parki i miejsca. Oceny historyczne mogą pozostać widoczne, ale nie tworzą aktualnej pozycji." },
+      "lifecycle": { "title": "Zamknięcia i cykl życia", "text": "Do bieżącego rankingu trafiają wyłącznie publiczne, obecnie działające parki i ciekawe miejsca. Oceny historyczne mogą pozostać widoczne, ale nie tworzą aktualnej pozycji." },
       "moderation": { "title": "Moderacja i wykluczenia", "text": "Nieprawidłowe, zduplikowane lub powiązane z wykluczonym celem oceny nie są liczone. Kontrola integralności może wstrzymać pozycję zamiast pokazać wątpliwy wynik." },
       "recalculation": { "title": "Kiedy przeliczamy pozycje", "text": "Wyniki są przeliczane po istotnej zmianie ocen lub publicznego statusu celu. Poprzednią publikację zastępuje tylko pełny i spójny zestaw." },
       "history": { "title": "Historia metodologii", "intro": "Każda wersja utrwala parametry, aby wynik dało się wyjaśnić także później.", "reason": "Powód", "effect": "Oczekiwany efekt", "previous": "Poprzednia wersja", "none": "Pierwsza wersja", "recomputation": "Po wejściu nowej metodologii dane mogą zostać przeliczone. Pozycja może więc zmienić się bez nowej oceny." },
@@ -152,7 +152,7 @@
     },
     "targetTypes": {
       "Park": "Parki",
-      "ParkItem": "Miejsca"
+      "ParkItem": "Ciekawe miejsca"
     },
     "categories": {
       "Attraction": "Atrakcje",
@@ -163,7 +163,7 @@
       "Shop": "Sklepy",
       "Service": "Usługi",
       "Transport": "Transport",
-      "Other": "Inne miejsca"
+      "Other": "Inne ciekawe miejsca"
     },
     "share": {
       "manage": {

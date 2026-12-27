@@ -103,10 +103,10 @@
       "zones": {
         "badge": "Parkzonen",
         "title": "Zonen und Themenbereiche",
-        "subtitle": "Finde schnell Attraktionen, Shows und Orte, die zu jedem Parkbereich gehören.",
+        "subtitle": "Finde schnell Attraktionen, Shows und Sehenswürdigkeiten, die zu jedem Parkbereich gehören.",
         "visible": "Sichtbar",
         "hidden": "Ausgeblendet",
-        "open": "Orte im Bereich ansehen",
+        "open": "Sehenswürdigkeiten im Bereich ansehen",
         "noDescription": "Für diese Zone ist noch keine Beschreibung verfügbar.",
         "slug": "Slug",
         "sortOrder": "Reihenfolge",
@@ -116,12 +116,12 @@
         "zones": "Zonen"
       },
       "itemsMap": {
-        "badge": "Orte im Park",
-        "title": "Karte der Orte im Park",
+        "badge": "Sehenswürdigkeiten im Park",
+        "title": "Karte der Sehenswürdigkeiten im Park",
         "subtitle": "Finde geolokalisierte Attraktionen, Shows, Restaurants, Shops und weitere interessante Punkte dieses Parks und filtere die Karte nach Bereich oder Kategorie.",
         "categoriesTitle": "Kategorien",
-        "emptyTitle": "Kein geolokalisierter Ort",
-        "emptyMessage": "Kein geolokalisierter Ort passt derzeit zu den ausgewählten Filtern."
+        "emptyTitle": "Keine geolokalisierte Sehenswürdigkeit",
+        "emptyMessage": "Keine geolokalisierte Sehenswürdigkeit passt derzeit zu den ausgewählten Filtern."
       },
       "comingSoon": {
         "badge": "Demnächst",
@@ -249,7 +249,7 @@
     "photos": {
       "kicker": "Fotos",
       "title": "Fotos",
-      "subtitle": "Allgemeine Parkfotos und Bilder von Attraktionen und Orten, nach Typ filterbar.",
+      "subtitle": "Allgemeine Parkfotos und Bilder von Attraktionen und Sehenswürdigkeiten, nach Typ filterbar.",
       "current": "Aktuell",
       "openItem": "Detailseite von {{name}} öffnen",
       "categories": {
@@ -301,20 +301,20 @@
       "tabs": {
         "label": "Galerieansicht",
         "park": "Parkfotos",
-        "items": "Fotos der Orte"
+        "items": "Fotos der Sehenswürdigkeiten"
       },
       "loadMore": "Weitere Bilder laden",
       "loadingMore": "Laden…",
-      "loadingItemsTitle": "Fotos der Orte werden geladen",
-      "loadingItemsMessage": "Die Fotos der Orte von {{name}} werden vorbereitet.",
+      "loadingItemsTitle": "Fotos der Sehenswürdigkeiten werden geladen",
+      "loadingItemsMessage": "Die Fotos der Sehenswürdigkeiten von {{name}} werden vorbereitet.",
       "emptyTitle": "Keine veröffentlichten Bilder",
       "emptyMessage": "Für {{name}} sind noch keine veröffentlichten Bilder verfügbar.",
-      "emptyItemsMessage": "Für {{name}} sind noch keine veröffentlichten Fotos der Orte verfügbar."
+      "emptyItemsMessage": "Für {{name}} sind noch keine veröffentlichten Fotos der Sehenswürdigkeiten verfügbar."
     },
     "mapPage": {
       "kicker": "Parkkarte",
       "title": "Karte von {{name}}",
-      "subtitle": "Entdecke die Orte von {{name}} auf der interaktiven Karte oder sieh dir die verfügbaren offiziellen Parkpläne an.",
+      "subtitle": "Entdecke die Sehenswürdigkeiten von {{name}} auf der interaktiven Karte oder sieh dir die verfügbaren offiziellen Parkpläne an.",
       "loadingTitle": "Karte wird geladen",
       "loadingMessage": "Die Parkmarker werden vorbereitet.",
       "errorTitle": "Karte nicht verfügbar",
@@ -343,7 +343,7 @@
     "zones": {
       "badge": "Parkbereiche",
       "title": "Bereiche von {{park}}",
-      "subtitle": "{{count}} Bereich(e) mit {{total}} öffentlichen Ort(en) zum Entdecken.",
+      "subtitle": "{{count}} Bereich(e) mit {{total}} öffentlichen Sehenswürdigkeit(en) zum Entdecken.",
       "loadingTitle": "Bereiche werden geladen",
       "loadingMessage": "Die Parkbereiche werden geladen.",
       "errorTitle": "Bereiche konnten nicht geladen werden",
@@ -368,16 +368,16 @@
       "errorMessage": "Der Parkbereich konnte nicht geladen werden.",
       "emptyTitle": "Bereich nicht verfügbar",
       "emptyMessage": "Der angeforderte Bereich ist nicht verfügbar.",
-      "totalItems": "Orte",
+      "totalItems": "Sehenswürdigkeiten",
       "totalItemsHint": "Zum Entdecken",
       "mapMarkers": "Marker",
       "mapMarkersHint": "Geolokalisiert",
       "mapBadge": "Bereichskarte",
-      "mapTitle": "Geolokalisierte Orte",
+      "mapTitle": "Geolokalisierte Sehenswürdigkeiten",
       "itemsBadge": "Zum Entdecken",
-      "itemsTitle": "Orte in diesem Bereich entdecken",
-      "emptyItemsTitle": "Kein Ort in diesem Bereich",
-      "emptyItemsMessage": "Derzeit ist kein öffentlicher Ort mit diesem Bereich verknüpft."
+      "itemsTitle": "Sehenswürdigkeiten in diesem Bereich entdecken",
+      "emptyItemsTitle": "Keine Sehenswürdigkeit in diesem Bereich",
+      "emptyItemsMessage": "Derzeit ist keine öffentliche Sehenswürdigkeit mit diesem Bereich verknüpft."
     },
     "statusFilters": {
       "label": "Lebenszyklusphase",
@@ -398,11 +398,11 @@
       },
       "closedDefinitively": {
         "title": "Dauerhaft geschlossener Park",
-        "body": "Diese Seite bewahrt die Geschichte des Parks, seiner Orte und vergangener Besuche."
+        "body": "Diese Seite bewahrt die Geschichte des Parks, seiner Sehenswürdigkeiten und vergangener Besuche."
       },
       "cancelled": {
         "title": "Abgesagtes Projekt",
-        "body": "Diese Seite dokumentiert ein aufgegebenes Projekt; die angekündigten Orte bilden keinen besuchbaren Park."
+        "body": "Diese Seite dokumentiert ein aufgegebenes Projekt; die angekündigten Sehenswürdigkeiten bilden keinen besuchbaren Park."
       }
     },
     "closedFilters": {

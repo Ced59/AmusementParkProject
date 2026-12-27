@@ -1,10 +1,10 @@
 {
   "parkExplorer": {
     "headerChip": "Exploración del parque",
-    "subtitle": "Explora el parque a través de sus zonas y las principales categorías de lugares que contiene.",
+    "subtitle": "Explora el parque a través de sus zonas y las principales categorías de puntos de interés que contiene.",
     "overviewTitle": "Todo el parque",
-    "unassignedTitle": "Lugares sin zona",
-    "totalItems": "{{count}} lugar(es)",
+    "unassignedTitle": "Puntos de interés sin zona",
+    "totalItems": "{{count}} punto(s) de interés",
     "byCategory": "Por categoría",
     "byType": "Por tipo",
     "loading": "Cargando exploración...",

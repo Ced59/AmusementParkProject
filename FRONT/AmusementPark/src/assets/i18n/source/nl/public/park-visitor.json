@@ -3,10 +3,10 @@
     "summary": {
       "badge": "Parkinhoud",
       "title": "Ontdek wat dit park biedt",
-      "subtitle": "Kies een categorie om attracties, restaurants en plekken in dit park snel te vinden.",
-      "viewAllItems": "Plekken in het park",
-      "totalItems": "Plekken om te ontdekken",
-      "unassignedItems": "Plekken zonder zone"
+      "subtitle": "Kies een categorie om attracties, restaurants en bezienswaardigheden in dit park snel te vinden.",
+      "viewAllItems": "Bezienswaardigheden in het park",
+      "totalItems": "Bezienswaardigheden om te ontdekken",
+      "unassignedItems": "Bezienswaardigheden zonder zone"
     }
   }
 }

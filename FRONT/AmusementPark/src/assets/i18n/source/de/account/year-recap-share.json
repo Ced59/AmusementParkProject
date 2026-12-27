@@ -55,7 +55,7 @@
       "rideCount": "{{count}} Fahrt(en)",
       "ratingDetail": "{{rating}} / 5 · {{count}} Bewertung(en)",
       "approximate": "{{count}} von {{total}} Besuch(en) haben ein ungefähres Datum ({{rate}}).",
-      "incompleteCatalog": "Einige nicht mehr sichtbare Parks oder Orte fehlen in diesem Rückblick.",
+      "incompleteCatalog": "Einige nicht mehr sichtbare Parks oder Sehenswürdigkeiten fehlen in diesem Rückblick.",
       "exact": "Berechnung {{version}}: Genau dieser Inhalt wird festgehalten und veröffentlicht.",
       "emptyTitle": "Keine abgeschlossenen Besuche in diesem Jahr",
       "emptyDescription": "Schließe mindestens einen Besuch ab, bevor du diesen Rückblick teilst."
@@ -93,7 +93,7 @@
       "evolutionTitle": "Eine Vorliebe, die sich entwickelt hat",
       "evolutionDetail": "Von {{first}} / 5 ({{firstCount}} Bewertungen) auf {{last}} / 5 ({{lastCount}} Bewertungen).",
       "closedTitle": "Erinnerungen, die Geschichte wurden",
-      "closedDescription": "Diese im Jahresverlauf besuchten Orte sind heute geschlossen oder werden nicht mehr angeboten.",
+      "closedDescription": "Diese im Jahresverlauf besuchten Sehenswürdigkeiten sind heute geschlossen oder werden nicht mehr angeboten.",
       "proof": "Rückblick mit Methode {{version}} und ausschließlich ausgewählten öffentlichen Daten festgehalten.",
       "ctaTitle": "Wie sieht dein Jahr aus?",
       "ctaDescription": "Starte kostenlos einen lokalen Entwurf, auch ohne Konto.",

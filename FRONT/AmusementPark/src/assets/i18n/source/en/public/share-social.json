@@ -56,7 +56,7 @@
     },
     "parkImages": {
       "title": "Share these images",
-      "description": "Send images of {{title}} to someone who wants a feel for the place.",
+      "description": "Send images of {{title}} to someone who wants a feel for the point of interest.",
       "text": "Look at images of {{title}} on AmusementPark."
     },
     "parkZones": {
@@ -70,9 +70,9 @@
       "text": "Discover {{title}} on AmusementPark."
     },
     "parkItems": {
-      "title": "Share these attractions and places",
+      "title": "Share these attractions and points of interest",
       "description": "Send this park guide to someone planning what to do.",
-      "text": "Browse attractions, shows and places at {{title}} on AmusementPark."
+      "text": "Browse attractions, shows and points of interest at {{title}} on AmusementPark."
     },
     "parkItem": {
       "title": "Share this place",
