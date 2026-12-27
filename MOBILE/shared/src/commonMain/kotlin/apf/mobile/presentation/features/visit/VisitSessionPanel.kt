@@ -31,6 +31,9 @@ internal fun VisitSessionPanel(holder: VisitSessionStateHolder, parkName: String
                                existingOnly: Boolean = false) {
     val state by holder.state.collectAsState()
     LaunchedEffect(holder) { holder.load() }
+    // IMP-031: finishing a visit is always confirmed explicitly first —
+    // the finish action only opens this confirmation, on every surface.
+    var pendingFinish by remember { mutableStateOf(false) }
     // Recovery surface: nothing persisted (and no load failure to report)
     // means no panel — in particular never a « start » for a new session.
     if (existingOnly && state.session == null && !state.failed) return
@@ -52,6 +55,15 @@ internal fun VisitSessionPanel(holder: VisitSessionStateHolder, parkName: String
                 VisitSessionState.PAUSED -> Res.string.visit_state_paused
                 VisitSessionState.FINISHED -> Res.string.visit_state_finished
             }))
+            // IMP-031: forgotten-visit reminder — an open visit started
+            // on an earlier local day is still open. A gentle, visible
+            // invitation to resume or finish it; nothing is ever closed
+            // or switched automatically (MOB-VIS-06).
+            if (state.forgottenVisitReminder) {
+                Column(Modifier.testTag("visit:reminder")) {
+                    ApfStatus(stringResource(Res.string.visit_reminder, session.localDate))
+                }
+            }
             // IMP-029: total of committed ride occurrences of this session.
             if (state.rideCount > 0) {
                 Text(stringResource(Res.string.visit_rides_count, state.rideCount),
@@ -63,13 +75,15 @@ internal fun VisitSessionPanel(holder: VisitSessionStateHolder, parkName: String
                 VisitSessionState.ACTIVE -> {
                     ApfAction(stringResource(Res.string.visit_pause), !state.busy, holder::pause,
                         primary = false, modifier = Modifier.testTag("visit:pause"))
-                    ApfAction(stringResource(Res.string.visit_finish), !state.busy, holder::finish,
+                    ApfAction(stringResource(Res.string.visit_finish), !state.busy,
+                        { pendingFinish = true },
                         primary = false, modifier = Modifier.testTag("visit:finish"))
                 }
                 VisitSessionState.PAUSED -> {
                     ApfAction(stringResource(Res.string.visit_resume), !state.busy, holder::resume,
                         modifier = Modifier.testTag("visit:resume"))
-                    ApfAction(stringResource(Res.string.visit_finish), !state.busy, holder::finish,
+                    ApfAction(stringResource(Res.string.visit_finish), !state.busy,
+                        { pendingFinish = true },
                         primary = false, modifier = Modifier.testTag("visit:finish"))
                 }
                 VisitSessionState.FINISHED -> Unit
@@ -77,5 +91,23 @@ internal fun VisitSessionPanel(holder: VisitSessionStateHolder, parkName: String
         }
         if (state.busy) ApfLoading(stringResource(Res.string.loading))
         if (state.failed) ApfStatus(stringResource(Res.string.visit_failed))
+    }
+    if (pendingFinish) {
+        AlertDialog(
+            onDismissRequest = { pendingFinish = false },
+            modifier = Modifier.testTag("visit:finish-confirm"),
+            title = { Text(stringResource(Res.string.visit_finish)) },
+            text = { Text(stringResource(Res.string.visit_finish_confirm_text)) },
+            confirmButton = {
+                ApfAction(stringResource(Res.string.visit_finish), true, {
+                    pendingFinish = false
+                    holder.finish()
+                }, modifier = Modifier.testTag("visit:finish-confirm-action"))
+            },
+            dismissButton = {
+                ApfAction(stringResource(Res.string.visit_entry_cancel), true,
+                    { pendingFinish = false }, primary = false,
+                    modifier = Modifier.testTag("visit:finish-cancel"))
+            })
     }
 }

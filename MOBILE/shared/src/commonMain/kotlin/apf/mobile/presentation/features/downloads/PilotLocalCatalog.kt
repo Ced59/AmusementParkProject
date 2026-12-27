@@ -3,6 +3,7 @@ package apf.mobile.presentation.features.downloads
 import apf.mobile.application.OfflineParkSummary
 import apf.mobile.domain.VisitEntryKind
 import apf.mobile.domain.VisitSessionState
+import apf.mobile.presentation.features.visit.VisitCarnetPanel
 import apf.mobile.presentation.features.visit.VisitJournalPanel
 import apf.mobile.presentation.features.visit.VisitSessionPanel
 import apf.mobile.presentation.features.visit.VisitSessionStateHolder
@@ -56,6 +57,10 @@ internal fun PilotLocalCatalog(summary: OfflineParkSummary, visitHolder: VisitSe
         // correction and deletion) lives with the session, above the
         // catalogue of the park being visited.
         if (visitHolder != null) VisitJournalPanel(visitHolder)
+        // IMP-031: the end-of-visit recap and the logbook of finished
+        // visits live under the journal; the panel renders nothing while
+        // there is neither a fresh recap nor a finished visit.
+        if (visitHolder != null) VisitCarnetPanel(visitHolder)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ApfChoiceChip(stringResource(Res.string.pilot_map), mode == "map", enabled = true,
                 modifier = Modifier.testTag("pilot:local-mode-map")) { mode = "map" }

@@ -47,10 +47,31 @@ class VisitSessionTest {
         assertNull(active.transitionTo(VisitSessionState.ACTIVE, t2))
         assertNull(active.transitionTo(VisitSessionState.DRAFT, t2))
         val finished = active.transitionTo(VisitSessionState.FINISHED, t2)!!
-        assertNull(finished.transitionTo(VisitSessionState.ACTIVE, t3))
+        // IMP-031: reopening goes to ACTIVE only — never to PAUSED,
+        // DRAFT or FINISHED again.
         assertNull(finished.transitionTo(VisitSessionState.PAUSED, t3))
+        assertNull(finished.transitionTo(VisitSessionState.DRAFT, t3))
+        assertNull(finished.transitionTo(VisitSessionState.FINISHED, t3))
         // A transition earlier than the last update is refused (clock guard).
         assertNull(active.transitionTo(VisitSessionState.PAUSED, t0))
+    }
+
+    @Test fun reopeningAFinishedSessionKeepsIdentityStartAndClearsTheFinishStamp() {
+        // IMP-031: reopening is the same session coming back to ACTIVE —
+        // same ID, original start kept (the visit began when it began),
+        // finish stamp cleared until the next explicit finish.
+        val active = draft().transitionTo(VisitSessionState.ACTIVE, t1)!!
+        val finished = active.transitionTo(VisitSessionState.FINISHED, t2)!!
+        val reopened = finished.transitionTo(VisitSessionState.ACTIVE, t3)!!
+        assertEquals(finished.id, reopened.id)
+        assertEquals(VisitSessionState.ACTIVE, reopened.state)
+        assertEquals(t1, reopened.startedAtUtc)
+        assertNull(reopened.finishedAtUtc)
+        // And it can be finished again, stamping the definitive end.
+        val refinished = reopened.transitionTo(VisitSessionState.FINISHED,
+            Instant.parse("2026-12-19T14:00:00Z"))!!
+        assertEquals(Instant.parse("2026-12-19T14:00:00Z"), refinished.finishedAtUtc)
+        assertEquals(t1, refinished.startedAtUtc)
     }
 
     @Test fun validationRejectsBadIdentityTargetAndDates() {

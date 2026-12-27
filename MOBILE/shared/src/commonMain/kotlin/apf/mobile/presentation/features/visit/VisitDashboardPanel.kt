@@ -12,7 +12,9 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * Field dashboard card on the home screen (IMP-028, UX-VIS-09 / UX-APP-02).
- * Shown only while a session is open (or its load failed): the visit's own
+ * Shown while a session is open, while its load failed, or while the
+ * recap of a visit just finished from here awaits dismissal (IMP-031):
+ * the visit's own
  * park — distinct from any park browsed elsewhere — its local date and
  * state, the locally read pack state, and the main one-handed actions.
  * « Open the visit » is the one-gesture resume path: it lands on the
@@ -35,7 +37,13 @@ internal fun VisitDashboardPanel(holder: VisitDashboardStateHolder, onOpenVisit:
     // snapshot on Home (IMP-028 review).
     LaunchedEffect(holder) { holder.load(); holder.refreshPack() }
     val session = sessionState.session
-    if (session == null && !sessionState.failed) return
+    // IMP-031 review: a just-finished visit has no open session, but
+    // its recap must still render here — without this, finishing from
+    // Home would make the card vanish with no summary at all.
+    if (session == null && !sessionState.failed && sessionState.recap == null) return
+    // IMP-031: finishing from the dashboard is confirmed explicitly
+    // first, exactly like on the session panel — one rule, every surface.
+    var pendingFinish by remember { mutableStateOf(false) }
     ApfPanel(Modifier.testTag("visit:dashboard")) {
         ApfHeading(stringResource(Res.string.visit_title))
         Text(holder.parkName, style = MaterialTheme.typography.titleMedium)
@@ -48,6 +56,14 @@ internal fun VisitDashboardPanel(holder: VisitDashboardStateHolder, onOpenVisit:
                 VisitSessionState.PAUSED -> Res.string.visit_state_paused
                 VisitSessionState.FINISHED -> Res.string.visit_state_finished
             }))
+            // IMP-031: forgotten-visit reminder on the home surface —
+            // the first thing seen when the app opens. Gentle and
+            // visible; nothing is closed automatically (MOB-VIS-06).
+            if (sessionState.forgottenVisitReminder) {
+                Column(Modifier.testTag("visit:dashboard-reminder")) {
+                    ApfStatus(stringResource(Res.string.visit_reminder, session.localDate))
+                }
+            }
         }
         when (dashboard.packState) {
             VisitPackState.READY -> Text(stringResource(
@@ -66,19 +82,46 @@ internal fun VisitDashboardPanel(holder: VisitDashboardStateHolder, onOpenVisit:
                 VisitSessionState.ACTIVE -> {
                     ApfAction(stringResource(Res.string.visit_pause), !sessionState.busy, sessionHolder::pause,
                         primary = false, modifier = Modifier.testTag("visit:dashboard-pause"))
-                    ApfAction(stringResource(Res.string.visit_finish), !sessionState.busy, sessionHolder::finish,
+                    ApfAction(stringResource(Res.string.visit_finish), !sessionState.busy,
+                        { pendingFinish = true },
                         primary = false, modifier = Modifier.testTag("visit:dashboard-finish"))
                 }
                 VisitSessionState.PAUSED -> {
                     ApfAction(stringResource(Res.string.visit_resume), !sessionState.busy, sessionHolder::resume,
                         primary = false, modifier = Modifier.testTag("visit:dashboard-resume"))
-                    ApfAction(stringResource(Res.string.visit_finish), !sessionState.busy, sessionHolder::finish,
+                    ApfAction(stringResource(Res.string.visit_finish), !sessionState.busy,
+                        { pendingFinish = true },
                         primary = false, modifier = Modifier.testTag("visit:dashboard-finish"))
                 }
                 VisitSessionState.FINISHED -> Unit
             }
         }
+        // IMP-031 review: the end-of-visit recap is rendered on this
+        // surface too (the same block as the carnet's), with its
+        // reopen and dismiss actions — a finish confirmed from Home
+        // shows its summary here instead of the card just vanishing.
+        // On failure the holder sets no recap, so a failed finish
+        // keeps the visit card and its failure status, unchanged.
+        sessionState.recap?.let { recap -> VisitRecapBlock(sessionHolder, recap) }
         if (sessionState.busy) ApfLoading(stringResource(Res.string.loading))
         if (sessionState.failed) ApfStatus(stringResource(Res.string.visit_failed))
+    }
+    if (pendingFinish) {
+        AlertDialog(
+            onDismissRequest = { pendingFinish = false },
+            modifier = Modifier.testTag("visit:dashboard-finish-confirm"),
+            title = { Text(stringResource(Res.string.visit_finish)) },
+            text = { Text(stringResource(Res.string.visit_finish_confirm_text)) },
+            confirmButton = {
+                ApfAction(stringResource(Res.string.visit_finish), true, {
+                    pendingFinish = false
+                    sessionHolder.finish()
+                }, modifier = Modifier.testTag("visit:dashboard-finish-confirm-action"))
+            },
+            dismissButton = {
+                ApfAction(stringResource(Res.string.visit_entry_cancel), true,
+                    { pendingFinish = false }, primary = false,
+                    modifier = Modifier.testTag("visit:dashboard-finish-cancel"))
+            })
     }
 }

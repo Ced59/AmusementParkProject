@@ -156,4 +156,19 @@
     <string name="visit_entry_delete">Delete this entry</string>
     <string name="visit_entry_delete_text">“%1$s” will be removed from the journal and the counters will be updated.</string>
     <string name="visit_entry_cancel">Cancel</string>
+    <string name="visit_finish_confirm_text">End this visit? Its journal moves to your logbook, read-only. You can reopen the same visit later — nothing is shared or sent anywhere.</string>
+    <string name="visit_reminder">This visit started on %1$s and is still open. Resume it or end it whenever you are ready — nothing is ever closed automatically.</string>
+    <string name="visit_recap_title">Visit summary</string>
+    <string name="visit_recap_kind_count">%1$s: %2$d</string>
+    <string name="visit_recap_distinct">Different places recorded: %1$d</string>
+    <string name="visit_recap_duration">Visit duration: %1$s</string>
+    <string name="visit_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="visit_duration_hours">%1$d h</string>
+    <string name="visit_duration_minutes">%1$d min</string>
+    <string name="visit_recap_done">Done</string>
+    <string name="visit_reopen">Reopen this visit</string>
+    <string name="visit_carnet_title">Visit logbook</string>
+    <string name="visit_carnet_view">View the journal</string>
+    <string name="visit_carnet_close">Close</string>
+    <string name="visit_local_only_warning">This logbook exists only on this device: uninstalling the app or losing the device erases it.</string>
 </resources>

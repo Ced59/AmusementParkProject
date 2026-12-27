@@ -156,4 +156,19 @@
     <string name="visit_entry_delete">Supprimer cet enregistrement</string>
     <string name="visit_entry_delete_text">« %1$s » sera retiré du journal et les compteurs seront mis à jour.</string>
     <string name="visit_entry_cancel">Annuler</string>
+    <string name="visit_finish_confirm_text">Terminer cette visite ? Son journal part dans ton carnet, en lecture seule. Tu pourras rouvrir la même visite plus tard — rien n’est partagé ni envoyé.</string>
+    <string name="visit_reminder">Cette visite a commencé le %1$s et elle est toujours ouverte. Reprends-la ou termine-la quand tu veux — rien n’est jamais fermé automatiquement.</string>
+    <string name="visit_recap_title">Récapitulatif de la visite</string>
+    <string name="visit_recap_kind_count">%1$s : %2$d</string>
+    <string name="visit_recap_distinct">Lieux différents enregistrés : %1$d</string>
+    <string name="visit_recap_duration">Durée de la visite : %1$s</string>
+    <string name="visit_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="visit_duration_hours">%1$d h</string>
+    <string name="visit_duration_minutes">%1$d min</string>
+    <string name="visit_recap_done">Terminé</string>
+    <string name="visit_reopen">Rouvrir cette visite</string>
+    <string name="visit_carnet_title">Carnet de visites</string>
+    <string name="visit_carnet_view">Voir le journal</string>
+    <string name="visit_carnet_close">Fermer</string>
+    <string name="visit_local_only_warning">Ce carnet existe uniquement sur cet appareil : désinstaller l’application ou perdre l’appareil l’efface.</string>
 </resources>

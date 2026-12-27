@@ -6,6 +6,7 @@ import apf.mobile.application.VisitSessions
 import apf.mobile.domain.VisitEntryKind
 import apf.mobile.domain.VisitJournalEntry
 import apf.mobile.domain.VisitLocalDate
+import apf.mobile.domain.VisitRecap
 import apf.mobile.domain.VisitSessionState
 import apf.mobile.domain.VisitTarget
 import kotlin.uuid.ExperimentalUuidApi
@@ -45,14 +46,38 @@ internal class VisitSessionStateHolder(
     private fun available() = !closed && scope.isActive && !state.value.busy
 
     fun load() {
-        if (!available() || state.value.loaded) return
+        if (!available()) return
+        val shown = state.value
+        if (shown.loaded) {
+            // Surface re-entry on an already recovered holder (IMP-031
+            // review): the session read stays one-shot, but two things
+            // must not go stale for the shell's lifetime —
+            // today's local date is re-read from the port clock, so a
+            // visit left open overnight raises the forgotten-visit
+            // reminder when the user comes back the next day (the app
+            // process may have survived the night); and a carnet read
+            // that failed at load is retried, so a transient failure
+            // cannot hide the logbook until process restart.
+            mutable.update { it.copy(todayLocalDate = todayLocalDate()) }
+            if (!shown.carnetLoaded) {
+                mutable.update { it.copy(busy = true, failed = false) }
+                execute { refreshCarnet() }
+            }
+            return
+        }
         mutable.update { it.copy(busy = true, failed = false) }
         execute {
             when (val result = sessions.current()) {
                 is CatalogResult.Data -> {
                     mutable.update {
-                        it.copy(session = result.value, loaded = true, failed = false)
+                        it.copy(session = result.value, loaded = true, failed = false,
+                            todayLocalDate = todayLocalDate())
                     }
+                    // IMP-031: the carnet of finished visits is part of
+                    // the same local recovery — read at load so the
+                    // logbook is consultable from the first screen,
+                    // without any pack or network.
+                    refreshCarnet()
                     // IMP-029/030: recover the committed journal entries
                     // of the restored session by local read only, so the
                     // timeline and counters after a kill reflect the
@@ -61,7 +86,13 @@ internal class VisitSessionStateHolder(
                     if (restored != null) {
                         when (val entryResult = sessions.entries(restored.id)) {
                             is CatalogResult.Data -> mutable.update { it.copy(entries = entryResult.value) }
-                            else -> mutable.update { it.copy(failed = true) }
+                            // The session is recovered but its journal
+                            // is not: clear `loaded` (the same rule as
+                            // every other failed journal read) so the
+                            // next load() retries the recovery instead
+                            // of presenting an empty journal as complete
+                            // (IMP-031 review).
+                            else -> mutable.update { it.copy(failed = true, loaded = false) }
                         }
                     }
                 }
@@ -89,7 +120,7 @@ internal class VisitSessionStateHolder(
         execute {
             when (val result = sessions.start(target)) {
                 is CatalogResult.Data -> mutable.update {
-                    it.copy(session = result.value, loaded = true, failed = false)
+                    it.copy(session = result.value, loaded = true, failed = false, recap = null)
                 }
                 else -> mutable.update { it.copy(failed = true) }
             }
@@ -227,7 +258,141 @@ internal class VisitSessionStateHolder(
 
     fun pause() = act(VisitSessionState.ACTIVE) { id -> sessions.pause(id) }
     fun resume() = act(VisitSessionState.PAUSED) { id -> sessions.resume(id) }
-    fun finish() = act(VisitSessionState.PAUSED, VisitSessionState.ACTIVE) { id -> sessions.finish(id) }
+
+    /**
+     * Explicit finish of the shown session (IMP-031, MOB-VIS-06): the
+     * panel asks the user for an explicit confirmation BEFORE calling
+     * this — finishing is a deliberate tap, never an automatic
+     * transition. The committed journal is re-read first (see below);
+     * when the port then commits the finish, the end-of-visit recap is
+     * built from that committed session and journal, the open session
+     * clears, and the carnet is re-read so the finished visit joins
+     * the logbook at once.
+     */
+    fun finish() {
+        val current = state.value.session ?: return
+        if (!available() || (current.state != VisitSessionState.ACTIVE &&
+                current.state != VisitSessionState.PAUSED)) return
+        mutable.update { it.copy(busy = true, failed = false) }
+        execute {
+            // IMP-031 review: the recap is built ONLY from the journal
+            // as committed, re-read here — never from the shown list,
+            // which a failed recovery or post-reopen reload may have
+            // left empty or incomplete. If that read fails, the finish
+            // is NOT committed and the failure is flagged: the visit
+            // stays open on the same surface and the user retries.
+            when (val entryResult = sessions.entries(current.id)) {
+                is CatalogResult.Data -> {
+                    when (val result = sessions.finish(current.id)) {
+                        is CatalogResult.Data -> {
+                            val recap = VisitRecap.of(result.value, entryResult.value)
+                            mutable.update {
+                                it.copy(session = null, entries = emptyList(), recap = recap,
+                                    carnetSession = null, carnetEntries = emptyList(),
+                                    failed = false, todayLocalDate = todayLocalDate())
+                            }
+                            refreshCarnet()
+                        }
+                        else -> mutable.update { it.copy(failed = true) }
+                    }
+                }
+                else -> mutable.update { it.copy(failed = true) }
+            }
+        }
+    }
+
+    /** Dismisses the just-finished recap (the visit stays in the carnet). */
+    fun dismissRecap() {
+        if (closed) return
+        mutable.update { it.copy(recap = null) }
+    }
+
+    /**
+     * Reopens a FINISHED session (IMP-031) — from its recap or from the
+     * carnet: the port returns the SAME session back to ACTIVE, and its
+     * committed journal is reloaded, so the visit continues exactly
+     * where it was finished. No new session is ever created here; the
+     * port refuses while another session is open.
+     */
+    fun reopen(sessionId: String) {
+        if (!available()) return
+        mutable.update { it.copy(busy = true, failed = false) }
+        execute {
+            when (val result = sessions.reopen(sessionId)) {
+                is CatalogResult.Data -> {
+                    mutable.update {
+                        it.copy(session = result.value, recap = null, carnetSession = null,
+                            carnetEntries = emptyList(), failed = false,
+                            todayLocalDate = todayLocalDate())
+                    }
+                    when (val entryResult = sessions.entries(result.value.id)) {
+                        is CatalogResult.Data -> mutable.update { it.copy(entries = entryResult.value) }
+                        // The reopen IS committed; only the journal
+                        // reload failed. Clear `loaded` (the same rule
+                        // as the post-correction reload): the shown
+                        // journal is empty or stale, so the next load()
+                        // MUST retry the read instead of returning
+                        // early — otherwise the entries stay lost and
+                        // a later finish would build its recap from
+                        // that incomplete list (IMP-031 review).
+                        else -> mutable.update { it.copy(failed = true, loaded = false) }
+                    }
+                    refreshCarnet()
+                }
+                else -> mutable.update { it.copy(failed = true) }
+            }
+        }
+    }
+
+    /** Opens the journal of the finished session [sessionId] in the
+     * carnet (IMP-031): a local read only. The entries are consultation
+     * data — the holder offers no correction or deletion path for them. */
+    fun openCarnet(sessionId: String) {
+        if (!available()) return
+        val session = state.value.carnet.firstOrNull { it.id == sessionId } ?: return
+        mutable.update { it.copy(busy = true, failed = false) }
+        execute {
+            when (val result = sessions.entries(sessionId)) {
+                is CatalogResult.Data -> mutable.update {
+                    it.copy(carnetSession = session, carnetEntries = result.value, failed = false)
+                }
+                else -> mutable.update { it.copy(failed = true) }
+            }
+        }
+    }
+
+    /** Closes the carnet journal consultation. */
+    fun closeCarnet() {
+        if (closed) return
+        mutable.update { it.copy(carnetSession = null, carnetEntries = emptyList()) }
+    }
+
+    /** Re-reads the finished sessions of the carnet from the port. A
+     * failed read flags the generic failure and keeps the last known
+     * carnet; it never touches the open session or its journal. Only a
+     * successful read raises [VisitSessionUiState.carnetLoaded], and a
+     * failed read clears it again — including after a finish or a
+     * reopen, where the kept list is known to be stale (it would omit
+     * the just-finished visit, or still show the reopened one as
+     * finished): while it stays false, the next load() retries this
+     * read on its own (IMP-031 review). */
+    private suspend fun refreshCarnet() {
+        when (val result = sessions.finishedSessions()) {
+            is CatalogResult.Data -> mutable.update {
+                it.copy(carnet = result.value, carnetLoaded = true)
+            }
+            else -> mutable.update { it.copy(failed = true, carnetLoaded = false) }
+        }
+    }
+
+    /** Today's local date from the port's injected clock — the same
+     * clock that stamps sessions and entries, so the forgotten-visit
+     * reminder compares the session's stored local day with the day of
+     * that one clock, never with a second source. */
+    private fun todayLocalDate(): String {
+        val now = sessions.now()
+        return VisitLocalDate.of(now, sessions.localUtcOffsetMinutesAt(now))
+    }
 
     private fun act(vararg from: VisitSessionState,
                     action: suspend (String) -> CatalogResult<apf.mobile.domain.VisitSession>) {
