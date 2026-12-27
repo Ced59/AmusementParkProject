@@ -2,7 +2,7 @@
 
 > Horizon P · proposition du 3 décembre 2026. [Index et règles](../mobile-implementation-roadmap.md) · [Matrice exhaustive](06-tracabilite.md) · [Périmètre MOB](../../product/mobile-functional-scope-2026-12-03.md) · [UX](../mobile-ux-ui-design-2026-12-03.md).
 >
-> 34 lots proposés, 38 exigences MOB affectées. Statut de départ (3 décembre 2026) : **non démarré**. **État au 16 décembre 2026 :** IMP-001 à IMP-020 fusionnés, IMP-021 en cours (draft PR #1445, Gate B non franchie), IMP-022 à IMP-034 à faire ; le [registre de suivi](07-suivi.md) fait foi pour les statuts et les preuves. Les numéros IMP sont des identifiants de backlog, pas des numéros GitHub. Les versions sont des trains cibles, à ajuster aux releases réelles. Un lot ne démarre qu'après ses dépendances et gates ; tous les lots exécutables appliquent la Definition of Ready/Done et les règles de rollback de l'index. Une PR de cadrage/spike/recette n'est pas une livraison de capacité.
+> 34 lots proposés, 38 exigences MOB affectées. Statut de départ (3 décembre 2026) : **non démarré**. **État au 16 décembre 2026 :** IMP-001 à IMP-020 fusionnés, IMP-021 en cours (draft PR #1445, Gate B non franchie), IMP-022 à IMP-034 à faire ; le [registre de suivi](07-suivi.md) fait foi pour les statuts et les preuves. **État au 27 décembre 2026 :** IMP-001 à IMP-033 fusionnés ; IMP-034 en cours de clôture (rapport de Gate P rédigé, **gate C/P franchie — GO propriétaire du 27/12/2026**, décisions D-034-1 à D-034-3 consignées : aucune bêta avant la 1.0.0, clôture en 0.2.4, prochain train refonte graphique = 0.3). Les numéros IMP sont des identifiants de backlog, pas des numéros GitHub. Les versions sont des trains cibles, à ajuster aux releases réelles. Un lot ne démarre qu'après ses dépendances et gates ; tous les lots exécutables appliquent la Definition of Ready/Done et les règles de rollback de l'index. Une PR de cadrage/spike/recette n'est pas une livraison de capacité.
 
 ## 0.0 — Cadrage exécutable et spike
 
@@ -710,7 +710,7 @@ Orientation propriétaire du 5 décembre : cible Android/iOS maintenue, recette 
 <a id="imp-027"></a>
 ### IMP-027 — Session locale et démarrage
 
-- **Statut :** à faire.
+- **Statut :** fusionné le 22/12/2026 (PR #1507, candidat 0.2.4/13804 recetté le 21/12/2026) ; reste ouvert : job iOS simulateur en échec (horloge), iOS non validé — voir [registre](07-suivi.md).
 - **Train / horizon :** 0.4 / P.
 - **Dépendances directes :** [IMP-022](01-pilote.md#imp-022), [IMP-017](01-pilote.md#imp-017)
 - **ECO :** `ECO-C04`.
@@ -735,7 +735,7 @@ Orientation propriétaire du 5 décembre : cible Android/iOS maintenue, recette 
 <a id="imp-028"></a>
 ### IMP-028 — Tableau de bord terrain et reprise accueil
 
-- **Statut :** à faire.
+- **Statut :** fusionné le 22/12/2026 (PR #1527, candidat 0.2.4/14091, recette close 8/8 le 22/12/2026 au soir après DEC-021) — voir [registre](07-suivi.md).
 - **Train / horizon :** 0.4 / P.
 - **Dépendances directes :** [IMP-027](01-pilote.md#imp-027), [IMP-023](01-pilote.md#imp-023), [IMP-011](01-pilote.md#imp-011)
 - **ECO :** `ECO-C04`, `ECO-C01`.
@@ -761,7 +761,7 @@ Orientation propriétaire du 5 décembre : cible Android/iOS maintenue, recette 
 <a id="imp-029"></a>
 ### IMP-029 — Enregistrement rapide des tours
 
-- **Statut :** à faire.
+- **Statut :** fusionné le 22/12/2026 (PR #1532, candidat 0.2.4/14210, recette complète validée) — voir [registre](07-suivi.md).
 - **Train / horizon :** 0.4 / P.
 - **Dépendances directes :** [IMP-028](01-pilote.md#imp-028), [IMP-027](01-pilote.md#imp-027)
 - **ECO :** `ECO-C04`.
@@ -786,7 +786,7 @@ Orientation propriétaire du 5 décembre : cible Android/iOS maintenue, recette 
 <a id="imp-030"></a>
 ### IMP-030 — Expériences non-tour et correction du journal
 
-- **Statut :** à faire.
+- **Statut :** fusionné le 23/12/2026 (PR #1537, candidat 0.2.4/14502, recette validée ; risque fuseau DEC-022/R-19 accepté pour le pilote) — voir [registre](07-suivi.md).
 - **Train / horizon :** 0.4 / P.
 - **Dépendances directes :** [IMP-029](01-pilote.md#imp-029)
 - **ECO :** `ECO-C04`.
@@ -812,7 +812,7 @@ Orientation propriétaire du 5 décembre : cible Android/iOS maintenue, recette 
 <a id="imp-031"></a>
 ### IMP-031 — Pause, fin, réouverture et récapitulatif
 
-- **Statut :** à faire.
+- **Statut :** fusionné le 27/12/2026 (PR #1583, candidat 0.2.4/15135, recette validée par captures) — voir [registre](07-suivi.md).
 - **Train / horizon :** 0.4 / P.
 - **Dépendances directes :** [IMP-030](01-pilote.md#imp-030)
 - **ECO :** `ECO-C04`.
@@ -839,7 +839,7 @@ Orientation propriétaire du 5 décembre : cible Android/iOS maintenue, recette 
 <a id="imp-032"></a>
 ### IMP-032 — Intégrité et restauration de session
 
-- **Statut :** à faire.
+- **Statut :** fusionné le 27/12/2026 (PR #1585, candidat 0.2.4/15215, recette post-reboot validée) — voir [registre](07-suivi.md).
 - **Train / horizon :** 0.4 / P.
 - **Dépendances directes :** [IMP-031](01-pilote.md#imp-031), [IMP-020](01-pilote.md#imp-020)
 - **ECO :** `ECO-C04`, `ECO-B06`.
@@ -876,7 +876,7 @@ Orientation propriétaire du 5 décembre : cible Android/iOS maintenue, recette 
 <a id="imp-033"></a>
 ### IMP-033 — Recette P accessibilité, langues et terrain
 
-- **Statut :** à faire.
+- **Statut :** fusionné le 27/12/2026 (PR #1587, candidat 0.2.4/15226 ; recette considérée OK par décision propriétaire du 27/12/2026, grille physique non intégralement exécutée) — voir [registre](07-suivi.md).
 - **Train / horizon :** 0.5 / P.
 - **Dépendances directes :** [IMP-032](01-pilote.md#imp-032), [IMP-025](01-pilote.md#imp-025), [IMP-024](01-pilote.md#imp-024), [IMP-026](01-pilote.md#imp-026)
 - **ECO :** `ECO-C06`, `ECO-A07`.
@@ -897,7 +897,7 @@ Orientation propriétaire du 5 décembre : cible Android/iOS maintenue, recette 
 <a id="imp-034"></a>
 ### IMP-034 — Bêta fermée anonyme et rapport de gate P
 
-- **Statut :** à faire.
+- **Statut :** en cours de clôture (27/12/2026) : [rapport de Gate P](15-imp-034-rapport-gate-p.md) rédigé et [procédure de bêta fermée](16-imp-034-beta-fermee-anonyme.md) préparée (non ouverte, et non ouvrable avant la 1.0.0) ; décisions propriétaire D-034-1 à D-034-3 tranchées le 27/12/2026 ; **gate C/P franchie — GO propriétaire du 27/12/2026**, restes R-P1 à R-P12 ouverts comme dettes des trains suivants — voir [registre](07-suivi.md).
 - **Train / horizon :** 0.5 / P.
 - **Dépendances directes :** [IMP-033](01-pilote.md#imp-033), [IMP-021](01-pilote.md#imp-021), [IMP-013](01-pilote.md#imp-013)
 - **ECO :** `ECO-C01`, `ECO-C02`, `ECO-C03`, `ECO-C04`, `ECO-C05`, `ECO-C06`, `ECO-B06`.
