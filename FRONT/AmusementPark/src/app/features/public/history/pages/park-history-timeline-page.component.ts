@@ -12,6 +12,7 @@ import {
 import { Park } from '@app/models/parks/park';
 import { TranslationService } from '@app/services/translation.service';
 import { SeoService } from '@core/seo/seo.service';
+import { ImageDisplayComponent } from '@shared/components/image-display/image-display.component';
 import { PageStateComponent } from '@shared/components/page-state/page-state.component';
 import {
   buildPublicParkHistoryRouteCommands,
@@ -48,7 +49,7 @@ import {
   styleUrls: ['./park-history-explorer.shared.scss', './park-history-timeline-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ParkHistoryExplorerStateFacade],
-  imports: [FormsModule, PageStateComponent, ParkSubpageHeroComponent, PublicSharePanelComponent, RouterLink, TranslateModule]
+  imports: [FormsModule, ImageDisplayComponent, PageStateComponent, ParkSubpageHeroComponent, PublicSharePanelComponent, RouterLink, TranslateModule]
 })
 export class ParkHistoryTimelinePageComponent implements OnInit {
   protected readonly state = this.stateFacade.timelineState;

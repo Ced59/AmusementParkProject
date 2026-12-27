@@ -30,6 +30,8 @@ public sealed class PublicHistoricalTimelineEntryDto
 
     public string? OtherTypeLabel { get; set; }
 
+    public string? MainImageId { get; set; }
+
     public PublicHistoricalNarrativeDto? Narrative { get; set; }
 
     public IReadOnlyCollection<LocalizedTextDto> UncertaintyExplanations { get; set; } =

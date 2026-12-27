@@ -5,10 +5,12 @@ using AmusementPark.Application.Features.History.Ports;
 using AmusementPark.Application.Features.History.Queries;
 using AmusementPark.Application.Features.History.Results;
 using AmusementPark.Application.Features.History.Services;
+using AmusementPark.Application.Features.Images.Ports;
 using AmusementPark.Application.Features.ParkItems.Ports;
 using AmusementPark.Application.Features.Parks.Ports;
 using AmusementPark.Application.Features.ParkZones.Ports;
 using AmusementPark.Core.Domain.History;
+using AmusementPark.Core.Domain.Images;
 using AmusementPark.Core.Domain.Parks;
 using AmusementPark.Core.Localization;
 using Moq;
@@ -444,6 +446,143 @@ public sealed class PublicParkHistoricalHandlersTests
         historyEventRepository.VerifyAll();
         relationRepository.VerifyAll();
         publicationReader.VerifyAll();
+    }
+
+    [Fact]
+    public async Task Timeline_ExposesEntryPhotosFromNarrativeThenCurrentSubjectMainImage()
+    {
+        Park park = PublicParkHistoryTestData.CreatePark();
+        ParkItem visibleItem = PublicParkHistoryTestData.CreateParkItem("visible-item", "Attraction visible");
+        HistoricalSubject parkSubject = new(
+            HistoricalSubjectType.Park,
+            park.Id,
+            park.Name,
+            HistoricalSubjectPublicationPolicy.FollowCurrentSubject,
+            park.Id);
+        HistoricalSubject visibleSubject = new(
+            HistoricalSubjectType.ParkItem,
+            visibleItem.Id,
+            visibleItem.Name,
+            HistoricalSubjectPublicationPolicy.FollowCurrentSubject,
+            park.Id);
+        HistoricalSubject removedSubject = new(
+            HistoricalSubjectType.ParkItem,
+            "removed-item",
+            "Attraction disparue",
+            HistoricalSubjectPublicationPolicy.HistoricalOnly,
+            park.Id);
+        HistoricalFact narrativeFact = PublicParkHistoryTestData.CreateOpeningFact(
+            visibleSubject,
+            2012,
+            narrativeContentId: "event-with-photo");
+        HistoricalFact itemPhotoFact = PublicParkHistoryTestData.CreateOpeningFact(
+            visibleSubject,
+            2010);
+        HistoricalFact parkFact = PublicParkHistoryTestData.CreateOpeningFact(
+            parkSubject,
+            1998);
+        HistoricalFact removedFact = PublicParkHistoryTestData.CreateOpeningFact(
+            removedSubject,
+            1990);
+        HistoryEvent narrative = new()
+        {
+            Id = "event-with-photo",
+            EntityType = HistoryEntityType.ParkItem,
+            OwnerId = visibleItem.Id,
+            IsVisible = true,
+            IsMajor = true,
+            MainImageId = "image-narrative",
+            Article = new HistoryArticle { IsPublished = true },
+        };
+        Mock<IParkRepository> parkRepository = new(MockBehavior.Strict);
+        Mock<IParkItemRepository> parkItemRepository = new(MockBehavior.Strict);
+        Mock<IParkZoneRepository> parkZoneRepository = new(MockBehavior.Strict);
+        Mock<IHistoricalFactRepository> factRepository = new(MockBehavior.Strict);
+        Mock<IHistoryEventRepository> historyEventRepository = new(MockBehavior.Strict);
+        Mock<IImageRepository> imageRepository = new(MockBehavior.Strict);
+        parkRepository
+            .Setup(repository => repository.GetByIdAsync("park-1", false, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(park);
+        parkItemRepository
+            .Setup(repository => repository.GetByParkIdAsync(
+                "park-1",
+                false,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { visibleItem });
+        parkZoneRepository
+            .Setup(repository => repository.GetByParkIdAsync("park-1", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<ParkZone>());
+        factRepository
+            .Setup(repository => repository.GetLatestDecisionEligibleRevisionsForParkAsync(
+                "park-1",
+                It.IsAny<IReadOnlyCollection<HistoricalSubject>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { narrativeFact, itemPhotoFact, parkFact, removedFact });
+        historyEventRepository
+            .Setup(repository => repository.GetPublishedArticlesByIdsAsync(
+                It.Is<IReadOnlyCollection<string>>(
+                    eventIds => eventIds.Count == 1 && eventIds.Contains(narrative.Id)),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { narrative });
+        historyEventRepository
+            .Setup(repository => repository.GetParkTimelineSummaryAsync(
+                "park-1",
+                false,
+                true,
+                It.IsAny<IReadOnlyCollection<string>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<HistoryEvent>());
+        imageRepository
+            .Setup(repository => repository.GetMainImageIdsByOwnersAsync(
+                ImageOwnerType.Park,
+                It.Is<IReadOnlyCollection<string>>(
+                    ownerIds => ownerIds.Count == 1 && ownerIds.Contains(park.Id)),
+                ImageCategory.Park,
+                true,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, string> { [park.Id] = "image-park" });
+        imageRepository
+            .Setup(repository => repository.GetMainImageIdsByOwnersAsync(
+                ImageOwnerType.ParkItem,
+                It.Is<IReadOnlyCollection<string>>(
+                    ownerIds => ownerIds.Count == 1 && ownerIds.Contains(visibleItem.Id)),
+                ImageCategory.ParkItem,
+                true,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<string, string> { [visibleItem.Id] = "image-item" });
+        PublicParkHistoricalDataLoader loader = CreateLoader(
+            parkRepository,
+            parkItemRepository,
+            parkZoneRepository,
+            factRepository,
+            rolloutIsOpen: false,
+            timelineOnly: true);
+        GetPublicParkHistoricalTimelineQueryHandler handler = new(
+            loader,
+            PublicParkHistoryTestData.CreatePublicSourceRepository(
+                new[] { narrativeFact, itemPhotoFact, parkFact, removedFact }),
+            historyEventRepository.Object,
+            imageRepository: imageRepository.Object);
+
+        ApplicationResult<PublicParkHistoricalTimelineResult> result = await handler.HandleAsync(
+            new GetPublicParkHistoricalTimelineQuery("park-1", 1, 10));
+
+        Assert.True(result.IsSuccess);
+        PublicParkHistoricalTimelineResult timeline = Assert.IsType<PublicParkHistoricalTimelineResult>(
+            result.Value);
+        Assert.Equal("image-park", timeline.MainImageId);
+        Assert.Equal(
+            "image-narrative",
+            Assert.Single(timeline.Page.Items, entry => entry.Fact.Id == narrativeFact.Id).MainImageId);
+        Assert.Equal(
+            "image-item",
+            Assert.Single(timeline.Page.Items, entry => entry.Fact.Id == itemPhotoFact.Id).MainImageId);
+        Assert.Equal(
+            "image-park",
+            Assert.Single(timeline.Page.Items, entry => entry.Fact.Id == parkFact.Id).MainImageId);
+        Assert.Null(
+            Assert.Single(timeline.Page.Items, entry => entry.Fact.Id == removedFact.Id).MainImageId);
+        imageRepository.VerifyAll();
     }
 
     [Fact]

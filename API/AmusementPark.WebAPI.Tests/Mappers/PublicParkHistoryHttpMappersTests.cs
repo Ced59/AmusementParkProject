@@ -184,6 +184,71 @@ public sealed class PublicParkHistoryHttpMappersTests
     }
 
     [Fact]
+    public void TimelineMapping_ExposesEntryMainImageId()
+    {
+        Park park = new()
+        {
+            Id = "park-1",
+            Name = "Parc test",
+            IsVisible = true,
+        };
+        HistoricalSubject subject = new(
+            HistoricalSubjectType.ParkItem,
+            "item-1",
+            "Attraction témoin",
+            HistoricalSubjectPublicationPolicy.FollowCurrentSubject,
+            "park-1");
+        HistoricalPeriod period = HistoricalPeriod.Point(HistoricalDate.ForYear(2010));
+        HistoricalFact fact = new(
+            Guid.NewGuid(),
+            subject,
+            HistoricalFactType.Opening,
+            period,
+            HistoricalFactState.Verified,
+            HistoricalImportance.Major,
+            HistoricalEditorialWorkflowState.Published,
+            HistoricalPublicationState.Published,
+            Array.Empty<HistoricalLocalizedText>(),
+            LifecycleBoundaryMeaning.FirstOperatingDay,
+            null,
+            null,
+            null,
+            Array.Empty<HistoricalSourceRevisionReference>(),
+            null,
+            null,
+            null,
+            RecordedAtUtc.AddMinutes(-2),
+            RecordedAtUtc.AddMinutes(-1),
+            ParkHistoricalSnapshotBuilder.CurrentMethodologyVersion,
+            2,
+            1,
+            RecordedAtUtc);
+        PublicHistoricalTimelineEntryResult entryWithPhoto = new(
+            fact,
+            Array.Empty<HistoricalSourceReference>())
+        {
+            MainImageId = "image-entry",
+        };
+        PublicHistoricalTimelineEntryResult entryWithoutPhoto = new(
+            fact,
+            Array.Empty<HistoricalSourceReference>());
+        PublicParkHistoricalTimelineResult result = new(
+            park,
+            new PagedResult<PublicHistoricalTimelineEntryResult>(
+                new[] { entryWithPhoto, entryWithoutPhoto },
+                1,
+                25,
+                2),
+            new Dictionary<string, string>(),
+            false);
+
+        PublicParkHistoricalTimelineDto dto = result.ToHttp();
+
+        Assert.Equal("image-entry", dto.Events[0].MainImageId);
+        Assert.Null(dto.Events[1].MainImageId);
+    }
+
+    [Fact]
     public void SnapshotMapping_ExposesParkMainImageId()
     {
         Park park = new()

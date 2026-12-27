@@ -196,6 +196,7 @@ internal static class PublicParkHistoryHttpMappers
             PreviousDisplayValue = values.PreviousValue,
             NextDisplayValue = values.NextValue,
             OtherTypeLabel = result.Fact.OtherTypeLabel,
+            MainImageId = result.MainImageId,
             Narrative = result.Narrative is null
                 ? null
                 : new PublicHistoricalNarrativeDto

@@ -20,6 +20,8 @@ const weatherTemplate = readFileSync(resolve(frontRoot, 'src/app/features/public
 const parkItemsListTemplate = readFileSync(resolve(frontRoot, 'src/app/features/public/park-items/ui/park-items-list-view.component.html'), 'utf8');
 const parkItemsMapSectionTemplate = readFileSync(resolve(frontRoot, 'src/app/features/public/parks/ui/park-items-map-section.component.html'), 'utf8');
 const parkZoneTemplate = readFileSync(resolve(frontRoot, 'src/app/features/public/parks/ui/park-zone-view.component.html'), 'utf8');
+const parkHistoryTimelineTemplate = readFileSync(resolve(frontRoot, 'src/app/features/public/history/pages/park-history-timeline-page.component.html'), 'utf8');
+const parkHistoryTimelineStyles = readFileSync(resolve(frontRoot, 'src/app/features/public/history/pages/park-history-timeline-page.component.scss'), 'utf8');
 
 test('page cache key carries the design variant only from the preview cookie', () => {
   assert.match(serverSource, /function readStoredDesign\(req: Request\): string \| null/);
@@ -1387,4 +1389,72 @@ test('lot 6.2.6: an empty park map is never a giant panel: hidden on the items a
   // Item detail: the location slot takes the v2 location card skin.
   assert.match(designStyles, /body\.design-v2 \.park-item-detail \.app-map-slot \{\s*border: 2px solid var\(--v2-line\);/);
   assert.match(designStyles, /body\.design-v2 \.park-item-detail \.app-map-slot__placeholder \{\s*border: 2px dashed var\(--v2-line\);/);
+});
+
+test('lot 6 (6.3.0): history, reference and standalone pages take the v2 skin, shared components first', () => {
+  // Shared: the lot 2 button treatment reaches the lot 6 page roots,
+  // and the share panel takes its complete treatment on the history
+  // and reference pages.
+  assert.match(designStyles, /body\.design-v2 \.park-history-page \.app-button--primary,\s*body\.design-v2 \.history-page \.app-button--primary,/);
+  assert.match(designStyles, /body\.design-v2 \.standalone-attraction-page \.app-button--ghost \{/);
+  // The share panel groups of the earlier lots are extended to the
+  // lot 6 scopes, with the .park-detail selector kept last in each
+  // group (the lot 3 guard above pins that convention); the nearby
+  // switch and distance panel groups are extended the same way for
+  // the standalone page.
+  assert.match(designStyles, /body\.design-v2 \.park-history-page \.public-share-panel,\s*body\.design-v2 \.history-page \.public-share-panel,\s*body\.design-v2 \.history-article \.public-share-panel,\s*body\.design-v2 \.park-reference-detail \.public-share-panel,\s*body\.design-v2 \.park-detail \.public-share-panel \{/);
+  assert.match(designStyles, /body\.design-v2 \.standalone-attraction-page \.park-nearby__switch,\s*body\.design-v2 \.park-detail \.park-nearby__switch \{/);
+  assert.match(designStyles, /body\.design-v2 \.standalone-attraction-page \.app-distance-panel,\s*body\.design-v2 \.park-detail \.app-distance-panel \{/);
+
+  // Shared hero: the lot 4 subpage hero groups now include the
+  // history pages, whose heroes reuse the same component (the lot 4
+  // comment had deferred them to this lot).
+  assert.match(designStyles, /body\.design-v2 \.park-history-page \.park-subpage-hero-banner \{\s*border-top: 4px solid var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-history-page \.park-subpage-hero-banner--has-photo \{\s*background: var\(--v2-night\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-history-page \.park-history-kicker \{/);
+
+  // Explorer: event cards, evidence badges, snapshot sections and
+  // comparison summary stubs are repainted on the v2 tokens.
+  assert.match(designStyles, /body\.design-v2 \.park-history-page \.canonical-history-event > article \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-history-page \.history-badge--verified,/);
+  assert.match(designStyles, /body\.design-v2 \.park-history-page \.snapshot-section \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-history-page \.comparison-summary--opened \{\s*border-top: 4px solid var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-history-page \.comparison-summary--closed \{\s*border-top: 4px solid var\(--v2-coral\);/);
+
+  // Classic timeline, article and lineage: heroes, cards and sources
+  // repainted; the lineage arrow is the sun disc.
+  assert.match(designStyles, /body\.design-v2 \.history-page \.history-event__body \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.history-article \.history-article__content \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.historical-lineage-page \.historical-lineage-arrow \{\s*background: var\(--v2-sun\);/);
+
+  // Reference detail: the kind accent is remapped per kind (operator
+  // sky, manufacturer sun — deepened in the light theme, founder
+  // coral) and the attraction cards take the v2 card skin.
+  assert.match(designStyles, /body\.design-v2 \.park-reference-detail\[data-reference-kind='operator'\] \{\s*--reference-accent: var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-reference-detail\[data-reference-kind='manufacturer'\] \{\s*--reference-accent: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2\.light-mode \.park-reference-detail\[data-reference-kind='manufacturer'\] \{\s*--reference-accent: #b97f06;/);
+  assert.match(designStyles, /body\.design-v2 \.park-reference-detail\[data-reference-kind='founder'\] \{\s*--reference-accent: var\(--v2-coral\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-reference-detail \.attraction-card \{\s*border: 2px solid var\(--v2-line\);/);
+
+  // Standalone: panels, pricing card and the embedded shared cards
+  // (opening hours, weather, access conditions, nearby park cards).
+  assert.match(designStyles, /body\.design-v2 \.standalone-attraction-page \.standalone-panel \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.standalone-attraction-page \.standalone-pricing-card \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.standalone-attraction-page \.access-panel \{\s*background: var\(--v2-surface\);/);
+  assert.match(designStyles, /body\.design-v2 \.standalone-attraction-page \.ui-park-card \{\s*background: var\(--v2-surface\);/);
+});
+
+test('lot 6 (6.3.0): the park timeline shows the photo of each entry again', () => {
+  // The fact-based explorer had dropped the per-entry photo the
+  // classic timeline shows for every event. The template renders the
+  // entry photo (real image of the entry, photo placeholder kind —
+  // never a logo) only when the entry carries one, in both designs:
+  // the layout lives in the component styles, the v2 frame in the
+  // design sheet.
+  assert.match(parkHistoryTimelineTemplate, /\[class\.canonical-history-event--with-image\]="!!event\.mainImageId"/);
+  assert.match(parkHistoryTimelineTemplate, /@if \(event\.mainImageId\) \{\s*<div class="canonical-history-event__image">\s*<app-image-display\s*\[imageId\]="event\.mainImageId"/);
+  assert.match(parkHistoryTimelineTemplate, /imgClass="canonical-history-event__img"/);
+  assert.match(parkHistoryTimelineTemplate, /placeholderKind="photo"/);
+  assert.match(parkHistoryTimelineStyles, /\.canonical-history-event--with-image > article \{\s*display: grid;\s*grid-template-columns: minmax\(7\.5rem, 10rem\) minmax\(0, 1fr\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-history-page \.canonical-history-event__image \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
 });
