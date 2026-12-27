@@ -85,6 +85,7 @@
     <string name="pilot_map_no_markers">No documented position in this catalogue yet: use the list.</string>
     <string name="pilot_map_markers_count">Markers on the map: %1$d</string>
     <string name="pilot_map_attribution">Données Amusement Parks Fan</string>
+    <string name="pilot_map_description">Offline map of the park places. The markers are also in the list below, which stays fully usable without the map.</string>
     <string name="pilot_location_locate">Locate me</string>
     <string name="pilot_location_stop">Stop locating</string>
     <string name="pilot_location_center">Centre on my position</string>

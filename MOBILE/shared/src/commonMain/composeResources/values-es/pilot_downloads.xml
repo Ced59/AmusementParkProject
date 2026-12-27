@@ -85,6 +85,7 @@
     <string name="pilot_map_no_markers">Aún no hay ninguna posición documentada en este catálogo: usa la lista.</string>
     <string name="pilot_map_markers_count">Marcadores en el mapa: %1$d</string>
     <string name="pilot_map_attribution">Données Amusement Parks Fan</string>
+    <string name="pilot_map_description">Mapa sin conexión de los lugares del parque. Los marcadores también están en la lista de abajo, que sigue siendo totalmente utilizable sin el mapa.</string>
     <string name="pilot_location_locate">Localizarme</string>
     <string name="pilot_location_stop">Detener la localización</string>
     <string name="pilot_location_center">Centrar en mi posición</string>
@@ -159,7 +160,7 @@
     <string name="visit_entry_delete">Eliminar este registro</string>
     <string name="visit_entry_delete_text">«%1$s» se eliminará del diario y los contadores se actualizarán.</string>
     <string name="visit_entry_cancel">Cancelar</string>
-    <string name="visit_finish_confirm_text">¿Terminar esta visita? Su diario pasa a tu cuaderno de visitas, en solo lectura. Podrás reabrir la misma visita más tarde: no se comparte ni se envía nada.</string>
+    <string name="visit_finish_confirm_text">¿Terminar esta visita? Tu diario pasa a tu cuaderno de visitas, en solo lectura. Podrás reabrir la misma visita más tarde: no se comparte ni se envía nada.</string>
     <string name="visit_reminder">Esta visita empezó el %1$s y sigue abierta. Reanúdala o termínala cuando quieras: nunca se cierra nada automáticamente.</string>
     <string name="visit_recap_title">Resumen de la visita</string>
     <string name="visit_recap_kind_count">%1$s: %2$d</string>

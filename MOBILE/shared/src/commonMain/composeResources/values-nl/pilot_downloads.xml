@@ -85,6 +85,7 @@
     <string name="pilot_map_no_markers">Nog geen gedocumenteerde positie in deze catalogus: gebruik de lijst.</string>
     <string name="pilot_map_markers_count">Markeringen op de kaart: %1$d</string>
     <string name="pilot_map_attribution">Données Amusement Parks Fan</string>
+    <string name="pilot_map_description">Offline kaart van de plekken in het park. De markeringen staan ook in de lijst hieronder, die zonder kaart volledig bruikbaar blijft.</string>
     <string name="pilot_location_locate">Mij lokaliseren</string>
     <string name="pilot_location_stop">Lokalisatie stoppen</string>
     <string name="pilot_location_center">Centreren op mijn positie</string>

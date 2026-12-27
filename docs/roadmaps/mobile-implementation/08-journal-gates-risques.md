@@ -42,8 +42,8 @@ Les décisions acceptées sont celles du cadrage ; elles ne présument ni valida
 |---|---|---|---|---|
 | Cadrage IMP-001 | [IMP-001](01-pilote.md#imp-001) | Charte et protocole acceptés, responsabilités identifiées, contrôle MOB/UX/ECO, PR et revue | À valider | Propriétaire produit et responsable technique à confirmer |
 | A | [IMP-007](01-pilote.md#imp-007) | Faisabilité Android/iOS, architecture, signature Dev, sécurité contextualisée, décision de portée ; preuves restantes exigées avant capacités réelles | GO construction interne conditionnel après merge #1425 + CI post-merge verte ; exploitation non qualifiée ([DEC-016](12-imp-007-final-evidence-runbook.md)) | Propriétaire + technique, référent droits pour exploitation |
-| B | [IMP-021](01-pilote.md#imp-021) | Pack réel autorisé, appareil neuf, mode avion, reprise, corruption/rollback, budget et ancienne compatibilité | Non franchie — en préparation (draft #1445 ; droits Essential métadonnées tranchés le 16/12/2026 en politique générale DEC-019, Le Fleury première application ; empreinte/approbation explicite, provisionnement, qualification et recette ouverts) | Propriétaire + technique |
-| C/P | [IMP-034](01-pilote.md#imp-034) | Pilote anonyme, valeur terrain, scénarios P/U01–U04/U09/U18/U20, U19 applicable, données, langues, batterie et intégrité | Non franchie | Propriétaire + technique, retours testeurs |
+| B | [IMP-021](01-pilote.md#imp-021) | Pack réel autorisé, appareil neuf, mode avion, reprise, corruption/rollback, budget et ancienne compatibilité | **Franchie — GO propriétaire 18/12/2026** (voir §7) | Propriétaire + technique |
+| C/P | [IMP-034](01-pilote.md#imp-034) | Pilote anonyme, valeur terrain, scénarios P/U01–U04/U09/U18/U20, U19 applicable, données, langues, batterie et intégrité | **Franchie — GO propriétaire 27/12/2026** (voir §8) ; restes R-P1 à R-P12 ouverts, acceptés comme dettes des trains suivants | Propriétaire + technique, retours testeurs |
 | D | [IMP-064](02-android-v1.md#imp-064) | Auth, idempotence/sync, cross-user, droits/export/suppression, anciens clients et migrations | Non franchie | Propriétaire + technique, confidentialité |
 | V1 Android | [IMP-066](02-android-v1.md#imp-066) | Toutes exigences P+V1, deux parcs qualifiés, huit langues, tests réels/fermés, règles Play revérifiées, signature, support, accord avant publication et approbation réelle | Non franchie | Propriétaire, approbation store distincte |
 | E partielle / V2 | [IMP-099](03-enrichissements-ios.md#imp-099) | Chaque capacité autorisée et mesurée ; live TTL/source, graphe, push, boussole, coût ; options non qualifiées OFF | Non franchie | Propriétaire + technique, droits |
@@ -240,3 +240,14 @@ qualification iOS, ni autorisation de publication store/publique.
   permanent idempotent, sans fenêtre de temps à courir.
 - R-01 reste ouvert hors périmètre Essential (photos, plan officiel,
   tuiles, descriptions) ; DEC-019 ne couvre que les métadonnées.
+
+## 8. Gate P — rapport IMP-034 (27 décembre 2026)
+
+Le lot IMP-034 (clôture du pilote) a rédigé le [rapport de Gate P](15-imp-034-rapport-gate-p.md) : état complet du train IMP-022 → IMP-034 avec preuves (PR, candidats APF Dev signés, recettes physiques du propriétaire), capacités validées, et restes ouverts consignés sans être soldés — MOB-APP-08 non soldée (R-P1), iOS non validé et dette horloge du job simulateur (R-P2), DEC-022 / R-19 accepté pour le pilote (R-P3), grille physique IMP-033 considérée OK par décision du propriétaire le 27/12/2026 sans exécution intégrale sur l'appareil (R-P4), second parc Bellewaerde non exercé (R-P5), fond de carte sans tuiles (R-P6), bêta fermée non ouverte (R-P7), version de clôture non arbitrée (R-P8), aucune exigence MOB soldée individuellement (R-P9), diagnostics Dev en anglais (R-P10), restes Gate B (R-P11).
+
+La procédure de bêta fermée anonyme est préparée sur le canal APF Dev existant ([16-imp-034-beta-fermee-anonyme.md](16-imp-034-beta-fermee-anonyme.md)) ; **rien n'a été publié ni ouvert à des tiers**.
+
+**Décisions du propriétaire, 27 décembre 2026 :**
+- **D-034-2 — Gate P : GO.** La gate C/P est **franchie**. Les restes R-P1 à R-P12 restent ouverts et sont acceptés comme dettes des trains suivants ; le GO ne les solde pas.
+- **D-034-1 — Bêta fermée : aucune ouverture avant la version publique 1.0.0.** Le pilote reste le propriétaire seul ; la procédure préparée reste documentée, explicitement non activée.
+- **D-034-3 — Version : clôture du pilote en 0.2.4 conservée** (la fiche visait « 0.5 interne stable »). Le prochain train (refonte graphique) sera le **train 0.3** ; le bump en 0.3 sera appliqué au premier lot de la refonte.

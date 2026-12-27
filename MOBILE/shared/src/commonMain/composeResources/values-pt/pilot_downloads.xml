@@ -85,6 +85,7 @@
     <string name="pilot_map_no_markers">Ainda não há nenhuma posição documentada neste catálogo: usa a lista.</string>
     <string name="pilot_map_markers_count">Marcadores no mapa: %1$d</string>
     <string name="pilot_map_attribution">Données Amusement Parks Fan</string>
+    <string name="pilot_map_description">Mapa offline dos locais do parque. Os marcadores também estão na lista abaixo, que continua totalmente utilizável sem o mapa.</string>
     <string name="pilot_location_locate">Localizar-me</string>
     <string name="pilot_location_stop">Parar a localização</string>
     <string name="pilot_location_center">Centrar na minha posição</string>

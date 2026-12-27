@@ -22,6 +22,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
@@ -69,6 +71,12 @@ internal fun PilotOfflineMap(
                     override suspend fun onPreFling(available: Velocity) = available
                 }
             }
+            // IMP-033 accessibility: the native map surface is a single
+            // element for assistive technologies — markers are not
+            // individually reachable there. It therefore carries one
+            // explicit description, and the equivalent list below stays
+            // the fully usable path (same places, same actions).
+            val mapDescription = stringResource(Res.string.pilot_map_description)
             PilotOfflineMapSurface(
                 markers = markers,
                 dark = dark,
@@ -76,7 +84,9 @@ internal fun PilotOfflineMap(
                 locationHolder = locationHolder,
                 onMarkerSelected = onMarkerSelected,
                 onUnavailable = { failed = true },
-                modifier = Modifier.fillMaxWidth().height(520.dp).nestedScroll(mapScroll).testTag("pilot:local-map"),
+                modifier = Modifier.fillMaxWidth().height(520.dp).nestedScroll(mapScroll)
+                    .semantics { contentDescription = mapDescription }
+                    .testTag("pilot:local-map"),
             )
             Text(stringResource(Res.string.pilot_map_hint))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
