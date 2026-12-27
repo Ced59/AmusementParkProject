@@ -30,8 +30,17 @@ internal object AndroidVisitSessions {
             val file = directory.child(SqliteVisitSessionStore.DATABASE_NAME)
             if (!file.exists()) check(file.createNewFile()) { "visit_create" }
             val connection = AndroidLocalPackSqliteConnection.openVisitSessions(File(file.path))
-            SqliteVisitSessions(
-                SqliteVisitSessionStore(connection), SystemVisitClock, ::newVisitSessionId, supportedParkId)
+            try {
+                SqliteVisitSessions(
+                    SqliteVisitSessionStore(connection), SystemVisitClock, ::newVisitSessionId, supportedParkId)
+            } catch (failure: Exception) {
+                // The connection opened but the store refused it (or its
+                // construction failed): the blocked port owns no
+                // connection, so close this one here instead of leaking
+                // the native handle for the composition's lifetime.
+                connection.close()
+                throw failure
+            }
         } catch (blocked: VisitStorageBlockedException) {
             BlockedVisitSessions(SystemVisitClock, blocked.reason)
         } catch (_: Exception) {
