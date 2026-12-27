@@ -27,7 +27,13 @@ internal fun ApfStatRow(label: String, value: String, modifier: Modifier = Modif
     if (separated) HorizontalDivider(color = p.weakLine)
     Row(modifier.fillMaxWidth().padding(vertical = 5.dp),
         horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = p.muted, style = MaterialTheme.typography.bodyLarge)
-        Text(value, color = p.ink, style = MaterialTheme.typography.titleMedium)
+        // The label takes the flexible area and wraps inside it; the
+        // value keeps its own reserved space at the end of the row, so
+        // a long localized label at 200% text scaling can never starve
+        // the figure out of the row (Codex review, PR #1591).
+        Text(label, color = p.muted, style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f))
+        Text(value, color = p.ink, style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(start = 12.dp))
     }
 }

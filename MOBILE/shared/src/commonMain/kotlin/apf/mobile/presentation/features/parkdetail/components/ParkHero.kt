@@ -11,6 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import apf.mobile.presentation.designsystem.theme.ApfSurfaceShape
@@ -57,7 +59,11 @@ internal fun ParkHero(name: String, location: String, modifier: Modifier = Modif
             .border(2.dp, p.strongLine, ApfSurfaceShape)
             .padding(horizontal = 18.dp, vertical = 20.dp),
     ) {
-        Text(name, style = MaterialTheme.typography.headlineMedium,
+        // Heading semantics preserved from the ApfHeading this hero
+        // replaced: screen-reader heading navigation must still find
+        // the park name (Codex review, PR #1591).
+        Text(name, modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold, color = p.heroInk)
         if (location.isNotBlank()) {
             Text(location, style = MaterialTheme.typography.bodyLarge,
