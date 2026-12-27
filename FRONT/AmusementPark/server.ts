@@ -179,8 +179,6 @@ const seoDocumentBrowserCacheControl = process.env['SSR_SEO_DOCUMENT_BROWSER_CAC
 const immutableBuildAssetCacheControl = 'public, max-age=31536000, immutable';
 const revalidatedStaticAssetCacheControl = 'no-cache, max-age=0, must-revalidate';
 const cacheInvalidationToken = process.env['SSR_CACHE_INVALIDATION_TOKEN'] ?? '';
-const designPreviewToken = process.env['SSR_DESIGN_PREVIEW_TOKEN'] ?? '';
-const designPreviewCookieMaxAgeSeconds = 30 * 24 * 60 * 60;
 const stalePageCacheSeconds = normalizeInteger(process.env['SSR_STALE_PAGE_CACHE_SECONDS'], 600, 0, 31_536_000);
 const targetedRefreshEnabled = (process.env['SSR_TARGETED_REFRESH_ENABLED'] ?? 'true').toLowerCase() !== 'false';
 const targetedRefreshMaxUrls = normalizeInteger(process.env['SSR_TARGETED_REFRESH_MAX_URLS'], 24, 0, Number.MAX_SAFE_INTEGER);
@@ -522,22 +520,6 @@ export function app(): express.Express {
     void handleInternalCacheInvalidationRequest(req, res);
   });
 
-  // Design switch links (redesign lot 0, inverted by the lot 9 global
-  // switch): the links exist only when SSR_DESIGN_PREVIEW_TOKEN is
-  // configured on the server. The token never appears in the repository;
-  // the links are the owner's private switch. Since lot 9 the "fun"
-  // design is the default for everyone, so activation (explicit v2
-  // cookie) is only a way back from the fallback, while deactivation
-  // now seeds the explicit legacy fallback cookie (v1) that the owner
-  // keeps as his observation-window escape hatch.
-  server.get('/design-preview/activate', (req: Request, res: Response) => {
-    handleDesignPreviewToggle(req, res, true);
-  });
-
-  server.get('/design-preview/deactivate', (req: Request, res: Response) => {
-    handleDesignPreviewToggle(req, res, false);
-  });
-
   server.use(redirectHttpToHttps);
   server.use(applySecurityHeaders);
 
@@ -774,49 +756,6 @@ function authorizeInternalCacheRequest(req: Request, res: Response): boolean {
   }
 
   return true;
-}
-
-function handleDesignPreviewToggle(req: Request, res: Response, activate: boolean): void {
-  if (!designPreviewToken) {
-    res.status(404).type('text/plain').send('Not found');
-    return;
-  }
-
-  const providedToken: unknown = req.query['token'];
-  const token: string = typeof providedToken === 'string' ? providedToken : '';
-  if (token !== designPreviewToken) {
-    res.status(403).type('text/plain').send('Forbidden');
-    return;
-  }
-
-  const next: string = resolveDesignPreviewRedirectTarget(req.query['next']);
-  const domainAttribute: string = resolveDesignPreviewCookieDomain(req);
-  const cookieValue: string = activate
-    ? `amusementpark_design=v2; Max-Age=${designPreviewCookieMaxAgeSeconds}; Path=/; SameSite=Lax${domainAttribute}`
-    : `amusementpark_design=v1; Max-Age=${designPreviewCookieMaxAgeSeconds}; Path=/; SameSite=Lax${domainAttribute}`;
-
-  res.setHeader('Cache-Control', 'no-store');
-  res.setHeader('Set-Cookie', cookieValue);
-  res.redirect(302, next);
-}
-
-function resolveDesignPreviewRedirectTarget(next: unknown): string {
-  // Only same-site paths are accepted, so the link can never become an
-  // open redirect; anything else falls back to the home page.
-  if (typeof next === 'string' && next.startsWith('/') && !next.startsWith('//')) {
-    return next;
-  }
-
-  return '/';
-}
-
-function resolveDesignPreviewCookieDomain(req: Request): string {
-  const hostname: string = (req.headers.host ?? '').split(':')[0]?.toLowerCase() ?? '';
-  if (hostname === 'amusement-parks.fun' || hostname.endsWith('.amusement-parks.fun')) {
-    return '; Domain=.amusement-parks.fun';
-  }
-
-  return '';
 }
 
 function buildTechnicalStatsSnapshot(): Record<string, unknown> {
@@ -2406,30 +2345,17 @@ function buildPageCacheKey(req: Request): string | null {
     variants.push(`theme=${storedTheme}`);
   }
 
-  // Since the global switch (lot 9 of the "fun" redesign), the new
-  // design is the default: requests without a design cookie render it
-  // and cache it under the plain key. Both explicit design cookies keep
-  // their own suffixed entries:
-  // - the owner's legacy fallback (amusementpark_design=v1, set only
-  //   through the secret deactivation link below), so the fallback
-  //   never reads or writes a public entry;
-  // - the owner's explicit v2 cookie (set through the activation
-  //   link): its rendering is identical to the default, but the
-  //   owner-only preview marker is rendered server-side from that
-  //   cookie, so an explicit session must never share an entry with
-  //   the public — the marker would leak into public HTML, or be lost
-  //   from the owner's own pages (Codex finding on the lot 9 PR).
-  const storedDesign: string | null = readStoredDesign(req);
-  if (storedDesign) {
-    variants.push(`design=${storedDesign}`);
-  }
+  // Lot 10 cleanup: the design variant is gone. The "fun" design is
+  // the only design since the lot 9 global switch and the preview
+  // mechanism (design cookie, cache fragment, refresh replay) was
+  // removed with it — the key is back to consent and theme variants
+  // only.
 
   return variants.length > 0 ? `${baseKey}#${variants.join('&')}` : baseKey;
 }
 
 const consentCookiePrefix = 'amusementpark_cookie_consent=';
 const themeCookiePrefix = 'amusementpark_theme=';
-const designCookiePrefix = 'amusementpark_design=';
 
 function readCookieValue(req: Request, prefix: string): string | null {
   const cookieHeader: string | undefined = req.headers.cookie;
@@ -2460,11 +2386,6 @@ function hasStoredConsentDecision(req: Request): boolean {
 function readStoredTheme(req: Request): string | null {
   const theme: string | null = readCookieValue(req, themeCookiePrefix);
   return theme === 'light' || theme === 'dark' ? theme : null;
-}
-
-function readStoredDesign(req: Request): string | null {
-  const design: string | null = readCookieValue(req, designCookiePrefix);
-  return design === 'v1' || design === 'v2' ? design : null;
 }
 
 function buildSsrFetchRequest(req: Request, url: string): globalThis.Request {
@@ -3395,11 +3316,6 @@ function refreshTargetedCacheKey(cacheKey: string): Promise<void> {
     refreshCookies.push('amusementpark_theme=light');
   } else if (originalUrl.hash.includes('theme=dark')) {
     refreshCookies.push('amusementpark_theme=dark');
-  }
-  if (originalUrl.hash.includes('design=v2')) {
-    refreshCookies.push('amusementpark_design=v2');
-  } else if (originalUrl.hash.includes('design=v1')) {
-    refreshCookies.push('amusementpark_design=v1');
   }
   if (refreshCookies.length > 0) {
     refreshHeaders['Cookie'] = refreshCookies.join('; ');

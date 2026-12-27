@@ -4,11 +4,12 @@
 // preview phase (lots 0-8) that class was present only for the owner's
 // cookie-seeded preview, so every rule below was inert for the public.
 // Since the lot 9 global switch the class is the default on every
-// route except the admin (legacy design until lot 11) and the owner's
-// explicit legacy fallback cookie (see DesignService and the
-// /design-preview routes in server.ts). Later lots restyle screens by
-// building on these tokens and primitives; lot 0 ships the foundations
-// only, plus the discreet preview marker.
+// route except the admin (legacy design until lot 11). The lot 10
+// cleanup removed the preview mechanism itself (cookie, activation
+// links, SSR cache variant, preview marker, showcase page): the class
+// is now resolved from the route family only (see DesignService).
+// Later lots restyle screens by building on these tokens and
+// primitives; lot 0 ships the foundations only.
 
 body.design-v2 {
   // Brand constants of the validated mockups.
@@ -141,38 +142,6 @@ body.design-v2 .apf-category-badge {
   font-family: var(--v2-font-body);
   font-size: 0.85rem;
   font-weight: 700;
-}
-
-// Discreet preview marker (lot 0 validation hook): rendered only while
-// the design v2 preview is active. It is a button: one click hides it
-// for the rest of the session (see DesignService), so it can never stay
-// in the way of the owner's validation.
-body.design-v2 .apf-design-preview-marker {
-  position: fixed;
-  left: 1rem;
-  bottom: 1rem;
-  z-index: 1200;
-  padding: 0.4rem 1rem;
-  border: 0;
-  border-radius: var(--v2-radius-pill);
-  background: var(--v2-coral);
-  color: var(--v2-on-coral);
-  font-family: var(--v2-font-display);
-  font-weight: 600;
-  transform: rotate(-2deg);
-  box-shadow: var(--v2-shadow-hard);
-  cursor: pointer;
-}
-
-// Small screens: the marker parks above the mobile bottom navigation
-// (whose height is the shared --bottom-nav-height token, safe area
-// included) so it never covers a navigation tab.
-body.design-v2 {
-  @media (max-width: 680px) {
-    .apf-design-preview-marker {
-      bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 0.75rem);
-    }
-  }
 }
 
 // --- Lot 1: public shells (G0) skinned under the v2 scope ---

@@ -6,17 +6,16 @@ import test from 'node:test';
 
 // The design resolution chain of the "fun" design migration. During
 // the preview phase (lots 0-8) these checks pinned that the mechanism
-// was provably inert for the public; since the lot 9 global switch
-// (7.0.0) they pin the inverted resolution: v2 by default everywhere,
-// both explicit design cookies (the v1 fallback and the owner's v2
-// activation cookie) kept in their own isolated SSR cache entries,
-// the admin routes kept on the legacy design until lot 11, and the preview
-// tooling (marker, showcase) still gated on the explicit activation
-// cookie. The chain: activation routes + env token in server.ts, the
-// design fragment in the SSR page cache key, the cookie replay on
-// targeted refresh, the first-paint script in index.html, the
-// DesignService resolution, and the .design-v2 scoping of every
-// v2 style rule.
+// was provably inert for the public; the lot 9 global switch (7.0.0)
+// inverted the resolution (v2 by default, explicit cookies isolated
+// in their own SSR cache entries, preview tooling cookie-gated). The
+// lot 10 cleanup removed the preview mechanism entirely: no design
+// cookie, no activation links, no SSR cache design variant, no
+// preview marker, no showcase page. What these checks pin now: the
+// mechanism stays gone, the design resolves from the route family
+// only (admin routes keep the legacy design until lot 11), and every
+// v2 style rule stays scoped under .design-v2 — plus the per-lot skin
+// guards accumulated below.
 
 const frontRoot = resolve(import.meta.dirname, '../..');
 const serverSource = readFileSync(resolve(frontRoot, 'server.ts'), 'utf8');
@@ -30,54 +29,40 @@ const parkZoneTemplate = readFileSync(resolve(frontRoot, 'src/app/features/publi
 const parkHistoryTimelineTemplate = readFileSync(resolve(frontRoot, 'src/app/features/public/history/pages/park-history-timeline-page.component.html'), 'utf8');
 const parkHistoryTimelineStyles = readFileSync(resolve(frontRoot, 'src/app/features/public/history/pages/park-history-timeline-page.component.scss'), 'utf8');
 
-test('lot 9: page cache key isolates both explicit design cookies, the plain key stays cookieless', () => {
-  assert.match(serverSource, /function readStoredDesign\(req: Request\): string \| null/);
-  assert.match(serverSource, /design === 'v1' \|\| design === 'v2' \? design : null/);
+test('lot 10: page cache key carries no design variant any more, consent and theme variants stay', () => {
+  assert.doesNotMatch(serverSource, /readStoredDesign/);
+  assert.doesNotMatch(serverSource, /design=\$\{storedDesign\}/);
+  assert.doesNotMatch(serverSource, /amusementpark_design/);
 
   const cacheKeyStart = serverSource.indexOf('function buildPageCacheKey');
   const cacheKeyEnd = serverSource.indexOf('const consentCookiePrefix');
   assert.ok(cacheKeyStart >= 0 && cacheKeyEnd > cacheKeyStart);
   const cacheKeyBody = serverSource.slice(cacheKeyStart, cacheKeyEnd);
-  // The stored design suffixes its own entry: v1 for the legacy
-  // fallback, v2 as isolation only for the owner's explicit cookie —
-  // its rendering is the default, but the owner-only preview marker is
-  // rendered server-side from that cookie, so an explicit session must
-  // never share the public entry (Codex finding on the lot 9 PR).
-  assert.match(cacheKeyBody, /const storedDesign: string \| null = readStoredDesign\(req\);/);
-  assert.match(cacheKeyBody, /variants\.push\(`design=\$\{storedDesign\}`\)/);
+  assert.match(cacheKeyBody, /variants\.push\('consent=decided'\)/);
+  assert.match(cacheKeyBody, /variants\.push\(`theme=\$\{storedTheme\}`\)/);
+  assert.doesNotMatch(cacheKeyBody, /design=|storedDesign|readStoredDesign/);
 });
 
-test('lot 9: targeted refresh replays the design cookie that produced each isolated entry', () => {
+test('lot 10: targeted refresh replays no design cookie, consent and theme replays stay', () => {
   const refreshStart = serverSource.indexOf('function refreshTargetedCacheKey');
   assert.ok(refreshStart >= 0);
   const refreshBody = serverSource.slice(refreshStart, refreshStart + 3000);
-  assert.match(refreshBody, /originalUrl\.hash\.includes\('design=v1'\)/);
-  assert.match(refreshBody, /refreshCookies\.push\('amusementpark_design=v1'\)/);
-  assert.match(refreshBody, /originalUrl\.hash\.includes\('design=v2'\)/);
-  assert.match(refreshBody, /refreshCookies\.push\('amusementpark_design=v2'\)/);
+  assert.match(refreshBody, /refreshCookies\.push\('amusementpark_theme=light'\)/);
+  assert.match(refreshBody, /refreshCookies\.push\('amusementpark_cookie_consent=accepted'\)/);
+  assert.doesNotMatch(refreshBody, /design=v1|design=v2|amusementpark_design/);
 });
 
-test('activation links are gated by a server-side environment token, never a committed value', () => {
-  assert.match(serverSource, /const designPreviewToken = process\.env\['SSR_DESIGN_PREVIEW_TOKEN'\] \?\? '';/);
-  assert.match(serverSource, /server\.get\('\/design-preview\/activate'/);
-  assert.match(serverSource, /server\.get\('\/design-preview\/deactivate'/);
-  // No literal token may be assigned anywhere in the server source.
-  assert.doesNotMatch(serverSource, /SSR_DESIGN_PREVIEW_TOKEN'\] = '/);
-  // The cookie written by the activation link is the 30-day v2 cookie.
-  assert.match(serverSource, /amusementpark_design=v2; Max-Age=\$\{designPreviewCookieMaxAgeSeconds\}/);
-  assert.match(serverSource, /const designPreviewCookieMaxAgeSeconds = 30 \* 24 \* 60 \* 60;/);
-  // Since lot 9 the deactivation link seeds the legacy fallback cookie
-  // with the same 30-day lifetime instead of deleting the cookie.
-  assert.match(serverSource, /amusementpark_design=v1; Max-Age=\$\{designPreviewCookieMaxAgeSeconds\}/);
-  const toggleStart = serverSource.indexOf('function handleDesignPreviewToggle');
-  const toggleEnd = serverSource.indexOf('function resolveDesignPreviewRedirectTarget');
-  assert.ok(toggleStart >= 0 && toggleEnd > toggleStart);
-  assert.doesNotMatch(serverSource.slice(toggleStart, toggleEnd), /Max-Age=0/);
+test('lot 10: the activation links and their environment token are gone from the server', () => {
+  assert.doesNotMatch(serverSource, /SSR_DESIGN_PREVIEW_TOKEN/);
+  assert.doesNotMatch(serverSource, /design-preview\/activate/);
+  assert.doesNotMatch(serverSource, /design-preview\/deactivate/);
+  assert.doesNotMatch(serverSource, /handleDesignPreviewToggle/);
 });
 
-test('lot 9 first-paint design script: the class by default, except the v1 fallback cookie and the admin routes', () => {
+test('lot 10 first-paint design script: the class everywhere except the admin routes, no cookie read', () => {
   const script = indexHtml.match(/<script data-app-design-init>([\s\S]*?)<\/script>/)?.[1];
   assert.ok(script, 'index.html must carry the data-app-design-init script');
+  assert.doesNotMatch(script, /amusementpark_design|document\.cookie/);
 
   const createElement = () => {
     const classes = new Set();
@@ -91,48 +76,47 @@ test('lot 9 first-paint design script: the class by default, except the v1 fallb
     };
   };
 
-  for (const [cookie, pathname, expected] of [
-    ['amusementpark_theme=dark; amusementpark_design=v2', '/fr', true],
-    ['amusementpark_theme=dark', '/fr', true],
-    ['amusementpark_design=v1', '/fr', false],
-    ['', '/fr', true],
-    ['', '/fr/parks', true],
-    ['', '/fr/admin', false],
-    ['amusementpark_design=v2', '/fr/admin/parks', false],
-    ['amusementpark_design=v1', '/en/admin', false]
+  for (const [pathname, expected] of [
+    ['/fr', true],
+    ['/fr/parks', true],
+    ['/en', true],
+    ['/fr/admin', false],
+    ['/fr/admin/parks', false],
+    ['/en/admin', false]
   ]) {
     const documentElement = createElement();
     const body = createElement();
     runInNewContext(script, {
-      document: { documentElement, body, cookie },
+      document: { documentElement, body, cookie: '' },
       window: { location: { pathname } }
     });
-    assert.equal(documentElement.classes.has('design-v2'), expected, `cookie: ${cookie} @ ${pathname}`);
-    assert.equal(body.classes.has('design-v2'), expected, `cookie: ${cookie} @ ${pathname}`);
+    assert.equal(documentElement.classes.has('design-v2'), expected, `pathname: ${pathname}`);
+    assert.equal(body.classes.has('design-v2'), expected, `pathname: ${pathname}`);
   }
 
   assert.ok(indexHtml.indexOf('data-app-design-init') < indexHtml.indexOf('<app-root '));
 });
 
-test('lot 9 (7.0.0): the switch — default v2 resolution, admin suspension, preview tooling stays cookie-gated', () => {
+test('lot 10 (7.0.1): the cleanup — route-family resolution only, preview tooling gone', () => {
   const designService = readFileSync(resolve(frontRoot, 'src/app/services/design/design.service.ts'), 'utf8');
   const appComponent = readFileSync(resolve(frontRoot, 'src/app/app.component.ts'), 'utf8');
+  const appTemplate = readFileSync(resolve(frontRoot, 'src/app/app.component.html'), 'utf8');
 
-  // The service resolves v2 unless the explicit v1 fallback cookie is
-  // present (browser and SSR request alike), and it can re-resolve the
-  // class per navigation target, admin routes excluded.
-  assert.match(designService, /readRequestCookieValue\(\) !== 'v1'/);
-  assert.match(designService, /readBrowserCookieValue\(\) !== 'v1'/);
+  // The service resolves from the route family only: no cookie is read
+  // anywhere, and the preview tooling API no longer exists.
+  assert.doesNotMatch(designService, /amusementpark_design|document\.cookie|get\('cookie'\)/);
+  assert.doesNotMatch(designService, /hasExplicitV2DesignCookie|PreviewMarker/);
   assert.match(designService, /syncDesignWithRoute\(url: string\)/);
   assert.match(designService, /segments\[1\] === 'admin'/);
-  assert.match(designService, /hasExplicitV2DesignCookie\(\)/);
+  assert.match(designService, /isAdminRoute\(this\.request\?\.url \?\? ''\)/);
 
-  // AppComponent re-syncs the class on every navigation start, and the
-  // preview marker keeps its explicit-cookie trigger: the public,
-  // which carries no design cookie, never sees it.
+  // AppComponent still re-syncs the class on every navigation start,
+  // and the preview marker is gone from both the class and the shell.
   assert.match(appComponent, /event instanceof NavigationStart/);
   assert.match(appComponent, /this\.designService\.syncDesignWithRoute\(event\.url\)/);
-  assert.match(appComponent, /designService\.hasExplicitV2DesignCookie\(\)/);
+  assert.doesNotMatch(appComponent, /DesignPreview|PreviewMarker|hasExplicitV2DesignCookie/);
+  assert.doesNotMatch(appTemplate, /apf-design-preview-marker/);
+  assert.doesNotMatch(designStyles, /apf-design-preview-marker/);
 });
 
 test('lot 1 skins the public shells and completes the primitives in the v2 scope', () => {
@@ -165,32 +149,6 @@ test('lot 1 skins the public shells and completes the primitives in the v2 scope
     '.apf-theme-panel--light'
   ]) {
     assert.ok(designStyles.includes(`body.design-v2 ${primitiveSelector}`), `missing v2 primitive rule: ${primitiveSelector}`);
-  }
-});
-
-test('lot 1 showcase page is client-rendered, noindex and never linked', () => {
-  const routesSource = readFileSync(resolve(frontRoot, 'src/app/app.routes.ts'), 'utf8');
-  const serverRoutesSource = readFileSync(resolve(frontRoot, 'src/app/app.routes.server.ts'), 'utf8');
-  const showcaseSource = readFileSync(
-    resolve(frontRoot, 'src/app/features/public/design-preview/pages/design-preview-page.component.ts'),
-    'utf8'
-  );
-
-  assert.match(routesSource, /path: 'design-preview'/);
-  assert.match(serverRoutesSource, /\{ path: ':lang\/design-preview', renderMode: RenderMode\.Client \}/);
-  assert.match(showcaseSource, /noindex,nofollow/);
-  // Lot 9: the showcase stays gated on the owner's explicit activation
-  // cookie, not on the (now default) resolved design.
-  assert.match(showcaseSource, /hasExplicitV2DesignCookie\(\)/);
-
-  // No menu, header or footer may link to the showcase.
-  for (const shellTemplate of [
-    'src/app/ui/layouts/public-header/public-header.component.html',
-    'src/app/ui/layouts/public-footer/public-footer.component.html',
-    'src/app/ui/layouts/public-mobile-bottom-nav/public-mobile-bottom-nav.component.html'
-  ]) {
-    const template = readFileSync(resolve(frontRoot, shellTemplate), 'utf8');
-    assert.ok(!template.includes('design-preview'), `showcase linked from ${shellTemplate}`);
   }
 });
 
@@ -319,28 +277,6 @@ test('lot 3 skins the park detail page in the v2 scope', () => {
   assert.deepEqual(unscoped, []);
 });
 
-test('audit fix lot: the preview marker never covers the mobile bottom navigation and is dismissible', () => {
-  const appTemplate = readFileSync(resolve(frontRoot, 'src/app/app.component.html'), 'utf8');
-  const designService = readFileSync(resolve(frontRoot, 'src/app/services/design/design.service.ts'), 'utf8');
-
-  // The marker is a real button wired to the session dismissal, not a
-  // passive overlay: pointer-events must stay enabled on it.
-  assert.match(appTemplate, /<button[^>]*class="apf-design-preview-marker"/);
-  assert.match(appTemplate, /\(click\)="dismissDesignPreviewMarker\(\)"/);
-  assert.match(appTemplate, /!isDesignPreviewMarkerDismissed/);
-  assert.match(designService, /sessionStorage\.getItem\(this\.previewMarkerDismissedStorageKey\)/);
-  assert.match(designService, /sessionStorage\.setItem\(this\.previewMarkerDismissedStorageKey, '1'\)/);
-
-  const markerRule = designStyles.match(/body\.design-v2 \.apf-design-preview-marker \{([\s\S]*?)\}/)?.[1];
-  assert.ok(markerRule, 'marker rule must exist');
-  assert.doesNotMatch(markerRule, /pointer-events: none/);
-  assert.match(markerRule, /cursor: pointer/);
-
-  // On small screens the marker parks above the bottom navigation,
-  // whose height is the shared --bottom-nav-height token.
-  assert.match(designStyles, /@media \(max-width: 680px\) \{\s*\.apf-design-preview-marker \{\s*bottom: calc\(var\(--bottom-nav-height\)/);
-});
-
 test('audit fix lot: forced-theme panels apply their own theme to every text element', () => {
   // The v1 base stylesheet colors h1-h4, p and strong from the ambient
   // theme variables; the panels must re-assert their token ink or the
@@ -370,16 +306,6 @@ test('audit fix lot: the constant night footer and the disabled ticket button ke
   assert.doesNotMatch(disabledRule, /opacity/);
   assert.match(disabledRule, /background: var\(--v2-surface-2\)/);
   assert.match(disabledRule, /color: var\(--v2-text-muted\)/);
-});
-
-test('audit fix lot: the showcase route carries its own noindex title instead of the not-found one', () => {
-  const routePolicy = readFileSync(resolve(frontRoot, 'src/app/core/seo/seo-route-policy.service.ts'), 'utf8');
-  const seoService = readFileSync(resolve(frontRoot, 'src/app/core/seo/seo.service.ts'), 'utf8');
-
-  assert.match(routePolicy, /\['design-preview', 'designPreview'\]/);
-  assert.match(seoService, /staticRouteKey === 'designPreview'/);
-  assert.match(seoService, /title: 'Vitrine du nouveau design — Amusement Parks Fun'/);
-  assert.match(seoService, /title: 'New design showcase — Amusement Parks Fun'/);
 });
 
 test('lot 2 corrective: photo-hero ink is re-asserted over the compiled v1 photo rules', () => {

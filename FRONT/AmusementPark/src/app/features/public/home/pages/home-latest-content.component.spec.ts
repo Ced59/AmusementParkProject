@@ -23,27 +23,7 @@ describe('HomeLatestContentComponent', () => {
     }).compileComponents();
   });
 
-  it('renders the latest park and article with detailed cards in the legacy design', () => {
-    // Since the lot 9 switch v2 is the default: the legacy rendering is
-    // pinned through the explicit v1 fallback cookie, like the v2 test
-    // below pins its variant through the v2 cookie.
-    document.cookie = 'amusementpark_design=v1; path=/';
-    try {
-      const fixture: ComponentFixture<HomeLatestContentComponent> = TestBed.createComponent(HomeLatestContentComponent);
-      fixture.detectChanges();
-
-      expect(fixture.nativeElement.querySelectorAll('app-ui-featured-park-card').length).toBe(2);
-      expect(fixture.nativeElement.querySelectorAll('app-ui-article-card').length).toBe(2);
-      expect(fixture.nativeElement.querySelectorAll('.home-carousel-dots').length).toBe(0);
-    } finally {
-      document.cookie = 'amusementpark_design=; Max-Age=0; path=/';
-      document.documentElement.classList.remove('design-v2');
-      document.body.classList.remove('design-v2');
-    }
-  });
-
-  it('renders scroll progress dots for both rails in v2', () => {
-    document.cookie = 'amusementpark_design=v2; path=/';
+  it('renders scroll progress dots for both rails', () => {
     try {
       const fixture: ComponentFixture<HomeLatestContentComponent> = TestBed.createComponent(HomeLatestContentComponent);
       fixture.detectChanges();
@@ -57,7 +37,6 @@ describe('HomeLatestContentComponent', () => {
         expect(dots[1].classList.contains('home-carousel-dots__dot--active')).toBe(false);
       });
     } finally {
-      document.cookie = 'amusementpark_design=; Max-Age=0; path=/';
       document.documentElement.classList.remove('design-v2');
       document.body.classList.remove('design-v2');
     }

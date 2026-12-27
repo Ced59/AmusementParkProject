@@ -1,6 +1,20 @@
 {
-  "version": "7.0.0",
+  "version": "7.0.1",
   "history": [
+    {
+      "version": "7.0.1",
+      "releasedAt": "2026-12-27",
+      "labels": {
+        "fr": "Le nouveau design devient le seul design du site : chargement allégé et coulisses nettoyées",
+        "en": "The new design becomes the site's only design: lighter loading and a cleaned-up backstage",
+        "de": "Das neue Design wird zum einzigen Design der Website: leichteres Laden und aufgeräumte Kulissen",
+        "nl": "Het nieuwe ontwerp wordt het enige ontwerp van de site: lichter laden en opgeschoonde coulissen",
+        "it": "Il nuovo design diventa l'unico design del sito: caricamento più leggero e retroscena ripuliti",
+        "es": "El nuevo diseño se convierte en el único diseño del sitio: carga más ligera y bastidores limpios",
+        "pl": "Nowy projekt staje się jedynym projektem witryny: lżejsze ładowanie i uporządkowane zaplecze",
+        "pt": "O novo design torna-se o único design do site: carregamento mais leve e bastidores limpos"
+      }
+    },
     {
       "version": "7.0.0",
       "releasedAt": "2026-12-27",

@@ -2025,12 +2025,11 @@ describe('SeoService', () => {
     expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
   });
 
-  it('gives the design preview its own title while keeping it noindex', () => {
+  it('treats the removed design preview route as an unknown public route shape', () => {
     service.applyRouteDefaults('/fr/design-preview');
 
-    expect(documentRef.title).toBe('Vitrine du nouveau design — Amusement Parks Fun');
+    expect(documentRef.title).toBe('Page introuvable — Amusement Parks Fun');
     expect(readMetaContent('meta[name="robots"]')).toBe('noindex,follow');
-    expect(readCanonicalHref()).toBeNull();
   });
 
   it('uses the neutral transient title for every dynamic public detail route family', () => {
