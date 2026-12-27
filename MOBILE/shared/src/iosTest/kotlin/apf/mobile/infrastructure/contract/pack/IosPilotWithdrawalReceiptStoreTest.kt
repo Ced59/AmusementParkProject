@@ -83,6 +83,30 @@ class IosPilotWithdrawalReceiptStoreTest {
         }
     }
 
+    @Test fun pinChangeRebindsTheRecordAndPreservesHistory() = runTest {
+        directory { base ->
+            val item = Item()
+            val oldPin = "b".repeat(64)
+            val legacy = store(base, item, oldPin)
+            assertTrue(legacy.initializeNewInstallation())
+            assertTrue(legacy.compareAndReplaceAuthenticated(byteArrayOf(), byteArrayOf(1)))
+            // Without the legacy declaration the new pin sees nothing and
+            // cannot reset the existing record.
+            assertNull(store(base, item).readAuthenticated())
+            assertFalse(store(base, item).initializeNewInstallation())
+            // With it, the first read re-binds the record to the new pin and
+            // serves the exact history; afterwards the new pin alone reads
+            // it and the old pin opens nothing.
+            val migrated = IosPilotWithdrawalReceiptStore.forTest(base, "park", "authority",
+                "a".repeat(64), item, listOf(oldPin))
+            assertContentEquals(byteArrayOf(1), migrated.readAuthenticated())
+            assertContentEquals(byteArrayOf(1), store(base, item).readAuthenticated())
+            assertNull(store(base, item, oldPin).readAuthenticated())
+            assertTrue(migrated.compareAndReplaceAuthenticated(byteArrayOf(1), byteArrayOf(2)))
+            assertContentEquals(byteArrayOf(2), store(base, item).readAuthenticated())
+        }
+    }
+
     @Test fun ambiguousUpdateIsReconciledAndNeverOverwrittenByStaleCaller() = runTest {
         directory { base ->
             val item = Item()

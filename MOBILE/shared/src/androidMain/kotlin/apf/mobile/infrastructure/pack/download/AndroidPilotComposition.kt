@@ -47,7 +47,8 @@ internal class AndroidPilotComposition private constructor(
                 val random = SecureRandom()
                 val clock = PilotUtcSession(authority.keyId, AndroidPackSignatureVerifier(authority.verifierKeys()),
                     86_400_000L, { ByteArray(32).also(random::nextBytes) }, source::sample,
-                    store = AndroidPilotUtcReceiptStore(app, approved.receiptBinding), exchange = timeTransport::exchange)
+                    store = AndroidPilotUtcReceiptStore(app, approved.receiptBinding,
+                        listOfNotNull(approved.legacyReceiptBinding)), exchange = timeTransport::exchange)
                 val pinned = PinnedPilotTrust(configuration.registrySha256, approved.registry, parkId, "fr",
                     "android", appVersion, configuration.revokedRevisionIds, clock::now)
                 authority.requireIndependentOf(pinned.trust())
@@ -55,7 +56,8 @@ internal class AndroidPilotComposition private constructor(
                 require(withdrawalAuthority.parkId == parkId)
                 withdrawalAuthority.requireIndependentOf(pinned.trust())
                 val receipts = AndroidPilotWithdrawalReceiptStore(app, parkId,
-                    withdrawalAuthority.keyId, withdrawalAuthority.pin)
+                    withdrawalAuthority.keyId, withdrawalAuthority.pin,
+                    approved.legacyWithdrawalAuthorityPins)
                 val transport = PilotWithdrawalHttpTransport(clockHttp, withdrawalAuthority)
                 val withdrawals = PilotWithdrawalSession(parkId, withdrawalAuthority.keyId,
                     AndroidPackSignatureVerifier(withdrawalAuthority.verifierKeys()), receipts,
