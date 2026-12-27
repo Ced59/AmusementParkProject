@@ -13061,3 +13061,282 @@ body.design-v2 .anonymous-editor .anonymous-editor__ride-form {
   border-radius: var(--v2-radius-md);
   background: color-mix(in srgb, var(--v2-sun) 6%, var(--v2-surface));
 }
+
+// --- Correctif 6.5.1: account area sweep — the v1 backgrounds
+// the lot 8 pass left behind. Cedric's connected recipe (27/12)
+// showed the green-black v1 surface family still rendering on
+// the profile field rows and on most of the personal ranking
+// page; the sweep below covers every account-scope block whose
+// background still came from the v1 tokens and was never
+// repainted, plus the blocks the earlier lots had only
+// repainted under other page scopes (the rating tree and the
+// ranking list rank disc, rebased for the public rankings in
+// lot 7 but not inside the account). Framing stays on the
+// account scopes, so the already validated public surfaces do
+// not move. Native fields are not listed again: the lot 8 field
+// rules already rebase every input, select and textarea of the
+// area on the v2 field treatment.
+
+// Profile settings: the field rows (mail, preferred language,
+// preferred units) kept their v1 inner-surface wash.
+body.design-v2 .profile-page .profile-row {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+// The personal ranking page: the filter rail, the search band
+// and the insights block kept the same v1 wash; the chart card
+// inside the insights kept the v1 card surface, its bar tracks
+// the v1 inner surface.
+body.design-v2 .profile-ratings .profile-ratings__navigation,
+body.design-v2 .profile-ratings .profile-ratings__insights {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .profile-ratings .profile-ratings__search {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .profile-ratings .profile-ratings__insights-icon {
+  background: color-mix(in srgb, var(--v2-sky) 14%, var(--v2-surface));
+  color: var(--v2-sky);
+}
+
+body.design-v2 .profile-ratings .profile-rating-chart {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .profile-ratings .profile-rating-bar__track {
+  background: var(--v2-surface-2);
+}
+
+// The rating tree and the ranking list inside the account: lot 7
+// rebased their park cards and rank discs for the public
+// rankings pages only; framed by the ratings panel, they take
+// the same treatment here (the public pages keep theirs,
+// untouched).
+body.design-v2 .profile-ratings .rating-tree__park {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .profile-ratings .rating-tree__rank,
+body.design-v2 .profile-ratings .rating-ranking-list__rank {
+  background: color-mix(in srgb, var(--v2-sun) 18%, var(--v2-surface-2));
+}
+
+body.design-v2 .profile-ratings .rating-tree__toggle {
+  border-color: color-mix(in srgb, var(--v2-sun) 55%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-sun) 12%, var(--v2-surface));
+  color: var(--v2-text);
+}
+
+// The rating suggestions above the ranking: lot 8 repainted the
+// shell, its icon and its empty state, but not the suggestion
+// cards and their metric tiles.
+body.design-v2 .rating-suggestions .rating-suggestion {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .rating-suggestions .rating-suggestion__metrics > div {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+// The ranking share control ("Partage ton classement") was
+// never repainted at all: the whole family — card, editor,
+// choices, privacy blocks and preview — still rode the v1
+// surfaces. Gold and lime land on the sun, the editor keeps
+// its sky frame, like the visit and year share controls.
+body.design-v2 .ranking-share {
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .ranking-share .ranking-share__icon {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .ranking-share .ranking-share-editor {
+  border: 2px solid color-mix(in srgb, var(--v2-sky) 35%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+}
+
+body.design-v2 .ranking-share .ranking-share-choice {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .ranking-share .ranking-share-choice--required .ranking-share-choice__check,
+body.design-v2 .ranking-share .ranking-share-choice input:checked + .ranking-share-choice__check {
+  border-color: var(--v2-sun);
+  background: color-mix(in srgb, var(--v2-sun) 18%, var(--v2-surface));
+  color: var(--v2-sun);
+}
+
+body.design-v2 .ranking-share .ranking-share-choice__badge {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .ranking-share .ranking-share-privacy article {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .ranking-share .ranking-share-preview {
+  border: 2px solid color-mix(in srgb, var(--v2-sun) 45%, var(--v2-line));
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-sun) 9%, var(--v2-surface));
+}
+
+body.design-v2 .ranking-share .ranking-share-preview__stats span {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+// Passport leftovers of the same sweep: the stat card itself
+// (lot 8 only repainted its icon), the quick-create form
+// sections, the share editors behind the repainted share
+// cards, the plain statistics hero (its sky top rule kept,
+// like the global statistics hero), the visit editor's
+// selection card and its small quantity/order buttons, and
+// the year recap card's sky chips.
+body.design-v2 .passport-stat-card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .passport-form-section {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .visit-share .visit-share-editor {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+}
+
+body.design-v2 .year-share .year-share-editor {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .year-recap-card .year-recap-card__facts span {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .year-recap-card .year-recap-card__proof,
+body.design-v2 .year-recap-card .year-recap-card__notice,
+body.design-v2 .year-recap-card .year-recap-card__version,
+body.design-v2 .year-recap-card .year-recap-card__empty {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sky) 8%, var(--v2-surface-2));
+}
+
+body.design-v2 .passport-statistics-page .passport-statistics-page__hero {
+  border-color: var(--v2-line);
+  border-top: 4px solid var(--v2-sky);
+  background: var(--v2-surface);
+}
+
+body.design-v2 .passport-editor .passport-selection-card {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .passport-editor .passport-attraction__quantity button,
+body.design-v2 .passport-editor .passport-occurrence__order button {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .passport-editor .passport-attraction__quantity button:hover:not(:disabled),
+body.design-v2 .passport-editor .passport-attraction__quantity button:focus-visible {
+  background: color-mix(in srgb, var(--v2-sun) 10%, var(--v2-surface));
+}
+
+// Trips leftovers: the invitation panel's preview and created
+// blocks join their repainted siblings, the export page's
+// cards, day blocks and fact tiles take the inner surface
+// (screen only, so the component's own print rules keep
+// their white backgrounds), the
+// preference summary's plain signal, official and editor
+// blocks and its lime decision family (sun in v2, like the
+// conflict and priority variants lot 8 already rebased), and
+// the coherence page's issue, day and route blocks.
+body.design-v2 .invitation-panel .invitation-preview,
+body.design-v2 .invitation-panel .invitation-created {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 {
+  @media screen {
+    .trip-export-page .trip-export-card,
+    .trip-export-page .trip-export-day,
+    .trip-export-page .trip-export-facts > div {
+      border-radius: var(--v2-radius-md);
+      background: var(--v2-surface-2);
+    }
+  }
+}
+
+body.design-v2 .trip-summary-page .trip-summary-signal:not(.trip-summary-signal--conflict):not(.trip-summary-signal--priority),
+body.design-v2 .trip-summary-page .trip-summary-official,
+body.design-v2 .trip-summary-page .trip-summary-editor {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .trip-summary-page .trip-summary-decision {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sun) 10%, var(--v2-surface-2));
+}
+
+body.design-v2 .trip-summary-page .trip-summary-decision__icon {
+  background: color-mix(in srgb, var(--v2-sun) 18%, var(--v2-surface));
+}
+
+body.design-v2 .trip-summary-page .trip-summary-decision-picker .trip-summary-decision-choice--active {
+  background: color-mix(in srgb, var(--v2-sun) 12%, var(--v2-surface-2));
+}
+
+body.design-v2 .trip-coherence-page .trip-coherence-issue,
+body.design-v2 .trip-coherence-page .trip-coherence-day,
+body.design-v2 .trip-coherence-page .trip-coherence-route {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+// Notifications: the live-alert type buttons join the fenced
+// watch family — framed by the notifications page root, since
+// the component also renders on the public park and item
+// pages, which keep their lots 3 and 5 treatment.
+body.design-v2 .notifications-page .live-alert__types button {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .notifications-page .live-alert__types .live-alert__type--selected {
+  background: color-mix(in srgb, var(--v2-sky) 13%, var(--v2-surface-2));
+}

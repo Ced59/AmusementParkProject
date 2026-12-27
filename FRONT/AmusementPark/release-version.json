@@ -1,6 +1,20 @@
 {
-  "version": "6.5.0",
+  "version": "6.5.1",
   "history": [
+    {
+      "version": "6.5.1",
+      "releasedAt": "2026-12-27",
+      "labels": {
+        "fr": "L’aperçu du nouveau design harmonise les réglages du profil et la page de classement personnel",
+        "en": "The new design preview brings the profile settings and the personal ranking page into line",
+        "de": "Die Vorschau des neuen Designs stimmt die Profileinstellungen und die persönliche Ranglistenseite aufeinander ab",
+        "nl": "De preview van het nieuwe ontwerp brengt de profielinstellingen en de persoonlijke ranglijstpagina op één lijn",
+        "it": "L’anteprima del nuovo design allinea le impostazioni del profilo e la pagina della classifica personale",
+        "es": "La vista previa del nuevo diseño armoniza los ajustes del perfil y la página de clasificación personal",
+        "pl": "Podgląd nowego projektu ujednolica ustawienia profilu i stronę osobistego rankingu",
+        "pt": "A pré-visualização do novo design harmoniza as definições do perfil e a página de classificação pessoal"
+      }
+    },
     {
       "version": "6.5.0",
       "releasedAt": "2026-12-27",

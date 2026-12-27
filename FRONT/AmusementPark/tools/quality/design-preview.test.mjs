@@ -1664,3 +1664,95 @@ test('lot 8 (6.5.0): the account area takes the v2 skin, shared components first
   assert.match(designStyles, /body\.design-v2 \.anonymous-passport \.anonymous-draft-card \{\s*border: 2px solid var\(--v2-line\);/);
   assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.anonymous-editor__ride-form \{\s*border-radius: var\(--v2-radius-md\);\s*background: color-mix\(in srgb, var\(--v2-sun\) 6%, var\(--v2-surface\)\);/);
 });
+
+test('correctif 6.5.1: account area sweep — the v1 backgrounds lot 8 left behind take the v2 skin', () => {
+  // Profile settings: the field rows (mail, preferred language,
+  // preferred units) were never repainted and kept the v1
+  // inner-surface wash inside the v2 settings panel.
+  assert.match(designStyles, /body\.design-v2 \.profile-page \.profile-row \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+
+  // The personal ranking page: the filter rail, the search band
+  // and the insights block take the v2 inner surface, the chart
+  // card the full surface, its bar tracks the inner surface.
+  assert.match(designStyles, /body\.design-v2 \.profile-ratings \.profile-ratings__navigation,\s*body\.design-v2 \.profile-ratings \.profile-ratings__insights \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.profile-ratings \.profile-ratings__search \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.profile-ratings \.profile-ratings__insights-icon \{\s*background: color-mix\(in srgb, var\(--v2-sky\) 14%, var\(--v2-surface\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.profile-ratings \.profile-rating-chart \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.profile-ratings \.profile-rating-bar__track \{\s*background: var\(--v2-surface-2\);/);
+
+  // The rating tree and the ranking list inside the account:
+  // lot 7 rebased their park cards and rank discs for the public
+  // rankings pages only; framed by the ratings panel, the same
+  // treatment reaches the personal page.
+  assert.match(designStyles, /body\.design-v2 \.profile-ratings \.rating-tree__park \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.profile-ratings \.rating-tree__rank,\s*body\.design-v2 \.profile-ratings \.rating-ranking-list__rank \{\s*background: color-mix\(in srgb, var\(--v2-sun\) 18%, var\(--v2-surface-2\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.profile-ratings \.rating-tree__toggle \{\s*border-color: color-mix\(in srgb, var\(--v2-sun\) 55%, var\(--v2-line\)\);/);
+
+  // The rating suggestions above the ranking: the shell was
+  // repainted in lot 8, the suggestion cards and their metric
+  // tiles were not.
+  assert.match(designStyles, /body\.design-v2 \.rating-suggestions \.rating-suggestion \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.rating-suggestions \.rating-suggestion__metrics > div \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+
+  // The ranking share control ("Partage ton classement") was
+  // never repainted at all: card with its sun top rule, icon,
+  // sky-framed editor, choices with their sun checks, privacy
+  // blocks and the sun-tinted preview.
+  assert.match(designStyles, /body\.design-v2 \.ranking-share \{\s*border: 2px solid var\(--v2-line\);\s*border-top: 4px solid var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.ranking-share \.ranking-share__icon \{\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.ranking-share \.ranking-share-editor \{\s*border: 2px solid color-mix\(in srgb, var\(--v2-sky\) 35%, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.ranking-share \.ranking-share-choice \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.ranking-share \.ranking-share-choice--required \.ranking-share-choice__check,\s*body\.design-v2 \.ranking-share \.ranking-share-choice input:checked \+ \.ranking-share-choice__check \{\s*border-color: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.ranking-share \.ranking-share-choice__badge \{\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.ranking-share \.ranking-share-privacy article \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.ranking-share \.ranking-share-preview \{\s*border: 2px solid color-mix\(in srgb, var\(--v2-sun\) 45%, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.ranking-share \.ranking-share-preview__stats span \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+
+  // Passport leftovers of the same sweep: the stat card itself
+  // (lot 8 only repainted its icon), the quick-create form
+  // sections, the share editors, the plain statistics hero with
+  // its sky top rule, the visit editor's selection card and its
+  // quantity/order buttons, and the year recap card's chips.
+  assert.match(designStyles, /body\.design-v2 \.passport-stat-card \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.passport-form-section \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.visit-share \.visit-share-editor \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface\);/);
+  assert.match(designStyles, /body\.design-v2 \.year-share \.year-share-editor \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.year-recap-card \.year-recap-card__facts span \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.year-recap-card \.year-recap-card__proof,/);
+  assert.match(designStyles, /body\.design-v2 \.passport-statistics-page \.passport-statistics-page__hero \{\s*border-color: var\(--v2-line\);\s*border-top: 4px solid var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.passport-editor \.passport-selection-card \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.passport-editor \.passport-attraction__quantity button,\s*body\.design-v2 \.passport-editor \.passport-occurrence__order button \{\s*background: var\(--v2-surface-2\);/);
+
+  // Trips leftovers: the invitation panel's preview and created
+  // blocks, the export page's cards, day blocks and fact tiles
+  // (screen only, so its print rules keep their white
+  // backgrounds), the summary's plain signal — never its
+  // conflict or priority variants, whose semantic backgrounds
+  // lot 8 owns — official and editor blocks and its lime
+  // decision family on the sun, and the coherence page's blocks.
+  assert.match(designStyles, /body\.design-v2 \.invitation-panel \.invitation-preview,\s*body\.design-v2 \.invitation-panel \.invitation-created \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \{\s*@media screen \{\s*\.trip-export-page \.trip-export-card,\s*\.trip-export-page \.trip-export-day,\s*\.trip-export-page \.trip-export-facts > div \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.trip-summary-page \.trip-summary-signal:not\(\.trip-summary-signal--conflict\):not\(\.trip-summary-signal--priority\),\s*body\.design-v2 \.trip-summary-page \.trip-summary-official,\s*body\.design-v2 \.trip-summary-page \.trip-summary-editor \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.trip-summary-page \.trip-summary-decision \{\s*border-radius: var\(--v2-radius-md\);\s*background: color-mix\(in srgb, var\(--v2-sun\) 10%, var\(--v2-surface-2\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.trip-summary-page \.trip-summary-decision__icon \{\s*background: color-mix\(in srgb, var\(--v2-sun\) 18%, var\(--v2-surface\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.trip-summary-page \.trip-summary-decision-picker \.trip-summary-decision-choice--active \{\s*background: color-mix\(in srgb, var\(--v2-sun\) 12%, var\(--v2-surface-2\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.trip-coherence-page \.trip-coherence-issue,\s*body\.design-v2 \.trip-coherence-page \.trip-coherence-day,\s*body\.design-v2 \.trip-coherence-page \.trip-coherence-route \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-surface-2\);/);
+
+  // Notifications: the live-alert type buttons join the fenced
+  // watch family — the notifications page root frames them, so
+  // the component keeps its lots 3 and 5 treatment on the
+  // public park and item pages.
+  assert.match(designStyles, /body\.design-v2 \.notifications-page \.live-alert__types button \{\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.notifications-page \.live-alert__types \.live-alert__type--selected \{\s*background: color-mix\(in srgb, var\(--v2-sky\) 13%, var\(--v2-surface-2\)\);/);
+
+  // Negative controls for this corrective: the rating tree
+  // stays fenced to the ratings panel (the public rankings
+  // pages keep exactly their lot 7 rules, no unscoped v2 rule
+  // may appear for it — the ranking list's own global rules
+  // only carry its typography, never a background), and the
+  // live-alert family stays fenced to the notifications page,
+  // as lot 8 already pinned for the watch components.
+  assert.doesNotMatch(designStyles, /body\.design-v2 \.rating-tree/);
+  assert.match(designStyles, /body\.design-v2 \.rating-ranking-list__rank \{\s*font-family: var\(--v2-font-display\);/);
+  assert.doesNotMatch(designStyles, /body\.design-v2 \.live-alert/);
+});
