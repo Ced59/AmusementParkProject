@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, Input, OnChanges, inject } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { LeafletMapComponent } from '@shared/components/leaflet-map/leaflet-map.component';
 import { MapMarker } from '@app/models/map/map-marker';
 import { UnlocatedItemsPanelComponent } from '@shared/components/unlocated-items-panel/unlocated-items-panel.component';
@@ -18,7 +19,7 @@ import { MapMarkerPopupActionService } from '@shared/services/maps/map-marker-po
   templateUrl: './park-items-map-section.component.html',
   styleUrls: ['./park-items-map-section.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LeafletMapComponent, TranslateModule, UiButtonDirective, UiKickerComponent, UiMapSlotComponent, UnlocatedItemsPanelComponent]
+  imports: [EmptyStateComponent, LeafletMapComponent, TranslateModule, UiButtonDirective, UiKickerComponent, UiMapSlotComponent, UnlocatedItemsPanelComponent]
 })
 export class ParkItemsMapSectionComponent implements OnChanges {
   @Input() map: ParkItemsMapViewModel | null = null;
@@ -52,6 +53,10 @@ export class ParkItemsMapSectionComponent implements OnChanges {
 
   protected get hasFilteredMarkers(): boolean {
     return this.filteredMarkers.length > 0;
+  }
+
+  protected get hasAnyMarkers(): boolean {
+    return this.map?.hasItemMarkers ?? false;
   }
 
   protected get filteredMarkers(): ParkItemsMapMarkerViewModel[] {

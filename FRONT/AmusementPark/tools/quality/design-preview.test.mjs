@@ -17,6 +17,9 @@ const indexHtml = readFileSync(resolve(frontRoot, 'src/index.html'), 'utf8');
 const designStyles = readFileSync(resolve(frontRoot, 'src/styles/_design-v2.scss'), 'utf8');
 const stylesEntry = readFileSync(resolve(frontRoot, 'src/styles.scss'), 'utf8');
 const weatherTemplate = readFileSync(resolve(frontRoot, 'src/app/features/public/parks/pages/park-weather-page.component.html'), 'utf8');
+const parkItemsListTemplate = readFileSync(resolve(frontRoot, 'src/app/features/public/park-items/ui/park-items-list-view.component.html'), 'utf8');
+const parkItemsMapSectionTemplate = readFileSync(resolve(frontRoot, 'src/app/features/public/parks/ui/park-items-map-section.component.html'), 'utf8');
+const parkZoneTemplate = readFileSync(resolve(frontRoot, 'src/app/features/public/parks/ui/park-zone-view.component.html'), 'utf8');
 
 test('page cache key carries the design variant only from the preview cookie', () => {
   assert.match(serverSource, /function readStoredDesign\(req: Request\): string \| null/);
@@ -1359,4 +1362,29 @@ test('lot 6.2.5 sweep: no v1 surface background remains on the migrated surfaces
   assert.match(designStyles, /body\.design-v2 \.public-share-report \{\s*background: color-mix\(in srgb, var\(--v2-surface\) 92%, transparent\);/);
   assert.match(designStyles, /body\.design-v2 \.app-cookie-consent__inner \{\s*background: transparent;/);
   assert.match(designStyles, /body\.design-v2 \.app-language-dialog__shell \{\s*background: var\(--v2-surface\);/);
+});
+
+test('lot 6.2.6: an empty park map is never a giant panel: hidden on the items and zone pages, sober note and short placeholder on the map page', () => {
+  // Items page (the Vulcania screenshot): the zone focus map slot
+  // only renders when the current selection has markers; the type
+  // chips and the unlocated items panel carry the content otherwise.
+  // The slot also takes the v2 slot skin instead of the v1 map green.
+  assert.match(parkItemsListTemplate, /@if \(focus\.map\.hasMarkers\) \{\s*<app-ui-map-slot/);
+  assert.match(designStyles, /body\.design-v2 \.park-items-page \.app-map-slot \{\s*border: 2px dashed var\(--v2-line\);/);
+
+  // Park map page: with no geolocated point of interest at all, the
+  // map body is replaced by a compact empty state with its own
+  // message (no filter wording); when filters alone empty the map,
+  // the placeholder keeps the filter message but shrinks to 12rem.
+  assert.match(parkItemsMapSectionTemplate, /@if \(hasAnyMarkers\) \{/);
+  assert.match(parkItemsMapSectionTemplate, /messageKey="parks\.detail\.itemsMap\.noGeolocatedMessage"/);
+  assert.match(parkItemsMapSectionTemplate, /\[minHeight\]="hasFilteredMarkers \? '28rem' : '12rem'"/);
+
+  // Zone page: the whole map section disappears when the zone has
+  // no geolocated point of interest (no interactive filter there).
+  assert.match(parkZoneTemplate, /<section class="zone-map"[^>]*\*ngIf="currentPage\.map\.hasMarkers"/);
+
+  // Item detail: the location slot takes the v2 location card skin.
+  assert.match(designStyles, /body\.design-v2 \.park-item-detail \.app-map-slot \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-item-detail \.app-map-slot__placeholder \{\s*border: 2px dashed var\(--v2-line\);/);
 });

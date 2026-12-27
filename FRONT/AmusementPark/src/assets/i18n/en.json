@@ -8405,7 +8405,8 @@
         "subtitle": "Find geolocated attractions, shows, restaurants, shops and other points of interest in this park, then filter the map by zone or category.",
         "categoriesTitle": "Categories",
         "emptyTitle": "No geolocated point of interest",
-        "emptyMessage": "No geolocated point of interest currently matches the selected filters."
+        "emptyMessage": "No geolocated point of interest currently matches the selected filters.",
+        "noGeolocatedMessage": "No point of interest in this park is geolocated yet."
       },
       "comingSoon": {
         "badge": "Coming soon",
