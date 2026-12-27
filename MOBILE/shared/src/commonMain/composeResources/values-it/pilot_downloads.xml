@@ -125,6 +125,9 @@
     <string name="visit_state_finished">Visita terminata</string>
     <string name="visit_date">Data locale: %1$s</string>
     <string name="visit_failed">Impossibile aggiornare la sessione di visita. La sessione salvata è invariata; riprova.</string>
+    <string name="visit_storage_blocked_title">I tuoi dati di visita sono protetti</string>
+    <string name="visit_storage_blocked_newer">Questa versione dell'app non può aprire il tuo registro di visita perché è stato scritto da una versione più recente. Niente è stato modificato o cancellato: le tue visite restano salvate su questo dispositivo. Aggiorna l'app per recuperarle.</string>
+    <string name="visit_storage_blocked_damaged">Il tuo registro di visita non ha potuto essere aperto in sicurezza, quindi niente è stato modificato o cancellato: le tue visite restano salvate su questo dispositivo. Riavvia l'app; se questo messaggio persiste, mantieni l'app installata: un futuro aggiornamento potrà recuperare i dati.</string>
     <string name="visit_open">Apri la visita</string>
     <string name="visit_pack_none">Nessun pacchetto scaricato su questo dispositivo: la visita resta salvata localmente.</string>
     <string name="visit_ride_record">Segna come fatto</string>

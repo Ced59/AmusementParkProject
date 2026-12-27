@@ -125,6 +125,9 @@
     <string name="visit_state_finished">Besuch beendet</string>
     <string name="visit_date">Lokales Datum: %1$s</string>
     <string name="visit_failed">Die Besuchssitzung konnte nicht aktualisiert werden. Deine gespeicherte Sitzung ist unverändert; versuche es erneut.</string>
+    <string name="visit_storage_blocked_title">Ihre Besuchsdaten sind geschützt</string>
+    <string name="visit_storage_blocked_newer">Diese Version der App kann Ihr Besuchsprotokoll nicht öffnen, da es von einer neueren Version geschrieben wurde. Nichts wurde geändert oder gelöscht: Ihre Besuche bleiben auf diesem Gerät gespeichert. Aktualisieren Sie die App, um sie wiederherzustellen.</string>
+    <string name="visit_storage_blocked_damaged">Ihr Besuchsprotokoll konnte nicht sicher geöffnet werden, daher wurde nichts geändert oder gelöscht: Ihre Besuche bleiben auf diesem Gerät gespeichert. Starten Sie die App neu; bleibt diese Meldung, lassen Sie die App installiert — ein zukünftiges Update kann die Daten wiederherstellen.</string>
     <string name="visit_open">Besuch öffnen</string>
     <string name="visit_pack_none">Kein Paket auf diesem Gerät heruntergeladen — der Besuch bleibt lokal gespeichert.</string>
     <string name="visit_ride_record">Als erledigt markieren</string>

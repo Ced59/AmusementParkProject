@@ -125,6 +125,9 @@
     <string name="visit_state_finished">Wizyta zakończona</string>
     <string name="visit_date">Data lokalna: %1$s</string>
     <string name="visit_failed">Nie udało się zaktualizować sesji wizyty. Zapisana sesja jest bez zmian; spróbuj ponownie.</string>
+    <string name="visit_storage_blocked_title">Twoje dane wizyt są chronione</string>
+    <string name="visit_storage_blocked_newer">Ta wersja aplikacji nie może otworzyć dziennika wizyt, ponieważ zapisała go nowsza wersja. Nic nie zostało zmienione ani usunięte: Twoje wizyty pozostają zapisane na tym urządzeniu. Zaktualizuj aplikację, aby je odzyskać.</string>
+    <string name="visit_storage_blocked_damaged">Dziennika wizyt nie udało się bezpiecznie otworzyć, więc nic nie zostało zmienione ani usunięte: Twoje wizyty pozostają zapisane na tym urządzeniu. Uruchom aplikację ponownie; jeśli ten komunikat pozostanie, nie odinstalowuj aplikacji — przyszła aktualizacja może odzyskać dane.</string>
     <string name="visit_open">Otwórz wizytę</string>
     <string name="visit_pack_none">Brak pobranej paczki na tym urządzeniu — wizyta pozostaje zapisana lokalnie.</string>
     <string name="visit_ride_record">Oznacz jako zaliczone</string>

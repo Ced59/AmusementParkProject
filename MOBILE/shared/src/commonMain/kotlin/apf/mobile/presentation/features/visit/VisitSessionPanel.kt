@@ -1,5 +1,6 @@
 package apf.mobile.presentation.features.visit
 
+import apf.mobile.application.VisitStorageBlockReason
 import apf.mobile.domain.VisitSessionState
 import apf.mobile.presentation.designsystem.components.*
 import apf.mobile.resources.*
@@ -36,13 +37,31 @@ internal fun VisitSessionPanel(holder: VisitSessionStateHolder, parkName: String
     var pendingFinish by remember { mutableStateOf(false) }
     // Recovery surface: nothing persisted (and no load failure to report)
     // means no panel — in particular never a « start » for a new session.
-    if (existingOnly && state.session == null && !state.failed) return
+    // The IMP-032 protected state is the exception: it must stay visible
+    // on every surface, it IS the explanation of where the visits went.
+    if (existingOnly && state.session == null && !state.failed && state.storageBlockReason == null) return
     ApfPanel(Modifier.testTag("visit:panel")) {
         ApfHeading(stringResource(Res.string.visit_title))
         Text(parkName, style = MaterialTheme.typography.titleMedium)
-        val session = state.session
+        // IMP-032 (MOB-VIS-08, UX-SYS-05): the session database could not
+        // be opened safely and was left strictly untouched. Only the
+        // explanation and its recovery path are shown — no session, no
+        // action, and above all no reset: the data is preserved, not lost.
+        val blockReason = state.storageBlockReason
+        if (blockReason != null) {
+            Column(Modifier.testTag("visit:storage-blocked")) {
+                ApfStatus(stringResource(Res.string.visit_storage_blocked_title))
+                Text(stringResource(when (blockReason) {
+                    VisitStorageBlockReason.NEWER_SCHEMA -> Res.string.visit_storage_blocked_newer
+                    VisitStorageBlockReason.DAMAGED -> Res.string.visit_storage_blocked_damaged
+                }))
+            }
+        }
+        val session = if (blockReason == null) state.session else null
         if (session == null) {
-            if (state.loaded && !state.busy && !existingOnly) {
+            // Never a start while storage is blocked: it would refuse,
+            // and the protected state above is the whole panel then.
+            if (blockReason == null && state.loaded && !state.busy && !existingOnly) {
                 ApfAction(stringResource(Res.string.visit_start), true, holder::start,
                     modifier = Modifier.fillMaxWidth().testTag("visit:start"))
             }

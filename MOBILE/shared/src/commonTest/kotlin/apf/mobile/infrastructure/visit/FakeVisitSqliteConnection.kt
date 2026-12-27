@@ -13,12 +13,24 @@ internal class FakeVisitSqliteConnection : LocalPackSqliteConnection {
     override val readOnly: Boolean = false
     var userVersion = 0
     var applicationId = 0
+
+    /** IMP-032 fault injection: the value `PRAGMA quick_check(1)`
+     * reports — anything but "ok" simulates a damaged database image. */
+    var quickCheckResult = "ok"
+
+    /** IMP-032 fault injection: when set, [execute] throws BEFORE
+     * applying any statement the predicate accepts — a disk-full or
+     * I/O failure at exactly that write. Inside a store transaction the
+     * throw rolls the whole transaction back (see [transaction]), so a
+     * test proves no partial write survives. */
+    var executeFailure: ((String) -> Boolean)? = null
     val rows = mutableListOf<MutableList<String?>>()
     val rideRows = mutableListOf<MutableList<String?>>()
     val journalRows = mutableListOf<MutableList<String?>>()
     private var inTransaction = false
 
     override fun execute(sql: String, args: List<Any?>) {
+        if (executeFailure?.invoke(sql) == true) throw IllegalStateException("fake_write_failure")
         when {
             sql.startsWith("PRAGMA application_id =") ->
                 applicationId = sql.substringAfter('=').trim().toInt()
@@ -73,7 +85,7 @@ internal class FakeVisitSqliteConnection : LocalPackSqliteConnection {
     override fun query(sql: String, args: List<String>, maximumRows: Int): List<List<String?>> = when {
         sql == "PRAGMA user_version" -> listOf(listOf(userVersion.toString()))
         sql == "PRAGMA application_id" -> listOf(listOf(applicationId.toString()))
-        sql == "PRAGMA quick_check(1)" -> listOf(listOf("ok"))
+        sql == "PRAGMA quick_check(1)" -> listOf(listOf(quickCheckResult))
         sql.startsWith("SELECT name FROM sqlite_master") -> emptyList()
         sql.contains("FROM visit_journal") && sql.contains("SELECT COUNT(*)") ->
             listOf(listOf(journalRows.count { it[1] == args[0] }.toString()))

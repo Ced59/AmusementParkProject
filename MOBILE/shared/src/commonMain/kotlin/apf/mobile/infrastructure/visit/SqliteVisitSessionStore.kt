@@ -1,5 +1,6 @@
 package apf.mobile.infrastructure.visit
 
+import apf.mobile.application.VisitStorageBlockReason
 import apf.mobile.domain.VisitEntryKind
 import apf.mobile.domain.VisitJournalEntry
 import apf.mobile.domain.VisitSession
@@ -21,46 +22,73 @@ import kotlin.time.Instant
  * table; a v2 database keeps its ride rows untouched in `visit_ride` and
  * gains `visit_journal`, pre-filled by copying every ride occurrence as
  * an entry of kind `ride` — the journal is conserved, never rewritten in
- * place, and no non-ride entry can ever appear from the copy. Known
- * limit: a rollback build that only knows an older schema refuses a v3
- * database; full downgrade/integrity handling is IMP-032 territory. A partial unique
- * index on a constant expression guarantees at most one non-finished
+ * place, and no non-ride entry can ever appear from the copy. Since
+ * IMP-032, opening a database this build cannot handle safely — schema
+ * newer than [CURRENT_VERSION] (a rollback build meeting a newer
+ * database), foreign application ID, or a failed integrity check —
+ * refuses with a typed [VisitStorageBlockedException] on reads only,
+ * before any write: the file is preserved exactly as-is and the
+ * composition substitutes a blocked port that explains the state
+ * (MOB-VIS-08). A partial unique index on a constant expression
+ * guarantees at most one non-finished
  * session in the database itself, and every write runs in a transaction
  * that commits before the caller can announce it.
  */
 internal class SqliteVisitSessionStore(private val db: LocalPackSqliteConnection) {
     init {
         require(!db.readOnly) { "visit_read_only" }
-        val version = db.query("PRAGMA user_version", maximumRows = 1).singleOrNull()?.singleOrNull()
-        if (version == "0") {
-            require(db.query("SELECT name FROM sqlite_master LIMIT 1", maximumRows = 1).isEmpty()) {
-                "visit_schema"
-            }
-            db.transaction {
-                schemaV1.forEach { db.execute(it) }
-                schemaV2.forEach { db.execute(it) }
-                schemaV3.forEach { db.execute(it) }
-            }
-        } else if (version == "1") {
-            // Additive v1 -> v2 -> v3: existing sessions are preserved
-            // as-is; the journal starts empty.
-            db.transaction {
-                schemaV2.forEach { db.execute(it) }
-                schemaV3.forEach { db.execute(it) }
-            }
-        } else if (version == "2") {
-            // Additive v2 -> v3: sessions and ride rows are preserved
-            // as-is; every ride occurrence is copied into the journal as
-            // an entry of kind `ride` (IMP-030).
-            db.transaction {
-                schemaV3.forEach { db.execute(it) }
-            }
+        // IMP-032: every refusal at open is a typed
+        // [VisitStorageBlockedException] and happens on READS ONLY,
+        // before any write — a database this build cannot open safely
+        // is left strictly untouched, never reset, never migrated down.
+        val version = db.query("PRAGMA user_version", maximumRows = 1)
+            .singleOrNull()?.singleOrNull()?.toIntOrNull()
+            ?: throw VisitStorageBlockedException(VisitStorageBlockReason.DAMAGED)
+        if (version > CURRENT_VERSION) {
+            // Written by a newer build (for example this build is a
+            // rollback): refuse as-is; the newer build recovers the
+            // data exactly as it was left.
+            throw VisitStorageBlockedException(VisitStorageBlockReason.NEWER_SCHEMA)
         }
-        require(db.query("PRAGMA application_id", maximumRows = 1) == listOf(listOf(APPLICATION_ID.toString()))) {
-            "visit_schema"
+        when (version) {
+            0 -> {
+                if (db.query("SELECT name FROM sqlite_master LIMIT 1", maximumRows = 1).isNotEmpty()) {
+                    throw VisitStorageBlockedException(VisitStorageBlockReason.DAMAGED)
+                }
+                db.transaction {
+                    schemaV1.forEach { db.execute(it) }
+                    schemaV2.forEach { db.execute(it) }
+                    schemaV3.forEach { db.execute(it) }
+                }
+            }
+            1 -> {
+                // Additive v1 -> v2 -> v3: existing sessions are preserved
+                // as-is; the journal starts empty.
+                db.transaction {
+                    schemaV2.forEach { db.execute(it) }
+                    schemaV3.forEach { db.execute(it) }
+                }
+            }
+            2 -> {
+                // Additive v2 -> v3: sessions and ride rows are preserved
+                // as-is; every ride occurrence is copied into the journal as
+                // an entry of kind `ride` (IMP-030).
+                db.transaction {
+                    schemaV3.forEach { db.execute(it) }
+                }
+            }
+            CURRENT_VERSION -> Unit
+            else -> throw VisitStorageBlockedException(VisitStorageBlockReason.DAMAGED)
         }
-        require(db.query("PRAGMA user_version", maximumRows = 1) == listOf(listOf("3"))) { "visit_schema" }
-        require(db.query("PRAGMA quick_check(1)", maximumRows = 1) == listOf(listOf("ok"))) { "visit_integrity" }
+        if (db.query("PRAGMA application_id", maximumRows = 1) != listOf(listOf(APPLICATION_ID.toString()))) {
+            throw VisitStorageBlockedException(VisitStorageBlockReason.DAMAGED)
+        }
+        if (db.query("PRAGMA user_version", maximumRows = 1) != listOf(listOf(CURRENT_VERSION.toString()))) {
+            throw VisitStorageBlockedException(VisitStorageBlockReason.DAMAGED)
+        }
+        if (db.query("PRAGMA quick_check(1)", maximumRows = 1) != listOf(listOf("ok"))) {
+            throw VisitStorageBlockedException(VisitStorageBlockReason.DAMAGED)
+        }
     }
 
     fun close() = db.close()
@@ -261,6 +289,9 @@ internal class SqliteVisitSessionStore(private val db: LocalPackSqliteConnection
     companion object {
         const val APPLICATION_ID = 1_095_779_923
         const val DATABASE_NAME = "apf-visit-sessions.db"
+
+        /** Newest schema version this build can open (IMP-032). */
+        const val CURRENT_VERSION = 3
         private const val selectSql =
             "SELECT id,target_kind,target_id,state,local_date,time_zone_id,created_at_utc," +
                 "updated_at_utc,started_at_utc,finished_at_utc FROM visit_session"

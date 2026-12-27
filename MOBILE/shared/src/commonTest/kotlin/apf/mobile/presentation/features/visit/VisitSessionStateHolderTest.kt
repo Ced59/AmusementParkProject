@@ -1,8 +1,11 @@
 package apf.mobile.presentation.features.visit
 
 import apf.mobile.application.CatalogResult
+import apf.mobile.application.VisitClock
 import apf.mobile.application.VisitCorrectionResult
 import apf.mobile.application.VisitSessions
+import apf.mobile.application.VisitStorageBlockReason
+import apf.mobile.infrastructure.visit.BlockedVisitSessions
 import apf.mobile.domain.VisitEntryKind
 import apf.mobile.domain.VisitJournalEntry
 import apf.mobile.domain.VisitLocalDate
@@ -706,6 +709,26 @@ class VisitSessionStateHolderTest {
         holder.closeCarnet()
         assertNull(holder.state.value.carnetSession)
         assertTrue(holder.state.value.carnetEntries.isEmpty())
+        holder.close()
+    }
+
+    /** IMP-032: a blocked port (session database not openable safely,
+     * data preserved untouched) surfaces its reason as a terminal
+     * explained state — no session, no transient-failure flag, nothing
+     * retryable against a store that is not there. */
+    @Test fun blockedStorageSurfacesTheReasonAndNoSession() = runTest {
+        val clock = object : VisitClock {
+            override fun now(): Instant = Instant.parse("2026-12-19T09:00:00Z")
+            override fun timeZoneId(): String = "Europe/Paris"
+            override fun utcOffsetMinutesAt(instant: Instant): Int = 60
+        }
+        val holder = VisitSessionStateHolder(
+            BlockedVisitSessions(clock, VisitStorageBlockReason.DAMAGED),
+            VisitTarget.park("le-fleury"), this)
+        holder.load()
+        assertEquals(VisitStorageBlockReason.DAMAGED, holder.state.value.storageBlockReason)
+        assertNull(holder.state.value.session)
+        assertFalse(holder.state.value.failed)
         holder.close()
     }
 

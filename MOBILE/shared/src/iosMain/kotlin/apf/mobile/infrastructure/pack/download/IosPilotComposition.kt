@@ -5,6 +5,7 @@ import apf.mobile.infrastructure.contract.pack.*
 import apf.mobile.infrastructure.createPlatformClient
 import apf.mobile.infrastructure.pack.local.*
 import apf.mobile.application.VisitSessionFeature
+import apf.mobile.application.VisitSessions
 import apf.mobile.infrastructure.visit.IosVisitSessions
 import apf.mobile.infrastructure.visit.SqliteVisitSessions
 import io.ktor.client.HttpClient
@@ -20,11 +21,13 @@ internal class IosPilotComposition private constructor(
     private val clock: PilotUtcSession,
     private val withdrawals: PilotWithdrawalSession,
     private val admission: IosPilotAdmission,
-    private val visitSessions: SqliteVisitSessions?,
+    private val visitSessions: VisitSessions?,
     val downloads: OfflineDownloads,
 ) {
     fun close() {
-        visitSessions?.close()
+        // IMP-032: only the SQLite port owns a connection to close;
+        // a blocked port holds nothing.
+        (visitSessions as? SqliteVisitSessions)?.close()
         withdrawals.close()
         clock.close()
         try { admission.close() } finally {
