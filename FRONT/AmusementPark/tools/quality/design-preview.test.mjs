@@ -16,6 +16,7 @@ const serverSource = readFileSync(resolve(frontRoot, 'server.ts'), 'utf8');
 const indexHtml = readFileSync(resolve(frontRoot, 'src/index.html'), 'utf8');
 const designStyles = readFileSync(resolve(frontRoot, 'src/styles/_design-v2.scss'), 'utf8');
 const stylesEntry = readFileSync(resolve(frontRoot, 'src/styles.scss'), 'utf8');
+const weatherTemplate = readFileSync(resolve(frontRoot, 'src/app/features/public/parks/pages/park-weather-page.component.html'), 'utf8');
 
 test('page cache key carries the design variant only from the preview cookie', () => {
   assert.match(serverSource, /function readStoredDesign\(req: Request\): string \| null/);
@@ -1101,6 +1102,22 @@ test('lot 6.1.30 weather redesign: sky featured panel, filled smooth curves, rea
   assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-history-card__delta \{\s*position: absolute;\s*top: 0\.9rem;\s*right: 0\.9rem;/);
   assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-history-card__delta--up \{\s*background: var\(--v2-coral\);\s*color: var\(--v2-on-coral\);/);
   assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-history-card__delta--down \{\s*background: var\(--v2-sky\);\s*color: var\(--v2-night\);/);
+});
+
+test('lot 6.2.4 weather motif: the selected day condition replays as a giant watermark behind the featured panel content', () => {
+  // The template reuses the very same icon mechanism as the small
+  // day icon: the motif is an aria-hidden <i> bound to iconClass of
+  // the selected day, inside the v2 panel header only.
+  assert.match(weatherTemplate, /<i \[class\]="iconClass\(selected\) \+ ' park-weather-board__motif'" aria-hidden="true"><\/i>/);
+
+  // The panel clips the motif at its rounded border and isolates
+  // its stacking context so the negative z-index motif paints
+  // above the panel gradient but below the panel content.
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-board__summary--panel \{[^}]*position: relative;\s*overflow: hidden;\s*isolation: isolate;/);
+
+  // Giant white watermark, bottom-right, slightly cropped by the
+  // panel edge, purely decorative (no pointer events).
+  assert.match(designStyles, /body\.design-v2 \.park-weather-page \.park-weather-board__motif \{\s*position: absolute;\s*right: -3rem;\s*bottom: -4\.25rem;\s*z-index: -1;\s*font-size: 13rem;\s*line-height: 1;\s*color: #ffffff;\s*opacity: 0\.1;\s*pointer-events: none;/);
 });
 
 test('lot 6.1.30 weather regression: the temperature wrapper spans the summary grid from the 720px two-column switch', () => {

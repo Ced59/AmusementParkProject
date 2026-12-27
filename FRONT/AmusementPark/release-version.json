@@ -1,6 +1,20 @@
 {
-  "version": "6.2.3",
+  "version": "6.2.4",
   "history": [
+    {
+      "version": "6.2.4",
+      "releasedAt": "2026-12-27",
+      "labels": {
+        "fr": "L’aperçu du nouveau design « fun » ajoute un grand motif météo en filigrane sur la carte du jour des pages météo des parcs",
+        "en": "The new 'fun' design preview adds a large weather watermark motif to the day card on park weather pages",
+        "de": "Die Vorschau des neuen „Fun“-Designs ergänzt die Tageskarte der Park-Wetterseiten um ein großes Wetter-Wasserzeichen",
+        "nl": "De preview van het nieuwe 'fun'-ontwerp voegt een groot weer-watermerk toe aan de dagkaart op de weerpagina's van parken",
+        "it": "L’anteprima del nuovo design «fun» aggiunge un grande motivo meteo in filigrana alla scheda del giorno nelle pagine meteo dei parchi",
+        "es": "La vista previa del nuevo diseño «fun» añade un gran motivo meteorológico en marca de agua a la tarjeta del día en las páginas de tiempo de los parques",
+        "pl": "Podgląd nowego projektu „fun” dodaje duży znak wodny pogody na karcie dnia na stronach pogody parków",
+        "pt": "A pré-visualização do novo design «fun» adiciona um grande motivo meteorológico em marca de água ao cartão do dia nas páginas de tempo dos parques"
+      }
+    },
     {
       "version": "6.2.3",
       "releasedAt": "2026-12-25",

@@ -52,6 +52,8 @@
         [style.--weather-day-count]="data.weather.days.length">
         @if (selectedDay(data.weather.days); as selected) {
           <header class="park-weather-board__summary park-weather-board__summary--panel">
+            <i [class]="iconClass(selected) + ' park-weather-board__motif'" aria-hidden="true"></i>
+
             <div class="park-weather-board__icon" aria-hidden="true">
               <i [class]="iconClass(selected)"></i>
             </div>
