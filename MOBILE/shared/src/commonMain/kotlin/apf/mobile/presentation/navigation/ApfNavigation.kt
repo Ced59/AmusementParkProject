@@ -29,9 +29,10 @@ private fun Destination.label(): String = when (this) {
 @Composable
 internal fun ApfNavigation(current: Destination, onNavigate: (Destination) -> Unit) {
     val p = apfColors
-    Surface(color = p.panel, contentColor = p.ink) {
-        Column(Modifier.fillMaxWidth()) {
-            HorizontalDivider(color = p.line)
+    // Train 0.3: floating pill bar (validated mockups) instead of a full-width bar.
+    Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)) {
+        Surface(shape = ApfPillShape, color = p.panel, contentColor = p.ink,
+            border = BorderStroke(2.dp, p.line), shadowElevation = 6.dp) {
             BoxWithConstraints(Modifier.fillMaxWidth().padding(4.dp)) {
                 val compact = maxWidth < 440.dp || LocalDensity.current.fontScale > 1.3f
                 val active = Destination.entries.filter { it.available }
@@ -46,7 +47,7 @@ internal fun ApfNavigation(current: Destination, onNavigate: (Destination) -> Un
                                     .testTag("destination:" + destination.name)
                                     .onFocusChanged { focused = it.isFocused }
                                     .selectable(current == destination, role = Role.Tab) { onNavigate(destination) },
-                                shape = ApfSurfaceShape,
+                                shape = ApfPillShape,
                                 color = if (current == destination) p.lime else p.field,
                                 contentColor = if (current == destination) p.onAccent else p.ink,
                                 border = BorderStroke(if (focused) 3.dp else if (current == destination) 2.dp else 1.dp,

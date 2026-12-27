@@ -336,7 +336,7 @@ internal actual fun PilotOfflineMapSurface(
                                 )
                             }
                             .size(28.dp)
-                            .border(2.5.dp, Color(0xFFE54B28), CircleShape),
+                            .border(2.5.dp, Color(0xFFFF5A49), CircleShape),
                     )
                 }
             }

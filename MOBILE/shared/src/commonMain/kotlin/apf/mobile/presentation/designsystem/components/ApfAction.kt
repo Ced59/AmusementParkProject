@@ -9,7 +9,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import apf.mobile.presentation.designsystem.theme.apfColors
-import apf.mobile.presentation.designsystem.theme.ApfSurfaceShape
+import apf.mobile.presentation.designsystem.theme.ApfPillShape
 
 @Composable
 internal fun ApfAction(text: String, enabled: Boolean, onClick: () -> Unit, primary: Boolean = true,
@@ -18,10 +18,10 @@ internal fun ApfAction(text: String, enabled: Boolean, onClick: () -> Unit, prim
     var focused by remember { mutableStateOf(false) }
     val target = modifier.heightIn(min = 48.dp).onFocusChanged { focused = it.isFocused }
     if (primary) {
-        Button(onClick = onClick, enabled = enabled, modifier = if (focused) target.border(3.dp, p.onAccent, ApfSurfaceShape) else target, shape = ApfSurfaceShape,
+        Button(onClick = onClick, enabled = enabled, modifier = if (focused) target.border(3.dp, p.onAccent, ApfPillShape) else target, shape = ApfPillShape,
             colors = ButtonDefaults.buttonColors(disabledContainerColor = p.panel, disabledContentColor = p.muted)) { Text(text) }
     } else {
-        OutlinedButton(onClick = onClick, enabled = enabled, modifier = target, shape = ApfSurfaceShape,
+        OutlinedButton(onClick = onClick, enabled = enabled, modifier = target, shape = ApfPillShape,
             colors = ButtonDefaults.outlinedButtonColors(contentColor = p.actionInk, disabledContentColor = p.muted),
             border = BorderStroke(if (focused) 3.dp else 1.dp, if (enabled) p.controlLine else p.weakLine)) { Text(text) }
     }

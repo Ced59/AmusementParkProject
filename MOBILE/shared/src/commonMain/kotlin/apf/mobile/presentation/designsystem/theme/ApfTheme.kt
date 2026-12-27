@@ -11,10 +11,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-internal val ApfSurfaceShape = RoundedCornerShape(2.dp)
+internal val ApfSurfaceShape = RoundedCornerShape(22.dp)
+internal val ApfPillShape = RoundedCornerShape(percent = 50)
 private val apfShapes = Shapes(
-    extraSmall = ApfSurfaceShape, small = ApfSurfaceShape,
-    medium = ApfSurfaceShape, large = ApfSurfaceShape, extraLarge = ApfSurfaceShape,
+    extraSmall = RoundedCornerShape(10.dp), small = RoundedCornerShape(14.dp),
+    medium = ApfSurfaceShape, large = ApfSurfaceShape, extraLarge = RoundedCornerShape(32.dp),
 )
 
 @Composable
@@ -56,6 +57,6 @@ internal fun ApfTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composabl
         inverseSurface = p.ink, inverseOnSurface = p.paper, inversePrimary = apfPalette(true).actionInk,
     )
     CompositionLocalProvider(LocalApfPalette provides p) {
-        MaterialTheme(colorScheme = scheme, shapes = apfShapes, content = content)
+        MaterialTheme(colorScheme = scheme, shapes = apfShapes, typography = apfTypography(), content = content)
     }
 }
