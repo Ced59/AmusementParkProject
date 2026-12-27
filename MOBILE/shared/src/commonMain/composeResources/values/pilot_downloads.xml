@@ -117,6 +117,7 @@
     <string name="pilot_plan_no_gps">No GPS position is ever drawn on a plan that is not validated as georeferenced.</string>
     <string name="visit_title">Local visit</string>
     <string name="visit_start">Start the visit</string>
+    <string name="visit_home_install">Install a park to start a visit</string>
     <string name="visit_pause">Pause</string>
     <string name="visit_resume">Resume the visit</string>
     <string name="visit_finish">End the visit</string>

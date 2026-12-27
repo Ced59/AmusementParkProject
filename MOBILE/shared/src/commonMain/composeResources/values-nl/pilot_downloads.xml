@@ -117,6 +117,7 @@
     <string name="pilot_plan_no_gps">Er wordt nooit een GPS-positie getekend op een plan dat niet als gegeorefereerd is gevalideerd.</string>
     <string name="visit_title">Lokaal bezoek</string>
     <string name="visit_start">Start het bezoek</string>
+    <string name="visit_home_install">Installeer een park om een bezoek te starten</string>
     <string name="visit_pause">Pauzeer</string>
     <string name="visit_resume">Hervat het bezoek</string>
     <string name="visit_finish">Beëindig het bezoek</string>

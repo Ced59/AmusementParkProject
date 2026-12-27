@@ -30,7 +30,6 @@
     <string name="nav_passport">Passeport</string>
     <string name="nav_me">Moi</string>
     <string name="nav_soon">%1$s · À venir</string>
-    <string name="soon_label">À venir</string>
     <string name="home_title">À la découverte des parcs</string>
     <string name="appearance">Apparence</string>
     <string name="theme_system">Suivre le système</string>
@@ -40,7 +39,6 @@
     <string name="local_intro">Utilise l’application sans compte. Tes réglages et ton identité anonyme restent sur cet appareil.</string>
     <string name="system_language">La langue suit celle du téléphone. Les langues non prises en charge utilisent l’anglais.</string>
     <string name="continue_anonymous">Continuer sans compte</string>
-    <string name="upcoming">À venir</string>
     <string name="privacy">Confidentialité</string>
     <string name="retry">Réessayer</string>
     <string name="rate_limit">Trop de requêtes. Réessaie plus tard.</string>

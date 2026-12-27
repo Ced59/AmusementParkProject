@@ -30,7 +30,6 @@
     <string name="nav_passport">Passaporte</string>
     <string name="nav_me">Eu</string>
     <string name="nav_soon">%1$s · Em breve</string>
-    <string name="soon_label">Em breve</string>
     <string name="home_title">Descobre parques de diversões</string>
     <string name="appearance">Aparência</string>
     <string name="theme_system">Seguir o sistema</string>
@@ -40,7 +39,6 @@
     <string name="local_intro">Usa a aplicação sem conta. As definições e a identidade anónima ficam neste dispositivo.</string>
     <string name="system_language">O idioma segue o dispositivo. Os idiomas não suportados usam inglês.</string>
     <string name="continue_anonymous">Continuar sem conta</string>
-    <string name="upcoming">Em breve</string>
     <string name="privacy">Privacidade</string>
     <string name="retry">Tentar novamente</string>
     <string name="rate_limit">Demasiados pedidos. Tenta novamente mais tarde.</string>
