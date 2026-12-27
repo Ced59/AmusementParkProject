@@ -125,6 +125,9 @@
     <string name="visit_state_finished">Visite terminée</string>
     <string name="visit_date">Date locale : %1$s</string>
     <string name="visit_failed">La session de visite n’a pas pu être mise à jour. Ta session enregistrée est inchangée ; réessaie.</string>
+    <string name="visit_storage_blocked_title">Tes données de visite sont protégées</string>
+    <string name="visit_storage_blocked_newer">Cette version de l'application ne peut pas ouvrir ton journal de visite, écrit par une version plus récente. Rien n'a été modifié ni effacé : tes visites restent enregistrées sur cet appareil. Mets l'application à jour pour les retrouver.</string>
+    <string name="visit_storage_blocked_damaged">Ton journal de visite n'a pas pu être ouvert en sécurité, donc rien n'a été modifié ni effacé : tes visites restent enregistrées sur cet appareil. Redémarre l'application ; si ce message persiste, garde l'application installée — une future mise à jour pourra récupérer les données.</string>
     <string name="visit_open">Ouvrir la visite</string>
     <string name="visit_pack_none">Aucun pack téléchargé sur cet appareil — la visite reste enregistrée localement.</string>
     <string name="visit_ride_record">Marquer comme fait</string>

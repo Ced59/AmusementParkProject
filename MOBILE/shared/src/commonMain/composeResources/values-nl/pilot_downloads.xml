@@ -125,6 +125,9 @@
     <string name="visit_state_finished">Bezoek beëindigd</string>
     <string name="visit_date">Lokale datum: %1$s</string>
     <string name="visit_failed">De bezoekssessie kon niet worden bijgewerkt. Je opgeslagen sessie is ongewijzigd; probeer het opnieuw.</string>
+    <string name="visit_storage_blocked_title">Je bezoekgegevens zijn beschermd</string>
+    <string name="visit_storage_blocked_newer">Deze versie van de app kan je bezoeklogboek niet openen omdat het door een nieuwere versie is geschreven. Er is niets gewijzigd of gewist: je bezoeken blijven op dit apparaat opgeslagen. Werk de app bij om ze terug te krijgen.</string>
+    <string name="visit_storage_blocked_damaged">Je bezoeklogboek kon niet veilig worden geopend, dus er is niets gewijzigd of gewist: je bezoeken blijven op dit apparaat opgeslagen. Start de app opnieuw; blijft dit bericht staan, laat de app dan geïnstalleerd — een toekomstige update kan de gegevens herstellen.</string>
     <string name="visit_open">Bezoek openen</string>
     <string name="visit_pack_none">Geen pakket gedownload op dit apparaat — het bezoek blijft lokaal opgeslagen.</string>
     <string name="visit_ride_record">Markeren als gedaan</string>

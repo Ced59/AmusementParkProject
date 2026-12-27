@@ -47,6 +47,14 @@ internal class VisitSessionStateHolder(
 
     fun load() {
         if (!available()) return
+        // IMP-032: a blocked port (database not openable safely, data
+        // preserved untouched) is a terminal explained state, not a
+        // retryable failure: surface the reason once and never run a
+        // read or an action against it.
+        sessions.storageBlockReason()?.let { reason ->
+            mutable.update { it.copy(storageBlockReason = reason, loaded = true, busy = false, failed = false) }
+            return
+        }
         val shown = state.value
         if (shown.loaded) {
             // Surface re-entry on an already recovered holder (IMP-031

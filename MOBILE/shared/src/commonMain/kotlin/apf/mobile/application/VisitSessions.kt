@@ -21,6 +21,18 @@ import kotlin.time.Instant
  * different target while a session is open is refused, never implicit.
  */
 interface VisitSessions {
+    /**
+     * Why the durable visit storage is blocked, or null when it opened
+     * normally (IMP-032, MOB-VIS-08). A blocked port is supplied INSTEAD
+     * of the SQLite port when the session database cannot be opened
+     * safely — written by a newer build, or damaged: every read and
+     * mutation then refuses, the stored data is left strictly untouched
+     * (never an automatic reset), and presentation explains the state
+     * and its recovery path instead of the visit surface silently
+     * vanishing or the whole composition crashing at startup.
+     */
+    fun storageBlockReason(): VisitStorageBlockReason? = null
+
     /** The single open (draft/active/paused) session, or null. Local read only. */
     suspend fun current(): CatalogResult<VisitSession?>
 
@@ -127,6 +139,22 @@ sealed interface VisitCorrectionResult {
     data object Refused : VisitCorrectionResult
 }
 
+/** Why a [VisitSessions] port is blocked at open (IMP-032): the durable
+ * database was left strictly untouched in both cases and no mutation is
+ * possible until the block clears. */
+enum class VisitStorageBlockReason {
+    /** The database schema is NEWER than this build knows: it was
+     * written by a newer version of the app. Recovery: update the app —
+     * the newer build reads the data exactly as it was left. */
+    NEWER_SCHEMA,
+
+    /** The database failed its open-time verification (foreign file,
+     * failed integrity check, unreadable schema): opening it could
+     * destroy data, so nothing is read or written. Recovery: the file
+     * stays preserved on the device for a future build or support. */
+    DAMAGED,
+}
+
 /** Injected clock for sessions: instant, local zone and its UTC offset.
  * Tests substitute a fake to prove day and time-zone changes. */
 interface VisitClock {
@@ -138,10 +166,11 @@ interface VisitClock {
 /** IMP-027 feature flag: local sessions exist only behind this flag, which
  * the pilot Dev composition checks before wiring the port. Turning it off
  * removes the entry point; stored drafts/sessions and their format are
- * preserved untouched (additive schema only, no server involved). Known
- * limit since IMP-030 raised the schema to v3: a rollback build that only
- * reads an older schema refuses a v3 database instead of opening it; full
- * downgrade/integrity handling is IMP-032 territory. */
+ * preserved untouched (additive schema only, no server involved). Since
+ * IMP-032, a build meeting a database it cannot open safely (newer
+ * schema, failed integrity check) does not crash or reset anything: the
+ * composition supplies a blocked port that refuses every operation and
+ * explains the state (see [VisitSessions.storageBlockReason]). */
 object VisitSessionFeature {
     const val ENABLED_FOR_PILOT_DEV: Boolean = true
 }

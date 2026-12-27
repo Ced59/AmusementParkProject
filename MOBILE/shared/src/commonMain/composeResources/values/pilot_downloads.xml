@@ -125,6 +125,9 @@
     <string name="visit_state_finished">Visit ended</string>
     <string name="visit_date">Local date: %1$s</string>
     <string name="visit_failed">The visit session could not be updated. Your saved session is unchanged; try again.</string>
+    <string name="visit_storage_blocked_title">Your visit data is protected</string>
+    <string name="visit_storage_blocked_newer">This version of the app cannot open your visit log because it was written by a newer version. Nothing was changed or erased: your visits stay saved on this device. Update the app to the latest version to get them back.</string>
+    <string name="visit_storage_blocked_damaged">Your visit log could not be opened safely, so nothing was changed or erased: your visits stay saved on this device. Restart the app; if this message stays, keep the app installed — a future update can recover the data.</string>
     <string name="visit_open">Open the visit</string>
     <string name="visit_pack_none">No pack downloaded on this device — the visit stays stored locally.</string>
     <string name="visit_ride_record">Mark as done</string>

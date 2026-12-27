@@ -1,5 +1,6 @@
 package apf.mobile.presentation.features.visit
 
+import apf.mobile.application.VisitStorageBlockReason
 import apf.mobile.domain.VisitEntryKind
 import apf.mobile.domain.VisitJournalEntry
 import apf.mobile.domain.VisitRecap
@@ -46,6 +47,12 @@ internal data class VisitSessionUiState(
      * last load or action (IMP-031): the forgotten-visit reminder is
      * derived from it, never from a second clock. */
     val todayLocalDate: String? = null,
+    /** Why the durable visit storage is blocked (IMP-032, MOB-VIS-08),
+     * read from the port at load: the database could not be opened
+     * safely and was left strictly untouched. While non-null the panel
+     * shows ONLY the protected-state explanation and its recovery path —
+     * no session action is offered, because every one would refuse. */
+    val storageBlockReason: VisitStorageBlockReason? = null,
 ) {
     /** Forgotten-visit reminder (owner decision, 2026-12-23): an open
      * session (active or paused) whose local start day is BEFORE today
