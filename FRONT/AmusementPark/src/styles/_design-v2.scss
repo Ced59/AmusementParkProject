@@ -11029,3 +11029,2027 @@ body.design-v2 .technical-card {
   gap: 0.85rem;
   padding: 1.35rem;
 }
+
+// --- Lot 8 (6.5.0): the account area (auth, profile, passport,
+// trips, collections, notifications), park-fit and the trip
+// invitation. These screens are client-rendered: no SSR cache is
+// involved, the DesignService seeds the design-v2 class from the
+// preview cookie at application startup (and the first-paint script
+// in index.html already carries it), so the same scoping discipline
+// as the public lots applies — every rule below is inert without
+// the cookie and the v1 account renders exactly as before.
+//
+// Shared components first. The account screens all live inside the
+// account layout (auth pages and the whole profile module), so the
+// shared treatments are scoped by that shell; the park-fit pages,
+// the trip invitation and the local (anonymous) passport live under
+// the public layout and are scoped by their page roots.
+
+// Buttons (appUiButton directive classes): primary becomes the
+// ticket button, ghost the outline pill, soft the quiet surface
+// pill; rose takes the coral ticket and lime the sun ticket (the
+// v2 palette carries no lime of its own).
+body.design-v2 .app-account-layout .app-button--primary,
+body.design-v2 .park-fit-page .app-button--primary,
+body.design-v2 .park-fit-results .app-button--primary,
+body.design-v2 .park-fit-comparison .app-button--primary,
+body.design-v2 .invitation-page .app-button--primary,
+body.design-v2 .anonymous-passport .app-button--primary,
+body.design-v2 .anonymous-editor .app-button--primary {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .app-account-layout .app-button--ghost,
+body.design-v2 .park-fit-page .app-button--ghost,
+body.design-v2 .park-fit-results .app-button--ghost,
+body.design-v2 .park-fit-comparison .app-button--ghost,
+body.design-v2 .invitation-page .app-button--ghost,
+body.design-v2 .anonymous-passport .app-button--ghost,
+body.design-v2 .anonymous-editor .app-button--ghost {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: transparent;
+  color: var(--v2-text);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+body.design-v2 .app-account-layout .app-button--soft,
+body.design-v2 .park-fit-page .app-button--soft,
+body.design-v2 .park-fit-results .app-button--soft,
+body.design-v2 .park-fit-comparison .app-button--soft,
+body.design-v2 .invitation-page .app-button--soft,
+body.design-v2 .anonymous-passport .app-button--soft,
+body.design-v2 .anonymous-editor .app-button--soft {
+  border: 2px solid transparent;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+body.design-v2 .app-account-layout .app-button--rose,
+body.design-v2 .park-fit-page .app-button--rose,
+body.design-v2 .park-fit-results .app-button--rose,
+body.design-v2 .park-fit-comparison .app-button--rose,
+body.design-v2 .invitation-page .app-button--rose,
+body.design-v2 .anonymous-passport .app-button--rose,
+body.design-v2 .anonymous-editor .app-button--rose {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-coral);
+  color: var(--v2-on-coral);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .app-account-layout .app-button--lime,
+body.design-v2 .park-fit-page .app-button--lime,
+body.design-v2 .park-fit-results .app-button--lime,
+body.design-v2 .park-fit-comparison .app-button--lime,
+body.design-v2 .invitation-page .app-button--lime,
+body.design-v2 .anonymous-passport .app-button--lime,
+body.design-v2 .anonymous-editor .app-button--lime {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  box-shadow: var(--v2-shadow-hard);
+}
+
+// Kicker: the small section label becomes a sun sticker; its tone
+// variants keep a hue of their own (sky stays sky, rose turns
+// coral), exactly as on the public pages.
+body.design-v2 .app-account-layout .app-kicker,
+body.design-v2 .park-fit-page .app-kicker,
+body.design-v2 .park-fit-results .app-kicker,
+body.design-v2 .park-fit-comparison .app-kicker,
+body.design-v2 .invitation-page .app-kicker,
+body.design-v2 .anonymous-passport .app-kicker,
+body.design-v2 .anonymous-editor .app-kicker {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transform: rotate(-1.5deg);
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .app-account-layout .app-kicker--sky,
+body.design-v2 .park-fit-page .app-kicker--sky,
+body.design-v2 .park-fit-results .app-kicker--sky,
+body.design-v2 .park-fit-comparison .app-kicker--sky,
+body.design-v2 .invitation-page .app-kicker--sky,
+body.design-v2 .anonymous-passport .app-kicker--sky,
+body.design-v2 .anonymous-editor .app-kicker--sky {
+  background: var(--v2-sky);
+  color: var(--v2-night);
+}
+
+body.design-v2 .app-account-layout .app-kicker--rose,
+body.design-v2 .park-fit-page .app-kicker--rose,
+body.design-v2 .park-fit-results .app-kicker--rose,
+body.design-v2 .park-fit-comparison .app-kicker--rose,
+body.design-v2 .invitation-page .app-kicker--rose,
+body.design-v2 .anonymous-passport .app-kicker--rose,
+body.design-v2 .anonymous-editor .app-kicker--rose {
+  background: var(--v2-coral);
+  color: var(--v2-on-coral);
+}
+
+body.design-v2 .app-account-layout .app-kicker--soft,
+body.design-v2 .park-fit-page .app-kicker--soft,
+body.design-v2 .park-fit-results .app-kicker--soft,
+body.design-v2 .park-fit-comparison .app-kicker--soft,
+body.design-v2 .invitation-page .app-kicker--soft,
+body.design-v2 .anonymous-passport .app-kicker--soft,
+body.design-v2 .anonymous-editor .app-kicker--soft,
+body.design-v2 .app-account-layout .app-kicker--ghost,
+body.design-v2 .park-fit-page .app-kicker--ghost,
+body.design-v2 .park-fit-results .app-kicker--ghost,
+body.design-v2 .park-fit-comparison .app-kicker--ghost,
+body.design-v2 .invitation-page .app-kicker--ghost,
+body.design-v2 .anonymous-passport .app-kicker--ghost,
+body.design-v2 .anonymous-editor .app-kicker--ghost {
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  transform: none;
+  box-shadow: none;
+}
+
+// Chips on plain surfaces take explicit v2 pairs, as on the park
+// subpages: quiet surface pill by default, sun for the warm tones
+// (lime, primary, gold), sky for sky, coral for rose and purple.
+body.design-v2 .app-account-layout .app-chip,
+body.design-v2 .park-fit-page .app-chip,
+body.design-v2 .park-fit-results .app-chip,
+body.design-v2 .park-fit-comparison .app-chip,
+body.design-v2 .invitation-page .app-chip,
+body.design-v2 .anonymous-passport .app-chip,
+body.design-v2 .anonymous-editor .app-chip {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 500;
+}
+
+body.design-v2 .app-account-layout .app-chip--lime,
+body.design-v2 .park-fit-page .app-chip--lime,
+body.design-v2 .park-fit-results .app-chip--lime,
+body.design-v2 .park-fit-comparison .app-chip--lime,
+body.design-v2 .invitation-page .app-chip--lime,
+body.design-v2 .anonymous-passport .app-chip--lime,
+body.design-v2 .anonymous-editor .app-chip--lime,
+body.design-v2 .app-account-layout .app-chip--primary,
+body.design-v2 .park-fit-page .app-chip--primary,
+body.design-v2 .park-fit-results .app-chip--primary,
+body.design-v2 .park-fit-comparison .app-chip--primary,
+body.design-v2 .invitation-page .app-chip--primary,
+body.design-v2 .anonymous-passport .app-chip--primary,
+body.design-v2 .anonymous-editor .app-chip--primary,
+body.design-v2 .app-account-layout .app-chip--gold,
+body.design-v2 .park-fit-page .app-chip--gold,
+body.design-v2 .park-fit-results .app-chip--gold,
+body.design-v2 .park-fit-comparison .app-chip--gold,
+body.design-v2 .invitation-page .app-chip--gold,
+body.design-v2 .anonymous-passport .app-chip--gold,
+body.design-v2 .anonymous-editor .app-chip--gold {
+  border-color: transparent;
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .app-account-layout .app-chip--sky,
+body.design-v2 .park-fit-page .app-chip--sky,
+body.design-v2 .park-fit-results .app-chip--sky,
+body.design-v2 .park-fit-comparison .app-chip--sky,
+body.design-v2 .invitation-page .app-chip--sky,
+body.design-v2 .anonymous-passport .app-chip--sky,
+body.design-v2 .anonymous-editor .app-chip--sky {
+  border-color: transparent;
+  background: var(--v2-sky);
+  color: var(--v2-night);
+}
+
+body.design-v2 .app-account-layout .app-chip--rose,
+body.design-v2 .park-fit-page .app-chip--rose,
+body.design-v2 .park-fit-results .app-chip--rose,
+body.design-v2 .park-fit-comparison .app-chip--rose,
+body.design-v2 .invitation-page .app-chip--rose,
+body.design-v2 .anonymous-passport .app-chip--rose,
+body.design-v2 .anonymous-editor .app-chip--rose,
+body.design-v2 .app-account-layout .app-chip--purple,
+body.design-v2 .park-fit-page .app-chip--purple,
+body.design-v2 .park-fit-results .app-chip--purple,
+body.design-v2 .park-fit-comparison .app-chip--purple,
+body.design-v2 .invitation-page .app-chip--purple,
+body.design-v2 .anonymous-passport .app-chip--purple,
+body.design-v2 .anonymous-editor .app-chip--purple {
+  border-color: transparent;
+  background: var(--v2-coral);
+  color: var(--v2-on-coral);
+}
+
+// Section headers: poster titles over muted subtitles.
+body.design-v2 .app-account-layout .app-section-header__title,
+body.design-v2 .park-fit-page .app-section-header__title,
+body.design-v2 .park-fit-results .app-section-header__title,
+body.design-v2 .park-fit-comparison .app-section-header__title,
+body.design-v2 .invitation-page .app-section-header__title,
+body.design-v2 .anonymous-passport .app-section-header__title,
+body.design-v2 .anonymous-editor .app-section-header__title {
+  font-family: var(--v2-font-display);
+  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.08;
+  color: var(--v2-text);
+}
+
+body.design-v2 .app-account-layout .app-section-header__subtitle,
+body.design-v2 .park-fit-page .app-section-header__subtitle,
+body.design-v2 .park-fit-results .app-section-header__subtitle,
+body.design-v2 .park-fit-comparison .app-section-header__subtitle,
+body.design-v2 .invitation-page .app-section-header__subtitle,
+body.design-v2 .anonymous-passport .app-section-header__subtitle,
+body.design-v2 .anonymous-editor .app-section-header__subtitle {
+  color: var(--v2-text-muted);
+}
+
+// The surface family (appUiSurface directive): the account area is
+// built on it — 149 panels and 25 heroes. The whole family is
+// rebased on the v2 card grammar inside the lot scopes: panels and
+// shells take the ticket card, soft and lift take the inner
+// surface, heroes keep the card and gain the sun top rule, filters
+// keep their top bar in sun.
+body.design-v2 .app-account-layout .app-surface,
+body.design-v2 .park-fit-page .app-surface,
+body.design-v2 .park-fit-results .app-surface,
+body.design-v2 .park-fit-comparison .app-surface,
+body.design-v2 .invitation-page .app-surface,
+body.design-v2 .anonymous-passport .app-surface,
+body.design-v2 .anonymous-editor .app-surface {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .app-account-layout .app-surface--soft,
+body.design-v2 .park-fit-page .app-surface--soft,
+body.design-v2 .park-fit-results .app-surface--soft,
+body.design-v2 .park-fit-comparison .app-surface--soft,
+body.design-v2 .invitation-page .app-surface--soft,
+body.design-v2 .anonymous-passport .app-surface--soft,
+body.design-v2 .anonymous-editor .app-surface--soft,
+body.design-v2 .app-account-layout .app-surface--lift,
+body.design-v2 .park-fit-page .app-surface--lift,
+body.design-v2 .park-fit-results .app-surface--lift,
+body.design-v2 .park-fit-comparison .app-surface--lift,
+body.design-v2 .invitation-page .app-surface--lift,
+body.design-v2 .anonymous-passport .app-surface--lift,
+body.design-v2 .anonymous-editor .app-surface--lift {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .app-account-layout .app-surface--hero,
+body.design-v2 .park-fit-page .app-surface--hero,
+body.design-v2 .park-fit-results .app-surface--hero,
+body.design-v2 .park-fit-comparison .app-surface--hero,
+body.design-v2 .invitation-page .app-surface--hero,
+body.design-v2 .anonymous-passport .app-surface--hero,
+body.design-v2 .anonymous-editor .app-surface--hero {
+  border-top: 4px solid var(--v2-sun);
+  background: var(--v2-surface);
+}
+
+body.design-v2 .app-account-layout .app-surface--filter,
+body.design-v2 .park-fit-page .app-surface--filter,
+body.design-v2 .park-fit-results .app-surface--filter,
+body.design-v2 .park-fit-comparison .app-surface--filter,
+body.design-v2 .invitation-page .app-surface--filter,
+body.design-v2 .anonymous-passport .app-surface--filter,
+body.design-v2 .anonymous-editor .app-surface--filter {
+  border-color: var(--v2-line);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .app-account-layout .app-surface--filter::before,
+body.design-v2 .park-fit-page .app-surface--filter::before,
+body.design-v2 .park-fit-results .app-surface--filter::before,
+body.design-v2 .park-fit-comparison .app-surface--filter::before,
+body.design-v2 .invitation-page .app-surface--filter::before,
+body.design-v2 .anonymous-passport .app-surface--filter::before,
+body.design-v2 .anonymous-editor .app-surface--filter::before {
+  background: var(--v2-sun);
+}
+
+// Callouts follow the same hue mapping: sky stays sky, the gold
+// warning turns sun, the orange danger turns coral.
+body.design-v2 .app-account-layout .app-callout,
+body.design-v2 .park-fit-page .app-callout,
+body.design-v2 .park-fit-results .app-callout,
+body.design-v2 .park-fit-comparison .app-callout,
+body.design-v2 .invitation-page .app-callout,
+body.design-v2 .anonymous-passport .app-callout,
+body.design-v2 .anonymous-editor .app-callout {
+  border: 2px solid color-mix(in srgb, var(--v2-sky) 42%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sky) 10%, var(--v2-surface));
+  color: var(--v2-text);
+}
+
+body.design-v2 .app-account-layout .app-callout--warn,
+body.design-v2 .park-fit-page .app-callout--warn,
+body.design-v2 .park-fit-results .app-callout--warn,
+body.design-v2 .park-fit-comparison .app-callout--warn,
+body.design-v2 .invitation-page .app-callout--warn,
+body.design-v2 .anonymous-passport .app-callout--warn,
+body.design-v2 .anonymous-editor .app-callout--warn {
+  border-color: color-mix(in srgb, var(--v2-sun) 42%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-sun) 10%, var(--v2-surface));
+}
+
+body.design-v2 .app-account-layout .app-callout--danger,
+body.design-v2 .park-fit-page .app-callout--danger,
+body.design-v2 .park-fit-results .app-callout--danger,
+body.design-v2 .park-fit-comparison .app-callout--danger,
+body.design-v2 .invitation-page .app-callout--danger,
+body.design-v2 .anonymous-passport .app-callout--danger,
+body.design-v2 .anonymous-editor .app-callout--danger {
+  border-color: color-mix(in srgb, var(--v2-coral) 42%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-coral) 10%, var(--v2-surface));
+}
+
+// Page states (loading, error, empty): the dashed ticket notice.
+body.design-v2 .app-account-layout .app-page-state .app-empty-state,
+body.design-v2 .park-fit-page .app-page-state .app-empty-state,
+body.design-v2 .park-fit-results .app-page-state .app-empty-state,
+body.design-v2 .park-fit-comparison .app-page-state .app-empty-state,
+body.design-v2 .invitation-page .app-page-state .app-empty-state,
+body.design-v2 .anonymous-passport .app-page-state .app-empty-state,
+body.design-v2 .anonymous-editor .app-page-state .app-empty-state,
+body.design-v2 .app-account-layout .app-page-state .public-empty-state,
+body.design-v2 .park-fit-page .app-page-state .public-empty-state,
+body.design-v2 .park-fit-results .app-page-state .public-empty-state,
+body.design-v2 .park-fit-comparison .app-page-state .public-empty-state,
+body.design-v2 .invitation-page .app-page-state .public-empty-state,
+body.design-v2 .anonymous-passport .app-page-state .public-empty-state,
+body.design-v2 .anonymous-editor .app-page-state .public-empty-state {
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .app-account-layout .app-page-state--error .app-empty-state,
+body.design-v2 .park-fit-page .app-page-state--error .app-empty-state,
+body.design-v2 .park-fit-results .app-page-state--error .app-empty-state,
+body.design-v2 .park-fit-comparison .app-page-state--error .app-empty-state,
+body.design-v2 .invitation-page .app-page-state--error .app-empty-state,
+body.design-v2 .anonymous-passport .app-page-state--error .app-empty-state,
+body.design-v2 .anonymous-editor .app-page-state--error .app-empty-state {
+  border-color: var(--v2-coral);
+}
+
+body.design-v2 .app-account-layout .app-page-state h3,
+body.design-v2 .park-fit-page .app-page-state h3,
+body.design-v2 .park-fit-results .app-page-state h3,
+body.design-v2 .park-fit-comparison .app-page-state h3,
+body.design-v2 .invitation-page .app-page-state h3,
+body.design-v2 .anonymous-passport .app-page-state h3,
+body.design-v2 .anonymous-editor .app-page-state h3 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .app-account-layout .app-page-state p,
+body.design-v2 .park-fit-page .app-page-state p,
+body.design-v2 .park-fit-results .app-page-state p,
+body.design-v2 .park-fit-comparison .app-page-state p,
+body.design-v2 .invitation-page .app-page-state p,
+body.design-v2 .anonymous-passport .app-page-state p,
+body.design-v2 .anonymous-editor .app-page-state p {
+  color: var(--v2-text-muted);
+}
+
+// Pagination (PrimeNG inside the shared component): pill pages,
+// the current page carried by the sun pill.
+body.design-v2 .app-account-layout .app-pagination .p-paginator,
+body.design-v2 .park-fit-page .app-pagination .p-paginator,
+body.design-v2 .park-fit-results .app-pagination .p-paginator,
+body.design-v2 .park-fit-comparison .app-pagination .p-paginator,
+body.design-v2 .invitation-page .app-pagination .p-paginator,
+body.design-v2 .anonymous-passport .app-pagination .p-paginator,
+body.design-v2 .anonymous-editor .app-pagination .p-paginator {
+  background: transparent;
+  color: var(--v2-text);
+}
+
+body.design-v2 .app-account-layout .app-pagination .p-paginator .p-paginator-page,
+body.design-v2 .park-fit-page .app-pagination .p-paginator .p-paginator-page,
+body.design-v2 .park-fit-results .app-pagination .p-paginator .p-paginator-page,
+body.design-v2 .park-fit-comparison .app-pagination .p-paginator .p-paginator-page,
+body.design-v2 .invitation-page .app-pagination .p-paginator .p-paginator-page,
+body.design-v2 .anonymous-passport .app-pagination .p-paginator .p-paginator-page,
+body.design-v2 .anonymous-editor .app-pagination .p-paginator .p-paginator-page,
+body.design-v2 .app-account-layout .app-pagination .p-paginator .p-paginator-first,
+body.design-v2 .park-fit-page .app-pagination .p-paginator .p-paginator-first,
+body.design-v2 .park-fit-results .app-pagination .p-paginator .p-paginator-first,
+body.design-v2 .park-fit-comparison .app-pagination .p-paginator .p-paginator-first,
+body.design-v2 .invitation-page .app-pagination .p-paginator .p-paginator-first,
+body.design-v2 .anonymous-passport .app-pagination .p-paginator .p-paginator-first,
+body.design-v2 .anonymous-editor .app-pagination .p-paginator .p-paginator-first,
+body.design-v2 .app-account-layout .app-pagination .p-paginator .p-paginator-prev,
+body.design-v2 .park-fit-page .app-pagination .p-paginator .p-paginator-prev,
+body.design-v2 .park-fit-results .app-pagination .p-paginator .p-paginator-prev,
+body.design-v2 .park-fit-comparison .app-pagination .p-paginator .p-paginator-prev,
+body.design-v2 .invitation-page .app-pagination .p-paginator .p-paginator-prev,
+body.design-v2 .anonymous-passport .app-pagination .p-paginator .p-paginator-prev,
+body.design-v2 .anonymous-editor .app-pagination .p-paginator .p-paginator-prev,
+body.design-v2 .app-account-layout .app-pagination .p-paginator .p-paginator-next,
+body.design-v2 .park-fit-page .app-pagination .p-paginator .p-paginator-next,
+body.design-v2 .park-fit-results .app-pagination .p-paginator .p-paginator-next,
+body.design-v2 .park-fit-comparison .app-pagination .p-paginator .p-paginator-next,
+body.design-v2 .invitation-page .app-pagination .p-paginator .p-paginator-next,
+body.design-v2 .anonymous-passport .app-pagination .p-paginator .p-paginator-next,
+body.design-v2 .anonymous-editor .app-pagination .p-paginator .p-paginator-next,
+body.design-v2 .app-account-layout .app-pagination .p-paginator .p-paginator-last,
+body.design-v2 .park-fit-page .app-pagination .p-paginator .p-paginator-last,
+body.design-v2 .park-fit-results .app-pagination .p-paginator .p-paginator-last,
+body.design-v2 .park-fit-comparison .app-pagination .p-paginator .p-paginator-last,
+body.design-v2 .invitation-page .app-pagination .p-paginator .p-paginator-last,
+body.design-v2 .anonymous-passport .app-pagination .p-paginator .p-paginator-last,
+body.design-v2 .anonymous-editor .app-pagination .p-paginator .p-paginator-last {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  font-weight: 700;
+}
+
+body.design-v2 .app-account-layout .app-pagination .p-paginator .p-paginator-page.p-highlight,
+body.design-v2 .park-fit-page .app-pagination .p-paginator .p-paginator-page.p-highlight,
+body.design-v2 .park-fit-results .app-pagination .p-paginator .p-paginator-page.p-highlight,
+body.design-v2 .park-fit-comparison .app-pagination .p-paginator .p-paginator-page.p-highlight,
+body.design-v2 .invitation-page .app-pagination .p-paginator .p-paginator-page.p-highlight,
+body.design-v2 .anonymous-passport .app-pagination .p-paginator .p-paginator-page.p-highlight,
+body.design-v2 .anonymous-editor .app-pagination .p-paginator .p-paginator-page.p-highlight {
+  border-color: transparent;
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+// Form fields: the account area is form-dense (profile, passport
+// editors, trip preferences). The shared field classes and the
+// native fields of the lot pages take the v2 field treatment —
+// deep background, line border, medium radius — with the sky
+// focus border of the earlier lots. Checkboxes and radios keep
+// their native rendering and only take the sun accent.
+body.design-v2 .app-account-layout .app-input,
+body.design-v2 .park-fit-page .app-input,
+body.design-v2 .park-fit-results .app-input,
+body.design-v2 .park-fit-comparison .app-input,
+body.design-v2 .invitation-page .app-input,
+body.design-v2 .anonymous-passport .app-input,
+body.design-v2 .anonymous-editor .app-input,
+body.design-v2 .app-account-layout .app-select,
+body.design-v2 .park-fit-page .app-select,
+body.design-v2 .park-fit-results .app-select,
+body.design-v2 .park-fit-comparison .app-select,
+body.design-v2 .invitation-page .app-select,
+body.design-v2 .anonymous-passport .app-select,
+body.design-v2 .anonymous-editor .app-select,
+body.design-v2 .app-account-layout input:not([type='checkbox']):not([type='radio']),
+body.design-v2 .park-fit-page input:not([type='checkbox']):not([type='radio']),
+body.design-v2 .park-fit-results input:not([type='checkbox']):not([type='radio']),
+body.design-v2 .park-fit-comparison input:not([type='checkbox']):not([type='radio']),
+body.design-v2 .invitation-page input:not([type='checkbox']):not([type='radio']),
+body.design-v2 .anonymous-passport input:not([type='checkbox']):not([type='radio']),
+body.design-v2 .anonymous-editor input:not([type='checkbox']):not([type='radio']),
+body.design-v2 .app-account-layout select,
+body.design-v2 .park-fit-page select,
+body.design-v2 .park-fit-results select,
+body.design-v2 .park-fit-comparison select,
+body.design-v2 .invitation-page select,
+body.design-v2 .anonymous-passport select,
+body.design-v2 .anonymous-editor select,
+body.design-v2 .app-account-layout textarea,
+body.design-v2 .park-fit-page textarea,
+body.design-v2 .park-fit-results textarea,
+body.design-v2 .park-fit-comparison textarea,
+body.design-v2 .invitation-page textarea,
+body.design-v2 .anonymous-passport textarea,
+body.design-v2 .anonymous-editor textarea {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-bg);
+  color: var(--v2-text);
+}
+
+body.design-v2 .app-account-layout .app-input:focus,
+body.design-v2 .park-fit-page .app-input:focus,
+body.design-v2 .park-fit-results .app-input:focus,
+body.design-v2 .park-fit-comparison .app-input:focus,
+body.design-v2 .invitation-page .app-input:focus,
+body.design-v2 .anonymous-passport .app-input:focus,
+body.design-v2 .anonymous-editor .app-input:focus,
+body.design-v2 .app-account-layout .app-select:focus,
+body.design-v2 .park-fit-page .app-select:focus,
+body.design-v2 .park-fit-results .app-select:focus,
+body.design-v2 .park-fit-comparison .app-select:focus,
+body.design-v2 .invitation-page .app-select:focus,
+body.design-v2 .anonymous-passport .app-select:focus,
+body.design-v2 .anonymous-editor .app-select:focus,
+body.design-v2 .app-account-layout input:not([type='checkbox']):not([type='radio']):focus,
+body.design-v2 .park-fit-page input:not([type='checkbox']):not([type='radio']):focus,
+body.design-v2 .park-fit-results input:not([type='checkbox']):not([type='radio']):focus,
+body.design-v2 .park-fit-comparison input:not([type='checkbox']):not([type='radio']):focus,
+body.design-v2 .invitation-page input:not([type='checkbox']):not([type='radio']):focus,
+body.design-v2 .anonymous-passport input:not([type='checkbox']):not([type='radio']):focus,
+body.design-v2 .anonymous-editor input:not([type='checkbox']):not([type='radio']):focus,
+body.design-v2 .app-account-layout select:focus,
+body.design-v2 .park-fit-page select:focus,
+body.design-v2 .park-fit-results select:focus,
+body.design-v2 .park-fit-comparison select:focus,
+body.design-v2 .invitation-page select:focus,
+body.design-v2 .anonymous-passport select:focus,
+body.design-v2 .anonymous-editor select:focus,
+body.design-v2 .app-account-layout textarea:focus,
+body.design-v2 .park-fit-page textarea:focus,
+body.design-v2 .park-fit-results textarea:focus,
+body.design-v2 .park-fit-comparison textarea:focus,
+body.design-v2 .invitation-page textarea:focus,
+body.design-v2 .anonymous-passport textarea:focus,
+body.design-v2 .anonymous-editor textarea:focus {
+  border-color: var(--v2-sky);
+  box-shadow: none;
+}
+
+body.design-v2 .app-account-layout select option,
+body.design-v2 .park-fit-page select option,
+body.design-v2 .park-fit-results select option,
+body.design-v2 .park-fit-comparison select option,
+body.design-v2 .invitation-page select option,
+body.design-v2 .anonymous-passport select option,
+body.design-v2 .anonymous-editor select option {
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .app-account-layout input[type='checkbox'],
+body.design-v2 .park-fit-page input[type='checkbox'],
+body.design-v2 .park-fit-results input[type='checkbox'],
+body.design-v2 .park-fit-comparison input[type='checkbox'],
+body.design-v2 .invitation-page input[type='checkbox'],
+body.design-v2 .anonymous-passport input[type='checkbox'],
+body.design-v2 .anonymous-editor input[type='checkbox'],
+body.design-v2 .app-account-layout input[type='radio'],
+body.design-v2 .park-fit-page input[type='radio'],
+body.design-v2 .park-fit-results input[type='radio'],
+body.design-v2 .park-fit-comparison input[type='radio'],
+body.design-v2 .invitation-page input[type='radio'],
+body.design-v2 .anonymous-passport input[type='radio'],
+body.design-v2 .anonymous-editor input[type='radio'] {
+  accent-color: var(--v2-sun);
+}
+
+body.design-v2 .app-account-layout .app-field__label,
+body.design-v2 .park-fit-page .app-field__label,
+body.design-v2 .park-fit-results .app-field__label,
+body.design-v2 .park-fit-comparison .app-field__label,
+body.design-v2 .invitation-page .app-field__label,
+body.design-v2 .anonymous-passport .app-field__label,
+body.design-v2 .anonymous-editor .app-field__label {
+  color: var(--v2-text-muted);
+  font-weight: 700;
+}
+
+body.design-v2 .app-account-layout .ui-field-input__control > i,
+body.design-v2 .park-fit-page .ui-field-input__control > i,
+body.design-v2 .park-fit-results .ui-field-input__control > i,
+body.design-v2 .park-fit-comparison .ui-field-input__control > i,
+body.design-v2 .invitation-page .ui-field-input__control > i,
+body.design-v2 .anonymous-passport .ui-field-input__control > i,
+body.design-v2 .anonymous-editor .ui-field-input__control > i {
+  color: var(--v2-text-muted);
+}
+
+// Dialogs (the shared app-ui-dialog renders the PrimeNG-class
+// chrome inline in the page): the panel becomes a ticket card,
+// its title a poster title. The account area opens several of
+// them (visit quick create, deletions, anonymous draft clearing).
+body.design-v2 .app-account-layout .p-dialog,
+body.design-v2 .park-fit-page .p-dialog,
+body.design-v2 .park-fit-results .p-dialog,
+body.design-v2 .park-fit-comparison .p-dialog,
+body.design-v2 .invitation-page .p-dialog,
+body.design-v2 .anonymous-passport .p-dialog,
+body.design-v2 .anonymous-editor .p-dialog {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .app-account-layout .p-dialog .p-dialog-header,
+body.design-v2 .park-fit-page .p-dialog .p-dialog-header,
+body.design-v2 .park-fit-results .p-dialog .p-dialog-header,
+body.design-v2 .park-fit-comparison .p-dialog .p-dialog-header,
+body.design-v2 .invitation-page .p-dialog .p-dialog-header,
+body.design-v2 .anonymous-passport .p-dialog .p-dialog-header,
+body.design-v2 .anonymous-editor .p-dialog .p-dialog-header {
+  background: transparent;
+  color: var(--v2-text);
+}
+
+body.design-v2 .app-account-layout .p-dialog .p-dialog-title,
+body.design-v2 .park-fit-page .p-dialog .p-dialog-title,
+body.design-v2 .park-fit-results .p-dialog .p-dialog-title,
+body.design-v2 .park-fit-comparison .p-dialog .p-dialog-title,
+body.design-v2 .invitation-page .p-dialog .p-dialog-title,
+body.design-v2 .anonymous-passport .p-dialog .p-dialog-title,
+body.design-v2 .anonymous-editor .p-dialog .p-dialog-title {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .app-account-layout .p-dialog .p-dialog-content,
+body.design-v2 .park-fit-page .p-dialog .p-dialog-content,
+body.design-v2 .park-fit-results .p-dialog .p-dialog-content,
+body.design-v2 .park-fit-comparison .p-dialog .p-dialog-content,
+body.design-v2 .invitation-page .p-dialog .p-dialog-content,
+body.design-v2 .anonymous-passport .p-dialog .p-dialog-content,
+body.design-v2 .anonymous-editor .p-dialog .p-dialog-content {
+  background: transparent;
+  color: var(--v2-text);
+}
+
+body.design-v2 .app-account-layout .p-dialog .p-dialog-footer,
+body.design-v2 .park-fit-page .p-dialog .p-dialog-footer,
+body.design-v2 .park-fit-results .p-dialog .p-dialog-footer,
+body.design-v2 .park-fit-comparison .p-dialog .p-dialog-footer,
+body.design-v2 .invitation-page .p-dialog .p-dialog-footer,
+body.design-v2 .anonymous-passport .p-dialog .p-dialog-footer,
+body.design-v2 .anonymous-editor .p-dialog .p-dialog-footer {
+  background: transparent;
+  border-top: 2px dashed var(--v2-line);
+  color: var(--v2-text);
+}
+
+// Share panel: the same closing block as on the public pages —
+// sky top rule over the ticket card, native share as sun ticket.
+body.design-v2 .app-account-layout .public-share-panel,
+body.design-v2 .park-fit-page .public-share-panel,
+body.design-v2 .park-fit-results .public-share-panel,
+body.design-v2 .park-fit-comparison .public-share-panel,
+body.design-v2 .invitation-page .public-share-panel,
+body.design-v2 .anonymous-passport .public-share-panel,
+body.design-v2 .anonymous-editor .public-share-panel,
+body.design-v2 .park-detail .public-share-panel {
+  background: var(--v2-surface);
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sky);
+  border-radius: var(--v2-radius-lg);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .app-account-layout .public-share-panel__header h2,
+body.design-v2 .park-fit-page .public-share-panel__header h2,
+body.design-v2 .park-fit-results .public-share-panel__header h2,
+body.design-v2 .park-fit-comparison .public-share-panel__header h2,
+body.design-v2 .invitation-page .public-share-panel__header h2,
+body.design-v2 .anonymous-passport .public-share-panel__header h2,
+body.design-v2 .anonymous-editor .public-share-panel__header h2,
+body.design-v2 .park-detail .public-share-panel__header h2 {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .app-account-layout .public-share-panel__header p,
+body.design-v2 .park-fit-page .public-share-panel__header p,
+body.design-v2 .park-fit-results .public-share-panel__header p,
+body.design-v2 .park-fit-comparison .public-share-panel__header p,
+body.design-v2 .invitation-page .public-share-panel__header p,
+body.design-v2 .anonymous-passport .public-share-panel__header p,
+body.design-v2 .anonymous-editor .public-share-panel__header p,
+body.design-v2 .park-detail .public-share-panel__header p {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .app-account-layout .public-share-panel__secondary,
+body.design-v2 .park-fit-page .public-share-panel__secondary,
+body.design-v2 .park-fit-results .public-share-panel__secondary,
+body.design-v2 .park-fit-comparison .public-share-panel__secondary,
+body.design-v2 .invitation-page .public-share-panel__secondary,
+body.design-v2 .anonymous-passport .public-share-panel__secondary,
+body.design-v2 .anonymous-editor .public-share-panel__secondary,
+body.design-v2 .park-detail .public-share-panel__secondary {
+  border-top: 2px dashed var(--v2-line);
+}
+
+body.design-v2 .app-account-layout .public-share-button,
+body.design-v2 .park-fit-page .public-share-button,
+body.design-v2 .park-fit-results .public-share-button,
+body.design-v2 .park-fit-comparison .public-share-button,
+body.design-v2 .invitation-page .public-share-button,
+body.design-v2 .anonymous-passport .public-share-button,
+body.design-v2 .anonymous-editor .public-share-button {
+  background: var(--v2-surface-2);
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  color: var(--v2-text);
+  font-weight: 600;
+}
+
+body.design-v2 .app-account-layout .public-share-button--primary,
+body.design-v2 .park-fit-page .public-share-button--primary,
+body.design-v2 .park-fit-results .public-share-button--primary,
+body.design-v2 .park-fit-comparison .public-share-button--primary,
+body.design-v2 .invitation-page .public-share-button--primary,
+body.design-v2 .anonymous-passport .public-share-button--primary,
+body.design-v2 .anonymous-editor .public-share-button--primary {
+  background: var(--v2-sun);
+  border-color: transparent;
+  box-shadow: var(--v2-shadow-hard);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+}
+
+// --- Lot 8: the account shell ---
+//
+// The shell pairs a tall aside (orange top rule in v1) with the
+// content panel. Both become v2 cards: the aside keeps the inner
+// surface and trades its orange rule for the sun, the content
+// panel takes the card surface; the page behind them takes the
+// same soft gradient as the public layout.
+body.design-v2 .app-account-layout {
+  background: linear-gradient(180deg, var(--v2-bg) 0, var(--v2-bg-2) 480px, var(--v2-bg) 100%);
+}
+
+body.design-v2 .app-account-layout__aside {
+  border: 2px solid var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .app-account-layout__content {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+}
+
+body.design-v2 .app-account-layout__title {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  text-transform: none;
+}
+
+body.design-v2 .app-account-layout__lead {
+  color: var(--v2-text-muted);
+}
+
+// --- Lot 8: authentication ---
+//
+// The three auth pages (confirm account, forgot password, reset
+// password) live inside the account shell; the sign-in / register
+// forms live in the header modal, so their component classes are
+// scoped directly — they exist nowhere else. The form card keeps
+// its per-mode top rule: sky for sign-in, sun for register (the
+// v1 lime). Feedback keeps its meaning: sun tint for success,
+// coral for errors.
+body.design-v2 .auth-form-card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .auth-form-card--login {
+  border-top: 4px solid var(--v2-sky);
+}
+
+body.design-v2 .auth-form-card--register {
+  border-top: 4px solid var(--v2-sun);
+}
+
+body.design-v2 .auth-feedback,
+body.design-v2 .auth-success-panel {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .auth-feedback p,
+body.design-v2 .auth-success-panel p {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .auth-feedback--success,
+body.design-v2 .auth-success-panel {
+  border-color: color-mix(in srgb, var(--v2-sun) 45%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-sun) 12%, var(--v2-surface));
+}
+
+body.design-v2 .auth-feedback--error {
+  border-color: color-mix(in srgb, var(--v2-coral) 45%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-coral) 10%, var(--v2-surface));
+}
+
+body.design-v2 .auth-form__link {
+  color: var(--v2-sky);
+}
+
+body.design-v2 .auth-form__help {
+  color: var(--v2-text-muted);
+}
+
+// The modal itself: its intro block is a soft surface, its divider
+// a pair of hairlines; the shared treatments above do not reach it
+// (it opens from the public header), so the modal carries its own
+// compact set — surface, buttons and fields included.
+body.design-v2 .auth-modal-shell .app-surface {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .auth-modal-intro h2 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .auth-modal-intro p {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .auth-modal-shell .app-kicker {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transform: rotate(-1.5deg);
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .auth-modal-shell .app-button--primary {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .auth-modal-shell .app-button--ghost {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: transparent;
+  color: var(--v2-text);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+body.design-v2 .auth-modal-shell .app-button--soft {
+  border: 2px solid transparent;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+body.design-v2 .auth-modal-shell .app-input,
+body.design-v2 .auth-modal-shell .app-select,
+body.design-v2 .auth-modal-shell input:not([type='checkbox']):not([type='radio']),
+body.design-v2 .auth-modal-shell select,
+body.design-v2 .auth-modal-shell textarea {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-bg);
+  color: var(--v2-text);
+}
+
+body.design-v2 .auth-modal-shell .app-input:focus,
+body.design-v2 .auth-modal-shell .app-select:focus,
+body.design-v2 .auth-modal-shell input:not([type='checkbox']):not([type='radio']):focus,
+body.design-v2 .auth-modal-shell select:focus,
+body.design-v2 .auth-modal-shell textarea:focus {
+  border-color: var(--v2-sky);
+  box-shadow: none;
+}
+
+body.design-v2 .auth-modal-shell input[type='checkbox'],
+body.design-v2 .auth-modal-shell input[type='radio'] {
+  accent-color: var(--v2-sun);
+}
+
+body.design-v2 .auth-modal-shell .app-field__label {
+  color: var(--v2-text-muted);
+  font-weight: 700;
+}
+
+body.design-v2 .auth-divider {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .auth-divider::before,
+body.design-v2 .auth-divider::after {
+  background: var(--v2-line);
+}
+
+// --- Lot 8: the profile page ---
+//
+// The hero and the panels ride the shared surface treatment; what
+// remains is the page's own tinted blocks: the passport entry
+// cards (gold, and rose for collections), the workspace tab rail
+// (v1 primary states), the avatar placeholder and the measurement
+// switch. Primary states become sun here — the account orange of
+// v1 is the sun of v2 — except the sky-tinted rating filters,
+// which stay sky.
+body.design-v2 .profile-page .profile-hero {
+  border-color: var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  background: var(--v2-surface);
+}
+
+body.design-v2 .profile-page .profile-hero__title {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  color: var(--v2-text);
+}
+
+body.design-v2 .profile-page .profile-avatar--placeholder {
+  border: 2px solid var(--v2-line);
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .profile-page .profile-passport-entry {
+  border: 2px solid color-mix(in srgb, var(--v2-sun) 45%, var(--v2-line));
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-sun) 10%, var(--v2-surface));
+  color: var(--v2-text);
+}
+
+body.design-v2 .profile-page .profile-passport-entry--collections {
+  border-color: color-mix(in srgb, var(--v2-coral) 45%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-coral) 8%, var(--v2-surface));
+}
+
+body.design-v2 .profile-page .profile-passport-entry__icon {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .profile-page .profile-passport-entry--collections .profile-passport-entry__icon {
+  background: var(--v2-coral);
+  color: var(--v2-on-coral);
+}
+
+body.design-v2 .profile-page .profile-tabs__button > i:first-child {
+  color: var(--v2-sun);
+}
+
+body.design-v2 .profile-page .profile-tabs__button:hover,
+body.design-v2 .profile-page .profile-tabs__button:focus-visible {
+  border-color: var(--v2-line);
+  background: color-mix(in srgb, var(--v2-sun) 8%, var(--v2-surface));
+}
+
+body.design-v2 .profile-page .profile-tabs__button--active {
+  border-color: color-mix(in srgb, var(--v2-sun) 55%, var(--v2-line));
+  border-left: 0.25rem solid var(--v2-sun);
+  background: color-mix(in srgb, var(--v2-sun) 12%, var(--v2-surface));
+  color: var(--v2-text);
+}
+
+body.design-v2 .profile-page .profile-tabs__copy small {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .profile-page .profile-measurement-actions {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .profile-page .profile-measurement-actions__active {
+  border-color: var(--v2-sun);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+// The ratings panel: stat tiles on the inner surface with solid
+// tone discs (the v1 warm tones all land on the sun disc, sky
+// keeps its own), the results block as a card, the sky filter
+// band staying sky.
+body.design-v2 .profile-ratings .profile-rating-stat {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .profile-ratings .profile-rating-stat__icon {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .profile-ratings .profile-rating-stat__icon--sky {
+  background: var(--v2-sky);
+  color: var(--v2-night);
+}
+
+body.design-v2 .profile-ratings .profile-rating-stat > span:not(.profile-rating-stat__icon) {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .profile-ratings .profile-ratings__filter--active {
+  border-color: color-mix(in srgb, var(--v2-sun) 55%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-sun) 12%, var(--v2-surface));
+  color: var(--v2-text);
+  box-shadow: inset 0.18rem 0 0 var(--v2-sun);
+}
+
+body.design-v2 .profile-ratings .profile-ratings__results {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+}
+
+body.design-v2 .profile-ratings .profile-ratings__result-count {
+  border: 2px solid var(--v2-line);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .profile-ratings .profile-ratings__attraction-filters {
+  border: 2px solid color-mix(in srgb, var(--v2-sky) 35%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sky) 8%, var(--v2-surface-2));
+}
+
+body.design-v2 .profile-ratings .profile-ratings__quick-filter--active {
+  border-color: color-mix(in srgb, var(--v2-sky) 55%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-sky) 14%, var(--v2-surface));
+  color: var(--v2-text);
+}
+
+body.design-v2 .profile-ratings .profile-ratings__type-filter {
+  color: var(--v2-text-muted);
+}
+
+// The account deletion panel: its warning block keeps the danger
+// meaning in coral; the editor token handoff keeps a quiet field
+// look for the token itself.
+body.design-v2 .account-deletion .account-deletion__warning {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-coral) 12%, var(--v2-surface-2));
+  color: var(--v2-text);
+}
+
+body.design-v2 .account-deletion .account-deletion__warning i,
+body.design-v2 .account-deletion .account-deletion__error {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .editor-handoff .editor-handoff__textarea {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-bg);
+  color: var(--v2-text);
+}
+
+body.design-v2 .editor-handoff .editor-handoff__token {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .editor-handoff .editor-handoff__help {
+  color: var(--v2-text-muted);
+}
+
+// --- Lot 8: the personal passport ---
+//
+// Heroes first: each statistics hero keeps the hue of its v1 top
+// rule (gold lands on sun, sky stays sky, the editor's primary
+// lands on sun). Then the shared passport components, then the
+// visit editor's tinted working blocks — every v1 primary tint
+// becomes the same sun tint, sky stays sky, danger becomes coral.
+body.design-v2 .passport-overview .passport-overview__hero {
+  border-color: var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  background: var(--v2-surface);
+}
+
+body.design-v2 .passport-editor .passport-editor__hero {
+  border-color: var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  background: var(--v2-surface);
+}
+
+body.design-v2 .passport-global-statistics .passport-global-statistics__hero {
+  border-color: var(--v2-line);
+  border-top: 4px solid var(--v2-sky);
+  background: var(--v2-surface);
+}
+
+body.design-v2 .passport-history-stats .passport-history-stats__hero {
+  border-color: var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  background: var(--v2-surface);
+}
+
+body.design-v2 .passport-history-stats .passport-history-stats__list article {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+// Shared passport components: stat card icon, data table, charts,
+// rating timeline, history report, rating suggestions.
+body.design-v2 .passport-stat-card .passport-stat-card__icon {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .passport-table .passport-table__viewport {
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .passport-table th {
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .passport-table tbody tr:hover {
+  background: color-mix(in srgb, var(--v2-sun) 8%, var(--v2-surface));
+}
+
+body.design-v2 .passport-chart .passport-chart__swatch--primary,
+body.design-v2 .passport-chart .passport-chart__bar--primary {
+  background: var(--v2-sun);
+}
+
+body.design-v2 .passport-chart .passport-chart__swatch--secondary,
+body.design-v2 .passport-chart .passport-chart__bar--secondary {
+  background: var(--v2-sky);
+}
+
+body.design-v2 .passport-chart .passport-chart__denominator {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .rating-chart .rating-chart__swatch--park,
+body.design-v2 .rating-chart .rating-chart__bar--park {
+  background: var(--v2-sun);
+}
+
+body.design-v2 .rating-chart .rating-chart__swatch--ride,
+body.design-v2 .rating-chart .rating-chart__bar--ride {
+  background: var(--v2-sky);
+}
+
+body.design-v2 .rating-chart .rating-chart__denominator {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .passport-rating-timeline .passport-rating-timeline__marker {
+  background: var(--v2-sun);
+}
+
+body.design-v2 .passport-rating-timeline li:not(:last-child)::after {
+  background: var(--v2-line);
+}
+
+body.design-v2 .history-report .history-report__item {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .rating-suggestions {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .rating-suggestions .rating-suggestions__icon {
+  background: var(--v2-sky);
+  color: var(--v2-night);
+}
+
+body.design-v2 .rating-suggestions .rating-suggestions__empty {
+  background: color-mix(in srgb, var(--v2-sun) 10%, var(--v2-surface));
+}
+
+body.design-v2 .comparison-management .comparison-management__list > article {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+// The share controls (visit recap, year recap): cards in their
+// own right, gold and lime accents landing on the sun, the recap
+// card keeping its warm tint and its sky trend band.
+body.design-v2 .visit-share,
+body.design-v2 .year-share {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .visit-share .visit-share__icon,
+body.design-v2 .year-share .year-share__icon {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .visit-share .visit-share-editor__privacy,
+body.design-v2 .year-share .year-share-editor__privacy {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sun) 10%, var(--v2-surface-2));
+}
+
+body.design-v2 .visit-share .visit-share-choice,
+body.design-v2 .year-share .year-share-choice {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .visit-share .visit-share-choice input:checked + .visit-share-choice__marker,
+body.design-v2 .year-share .year-share-choice input:checked + .year-share-choice__marker {
+  background: color-mix(in srgb, var(--v2-sun) 18%, var(--v2-surface));
+}
+
+body.design-v2 .visit-share .visit-share-editor__selection-limit {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sun) 10%, var(--v2-surface-2));
+}
+
+body.design-v2 .visit-share .visit-share-editor__items label {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .visit-share .visit-share-preview {
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-sun) 9%, var(--v2-surface));
+}
+
+body.design-v2 .visit-share .visit-share-preview__facts span {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .year-recap-card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-sun) 9%, var(--v2-surface));
+  color: var(--v2-text);
+}
+
+body.design-v2 .year-recap-card .year-recap-card__highlights article,
+body.design-v2 .year-recap-card .year-recap-card__categories span {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .year-recap-card .year-recap-card__trend {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sky) 8%, var(--v2-surface-2));
+}
+
+// The profile share page: its numbered section discs take the sun.
+body.design-v2 .passport-share .passport-share__section-heading > span {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+// Statistics pages: the trend result band takes the sun tint.
+body.design-v2 .passport-statistics-page .passport-statistics-page__trend-result {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sun) 8%, var(--v2-surface-2));
+}
+
+// The visit editor: panels on the inner surface, the step badge
+// in sun, and the working blocks mapped hue by hue.
+body.design-v2 .passport-editor .passport-panel {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .passport-editor .passport-panel__step {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .passport-editor .passport-filters {
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+}
+
+body.design-v2 .passport-editor .passport-attraction {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .passport-editor .passport-attraction--selected {
+  border-color: color-mix(in srgb, var(--v2-sun) 55%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-sun) 10%, var(--v2-surface));
+}
+
+body.design-v2 .passport-editor .passport-attraction__media {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .passport-editor .passport-occurrence article {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+}
+
+body.design-v2 .passport-editor .passport-occurrence__index {
+  background: color-mix(in srgb, var(--v2-sun) 16%, var(--v2-surface));
+  color: var(--v2-text);
+}
+
+body.design-v2 .passport-editor .passport-occurrence__drag-handle,
+body.design-v2 .passport-editor .passport-occurrence__private-note {
+  background: color-mix(in srgb, var(--v2-sun) 6%, var(--v2-surface));
+}
+
+body.design-v2 .passport-editor .passport-occurrence__actions > details,
+body.design-v2 .passport-editor .passport-visit__details,
+body.design-v2 .passport-editor .passport-readonly-note {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+}
+
+body.design-v2 .passport-editor .passport-assessment__icon {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .passport-editor .passport-readonly-assessment,
+body.design-v2 .passport-editor .passport-ride-assessment {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sun) 6%, var(--v2-surface));
+}
+
+body.design-v2 .passport-editor .passport-visit__locked,
+body.design-v2 .passport-editor .passport-notice {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sun) 8%, var(--v2-surface-2));
+}
+
+body.design-v2 .passport-editor .passport-notice button {
+  background: var(--v2-surface);
+}
+
+body.design-v2 .passport-editor .passport-history-context {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sky) 8%, var(--v2-surface));
+}
+
+body.design-v2 .passport-editor .passport-historical-conflict {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sun) 10%, var(--v2-surface));
+}
+
+body.design-v2 .passport-editor .passport-selection {
+  border-top: 2px dashed var(--v2-line);
+}
+
+body.design-v2 .passport-editor .passport-selection-dock {
+  background: color-mix(in srgb, var(--v2-sun) 7%, var(--v2-surface));
+}
+
+body.design-v2 .passport-editor .passport-selection-card__quantity button {
+  background: var(--v2-surface);
+}
+
+body.design-v2 .passport-editor .passport-selection-card__quantity button:focus-visible {
+  background: color-mix(in srgb, var(--v2-sun) 10%, var(--v2-surface));
+}
+
+body.design-v2 .passport-editor .passport-selection-card > details {
+  border-top: 2px dashed var(--v2-line);
+}
+
+body.design-v2 .passport-editor .passport-timeline__cancel-zone {
+  background: color-mix(in srgb, var(--v2-coral) 8%, var(--v2-surface));
+}
+
+body.design-v2 .passport-editor .passport-timeline__cancel-zone.cdk-drop-list-receiving {
+  background: color-mix(in srgb, var(--v2-coral) 17%, var(--v2-surface));
+}
+
+body.design-v2 .passport-editor .passport-visit-deletion {
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-coral) 6%, var(--v2-surface-2));
+}
+
+body.design-v2 .passport-editor .passport-visit-deletion__impact > div {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+}
+
+// The visit quick-create dialog: quiet surface choices, the
+// pressed precision carried by the sun tint, the success icon on
+// the sun tint (v2 carries no green of its own).
+body.design-v2 .passport-success .passport-success__icon {
+  background: color-mix(in srgb, var(--v2-sun) 16%, var(--v2-surface));
+  color: var(--v2-text);
+}
+
+body.design-v2 .passport-private-note {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sun) 7%, var(--v2-surface-2));
+}
+
+body.design-v2 .passport-section-heading > span {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .passport-selected-park,
+body.design-v2 .passport-park-results button,
+body.design-v2 .passport-precision button {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .passport-precision button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--v2-sun) 14%, var(--v2-surface));
+}
+
+body.design-v2 .passport-optional-details {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .passport-dialog-actions {
+  background: transparent;
+}
+
+// --- Lot 8: trips ---
+//
+// The trip pages ride the shared surface treatment for their
+// heroes and panels; their own blocks follow the same mapping —
+// the orange step badges land on the sun, sky stays sky, the
+// day card's lime wash becomes a sun wash. The print rules of the
+// export page are v1-only territory and stay untouched.
+body.design-v2 .trip-overview-page .trip-section__step,
+body.design-v2 .trip-export-page .trip-export-section__step,
+body.design-v2 .trip-passport-page .trip-passport-intro__step {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .trip-list-page .trip-card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .trip-list-page .trip-composer__dates {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .candidate-card .candidate-card__visual {
+  background: color-mix(in srgb, var(--v2-sun) 10%, var(--v2-surface-2));
+}
+
+body.design-v2 .invitation-panel .invitation-panel__step {
+  background: var(--v2-sky);
+  color: var(--v2-night);
+}
+
+body.design-v2 .invitation-panel .invitation-panel__fields,
+body.design-v2 .invitation-panel .invitation-panel__active,
+body.design-v2 .invitation-panel .invitation-role {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .invitation-panel .invitation-role--active {
+  background: color-mix(in srgb, var(--v2-sky) 12%, var(--v2-surface-2));
+}
+
+body.design-v2 .invitation-panel .invitation-created__link {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .invitation-panel .invitation-card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .participant-panel .participant-card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .trip-notification-panel .trip-notification-panel__summary {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sky) 10%, var(--v2-surface-2));
+}
+
+body.design-v2 .trip-notification-panel .trip-notification-panel__count {
+  background: var(--v2-sky);
+  color: var(--v2-night);
+}
+
+body.design-v2 .trip-overview-page .trip-dates__proposal,
+body.design-v2 .trip-overview-page .trip-dates__validation {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .trip-overview-page .trip-dates__proposal-values > span {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sun) 14%, var(--v2-surface));
+}
+
+body.design-v2 .trip-overview-page .wishlist-card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .trip-overview-page .wishlist-card__visual {
+  background: color-mix(in srgb, var(--v2-sky) 10%, var(--v2-surface));
+}
+
+body.design-v2 .trip-overview-page .day-card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-sun) 6%, var(--v2-surface-2));
+  color: var(--v2-text);
+}
+
+body.design-v2 .trip-activity-page .trip-activity-entry__icon {
+  background: var(--v2-sky);
+  color: var(--v2-night);
+}
+
+body.design-v2 .trip-activity-page .trip-activity-entry:not(:last-child)::after {
+  background: var(--v2-line);
+}
+
+body.design-v2 .trip-activity-page .trip-activity-empty {
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .trip-export-page .trip-export-decisions > li {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .trip-passport-page .trip-passport-attraction {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .trip-passport-page .trip-passport-attraction--selected {
+  background: color-mix(in srgb, var(--v2-sun) 9%, var(--v2-surface-2));
+}
+
+body.design-v2 .trip-passport-page .trip-passport-attraction__visual {
+  background: var(--v2-surface);
+}
+
+// The preference summary: quiet inner blocks, the promise in a
+// sun wash, feedback in coral (problem) or sun (success), and the
+// two signal tones mapped the same way.
+body.design-v2 .trip-summary-page .trip-summary-hero__promise {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sun) 10%, var(--v2-surface-2));
+}
+
+body.design-v2 .trip-summary-page .trip-summary-tools,
+body.design-v2 .trip-summary-page .trip-summary-search__field,
+body.design-v2 .trip-summary-page .trip-summary-count,
+body.design-v2 .trip-summary-page .trip-summary-no-decision {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .trip-summary-page .trip-summary-filter strong,
+body.design-v2 .trip-summary-page .trip-summary-card__compatibility,
+body.design-v2 .trip-summary-page .trip-summary-card__image {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .trip-summary-page .trip-summary-feedback {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-coral) 9%, var(--v2-surface));
+}
+
+body.design-v2 .trip-summary-page .trip-summary-feedback--success {
+  background: color-mix(in srgb, var(--v2-sun) 10%, var(--v2-surface));
+}
+
+body.design-v2 .trip-summary-page .trip-summary-signal--conflict {
+  background: color-mix(in srgb, var(--v2-coral) 10%, var(--v2-surface-2));
+}
+
+body.design-v2 .trip-summary-page .trip-summary-signal--priority {
+  background: color-mix(in srgb, var(--v2-sun) 10%, var(--v2-surface-2));
+}
+
+// The preferences editor: choice tiles on the inner surface, the
+// active choice tinted by its meaning (sun by default, coral for
+// "want to do", sky for "optional"), the save bar as a card top.
+body.design-v2 .trip-preferences-page .trip-preferences-readonly {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sky) 9%, var(--v2-surface-2));
+}
+
+body.design-v2 .trip-preferences-page .preference-filters,
+body.design-v2 .trip-preferences-page .preference-input-shell,
+body.design-v2 .trip-preferences-page .preference-card__current {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .trip-preferences-page .preference-group__heading span {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .trip-preferences-page .preference-card__image {
+  background: color-mix(in srgb, var(--v2-sun) 10%, var(--v2-surface-2));
+}
+
+body.design-v2 .trip-preferences-page .preference-choice {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .trip-preferences-page .preference-choice--active {
+  background: color-mix(in srgb, var(--v2-sun) 12%, var(--v2-surface-2));
+}
+
+body.design-v2 .trip-preferences-page .preference-choice--wanttodo.preference-choice--active {
+  background: color-mix(in srgb, var(--v2-coral) 10%, var(--v2-surface-2));
+}
+
+body.design-v2 .trip-preferences-page .preference-choice--optional.preference-choice--active {
+  background: color-mix(in srgb, var(--v2-sky) 10%, var(--v2-surface-2));
+}
+
+body.design-v2 .trip-preferences-page .preference-savebar {
+  border-top: 2px solid var(--v2-line);
+  background: var(--v2-surface);
+}
+
+// The program coherence page: sky promise, quiet empty state,
+// the day date in its sun wash.
+body.design-v2 .trip-coherence-page .trip-coherence-hero__promise {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sky) 10%, var(--v2-surface-2));
+}
+
+body.design-v2 .trip-coherence-page .trip-coherence-empty {
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .trip-coherence-page .trip-coherence-issue__icon {
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .trip-coherence-page .trip-coherence-day__date {
+  background: color-mix(in srgb, var(--v2-sun) 12%, var(--v2-surface));
+}
+
+// --- Lot 8: collections ---
+//
+// The collection filters are quiet pills whose active state is
+// the v1 rose — coral in v2; the card visual keeps its warm wash
+// in sun.
+body.design-v2 .collections-page .collections-page__filter {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-weight: 600;
+}
+
+body.design-v2 .collections-page .collections-page__filter--active {
+  border-color: color-mix(in srgb, var(--v2-coral) 55%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-coral) 14%, var(--v2-surface));
+}
+
+body.design-v2 .collections-page .collection-card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .collections-page .collection-card__visual {
+  background: color-mix(in srgb, var(--v2-sun) 10%, var(--v2-surface-2));
+}
+
+body.design-v2 .collections-page .collection-actions__button--active {
+  background: color-mix(in srgb, var(--v2-coral) 14%, var(--v2-surface));
+  color: var(--v2-text);
+}
+
+// --- Lot 8: notifications and watchlists ---
+//
+// The watch components (watch-action, live-alert) also render on
+// the public park and item pages skinned by lots 3 and 5, so
+// every rule here is fenced by the notifications page root: the
+// public usages keep exactly their earlier treatment.
+body.design-v2 .notifications-page .notifications-page__counter {
+  border-radius: var(--v2-radius-pill);
+  background: color-mix(in srgb, var(--v2-sky) 14%, var(--v2-surface));
+  color: var(--v2-text);
+}
+
+body.design-v2 .notifications-page .notification-card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .notifications-page .notification-card__visual {
+  background: color-mix(in srgb, var(--v2-sky) 9%, var(--v2-surface-2));
+}
+
+body.design-v2 .notifications-page .notification-card__proof {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .notifications-page .live-inbox__subscriptions article,
+body.design-v2 .notifications-page .live-inbox__notifications > article {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .notifications-page .watch-action__group {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .notifications-page .watch-action__group--selected {
+  background: color-mix(in srgb, var(--v2-sky) 12%, var(--v2-surface-2));
+}
+
+body.design-v2 .notifications-page .watch-action__group--selected .watch-action__group-check {
+  background: var(--v2-sky);
+  color: var(--v2-night);
+}
+
+body.design-v2 .notifications-page .live-alert__duration button {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .notifications-page .live-alert__duration .live-alert__duration--selected {
+  background: color-mix(in srgb, var(--v2-sky) 13%, var(--v2-surface-2));
+}
+
+// --- Lot 8: park-fit group profiles (account side) ---
+body.design-v2 .park-fit-profiles .park-fit-profiles__avatar {
+  background: var(--v2-sky);
+  color: var(--v2-night);
+}
+
+body.design-v2 .park-fit-profiles .park-fit-profiles__card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-fit-profiles .park-fit-profiles__privacy {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+// --- Lot 8: park-fit (public side) ---
+//
+// The wizard blocks sit on the inner surface, the selected
+// preference and the member number in sun washes, the location
+// block in sky until it is ready (sun). On the results page the
+// rank becomes a sun badge, the practical facts keep their sky
+// wash, the unknowns their sun wash.
+body.design-v2 .park-fit-page .park-fit-member__number {
+  background: color-mix(in srgb, var(--v2-sun) 20%, var(--v2-surface));
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-fit-page .park-fit-preference,
+body.design-v2 .park-fit-page .park-fit-saved__profile {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-fit-page .park-fit-preference--selected {
+  border-color: color-mix(in srgb, var(--v2-sun) 55%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-sun) 14%, var(--v2-surface));
+}
+
+body.design-v2 .park-fit-page .park-fit-location {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sky) 8%, var(--v2-surface));
+}
+
+body.design-v2 .park-fit-page .park-fit-location--ready {
+  background: color-mix(in srgb, var(--v2-sun) 8%, var(--v2-surface));
+}
+
+body.design-v2 .park-fit-page .park-fit-location__icon,
+body.design-v2 .park-fit-page .park-fit-saved__avatar {
+  background: var(--v2-sky);
+  color: var(--v2-night);
+}
+
+body.design-v2 .park-fit-page .park-fit-privacy {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sky) 9%, var(--v2-surface));
+}
+
+body.design-v2 .park-fit-page .park-fit-step {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-fit-results .park-fit-result-card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-fit-results .park-fit-result-card__rank {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-fit-results .park-fit-result-card__score {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sky) 8%, var(--v2-surface));
+}
+
+body.design-v2 .park-fit-results .park-fit-result-card__practical-grid article {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sky) 7%, var(--v2-surface));
+}
+
+body.design-v2 .park-fit-results .park-fit-result-card__unknowns {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sun) 9%, var(--v2-surface));
+}
+
+body.design-v2 .park-fit-results .park-fit-result-card__unknowns--clear {
+  background: color-mix(in srgb, var(--v2-sun) 8%, var(--v2-surface));
+}
+
+body.design-v2 .park-fit-results .park-fit-results__compare-tray {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-sun) 8%, var(--v2-surface));
+  color: var(--v2-text);
+}
+
+body.design-v2 .park-fit-results .park-fit-results__compare-step {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .park-fit-comparison .park-fit-comparison__row {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .park-fit-trust-notice {
+  border: 2px solid color-mix(in srgb, var(--v2-sky) 35%, var(--v2-line));
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-sky) 7%, var(--v2-surface));
+  color: var(--v2-text);
+}
+
+// --- Lot 8: the public trip invitation ---
+body.design-v2 .invitation-page .invitation-card-public {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .invitation-page .invitation-card-public__facts > div {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .invitation-page .invitation-card-public__privacy {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sun) 7%, var(--v2-surface-2));
+}
+
+// --- Lot 8: the local (anonymous) passport ---
+//
+// The draft cards and the editor's field-toned blocks (the v1
+// --field tone) land on the inner surface; the ride form keeps
+// its light primary wash in sun.
+body.design-v2 .anonymous-passport .anonymous-draft-card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .anonymous-import .anonymous-import-card {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .anonymous-editor .anonymous-attraction,
+body.design-v2 .anonymous-editor .anonymous-ride {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+}
+
+body.design-v2 .anonymous-editor .anonymous-editor__ride-form {
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-sun) 6%, var(--v2-surface));
+}

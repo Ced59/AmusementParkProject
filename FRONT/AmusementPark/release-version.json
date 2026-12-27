@@ -1,6 +1,20 @@
 {
-  "version": "6.4.1",
+  "version": "6.5.0",
   "history": [
+    {
+      "version": "6.5.0",
+      "releasedAt": "2026-12-27",
+      "labels": {
+        "fr": "L’aperçu du nouveau design « fun » habille tout l’espace compte : profil, passeport, voyages, collections, notifications et park-fit",
+        "en": "The new 'fun' design preview dresses the whole account area: profile, passport, trips, collections, notifications and park-fit",
+        "de": "Die Vorschau des neuen „Fun“-Designs kleidet den gesamten Kontobereich neu ein: Profil, Pass, Reisen, Sammlungen, Mitteilungen und Park-Fit",
+        "nl": "De preview van het nieuwe 'fun'-ontwerp kleedt de hele accountomgeving nieuw aan: profiel, paspoort, reizen, collecties, meldingen en park-fit",
+        "it": "L’anteprima del nuovo design «fun» veste tutta l’area account: profilo, passaporto, viaggi, collezioni, notifiche e park-fit",
+        "es": "La vista previa del nuevo diseño «fun» viste toda la zona de cuenta: perfil, pasaporte, viajes, colecciones, notificaciones y park-fit",
+        "pl": "Podgląd nowego projektu „fun” ubiera całą strefę konta: profil, paszport, podróże, kolekcje, powiadomienia i park-fit",
+        "pt": "A pré-visualização do novo design «fun» veste toda a área de conta: perfil, passaporte, viagens, coleções, notificações e park-fit"
+      }
+    },
     {
       "version": "6.4.1",
       "releasedAt": "2026-12-27",

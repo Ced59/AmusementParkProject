@@ -1546,3 +1546,116 @@ test('correctif 6.4.1: technical pages coherence — sticker padding, last v1 ba
   assert.match(designStyles, /body\.design-v2 \.technical-card-grid \{\s*gap: 1\.1rem;/);
   assert.match(designStyles, /body\.design-v2 \.technical-card \{\s*gap: 0\.85rem;\s*padding: 1\.35rem;/);
 });
+
+test('lot 8 (6.5.0): the account area takes the v2 skin, shared components first, watch components fenced to the notifications page', () => {
+  // Shared first, scoped by the account shell (auth pages and the
+  // whole profile module live inside it) and by the public page
+  // roots of the lot (park-fit, trip invitation, local passport):
+  // buttons in every tone used by the area — primary ticket, ghost
+  // outline, soft pill, rose coral ticket, lime sun ticket.
+  assert.match(designStyles, /body\.design-v2 \.app-account-layout \.app-button--primary,\s*body\.design-v2 \.park-fit-page \.app-button--primary,/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-button--primary \{\s*border: 0;\s*border-radius: var\(--v2-radius-pill\);\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-button--ghost \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-button--rose \{\s*border: 0;\s*border-radius: var\(--v2-radius-pill\);\s*background: var\(--v2-coral\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-button--lime \{\s*border: 0;\s*border-radius: var\(--v2-radius-pill\);\s*background: var\(--v2-sun\);/);
+
+  // Kicker stickers and chips follow the public grammar, tones
+  // included (sky stays sky, the warm chip tones land on the sun).
+  assert.match(designStyles, /body\.design-v2 \.app-account-layout \.app-kicker,\s*body\.design-v2 \.park-fit-page \.app-kicker,/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-kicker--sky \{\s*background: var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-chip--gold \{\s*border-color: transparent;\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-chip--rose,\s*body\.design-v2 \.app-account-layout \.app-chip--purple,/);
+
+  // The surface family the whole area is built on (appUiSurface):
+  // panels take the ticket card, soft and lift the inner surface,
+  // heroes the sun top rule, filters their sun top bar.
+  assert.match(designStyles, /body\.design-v2 \.app-account-layout \.app-surface,\s*body\.design-v2 \.park-fit-page \.app-surface,/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-surface \{\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-lg\);\s*background: var\(--v2-surface\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-surface--hero \{\s*border-top: 4px solid var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-surface--filter::before \{\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-callout--danger \{\s*border-color: color-mix\(in srgb, var\(--v2-coral\) 42%, var\(--v2-line\)\);/);
+
+  // Page states, pagination, fields and dialogs are shared too:
+  // dashed ticket notices, the sun current page, the v2 field
+  // treatment with the sky focus, sun-accented checkboxes.
+  assert.match(designStyles, /body\.design-v2 \.app-account-layout \.app-page-state \.app-empty-state,\s*body\.design-v2 \.park-fit-page \.app-page-state \.app-empty-state,/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-page-state \.public-empty-state \{\s*border: 2px dashed var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-pagination \.p-paginator \.p-paginator-page\.p-highlight \{\s*border-color: transparent;\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.app-input,\s*body\.design-v2 \.app-account-layout \.app-select,/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor textarea:focus \{\s*border-color: var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor input\[type='radio'\] \{\s*accent-color: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.p-dialog \{\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-lg\);/);
+  assert.match(designStyles, /body\.design-v2 \.app-account-layout \.public-share-panel,\s*body\.design-v2 \.park-fit-page \.public-share-panel,/);
+  // (The group closes on the .park-detail selector, as in lots 4
+  // and 6, which keeps the lot 3 fencing guard green.)
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.public-share-panel,\s*body\.design-v2 \.park-detail \.public-share-panel \{\s*background: var\(--v2-surface\);\s*border: 2px solid var\(--v2-line\);\s*border-top: 4px solid var\(--v2-sky\);/);
+
+  // The account shell: gradient page, inner-surface aside with the
+  // sun rule replacing the v1 orange, card content panel.
+  assert.match(designStyles, /body\.design-v2 \.app-account-layout \{\s*background: linear-gradient\(180deg, var\(--v2-bg\) 0, var\(--v2-bg-2\) 480px, var\(--v2-bg\) 100%\);/);
+  assert.match(designStyles, /body\.design-v2 \.app-account-layout__aside \{\s*border: 2px solid var\(--v2-line\);\s*border-top: 4px solid var\(--v2-sun\);\s*border-radius: var\(--v2-radius-lg\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.app-account-layout__content \{\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-lg\);\s*background: var\(--v2-surface\);/);
+
+  // Authentication: the form card keeps its per-mode top rule
+  // (sky sign-in, sun register), feedback keeps its meaning, and
+  // the header modal carries its own scoped set.
+  assert.match(designStyles, /body\.design-v2 \.auth-form-card--login \{\s*border-top: 4px solid var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.auth-form-card--register \{\s*border-top: 4px solid var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.auth-feedback--error \{\s*border-color: color-mix\(in srgb, var\(--v2-coral\) 45%, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.auth-modal-shell \.app-button--primary \{\s*border: 0;\s*border-radius: var\(--v2-radius-pill\);\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.auth-modal-shell \.app-input,/);
+
+  // Profile page: hero, passport entries (gold to sun, collections
+  // rose to coral), the tab rail's sun active state, the ratings
+  // panel, the deletion warning and the token handoff field.
+  assert.match(designStyles, /body\.design-v2 \.profile-page \.profile-hero \{\s*border-color: var\(--v2-line\);\s*border-top: 4px solid var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.profile-page \.profile-passport-entry \{\s*border: 2px solid color-mix\(in srgb, var\(--v2-sun\) 45%, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.profile-page \.profile-passport-entry--collections \.profile-passport-entry__icon \{\s*background: var\(--v2-coral\);/);
+  assert.match(designStyles, /body\.design-v2 \.profile-page \.profile-tabs__button--active \{\s*border-color: color-mix\(in srgb, var\(--v2-sun\) 55%, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.profile-ratings \.profile-ratings__filter--active \{\s*border-color: color-mix\(in srgb, var\(--v2-sun\) 55%, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.account-deletion \.account-deletion__warning \{\s*border-radius: var\(--v2-radius-md\);\s*background: color-mix\(in srgb, var\(--v2-coral\) 12%, var\(--v2-surface-2\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.editor-handoff \.editor-handoff__textarea \{\s*border: 2px solid var\(--v2-line\);/);
+
+  // Passport: heroes keep their hue (gold to sun, sky stays sky),
+  // charts follow (primary bars sun, secondary sky), the editor's
+  // selected attraction and deletion zone are sun and coral.
+  assert.match(designStyles, /body\.design-v2 \.passport-overview \.passport-overview__hero \{\s*border-color: var\(--v2-line\);\s*border-top: 4px solid var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.passport-global-statistics \.passport-global-statistics__hero \{\s*border-color: var\(--v2-line\);\s*border-top: 4px solid var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.passport-chart \.passport-chart__bar--primary \{\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.passport-chart \.passport-chart__bar--secondary \{\s*background: var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.rating-chart \.rating-chart__bar--park \{\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.visit-share,\s*body\.design-v2 \.year-share \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.passport-editor \.passport-attraction--selected \{\s*border-color: color-mix\(in srgb, var\(--v2-sun\) 55%, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.passport-editor \.passport-visit-deletion \{\s*border-radius: var\(--v2-radius-lg\);\s*background: color-mix\(in srgb, var\(--v2-coral\) 6%, var\(--v2-surface-2\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.passport-precision button\[aria-pressed='true'\] \{\s*background: color-mix\(in srgb, var\(--v2-sun\) 14%, var\(--v2-surface\)\);/);
+
+  // Trips: sun step badges, the trip card the v1 geometry left
+  // bare, preference choices tinted by meaning, the save bar.
+  assert.match(designStyles, /body\.design-v2 \.trip-overview-page \.trip-section__step,\s*body\.design-v2 \.trip-export-page \.trip-export-section__step,/);
+  assert.match(designStyles, /body\.design-v2 \.trip-list-page \.trip-card \{\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-lg\);\s*background: var\(--v2-surface-2\);/);
+  assert.match(designStyles, /body\.design-v2 \.trip-preferences-page \.preference-choice--wanttodo\.preference-choice--active \{\s*background: color-mix\(in srgb, var\(--v2-coral\) 10%, var\(--v2-surface-2\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.trip-preferences-page \.preference-choice--optional\.preference-choice--active \{\s*background: color-mix\(in srgb, var\(--v2-sky\) 10%, var\(--v2-surface-2\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.trip-preferences-page \.preference-savebar \{\s*border-top: 2px solid var\(--v2-line\);/);
+
+  // Collections and notifications; the watch components are fenced
+  // by the notifications page root — they also render on the
+  // public park and item pages, which keep their lots 3 and 5
+  // treatment (negative control, on top of the global scoping
+  // test that already covers every selector of this file).
+  assert.match(designStyles, /body\.design-v2 \.collections-page \.collections-page__filter--active \{\s*border-color: color-mix\(in srgb, var\(--v2-coral\) 55%, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.notifications-page \.watch-action__group--selected \{\s*background: color-mix\(in srgb, var\(--v2-sky\) 12%, var\(--v2-surface-2\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.notifications-page \.live-alert__duration \.live-alert__duration--selected \{/);
+  assert.doesNotMatch(designStyles, /body\.design-v2 \.watch-action/);
+  assert.doesNotMatch(designStyles, /body\.design-v2 \.live-alert/);
+  assert.doesNotMatch(designStyles, /body\.design-v2 \.live-inbox/);
+
+  // Park-fit (account profiles and public wizard), the public
+  // trip invitation and the local passport.
+  assert.match(designStyles, /body\.design-v2 \.park-fit-profiles \.park-fit-profiles__avatar \{\s*background: var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-fit-page \.park-fit-preference--selected \{\s*border-color: color-mix\(in srgb, var\(--v2-sun\) 55%, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-fit-results \.park-fit-result-card__rank \{\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.park-fit-trust-notice \{\s*border: 2px solid color-mix\(in srgb, var\(--v2-sky\) 35%, var\(--v2-line\)\);/);
+  assert.match(designStyles, /body\.design-v2 \.invitation-page \.invitation-card-public \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-passport \.anonymous-draft-card \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.anonymous-editor \.anonymous-editor__ride-form \{\s*border-radius: var\(--v2-radius-md\);\s*background: color-mix\(in srgb, var\(--v2-sun\) 6%, var\(--v2-surface\)\);/);
+});
