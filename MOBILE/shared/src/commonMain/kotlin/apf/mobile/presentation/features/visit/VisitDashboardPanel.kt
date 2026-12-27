@@ -12,7 +12,9 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * Field dashboard card on the home screen (IMP-028, UX-VIS-09 / UX-APP-02).
- * Shown only while a session is open (or its load failed): the visit's own
+ * Shown while a session is open, while its load failed, or while the
+ * recap of a visit just finished from here awaits dismissal (IMP-031):
+ * the visit's own
  * park — distinct from any park browsed elsewhere — its local date and
  * state, the locally read pack state, and the main one-handed actions.
  * « Open the visit » is the one-gesture resume path: it lands on the
@@ -35,7 +37,10 @@ internal fun VisitDashboardPanel(holder: VisitDashboardStateHolder, onOpenVisit:
     // snapshot on Home (IMP-028 review).
     LaunchedEffect(holder) { holder.load(); holder.refreshPack() }
     val session = sessionState.session
-    if (session == null && !sessionState.failed) return
+    // IMP-031 review: a just-finished visit has no open session, but
+    // its recap must still render here — without this, finishing from
+    // Home would make the card vanish with no summary at all.
+    if (session == null && !sessionState.failed && sessionState.recap == null) return
     // IMP-031: finishing from the dashboard is confirmed explicitly
     // first, exactly like on the session panel — one rule, every surface.
     var pendingFinish by remember { mutableStateOf(false) }
@@ -91,6 +96,13 @@ internal fun VisitDashboardPanel(holder: VisitDashboardStateHolder, onOpenVisit:
                 VisitSessionState.FINISHED -> Unit
             }
         }
+        // IMP-031 review: the end-of-visit recap is rendered on this
+        // surface too (the same block as the carnet's), with its
+        // reopen and dismiss actions — a finish confirmed from Home
+        // shows its summary here instead of the card just vanishing.
+        // On failure the holder sets no recap, so a failed finish
+        // keeps the visit card and its failure status, unchanged.
+        sessionState.recap?.let { recap -> VisitRecapBlock(sessionHolder, recap) }
         if (sessionState.busy) ApfLoading(stringResource(Res.string.loading))
         if (sessionState.failed) ApfStatus(stringResource(Res.string.visit_failed))
     }

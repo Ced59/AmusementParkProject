@@ -79,9 +79,12 @@ internal fun VisitCarnetPanel(holder: VisitSessionStateHolder) {
     }
 }
 
-/** The recap block of the just-finished visit (IMP-031). */
+/** The recap block of the just-finished visit (IMP-031). Shared with
+ * the home dashboard (IMP-031 review): finishing from Home renders
+ * this same block there, so the end-of-visit summary and its reopen
+ * action appear on the surface where the finish was confirmed. */
 @Composable
-private fun VisitRecapBlock(holder: VisitSessionStateHolder, recap: VisitRecap) {
+internal fun VisitRecapBlock(holder: VisitSessionStateHolder, recap: VisitRecap) {
     val state by holder.state.collectAsState()
     ApfHeading(stringResource(Res.string.visit_recap_title))
     Text(stringResource(Res.string.visit_date, recap.session.localDate),
