@@ -2454,6 +2454,7 @@ function isPublicSsrCacheRoute(url: string): boolean {
     || isPublicStandaloneAttractionHistoryRoute(path)
     || isPublicStandaloneAttractionArticleRoute(path)
     || isPublicStandaloneAttractionRoute(path)
+    || isPublicNewsArticleRoute(path)
     || isPublicReferenceRoute(path);
 }
 
@@ -2485,6 +2486,7 @@ function isCriticalPublicSsrRoute(url: string): boolean {
     || (isPublicStandaloneAttractionHistoryRoute(path) && !hasBlockingQuery)
     || isPublicStandaloneAttractionArticleRoute(path)
     || isPublicStandaloneAttractionRoute(path)
+    || isPublicNewsArticleRoute(path)
     || isPublicReferenceRoute(path);
 }
 
@@ -2498,6 +2500,7 @@ function isPublicStaticSsrRoute(path: string): boolean {
     || isPublicRatingMethodologySsrRoute(path)
     || /^\/[a-z]{2}\/manufacturers\/?$/i.test(path)
     || /^\/[a-z]{2}\/technical(?:\/[^/]+)?\/?$/i.test(path)
+    || /^\/[a-z]{2}\/actualites\/?$/i.test(path)
     || /^\/[a-z]{2}\/about\/?$/i.test(path)
     || /^\/[a-z]{2}\/contact\/?$/i.test(path)
     || /^\/[a-z]{2}\/versions\/?$/i.test(path)
@@ -2506,6 +2509,10 @@ function isPublicStaticSsrRoute(path: string): boolean {
 
 function isPublicParkDetailRoute(path: string): boolean {
   return /^\/[a-z]{2}\/park\/[^/]+\/[^/]+\/?$/i.test(path);
+}
+
+function isPublicNewsArticleRoute(path: string): boolean {
+  return /^\/[a-z]{2}\/actualites\/[^/]+\/?$/i.test(path);
 }
 
 function isPublicStandaloneAttractionRoute(path: string): boolean {
