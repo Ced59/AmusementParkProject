@@ -106,10 +106,7 @@
             "format": "int32",
             "maximum": 1,
             "minimum": 1,
-            "type": [
-              "null",
-              "integer"
-            ]
+            "type": "integer"
           },
           "requiresAccompaniment": {
             "type": [
@@ -1593,7 +1590,8 @@
         "properties": {
           "data": {
             "items": {
-              "$ref": "#/components/schemas/SearchResultDto"
+              "$ref": "#/components/schemas/SearchResultDto",
+              "description": "Résultat HTTP de la recherche transverse, aligné sur le contrat legacy."
             },
             "type": [
               "null",
@@ -1964,20 +1962,15 @@
     },
     "/api/search": {
       "get": {
-        "operationId": "Search",
         "parameters": [
           {
             "in": "query",
             "name": "query",
             "schema": {
-              "type": [
-                "null",
-                "string"
-              ]
+              "type": "string"
             }
           },
           {
-            "explode": true,
             "in": "query",
             "name": "categories",
             "schema": {
@@ -1985,12 +1978,11 @@
                 "type": "string"
               },
               "type": "array"
-            },
-            "style": "form"
+            }
           },
           {
             "in": "query",
-            "name": "page",
+            "name": "Page",
             "schema": {
               "format": "int32",
               "maximum": 2147483647,
@@ -2000,14 +1992,14 @@
           },
           {
             "in": "query",
-            "name": "includeItems",
+            "name": "IncludeItems",
             "schema": {
               "type": "boolean"
             }
           },
           {
             "in": "query",
-            "name": "size",
+            "name": "Size",
             "schema": {
               "format": "int32",
               "maximum": 100,
@@ -2019,10 +2011,7 @@
             "in": "query",
             "name": "region",
             "schema": {
-              "type": [
-                "null",
-                "string"
-              ]
+              "type": "string"
             }
           },
           {
@@ -2030,10 +2019,7 @@
             "name": "pageSize",
             "schema": {
               "format": "int32",
-              "type": [
-                "null",
-                "integer"
-              ]
+              "type": "integer"
             }
           }
         ],
@@ -2042,21 +2028,33 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SearchResultDtoPagedResponseDto"
+                  "$ref": "#/components/schemas/SearchResultDtoPagedResponseDto",
+                  "description": "Enveloppe HTTP paginée alignée sur le legacy."
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResultDtoPagedResponseDto",
+                  "description": "Enveloppe HTTP paginée alignée sur le legacy."
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResultDtoPagedResponseDto",
+                  "description": "Enveloppe HTTP paginée alignée sur le legacy."
                 }
               }
             },
             "description": "OK"
-          },
-          "400": {
-            "description": "Bad Request"
           }
-        }
+        },
+        "tags": [
+          "Search"
+        ]
       }
     },
     "/api/standalone-attractions/{id}": {
       "get": {
-        "operationId": "GetStandaloneAttractionById",
         "parameters": [
           {
             "in": "path",
@@ -2074,14 +2072,24 @@
                 "schema": {
                   "$ref": "#/components/schemas/StandaloneAttractionDto"
                 }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandaloneAttractionDto"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandaloneAttractionDto"
+                }
               }
             },
             "description": "OK"
-          },
-          "404": {
-            "description": "Not Found"
           }
-        }
+        },
+        "tags": [
+          "StandaloneAttractions"
+        ]
       }
     }
   },
