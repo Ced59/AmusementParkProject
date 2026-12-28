@@ -55,6 +55,8 @@ data class PriceValue(val mode: String?, val amount: Double?, val minimum: Doubl
 enum class PriceOfferKind { ADMISSION, ANNUAL_PASS, PARKING }
 
 data class PriceOffer(
+    /** Contract identity of the offer; unique per pricing document, unlike labels. */
+    val id: String?,
     val kind: PriceOfferKind,
     val label: String?,
     /** Raw audience category wire value for admission offers; null otherwise. */
@@ -69,6 +71,8 @@ data class PriceOffer(
 )
 
 data class CreditOffer(
+    /** Contract identity of the offer; unique per pricing document, unlike labels. */
+    val id: String?,
     val label: String?,
     val quantity: Int,
     val unitCode: String?,

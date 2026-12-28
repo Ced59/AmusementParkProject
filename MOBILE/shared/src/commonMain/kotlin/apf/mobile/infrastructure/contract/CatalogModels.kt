@@ -143,6 +143,7 @@ internal data class PriceValueDto(
 @Serializable
 internal data class AdmissionOfferDto(
     val labels: List<LocalizedTextDto> = emptyList(),
+    val id: String? = null,
     val audienceCategory: String? = null,
     val validFrom: String? = null,
     val validTo: String? = null,
@@ -155,6 +156,7 @@ internal data class AdmissionOfferDto(
 @Serializable
 internal data class AnnualPassOfferDto(
     val names: List<LocalizedTextDto> = emptyList(),
+    val id: String? = null,
     val validFrom: String? = null,
     val validTo: String? = null,
     val purchaseUrl: String? = null,
@@ -166,6 +168,7 @@ internal data class AnnualPassOfferDto(
 @Serializable
 internal data class ParkingOfferDto(
     val labels: List<LocalizedTextDto> = emptyList(),
+    val id: String? = null,
     val validFrom: String? = null,
     val validTo: String? = null,
     val purchaseUrl: String? = null,
@@ -183,6 +186,7 @@ internal data class CreditPricesDto(
 @Serializable
 internal data class CreditOfferDto(
     val labels: List<LocalizedTextDto> = emptyList(),
+    val id: String? = null,
     val quantity: Int,
     val unitCode: String?,
     val validFrom: String? = null,

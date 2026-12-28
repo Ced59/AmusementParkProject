@@ -396,10 +396,10 @@ class PublicCatalogTest {
 
     @Test fun pricingMapsOffersModesAndCredits() = runTest {
         val body = """{"parkId":"park-1","currencyCode":"EUR",
-            "admissionOffers":[{"labels":[{"languageCode":"fr","value":"Adulte"},{"languageCode":"en","value":"Adult"}],"audienceCategory":"Adult","onlinePrice":{"mode":"Fixed","amount":42.5},"gatePrice":{"mode":"Fixed","amount":45.0},"validFrom":"2026-04-01","validTo":"2026-11-02","conditions":[{"languageCode":"en","value":"Non-refundable"}]}],
-            "annualPasses":[{"names":[{"languageCode":"en","value":"Gold pass"}],"onlinePrice":{"mode":"Range","minimumAmount":99.0,"maximumAmount":129.0}}],
-            "parkingOffers":[{"labels":[{"languageCode":"en","value":"Car park"}],"gatePrice":{"mode":"Dynamic"}}],
-            "creditOffers":[{"labels":[{"languageCode":"en","value":"Game credits"}],"quantity":10,"unitCode":"credit","prices":{"onlinePrice":8.0,"gatePrice":10.0}}],
+            "admissionOffers":[{"id":"offer-adult","labels":[{"languageCode":"fr","value":"Adulte"},{"languageCode":"en","value":"Adult"}],"audienceCategory":"Adult","onlinePrice":{"mode":"Fixed","amount":42.5},"gatePrice":{"mode":"Fixed","amount":45.0},"validFrom":"2026-04-01","validTo":"2026-11-02","conditions":[{"languageCode":"en","value":"Non-refundable"}]}],
+            "annualPasses":[{"id":"offer-pass","names":[{"languageCode":"en","value":"Gold pass"}],"onlinePrice":{"mode":"Range","minimumAmount":99.0,"maximumAmount":129.0}}],
+            "parkingOffers":[{"id":"offer-parking","labels":[{"languageCode":"en","value":"Car park"}],"gatePrice":{"mode":"Dynamic"}}],
+            "creditOffers":[{"id":"offer-credits","labels":[{"languageCode":"en","value":"Game credits"}],"quantity":10,"unitCode":"credit","prices":{"onlinePrice":8.0,"gatePrice":10.0}}],
             "notes":[]}"""
         val c = client(body) {
             assertEquals("/api/parks/park-1/pricing", it.url.encodedPath)
@@ -410,6 +410,7 @@ class PublicCatalogTest {
             assertEquals("EUR", pricing.currencyCode)
             assertEquals(3, pricing.offers.size)
             val admission = pricing.offers[0]
+            assertEquals("offer-adult", admission.id)
             assertEquals(apf.mobile.domain.PriceOfferKind.ADMISSION, admission.kind)
             assertEquals("Adult", admission.label)
             assertEquals("Adult", admission.audienceCategory)
@@ -425,6 +426,7 @@ class PublicCatalogTest {
             assertEquals("Dynamic", parking.gatePrice?.mode)
             assertNull(parking.gatePrice?.amount)
             val credit = pricing.creditOffers.single()
+            assertEquals("offer-credits", credit.id)
             assertEquals(10, credit.quantity)
             assertEquals(8.0, credit.onlinePrice?.amount)
             assertEquals(10.0, credit.gatePrice?.amount)

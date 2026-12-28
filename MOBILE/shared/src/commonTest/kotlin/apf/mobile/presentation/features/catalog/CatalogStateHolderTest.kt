@@ -142,6 +142,36 @@ class CatalogStateHolderTest {
         assertNotNull(holder.detailState("park-1").pricing)
     }
 
+    @Test fun refreshReloadsThePracticalSections() = runTest {
+        val repo = TestRepository()
+        val holder = CatalogStateHolder(BrowseParks(repo))
+        holder.loadDetail("park-1") {}
+        holder.loadPractice("park-1", withPricing = false)
+        assertEquals(1, repo.hoursCalls)
+        // Refreshing the park invalidates the practice cache too: a failed
+        // or stale section can be recovered without reopening the park.
+        holder.refresh(true)
+        holder.loadDetail("park-1") {}
+        holder.loadPractice("park-1", withPricing = false)
+        assertEquals(2, repo.hoursCalls)
+    }
+
+    @Test fun stalePaginationAnswerNeverReplacesAnotherPark() = runTest {
+        val repo = TestRepository()
+        val holder = CatalogStateHolder(BrowseParks(repo))
+        holder.loadPractice("park-1", withPricing = false)
+        assertEquals(listOf("item-1"),
+            (holder.items as? CatalogResult.Data)?.value?.items?.map { it.id })
+        // While page 2 of park-1 is in flight, the reader opens park-2.
+        repo.onSecondPage = { holder.loadPractice("park-2", withPricing = false) }
+        holder.loadMoreItems("park-1")
+        // The visible items are still park-2's first page: the late park-1
+        // answer was dropped instead of appended under the wrong park.
+        val visible = (holder.items as? CatalogResult.Data)?.value
+        assertEquals(listOf("item-1"), visible?.items?.map { it.id })
+        assertEquals(1, visible?.page)
+    }
+
     private class TestRepository : CatalogRepository {
         var searches = 0
         var details = 0
@@ -152,6 +182,7 @@ class CatalogStateHolderTest {
         var itemsCalls = 0
         var itemCalls = 0
         var suspendSearch = false
+        var onSecondPage: (suspend () -> Unit)? = null
         private val park = Park("park-1", "Europa-Park", null, "DE")
         override suspend fun parks(query: String, filters: ParkFilters, page: Int): CatalogResult<ParkPage> {
             searches++
@@ -180,6 +211,7 @@ class CatalogStateHolderTest {
         }
         override suspend fun parkItems(parkId: String, page: Int): CatalogResult<apf.mobile.domain.ParkItemPage> {
             itemsCalls++
+            if (page == 2) onSecondPage?.invoke()
             val summary = apf.mobile.domain.ParkItemSummary("item-$page", "Élément $page", "Attraction", "RollerCoaster", null)
             return CatalogResult.Data(apf.mobile.domain.ParkItemPage(listOf(summary), page, 2))
         }

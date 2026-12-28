@@ -192,17 +192,20 @@ def generate(document):
         ("maximumAmount", "number", "Double? = null"),
     ]
     admission_offer_fields = [
+        ("id", "string", "String? = null"),
         ("audienceCategory", "string", "String? = null"),
         ("validFrom", "string", "String? = null"),
         ("validTo", "string", "String? = null"),
         ("purchaseUrl", "string", "String? = null"),
     ]
     pass_offer_fields = [
+        ("id", "string", "String? = null"),
         ("validFrom", "string", "String? = null"),
         ("validTo", "string", "String? = null"),
         ("purchaseUrl", "string", "String? = null"),
     ]
     parking_offer_fields = [
+        ("id", "string", "String? = null"),
         ("validFrom", "string", "String? = null"),
         ("validTo", "string", "String? = null"),
         ("purchaseUrl", "string", "String? = null"),
@@ -212,6 +215,7 @@ def generate(document):
         ("gatePrice", "number", "Double? = null"),
     ]
     credit_offer_fields = [
+        ("id", "string", "String? = null"),
         ("quantity", "integer", "Int"),
         ("unitCode", "string", "String?"),
         ("validFrom", "string", "String? = null"),

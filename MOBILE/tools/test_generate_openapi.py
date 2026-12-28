@@ -47,19 +47,19 @@ class GeneratorTests(unittest.TestCase):
                     weeklyRules={"type": "array", "items": ref("ParkOpeningHoursWeeklyRuleDto")})
         price_value = obj(mode=string, amount=number, minimumAmount=number,
                           maximumAmount=number)
-        admission = obj(labels=localized, audienceCategory=string,
+        admission = obj(id=string, labels=localized, audienceCategory=string,
                         onlinePrice=ref("ParkPriceValueDto"), gatePrice=ref("ParkPriceValueDto"),
                         validFrom=string, validTo=string, purchaseUrl=string,
                         conditions=localized)
-        annual_pass = obj(names=localized,
+        annual_pass = obj(id=string, names=localized,
                           onlinePrice=ref("ParkPriceValueDto"), gatePrice=ref("ParkPriceValueDto"),
                           validFrom=string, validTo=string, purchaseUrl=string,
                           conditions=localized)
-        parking_offer = obj(labels=localized,
+        parking_offer = obj(id=string, labels=localized,
                             onlinePrice=ref("ParkPriceValueDto"), gatePrice=ref("ParkPriceValueDto"),
                             validFrom=string, validTo=string, purchaseUrl=string,
                             conditions=localized)
-        credit = obj(labels=localized, quantity=integer, unitCode=string,
+        credit = obj(id=string, labels=localized, quantity=integer, unitCode=string,
                      prices=ref("ParkCreditOfferPricesDto"),
                      validFrom=string, validTo=string, purchaseUrl=string,
                      conditions=localized)

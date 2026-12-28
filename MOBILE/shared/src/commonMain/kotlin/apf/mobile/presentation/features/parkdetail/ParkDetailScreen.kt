@@ -189,13 +189,15 @@ private fun androidx.compose.foundation.lazy.LazyListScope.pricingSection(uiStat
             if (document.offers.isEmpty() && document.creditOffers.isEmpty()) {
                 item { ApfStatus(stringResource(Res.string.park_pricing_none)) }
             } else {
-                document.offers.forEach { offer ->
-                    item(key = "offer:" + offer.kind + ":" + (offer.label ?: "")) {
+                document.offers.forEachIndexed { index, offer ->
+                    // Keys carry the contract identity, never the display
+                    // label: two seasonal offers may share one label.
+                    item(key = "offer:" + (offer.id ?: "row:$index")) {
                         PriceOfferPanel(offer, document.currencyCode)
                     }
                 }
-                document.creditOffers.forEach { credit ->
-                    item(key = "credit:" + (credit.label ?: credit.unitCode ?: "")) {
+                document.creditOffers.forEachIndexed { index, credit ->
+                    item(key = "credit:" + (credit.id ?: "row:$index")) {
                         ApfPanel {
                             Text(credit.label ?: stringResource(Res.string.park_pricing_kind_credits),
                                 style = MaterialTheme.typography.titleSmall)

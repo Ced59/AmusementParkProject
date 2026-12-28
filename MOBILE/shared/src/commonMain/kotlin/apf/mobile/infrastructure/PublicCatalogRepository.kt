@@ -196,6 +196,7 @@ internal class PublicCatalogRepository(
         listOfNotNull(selectLocalized(texts)?.takeIf { it.isNotBlank() })
 
     private fun AdmissionOfferDto.toDomain(): PriceOffer = PriceOffer(
+        id = id?.takeIf { it.isNotBlank() },
         kind = PriceOfferKind.ADMISSION,
         label = selectLocalized(labels),
         audienceCategory = audienceCategory?.takeIf { it.isNotBlank() },
@@ -207,6 +208,7 @@ internal class PublicCatalogRepository(
     )
 
     private fun AnnualPassOfferDto.toDomain(): PriceOffer = PriceOffer(
+        id = id?.takeIf { it.isNotBlank() },
         kind = PriceOfferKind.ANNUAL_PASS,
         label = selectLocalized(names),
         audienceCategory = null,
@@ -218,6 +220,7 @@ internal class PublicCatalogRepository(
     )
 
     private fun ParkingOfferDto.toDomain(): PriceOffer = PriceOffer(
+        id = id?.takeIf { it.isNotBlank() },
         kind = PriceOfferKind.PARKING,
         label = selectLocalized(labels),
         audienceCategory = null,
@@ -229,6 +232,7 @@ internal class PublicCatalogRepository(
     )
 
     private fun CreditOfferDto.toDomain(): CreditOffer = CreditOffer(
+        id = id?.takeIf { it.isNotBlank() },
         label = selectLocalized(labels),
         quantity = quantity,
         unitCode = unitCode?.takeIf { it.isNotBlank() },

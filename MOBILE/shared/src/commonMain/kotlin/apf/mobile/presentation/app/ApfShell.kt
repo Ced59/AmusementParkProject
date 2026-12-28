@@ -99,7 +99,7 @@ internal fun ApfShell(
             session.resetDetail()
             detailState.requestScrollToItem(0)
             save(navigation.copy(
-                route = Destination.EXPLORE.name, parkId = result.parkId, standaloneId = "",
+                route = Destination.EXPLORE.name, parkId = result.parkId, standaloneId = "", itemId = "",
                 page = if (navigation.page > 0) navigation.page else 1,
                 detailIndex = 0, detailOffset = 0,
             ))

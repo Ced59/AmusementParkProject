@@ -92,7 +92,10 @@ internal class CatalogStateHolder(private val browse: BrowseParks) {
     fun requestReload() { retry++ }
 
     fun refresh(selected: Boolean) {
-        if (selected) detailKey = null else listKey = null
+        // Refreshing the park also invalidates its practical sections:
+        // without this, a failed hours/pricing/items load could never be
+        // recovered without leaving and reopening the park (Codex review).
+        if (selected) { detailKey = null; resetPractice() } else listKey = null
         requestReload()
     }
 
@@ -197,6 +200,12 @@ internal class CatalogStateHolder(private val browse: BrowseParks) {
         try {
             when (val next = browse.parkItems(parkId, current.page + 1)) {
                 is CatalogResult.Data -> {
+                    // The answer belongs to the park page that asked for it:
+                    // if the reader moved to another park (or refreshed)
+                    // while the request was in flight, the loaded page no
+                    // longer matches and the stale answer is dropped.
+                    if (practiceKey != parkId ||
+                        (items as? CatalogResult.Data)?.value !== current) return
                     items = CatalogResult.Data(
                         ParkItemPage(current.items + next.value.items, next.value.page, next.value.totalPages),
                         (items as? CatalogResult.Data)?.fallback)
