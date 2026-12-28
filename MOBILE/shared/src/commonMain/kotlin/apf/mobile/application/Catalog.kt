@@ -1,7 +1,11 @@
 package apf.mobile.application
 
+import apf.mobile.domain.ParkItem
+import apf.mobile.domain.ParkItemPage
+import apf.mobile.domain.ParkOpeningHours
 import apf.mobile.domain.ParkPage
 import apf.mobile.domain.ParkDetail
+import apf.mobile.domain.ParkPricing
 import apf.mobile.domain.SearchPage
 import apf.mobile.domain.StandaloneAttraction
 
@@ -18,6 +22,14 @@ interface CatalogRepository {
     suspend fun detail(id: String): CatalogResult<ParkDetail>
     suspend fun search(query: String, category: SearchCategory?, page: Int): CatalogResult<SearchPage>
     suspend fun standalone(id: String): CatalogResult<StandaloneAttraction>
+    /** IMP-037 practical park page: published calendar window around today. */
+    suspend fun openingHours(parkId: String): CatalogResult<ParkOpeningHours>
+    /** IMP-037 practical park page: current published prices. */
+    suspend fun pricing(parkId: String): CatalogResult<ParkPricing>
+    /** IMP-037: one page of the park's public items. */
+    suspend fun parkItems(parkId: String, page: Int): CatalogResult<ParkItemPage>
+    /** IMP-037: one public item with its facts and access conditions. */
+    suspend fun parkItem(id: String): CatalogResult<ParkItem>
 }
 class BrowseParks(private val repository: CatalogRepository) {
     suspend fun parks(query: String, filters: ParkFilters = ParkFilters.NONE, page: Int = 1): CatalogResult<ParkPage> =
@@ -36,6 +48,11 @@ class BrowseParks(private val repository: CatalogRepository) {
 
     suspend fun detail(id: String): CatalogResult<ParkDetail> = repository.detail(id)
     suspend fun standalone(id: String): CatalogResult<StandaloneAttraction> = repository.standalone(id)
+    suspend fun openingHours(parkId: String): CatalogResult<ParkOpeningHours> = repository.openingHours(parkId)
+    suspend fun pricing(parkId: String): CatalogResult<ParkPricing> = repository.pricing(parkId)
+    suspend fun parkItems(parkId: String, page: Int = 1): CatalogResult<ParkItemPage> =
+        repository.parkItems(parkId, page.coerceIn(1, 100000))
+    suspend fun parkItem(id: String): CatalogResult<ParkItem> = repository.parkItem(id)
 }
 enum class Environment(val label: String, val baseUrl: String?) {
     DEV("Dev", "https://amusement-parks.fun/api"),

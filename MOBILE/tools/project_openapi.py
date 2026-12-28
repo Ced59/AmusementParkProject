@@ -6,7 +6,9 @@ import re
 from pathlib import Path
 
 PUBLIC_PREFIX = "/api"  # FRONT/AmusementPark/server.ts strips this prefix before proxying.
-ROUTES = ("/parks", "/parks/{id}/detail-summary", "/search", "/standalone-attractions/{id}")
+ROUTES = ("/parks", "/parks/{id}/detail-summary", "/search", "/standalone-attractions/{id}",
+          "/parks/{parkId}/opening-hours", "/parks/{parkId}/pricing",
+          "/park-items/{id}", "/park-items/park/{parkId}")
 
 
 def references(value):
@@ -28,7 +30,7 @@ def project(document):
         raise ValueError("Unsupported OpenAPI version")
     paths = {}
     for route in ROUTES:
-        matches = [key for key in document["paths"] if key.lower() == route]
+        matches = [key for key in document["paths"] if key.lower() == route.lower()]
         if len(matches) != 1:
             raise ValueError(f"Expected one path: {route}")
         key = matches[0]

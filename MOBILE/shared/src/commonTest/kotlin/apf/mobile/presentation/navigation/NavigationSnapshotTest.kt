@@ -49,6 +49,21 @@ class NavigationSnapshotTest {
         assertEquals("GLOBAL", back.mode)
     }
 
+    @Test fun itemStateRoundTripsAndBackLeavesTheItemFirst() {
+        val state = NavigationSnapshot(route = "EXPLORE", submitted = "tour", page = 1,
+            parkId = "park-1", itemId = "item-1")
+        val restored = NavigationSnapshot.decode(NavigationSnapshot.encode(state))
+        assertEquals("item-1", restored.itemId)
+        assertEquals("park-1", restored.parkId)
+        val back = restored.back()
+        assertEquals("", back.itemId)
+        // The parent park page is still underneath after leaving the item.
+        assertEquals("park-1", back.parkId)
+        assertEquals("", back.back().parkId)
+        // An unsafe item id is dropped by normalization, never restored.
+        assertEquals("", NavigationSnapshot(itemId = "../hidden", page = 1).normalized().itemId)
+    }
+
     @Test fun legacySnapshotWithoutExplorerFieldsDecodesWithDefaults() {
         val legacy = """{"route":"EXPLORE","query":"","submitted":"Europa","page":2,"parkId":"park-1","listIndex":3,"listOffset":10,"detailIndex":0,"detailOffset":0}"""
         val restored = NavigationSnapshot.decode(legacy)

@@ -59,6 +59,14 @@ class LocalDiagnosticsTest {
                 CatalogResult.NetworkError
             override suspend fun standalone(id: String): CatalogResult<StandaloneAttraction> =
                 CatalogResult.NetworkError
+            override suspend fun openingHours(parkId: String): CatalogResult<apf.mobile.domain.ParkOpeningHours> =
+                CatalogResult.NetworkError
+            override suspend fun pricing(parkId: String): CatalogResult<apf.mobile.domain.ParkPricing> =
+                CatalogResult.NetworkError
+            override suspend fun parkItems(parkId: String, page: Int): CatalogResult<apf.mobile.domain.ParkItemPage> =
+                CatalogResult.NetworkError
+            override suspend fun parkItem(id: String): CatalogResult<apf.mobile.domain.ParkItem> =
+                CatalogResult.NetworkError
         }
         val repository = DiagnosticCatalogRepository(upstream, diagnostics)
         assertEquals(CatalogResult.HttpError(429, retryAfterSeconds = 15), repository.parks("private-query", ParkFilters.NONE, 2))
@@ -88,6 +96,14 @@ class LocalDiagnosticsTest {
             override suspend fun search(query: String, category: SearchCategory?, page: Int): CatalogResult<SearchPage> =
                 CatalogResult.NetworkError
             override suspend fun standalone(id: String): CatalogResult<StandaloneAttraction> =
+                CatalogResult.NetworkError
+            override suspend fun openingHours(parkId: String): CatalogResult<apf.mobile.domain.ParkOpeningHours> =
+                CatalogResult.NetworkError
+            override suspend fun pricing(parkId: String): CatalogResult<apf.mobile.domain.ParkPricing> =
+                CatalogResult.NetworkError
+            override suspend fun parkItems(parkId: String, page: Int): CatalogResult<apf.mobile.domain.ParkItemPage> =
+                CatalogResult.NetworkError
+            override suspend fun parkItem(id: String): CatalogResult<apf.mobile.domain.ParkItem> =
                 CatalogResult.NetworkError
         }, diagnostics)
         assertFailsWith<CancellationException> { repository.parks("private-query", ParkFilters.NONE, 1) }

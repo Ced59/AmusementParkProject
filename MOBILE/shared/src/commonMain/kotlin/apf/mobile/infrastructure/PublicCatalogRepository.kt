@@ -4,20 +4,53 @@ import apf.mobile.application.CatalogRepository
 import apf.mobile.application.CatalogResult
 import apf.mobile.application.ParkFilters
 import apf.mobile.application.SearchCategory
+import apf.mobile.domain.AccessCondition
+import apf.mobile.domain.AttractionFacts
+import apf.mobile.domain.CreditOffer
+import apf.mobile.domain.OpeningDay
+import apf.mobile.domain.OpeningDayState
+import apf.mobile.domain.OpeningRange
 import apf.mobile.domain.Park
+import apf.mobile.domain.ParkImage
+import apf.mobile.domain.ParkItem
+import apf.mobile.domain.ParkItemPage
+import apf.mobile.domain.ParkItemSummary
+import apf.mobile.domain.ParkOpeningHours
 import apf.mobile.domain.ParkPage
 import apf.mobile.domain.ParkDetail
+import apf.mobile.domain.ParkPricing
+import apf.mobile.domain.PriceOffer
+import apf.mobile.domain.PriceOfferKind
+import apf.mobile.domain.PriceValue
 import apf.mobile.domain.SearchHit
 import apf.mobile.domain.SearchPage
 import apf.mobile.domain.SearchTargetKind
 import apf.mobile.domain.StandaloneAttraction
+import apf.mobile.domain.VisitLocalDate
+import apf.mobile.domain.WeeklyHoursRule
+import apf.mobile.infrastructure.contract.AccessConditionDto
+import apf.mobile.infrastructure.contract.AdmissionOfferDto
+import apf.mobile.infrastructure.contract.AnnualPassOfferDto
+import apf.mobile.infrastructure.contract.AttractionDetailsDto
+import apf.mobile.infrastructure.contract.CreditOfferDto
+import apf.mobile.infrastructure.contract.ItemDto
+import apf.mobile.infrastructure.contract.ItemPageDto
+import apf.mobile.infrastructure.contract.LocalizedTextDto
+import apf.mobile.infrastructure.contract.OpeningDayDto
+import apf.mobile.infrastructure.contract.OpeningHoursDto
 import apf.mobile.infrastructure.contract.ParkDto
 import apf.mobile.infrastructure.contract.PageDto
 import apf.mobile.infrastructure.contract.DetailDto
+import apf.mobile.infrastructure.contract.ParkingOfferDto
+import apf.mobile.infrastructure.contract.PriceValueDto
+import apf.mobile.infrastructure.contract.PricingDto
 import apf.mobile.infrastructure.contract.SearchHitDto
 import apf.mobile.infrastructure.contract.SearchPageDto
 import apf.mobile.infrastructure.contract.StandaloneDto
+import apf.mobile.infrastructure.contract.TimeRangeDto
+import apf.mobile.infrastructure.contract.WeeklyRuleDto
 import io.ktor.client.HttpClient
+import kotlin.time.Clock
 
 private const val PAGE_SIZE = 20
 private val safeId = Regex("[A-Za-z0-9_-]{1,128}")
@@ -91,10 +124,162 @@ private fun SearchHitDto.toDomain(): SearchHit {
 
 internal class PublicCatalogRepository(
     client: HttpClient,
-    baseUrl: String?,
+    private val baseUrl: String?,
     private val language: String? = null,
+    private val todayUtc: () -> String = { VisitLocalDate.of(Clock.System.now(), 0) },
 ) : CatalogRepository {
     private val http = PublicHttpClient(client, baseUrl)
+
+    /**
+     * One text of a localized list, in the app language when the contract
+     * provides it. Match on the primary language subtag: a regional device
+     * tag (fr-CA) must still select the French text, and English stays the
+     * fallback for genuinely missing translations only (IMP-035 pattern,
+     * shared by every IMP-037 section).
+     */
+    private fun selectLocalized(texts: List<LocalizedTextDto>): String? {
+        val wantedLanguage = language?.substringBefore('-')?.lowercase()
+        return texts.firstOrNull {
+            wantedLanguage != null && it.languageCode.substringBefore('-')
+                .equals(wantedLanguage, ignoreCase = true) && !it.value.isNullOrBlank()
+        }?.value ?: texts.firstOrNull {
+            it.languageCode.startsWith("en", ignoreCase = true) && !it.value.isNullOrBlank()
+        }?.value ?: texts.firstOrNull { !it.value.isNullOrBlank() }?.value
+    }
+
+    /** Public binary URL of a projected image (web convention: /images/binary/{id}). */
+    private fun imageUrl(imageId: String): String? =
+        baseUrl?.takeIf { safeId.matches(imageId) }?.let { "$it/images/binary/$imageId" }
+
+    private fun TimeRangeDto.toDomain(): OpeningRange? {
+        val opens = opensAt?.takeIf { it.isNotBlank() } ?: return null
+        val closes = closesAt?.takeIf { it.isNotBlank() } ?: return null
+        return OpeningRange(opens, closes, closesNextDay, lastAdmissionAt?.takeIf { it.isNotBlank() })
+    }
+
+    private fun OpeningDayDto.toDomain(): OpeningDay = OpeningDay(
+        localDate = localDate.orEmpty(),
+        state = when {
+            !isDefined -> OpeningDayState.UNKNOWN
+            isClosed -> OpeningDayState.CLOSED
+            else -> OpeningDayState.OPEN
+        },
+        label = selectLocalized(labels),
+        reason = selectLocalized(reasons),
+        ranges = timeRanges.mapNotNull { it.toDomain() },
+    )
+
+    private fun WeeklyRuleDto.toDomain(): WeeklyHoursRule = WeeklyHoursRule(
+        daysOfWeek = daysOfWeek,
+        closed = isClosed,
+        label = selectLocalized(labels),
+        reason = selectLocalized(reasons),
+        ranges = timeRanges.mapNotNull { it.toDomain() },
+    )
+
+    private fun OpeningHoursDto.toDomain(parkId: String): ParkOpeningHours = ParkOpeningHours(
+        parkId = parkId,
+        timeZoneId = timeZoneId?.takeIf { it.isNotBlank() },
+        sourceUrl = sourceUrl?.takeIf {
+            it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true)
+        },
+        days = days.map { it.toDomain() },
+        weeklyRules = weeklyRules.map { it.toDomain() },
+    )
+
+    private fun PriceValueDto.toDomain(): PriceValue = PriceValue(mode, amount, minimumAmount, maximumAmount)
+
+    private fun conditionTexts(texts: List<LocalizedTextDto>): List<String> =
+        listOfNotNull(selectLocalized(texts)?.takeIf { it.isNotBlank() })
+
+    private fun AdmissionOfferDto.toDomain(): PriceOffer = PriceOffer(
+        kind = PriceOfferKind.ADMISSION,
+        label = selectLocalized(labels),
+        audienceCategory = audienceCategory?.takeIf { it.isNotBlank() },
+        onlinePrice = onlinePrice?.toDomain(),
+        gatePrice = gatePrice?.toDomain(),
+        validFrom = validFrom, validTo = validTo,
+        purchaseUrl = purchaseUrl?.takeIf { it.isNotBlank() },
+        conditions = conditionTexts(conditions),
+    )
+
+    private fun AnnualPassOfferDto.toDomain(): PriceOffer = PriceOffer(
+        kind = PriceOfferKind.ANNUAL_PASS,
+        label = selectLocalized(names),
+        audienceCategory = null,
+        onlinePrice = onlinePrice?.toDomain(),
+        gatePrice = gatePrice?.toDomain(),
+        validFrom = validFrom, validTo = validTo,
+        purchaseUrl = purchaseUrl?.takeIf { it.isNotBlank() },
+        conditions = conditionTexts(conditions),
+    )
+
+    private fun ParkingOfferDto.toDomain(): PriceOffer = PriceOffer(
+        kind = PriceOfferKind.PARKING,
+        label = selectLocalized(labels),
+        audienceCategory = null,
+        onlinePrice = onlinePrice?.toDomain(),
+        gatePrice = gatePrice?.toDomain(),
+        validFrom = validFrom, validTo = validTo,
+        purchaseUrl = purchaseUrl?.takeIf { it.isNotBlank() },
+        conditions = conditionTexts(conditions),
+    )
+
+    private fun CreditOfferDto.toDomain(): CreditOffer = CreditOffer(
+        label = selectLocalized(labels),
+        quantity = quantity,
+        unitCode = unitCode?.takeIf { it.isNotBlank() },
+        onlinePrice = prices?.onlinePrice,
+        gatePrice = prices?.gatePrice,
+        validFrom = validFrom, validTo = validTo,
+        purchaseUrl = purchaseUrl?.takeIf { it.isNotBlank() },
+        conditions = conditionTexts(conditions),
+    )
+
+    private fun PricingDto.toDomain(parkId: String): ParkPricing = ParkPricing(
+        parkId = parkId,
+        currencyCode = currencyCode?.takeIf { it.isNotBlank() },
+        sourceUrl = sourceUrl?.takeIf { it.isNotBlank() },
+        purchaseUrl = purchaseUrl?.takeIf { it.isNotBlank() },
+        notes = conditionTexts(notes),
+        offers = admissionOffers.map { it.toDomain() } +
+            annualPasses.map { it.toDomain() } +
+            parkingOffers.map { it.toDomain() },
+        creditOffers = creditOffers.orEmpty().map { it.toDomain() },
+    )
+
+    private fun AccessConditionDto.toDomain(): AccessCondition = AccessCondition(
+        type = type?.takeIf { it.isNotBlank() },
+        customTypeLabel = customTypeLabel?.let { selectLocalized(it) },
+        value = value,
+        unit = unit?.takeIf { it.isNotBlank() },
+        requiresAccompaniment = requiresAccompaniment,
+        minimumCompanionAge = minimumCompanionAge,
+        label = label?.let { selectLocalized(it) },
+        description = description?.let { selectLocalized(it) },
+    )
+
+    private fun AttractionDetailsDto.toDomain(): AttractionFacts = AttractionFacts(
+        model = model, status = status, materialType = materialType, seatingType = seatingType,
+        launchType = launchType, restraintType = restraintType, isLaunched = isLaunched,
+        openingDateText = openingDateText, closingDateText = closingDateText,
+        durationInSeconds = durationInSeconds, capacityPerHour = capacityPerHour,
+        heightMeters = heightInMeters, heightFeet = heightInFeet,
+        lengthMeters = lengthInMeters, lengthFeet = lengthInFeet,
+        speedKmH = speedInKmH, speedMph = speedInMph,
+        dropMeters = dropInMeters, dropFeet = dropInFeet,
+        inversionCount = inversionCount, trainCount = trainCount,
+        carsPerTrain = carsPerTrain, ridersPerVehicle = ridersPerVehicle,
+        hasSingleRider = hasSingleRider, hasFastPass = hasFastPass,
+        accessibleForReducedMobility = isAccessibleForReducedMobility,
+        isIndoor = isIndoor, waterExposureLevel = waterExposureLevel,
+        accessConditions = accessConditions.orEmpty().map { it.toDomain() },
+    )
+
+    private fun ItemDto.toSummary(): ParkItemSummary {
+        require(id != null && safeId.matches(id) && !name.isNullOrBlank())
+        return ParkItemSummary(id, name, category, type, subtype?.takeIf { it.isNotBlank() })
+    }
 
     override suspend fun parks(query: String, filters: ParkFilters, page: Int): CatalogResult<ParkPage> {
         require(page in 1..100000 && query.length <= 80)
@@ -130,7 +315,12 @@ internal class PublicCatalogRepository(
             val s = dto.stats
             val counts = listOf(s?.attractionCount, s?.showCount, s?.restaurantCount, s?.shopCount)
             require(counts.all { it == null || it >= 0 })
-            ParkDetail(park, s?.attractionCount, s?.showCount, s?.restaurantCount, s?.shopCount)
+            val image = dto.mainImage?.let { candidate ->
+                val imageId = candidate.id?.takeIf { it.isNotBlank() } ?: return@let null
+                imageUrl(imageId)?.let { url -> ParkImage(imageId, url, selectLocalized(candidate.altTexts)) }
+            }
+            ParkDetail(park, s?.attractionCount, s?.showCount, s?.restaurantCount, s?.shopCount,
+                mainImage = image, hasCurrentPricing = dto.hasCurrentPricing)
         }
     }
 
@@ -158,17 +348,8 @@ internal class PublicCatalogRepository(
         return http.get("/standalone-attractions/$id", StandaloneDto.serializer(), language = language) { dto ->
             require(dto.isVisible && dto.id != null && safeId.matches(dto.id))
             require(dto.id.equals(id, ignoreCase = true) && !dto.name.isNullOrBlank())
-            // Match on the primary language subtag: a regional device tag
-            // (fr-CA) must still select the French text, and English stays
-            // the fallback for genuinely missing translations only.
-            val wantedLanguage = language?.substringBefore('-')?.lowercase()
-            val description = dto.descriptions.firstOrNull {
-                wantedLanguage != null && it.languageCode.substringBefore('-')
-                    .equals(wantedLanguage, ignoreCase = true) && !it.value.isNullOrBlank()
-            }?.value ?: dto.descriptions.firstOrNull {
-                it.languageCode.startsWith("en", ignoreCase = true) && !it.value.isNullOrBlank()
-            }?.value ?: dto.descriptions.firstOrNull { !it.value.isNullOrBlank() }?.value
-            val plainDescription = description?.let { richTextToPlainText(it) }?.takeIf { it.isNotBlank() }
+            val plainDescription = selectLocalized(dto.descriptions)
+                ?.let { richTextToPlainText(it) }?.takeIf { it.isNotBlank() }
             StandaloneAttraction(
                 id = dto.id,
                 name = dto.name,
@@ -180,6 +361,73 @@ internal class PublicCatalogRepository(
                     it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true)
                 },
                 description = plainDescription,
+            )
+        }
+    }
+
+    override suspend fun openingHours(parkId: String): CatalogResult<ParkOpeningHours> {
+        if (!safeId.matches(parkId)) return CatalogResult.InvalidResponse
+        // A bounded window around today (UTC): yesterday for late-evening
+        // arrivals, four weeks ahead for planning. The park calendar itself
+        // is expressed in the park's own time zone by the contract.
+        val today = VisitLocalDate.epochDaysOf(todayUtc())
+        val parameters = mapOf(
+            "from" to VisitLocalDate.fromEpochDays(today - 1),
+            "to" to VisitLocalDate.fromEpochDays(today + 28),
+        )
+        val result = http.get("/parks/$parkId/opening-hours", OpeningHoursDto.serializer(), parameters, language) { dto ->
+            dto.toDomain(parkId)
+        }
+        // No published schedule is a content state, not an error: the park
+        // page shows its named empty section instead of an error (R4).
+        return if (result is CatalogResult.HttpError && result.status == 404) {
+            CatalogResult.Data(ParkOpeningHours.empty(parkId))
+        } else result
+    }
+
+    override suspend fun pricing(parkId: String): CatalogResult<ParkPricing> {
+        if (!safeId.matches(parkId)) return CatalogResult.InvalidResponse
+        val result = http.get("/parks/$parkId/pricing", PricingDto.serializer(), language = language) { dto ->
+            dto.toDomain(parkId)
+        }
+        return if (result is CatalogResult.HttpError && result.status == 404) {
+            CatalogResult.Data(ParkPricing.empty(parkId))
+        } else result
+    }
+
+    override suspend fun parkItems(parkId: String, page: Int): CatalogResult<ParkItemPage> {
+        if (!safeId.matches(parkId)) return CatalogResult.InvalidResponse
+        require(page in 1..100000)
+        val parameters = mapOf("page" to page.toString(), "size" to PAGE_SIZE.toString())
+        return http.get("/park-items/park/$parkId", ItemPageDto.serializer(), parameters, language) { dto ->
+            require(dto.data.size <= PAGE_SIZE)
+            val items = dto.data.filter { it.isVisible }.map { it.toSummary() }
+            require(items.map { it.id }.distinct().size == items.size)
+            val meta = dto.pagination
+            require(meta?.currentPage == null || meta.currentPage == page)
+            require(meta?.totalPages == null || meta.totalPages >= 0)
+            ParkItemPage(items, page, meta?.totalPages)
+        }
+    }
+
+    override suspend fun parkItem(id: String): CatalogResult<ParkItem> {
+        if (!safeId.matches(id)) return CatalogResult.InvalidResponse
+        return http.get("/park-items/$id", ItemDto.serializer(), language = language) { dto ->
+            require(dto.isVisible && dto.id != null && safeId.matches(dto.id))
+            require(dto.id.equals(id, ignoreCase = true) && !dto.name.isNullOrBlank())
+            require(dto.parkId != null && safeId.matches(dto.parkId))
+            val plainDescription = selectLocalized(dto.descriptions)
+                ?.let { richTextToPlainText(it) }?.takeIf { it.isNotBlank() }
+            ParkItem(
+                id = dto.id,
+                parkId = dto.parkId,
+                name = dto.name,
+                category = dto.category,
+                type = dto.type,
+                subtype = dto.subtype?.takeIf { it.isNotBlank() },
+                description = plainDescription,
+                facts = dto.attractionDetails?.toDomain(),
+                mainImageId = dto.mainImageId?.takeIf { safeId.matches(it) },
             )
         }
     }

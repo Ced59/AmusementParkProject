@@ -17,10 +17,11 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * One global-search result (IMP-035). Parks open their public page,
- * standalone attractions open their dedicated page, park items open their
- * parent park's page; every other indexed kind (founders, operators,
- * manufacturers) is shown but deliberately not navigable — the app has no
- * page for it yet, and no fictitious parent is invented.
+ * standalone attractions open their dedicated page, park items open
+ * their own item page since IMP-037 (their parent park stays reachable
+ * from that page); every other indexed kind (founders, operators,
+ * manufacturers) is shown but deliberately not navigable — the app has
+ * no page for it yet, and no fictitious parent is invented.
  */
 @Composable
 internal fun SearchHitRow(
@@ -29,6 +30,7 @@ internal fun SearchHitRow(
     modifier: Modifier = Modifier,
     onOpenPark: (String) -> Unit,
     onOpenStandalone: (String) -> Unit,
+    onOpenItem: (String) -> Unit,
 ) {
     val status = hit.parkStatus?.takeIf { hit.kind == SearchTargetKind.PARK }?.let { parkStatusWireLabel(it) }
     val subtitle = when (hit.kind) {
@@ -43,11 +45,7 @@ internal fun SearchHitRow(
     when (hit.kind) {
         SearchTargetKind.PARK -> ApfListEntry(hit.title, subtitle, enabled, modifier) { onOpenPark(hit.id) }
         SearchTargetKind.STANDALONE -> ApfListEntry(hit.title, subtitle, enabled, modifier) { onOpenStandalone(hit.id) }
-        SearchTargetKind.PARK_ITEM -> {
-            val parent = hit.parentParkId
-            if (parent != null) ApfListEntry(hit.title, subtitle, enabled, modifier) { onOpenPark(parent) }
-            else DisplayOnlyRow(hit.title, subtitle, modifier)
-        }
+        SearchTargetKind.PARK_ITEM -> ApfListEntry(hit.title, subtitle, enabled, modifier) { onOpenItem(hit.id) }
         SearchTargetKind.OTHER -> DisplayOnlyRow(hit.title, subtitle, modifier)
     }
 }

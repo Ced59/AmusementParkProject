@@ -230,6 +230,14 @@ class NavigationUiTest {
                 CatalogResult.Data(SearchPage(emptyList(), page, 1))
             override suspend fun standalone(id: String) =
                 CatalogResult.Data(StandaloneAttraction(id, "Lieu test", null, null, null, null, null, null))
+            override suspend fun openingHours(parkId: String) =
+                CatalogResult.Data(apf.mobile.domain.ParkOpeningHours.empty(parkId))
+            override suspend fun pricing(parkId: String) =
+                CatalogResult.Data(apf.mobile.domain.ParkPricing.empty(parkId))
+            override suspend fun parkItems(parkId: String, page: Int) =
+                CatalogResult.Data(apf.mobile.domain.ParkItemPage(emptyList(), page, 1))
+            override suspend fun parkItem(id: String) =
+                CatalogResult.Data(apf.mobile.domain.ParkItem(id, park.id, "Élément test", null, null, null, null, null, null))
         })
         val port = object : OfflineDownloads {
             override val parkId = park.id
@@ -362,4 +370,12 @@ private class TestCatalog : CatalogRepository {
         CatalogResult.Data(SearchPage(emptyList(), page, 1))
     override suspend fun standalone(id: String): CatalogResult<StandaloneAttraction> =
         CatalogResult.Data(StandaloneAttraction(id, "Lieu test", null, null, null, null, null, null))
+    override suspend fun openingHours(parkId: String): CatalogResult<apf.mobile.domain.ParkOpeningHours> =
+        CatalogResult.Data(apf.mobile.domain.ParkOpeningHours.empty(parkId))
+    override suspend fun pricing(parkId: String): CatalogResult<apf.mobile.domain.ParkPricing> =
+        CatalogResult.Data(apf.mobile.domain.ParkPricing.empty(parkId))
+    override suspend fun parkItems(parkId: String, page: Int): CatalogResult<apf.mobile.domain.ParkItemPage> =
+        CatalogResult.Data(apf.mobile.domain.ParkItemPage(emptyList(), page, 1))
+    override suspend fun parkItem(id: String): CatalogResult<apf.mobile.domain.ParkItem> =
+        CatalogResult.Data(apf.mobile.domain.ParkItem(id, "park-1", "Élément test", null, null, null, null, null, null))
 }

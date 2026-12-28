@@ -1,7 +1,11 @@
 package apf.mobile.application
 
+import apf.mobile.domain.ParkItem
+import apf.mobile.domain.ParkItemPage
+import apf.mobile.domain.ParkOpeningHours
 import apf.mobile.domain.ParkPage
 import apf.mobile.domain.ParkDetail
+import apf.mobile.domain.ParkPricing
 import apf.mobile.domain.SearchPage
 import apf.mobile.domain.StandaloneAttraction
 
@@ -21,4 +25,16 @@ internal class CapabilityCatalogRepository(
 
     override suspend fun standalone(id: String): CatalogResult<StandaloneAttraction> =
         gate.restriction() ?: upstream.standalone(id)
+
+    override suspend fun openingHours(parkId: String): CatalogResult<ParkOpeningHours> =
+        gate.restriction() ?: upstream.openingHours(parkId)
+
+    override suspend fun pricing(parkId: String): CatalogResult<ParkPricing> =
+        gate.restriction() ?: upstream.pricing(parkId)
+
+    override suspend fun parkItems(parkId: String, page: Int): CatalogResult<ParkItemPage> =
+        gate.restriction() ?: upstream.parkItems(parkId, page)
+
+    override suspend fun parkItem(id: String): CatalogResult<ParkItem> =
+        gate.restriction() ?: upstream.parkItem(id)
 }

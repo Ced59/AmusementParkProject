@@ -33,6 +33,8 @@ internal data class NavigationSnapshot(
     val filterStatus: String = "",
     val filterClosed: String = "",
     val standaloneId: String = "",
+    // IMP-037 item page, same retro-compatible pattern as standaloneId.
+    val itemId: String = "",
 ) {
     fun normalized(): NavigationSnapshot = copy(
         route = Destination.fromStored(route).name,
@@ -53,6 +55,7 @@ internal data class NavigationSnapshot(
         filterStatus = ParkStatusFilter.fromWire(filterStatus)?.wire ?: "",
         filterClosed = ClosedFilter.fromWire(filterClosed).wire ?: "",
         standaloneId = standaloneId.takeIf { it.matches(SAFE_ID) && page > 0 } ?: "",
+        itemId = itemId.takeIf { it.matches(SAFE_ID) && page > 0 } ?: "",
     )
 
     /** The validated park filters carried by this snapshot. */
@@ -69,6 +72,8 @@ internal data class NavigationSnapshot(
 
     fun navigate(next: Destination): NavigationSnapshot = if (next.available) copy(route = next.name) else this
     fun back(): NavigationSnapshot = when {
+        route == Destination.EXPLORE.name && itemId.isNotBlank() ->
+            copy(itemId = "", detailIndex = 0, detailOffset = 0)
         route == Destination.EXPLORE.name && standaloneId.isNotBlank() ->
             copy(standaloneId = "", detailIndex = 0, detailOffset = 0)
         route == Destination.EXPLORE.name && parkId.isNotBlank() -> copy(parkId = "", detailIndex = 0, detailOffset = 0)

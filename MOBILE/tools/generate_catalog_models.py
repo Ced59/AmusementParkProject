@@ -60,7 +60,7 @@ def require_type(document, schema, expected):
 
 
 def response(document, route):
-    matches = [path for path in document["paths"] if path.lower() == route]
+    matches = [path for path in document["paths"] if path.lower() == route.lower()]
     if len(matches) != 1:
         raise ValueError(f"Expected one route {route}")
     operation = document["paths"][matches[0]]["get"]
@@ -73,15 +73,39 @@ def generate(document):
     detail = response(document, "/api/parks/{id}/detail-summary")
     search = response(document, "/api/search")
     standalone = response(document, "/api/standalone-attractions/{id}")
+    hours = response(document, "/api/parks/{parkId}/opening-hours")
+    pricing = response(document, "/api/parks/{parkId}/pricing")
+    item = response(document, "/api/park-items/{id}")
+    items_page = response(document, "/api/park-items/park/{parkId}")
     data = require_type(document, property_of(document, page, "data"), "array")
     list_park = data["items"]
     detail_park = property_of(document, detail, "park")
     pagination = property_of(document, page, "pagination")
     stats = property_of(document, detail, "stats")
+    main_image = property_of(document, detail, "mainImage")
     search_data = require_type(document, property_of(document, search, "data"), "array")
     search_hit = search_data["items"]
     search_pagination = property_of(document, search, "pagination")
     require_type(document, search_pagination, "object")
+    hours_days = require_type(document, property_of(document, hours, "days"), "array")
+    hours_day = hours_days["items"]
+    hours_rules = require_type(document, property_of(document, hours, "weeklyRules"), "array")
+    hours_rule = hours_rules["items"]
+    day_ranges = require_type(document, property_of(document, hours_day, "timeRanges"), "array")
+    time_range = day_ranges["items"]
+    admission = require_type(document, property_of(document, pricing, "admissionOffers"), "array")["items"]
+    passes = require_type(document, property_of(document, pricing, "annualPasses"), "array")["items"]
+    parking = require_type(document, property_of(document, pricing, "parkingOffers"), "array")["items"]
+    credits = require_type(document, property_of(document, pricing, "creditOffers"), "array")["items"]
+    credit_prices = property_of(document, credits, "prices")
+    price_value = property_of(document, admission, "onlinePrice")
+    item_details = property_of(document, item, "attractionDetails")
+    item_conditions = require_type(document, property_of(document, item_details, "accessConditions"), "array")
+    access_condition = item_conditions["items"]
+    items_data = require_type(document, property_of(document, items_page, "data"), "array")
+    items_item = items_data["items"]
+    items_pagination = property_of(document, items_page, "pagination")
+    require_type(document, items_pagination, "object")
 
     park_fields = [
         ("id", "string", "String?"),
@@ -132,6 +156,117 @@ def generate(document):
     ]
     stats_fields = [(name, "integer", "Int? = null") for name in
                     ("attractionCount", "showCount", "restaurantCount", "shopCount")]
+    # IMP-037: practical park page (opening hours, pricing) and item page
+    # (technical facts, access conditions). Wire enums stay strings, prices
+    # stay numbers in the contract currency; the consumer never converts.
+    image_fields = [
+        ("id", "string", "String?"),
+    ]
+    time_range_fields = [
+        ("opensAt", "string", "String?"),
+        ("closesAt", "string", "String?"),
+        ("closesNextDay", "boolean", "Boolean"),
+        ("lastAdmissionAt", "string", "String? = null"),
+        ("lastAdmissionNextDay", "boolean", "Boolean = false"),
+    ]
+    opening_day_fields = [
+        ("localDate", "string", "String?"),
+        ("isClosed", "boolean", "Boolean"),
+        ("isDefined", "boolean", "Boolean"),
+    ]
+    weekly_rule_fields = [
+        ("isClosed", "boolean", "Boolean"),
+    ]
+    opening_hours_fields = [
+        ("parkId", "string", "String?"),
+        ("timeZoneId", "string", "String?"),
+        ("sourceUrl", "string", "String? = null"),
+        ("lastVerifiedAtUtc", "string", "String? = null"),
+        ("fromDate", "string", "String?"),
+        ("toDate", "string", "String?"),
+    ]
+    price_value_fields = [
+        ("mode", "string", "String?"),
+        ("amount", "number", "Double? = null"),
+        ("minimumAmount", "number", "Double? = null"),
+        ("maximumAmount", "number", "Double? = null"),
+    ]
+    admission_offer_fields = [
+        ("audienceCategory", "string", "String? = null"),
+        ("validFrom", "string", "String? = null"),
+        ("validTo", "string", "String? = null"),
+        ("purchaseUrl", "string", "String? = null"),
+    ]
+    pass_offer_fields = [
+        ("validFrom", "string", "String? = null"),
+        ("validTo", "string", "String? = null"),
+        ("purchaseUrl", "string", "String? = null"),
+    ]
+    parking_offer_fields = [
+        ("validFrom", "string", "String? = null"),
+        ("validTo", "string", "String? = null"),
+        ("purchaseUrl", "string", "String? = null"),
+    ]
+    credit_prices_fields = [
+        ("onlinePrice", "number", "Double? = null"),
+        ("gatePrice", "number", "Double? = null"),
+    ]
+    credit_offer_fields = [
+        ("quantity", "integer", "Int"),
+        ("unitCode", "string", "String?"),
+        ("validFrom", "string", "String? = null"),
+        ("validTo", "string", "String? = null"),
+        ("purchaseUrl", "string", "String? = null"),
+    ]
+    pricing_fields = [
+        ("parkId", "string", "String?"),
+        ("currencyCode", "string", "String?"),
+        ("sourceUrl", "string", "String? = null"),
+        ("purchaseUrl", "string", "String? = null"),
+        ("lastVerifiedAtUtc", "string", "String? = null"),
+    ]
+    access_condition_fields = [
+        ("value", "number", "Double? = null"),
+        ("requiresAccompaniment", "boolean", "Boolean? = null"),
+        ("minimumCompanionAge", "integer", "Int? = null"),
+    ]
+    attraction_details_fields = [
+        ("model", "string", "String? = null"),
+        ("status", "string", "String? = null"),
+        ("materialType", "string", "String? = null"),
+        ("seatingType", "string", "String? = null"),
+        ("launchType", "string", "String? = null"),
+        ("restraintType", "string", "String? = null"),
+        ("isLaunched", "boolean", "Boolean? = null"),
+        ("openingDateText", "string", "String? = null"),
+        ("closingDateText", "string", "String? = null"),
+        ("durationInSeconds", "integer", "Int? = null"),
+        ("capacityPerHour", "integer", "Int? = null"),
+        ("heightInMeters", "number", "Double? = null"),
+        ("heightInFeet", "number", "Double? = null"),
+        ("lengthInMeters", "number", "Double? = null"),
+        ("lengthInFeet", "number", "Double? = null"),
+        ("speedInKmH", "number", "Double? = null"),
+        ("speedInMph", "number", "Double? = null"),
+        ("dropInMeters", "number", "Double? = null"),
+        ("dropInFeet", "number", "Double? = null"),
+        ("inversionCount", "integer", "Int? = null"),
+        ("trainCount", "integer", "Int? = null"),
+        ("carsPerTrain", "integer", "Int? = null"),
+        ("ridersPerVehicle", "integer", "Int? = null"),
+        ("hasSingleRider", "boolean", "Boolean? = null"),
+        ("hasFastPass", "boolean", "Boolean? = null"),
+        ("isAccessibleForReducedMobility", "boolean", "Boolean? = null"),
+        ("isIndoor", "boolean", "Boolean? = null"),
+    ]
+    item_fields = [
+        ("id", "string", "String?"),
+        ("parkId", "string", "String?"),
+        ("name", "string", "String?"),
+        ("isVisible", "boolean", "Boolean"),
+        ("subtype", "string", "String? = null"),
+        ("mainImageId", "string", "String? = null"),
+    ]
 
     def validate(schema, fields):
         require_type(document, schema, "object")
@@ -139,9 +274,26 @@ def generate(document):
             field = require_type(document, property_of(document, schema, name), kind)
             if kind == "integer" and field.get("format") not in (None, "int32"):
                 raise ValueError(f"Unsupported Kotlin Int format for {name}")
+            if kind == "number" and field.get("format") not in (None, "double"):
+                raise ValueError(f"Unsupported Kotlin Double format for {name}")
+
+    def localized_array(schema, name, owner):
+        entries = require_type(document, property_of(document, schema, name), "array")
+        if entries["items"].get("$ref") != "#/components/schemas/LocalizedTextDto":
+            raise ValueError(f"Expected localized texts for {name} on the {owner} contract")
+
+    def ref_array(schema, name, target, owner):
+        entries = require_type(document, property_of(document, schema, name), "array")
+        if entries["items"].get("$ref") != f"#/components/schemas/{target}":
+            raise ValueError(f"Expected {target} for {name} on the {owner} contract")
+
+    def enum_field(schema, name, owner):
+        if not nonnull(document, property_of(document, schema, name)).get("enum"):
+            raise ValueError(f"Expected the {owner} {name} wire enum")
 
     validate(list_park, park_fields)
     validate(detail_park, park_fields)
+    require_type(document, property_of(document, detail, "hasCurrentPricing"), "boolean")
     for park in (list_park, detail_park):
         if nonnull(document, property_of(document, park, "openingDate")).get("format") != "date-time":
             raise ValueError("Unexpected openingDate format")
@@ -165,10 +317,74 @@ def generate(document):
         raise ValueError("Expected localized text descriptions on the standalone contract")
     validate(localized_text, localized_text_fields)
 
+    # IMP-037 contracts: main image, opening hours, pricing, park items.
+    validate(main_image, image_fields)
+    localized_array(main_image, "altTexts", "main image")
+    validate(time_range, time_range_fields)
+    validate(hours_day, opening_day_fields)
+    validate(hours_rule, weekly_rule_fields)
+    validate(hours, opening_hours_fields)
+    if hours_days["items"].get("$ref") != "#/components/schemas/ParkOpeningHoursDayDto":
+        raise ValueError("Expected calendar days on the opening hours contract")
+    if hours_rules["items"].get("$ref") != "#/components/schemas/ParkOpeningHoursWeeklyRuleDto":
+        raise ValueError("Expected weekly rules on the opening hours contract")
+    for day_like in (hours_day, hours_rule):
+        localized_array(day_like, "labels", "opening hours")
+        localized_array(day_like, "reasons", "opening hours")
+        ref_array(day_like, "timeRanges", "ParkOpeningHoursTimeRangeDto", "opening hours")
+    rule_days = require_type(document, property_of(document, hours_rule, "daysOfWeek"), "array")
+    require_type(document, rule_days["items"], "string")
+    validate(price_value, price_value_fields)
+    validate(admission, admission_offer_fields)
+    validate(passes, pass_offer_fields)
+    validate(parking, parking_offer_fields)
+    validate(credits, credit_offer_fields)
+    validate(credit_prices, credit_prices_fields)
+    validate(pricing, pricing_fields)
+    for offer, label_field in ((admission, "labels"), (passes, "names"), (parking, "labels"), (credits, "labels")):
+        localized_array(offer, label_field, "pricing")
+        localized_array(offer, "conditions", "pricing")
+        for price_field in ("onlinePrice", "gatePrice"):
+            if offer is credits:
+                continue
+            if property_of(document, offer, price_field).get("$ref") != "#/components/schemas/ParkPriceValueDto":
+                raise ValueError(f"Expected price values for {price_field} on the pricing contract")
+    if property_of(document, credits, "prices").get("$ref") != "#/components/schemas/ParkCreditOfferPricesDto":
+        raise ValueError("Expected credit prices on the pricing contract")
+    localized_array(pricing, "notes", "pricing")
+    ref_array(pricing, "admissionOffers", "ParkAdmissionPriceOfferDto", "pricing")
+    ref_array(pricing, "annualPasses", "ParkAnnualPassOfferDto", "pricing")
+    ref_array(pricing, "parkingOffers", "ParkParkingPriceOfferDto", "pricing")
+    ref_array(pricing, "creditOffers", "ParkCreditOfferDto", "pricing")
+    ref_array(hours, "days", "ParkOpeningHoursDayDto", "opening hours")
+    ref_array(hours, "weeklyRules", "ParkOpeningHoursWeeklyRuleDto", "opening hours")
+    validate(item, item_fields)
+    validate(items_item, item_fields)
+    for item_schema in (item, items_item):
+        enum_field(item_schema, "category", "park item")
+        enum_field(item_schema, "type", "park item")
+        localized_array(item_schema, "descriptions", "park item")
+    if items_data["items"].get("$ref") != "#/components/schemas/ParkItemDto":
+        raise ValueError("Expected park items on the by-park contract")
+    validate(item_details, attraction_details_fields)
+    enum_field(item_details, "waterExposureLevel", "attraction details")
+    ref_array(item_details, "accessConditions", "AttractionAccessConditionDto", "attraction details")
+    validate(access_condition, access_condition_fields)
+    enum_field(access_condition, "type", "access condition")
+    enum_field(access_condition, "unit", "access condition")
+    for text_field in ("customTypeLabel", "label", "description"):
+        localized_array(access_condition, text_field, "access condition")
+
     def model(name, fields):
         declarations = ",\n".join(f"    val {field}: {kotlin}" for field, _, kotlin in fields)
         return f"@Serializable\ninternal data class {name}(\n{declarations}\n)\n"
 
+    localized_list = [("labels", "", "List<LocalizedTextDto> = emptyList()"),
+                      ("reasons", "", "List<LocalizedTextDto> = emptyList()"),
+                      ("timeRanges", "", "List<TimeRangeDto> = emptyList()")]
+    offer_prices = [("onlinePrice", "", "PriceValueDto? = null"),
+                    ("gatePrice", "", "PriceValueDto? = null")]
+    offer_conditions = [("conditions", "", "List<LocalizedTextDto> = emptyList()")]
     return "\n".join([
         "// Generated by MOBILE/tools/generate_catalog_models.py; do not edit.",
         "package apf.mobile.infrastructure.contract",
@@ -179,11 +395,60 @@ def generate(document):
         model("PaginationDto", pagination_fields),
         model("StatsDto", stats_fields),
         model("PageDto", [("data", "", "List<ParkDto>"), ("pagination", "", "PaginationDto? = null")]),
-        model("DetailDto", [("park", "", "ParkDto"), ("stats", "", "StatsDto? = null")]),
+        model("DetailDto", [("park", "", "ParkDto"), ("stats", "", "StatsDto? = null"),
+                            ("mainImage", "", "MainImageDto? = null"),
+                            ("hasCurrentPricing", "", "Boolean = false")]),
         model("SearchHitDto", search_fields),
         model("SearchPageDto", [("data", "", "List<SearchHitDto>"), ("pagination", "", "PaginationDto? = null")]),
         model("LocalizedTextDto", localized_text_fields),
         model("StandaloneDto", standalone_fields + [("descriptions", "", "List<LocalizedTextDto> = emptyList()")]),
+        model("MainImageDto", image_fields + [("altTexts", "", "List<LocalizedTextDto> = emptyList()")]),
+        model("TimeRangeDto", time_range_fields),
+        model("OpeningDayDto", opening_day_fields + localized_list),
+        model("WeeklyRuleDto", [("daysOfWeek", "", "List<String> = emptyList()")] + weekly_rule_fields + localized_list),
+        model("OpeningHoursDto", opening_hours_fields + [
+            ("days", "", "List<OpeningDayDto> = emptyList()"),
+            ("weeklyRules", "", "List<WeeklyRuleDto> = emptyList()")]),
+        model("PriceValueDto", price_value_fields),
+        model("AdmissionOfferDto", [("labels", "", "List<LocalizedTextDto> = emptyList()")] +
+              admission_offer_fields + offer_prices + offer_conditions),
+        model("AnnualPassOfferDto", [("names", "", "List<LocalizedTextDto> = emptyList()")] +
+              pass_offer_fields + offer_prices + offer_conditions),
+        model("ParkingOfferDto", [("labels", "", "List<LocalizedTextDto> = emptyList()")] +
+              parking_offer_fields + offer_prices + offer_conditions),
+        model("CreditPricesDto", credit_prices_fields),
+        model("CreditOfferDto", [("labels", "", "List<LocalizedTextDto> = emptyList()")] +
+              credit_offer_fields + [("prices", "", "CreditPricesDto? = null")] + offer_conditions),
+        model("PricingDto", pricing_fields + [
+            ("notes", "", "List<LocalizedTextDto> = emptyList()"),
+            ("admissionOffers", "", "List<AdmissionOfferDto> = emptyList()"),
+            ("annualPasses", "", "List<AnnualPassOfferDto> = emptyList()"),
+            ("parkingOffers", "", "List<ParkingOfferDto> = emptyList()"),
+            ("creditOffers", "", "List<CreditOfferDto>? = null")]),
+        model("AccessConditionDto", [
+            ("type", "", "String? = null"),
+            ("customTypeLabel", "", "List<LocalizedTextDto>? = null"),
+            ("value", "", "Double? = null"),
+            ("unit", "", "String? = null"),
+            ("requiresAccompaniment", "", "Boolean? = null"),
+            ("minimumCompanionAge", "", "Int? = null"),
+            ("label", "", "List<LocalizedTextDto>? = null"),
+            ("description", "", "List<LocalizedTextDto>? = null")]),
+        model("AttractionDetailsDto", attraction_details_fields + [
+            ("waterExposureLevel", "", "String? = null"),
+            ("accessConditions", "", "List<AccessConditionDto>? = null")]),
+        model("ItemDto", [
+            ("id", "", "String?"),
+            ("parkId", "", "String?"),
+            ("name", "", "String?"),
+            ("isVisible", "", "Boolean"),
+            ("category", "", "String?"),
+            ("type", "", "String?"),
+            ("subtype", "", "String? = null"),
+            ("descriptions", "", "List<LocalizedTextDto> = emptyList()"),
+            ("attractionDetails", "", "AttractionDetailsDto? = null"),
+            ("mainImageId", "", "String? = null")]),
+        model("ItemPageDto", [("data", "", "List<ItemDto>"), ("pagination", "", "PaginationDto? = null")]),
     ])
 
 

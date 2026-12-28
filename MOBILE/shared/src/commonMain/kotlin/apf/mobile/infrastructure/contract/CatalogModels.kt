@@ -39,7 +39,9 @@ internal data class PageDto(
 @Serializable
 internal data class DetailDto(
     val park: ParkDto,
-    val stats: StatsDto? = null
+    val stats: StatsDto? = null,
+    val mainImage: MainImageDto? = null,
+    val hasCurrentPricing: Boolean = false
 )
 
 @Serializable
@@ -82,4 +84,189 @@ internal data class StandaloneDto(
     val countryCode: String? = null,
     val websiteUrl: String? = null,
     val descriptions: List<LocalizedTextDto> = emptyList()
+)
+
+@Serializable
+internal data class MainImageDto(
+    val id: String?,
+    val altTexts: List<LocalizedTextDto> = emptyList()
+)
+
+@Serializable
+internal data class TimeRangeDto(
+    val opensAt: String?,
+    val closesAt: String?,
+    val closesNextDay: Boolean,
+    val lastAdmissionAt: String? = null,
+    val lastAdmissionNextDay: Boolean = false
+)
+
+@Serializable
+internal data class OpeningDayDto(
+    val localDate: String?,
+    val isClosed: Boolean,
+    val isDefined: Boolean,
+    val labels: List<LocalizedTextDto> = emptyList(),
+    val reasons: List<LocalizedTextDto> = emptyList(),
+    val timeRanges: List<TimeRangeDto> = emptyList()
+)
+
+@Serializable
+internal data class WeeklyRuleDto(
+    val daysOfWeek: List<String> = emptyList(),
+    val isClosed: Boolean,
+    val labels: List<LocalizedTextDto> = emptyList(),
+    val reasons: List<LocalizedTextDto> = emptyList(),
+    val timeRanges: List<TimeRangeDto> = emptyList()
+)
+
+@Serializable
+internal data class OpeningHoursDto(
+    val parkId: String?,
+    val timeZoneId: String?,
+    val sourceUrl: String? = null,
+    val lastVerifiedAtUtc: String? = null,
+    val fromDate: String?,
+    val toDate: String?,
+    val days: List<OpeningDayDto> = emptyList(),
+    val weeklyRules: List<WeeklyRuleDto> = emptyList()
+)
+
+@Serializable
+internal data class PriceValueDto(
+    val mode: String?,
+    val amount: Double? = null,
+    val minimumAmount: Double? = null,
+    val maximumAmount: Double? = null
+)
+
+@Serializable
+internal data class AdmissionOfferDto(
+    val labels: List<LocalizedTextDto> = emptyList(),
+    val audienceCategory: String? = null,
+    val validFrom: String? = null,
+    val validTo: String? = null,
+    val purchaseUrl: String? = null,
+    val onlinePrice: PriceValueDto? = null,
+    val gatePrice: PriceValueDto? = null,
+    val conditions: List<LocalizedTextDto> = emptyList()
+)
+
+@Serializable
+internal data class AnnualPassOfferDto(
+    val names: List<LocalizedTextDto> = emptyList(),
+    val validFrom: String? = null,
+    val validTo: String? = null,
+    val purchaseUrl: String? = null,
+    val onlinePrice: PriceValueDto? = null,
+    val gatePrice: PriceValueDto? = null,
+    val conditions: List<LocalizedTextDto> = emptyList()
+)
+
+@Serializable
+internal data class ParkingOfferDto(
+    val labels: List<LocalizedTextDto> = emptyList(),
+    val validFrom: String? = null,
+    val validTo: String? = null,
+    val purchaseUrl: String? = null,
+    val onlinePrice: PriceValueDto? = null,
+    val gatePrice: PriceValueDto? = null,
+    val conditions: List<LocalizedTextDto> = emptyList()
+)
+
+@Serializable
+internal data class CreditPricesDto(
+    val onlinePrice: Double? = null,
+    val gatePrice: Double? = null
+)
+
+@Serializable
+internal data class CreditOfferDto(
+    val labels: List<LocalizedTextDto> = emptyList(),
+    val quantity: Int,
+    val unitCode: String?,
+    val validFrom: String? = null,
+    val validTo: String? = null,
+    val purchaseUrl: String? = null,
+    val prices: CreditPricesDto? = null,
+    val conditions: List<LocalizedTextDto> = emptyList()
+)
+
+@Serializable
+internal data class PricingDto(
+    val parkId: String?,
+    val currencyCode: String?,
+    val sourceUrl: String? = null,
+    val purchaseUrl: String? = null,
+    val lastVerifiedAtUtc: String? = null,
+    val notes: List<LocalizedTextDto> = emptyList(),
+    val admissionOffers: List<AdmissionOfferDto> = emptyList(),
+    val annualPasses: List<AnnualPassOfferDto> = emptyList(),
+    val parkingOffers: List<ParkingOfferDto> = emptyList(),
+    val creditOffers: List<CreditOfferDto>? = null
+)
+
+@Serializable
+internal data class AccessConditionDto(
+    val type: String? = null,
+    val customTypeLabel: List<LocalizedTextDto>? = null,
+    val value: Double? = null,
+    val unit: String? = null,
+    val requiresAccompaniment: Boolean? = null,
+    val minimumCompanionAge: Int? = null,
+    val label: List<LocalizedTextDto>? = null,
+    val description: List<LocalizedTextDto>? = null
+)
+
+@Serializable
+internal data class AttractionDetailsDto(
+    val model: String? = null,
+    val status: String? = null,
+    val materialType: String? = null,
+    val seatingType: String? = null,
+    val launchType: String? = null,
+    val restraintType: String? = null,
+    val isLaunched: Boolean? = null,
+    val openingDateText: String? = null,
+    val closingDateText: String? = null,
+    val durationInSeconds: Int? = null,
+    val capacityPerHour: Int? = null,
+    val heightInMeters: Double? = null,
+    val heightInFeet: Double? = null,
+    val lengthInMeters: Double? = null,
+    val lengthInFeet: Double? = null,
+    val speedInKmH: Double? = null,
+    val speedInMph: Double? = null,
+    val dropInMeters: Double? = null,
+    val dropInFeet: Double? = null,
+    val inversionCount: Int? = null,
+    val trainCount: Int? = null,
+    val carsPerTrain: Int? = null,
+    val ridersPerVehicle: Int? = null,
+    val hasSingleRider: Boolean? = null,
+    val hasFastPass: Boolean? = null,
+    val isAccessibleForReducedMobility: Boolean? = null,
+    val isIndoor: Boolean? = null,
+    val waterExposureLevel: String? = null,
+    val accessConditions: List<AccessConditionDto>? = null
+)
+
+@Serializable
+internal data class ItemDto(
+    val id: String?,
+    val parkId: String?,
+    val name: String?,
+    val isVisible: Boolean,
+    val category: String?,
+    val type: String?,
+    val subtype: String? = null,
+    val descriptions: List<LocalizedTextDto> = emptyList(),
+    val attractionDetails: AttractionDetailsDto? = null,
+    val mainImageId: String? = null
+)
+
+@Serializable
+internal data class ItemPageDto(
+    val data: List<ItemDto>,
+    val pagination: PaginationDto? = null
 )

@@ -16,6 +16,14 @@ class ProjectionTests(unittest.TestCase):
                     "schema": {"$ref": "#/components/schemas/SearchPage"}}}}}}},
                 "/standalone-attractions/{id}": {"get": {"responses": {"200": {
                     "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Standalone"}}}}}}},
+                "/Parks/{parkId}/opening-hours": {"get": {"responses": {"200": {
+                    "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Hours"}}}}}}},
+                "/Parks/{parkId}/pricing": {"get": {"responses": {"200": {
+                    "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Pricing"}}}}}}},
+                "/Park-items/{id}": {"get": {"responses": {"200": {
+                    "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Item"}}}}}}},
+                "/Park-items/park/{parkId}": {"get": {"responses": {"200": {
+                    "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ItemPage"}}}}}}},
                 "/admin": {"get": {}},
             },
             "components": {"schemas": {
@@ -24,6 +32,10 @@ class ProjectionTests(unittest.TestCase):
                 "SearchPage": {"type": "object", "properties": {"data": {"type": "array", "items": {"$ref": "#/components/schemas/SearchHit"}}}},
                 "SearchHit": {"type": "object", "properties": {"title": {"type": ["string", "null"]}}},
                 "Standalone": {"type": "object", "properties": {"name": {"type": ["string", "null"]}}},
+                "Hours": {"type": "object", "properties": {"park": {"$ref": "#/components/schemas/Park"}}},
+                "Pricing": {"type": "object", "properties": {"park": {"$ref": "#/components/schemas/Park"}}},
+                "Item": {"type": "object", "properties": {"park": {"$ref": "#/components/schemas/Park"}}},
+                "ItemPage": {"type": "object", "properties": {"data": {"type": "array", "items": {"$ref": "#/components/schemas/Item"}}}},
                 "Admin": {"type": "object"},
             }, "securitySchemes": {"Bearer": {"type": "http", "scheme": "bearer"}}},
         }
@@ -31,10 +43,15 @@ class ProjectionTests(unittest.TestCase):
     def test_exact_routes_and_reference_closure(self):
         projected = project(self.fixture())
         self.assertEqual(set(projected["paths"]), {"/api/parks", "/api/parks/{id}/detail-summary",
-                                                   "/api/search", "/api/standalone-attractions/{id}"})
+                                                   "/api/search", "/api/standalone-attractions/{id}",
+                                                   "/api/parks/{parkId}/opening-hours",
+                                                   "/api/parks/{parkId}/pricing",
+                                                   "/api/park-items/{id}",
+                                                   "/api/park-items/park/{parkId}"})
         self.assertEqual(set(projected["paths"]["/api/parks"]), {"get"})
         self.assertEqual(set(projected["components"]["schemas"]),
-                         {"Page", "Park", "SearchPage", "SearchHit", "Standalone"})
+                         {"Page", "Park", "SearchPage", "SearchHit", "Standalone",
+                          "Hours", "Pricing", "Item", "ItemPage"})
         self.assertEqual(projected["security"], [{"Bearer": []}])
         self.assertEqual(set(projected["components"]["securitySchemes"]), {"Bearer"})
         self.assertEqual(encode(projected), encode(project(self.fixture())))
@@ -65,7 +82,8 @@ class ProjectionTests(unittest.TestCase):
         document = self.fixture()
         document["components"]["schemas"]["Park"]["properties"]["parent"] = {"$ref": "#/components/schemas/Park"}
         self.assertEqual(set(project(document)["components"]["schemas"]),
-                         {"Page", "Park", "SearchPage", "SearchHit", "Standalone"})
+                         {"Page", "Park", "SearchPage", "SearchHit", "Standalone",
+                          "Hours", "Pricing", "Item", "ItemPage"})
 
 
 if __name__ == "__main__":

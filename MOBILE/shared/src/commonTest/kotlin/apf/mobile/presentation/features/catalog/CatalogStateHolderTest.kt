@@ -108,11 +108,49 @@ class CatalogStateHolderTest {
         assertFalse(holder.explore("Europa", "Europa", 1).busy)
     }
 
+    @Test fun practiceLoadsOncePricingFollowsTheFlagAndItemsAccumulate() = runTest {
+        val repo = TestRepository()
+        val holder = CatalogStateHolder(BrowseParks(repo))
+        holder.loadPractice("park-1", withPricing = false)
+        holder.loadPractice("park-1", withPricing = false)
+        assertEquals(1, repo.hoursCalls)
+        assertEquals(0, repo.pricingCalls)
+        assertEquals(1, repo.itemsCalls)
+        assertNotNull(holder.detailState("park-1").hours)
+        assertNull(holder.detailState("park-1").pricing)
+        assertTrue(holder.itemsHasMore)
+        holder.loadMoreItems("park-1")
+        assertEquals(2, repo.itemsCalls)
+        val items = assertIs<CatalogResult.Data<apf.mobile.domain.ParkItemPage>>(holder.items).value
+        assertEquals(listOf("item-1", "item-2"), items.items.map { it.id })
+        assertFalse(holder.itemsHasMore)
+        holder.loadItem("item-1") {}
+        holder.loadItem("item-1") {}
+        assertEquals(1, repo.itemCalls)
+        assertNotNull(holder.itemState("item-1").result)
+        // Leaving the park page drops the practice sections with the detail.
+        holder.resetDetail()
+        assertNull(holder.hours)
+        assertNull(holder.items)
+    }
+
+    @Test fun practiceLoadsPricingWhenTheDetailAdvertisesIt() = runTest {
+        val repo = TestRepository()
+        val holder = CatalogStateHolder(BrowseParks(repo))
+        holder.loadPractice("park-1", withPricing = true)
+        assertEquals(1, repo.pricingCalls)
+        assertNotNull(holder.detailState("park-1").pricing)
+    }
+
     private class TestRepository : CatalogRepository {
         var searches = 0
         var details = 0
         var globalSearches = 0
         var standalones = 0
+        var hoursCalls = 0
+        var pricingCalls = 0
+        var itemsCalls = 0
+        var itemCalls = 0
         var suspendSearch = false
         private val park = Park("park-1", "Europa-Park", null, "DE")
         override suspend fun parks(query: String, filters: ParkFilters, page: Int): CatalogResult<ParkPage> {
@@ -131,6 +169,23 @@ class CatalogStateHolderTest {
         override suspend fun standalone(id: String): CatalogResult<StandaloneAttraction> {
             standalones++
             return CatalogResult.Data(StandaloneAttraction(id, "Lieu test", null, null, null, null, null, null))
+        }
+        override suspend fun openingHours(parkId: String): CatalogResult<apf.mobile.domain.ParkOpeningHours> {
+            hoursCalls++
+            return CatalogResult.Data(apf.mobile.domain.ParkOpeningHours.empty(parkId))
+        }
+        override suspend fun pricing(parkId: String): CatalogResult<apf.mobile.domain.ParkPricing> {
+            pricingCalls++
+            return CatalogResult.Data(apf.mobile.domain.ParkPricing.empty(parkId))
+        }
+        override suspend fun parkItems(parkId: String, page: Int): CatalogResult<apf.mobile.domain.ParkItemPage> {
+            itemsCalls++
+            val summary = apf.mobile.domain.ParkItemSummary("item-$page", "Élément $page", "Attraction", "RollerCoaster", null)
+            return CatalogResult.Data(apf.mobile.domain.ParkItemPage(listOf(summary), page, 2))
+        }
+        override suspend fun parkItem(id: String): CatalogResult<apf.mobile.domain.ParkItem> {
+            itemCalls++
+            return CatalogResult.Data(apf.mobile.domain.ParkItem(id, "park-1", "Élément test", null, null, null, null, null, null))
         }
     }
 }

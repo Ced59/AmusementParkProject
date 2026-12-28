@@ -342,4 +342,146 @@ class PublicCatalogTest {
         try { assertEquals(CatalogResult.HttpError(404), PublicCatalogRepository(missing, base).standalone("lieu-9")) }
         finally { missing.close() }
     }
+
+    @Test fun detailProjectsMainImageAndPricingFlag() = runTest {
+        val body = """{"park":$park,"stats":{"attractionCount":25},"hasCurrentPricing":true,"mainImage":{"id":"img-1","altTexts":[{"languageCode":"en","value":"Aerial view"},{"languageCode":"fr","value":"Vue aérienne"}]}}"""
+        val c = client(body)
+        try {
+            val value = assertIs<CatalogResult.Data<apf.mobile.domain.ParkDetail>>(
+                PublicCatalogRepository(c, base, "fr").detail("park-1")).value
+            assertTrue(value.hasCurrentPricing)
+            assertEquals("img-1", value.mainImage?.id)
+            assertEquals("https://amusement-parks.fun/api/images/binary/img-1", value.mainImage?.url)
+            assertEquals("Vue aérienne", value.mainImage?.altText)
+        } finally { c.close() }
+    }
+
+    @Test fun openingHoursUsesBoundedWindowAndMapsDayStates() = runTest {
+        val body = """{"parkId":"park-1","timeZoneId":"Europe/Paris","days":[
+            {"localDate":"2026-12-28","isClosed":false,"isDefined":true,"labels":[],"reasons":[],"timeRanges":[{"opensAt":"09:00","closesAt":"18:00","closesNextDay":false,"lastAdmissionAt":"17:00","lastAdmissionNextDay":false}]},
+            {"localDate":"2026-12-29","isClosed":true,"isDefined":true,"labels":[],"reasons":[],"timeRanges":[]},
+            {"localDate":"2026-12-30","isClosed":false,"isDefined":false,"labels":[],"reasons":[],"timeRanges":[]}],
+            "weeklyRules":[{"daysOfWeek":["Saturday","Sunday"],"isClosed":false,"labels":[],"reasons":[],"timeRanges":[{"opensAt":"10:00","closesAt":"19:00","closesNextDay":false}]}]}"""
+        val c = client(body) {
+            assertEquals("/api/parks/park-1/opening-hours", it.url.encodedPath)
+            assertEquals("2026-12-27", it.url.parameters["from"])
+            assertEquals("2027-01-25", it.url.parameters["to"])
+        }
+        try {
+            val hours = assertIs<CatalogResult.Data<apf.mobile.domain.ParkOpeningHours>>(
+                PublicCatalogRepository(c, base, todayUtc = { "2026-12-28" }).openingHours("park-1")).value
+            assertEquals("Europe/Paris", hours.timeZoneId)
+            assertEquals(apf.mobile.domain.OpeningDayState.OPEN, hours.days[0].state)
+            assertEquals("09:00", hours.days[0].ranges.single().opensAt)
+            assertEquals("17:00", hours.days[0].ranges.single().lastAdmissionAt)
+            assertEquals(apf.mobile.domain.OpeningDayState.CLOSED, hours.days[1].state)
+            // An undefined day is unknown, never closed (MOB-EXP-07).
+            assertEquals(apf.mobile.domain.OpeningDayState.UNKNOWN, hours.days[2].state)
+            assertEquals(listOf("Saturday", "Sunday"), hours.weeklyRules.single().daysOfWeek)
+        } finally { c.close() }
+    }
+
+    @Test fun openingHoursAndPricing404BecomeEmptyContentStates() = runTest {
+        val c = client("""{"type":"about:blank","title":"Not Found","status":404}""", HttpStatusCode.NotFound)
+        try {
+            val repo = PublicCatalogRepository(c, base)
+            val hours = assertIs<CatalogResult.Data<apf.mobile.domain.ParkOpeningHours>>(repo.openingHours("park-1")).value
+            assertTrue(hours.days.isEmpty() && hours.weeklyRules.isEmpty())
+            val pricing = assertIs<CatalogResult.Data<apf.mobile.domain.ParkPricing>>(repo.pricing("park-1")).value
+            assertTrue(pricing.offers.isEmpty() && pricing.creditOffers.isEmpty())
+            assertEquals(CatalogResult.InvalidResponse, repo.openingHours("../hidden"))
+            assertEquals(CatalogResult.InvalidResponse, repo.pricing("../hidden"))
+        } finally { c.close() }
+    }
+
+    @Test fun pricingMapsOffersModesAndCredits() = runTest {
+        val body = """{"parkId":"park-1","currencyCode":"EUR",
+            "admissionOffers":[{"labels":[{"languageCode":"fr","value":"Adulte"},{"languageCode":"en","value":"Adult"}],"audienceCategory":"Adult","onlinePrice":{"mode":"Fixed","amount":42.5},"gatePrice":{"mode":"Fixed","amount":45.0},"validFrom":"2026-04-01","validTo":"2026-11-02","conditions":[{"languageCode":"en","value":"Non-refundable"}]}],
+            "annualPasses":[{"names":[{"languageCode":"en","value":"Gold pass"}],"onlinePrice":{"mode":"Range","minimumAmount":99.0,"maximumAmount":129.0}}],
+            "parkingOffers":[{"labels":[{"languageCode":"en","value":"Car park"}],"gatePrice":{"mode":"Dynamic"}}],
+            "creditOffers":[{"labels":[{"languageCode":"en","value":"Game credits"}],"quantity":10,"unitCode":"credit","prices":{"onlinePrice":8.0,"gatePrice":10.0}}],
+            "notes":[]}"""
+        val c = client(body) {
+            assertEquals("/api/parks/park-1/pricing", it.url.encodedPath)
+        }
+        try {
+            val pricing = assertIs<CatalogResult.Data<apf.mobile.domain.ParkPricing>>(
+                PublicCatalogRepository(c, base, "en").pricing("park-1")).value
+            assertEquals("EUR", pricing.currencyCode)
+            assertEquals(3, pricing.offers.size)
+            val admission = pricing.offers[0]
+            assertEquals(apf.mobile.domain.PriceOfferKind.ADMISSION, admission.kind)
+            assertEquals("Adult", admission.label)
+            assertEquals("Adult", admission.audienceCategory)
+            assertEquals(42.5, admission.onlinePrice?.amount)
+            assertEquals(listOf("Non-refundable"), admission.conditions)
+            val pass = pricing.offers[1]
+            assertEquals(apf.mobile.domain.PriceOfferKind.ANNUAL_PASS, pass.kind)
+            assertEquals("Range", pass.onlinePrice?.mode)
+            assertEquals(99.0, pass.onlinePrice?.minimum)
+            assertEquals(129.0, pass.onlinePrice?.maximum)
+            val parking = pricing.offers[2]
+            assertEquals(apf.mobile.domain.PriceOfferKind.PARKING, parking.kind)
+            assertEquals("Dynamic", parking.gatePrice?.mode)
+            assertNull(parking.gatePrice?.amount)
+            val credit = pricing.creditOffers.single()
+            assertEquals(10, credit.quantity)
+            assertEquals(8.0, credit.onlinePrice)
+        } finally { c.close() }
+    }
+
+    @Test fun parkItemsMapsVisibleSummariesAndPagination() = runTest {
+        val body = """{"data":[
+            {"id":"item-1","parkId":"park-1","name":"Grand huit","isVisible":true,"category":"Attraction","type":"RollerCoaster"},
+            {"id":"item-2","parkId":"park-1","name":"Caché","isVisible":false,"category":"Attraction","type":"FlatRide"}],
+            "pagination":{"currentPage":1,"totalPages":2}}"""
+        val c = client(body) {
+            assertEquals("/api/park-items/park/park-1", it.url.encodedPath)
+            assertEquals("1", it.url.parameters["page"])
+            assertEquals("20", it.url.parameters["size"])
+        }
+        try {
+            val page = assertIs<CatalogResult.Data<apf.mobile.domain.ParkItemPage>>(
+                PublicCatalogRepository(c, base).parkItems("park-1", 1)).value
+            assertEquals(listOf("item-1"), page.items.map { it.id })
+            assertEquals("RollerCoaster", page.items.single().type)
+            assertEquals(2, page.totalPages)
+        } finally { c.close() }
+    }
+
+    @Test fun parkItemMapsFactsConditionsAndPlainDescription() = runTest {
+        val body = """{"id":"item-1","parkId":"park-1","name":"Grand huit","isVisible":true,"category":"Attraction","type":"RollerCoaster",
+            "descriptions":[{"languageCode":"en","value":"<p>A big coaster.</p>"}],
+            "attractionDetails":{"heightInMeters":42.0,"speedInKmH":96.5,"inversionCount":4,
+              "accessConditions":[
+                {"type":"MinHeight","value":140.0,"unit":"Centimeter","requiresAccompaniment":false},
+                {"type":"MinHeightAccompanied","value":120.0,"unit":"Centimeter","requiresAccompaniment":true,"minimumCompanionAge":16}]},
+            "mainImageId":"img-9"}"""
+        val c = client(body) {
+            assertEquals("/api/park-items/item-1", it.url.encodedPath)
+        }
+        try {
+            val item = assertIs<CatalogResult.Data<apf.mobile.domain.ParkItem>>(
+                PublicCatalogRepository(c, base, "en").parkItem("item-1")).value
+            assertEquals("park-1", item.parkId)
+            assertEquals("A big coaster.", item.description)
+            assertEquals("img-9", item.mainImageId)
+            val facts = item.facts!!
+            assertEquals(42.0, facts.heightMeters)
+            assertEquals(96.5, facts.speedKmH)
+            assertEquals(4, facts.inversionCount)
+            assertEquals(2, facts.accessConditions.size)
+            assertEquals("MinHeight", facts.accessConditions[0].type)
+            assertEquals(140.0, facts.accessConditions[0].value)
+            assertEquals("Centimeter", facts.accessConditions[0].unit)
+            assertEquals(true, facts.accessConditions[1].requiresAccompaniment)
+            assertEquals(16, facts.accessConditions[1].minimumCompanionAge)
+        } finally { c.close() }
+        val hidden = client("""{"id":"item-1","parkId":"park-1","name":"Caché","isVisible":false}""")
+        try { assertEquals(CatalogResult.InvalidResponse, PublicCatalogRepository(hidden, base).parkItem("item-1")) }
+        finally { hidden.close() }
+        val missing = client("""{"type":"about:blank","title":"Not Found","status":404}""", HttpStatusCode.NotFound)
+        try { assertEquals(CatalogResult.HttpError(404), PublicCatalogRepository(missing, base).parkItem("item-9")) }
+        finally { missing.close() }
+    }
 }

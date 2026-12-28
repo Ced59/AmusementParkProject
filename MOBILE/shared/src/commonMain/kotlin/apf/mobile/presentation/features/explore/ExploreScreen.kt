@@ -27,7 +27,8 @@ internal fun ExploreScreen(
     onModeChange: (ExploreMode) -> Unit,
     onFiltersChange: (ParkFilters) -> Unit, onFiltersReset: () -> Unit, onCountryChange: (String) -> Unit,
     onCategoryChange: (SearchCategory?) -> Unit,
-    open: (String) -> Unit, openStandalone: (String) -> Unit, onRetry: () -> Unit,
+    open: (String) -> Unit, openStandalone: (String) -> Unit, openItem: (String) -> Unit,
+    onRetry: () -> Unit,
 ) {
     val query = uiState.query
     val submitted = uiState.submitted
@@ -85,7 +86,7 @@ internal fun ExploreScreen(
                     else {
                         item { ApfStatusChip(page.totalPages?.let { stringResource(Res.string.page_total, page.page, it) } ?: stringResource(Res.string.page, page.page)) }
                         itemsIndexed(page.hits, key = { _, hit -> "hit:" + hit.kind + ":" + hit.id }) { _, hit ->
-                            SearchHitRow(hit, !busy, Modifier.testTag("catalog:hit:" + hit.id), open, openStandalone)
+                            SearchHitRow(hit, !busy, Modifier.testTag("catalog:hit:" + hit.id), open, openStandalone, openItem)
                         }
                     }
                     item {
