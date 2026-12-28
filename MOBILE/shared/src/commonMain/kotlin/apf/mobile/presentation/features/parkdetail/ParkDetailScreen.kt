@@ -262,18 +262,18 @@ private fun PriceOfferPanel(offer: PriceOffer, currencyCode: String?) {
 @Composable
 private fun priceText(value: PriceValue, currencyCode: String?): String {
     val currency = currencyCode?.takeIf { it.isNotBlank() }?.let { " $it" } ?: ""
-    return when (value.mode) {
-        "Range" -> when {
-            value.minimum != null && value.maximum != null ->
-                stringResource(Res.string.park_pricing_range, formatAmount(value.minimum), formatAmount(value.maximum)) + currency
-            value.minimum != null -> stringResource(Res.string.park_pricing_from, formatAmount(value.minimum)) + currency
-            value.maximum != null -> formatAmount(value.maximum) + currency
-            else -> stringResource(Res.string.park_pricing_dynamic)
-        }
-        "Dynamic" -> value.amount?.let { formatAmount(it) + currency }
-            ?: stringResource(Res.string.park_pricing_dynamic)
-        else -> value.amount?.let { formatAmount(it) + currency }
-            ?: stringResource(Res.string.park_pricing_dynamic)
+    // The published shape decides, not the mode label: Range prices carry
+    // bounds, and the Dynamic normalizer always clears the single amount
+    // while keeping its published bounds — a bounded dynamic price shows
+    // its range or starting bound, and the generic label is kept only
+    // for a price with neither amount nor bounds (Codex review).
+    return when {
+        value.minimum != null && value.maximum != null ->
+            stringResource(Res.string.park_pricing_range, formatAmount(value.minimum), formatAmount(value.maximum)) + currency
+        value.minimum != null -> stringResource(Res.string.park_pricing_from, formatAmount(value.minimum)) + currency
+        value.maximum != null -> formatAmount(value.maximum) + currency
+        value.amount != null -> formatAmount(value.amount) + currency
+        else -> stringResource(Res.string.park_pricing_dynamic)
     }
 }
 
