@@ -1,6 +1,8 @@
 package apf.mobile.presentation.features.radar
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
@@ -26,6 +28,7 @@ import apf.mobile.application.RADAR_RADII_KM
 import apf.mobile.domain.ParkMapPoint
 import apf.mobile.presentation.designsystem.components.*
 import apf.mobile.presentation.designsystem.theme.apfColors
+import apf.mobile.presentation.features.catalog.components.CatalogFallbackNotice
 import apf.mobile.presentation.features.catalog.components.CatalogFrame
 import apf.mobile.presentation.features.catalog.components.ParkCard
 import apf.mobile.presentation.features.catalog.components.catalogMessage
@@ -43,6 +46,7 @@ import kotlin.math.roundToInt
  * and the list below — the same parks, ranked by straight-line
  * distance — is the radar (R4: a map failure never blanks the feature).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun RadarScreen(
     environment: Environment, version: String, state: RadarUiState,
@@ -180,7 +184,11 @@ internal fun RadarScreen(
             }
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // FlowRow, not a fixed Row: five chips plus gaps overflow a
+            // phone-width screen and would clip the largest radii
+            // (Codex review) — every radius stays reachable.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 RADAR_RADII_KM.forEach { radius ->
                     ApfChoiceChip("$radius km", state.radiusKm == radius, !state.resultsBusy,
                         Modifier.testTag("radar:radius:$radius")) { onRadiusChange(radius) }
@@ -237,6 +245,14 @@ internal fun RadarScreen(
                 ApfStatus(catalogMessage(pointsResult), error = true)
                 ApfAction(stringResource(Res.string.retry), true, onRetryPoints, primary = false)
             }
+        }
+        // Cached points are labelled as such, with their retry — never
+        // presented as a current answer (Codex review).
+        if (state.pointsFallback != null) {
+            item { CatalogFallbackNotice(state.pointsFallback, state.pointsBusy, onRetryPoints) }
+        }
+        if (state.resultsFallback != null) {
+            item { CatalogFallbackNotice(state.resultsFallback, state.resultsBusy, onRetryResults) }
         }
         if (state.pointsBusy) item { ApfLoading(stringResource(Res.string.loading)) }
         when {

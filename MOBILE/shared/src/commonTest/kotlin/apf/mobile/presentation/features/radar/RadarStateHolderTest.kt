@@ -132,6 +132,28 @@ class RadarStateHolderTest {
         assertEquals(2, repo.pointsCalls)
     }
 
+    @Test fun cachedFallbacksArePreservedForDisplay() = runTest {
+        // The resilient decorator answers Data(fallback = cause) when a
+        // transient failure is served from cache: the radar must keep
+        // that freshness information for its notices (Codex review).
+        val repo = object : CatalogRepository by Fixture() {
+            override suspend fun mapPoints(query: String): CatalogResult<List<ParkMapPoint>> =
+                CatalogResult.Data(emptyList(), CatalogResult.NetworkError)
+            override suspend fun geoSearch(
+                latitude: Double, longitude: Double, radiusKm: Int, page: Int,
+            ): CatalogResult<GeoParkPage> =
+                CatalogResult.Data(GeoParkPage(listOf(geo("a", 3.0)), page, 1), CatalogResult.NetworkError)
+        }
+        val holder = RadarStateHolder(BrowseParks(repo), backgroundScope)
+        holder.loadPoints()
+        runCurrent()
+        assertEquals(CatalogResult.NetworkError, holder.state.pointsFallback)
+        holder.useCenter(RadarCenter(50.0, 3.0, "", RadarCenterSource.MAP))
+        runCurrent()
+        assertEquals(CatalogResult.NetworkError, holder.state.resultsFallback)
+        assertNull(holder.state.resultsError)
+    }
+
     @Test fun mapUnavailableFallsBackToTheList() = runTest {
         val holder = RadarStateHolder(BrowseParks(Fixture()), backgroundScope)
         assertEquals(RadarMode.MAP, holder.state.mode)

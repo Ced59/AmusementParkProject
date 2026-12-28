@@ -26,6 +26,9 @@ internal data class RadarCenter(
 internal data class RadarUiState(
     val query: String = "",
     val points: CatalogResult<List<ParkMapPoint>>? = null,
+    /** Set when the points on screen come from the bounded cache
+     * (CatalogResult.Data.fallback): the screen says so, with a retry. */
+    val pointsFallback: CatalogResult<Nothing>? = null,
     val pointsBusy: Boolean = false,
     val center: RadarCenter? = null,
     val radiusKm: Int = 50,
@@ -33,6 +36,9 @@ internal data class RadarUiState(
     val resultsPage: Int = 0,
     val resultsTotalPages: Int? = null,
     val resultsError: CatalogResult<*>? = null,
+    /** Same freshness contract as the points: cached results are
+     * labelled, never presented as a current answer. */
+    val resultsFallback: CatalogResult<Nothing>? = null,
     val resultsBusy: Boolean = false,
     val mode: RadarMode = RadarMode.MAP,
     /** The map surface reported itself unusable: the list is the radar. */

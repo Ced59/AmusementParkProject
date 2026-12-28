@@ -69,7 +69,11 @@ internal class RadarStateHolder(
         pointsJob = scope.launch {
             val result = browse.mapPoints(query)
             if (generation != pointsGeneration) return@launch
-            state = state.copy(points = result, pointsBusy = false)
+            state = state.copy(
+                points = result,
+                pointsFallback = (result as? CatalogResult.Data)?.fallback,
+                pointsBusy = false,
+            )
         }
     }
 
@@ -80,6 +84,7 @@ internal class RadarStateHolder(
             resultsPage = 0,
             resultsTotalPages = null,
             resultsError = null,
+            resultsFallback = null,
         )
         loadResults(firstPage = true)
     }
@@ -92,6 +97,7 @@ internal class RadarStateHolder(
             resultsPage = 0,
             resultsTotalPages = null,
             resultsError = null,
+            resultsFallback = null,
         )
         if (state.center != null) loadResults(firstPage = true)
     }
@@ -129,11 +135,13 @@ internal class RadarStateHolder(
                         resultsPage = result.value.page,
                         resultsTotalPages = result.value.totalPages,
                         resultsError = null,
+                        resultsFallback = result.fallback,
                         resultsBusy = false,
                     )
                 }
                 else -> state.copy(
                     resultsError = result,
+                    resultsFallback = null,
                     resultsBusy = false,
                 )
             }
