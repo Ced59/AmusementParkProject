@@ -77,6 +77,12 @@
       "text": "Open the map or jump straight into the full list.",
       "primary": "Explore parks",
       "secondary": "Back home"
+    },
+    "newsroom": {
+      "kicker": "The newsroom",
+      "title": "A newsroom, sources, no sensationalism",
+      "text": "Amusement Parks Fun also runs a news wire: openings, projects, safety, park and fairground events. Every article cites its sources, separates established facts from what is still being verified, and respects the presumption of innocence. When a photo is not of the event itself, it is captioned as an illustration, with its credit.",
+      "cta": "Read the news wire"
     }
   }
 }

@@ -49,7 +49,8 @@ export const SUPPORTED_ACTIONS = [
   'ApplyDeletion', 'Completeness', 'HistoryDiagnostics', 'ImportPhoto',
   'ImportOfficialMap', 'UpdatePhotoMetadata', 'ResolveFacebookPublication',
   'PublishFacebook', 'DeleteOwnFacebookPublication', 'RetryFacebookPublication',
-  'RetryOwnFacebookPublication', 'RevokeCurrent'
+  'RetryOwnFacebookPublication', 'RevokeCurrent',
+  'PreviewNewsArticle', 'ApplyNewsArticle', 'PublishNewsArticle', 'RetractNewsArticle'
 ];
 
 const IMAGE_CATEGORIES = ['LOGO', 'PARK', 'PARK_ITEM', 'STANDALONE_ATTRACTION'];
@@ -282,6 +283,32 @@ export class ParkDataEditorClient {
   historyDiagnostics({ parkId } = {}) {
     const id = requireValue(parkId, 'ParkId');
     return this.requestJson('GET', `park-data-editor/parks/${encodeURIComponent(id)}/history-diagnostics`);
+  }
+
+  // News articles are autonomous (no owning park): they use their own
+  // Preview/Apply family under park-data-editor/news, never the park
+  // graph. Publication is a separate explicit action. Facebook
+  // publication goes through the generic ResolveFacebookPublication /
+  // PublishFacebook actions on the public article URL, as its own
+  // explicit step, never automatically.
+  previewNewsArticle({ inputPath } = {}) {
+    const document = readJsonFile(resolveRequiredFile(inputPath, 'InputPath'));
+    return this.requestJson('POST', 'park-data-editor/news/preview', document);
+  }
+
+  applyNewsArticle({ inputPath } = {}) {
+    const document = readJsonFile(resolveRequiredFile(inputPath, 'InputPath'));
+    return this.requestJson('POST', 'park-data-editor/news/apply', document);
+  }
+
+  publishNewsArticle({ articleId } = {}) {
+    const id = requireValue(articleId, 'ArticleId');
+    return this.requestJson('POST', `park-data-editor/news/${encodeURIComponent(id)}/publish`);
+  }
+
+  retractNewsArticle({ articleId } = {}) {
+    const id = requireValue(articleId, 'ArticleId');
+    return this.requestJson('POST', `park-data-editor/news/${encodeURIComponent(id)}/retract`);
   }
 
   async revokeCurrent() {
@@ -1214,6 +1241,8 @@ const VALUE_OPTIONS = new Map([
   ['--page', 'page'],
   ['--page-size', 'pageSize'],
   ['--json-path', 'jsonPath'],
+  ['--input-path', 'inputPath'],
+  ['--article-id', 'articleId'],
   ['--receipt-path', 'receiptPath'],
   ['--output-path', 'outputPath'],
   ['--sections', 'sections'],
@@ -1319,6 +1348,10 @@ export async function runAction(action, options, clientFactory = (opts) => new P
     case 'RetryFacebookPublication': return retryFacebookPublication(client, options);
     case 'RetryOwnFacebookPublication': return retryOwnFacebookPublication(client, options);
     case 'RevokeCurrent': return client.revokeCurrent();
+    case 'PreviewNewsArticle': return client.previewNewsArticle(options);
+    case 'ApplyNewsArticle': return client.applyNewsArticle(options);
+    case 'PublishNewsArticle': return client.publishNewsArticle(options);
+    case 'RetractNewsArticle': return client.retractNewsArticle(options);
     default: fail(`Unsupported action '${action}'.`);
   }
 }

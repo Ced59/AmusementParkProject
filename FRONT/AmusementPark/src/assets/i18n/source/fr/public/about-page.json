@@ -77,6 +77,12 @@
       "text": "Ouvre la carte ou plonge directement dans la liste.",
       "primary": "Explorer les parcs",
       "secondary": "Retour à l’accueil"
+    },
+    "newsroom": {
+      "kicker": "La rédaction",
+      "title": "Une rédaction, des sources, pas de sensationnel",
+      "text": "Amusement Parks Fun publie aussi un fil d’actualité : ouvertures, projets, sécurité, événements de parcs et de fêtes foraines. Chaque article cite ses sources, distingue les faits établis des éléments en cours de vérification, et respecte la présomption d’innocence. Quand une photo n’est pas celle de l’événement, elle est légendée comme illustration, avec son crédit.",
+      "cta": "Lire le fil d’actualité"
     }
   }
 }

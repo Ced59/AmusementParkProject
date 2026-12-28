@@ -2562,6 +2562,7 @@
         "history": "Gerir linhas do tempo, marcos documentados e artigos históricos.",
         "ratingRankings": "Diagnosticar, simular e reconstruir classificações de avaliações.",
         "passportBeta": "Verificar, através de indicadores agregados, se o passaporte se torna um hábito recorrente.",
+        "news": "Gerir os artigos autónomos do fio de notícias.",
         "standaloneAttractions": "Gerir atrações autónomas que não estão associadas a um parque.",
         "fieldMode": "Completar rapidamente fotografias e localizações diretamente no terreno.",
         "technicalPages": "Gerir as páginas técnicas e os respetivos conteúdos localizados.",
@@ -3503,6 +3504,97 @@
     },
     "technicalStats": {
       "navTitle": "Estatísticas técnicas"
+    },
+    "news": {
+      "title": "Notícias",
+      "subtitle": "Artigos autónomos do fio de notícias: rascunhos, publicação explícita, retirada.",
+      "create": "Novo artigo",
+      "status": "Status",
+      "allStatuses": "All statuses",
+      "search": "Search",
+      "filter": "Filter",
+      "reset": "Reset",
+      "statuses": {
+        "Draft": "Draft",
+        "InReview": "In review",
+        "Published": "Published",
+        "Retracted": "Retracted"
+      },
+      "columns": {
+        "title": "Title",
+        "category": "Category",
+        "status": "Status",
+        "author": "Author",
+        "eventDate": "Event date",
+        "publishedAt": "Published at",
+        "actions": "Actions"
+      },
+      "edit": "Edit",
+      "publish": "Publish",
+      "retract": "Retract",
+      "delete": "Delete",
+      "previousPage": "Previous",
+      "nextPage": "Next",
+      "pageIndicator": "Page {{page}} of {{total}}",
+      "loadingTitle": "Loading articles",
+      "loadingMessage": "The articles are on their way…",
+      "errorTitle": "Loading failed",
+      "errorMessage": "The news articles could not be loaded.",
+      "emptyTitle": "No article",
+      "emptyMessage": "No article matches these filters.",
+      "actionError": "The action could not be saved. Try again in a moment.",
+      "saveError": "Saving failed. Check the fields and try again.",
+      "loadError": "This article could not be loaded.",
+      "backToList": "Back to the list",
+      "editTitle": "Edit the article",
+      "createTitle": "New news article",
+      "editorHint": "Editing covers the source content (French) and the shared fields; existing other languages are preserved. Publication stays a separate action, from the list.",
+      "sections": {
+        "article": "Article",
+        "frenchContent": "Source content (French)",
+        "blocks": "Article blocks",
+        "placeAndImage": "Place, image and links",
+        "sources": "Sources"
+      },
+      "fields": {
+        "category": "Category",
+        "author": "Author (displayed name)",
+        "eventDate": "Event date and time (local)",
+        "slug": "Slug (fr)",
+        "title": "Title (fr)",
+        "standfirst": "Standfirst (fr)",
+        "metaDescription": "Meta description (fr)",
+        "blockType": "Block type",
+        "headingLevel": "Heading level",
+        "imageId": "Image identifier",
+        "blockText": "Text (fr)",
+        "placeName": "Place (name)",
+        "placeCity": "City",
+        "placeCountry": "Country",
+        "heroImageId": "Hero image (identifier)",
+        "heroImageCredit": "Hero image credit",
+        "heroIsIllustration": "The hero image is an illustration (not the event itself)",
+        "linkedParkIds": "Linked parks (identifiers, comma-separated)",
+        "linkedParkItemIds": "Linked items (identifiers, comma-separated)",
+        "sourceTitle": "Source title",
+        "sourcePublisher": "Publisher",
+        "sourceUrl": "Source URL",
+        "sourcePublishedAt": "Source publication date"
+      },
+      "blockTypes": {
+        "Heading": "Heading",
+        "Paragraph": "Paragraph",
+        "Quote": "Quote",
+        "Image": "Image",
+        "FactBox": "Fact box",
+        "SourceNote": "Source note"
+      },
+      "addBlock": "Add a block",
+      "removeBlock": "Remove this block",
+      "addSource": "Add a source",
+      "removeSource": "Remove this source",
+      "save": "Save",
+      "saved": "Saved."
     },
     "operators": {
       "total": "Operadores: {{count}}",
@@ -6166,7 +6258,8 @@
     "manufacturers": "Fabricantes",
     "about": "Sobre",
     "profile": "Perfil",
-    "admin": "Administração"
+    "admin": "Administração",
+    "news": "Notícias"
   },
   "theme": {
     "change": "Mudar tema",
@@ -6552,6 +6645,12 @@
       "text": "Abre o mapa ou salta diretamente para a lista completa.",
       "primary": "Explorar parques",
       "secondary": "Voltar ao início"
+    },
+    "newsroom": {
+      "kicker": "A redação",
+      "title": "Uma redação, fontes, nada de sensacionalismo",
+      "text": "A Amusement Parks Fun publica também um fio de notícias: aberturas, projetos, segurança, eventos de parques e feiras. Cada artigo cita as suas fontes, distingue os factos estabelecidos do que ainda está a ser verificado e respeita a presunção de inocência. Quando uma foto não é do evento, é legendada como ilustração, com o seu crédito.",
+      "cta": "Ler o fio de notícias"
     }
   },
   "comments": {
@@ -7136,6 +7235,54 @@
   "publicNavigation": {
     "youAreHere": "Você está aqui",
     "treeAriaLabel": "Árvore de navegação dos parques"
+  },
+  "news": {
+    "kicker": "O fio de notícias de parques e lazer",
+    "title": "Notícias",
+    "subtitle": "Aberturas, projetos, segurança, eventos: as notícias de parques de diversões, feiras e lazer, sempre com fontes, nunca caça-cliques.",
+    "feedLink": "Feed RSS",
+    "filtersLabel": "Filtrar as notícias",
+    "paginationLabel": "Páginas de notícias",
+    "previousPage": "Página anterior",
+    "nextPage": "Página seguinte",
+    "pageIndicator": "Página {{page}} de {{total}}",
+    "viewAll": "Todas as notícias",
+    "homeKicker": "Em destaque",
+    "homeSubtitle": "Os artigos mais recentes do fio de notícias.",
+    "historyKicker": "História",
+    "historyTitle": "Leia também: os artigos de história mais recentes",
+    "historySubtitle": "Estes artigos vivem na história do seu parque ou atração: a ligação leva à sua página original.",
+    "breadcrumb": "Caminho de navegação",
+    "breadcrumbHome": "Início",
+    "categories": {
+      "all": "Todas",
+      "News": "Notícias",
+      "Safety": "Segurança",
+      "Opening": "Abertura",
+      "Project": "Projeto",
+      "Industry": "Setor",
+      "Event": "Evento"
+    },
+    "list": {
+      "loadingTitle": "A carregar as notícias",
+      "loadingMessage": "O fio está a atualizar…",
+      "errorTitle": "Notícias indisponíveis",
+      "errorMessage": "Não foi possível carregar o fio de notícias neste momento.",
+      "emptyTitle": "Nada a assinalar por agora",
+      "emptyMessage": "Nenhum artigo publicado corresponde a este filtro."
+    },
+    "article": {
+      "loadingTitle": "A carregar o artigo",
+      "loadingMessage": "O artigo está a caminho…",
+      "errorTitle": "Artigo não encontrado",
+      "errorMessage": "Este artigo não existe ou já não está publicado.",
+      "byline": "Por {{author}}",
+      "publishedOn": "Publicado em {{date}}",
+      "eventOn": "Evento em {{date}}",
+      "illustrationCaption": "Foto ilustrativa.",
+      "linkedTitle": "Descubra também",
+      "sourcesTitle": "Fontes"
+    }
   },
   "notFound": {
     "title": "Esta página tomou o caminho errado",

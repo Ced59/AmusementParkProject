@@ -77,6 +77,12 @@
       "text": "Otwórz mapę albo od razu wskocz na pełną listę.",
       "primary": "Odkrywaj parki",
       "secondary": "Wróć na stronę główną"
+    },
+    "newsroom": {
+      "kicker": "Redakcja",
+      "title": "Redakcja, źródła, żadnej taniej sensacji",
+      "text": "Amusement Parks Fun prowadzi także serwis informacyjny: otwarcia, projekty, bezpieczeństwo, wydarzenia z parków i jarmarków. Każdy artykuł podaje źródła, odróżnia ustalone fakty od informacji w trakcie weryfikacji i szanuje domniemanie niewinności. Gdy zdjęcie nie przedstawia samego wydarzenia, jest podpisane jako ilustracja, wraz z kredytem.",
+      "cta": "Czytaj serwis informacyjny"
     }
   }
 }
