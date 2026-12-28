@@ -1,6 +1,34 @@
 {
-  "version": "7.1.0",
+  "version": "7.2.1",
   "history": [
+    {
+      "version": "7.2.1",
+      "releasedAt": "2026-12-28",
+      "labels": {
+        "fr": "Le fil d’actualité fonctionne à nouveau : correctif technique interne",
+        "en": "The news wire is working again: internal technical fix",
+        "de": "Der Nachrichtenfluss funktioniert wieder: interne technische Korrektur",
+        "nl": "De nieuwsstroom werkt weer: interne technische correctie",
+        "it": "Il filo di notizie funziona di nuovo: correzione tecnica interna",
+        "es": "El hilo de noticias vuelve a funcionar: corrección técnica interna",
+        "pl": "Serwis informacyjny działa ponownie: wewnętrzna poprawka techniczna",
+        "pt": "O fio de notícias volta a funcionar: correção técnica interna"
+      }
+    },
+    {
+      "version": "7.2.0",
+      "releasedAt": "2026-12-28",
+      "labels": {
+        "fr": "Un vrai fil d’actualité arrive : ouvertures, projets, sécurité et événements des parcs et des fêtes foraines, toujours sourcés",
+        "en": "A real news wire arrives: openings, projects, safety and events from parks and fairgrounds, always sourced",
+        "de": "Ein echter Nachrichtenfluss ist da: Eröffnungen, Projekte, Sicherheit und Ereignisse aus Parks und von Volksfesten, immer mit Quellen",
+        "nl": "Er is nu een echte nieuwsstroom: openingen, projecten, veiligheid en evenementen van parken en kermissen, altijd met bronnen",
+        "it": "Arriva un vero filo di notizie: aperture, progetti, sicurezza ed eventi di parchi e fiere, sempre con fonti",
+        "es": "Llega un verdadero hilo de noticias: aperturas, proyectos, seguridad y eventos de parques y ferias, siempre con fuentes",
+        "pl": "Pojawia się prawdziwy serwis informacyjny: otwarcia, projekty, bezpieczeństwo i wydarzenia z parków i jarmarków, zawsze ze źródłami",
+        "pt": "Chega um verdadeiro fio de notícias: aberturas, projetos, segurança e eventos de parques e feiras, sempre com fontes"
+      }
+    },
     {
       "version": "7.1.0",
       "releasedAt": "2026-12-27",

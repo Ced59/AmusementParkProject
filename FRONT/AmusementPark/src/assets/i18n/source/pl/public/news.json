@@ -1,0 +1,50 @@
+{
+  "news": {
+    "kicker": "Serwis informacyjny o parkach i rekreacji",
+    "title": "Aktualności",
+    "subtitle": "Otwarcia, projekty, bezpieczeństwo, wydarzenia: aktualności o parkach rozrywki, jarmarkach i rekreacji, zawsze ze źródłami, nigdy clickbaitowe.",
+    "feedLink": "Kanał RSS",
+    "filtersLabel": "Filtruj aktualności",
+    "paginationLabel": "Strony aktualności",
+    "previousPage": "Poprzednia strona",
+    "nextPage": "Następna strona",
+    "pageIndicator": "Strona {{page}} z {{total}}",
+    "viewAll": "Wszystkie aktualności",
+    "homeKicker": "Na pierwszym planie",
+    "homeSubtitle": "Najnowsze artykuły z serwisu informacyjnego.",
+    "historyKicker": "Historia",
+    "historyTitle": "Przeczytaj też: najnowsze artykuły historyczne",
+    "historySubtitle": "Te artykuły należą do historii swojego parku lub atrakcji: link prowadzi do ich oryginalnej strony.",
+    "breadcrumb": "Ścieżka nawigacji",
+    "breadcrumbHome": "Strona główna",
+    "categories": {
+      "all": "Wszystkie",
+      "News": "Aktualności",
+      "Safety": "Bezpieczeństwo",
+      "Opening": "Otwarcie",
+      "Project": "Projekt",
+      "Industry": "Branża",
+      "Event": "Wydarzenie"
+    },
+    "list": {
+      "loadingTitle": "Ładowanie aktualności",
+      "loadingMessage": "Serwis się aktualizuje…",
+      "errorTitle": "Aktualności niedostępne",
+      "errorMessage": "Nie udało się teraz wczytać serwisu informacyjnego.",
+      "emptyTitle": "Na razie nic do zgłoszenia",
+      "emptyMessage": "Żaden opublikowany artykuł nie pasuje do tego filtra."
+    },
+    "article": {
+      "loadingTitle": "Ładowanie artykułu",
+      "loadingMessage": "Artykuł jest w drodze…",
+      "errorTitle": "Nie znaleziono artykułu",
+      "errorMessage": "Ten artykuł nie istnieje lub nie jest już opublikowany.",
+      "byline": "Autor: {{author}}",
+      "publishedOn": "Opublikowano {{date}}",
+      "eventOn": "Wydarzenie: {{date}}",
+      "illustrationCaption": "Zdjęcie ilustracyjne.",
+      "linkedTitle": "Odkryj także",
+      "sourcesTitle": "Źródła"
+    }
+  }
+}

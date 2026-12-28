@@ -17,7 +17,8 @@
         "seoSitemaps": "Gestionar el índice sitemap, secciones XML, estadísticas e IndexNow.",
         "history": "Gestionar cronologías, hitos documentados y artículos históricos.",
         "ratingRankings": "Diagnosticar, simular y reconstruir clasificaciones de valoraciones.",
-        "passportBeta": "Comprobar con indicadores agregados si el pasaporte se convierte en un hábito recurrente."
+        "passportBeta": "Comprobar con indicadores agregados si el pasaporte se convierte en un hábito recurrente.",
+        "news": "Gestionar los artículos autónomos del hilo de noticias."
       }
     }
   }

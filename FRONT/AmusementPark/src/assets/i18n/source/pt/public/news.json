@@ -1,0 +1,50 @@
+{
+  "news": {
+    "kicker": "O fio de notícias de parques e lazer",
+    "title": "Notícias",
+    "subtitle": "Aberturas, projetos, segurança, eventos: as notícias de parques de diversões, feiras e lazer, sempre com fontes, nunca caça-cliques.",
+    "feedLink": "Feed RSS",
+    "filtersLabel": "Filtrar as notícias",
+    "paginationLabel": "Páginas de notícias",
+    "previousPage": "Página anterior",
+    "nextPage": "Página seguinte",
+    "pageIndicator": "Página {{page}} de {{total}}",
+    "viewAll": "Todas as notícias",
+    "homeKicker": "Em destaque",
+    "homeSubtitle": "Os artigos mais recentes do fio de notícias.",
+    "historyKicker": "História",
+    "historyTitle": "Leia também: os artigos de história mais recentes",
+    "historySubtitle": "Estes artigos vivem na história do seu parque ou atração: a ligação leva à sua página original.",
+    "breadcrumb": "Caminho de navegação",
+    "breadcrumbHome": "Início",
+    "categories": {
+      "all": "Todas",
+      "News": "Notícias",
+      "Safety": "Segurança",
+      "Opening": "Abertura",
+      "Project": "Projeto",
+      "Industry": "Setor",
+      "Event": "Evento"
+    },
+    "list": {
+      "loadingTitle": "A carregar as notícias",
+      "loadingMessage": "O fio está a atualizar…",
+      "errorTitle": "Notícias indisponíveis",
+      "errorMessage": "Não foi possível carregar o fio de notícias neste momento.",
+      "emptyTitle": "Nada a assinalar por agora",
+      "emptyMessage": "Nenhum artigo publicado corresponde a este filtro."
+    },
+    "article": {
+      "loadingTitle": "A carregar o artigo",
+      "loadingMessage": "O artigo está a caminho…",
+      "errorTitle": "Artigo não encontrado",
+      "errorMessage": "Este artigo não existe ou já não está publicado.",
+      "byline": "Por {{author}}",
+      "publishedOn": "Publicado em {{date}}",
+      "eventOn": "Evento em {{date}}",
+      "illustrationCaption": "Foto ilustrativa.",
+      "linkedTitle": "Descubra também",
+      "sourcesTitle": "Fontes"
+    }
+  }
+}

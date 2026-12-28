@@ -18,4 +18,10 @@ public sealed record SitemapUrlEntry(string RelativePath, DateTime? LastModified
     /// pour les URL sans vidéo éligible rattachée.
     /// </summary>
     public IReadOnlyCollection<SitemapVideoEntry> Videos { get; init; } = Array.Empty<SitemapVideoEntry>();
+
+    /// <summary>
+    /// Métadonnées Google News de la page. Null par défaut : l'extension
+    /// news n'est émise que pour les articles d'actualité récents.
+    /// </summary>
+    public SitemapNewsEntry? News { get; init; }
 }

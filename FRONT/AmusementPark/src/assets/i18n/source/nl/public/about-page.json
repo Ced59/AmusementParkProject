@@ -77,6 +77,12 @@
       "text": "Open de kaart of duik meteen in de volledige lijst.",
       "primary": "Ontdek parken",
       "secondary": "Terug naar home"
+    },
+    "newsroom": {
+      "kicker": "De redactie",
+      "title": "Een redactie, bronnen, geen sensatie",
+      "text": "Amusement Parks Fun heeft ook een nieuwsstroom: openingen, projecten, veiligheid, evenementen in parken en op kermissen. Elk artikel vermeldt zijn bronnen, scheidt vaststaande feiten van wat nog wordt geverifieerd en respecteert het vermoeden van onschuld. Als een foto niet van het evenement zelf is, staat ze als illustratie vermeld, met credit.",
+      "cta": "Lees de nieuwsstroom"
     }
   }
 }

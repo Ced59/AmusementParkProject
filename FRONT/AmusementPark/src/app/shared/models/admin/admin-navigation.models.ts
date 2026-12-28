@@ -137,6 +137,14 @@ export const ADMIN_NAVIGATION_ITEMS: readonly AdminNavigationItem[] = [
     exact: false
   },
   {
+    id: 'news',
+    segments: ['news'],
+    iconClass: 'pi pi-bolt',
+    titleKey: 'admin.news.title',
+    descriptionKey: 'admin.dashboard.shortcuts.news',
+    exact: false
+  },
+  {
     id: 'live-operations',
     segments: ['live-operations'],
     iconClass: 'pi pi-power-off',

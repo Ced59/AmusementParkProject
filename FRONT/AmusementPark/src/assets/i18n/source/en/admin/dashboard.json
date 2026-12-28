@@ -17,7 +17,8 @@
         "seoSitemaps": "Manage the sitemap index, XML sections, stats and IndexNow.",
         "history": "Manage timelines, sourced milestones and article content.",
         "ratingRankings": "Diagnose, simulate, and rebuild rating rankings.",
-        "passportBeta": "Check whether the passport becomes a recurring habit through aggregated indicators."
+        "passportBeta": "Check whether the passport becomes a recurring habit through aggregated indicators.",
+        "news": "Manage the standalone news wire articles."
       }
     }
   }

@@ -1,0 +1,103 @@
+<section class="admin-news">
+  <header class="admin-news__header">
+    <div>
+      <h1>{{ 'admin.news.title' | translate }}</h1>
+      <p>{{ 'admin.news.subtitle' | translate }}</p>
+    </div>
+    <a appUiButton="primary" [routerLink]="['new']">
+      <i class="pi pi-plus" aria-hidden="true"></i>
+      <span>{{ 'admin.news.create' | translate }}</span>
+    </a>
+  </header>
+
+  <form class="admin-news__filters" (submit)="$event.preventDefault(); applyFilters()">
+    <label>
+      <span>{{ 'admin.news.status' | translate }}</span>
+      <select [value]="statusFilter()" (change)="changeStatus($any($event.target).value)">
+        <option value="">{{ 'admin.news.allStatuses' | translate }}</option>
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ 'admin.news.statuses.' + status | translate }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      <span>{{ 'admin.news.search' | translate }}</span>
+      <input type="search" [value]="searchFilter()" (input)="changeSearch($any($event.target).value)" />
+    </label>
+    <button appUiButton="primary" type="submit">{{ 'admin.news.filter' | translate }}</button>
+    <button appUiButton="ghost" type="button" (click)="resetFilters()">{{ 'admin.news.reset' | translate }}</button>
+  </form>
+
+  @if (errorMessage(); as message) {
+    <p class="admin-news__error">{{ message | translate }}</p>
+  }
+
+  <app-page-state
+    [state]="state().kind"
+    [messages]="{
+      loadingTitleKey: 'admin.news.loadingTitle',
+      loadingMessageKey: 'admin.news.loadingMessage',
+      errorTitleKey: 'admin.news.errorTitle',
+      errorMessageKey: 'admin.news.errorMessage',
+      emptyTitleKey: 'admin.news.emptyTitle',
+      emptyMessageKey: 'admin.news.emptyMessage'
+    }">
+    <div class="admin-news__table-wrapper">
+      <table class="admin-news__table">
+        <thead>
+          <tr>
+            <th>{{ 'admin.news.columns.title' | translate }}</th>
+            <th>{{ 'admin.news.columns.category' | translate }}</th>
+            <th>{{ 'admin.news.columns.status' | translate }}</th>
+            <th>{{ 'admin.news.columns.author' | translate }}</th>
+            <th>{{ 'admin.news.columns.eventDate' | translate }}</th>
+            <th>{{ 'admin.news.columns.publishedAt' | translate }}</th>
+            <th>{{ 'admin.news.columns.actions' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (article of items(); track article.id) {
+            <tr>
+              <td>{{ titleOf(article) }}</td>
+              <td>{{ 'news.categories.' + article.category | translate }}</td>
+              <td>{{ 'admin.news.statuses.' + article.status | translate }}</td>
+              <td>{{ article.authorName }}</td>
+              <td>{{ article.eventDateUtc | date: 'shortDate' }}</td>
+              <td>{{ article.publishedAtUtc | date: 'short' }}</td>
+              <td class="admin-news__actions">
+                <a appUiButton="ghost" [routerLink]="[article.id, 'edit']">{{ 'admin.news.edit' | translate }}</a>
+                @if (article.status !== 'Published') {
+                  <button appUiButton="primary" type="button" [disabled]="busy()" (click)="publish(article)">
+                    {{ 'admin.news.publish' | translate }}
+                  </button>
+                }
+                @if (article.status === 'Published') {
+                  <button appUiButton="ghost" type="button" [disabled]="busy()" (click)="retract(article)">
+                    {{ 'admin.news.retract' | translate }}
+                  </button>
+                }
+                @if (article.status !== 'Published') {
+                  <button appUiButton="ghost" type="button" [disabled]="busy()" (click)="delete(article)">
+                    {{ 'admin.news.delete' | translate }}
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (totalPages() > 1) {
+      <nav class="admin-news__pagination">
+        @if (page() > 1) {
+          <button appUiButton="ghost" type="button" (click)="load(page() - 1)">{{ 'admin.news.previousPage' | translate }}</button>
+        }
+        <span>{{ 'admin.news.pageIndicator' | translate: { page: page(), total: totalPages() } }}</span>
+        @if (page() < totalPages()) {
+          <button appUiButton="ghost" type="button" (click)="load(page() + 1)">{{ 'admin.news.nextPage' | translate }}</button>
+        }
+      </nav>
+    }
+  </app-page-state>
+</section>

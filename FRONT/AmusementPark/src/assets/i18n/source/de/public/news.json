@@ -1,0 +1,50 @@
+{
+  "news": {
+    "kicker": "Nachrichten aus Parks und Freizeit",
+    "title": "Aktuelles",
+    "subtitle": "Eröffnungen, Projekte, Sicherheit, Veranstaltungen: Nachrichten aus Freizeitparks, von Volksfesten und Freizeitangeboten, immer mit Quellen, nie reißerisch.",
+    "feedLink": "RSS-Feed",
+    "filtersLabel": "Nachrichten filtern",
+    "paginationLabel": "Nachrichtenseiten",
+    "previousPage": "Vorherige Seite",
+    "nextPage": "Nächste Seite",
+    "pageIndicator": "Seite {{page}} von {{total}}",
+    "viewAll": "Alle Nachrichten",
+    "homeKicker": "Top-Meldungen",
+    "homeSubtitle": "Die neuesten Artikel aus dem Nachrichtenfluss.",
+    "historyKicker": "Geschichte",
+    "historyTitle": "Auch lesen: die neuesten Geschichtsartikel",
+    "historySubtitle": "Diese Artikel gehören zur Geschichte ihres Parks oder ihrer Attraktion: Der Link führt zur Originalseite.",
+    "breadcrumb": "Brotkrumennavigation",
+    "breadcrumbHome": "Startseite",
+    "categories": {
+      "all": "Alle",
+      "News": "Aktuelles",
+      "Safety": "Sicherheit",
+      "Opening": "Eröffnung",
+      "Project": "Projekt",
+      "Industry": "Branche",
+      "Event": "Veranstaltung"
+    },
+    "list": {
+      "loadingTitle": "Nachrichten werden geladen",
+      "loadingMessage": "Der Fluss aktualisiert sich…",
+      "errorTitle": "Nachrichten nicht verfügbar",
+      "errorMessage": "Der Nachrichtenfluss konnte gerade nicht geladen werden.",
+      "emptyTitle": "Noch nichts zu melden",
+      "emptyMessage": "Kein veröffentlichter Artikel entspricht diesem Filter."
+    },
+    "article": {
+      "loadingTitle": "Artikel wird geladen",
+      "loadingMessage": "Der Artikel ist unterwegs…",
+      "errorTitle": "Artikel nicht gefunden",
+      "errorMessage": "Dieser Artikel existiert nicht oder ist nicht mehr veröffentlicht.",
+      "byline": "Von {{author}}",
+      "publishedOn": "Veröffentlicht am {{date}}",
+      "eventOn": "Ereignis am {{date}}",
+      "illustrationCaption": "Symbolfoto.",
+      "linkedTitle": "Auch entdecken",
+      "sourcesTitle": "Quellen"
+    }
+  }
+}

@@ -30,6 +30,7 @@ export class SeoRoutePolicyService {
       ['technical', 'technical'],
       ['manufacturers', 'manufacturers'],
       ['about', 'about'],
+      ['actualites', 'news'],
       ['contact', 'contact'],
       ['versions', 'versions'],
       ['privacy', 'privacy'],
@@ -54,6 +55,10 @@ export class SeoRoutePolicyService {
     const section: string = pathSegments[1] ?? '';
     if (section === 'history') {
       return pathSegments[2] === 'lineages';
+    }
+
+    if (section === 'actualites') {
+      return pathSegments.length >= 3;
     }
 
     return section === 'park'

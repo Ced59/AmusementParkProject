@@ -904,7 +904,8 @@ public sealed class SocialPublicationComposerServiceTests
             parkTargetResolver,
             standaloneAttractionTargetResolver,
             referenceTargetResolver,
-            contentTargetResolver);
+            contentTargetResolver,
+            new NewsSocialPublicationTargetResolver(new Features.News.FakeNewsArticleRepository()));
         Mock<ISocialPublicationService> effectivePublisher = publisher
             ?? new Mock<ISocialPublicationService>(MockBehavior.Strict);
         if (publisher is null)

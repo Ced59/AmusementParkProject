@@ -14,6 +14,14 @@ internal sealed record ResolvedSocialPublicationTarget(
     ImageCategory? ImageCategory,
     Park? Park)
 {
+    /// <summary>
+    /// Image directement rattachée à la cible (image principale d'un
+    /// article d'actualité) quand la cible n'est pas un propriétaire
+    /// d'images classique : c'est la seule image éligible au choix
+    /// pour la publication sociale.
+    /// </summary>
+    public string? DirectImageId { get; init; }
+
     public string LanguageCode
     {
         get
