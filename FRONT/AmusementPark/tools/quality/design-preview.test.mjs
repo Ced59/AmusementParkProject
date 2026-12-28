@@ -1865,3 +1865,223 @@ test('news (7.2.4): the news wire takes the v2 skin, list and article pages', ()
     assert.ok(!/^[.#\[]/.test(trimmed) || trimmed.startsWith('body.design-v2'), `unscoped selector in news section: ${trimmed}`);
   }
 });
+
+test('static pages (7.3.1): the last v1 pages take the v2 skin', () => {
+  // The version history, about, contact, privacy, methodology,
+  // not-found and language entry pages were in no migration lot's
+  // scope list: the shared pieces they are built on (surfaces,
+  // kickers, chips, buttons) were only repainted under the other
+  // lots' enumerated scopes, so these pages kept the v1 palette.
+  // The shared grammar of lots 7 and 8 now covers their roots too.
+  for (const root of ['version-history-page', 'about-page', 'contact-page', 'privacy-page']) {
+    assert.match(designStyles, new RegExp(`body\\.design-v2 \\.${root} \\.app-surface\\s*[,{]`));
+    assert.match(designStyles, new RegExp(`body\\.design-v2 \\.${root} \\.app-surface--hero\\s*[,{]`));
+    assert.match(designStyles, new RegExp(`body\\.design-v2 \\.${root} \\.app-kicker\\s*[,{]`));
+    assert.match(designStyles, new RegExp(`body\\.design-v2 \\.${root} \\.app-chip--rose,`));
+    assert.match(designStyles, new RegExp(`body\\.design-v2 \\.${root} \\.app-button--primary,`));
+  }
+  assert.match(designStyles, /body\.design-v2 \.privacy-page \.app-surface \{\s*border: 2px solid var\(--v2-line\);\s*border-radius: var\(--v2-radius-lg\);\s*background: var\(--v2-surface\);/);
+  assert.match(designStyles, /body\.design-v2 \.privacy-page \.app-surface--hero \{\s*border-top: 4px solid var\(--v2-sun\);/);
+
+  // Version history: level hues follow the v2 palette and the
+  // headings take the display face.
+  assert.match(designStyles, /body\.design-v2 \.version-history-page \.version-entry--major \{\s*--version-level-color: var\(--v2-coral\);/);
+  assert.match(designStyles, /body\.design-v2 \.version-history-page \.version-entry--minor \{\s*--version-level-color: var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.version-history-page \.version-entry--patch \{\s*--version-level-color: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.version-history-page \.version-history-hero h1 \{\s*color: var\(--v2-text\);\s*font-family: var\(--v2-font-display\);/);
+  assert.match(designStyles, /body\.design-v2 \.version-history-page \.version-entry__marker \{\s*border-color: var\(--v2-bg\);/);
+
+  // About: title in the display face, step hues remapped.
+  assert.match(designStyles, /body\.design-v2 \.about-page \.about-hero__title \{\s*color: var\(--v2-text\);\s*font-family: var\(--v2-font-display\);/);
+  assert.match(designStyles, /body\.design-v2 \.about-page \.about-step-card--lime \{\s*--about-step-color: var\(--v2-sun\);/);
+
+  // Contact: the form keeps a coral rule, the field follows v2.
+  assert.match(designStyles, /body\.design-v2 \.contact-page \.contact-form \{\s*border-color: var\(--v2-line\);\s*border-top: 4px solid var\(--v2-coral\);/);
+  assert.match(designStyles, /body\.design-v2 \.contact-page \.contact-form textarea \{\s*border-color: var\(--v2-line\);/);
+
+  // Privacy: card icons on sun discs.
+  assert.match(designStyles, /body\.design-v2 \.privacy-page \.privacy-card__icon \{\s*border-radius: var\(--v2-radius-md\);\s*background: var\(--v2-sun\);/);
+
+  // Methodology: cards on the v2 surface, sun top rule.
+  assert.match(designStyles, /body\.design-v2 \.methodology-page \{\s*border-top-color: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.methodology-page \.methodology-card,\s*body\.design-v2 \.methodology-page \.methodology-section,/);
+
+  // Not found: ticket card and sun primary action.
+  assert.match(designStyles, /body\.design-v2 \.not-found-page__content \{\s*border-color: var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.not-found-page__primary \{\s*background: var\(--v2-sun\);/);
+
+  // Language entry: night backdrop and ticket panel.
+  assert.match(designStyles, /body\.design-v2 \.language-entry \{\s*background: var\(--v2-bg\);/);
+  assert.match(designStyles, /body\.design-v2 \.language-entry__panel \{\s*border-color: var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.language-entry__playground-mark \{\s*border-color: transparent;/);
+
+  // Negative controls: the section stays inside the v2 scope, uses
+  // no gradient or backdrop filter, and every radius in it comes
+  // from the --v2-radius-* tokens.
+  const section = designStyles.slice(designStyles.indexOf('// --- Static pages (7.3.1)'));
+  assert.ok(section.length > 1000);
+  assert.doesNotMatch(section, /gradient|backdrop-filter/);
+  for (const match of section.matchAll(/border-radius: ([^;]+);/g)) {
+    assert.match(match[1], /^var\(--v2-radius-(sm|md|lg|xl|pill)\)$/, `non-token radius in static pages section: ${match[1]}`);
+  }
+  for (const line of section.split('\n')) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith('body.design-v2') || trimmed === '' || trimmed.startsWith('//') || trimmed.startsWith('}') || !trimmed.includes('{')) {
+      continue;
+    }
+    assert.ok(!/^[.#\[]/.test(trimmed) || trimmed.startsWith('body.design-v2'), `unscoped selector in static pages section: ${trimmed}`);
+  }
+});
+
+test('design coverage inventory: every routed page root is pinned to a v2 coverage anchor', () => {
+  // The 7.2.4 and 7.3.1 omissions shared one cause: a routed page
+  // whose root class appears in no v2 scope renders the v1 palette,
+  // and nothing failed. This inventory pins every routed page
+  // component to the v2 rule that covers it. Adding a routed page
+  // without adding its row here fails this test; a page may only
+  // sit in the known-uncovered list with a named reason, never
+  // silently.
+  const routesSource = readFileSync(resolve(frontRoot, 'src/app/app.routes.ts'), 'utf8');
+  const profileRoutesSource = readFileSync(resolve(frontRoot, 'src/app/features/profile/profile-routing.module.ts'), 'utf8');
+
+  const covered = [
+    // Public shells and account layout.
+    ['public-app-layout.component', /body\.design-v2 \.app-public-layout/],
+    ['account-layout.component', /body\.design-v2 \.app-account-layout/],
+    ['admin-app-layout.component', /body\.design-v2 \.app-admin-layout/],
+    // Auth pages (lot 8, painted through the shared form card).
+    ['confirm-account-page.component', /body\.design-v2 \.auth-form-card/],
+    ['forgot-password-page.component', /body\.design-v2 \.auth-form-card/],
+    ['reset-password-page.component', /body\.design-v2 \.auth-form-card/],
+    // Public pages, lots 1-8.
+    ['language-entry-page.component', /body\.design-v2 \.language-entry \{/],
+    ['home.component', /body\.design-v2 \.home-page/],
+    ['park-list-page.component', /body\.design-v2 \.parks-page/],
+    ['park-fit-start-page.component', /body\.design-v2 \.park-fit-page/],
+    ['park-fit-results-page.component', /body\.design-v2 \.park-fit-results/],
+    ['park-fit-comparison-page.component', /body\.design-v2 \.park-fit-comparison/],
+    ['trip-invitation-preview-page.component', /body\.design-v2 \.invitation-page/],
+    ['public-sitemap-page.component', /body\.design-v2 \.sitemap-page/],
+    ['technical-pages-page.component', /body\.design-v2 \.technical-index/],
+    ['technical-page-detail-page.component', /body\.design-v2 \.technical-detail/],
+    ['manufacturers-page.component', /body\.design-v2 \.manufacturers-page/],
+    ['shared-user-rankings-page.component', /body\.design-v2 \.shared-user-rankings/],
+    ['rankings-page.component', /body\.design-v2 \.rankings-page/],
+    ['shared-visit-recap-page.component', /body\.design-v2 \.shared-visit/],
+    ['shared-year-recap-page.component', /body\.design-v2 \.shared-year/],
+    ['shared-passport-profile-page.component', /body\.design-v2 \.shared-passport/],
+    ['shared-profile-comparison-page.component', /body\.design-v2 \.profile-comparison/],
+    ['passport-anonymous-drafts-page.component', /body\.design-v2 \.anonymous-passport/],
+    ['passport-anonymous-draft-editor-page.component', /body\.design-v2 \.anonymous-editor/],
+    ['historical-lineage-page.component', /body\.design-v2 \.historical-lineage-page/],
+    ['park-reference-detail-page.component', /body\.design-v2 \.park-reference-detail/],
+    ['history-timeline-page.component', /body\.design-v2 \.history-page/],
+    ['history-article-page.component', /body\.design-v2 \.history-article/],
+    ['standalone-attraction-detail-page.component', /body\.design-v2 \.standalone-attraction-page/],
+    ['park-history-timeline-page.component', /body\.design-v2 \.park-history-page/],
+    ['park-history-comparison-page.component', /body\.design-v2 \.park-history-page/],
+    ['park-historical-snapshot-page.component', /body\.design-v2 \.park-history-page/],
+    ['park-detail-page.component', /body\.design-v2 \.park-detail/],
+    ['park-images-page.component', /body\.design-v2 \.park-images/],
+    ['park-videos-page.component', /body\.design-v2 app-park-videos-page/],
+    ['park-video-page.component', /body\.design-v2 app-park-video-page/],
+    ['park-map-page.component', /body\.design-v2 \.park-map/],
+    ['park-zones-page.component', /body\.design-v2 \.park-zones-page/],
+    ['park-zone-page.component', /body\.design-v2 \.park-zone-page/],
+    ['park-weather-page.component', /body\.design-v2 \.park-weather-page/],
+    ['park-opening-hours-page.component', /body\.design-v2 \.park-opening-hours-page/],
+    ['park-pricing-page.component', /body\.design-v2 \.park-pricing-page/],
+    ['comments-page.component', /body\.design-v2 \.comments-page/],
+    ['park-items-page.component', /body\.design-v2 \.park-items/],
+    ['park-item-detail-page.component', /body\.design-v2 \.park-item-detail/],
+    ['park-item-images-page.component', /body\.design-v2 \.park-item-subpage/],
+    ['park-item-videos-page.component', /body\.design-v2 \.park-item-subpage/],
+    ['park-item-video-page.component', /body\.design-v2 \.park-item-subpage/],
+    // News (7.2.4).
+    ['news-list-page.component', /body\.design-v2 \.news-list-page/],
+    ['news-article-page.component', /body\.design-v2 \.news-article/],
+    // Static pages (7.3.1).
+    ['about.component', /body\.design-v2 \.about-page/],
+    ['contact-page.component', /body\.design-v2 \.contact-page/],
+    ['version-history-page.component', /body\.design-v2 \.version-history-page/],
+    ['privacy-policy-page.component', /body\.design-v2 \.privacy-page/],
+    ['rating-methodology-page.component', /body\.design-v2 \.methodology-page/],
+    ['public-not-found-page.component', /body\.design-v2 \.not-found-page/],
+    // Profile module pages (lot 8, painted through the account layout scopes).
+    ['user-notifications-page.component', /body\.design-v2 \.app-account-layout/],
+    ['user-collections-page.component', /body\.design-v2 \.app-account-layout/],
+    ['park-fit-group-profiles-page.component', /body\.design-v2 \.app-account-layout/],
+    ['trip-activity-page.component', /body\.design-v2 \.app-account-layout/],
+    ['trip-export-page.component', /body\.design-v2 \.app-account-layout/],
+    ['trip-passport-transition-page.component', /body\.design-v2 \.app-account-layout/],
+    ['trip-program-coherence-page.component', /body\.design-v2 \.app-account-layout/],
+    ['trip-preference-summary-page.component', /body\.design-v2 \.app-account-layout/],
+    ['trip-preferences-page.component', /body\.design-v2 \.app-account-layout/],
+    ['trip-overview-page.component', /body\.design-v2 \.app-account-layout/],
+    ['trip-list-page.component', /body\.design-v2 \.app-account-layout/],
+    ['profile-comparison-invitation-page.component', /body\.design-v2 \.app-account-layout/],
+    ['passport-profile-share-page.component', /body\.design-v2 \.app-account-layout/],
+    ['passport-historical-statistics-page.component', /body\.design-v2 \.app-account-layout/],
+    ['passport-global-statistics-page.component', /body\.design-v2 \.app-account-layout/],
+    ['passport-statistics-page.component', /body\.design-v2 \.app-account-layout/],
+    ['passport-visits-overview-page.component', /body\.design-v2 \.app-account-layout/],
+    ['passport-visit-editor-page.component', /body\.design-v2 \.app-account-layout/],
+    ['profile-page.component', /body\.design-v2 \.app-account-layout/],
+    // Admin pages (lot 11, painted through the shell variable bridge
+    // and the shared admin surfaces).
+    ['admin-dashboard.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-standalone-attractions.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-park-graph-upserts.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-bulk-park-graph-upserts.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-history-diagnostics.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-history-workbench.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-history.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-live-operations.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-live-target-mappings.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-audit-logs.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-seo-sitemaps.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-park-weather.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-contact-grievances.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-social-share-stats.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-product-quality.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-passport-beta.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-park-fit-data-quality.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-park-fit-pilot.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-social-publishing.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-rating-ranking.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-share-moderation.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-factual-events.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-watch-pilot.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-trip-pilot.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-technical-stats.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-videos.component', /body\.design-v2 \.admin-shell \{/],
+  ];
+
+  // Known uncovered, with the reason named: these admin pages paint
+  // their own surfaces straight from the v1 tokens (--app-*,
+  // --font-heading) and sit outside the lot 11 bridge. Tracked for a
+  // separate admin arbitration; they must not grow silently.
+  const knownUncovered = [
+    'admin-news.component',
+    'admin-news-editor.component',
+    'admin-field-mode.component',
+  ];
+
+  for (const [component, anchor] of covered) {
+    assert.match(designStyles, anchor, `${component}: its v2 coverage anchor is missing from _design-v2.scss`);
+  }
+
+  const routedComponents = new Set();
+  for (const source of [routesSource, profileRoutesSource]) {
+    for (const match of source.matchAll(/import\('([^']+)'\)/g)) {
+      const base = match[1].split('/').pop();
+      if (base.endsWith('.component')) {
+        routedComponents.add(base);
+      }
+    }
+  }
+  const pinned = new Set([...covered.map(([component]) => component), ...knownUncovered]);
+  for (const component of routedComponents) {
+    assert.ok(pinned.has(component), `routed page ${component} is missing from the design coverage inventory`);
+  }
+});

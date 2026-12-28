@@ -13972,3 +13972,790 @@ body.design-v2 .news-list-page .app-page-state p,
 body.design-v2 app-news-article-page .app-page-state p {
   color: var(--v2-text-muted);
 }
+
+// --- Static pages (7.3.1): the last v1 pages take the v2 skin -----------
+//
+// The migration closed at lot 11 without ever scoping these pages:
+// the version history, about, contact, privacy, the ratings
+// methodology, the not-found page and the language entry were in no
+// lot's scope list, and the shared pieces they are built on (the
+// appUiSurface family, kickers, chips, buttons) were only ever
+// repainted under the enumerated scopes of the other lots. They kept
+// rendering the v1 palette (green-black surfaces, rose/lime accents,
+// Arial headings) on the v2 page background. This section paints the
+// whole family with the treatments of lots 7 and 8, scoped by the
+// page roots. Radii come from the --v2-radius-* tokens only.
+
+// Shared surfaces on the static pages: the lot 8 surface grammar.
+body.design-v2 .version-history-page .app-surface,
+body.design-v2 .about-page .app-surface,
+body.design-v2 .contact-page .app-surface,
+body.design-v2 .privacy-page .app-surface {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .version-history-page .app-surface--hero,
+body.design-v2 .about-page .app-surface--hero,
+body.design-v2 .contact-page .app-surface--hero,
+body.design-v2 .privacy-page .app-surface--hero {
+  border-top: 4px solid var(--v2-sun);
+  background: var(--v2-surface);
+}
+
+// Kickers on the static pages: the sun sticker of the earlier lots,
+// sky stays sky, rose turns coral, soft and ghost sit on surface-2.
+body.design-v2 .version-history-page .app-kicker,
+body.design-v2 .about-page .app-kicker,
+body.design-v2 .contact-page .app-kicker,
+body.design-v2 .privacy-page .app-kicker {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transform: rotate(-1.5deg);
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .version-history-page .app-kicker--sky,
+body.design-v2 .about-page .app-kicker--sky,
+body.design-v2 .contact-page .app-kicker--sky,
+body.design-v2 .privacy-page .app-kicker--sky {
+  background: var(--v2-sky);
+  color: var(--v2-night);
+}
+
+body.design-v2 .version-history-page .app-kicker--rose,
+body.design-v2 .about-page .app-kicker--rose,
+body.design-v2 .contact-page .app-kicker--rose,
+body.design-v2 .privacy-page .app-kicker--rose {
+  background: var(--v2-coral);
+  color: var(--v2-on-coral);
+}
+
+body.design-v2 .version-history-page .app-kicker--soft,
+body.design-v2 .about-page .app-kicker--soft,
+body.design-v2 .contact-page .app-kicker--soft,
+body.design-v2 .privacy-page .app-kicker--soft,
+body.design-v2 .version-history-page .app-kicker--ghost,
+body.design-v2 .about-page .app-kicker--ghost,
+body.design-v2 .contact-page .app-kicker--ghost,
+body.design-v2 .privacy-page .app-kicker--ghost {
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  transform: none;
+  box-shadow: none;
+}
+
+// Chips on the static pages: the lot 8 pairs (sun for the warm tones,
+// sky for sky, coral for rose and purple).
+body.design-v2 .version-history-page .app-chip,
+body.design-v2 .about-page .app-chip,
+body.design-v2 .contact-page .app-chip,
+body.design-v2 .privacy-page .app-chip {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 500;
+}
+
+body.design-v2 .version-history-page .app-chip--lime,
+body.design-v2 .about-page .app-chip--lime,
+body.design-v2 .contact-page .app-chip--lime,
+body.design-v2 .privacy-page .app-chip--lime,
+body.design-v2 .version-history-page .app-chip--primary,
+body.design-v2 .about-page .app-chip--primary,
+body.design-v2 .contact-page .app-chip--primary,
+body.design-v2 .privacy-page .app-chip--primary,
+body.design-v2 .version-history-page .app-chip--gold,
+body.design-v2 .about-page .app-chip--gold,
+body.design-v2 .contact-page .app-chip--gold,
+body.design-v2 .privacy-page .app-chip--gold {
+  border-color: transparent;
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .version-history-page .app-chip--sky,
+body.design-v2 .about-page .app-chip--sky,
+body.design-v2 .contact-page .app-chip--sky,
+body.design-v2 .privacy-page .app-chip--sky {
+  border-color: transparent;
+  background: var(--v2-sky);
+  color: var(--v2-night);
+}
+
+body.design-v2 .version-history-page .app-chip--rose,
+body.design-v2 .about-page .app-chip--rose,
+body.design-v2 .contact-page .app-chip--rose,
+body.design-v2 .privacy-page .app-chip--rose,
+body.design-v2 .version-history-page .app-chip--purple,
+body.design-v2 .about-page .app-chip--purple,
+body.design-v2 .contact-page .app-chip--purple,
+body.design-v2 .privacy-page .app-chip--purple {
+  border-color: transparent;
+  background: var(--v2-coral);
+  color: var(--v2-on-coral);
+}
+
+// Buttons on the static pages: the lot 7 ticket treatment.
+body.design-v2 .version-history-page .app-button--primary,
+body.design-v2 .about-page .app-button--primary,
+body.design-v2 .contact-page .app-button--primary,
+body.design-v2 .privacy-page .app-button--primary,
+body.design-v2 .methodology-page .app-button--primary {
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .version-history-page .app-button--ghost,
+body.design-v2 .about-page .app-button--ghost,
+body.design-v2 .contact-page .app-button--ghost,
+body.design-v2 .privacy-page .app-button--ghost,
+body.design-v2 .methodology-page .app-button--ghost {
+  border: 2px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  background: transparent;
+  color: var(--v2-text);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+body.design-v2 .version-history-page .app-button--soft,
+body.design-v2 .about-page .app-button--soft,
+body.design-v2 .contact-page .app-button--soft,
+body.design-v2 .privacy-page .app-button--soft,
+body.design-v2 .methodology-page .app-button--soft {
+  border: 2px solid transparent;
+  border-radius: var(--v2-radius-pill);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+// Section headers on the static pages: poster titles, muted subtitles.
+body.design-v2 .version-history-page .app-section-header__title,
+body.design-v2 .about-page .app-section-header__title,
+body.design-v2 .contact-page .app-section-header__title,
+body.design-v2 .privacy-page .app-section-header__title,
+body.design-v2 .methodology-page .app-section-header__title {
+  font-family: var(--v2-font-display);
+  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.08;
+  color: var(--v2-text);
+}
+
+body.design-v2 .version-history-page .app-section-header__subtitle,
+body.design-v2 .about-page .app-section-header__subtitle,
+body.design-v2 .contact-page .app-section-header__subtitle,
+body.design-v2 .privacy-page .app-section-header__subtitle,
+body.design-v2 .methodology-page .app-section-header__subtitle {
+  color: var(--v2-text-muted);
+}
+
+// --- Version history: level hues follow the v2 palette (major coral,
+// minor sky, patch sun); the rail, the markers and the expand toggles
+// follow from the level variable.
+body.design-v2 .version-history-page .version-history-hero h1 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .version-history-page .version-history-hero p {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .version-history-page .version-history-timeline::before {
+  background: var(--v2-line);
+}
+
+body.design-v2 .version-history-page .version-entry--major {
+  --version-level-color: var(--v2-coral);
+}
+
+body.design-v2 .version-history-page .version-entry--minor {
+  --version-level-color: var(--v2-sky);
+}
+
+body.design-v2 .version-history-page .version-entry--patch {
+  --version-level-color: var(--v2-sun);
+}
+
+body.design-v2 .version-history-page .version-entry strong {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .version-history-page .version-entry time,
+body.design-v2 .version-history-page .version-entry p {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .version-history-page .version-entry__toggle {
+  border-color: color-mix(in srgb, var(--version-level-color, var(--v2-sun)) 36%, var(--v2-line));
+  background: color-mix(in srgb, var(--version-level-color, var(--v2-sun)) 12%, var(--v2-surface));
+  color: var(--v2-text);
+}
+
+body.design-v2 .version-history-page .version-entry__toggle:hover,
+body.design-v2 .version-history-page .version-entry__toggle:focus-visible {
+  border-color: var(--version-level-color, var(--v2-sun));
+}
+
+body.design-v2 .version-history-page .version-history-loading {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .version-history-page .version-entry__marker {
+  border-color: var(--v2-bg);
+}
+
+// --- About: the hero takes the sun rule, the ride illustration and
+// the ticket are repainted with the v2 hues (orange turns coral,
+// lime turns sun, sky stays sky, gold turns sun).
+body.design-v2 .about-page .about-hero__title {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .about-page .about-hero__lead,
+body.design-v2 .about-page .about-section-heading p,
+body.design-v2 .about-page .about-compass__intro p,
+body.design-v2 .about-page .about-final-cta p {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .about-page .about-hero::before {
+  border-color: color-mix(in srgb, var(--v2-sun) 22%, transparent);
+  box-shadow:
+    0 0 0 3.5rem color-mix(in srgb, var(--v2-sky) 4%, transparent),
+    0 0 0 7rem color-mix(in srgb, var(--v2-coral) 3%, transparent);
+}
+
+body.design-v2 .about-page .about-ride::before {
+  background: color-mix(in srgb, var(--v2-coral) 10%, var(--v2-surface-2));
+}
+
+body.design-v2 .about-page .about-ride__track {
+  border-color: color-mix(in srgb, var(--v2-sun) 66%, transparent);
+}
+
+body.design-v2 .about-page .about-ride__track::after {
+  border-color: var(--v2-surface);
+  background: var(--v2-sun);
+  box-shadow: 0 0 0 0.45rem color-mix(in srgb, var(--v2-sun) 20%, transparent);
+}
+
+body.design-v2 .about-page .about-ticket {
+  border-color: color-mix(in srgb, var(--v2-coral) 48%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .about-page .about-ticket::after {
+  border-color: color-mix(in srgb, var(--v2-text-muted) 30%, transparent);
+  border-radius: var(--v2-radius-sm);
+}
+
+body.design-v2 .about-page .about-ticket__eyebrow {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .about-page .about-ticket strong {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .about-page .about-ticket__meta span {
+  background: color-mix(in srgb, var(--v2-surface) 78%, transparent);
+  color: var(--v2-text);
+}
+
+body.design-v2 .about-page .about-ticket__meta i {
+  color: var(--v2-sky);
+}
+
+body.design-v2 .about-page .about-ride__pin {
+  border-color: var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .about-page .about-ride__pin--map {
+  color: var(--v2-sky);
+}
+
+body.design-v2 .about-page .about-ride__pin--star {
+  color: var(--v2-sun);
+}
+
+body.design-v2 .about-page .about-ride__pin--camera {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .about-page .about-highlights {
+  border-top-color: var(--v2-line);
+  border-bottom-color: var(--v2-line);
+}
+
+body.design-v2 .about-page .about-highlights span {
+  color: var(--v2-text);
+}
+
+body.design-v2 .about-page .about-hero .about-highlights span + span {
+  border-left-color: var(--v2-line);
+
+  @media (max-width: 760px) {
+    border-top-color: var(--v2-line);
+  }
+}
+
+body.design-v2 .about-page .about-highlights i {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .about-page .about-section-heading h2,
+body.design-v2 .about-page .about-compass__intro h2,
+body.design-v2 .about-page .about-final-cta h2 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .about-page .about-step-card {
+  --about-step-color: var(--v2-coral);
+  border-color: color-mix(in srgb, var(--about-step-color) 30%, var(--v2-line));
+}
+
+body.design-v2 .about-page .about-step-card:hover {
+  border-color: color-mix(in srgb, var(--about-step-color) 62%, var(--v2-line));
+}
+
+body.design-v2 .about-page .about-step-card--sky {
+  --about-step-color: var(--v2-sky);
+}
+
+body.design-v2 .about-page .about-step-card--lime {
+  --about-step-color: var(--v2-sun);
+}
+
+body.design-v2 .about-page .about-step-card__number {
+  font-family: var(--v2-font-display);
+}
+
+body.design-v2 .about-page .about-step-card > i {
+  border-radius: var(--v2-radius-md);
+}
+
+body.design-v2 .about-page .about-step-card h3 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .about-page .about-step-card p {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .about-page .about-compass::after {
+  background: color-mix(in srgb, var(--v2-sky) 8%, transparent);
+}
+
+body.design-v2 .about-page .about-compass__points article {
+  border-color: var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-surface-2) 72%, transparent);
+}
+
+body.design-v2 .about-page .about-compass__points i {
+  color: var(--v2-coral);
+  background: color-mix(in srgb, var(--v2-coral) 10%, transparent);
+}
+
+body.design-v2 .about-page .about-compass__points strong {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .about-page .about-compass__points span {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .about-page .about-final-cta::before {
+  border-color: color-mix(in srgb, var(--v2-coral) 8%, transparent);
+}
+
+
+
+// --- Contact: the form keeps its coral rule (the v1 rose, mapped),
+// the field follows the v2 form grammar, states take coral and sun.
+body.design-v2 .contact-page .contact-hero h1,
+body.design-v2 .contact-page .contact-form h2,
+body.design-v2 .contact-page .contact-email h2,
+body.design-v2 .contact-page .contact-privacy h2 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .contact-page .contact-hero p,
+body.design-v2 .contact-page .contact-form p,
+body.design-v2 .contact-page .contact-email p,
+body.design-v2 .contact-page .contact-privacy p,
+body.design-v2 .contact-page .contact-privacy li {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .contact-page .contact-form {
+  border-color: var(--v2-line);
+  border-top: 4px solid var(--v2-coral);
+}
+
+body.design-v2 .contact-page .contact-form::before {
+  background: var(--v2-coral);
+}
+
+body.design-v2 .contact-page .contact-email a {
+  color: var(--v2-sky);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .contact-page .contact-form__field span {
+  color: var(--v2-text);
+}
+
+body.design-v2 .contact-page .contact-form textarea {
+  border-color: var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+  box-shadow: none;
+}
+
+body.design-v2 .contact-page .contact-form textarea:focus {
+  border-color: var(--v2-sky);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--v2-sky) 24%, transparent);
+}
+
+body.design-v2 .contact-page .contact-form__meta {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .contact-page .contact-form__error,
+body.design-v2 .contact-page .contact-form__success {
+  border-radius: var(--v2-radius-lg);
+}
+
+body.design-v2 .contact-page .contact-form__error {
+  border-color: color-mix(in srgb, var(--v2-coral) 42%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-coral) 10%, transparent);
+  color: var(--v2-coral);
+}
+
+body.design-v2 .contact-page .contact-form__success {
+  border-color: color-mix(in srgb, var(--v2-sun) 42%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-sun) 10%, transparent);
+  color: var(--v2-text);
+}
+
+body.design-v2 .contact-page .contact-privacy li::before {
+  color: var(--v2-sun);
+}
+
+// --- Privacy: card icons on sun discs, headings in the display face.
+body.design-v2 .privacy-page .privacy-hero__title {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .privacy-page .privacy-hero__lead {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .privacy-page .privacy-consent h2 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .privacy-page .privacy-consent p,
+body.design-v2 .privacy-page .privacy-card p,
+body.design-v2 .privacy-page .privacy-update p {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .privacy-page .privacy-consent .privacy-consent__status strong {
+  color: var(--v2-text);
+}
+
+body.design-v2 .privacy-page .privacy-card__icon {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .privacy-page .privacy-card h2 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+// --- Methodology: cards on the v2 surface, the primary accent turns
+// sun, links stay sky, the error state takes coral.
+body.design-v2 .methodology-page {
+  border-top-color: var(--v2-sun);
+}
+
+body.design-v2 .methodology-page .methodology-breadcrumb {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .methodology-page .methodology-breadcrumb a,
+body.design-v2 .methodology-page .methodology-version a,
+body.design-v2 .methodology-page .methodology-history a {
+  color: var(--v2-sky);
+}
+
+body.design-v2 .methodology-page .methodology-intro {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .methodology-page .methodology-version {
+  border-color: var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .methodology-page .methodology-version__badge {
+  border-radius: var(--v2-radius-pill);
+  background: color-mix(in srgb, var(--v2-sun) 14%, transparent);
+  color: var(--v2-text);
+}
+
+body.design-v2 .methodology-page .methodology-card,
+body.design-v2 .methodology-page .methodology-section,
+body.design-v2 .methodology-page .methodology-report,
+body.design-v2 .methodology-page .methodology-state {
+  border-color: var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+  color: var(--v2-text);
+}
+
+body.design-v2 .methodology-page .methodology-card h2,
+body.design-v2 .methodology-page .methodology-section h2,
+body.design-v2 .methodology-page .methodology-report h2,
+body.design-v2 .methodology-page .methodology-state h2 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .methodology-page .methodology-card p,
+body.design-v2 .methodology-page .methodology-section p,
+body.design-v2 .methodology-page .methodology-report p,
+body.design-v2 .methodology-page .methodology-state p {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .methodology-page .methodology-section--accent {
+  border-color: color-mix(in srgb, var(--v2-sun) 42%, var(--v2-line));
+  border-left-color: var(--v2-sun);
+  background: color-mix(in srgb, var(--v2-sun) 8%, var(--v2-surface));
+}
+
+body.design-v2 .methodology-page .methodology-formula {
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .methodology-page .methodology-table-wrap {
+  border-radius: var(--v2-radius-md);
+}
+
+body.design-v2 .methodology-page th,
+body.design-v2 .methodology-page td {
+  border-bottom-color: var(--v2-line);
+}
+
+body.design-v2 .methodology-page thead th {
+  background: color-mix(in srgb, var(--v2-sun) 9%, var(--v2-surface));
+}
+
+body.design-v2 .methodology-page tbody th i {
+  color: var(--v2-sun);
+}
+
+body.design-v2 .methodology-page .methodology-note--active {
+  border-left-color: var(--v2-sun);
+  border-radius: var(--v2-radius-sm);
+  background: color-mix(in srgb, var(--v2-sun) 7%, transparent);
+}
+
+body.design-v2 .methodology-page .methodology-note--active i {
+  color: var(--v2-sun);
+}
+
+body.design-v2 .methodology-page .methodology-history li {
+  border-left-color: var(--v2-line);
+  background: color-mix(in srgb, var(--v2-surface-2) 55%, transparent);
+  color: var(--v2-text);
+}
+
+body.design-v2 .methodology-page .methodology-history__item--selected {
+  border-left-color: var(--v2-sun) !important;
+}
+
+body.design-v2 .methodology-page .methodology-history dt {
+  color: var(--v2-text);
+}
+
+body.design-v2 .methodology-page .methodology-history dd {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .methodology-page .methodology-state--error {
+  border-color: color-mix(in srgb, var(--v2-coral) 45%, var(--v2-line));
+}
+
+// --- Not found: the v1 card becomes a ticket card, the lime primary
+// action becomes the sun ticket button.
+body.design-v2 .not-found-page__content {
+  border-color: var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .not-found-page__eyebrow {
+  color: var(--v2-coral);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .not-found-page .not-found-page__content h1 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .not-found-page .not-found-page__content p:not(.not-found-page__eyebrow) {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .not-found-page__primary {
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+  box-shadow: var(--v2-shadow-hard);
+}
+
+body.design-v2 .not-found-page__secondary {
+  border: 2px solid var(--v2-line);
+  background: transparent;
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+// --- Language entry: the front door takes the v2 skin too (night
+// backdrop, ticket panel, sun mark, surface choices).
+body.design-v2 .language-entry {
+  background: var(--v2-bg);
+}
+
+body.design-v2 .language-entry__panel {
+  border-color: var(--v2-line);
+  border-top: 4px solid var(--v2-sun);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
+  color: var(--v2-text);
+}
+
+body.design-v2 .language-entry__playground-mark {
+  border-color: transparent;
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-sun);
+  color: var(--v2-on-sun);
+}
+
+body.design-v2 .language-entry__playground-mark span {
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .language-entry__eyebrow {
+  color: var(--v2-coral);
+}
+
+body.design-v2 .language-entry h1 {
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
+  font-weight: 600;
+}
+
+body.design-v2 .language-entry__lead {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .language-entry__choice {
+  border-color: var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
+}
+
+body.design-v2 .language-entry__choice:hover,
+body.design-v2 .language-entry__choice:focus-visible {
+  border-color: var(--v2-sun);
+  background: color-mix(in srgb, var(--v2-sun) 10%, var(--v2-surface));
+}
+
+body.design-v2 .language-entry__choice-copy strong {
+  color: var(--v2-text);
+}
+
+body.design-v2 .language-entry__choice-copy span {
+  color: var(--v2-text-muted);
+}
+
+body.design-v2 .language-entry__flag {
+  border-radius: var(--v2-radius-sm);
+}
+
+body.design-v2 .language-entry__arrow {
+  color: var(--v2-coral);
+}
