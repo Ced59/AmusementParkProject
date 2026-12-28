@@ -17,4 +17,5 @@ public enum ImageCategory
     VideoThumbnail = 7,
     StandaloneAttraction = 8,
     Comment = 9,
+    NewsArticle = 10,
 }

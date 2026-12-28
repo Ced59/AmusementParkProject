@@ -330,6 +330,7 @@ public sealed class UploadImageCommandHandler : ICommandHandler<UploadImageComma
             ImageCategory.Founder => "founder",
             ImageCategory.VideoThumbnail => "video_thumbnail",
             ImageCategory.Comment => "comment",
+            ImageCategory.NewsArticle => "news_article",
             _ => "image",
         };
     }

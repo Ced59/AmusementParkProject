@@ -30,6 +30,25 @@ public sealed class ImagesHttpMappersTests
     }
 
     [Fact]
+    public void ToHttp_WhenImageBelongsToNewsArticle_ShouldExposeNewsArticleOwnerAndCategory()
+    {
+        Image image = new Image
+        {
+            Id = "image-2",
+            Category = ImageCategory.NewsArticle,
+            OwnerType = ImageOwnerType.NewsArticle,
+            OwnerId = "article-1",
+        };
+
+        ImageDto dto = image.ToHttp();
+
+        Assert.Equal(ImageCategoryDto.NEWS_ARTICLE, dto.Category);
+        Assert.Equal(ImageOwnerTypeDto.NEWS_ARTICLE, dto.OwnerType);
+        Assert.Equal(ImageCategory.NewsArticle, dto.Category.ToDomain());
+        Assert.Equal(ImageOwnerType.NewsArticle, dto.OwnerType.ToDomain());
+    }
+
+    [Fact]
     public void TryParse_WhenLegacyAttractionImageValuesAreProvided_ShouldMapToParkItem()
     {
         bool categoryParsed = ImagesHttpMappers.TryParseImageCategoryDto("ATTRACTION", out ImageCategoryDto category);
