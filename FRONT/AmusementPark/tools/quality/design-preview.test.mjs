@@ -1816,3 +1816,52 @@ test('lot 11 (7.1.0): the last isDesignV2 branches of the public components are 
   assert.ok(hoursTemplate.includes("'parkOpeningHours.page.gaugeShort'"));
   assert.doesNotMatch(hoursTemplate, /shortOpening|standardOpening|longOpening/);
 });
+
+test('news (7.2.4): the news wire takes the v2 skin, list and article pages', () => {
+  // The news feature landed in 7.2.0, after the migration closed:
+  // its pages were styled with the v1 tokens only and no v2 rule
+  // covered them (zero news selectors before this fix). The hero and
+  // the reading card take the v2 surface, the display face and the
+  // token radii; the sun top rule replaces the v1 primary rule.
+  assert.match(designStyles, /body\.design-v2 \.news-article \.news-article__hero \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /border-top: 4px solid var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.news-article \.news-article__hero \{[^}]*border-radius: var\(--v2-radius-lg\);/);
+  assert.match(designStyles, /body\.design-v2 \.news-article h1 \{\s*color: var\(--v2-text\);\s*font-family: var\(--v2-font-display\);/);
+  assert.match(designStyles, /body\.design-v2 \.news-article \.news-article__content \{\s*border: 2px solid var\(--v2-line\);/);
+  assert.match(designStyles, /body\.design-v2 \.news-article \.news-article__content blockquote,\s*body\.design-v2 \.news-article \.news-article__factbox \{\s*border-color: var\(--v2-line\);/);
+
+  // Hero context chips: sky stays sky, gold reads as the sun.
+  assert.match(designStyles, /body\.design-v2 \.news-article \.news-article__context \.app-chip--sky \{\s*border-color: transparent;\s*background: var\(--v2-sky\);/);
+  assert.match(designStyles, /body\.design-v2 \.news-article \.news-article__context \.app-chip--gold \{\s*border-color: transparent;\s*background: var\(--v2-sun\);/);
+
+  // List page: panel, kicker sticker, ghost filters with the sun
+  // active filter, and the article cards as media tickets.
+  assert.match(designStyles, /body\.design-v2 \.news-list-page \.public-panel \{\s*background: var\(--v2-surface\);/);
+  assert.match(designStyles, /body\.design-v2 \.news-list-page \.app-kicker \{\s*border: 0;/);
+  assert.match(designStyles, /body\.design-v2 \.news-list-page \.news-list__filter--active \{\s*border-color: transparent;\s*background: var\(--v2-sun\);/);
+  assert.match(designStyles, /body\.design-v2 \.news-list-page \.ui-featured-park-card \{\s*background: var\(--v2-surface\);/);
+  assert.match(designStyles, /body\.design-v2 \.news-list-page \.ui-featured-park-card__name \{\s*font-family: var\(--v2-font-display\);/);
+
+  // Page states on both news pages: the dashed ticket notice (the
+  // article page state is scoped by its host element, the article
+  // root does not exist while the state shows).
+  assert.match(designStyles, /body\.design-v2 app-news-article-page \.app-page-state \.app-empty-state,/);
+  assert.match(designStyles, /body\.design-v2 \.news-list-page \.app-page-state \.app-empty-state,/);
+
+  // Negative controls: the news section stays inside the v2 scope,
+  // uses no gradient or backdrop filter, and every radius in it
+  // comes from the --v2-radius-* tokens.
+  const newsSection = designStyles.slice(designStyles.indexOf('// --- News (7.2.4)'));
+  assert.ok(newsSection.length > 1000);
+  assert.doesNotMatch(newsSection, /gradient|backdrop-filter/);
+  for (const match of newsSection.matchAll(/border-radius: ([^;]+);/g)) {
+    assert.match(match[1], /^var\(--v2-radius-(sm|md|lg|xl|pill)\)$/, `non-token radius in news section: ${match[1]}`);
+  }
+  for (const line of newsSection.split('\n')) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith('body.design-v2') || trimmed === '' || trimmed.startsWith('//') || trimmed.startsWith('}') || !trimmed.includes('{')) {
+      continue;
+    }
+    assert.ok(!/^[.#\[]/.test(trimmed) || trimmed.startsWith('body.design-v2'), `unscoped selector in news section: ${trimmed}`);
+  }
+});

@@ -1,6 +1,20 @@
 {
-  "version": "7.2.3",
+  "version": "7.2.4",
   "history": [
+    {
+      "version": "7.2.4",
+      "releasedAt": "2026-12-28",
+      "labels": {
+        "fr": "Les pages d’actualités adoptent le nouveau design du site, comme toutes les autres pages",
+        "en": "The news pages now use the site's new design, like every other page",
+        "de": "Die Nachrichtenseiten übernehmen das neue Design der Website, wie alle anderen Seiten",
+        "nl": "De nieuwspagina's nemen het nieuwe ontwerp van de site over, net als alle andere pagina's",
+        "it": "Le pagine delle notizie adottano il nuovo design del sito, come tutte le altre pagine",
+        "es": "Las páginas de noticias adoptan el nuevo diseño del sitio, como todas las demás páginas",
+        "pl": "Strony aktualności przejmują nowy wygląd serwisu, tak jak wszystkie pozostałe strony",
+        "pt": "As páginas de notícias adotam o novo design do site, como todas as outras páginas"
+      }
+    },
     {
       "version": "7.2.3",
       "releasedAt": "2026-12-28",
