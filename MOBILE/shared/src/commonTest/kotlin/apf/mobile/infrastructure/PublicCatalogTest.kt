@@ -459,6 +459,22 @@ class PublicCatalogTest {
         } finally { c.close() }
     }
 
+    @Test fun openingHoursTrustsTheServerBoundsWhenEveryWindowIsEmpty() = runTest {
+        // The published season is older than even the widened window, so
+        // no day ever comes back — but the response still carries the
+        // bounds of the whole schedule (Codex review): the park HAS
+        // published hours, its season is simply over.
+        val near = """{"parkId":"park-1","timeZoneId":"Europe/Paris","fromDate":"2026-12-27","toDate":"2027-01-25","firstDate":"2025-04-05","lastDate":"2025-11-02","days":[],"weeklyRules":[]}"""
+        val wide = """{"parkId":"park-1","timeZoneId":"Europe/Paris","fromDate":"2025-12-22","toDate":"2028-01-03","firstDate":"2025-04-05","lastDate":"2025-11-02","days":[],"weeklyRules":[]}"""
+        val c = twoWindowClient(near, wide)
+        try {
+            val hours = assertIs<CatalogResult.Data<apf.mobile.domain.ParkOpeningHours>>(
+                PublicCatalogRepository(c, base, todayUtc = { "2026-12-28" }).openingHours("park-1")).value
+            assertNull(hours.nextOpening)
+            assertTrue(hours.hasPublishedHours)
+        } finally { c.close() }
+    }
+
     @Test fun openingHoursStaysUnpublishedWhenNoHoursExistAtAll() = runTest {
         val empty = """{"parkId":"park-1","timeZoneId":"Europe/Paris","fromDate":"2026-12-27","toDate":"2027-01-25","days":[],"weeklyRules":[]}"""
         val c = twoWindowClient(empty, empty)

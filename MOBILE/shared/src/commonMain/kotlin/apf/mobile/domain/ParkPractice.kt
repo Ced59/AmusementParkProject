@@ -50,9 +50,11 @@ data class ParkOpeningHours(
      */
     val nextOpening: OpeningDay? = null,
     /**
-     * Whether the park has any published hours at all (a defined day in
-     * the widened consultation, past or future, or a weekly rule). The
-     * "no hours published" state is only honest when this is false.
+     * Whether the park has any published hours at all: the server's
+     * schedule bounds (first/last published date over the whole
+     * calendar) when present, else a defined day or a weekly rule in
+     * the consulted windows. The "no hours published" state is only
+     * honest when this is false.
      */
     val hasPublishedHours: Boolean = false,
 ) {

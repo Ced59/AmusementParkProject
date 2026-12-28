@@ -198,7 +198,12 @@ internal class PublicCatalogRepository(
             },
             days = mappedDays,
             weeklyRules = mappedRules,
-            hasPublishedHours = mappedDays.any { it.state != OpeningDayState.UNKNOWN } || mappedRules.isNotEmpty(),
+            // The server bounds describe the whole schedule, not the
+            // requested window: they separate "hours exist" from "never
+            // published" even when every published day is older than any
+            // window the client would ask for (Codex review).
+            hasPublishedHours = firstDate != null || lastDate != null ||
+                mappedDays.any { it.state != OpeningDayState.UNKNOWN } || mappedRules.isNotEmpty(),
         )
     }
 
@@ -434,7 +439,7 @@ internal class PublicCatalogRepository(
             timeZoneId = nearData.value.timeZoneId ?: wideData.value.timeZoneId,
             sourceUrl = nearData.value.sourceUrl ?: wideData.value.sourceUrl,
             nextOpening = nextOpening,
-            hasPublishedHours = wideData.value.hasPublishedHours,
+            hasPublishedHours = nearData.value.hasPublishedHours || wideData.value.hasPublishedHours,
         ))
     }
 
