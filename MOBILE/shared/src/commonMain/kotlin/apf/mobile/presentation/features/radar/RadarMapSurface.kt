@@ -15,7 +15,9 @@ import apf.mobile.presentation.features.downloads.PilotLocationStateHolder
  * surface is composed in the foreground, position kept in memory, never
  * stored or sent). iOS has no qualified MapLibre dependency yet and
  * reports [onUnavailable] explicitly, so the screen shows its list —
- * the same parks, the same actions — instead of an invented map.
+ * the same parks, the same actions — instead of an invented map. The
+ * location binding itself is separate ([RadarLocationBinding], screen
+ * level) so it survives the map/list choice.
  *
  * [useCenterRequests] is a counter: each increment asks the surface to
  * report its current camera centre once through [onMapCenter]. GPS

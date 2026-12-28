@@ -259,15 +259,41 @@ internal fun ApfShell(
     }
     fun radarCenterChosen(center: RadarCenter) {
         radar.useCenter(center)
+        if (center.source == RadarCenterSource.POSITION) {
+            // The GPS position is never persisted (IMP-024 guarantee,
+            // Codex review): the centre lives in the holder for this
+            // session only, and any previously persisted centre is
+            // cleared from the snapshot.
+            save(navigation.copy(
+                radarCenterLat = 0.0, radarCenterLon = 0.0,
+                radarCenterLabel = "", radarCenterSource = "",
+            ))
+        } else {
+            save(navigation.copy(
+                radarCenterLat = center.latitude, radarCenterLon = center.longitude,
+                radarCenterLabel = center.label,
+                radarCenterSource = when (center.source) {
+                    RadarCenterSource.PLACE -> "PLACE"
+                    RadarCenterSource.POSITION -> "POSITION"
+                    RadarCenterSource.MAP -> "MAP"
+                },
+            ))
+        }
+    }
+    fun openRadarPark(id: String) {
+        // A radar selection must work on a fresh installation too:
+        // normalized() only keeps a parkId when a catalogue page exists
+        // (page > 0), so the radar claims page 1 the way the deep-link
+        // flow does, instead of silently dropping the selection
+        // (Codex review).
+        session.resetDetail()
+        detailState.requestScrollToItem(0)
         save(navigation.copy(
-            radarCenterLat = center.latitude, radarCenterLon = center.longitude,
-            radarCenterLabel = center.label,
-            radarCenterSource = when (center.source) {
-                RadarCenterSource.PLACE -> "PLACE"
-                RadarCenterSource.POSITION -> "POSITION"
-                RadarCenterSource.MAP -> "MAP"
-            },
+            parkId = id, standaloneId = "", itemId = "",
+            page = if (navigation.page > 0) navigation.page else 1,
+            detailIndex = 0, detailOffset = 0, itemIndex = 0, itemOffset = 0,
         ))
+        session.requestReload()
     }
     fun radarRadiusChange(radiusKm: Int) {
         radar.useRadius(radiusKm)
@@ -332,11 +358,25 @@ internal fun ApfShell(
             }
         }
     }
-    // IMP-036: opening the radar loads its world points for the current
-    // place query (the holder reuses a completed load for the same
-    // query; the geo results load from the centre actions themselves).
+    // IMP-036: opening the radar — by the entry button or by a restored
+    // route after process death — first re-initializes the holder from
+    // the decoded snapshot (query, centre, radius, mode), then loads
+    // its world points for the current place query (the holder reuses
+    // a completed load for the same query; the geo results load from
+    // the centre actions themselves). restore() is guarded: an
+    // already-loaded result set is never reloaded (Codex review).
+    var radarRestored by remember { mutableStateOf(false) }
     LaunchedEffect(destination, navigation.radarOpen) {
-        if (destination == Destination.EXPLORE && navigation.radarOpen) radar.loadPoints()
+        if (destination == Destination.EXPLORE && navigation.radarOpen) {
+            if (!radarRestored) {
+                radarRestored = true
+                radar.restore(
+                    navigation.radarQuery, radarCenterOf(navigation), navigation.radarRadiusKm,
+                    if (navigation.radarMode == NavigationSnapshot.RADAR_MODE_LIST) RadarMode.LIST else RadarMode.MAP,
+                )
+            }
+            radar.loadPoints()
+        }
     }
 
     // IMP-037: the practical sections follow the loaded detail — pricing is
@@ -459,6 +499,7 @@ internal fun ApfShell(
                             onRadarCenterChosen = ::radarCenterChosen,
                             onRadarRadiusChange = ::radarRadiusChange,
                             onRadarModeChange = ::radarModeChange,
+                            onRadarOpenPark = ::openRadarPark,
                             onRadarLoadMore = { radar.loadMore() },
                             onRadarRetryResults = { radar.retryResults() },
                             onRadarRetryPoints = { radar.retryPoints() },

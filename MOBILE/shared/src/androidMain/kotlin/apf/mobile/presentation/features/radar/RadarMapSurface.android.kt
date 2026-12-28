@@ -1,9 +1,6 @@
 package apf.mobile.presentation.features.radar
 
-import android.Manifest
 import android.view.MotionEvent
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -25,7 +22,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -39,7 +35,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import apf.mobile.domain.ParkMapPoint
-import apf.mobile.presentation.features.downloads.PilotForegroundLocation
 import apf.mobile.presentation.features.downloads.PilotLocationStateHolder
 import apf.mobile.presentation.features.radar.RadarMapState.centerLatitude
 import apf.mobile.presentation.features.radar.RadarMapState.centerLongitude
@@ -61,10 +56,10 @@ import org.maplibre.android.style.sources.GeoJsonSource
  * Compose overlays projected from the live camera — the same overlay
  * technique as the pilot map (no glyph source exists for native text
  * layers). Clustering itself is pure common code ([RadarMapState]); the
- * surface only draws its result and reports taps. The foreground GPS is
- * the IMP-024 adapter and holder, reused as-is: permission solely on
- * the explicit locate tap, updates only while composed in the
- * foreground, position in memory only. */
+ * surface only draws its result and reports taps. The foreground GPS
+ * binding (IMP-024 adapter, permission, lifecycle) lives at screen
+ * level in [RadarLocationBinding]; the surface only renders the
+ * position from the shared holder and consumes centre requests. */
 @Composable
 internal actual fun RadarMapSurface(
     points: List<ParkMapPoint>,
@@ -118,44 +113,22 @@ internal actual fun RadarMapSurface(
         }
     }
 
-    // --- IMP-024 foreground location, reused: holder owns intent and
-    // state, the platform adapter owns providers and sensors.
-    val mapRef = remember { mutableStateOf<MapLibreMap?>(null) }
-    val location = remember(context, locationHolder) {
-        PilotForegroundLocation(context, locationHolder) { latitude, longitude ->
-            mapRef.value?.let { nativeMap ->
-                val zoom = maxOf(nativeMap.cameraPosition.zoom, 13.0)
-                nativeMap.animateCamera(
-                    CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), zoom))
+    // --- IMP-024 foreground location: the platform adapter and the
+    // permission launcher live in RadarLocationBinding (screen level,
+    // alive in list mode too). The surface only renders the position
+    // and consumes centre requests — emitted by the binding on the
+    // first fix of a locate, or by a "centre on me" action.
+    LaunchedEffect(locationHolder.centerRequests) {
+        if (locationHolder.consumeCenterRequest()) {
+            locationHolder.state.position?.let { position ->
+                map?.let { nativeMap ->
+                    val zoom = maxOf(nativeMap.cameraPosition.zoom, 13.0)
+                    nativeMap.animateCamera(
+                        CameraUpdateFactory.newLatLngZoom(
+                            LatLng(position.latitude, position.longitude), zoom))
+                }
             }
         }
-    }
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions(),
-    ) { grants -> location.onPermissionResult(grants) }
-
-    DisposableEffect(location) {
-        onDispose {
-            locationHolder.onSurfaceHidden()
-            location.stop()
-        }
-    }
-
-    LaunchedEffect(locationHolder.locateRequests) {
-        if (locationHolder.consumeLocateRequest()) {
-            location.requestLocate {
-                permissionLauncher.launch(
-                    arrayOf(
-                        Manifest.permission.ACCESS_FINE_LOCATION,
-                        Manifest.permission.ACCESS_COARSE_LOCATION,
-                    ),
-                )
-            }
-        }
-    }
-
-    LaunchedEffect(locationHolder.stopRequests) {
-        if (locationHolder.consumeStopRequest()) location.stop()
     }
 
     LaunchedEffect(useCenterRequests) {
@@ -216,9 +189,8 @@ internal actual fun RadarMapSurface(
                 Lifecycle.Event.ON_START -> if (!started) { view.onStart(); started = true }
                 Lifecycle.Event.ON_RESUME -> if (!resumed) {
                     view.onResume(); resumed = true
-                    if (locationHolder.desired) location.start()
                 }
-                Lifecycle.Event.ON_PAUSE -> { location.stop(); pause() }
+                Lifecycle.Event.ON_PAUSE -> pause()
                 Lifecycle.Event.ON_STOP -> stop()
                 Lifecycle.Event.ON_DESTROY -> destroy()
                 else -> Unit
@@ -289,7 +261,6 @@ internal actual fun RadarMapSurface(
                     }
                 }
                 map = nativeMap
-                mapRef.value = nativeMap
             }
         }
         onDispose {
@@ -454,24 +425,6 @@ internal actual fun RadarMapSurface(
                         .background(Color(0xFF2E7CD6), CircleShape)
                         .border(2.5.dp, Color.White, CircleShape),
                 )
-                val heading = location.headingDegrees
-                if (location.headingReliable && heading != null) {
-                    Text(
-                        "➤",
-                        color = Color(0xFF2E7CD6),
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier
-                            .offset {
-                                IntOffset(
-                                    point.x.roundToInt() - with(density) { 8.dp.roundToPx() },
-                                    point.y.roundToInt() - with(density) { 30.dp.roundToPx() },
-                                )
-                            }
-                            .rotate(
-                                (heading - nativeMap.cameraPosition.bearing - 90.0).toFloat()),
-                    )
-                }
             }
         }
     }

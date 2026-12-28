@@ -85,6 +85,9 @@ internal fun RadarScreen(
 
     val points = (state.points as? CatalogResult.Data)?.value.orEmpty()
     val resultsError = state.resultsError
+    // The location binding lives at screen level: a locate tap is
+    // handled in map mode, in list mode and after a map failure alike.
+    RadarLocationBinding(locationHolder)
     CatalogFrame(environment, version, listState) {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -242,7 +245,19 @@ internal fun RadarScreen(
                 ApfStatus(catalogMessage(resultsError), error = true)
                 ApfAction(stringResource(Res.string.retry), true, onRetryResults, primary = false)
             }
-            state.center == null -> Unit
+            state.center == null -> {
+                // No centre chosen yet: the loaded world points are the
+                // radar's content — in list mode (and on iOS, where the
+                // map always falls back) they render as selectable
+                // cards instead of disappearing (Codex review).
+                if (points.isNotEmpty()) {
+                    item { ApfStatusChip(stringResource(Res.string.radar_count, points.size)) }
+                    itemsIndexed(points, key = { _, point -> "point:" + point.id }) { index, point ->
+                        ParkCard(point.name, point.location, index, true,
+                            modifier = Modifier.testTag("radar:point:" + point.id)) { onOpenPark(point.id) }
+                    }
+                }
+            }
             state.results.isEmpty() && state.resultsPage > 0 -> item {
                 ApfStatus(stringResource(Res.string.radar_no_results, state.radiusKm))
             }
