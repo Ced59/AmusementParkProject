@@ -11,7 +11,9 @@ internal data class ParkDto(
     val city: String? = null,
     val countryCode: String? = null,
     val openingDate: String? = null,
-    val type: String? = null
+    val type: String? = null,
+    val status: String? = null,
+    val audienceClassification: String? = null
 )
 
 @Serializable
@@ -38,4 +40,46 @@ internal data class PageDto(
 internal data class DetailDto(
     val park: ParkDto,
     val stats: StatsDto? = null
+)
+
+@Serializable
+internal data class SearchHitDto(
+    val originalId: String?,
+    val category: String?,
+    val resourceType: String?,
+    val title: String?,
+    val subtitle: String? = null,
+    val description: String? = null,
+    val city: String? = null,
+    val countryCode: String? = null,
+    val logoImageId: String? = null,
+    val attractionCount: Int? = null,
+    val parkStatus: String? = null,
+    val parentParkId: String? = null,
+    val parentParkName: String? = null
+)
+
+@Serializable
+internal data class SearchPageDto(
+    val data: List<SearchHitDto>,
+    val pagination: PaginationDto? = null
+)
+
+@Serializable
+internal data class LocalizedTextDto(
+    val languageCode: String,
+    val value: String? = null
+)
+
+@Serializable
+internal data class StandaloneDto(
+    val id: String?,
+    val name: String?,
+    val isVisible: Boolean,
+    val type: String? = null,
+    val subtype: String? = null,
+    val city: String? = null,
+    val countryCode: String? = null,
+    val websiteUrl: String? = null,
+    val descriptions: List<LocalizedTextDto> = emptyList()
 )

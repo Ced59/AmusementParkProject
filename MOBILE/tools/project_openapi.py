@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 PUBLIC_PREFIX = "/api"  # FRONT/AmusementPark/server.ts strips this prefix before proxying.
-ROUTES = ("/parks", "/parks/{id}/detail-summary")
+ROUTES = ("/parks", "/parks/{id}/detail-summary", "/search", "/standalone-attractions/{id}")
 
 
 def references(value):

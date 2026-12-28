@@ -71,11 +71,17 @@ def response(document, route):
 def generate(document):
     page = response(document, "/api/parks")
     detail = response(document, "/api/parks/{id}/detail-summary")
+    search = response(document, "/api/search")
+    standalone = response(document, "/api/standalone-attractions/{id}")
     data = require_type(document, property_of(document, page, "data"), "array")
     list_park = data["items"]
     detail_park = property_of(document, detail, "park")
     pagination = property_of(document, page, "pagination")
     stats = property_of(document, detail, "stats")
+    search_data = require_type(document, property_of(document, search, "data"), "array")
+    search_hit = search_data["items"]
+    search_pagination = property_of(document, search, "pagination")
+    require_type(document, search_pagination, "object")
 
     park_fields = [
         ("id", "string", "String?"),
@@ -86,6 +92,39 @@ def generate(document):
         # Preserve date-time and enum wire values as strings; future enum values are legal.
         ("openingDate", "string", "String? = null"),
         ("type", "string", "String? = null"),
+        ("status", "string", "String? = null"),
+        ("audienceClassification", "string", "String? = null"),
+    ]
+    search_fields = [
+        ("originalId", "string", "String?"),
+        ("category", "string", "String?"),
+        ("resourceType", "string", "String?"),
+        ("title", "string", "String?"),
+        ("subtitle", "string", "String? = null"),
+        ("description", "string", "String? = null"),
+        ("city", "string", "String? = null"),
+        ("countryCode", "string", "String? = null"),
+        ("logoImageId", "string", "String? = null"),
+        ("attractionCount", "integer", "Int? = null"),
+        # Preserve the park status wire enum as a string; future values are legal.
+        ("parkStatus", "string", "String? = null"),
+        ("parentParkId", "string", "String? = null"),
+        ("parentParkName", "string", "String? = null"),
+    ]
+    standalone_fields = [
+        ("id", "string", "String?"),
+        ("name", "string", "String?"),
+        ("isVisible", "boolean", "Boolean"),
+        # Preserve the park item type wire enum as a string; future values are legal.
+        ("type", "string", "String? = null"),
+        ("subtype", "string", "String? = null"),
+        ("city", "string", "String? = null"),
+        ("countryCode", "string", "String? = null"),
+        ("websiteUrl", "string", "String? = null"),
+    ]
+    localized_text_fields = [
+        ("languageCode", "string", "String"),
+        ("value", "string", "String? = null"),
     ]
     pagination_fields = [
         ("totalPages", "integer", "Int? = null"),
@@ -108,8 +147,23 @@ def generate(document):
             raise ValueError("Unexpected openingDate format")
         if not nonnull(document, property_of(document, park, "type")).get("enum"):
             raise ValueError("Expected the park type wire enum")
+        if not nonnull(document, property_of(document, park, "status")).get("enum"):
+            raise ValueError("Expected the park status wire enum")
+        if not nonnull(document, property_of(document, park, "audienceClassification")).get("enum"):
+            raise ValueError("Expected the park audience wire enum")
     validate(pagination, pagination_fields)
     validate(stats, stats_fields)
+    validate(search_hit, search_fields)
+    if not nonnull(document, property_of(document, search_hit, "parkStatus")).get("enum"):
+        raise ValueError("Expected the search park status wire enum")
+    validate(standalone, standalone_fields)
+    if not nonnull(document, property_of(document, standalone, "type")).get("enum"):
+        raise ValueError("Expected the standalone type wire enum")
+    descriptions = require_type(document, property_of(document, standalone, "descriptions"), "array")
+    localized_text = descriptions["items"]
+    if localized_text.get("$ref") != "#/components/schemas/LocalizedTextDto":
+        raise ValueError("Expected localized text descriptions on the standalone contract")
+    validate(localized_text, localized_text_fields)
 
     def model(name, fields):
         declarations = ",\n".join(f"    val {field}: {kotlin}" for field, _, kotlin in fields)
@@ -126,6 +180,10 @@ def generate(document):
         model("StatsDto", stats_fields),
         model("PageDto", [("data", "", "List<ParkDto>"), ("pagination", "", "PaginationDto? = null")]),
         model("DetailDto", [("park", "", "ParkDto"), ("stats", "", "StatsDto? = null")]),
+        model("SearchHitDto", search_fields),
+        model("SearchPageDto", [("data", "", "List<SearchHitDto>"), ("pagination", "", "PaginationDto? = null")]),
+        model("LocalizedTextDto", localized_text_fields),
+        model("StandaloneDto", standalone_fields + [("descriptions", "", "List<LocalizedTextDto> = emptyList()")]),
     ])
 
 

@@ -12,6 +12,524 @@
         ],
         "type": "string"
       },
+      "AttractionAccessConditionConfidenceDto": {
+        "enum": [
+          "Unknown",
+          "Low",
+          "Medium",
+          "High"
+        ],
+        "type": "string"
+      },
+      "AttractionAccessConditionDto": {
+        "additionalProperties": false,
+        "description": "Contrainte d'accès HTTP d'une attraction.",
+        "properties": {
+          "collectedAtUtc": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "customTypeKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "customTypeLabel": {
+            "items": {
+              "$ref": "#/components/schemas/LocalizedTextDto",
+              "description": "Contrat HTTP d'une valeur localisée."
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "description": {
+            "items": {
+              "$ref": "#/components/schemas/LocalizedTextDto",
+              "description": "Contrat HTTP d'une valeur localisée."
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "displayOrder": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "effectiveFrom": {
+            "format": "date",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "effectiveTo": {
+            "format": "date",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isCustom": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "label": {
+            "items": {
+              "$ref": "#/components/schemas/LocalizedTextDto",
+              "description": "Contrat HTTP d'une valeur localisée."
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "minimumCompanionAge": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "provenanceSchemaVersion": {
+            "format": "int32",
+            "maximum": 1,
+            "minimum": 1,
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "requiresAccompaniment": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "scope": {
+            "$ref": "#/components/schemas/AttractionAccessConditionScopeDto"
+          },
+          "scopeDetail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sourceConfidence": {
+            "$ref": "#/components/schemas/AttractionAccessConditionConfidenceDto"
+          },
+          "sourceKind": {
+            "$ref": "#/components/schemas/AttractionAccessConditionSourceKindDto"
+          },
+          "sourceLanguageCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sourceReference": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sourceSummary": {
+            "items": {
+              "$ref": "#/components/schemas/LocalizedTextDto",
+              "description": "Contrat HTTP d'une valeur localisée."
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "sourceUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/AttractionAccessConditionTypeDto",
+            "description": "Type HTTP de contrainte d'accès d'une attraction."
+          },
+          "typeKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "unit": {
+            "$ref": "#/components/schemas/AttractionAccessConditionUnitDto",
+            "description": "Unité HTTP de contrainte d'accès d'une attraction."
+          },
+          "value": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "verifiedAtUtc": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "provenanceSchemaVersion"
+        ],
+        "type": "object"
+      },
+      "AttractionAccessConditionScopeDto": {
+        "enum": [
+          "Attraction",
+          "Vehicle",
+          "Seat",
+          "OperatingPeriod",
+          "Custom"
+        ],
+        "type": "string"
+      },
+      "AttractionAccessConditionSourceKindDto": {
+        "enum": [
+          "Unknown",
+          "Official",
+          "OperatorProvided",
+          "VerifiedSecondary",
+          "CommunityUnverified"
+        ],
+        "type": "string"
+      },
+      "AttractionAccessConditionTypeDto": {
+        "description": "Type HTTP de contrainte d'accès d'une attraction.",
+        "enum": [
+          "MinHeight",
+          "MinHeightAccompanied",
+          "MaxHeight",
+          "MinAge",
+          "MinAgeAccompanied",
+          "PregnancyRestriction",
+          "HeartRestriction",
+          "BackNeckRestriction",
+          "WheelchairTransferRequired",
+          "AccessPassRequired",
+          "Custom"
+        ],
+        "type": "string"
+      },
+      "AttractionAccessConditionUnitDto": {
+        "description": "Unité HTTP de contrainte d'accès d'une attraction.",
+        "enum": [
+          "Centimeter",
+          "Inch",
+          "Year"
+        ],
+        "type": "string"
+      },
+      "AttractionDetailsDto": {
+        "additionalProperties": false,
+        "description": "Détails HTTP d'une attraction.",
+        "properties": {
+          "accessConditions": {
+            "items": {
+              "$ref": "#/components/schemas/AttractionAccessConditionDto",
+              "description": "Contrainte d'accès HTTP d'une attraction."
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "capacityPerHour": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "carsPerTrain": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "closingDate": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "closingDateText": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dropInFeet": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "dropInMeters": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "durationInSeconds": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "externalId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "externalSource": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hasFastPass": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "hasSingleRider": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "heightInFeet": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "heightInMeters": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "inversionCount": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "isAccessibleForReducedMobility": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "isIndoor": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "isLaunched": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "launchType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lengthInFeet": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "lengthInMeters": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "manufacturerId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "materialType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "model": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "openingDate": {
+            "format": "date-time",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "openingDateText": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "restraintType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ridersPerVehicle": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "seatingType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sourceUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "speedInKmH": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "speedInMph": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "trainCount": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "waterExposureLevel": {
+            "$ref": "#/components/schemas/AttractionWaterExposureLevelDto",
+            "description": "Niveau d'exposition à l'eau HTTP d'une attraction."
+          }
+        },
+        "type": "object"
+      },
+      "AttractionLocationPointDto": {
+        "additionalProperties": false,
+        "description": "Point géographique HTTP lié à une attraction.",
+        "properties": {
+          "latitude": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "longitude": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "AttractionLocationsDto": {
+        "additionalProperties": false,
+        "description": "Points fonctionnels HTTP d'une attraction.",
+        "properties": {
+          "entrance": {
+            "$ref": "#/components/schemas/AttractionLocationPointDto",
+            "description": "Point géographique HTTP lié à une attraction."
+          },
+          "exit": {
+            "$ref": "#/components/schemas/AttractionLocationPointDto",
+            "description": "Point géographique HTTP lié à une attraction."
+          },
+          "fastPassEntrance": {
+            "$ref": "#/components/schemas/AttractionLocationPointDto",
+            "description": "Point géographique HTTP lié à une attraction."
+          },
+          "reducedMobilityEntrance": {
+            "$ref": "#/components/schemas/AttractionLocationPointDto",
+            "description": "Point géographique HTTP lié à une attraction."
+          }
+        },
+        "type": "object"
+      },
+      "AttractionWaterExposureLevelDto": {
+        "description": "Niveau d'exposition à l'eau HTTP d'une attraction.",
+        "enum": [
+          "None",
+          "Splash",
+          "Moderate",
+          "Soaking",
+          "ExtremeSoaking"
+        ],
+        "type": "string"
+      },
       "DataCompletenessScoreDto": {
         "additionalProperties": false,
         "properties": {
@@ -742,6 +1260,43 @@
         },
         "type": "object"
       },
+      "ParkItemTypeDto": {
+        "description": "Type HTTP détaillé d'un park item.",
+        "enum": [
+          "Attraction",
+          "RollerCoaster",
+          "WaterRide",
+          "FlatRide",
+          "DarkRide",
+          "FamilyRide",
+          "ThrillRide",
+          "TransportRide",
+          "WalkThrough",
+          "Playground",
+          "InteractiveExperience",
+          "ObservationRide",
+          "AnimalExhibit",
+          "Restaurant",
+          "Snack",
+          "Hotel",
+          "Show",
+          "Shop",
+          "Game",
+          "MeetAndGreet",
+          "Service",
+          "Toilets",
+          "FirstAid",
+          "Information",
+          "Locker",
+          "Parking",
+          "Transport",
+          "Station",
+          "Other",
+          "Cinema",
+          "DropTower"
+        ],
+        "type": "string"
+      },
       "ParkOpeningHoursAdminSummaryDto": {
         "additionalProperties": false,
         "properties": {
@@ -944,6 +1499,224 @@
             "type": [
               "null",
               "integer"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "SearchResultDto": {
+        "additionalProperties": false,
+        "description": "Résultat HTTP de la recherche transverse, aligné sur le contrat legacy.",
+        "properties": {
+          "attractionCount": {
+            "format": "int32",
+            "type": [
+              "null",
+              "integer"
+            ]
+          },
+          "category": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "city": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "countryCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "logoImageId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "originalId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "parentParkId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "parentParkName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "parkStatus": {
+            "$ref": "#/components/schemas/ParkStatusDto"
+          },
+          "resourceType": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "subtitle": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "SearchResultDtoPagedResponseDto": {
+        "additionalProperties": false,
+        "description": "Enveloppe HTTP paginée alignée sur le legacy.",
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/SearchResultDto"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PaginationDto",
+            "description": "Contrat HTTP de pagination aligné sur le legacy."
+          }
+        },
+        "type": "object"
+      },
+      "StandaloneAttractionDto": {
+        "additionalProperties": false,
+        "properties": {
+          "adminReviewStatus": {
+            "$ref": "#/components/schemas/AdminReviewStatusDto",
+            "description": "Statut de revue interne exposé aux écrans d'administration."
+          },
+          "attractionDetails": {
+            "$ref": "#/components/schemas/AttractionDetailsDto",
+            "description": "Détails HTTP d'une attraction."
+          },
+          "attractionLocations": {
+            "$ref": "#/components/schemas/AttractionLocationsDto",
+            "description": "Points fonctionnels HTTP d'une attraction."
+          },
+          "city": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "countryCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "descriptions": {
+            "items": {
+              "$ref": "#/components/schemas/LocalizedTextDto",
+              "description": "Contrat HTTP d'une valeur localisée."
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isVisible": {
+            "type": "boolean"
+          },
+          "latitude": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "legacyParkId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "legacyParkItemId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "longitude": {
+            "format": "double",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "operatorId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "postalCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "street": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "subtype": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/ParkItemTypeDto",
+            "description": "Type HTTP détaillé d'un park item."
+          },
+          "websiteUrl": {
+            "type": [
+              "null",
+              "string"
             ]
           }
         },
@@ -1187,6 +1960,128 @@
         "tags": [
           "Parks"
         ]
+      }
+    },
+    "/api/search": {
+      "get": {
+        "operationId": "Search",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "query",
+            "schema": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          },
+          {
+            "explode": true,
+            "in": "query",
+            "name": "categories",
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "format": "int32",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "includeItems",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "schema": {
+              "format": "int32",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "region",
+            "schema": {
+              "type": [
+                "null",
+                "string"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "format": "int32",
+              "type": [
+                "null",
+                "integer"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResultDtoPagedResponseDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/standalone-attractions/{id}": {
+      "get": {
+        "operationId": "GetStandaloneAttractionById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandaloneAttractionDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
       }
     }
   },

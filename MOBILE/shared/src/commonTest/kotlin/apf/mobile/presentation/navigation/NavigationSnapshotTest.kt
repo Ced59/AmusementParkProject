@@ -32,6 +32,54 @@ class NavigationSnapshotTest {
         assertEquals(20000, s.listOffset)
     }
 
+    @Test fun explorerStateRoundTripsAndBackLeavesStandaloneFirst() {
+        val state = NavigationSnapshot(route = "EXPLORE", submitted = "tour", page = 1,
+            mode = "GLOBAL", category = "park", filterType = "Zoo", filterRegion = "europe",
+            filterCountry = "fr", filterStatus = "Operating", standaloneId = "lieu-1")
+        val restored = NavigationSnapshot.decode(NavigationSnapshot.encode(state))
+        assertEquals("GLOBAL", restored.mode)
+        assertEquals("park", restored.category)
+        assertEquals("Zoo", restored.filterType)
+        assertEquals("FR", restored.filterCountry)
+        assertEquals("lieu-1", restored.standaloneId)
+        assertEquals(apf.mobile.application.ParkTypeFilter.ZOO, restored.filters().type)
+        assertEquals(apf.mobile.application.SearchCategory.PARK, restored.searchCategory())
+        val back = restored.back()
+        assertEquals("", back.standaloneId)
+        assertEquals("GLOBAL", back.mode)
+    }
+
+    @Test fun legacySnapshotWithoutExplorerFieldsDecodesWithDefaults() {
+        val legacy = """{"route":"EXPLORE","query":"","submitted":"Europa","page":2,"parkId":"park-1","listIndex":3,"listOffset":10,"detailIndex":0,"detailOffset":0}"""
+        val restored = NavigationSnapshot.decode(legacy)
+        assertEquals("park-1", restored.parkId)
+        assertEquals("PARKS", restored.mode)
+        assertEquals("", restored.standaloneId)
+        assertEquals(apf.mobile.application.ParkFilters.NONE, restored.filters())
+        assertNull(restored.searchCategory())
+    }
+
+    @Test fun unknownExplorerValuesAreDroppedNotSent() {
+        val s = NavigationSnapshot(route = "EXPLORE", page = 1, mode = "SIDEWAYS", category = "bogus",
+            filterType = "Castle", filterRegion = "moon", filterCountry = "FRA",
+            filterAudience = "everyone", filterStatus = "Sleeping", filterClosed = "sometimes",
+            standaloneId = "../bad").normalized()
+        assertEquals("PARKS", s.mode)
+        assertEquals("", s.category)
+        assertEquals("", s.filterType)
+        assertEquals("", s.filterRegion)
+        assertEquals("", s.filterCountry)
+        assertEquals("", s.filterAudience)
+        assertEquals("", s.filterStatus)
+        assertEquals("", s.filterClosed)
+        assertEquals("", s.standaloneId)
+        // A partial country code survives as a draft but is not a filter yet.
+        val draft = NavigationSnapshot(filterCountry = "f").normalized()
+        assertEquals("F", draft.filterCountry)
+        assertNull(draft.filters().countryCode)
+        assertEquals("FR", NavigationSnapshot(filterCountry = "fr").normalized().filters().countryCode)
+    }
+
     @Test fun identityIsStableAndSeparateForEachLocalStore() {
         val a = FakeLocalPreferences("12345678-1234-4234-8234-123456789abc")
         val b = FakeLocalPreferences("87654321-4321-4321-8321-cba987654321")

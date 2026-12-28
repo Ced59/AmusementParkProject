@@ -12,20 +12,29 @@ class ProjectionTests(unittest.TestCase):
                     "schema": {"$ref": "#/components/schemas/Page"}}}}}}, "post": {}},
                 "/Parks/{id}/detail-summary": {"get": {"responses": {"200": {
                     "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Park"}}}}}}},
+                "/Search": {"get": {"responses": {"200": {"content": {"application/json": {
+                    "schema": {"$ref": "#/components/schemas/SearchPage"}}}}}}},
+                "/standalone-attractions/{id}": {"get": {"responses": {"200": {
+                    "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Standalone"}}}}}}},
                 "/admin": {"get": {}},
             },
             "components": {"schemas": {
                 "Page": {"type": "object", "properties": {"data": {"type": "array", "items": {"$ref": "#/components/schemas/Park"}}}},
                 "Park": {"type": "object", "properties": {"name": {"type": ["string", "null"]}}},
+                "SearchPage": {"type": "object", "properties": {"data": {"type": "array", "items": {"$ref": "#/components/schemas/SearchHit"}}}},
+                "SearchHit": {"type": "object", "properties": {"title": {"type": ["string", "null"]}}},
+                "Standalone": {"type": "object", "properties": {"name": {"type": ["string", "null"]}}},
                 "Admin": {"type": "object"},
             }, "securitySchemes": {"Bearer": {"type": "http", "scheme": "bearer"}}},
         }
 
     def test_exact_routes_and_reference_closure(self):
         projected = project(self.fixture())
-        self.assertEqual(set(projected["paths"]), {"/api/parks", "/api/parks/{id}/detail-summary"})
+        self.assertEqual(set(projected["paths"]), {"/api/parks", "/api/parks/{id}/detail-summary",
+                                                   "/api/search", "/api/standalone-attractions/{id}"})
         self.assertEqual(set(projected["paths"]["/api/parks"]), {"get"})
-        self.assertEqual(set(projected["components"]["schemas"]), {"Page", "Park"})
+        self.assertEqual(set(projected["components"]["schemas"]),
+                         {"Page", "Park", "SearchPage", "SearchHit", "Standalone"})
         self.assertEqual(projected["security"], [{"Bearer": []}])
         self.assertEqual(set(projected["components"]["securitySchemes"]), {"Bearer"})
         self.assertEqual(encode(projected), encode(project(self.fixture())))
@@ -55,7 +64,8 @@ class ProjectionTests(unittest.TestCase):
     def test_cyclic_reference_terminates(self):
         document = self.fixture()
         document["components"]["schemas"]["Park"]["properties"]["parent"] = {"$ref": "#/components/schemas/Park"}
-        self.assertEqual(set(project(document)["components"]["schemas"]), {"Page", "Park"})
+        self.assertEqual(set(project(document)["components"]["schemas"]),
+                         {"Page", "Park", "SearchPage", "SearchHit", "Standalone"})
 
 
 if __name__ == "__main__":

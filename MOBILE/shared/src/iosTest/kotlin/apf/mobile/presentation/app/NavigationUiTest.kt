@@ -17,6 +17,8 @@ import apf.mobile.application.OfflineParkSummary
 import apf.mobile.application.OfflineDownloadProgress
 import apf.mobile.application.LocalPreferences
 import apf.mobile.application.BrowseParks
+import apf.mobile.application.ParkFilters
+import apf.mobile.application.SearchCategory
 import apf.mobile.application.CatalogRepository
 import apf.mobile.application.CatalogResult
 import apf.mobile.application.Environment
@@ -32,6 +34,8 @@ import apf.mobile.application.ManagementRecipeNetwork
 import apf.mobile.domain.Park
 import apf.mobile.domain.ParkPage
 import apf.mobile.domain.ParkDetail
+import apf.mobile.domain.SearchPage
+import apf.mobile.domain.StandaloneAttraction
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.CompletableDeferred
 import kotlin.test.Test
@@ -220,8 +224,12 @@ class NavigationUiTest {
         val preview = OfflineDownloadOffer("fr", 2048L, 9L * 1024 * 1024, "2026-12-31T00:00:00Z", listOf("APF"))
         val park = Park("pilot-park", "Pilot park", "France", "FR")
         val browse = BrowseParks(object : CatalogRepository {
-            override suspend fun parks(query: String, page: Int) = CatalogResult.Data(ParkPage(listOf(park), page, 1))
+            override suspend fun parks(query: String, filters: ParkFilters, page: Int) = CatalogResult.Data(ParkPage(listOf(park), page, 1))
             override suspend fun detail(id: String) = CatalogResult.Data(ParkDetail(park, 1, null, null, null))
+            override suspend fun search(query: String, category: SearchCategory?, page: Int) =
+                CatalogResult.Data(SearchPage(emptyList(), page, 1))
+            override suspend fun standalone(id: String) =
+                CatalogResult.Data(StandaloneAttraction(id, "Lieu test", null, null, null, null, null, null))
         })
         val port = object : OfflineDownloads {
             override val parkId = park.id
@@ -339,7 +347,7 @@ private class TestCatalog : CatalogRepository {
     var cancelled = 0
     var details = 0
     private val park = Park("park-1", "Europa Park fixture", "Rust", "DE")
-    override suspend fun parks(query: String, page: Int): CatalogResult<ParkPage> {
+    override suspend fun parks(query: String, filters: ParkFilters, page: Int): CatalogResult<ParkPage> {
         searches++
         if (searches == 1) {
             try { awaitCancellation() } finally { cancelled++ }
@@ -350,4 +358,8 @@ private class TestCatalog : CatalogRepository {
         details++
         return CatalogResult.Data(ParkDetail(park, 1, 2, 3, 4))
     }
+    override suspend fun search(query: String, category: SearchCategory?, page: Int): CatalogResult<SearchPage> =
+        CatalogResult.Data(SearchPage(emptyList(), page, 1))
+    override suspend fun standalone(id: String): CatalogResult<StandaloneAttraction> =
+        CatalogResult.Data(StandaloneAttraction(id, "Lieu test", null, null, null, null, null, null))
 }

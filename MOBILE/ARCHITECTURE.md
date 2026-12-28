@@ -63,10 +63,14 @@ presentation/
 │   ├── home/HomeScreen.kt
 │   ├── explore/
 │   │   ├── ExploreScreen.kt
-│   │   └── ExploreUiState.kt
+│   │   ├── ExploreUiState.kt
+│   │   └── components/
 │   ├── parkdetail/
 │   │   ├── ParkDetailScreen.kt
 │   │   └── ParkDetailUiState.kt
+│   ├── standalone/
+│   │   ├── StandaloneScreen.kt
+│   │   └── StandaloneUiState.kt
 │   ├── catalog/
 │   │   ├── CatalogRoute.kt
 │   │   ├── CatalogStateHolder.kt
@@ -124,6 +128,7 @@ Chemins relatifs à [presentation/](shared/src/commonMain/kotlin/apf/mobile/pres
 | Accueil | features/home/HomeScreen.kt | HomeScreen |
 | Explorer / recherche / liste | features/explore/ExploreScreen.kt | ExploreScreen |
 | Fiche parc résumée | features/parkdetail/ParkDetailScreen.kt | ParkDetailScreen |
+| Fiche lieu indépendant (standalone) | features/standalone/StandaloneScreen.kt | StandaloneScreen |
 | Moi / apparence | features/settings/AppearanceScreen.kt | AppearanceScreen |
 | Pilote hors ligne (Dev provisionné) | features/downloads/PilotDownloadPanel.kt, PilotInstalledPanel.kt | PilotDownloadPanel, PilotInstalledPanel |
 | État du transfert | features/downloads/PilotDownloadUiState.kt, PilotDownloadStateHolder.kt | StateFlow, consentement et cycle de vie de la fiche |
@@ -152,6 +157,8 @@ HOME, EXPLORE et ME sont disponibles dans Destination ; VISIT et PASSPORT ne le 
 ## 4. Exemple de parcours : ouvrir un parc
 
 ExploreScreen émet open(id), ApfShell met à jour NavigationSnapshot et son LaunchedEffect appelle CatalogStateHolder.loadDetail, qui délègue à BrowseParks.detail. AppGraph assemble BrowseParks, le décorateur de diagnostic Dev, ResilientCatalogRepository, CapabilityCatalogRepository et PublicCatalogRepository. Ce dernier utilise PublicHttpClient/Ktor pour GET /api/parks/{id}/detail-summary, valide/mappe les DTO en ParkDetail ; le résultat remonte dans ParkDetailUiState et ParkDetailScreen rend l'état. Le cache catalogue actuel est borné en mémoire, distinct des packs SQLite.
+
+Depuis IMP-035 (train 0.4), le même port `CatalogRepository` porte aussi la liste filtrée (`GET /api/parks` avec les filtres réels du contrat : type, région, code pays, public, statut, parcs fermés — valeurs filaires portées par les énumérations de `application/CatalogFilters.kt`, aucun filtre invalide constructible), la recherche globale (`GET /api/search`, terme ou catégorie requis, refus local nommé sinon) et la fiche d'un lieu indépendant (`GET /api/standalone-attractions/{id}`, jamais via un parc parent fictif). L'état de l'explorateur (mode parcs/globale, catégorie, filtres, lieu ouvert) vit dans NavigationSnapshot avec valeurs par défaut rétrocompatibles et validation par `normalized()` : toute valeur inconnue est abandonnée, jamais envoyée. Les échecs restent nommés (`catalogMessage`) sur chaque surface ; un lieu inconnu ou non visible reçoit l'état dédié de StandaloneScreen (HTTP 404), sans divulgation.
 
 Le shell conserve la responsabilité des effets liés à la navigation et au scroll (y compris les clés d'annulation et la restauration), le state holder celle des requêtes, des clés de session et des états de résultat. Aucun changement de contrat, de persistance ni de logique métier n'est introduit par cette migration.
 

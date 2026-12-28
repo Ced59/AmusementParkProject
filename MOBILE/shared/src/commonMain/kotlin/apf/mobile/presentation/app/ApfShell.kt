@@ -10,6 +10,8 @@ import apf.mobile.application.Appearance
 import apf.mobile.application.BrowseParks
 import apf.mobile.application.CatalogResult
 import apf.mobile.application.Environment
+import apf.mobile.application.ParkFilters
+import apf.mobile.application.SearchCategory
 import apf.mobile.application.LocalDiagnostics
 import apf.mobile.application.LocalPreferences
 import apf.mobile.application.PackRecipeProbe
@@ -21,6 +23,7 @@ import apf.mobile.presentation.navigation.*
 import apf.mobile.presentation.features.catalog.CatalogRoute
 import apf.mobile.presentation.features.catalog.CatalogStateHolder
 import apf.mobile.presentation.features.deeplink.ParkDeepLinkScreen
+import apf.mobile.presentation.features.explore.ExploreMode
 import apf.mobile.presentation.features.home.HomeScreen
 import apf.mobile.presentation.features.settings.AppearanceScreen
 import apf.mobile.presentation.features.visit.VisitDashboardPanel
@@ -95,7 +98,7 @@ internal fun ApfShell(
             session.resetDetail()
             detailState.requestScrollToItem(0)
             save(navigation.copy(
-                route = Destination.EXPLORE.name, parkId = result.parkId,
+                route = Destination.EXPLORE.name, parkId = result.parkId, standaloneId = "",
                 page = if (navigation.page > 0) navigation.page else 1,
                 detailIndex = 0, detailOffset = 0,
             ))
@@ -126,29 +129,106 @@ internal fun ApfShell(
     fun load(text: String, page: Int) {
         session.resetSearch()
         listState.requestScrollToItem(0)
-        save(navigation.copy(submitted = text.trim(), page = page, parkId = "", listIndex = 0, listOffset = 0, detailIndex = 0, detailOffset = 0))
+        save(navigation.copy(submitted = text.trim(), page = page, parkId = "", standaloneId = "", listIndex = 0, listOffset = 0, detailIndex = 0, detailOffset = 0))
+        session.requestReload()
+    }
+    fun loadSearch(text: String, page: Int) {
+        session.resetSearch()
+        listState.requestScrollToItem(0)
+        save(navigation.copy(submitted = text.trim(), page = page, parkId = "", standaloneId = "", listIndex = 0, listOffset = 0, detailIndex = 0, detailOffset = 0))
         session.requestReload()
     }
     fun open(id: String) {
         session.resetDetail()
         detailState.requestScrollToItem(0)
-        save(navigation.copy(parkId = id, detailIndex = 0, detailOffset = 0))
+        save(navigation.copy(parkId = id, standaloneId = "", detailIndex = 0, detailOffset = 0))
         session.requestReload()
+    }
+    fun openStandalone(id: String) {
+        session.resetStandalone()
+        detailState.requestScrollToItem(0)
+        save(navigation.copy(standaloneId = id, parkId = "", detailIndex = 0, detailOffset = 0))
+        session.requestReload()
+    }
+    // IMP-035 explorer controls: mode, category and chip filters only rewrite
+    // the snapshot; the loading effect below owns the resulting request.
+    fun changeMode(mode: ExploreMode) {
+        save(navigation.copy(
+            mode = if (mode == ExploreMode.GLOBAL) NavigationSnapshot.MODE_GLOBAL else NavigationSnapshot.MODE_PARKS,
+            page = if (navigation.page > 0) 1 else 0, parkId = "", standaloneId = "",
+            listIndex = 0, listOffset = 0, detailIndex = 0, detailOffset = 0,
+        ))
+    }
+    fun changeCategory(category: SearchCategory?) {
+        save(navigation.copy(category = category?.wire ?: "",
+            page = if (navigation.page > 0) 1 else 0, listIndex = 0, listOffset = 0))
+    }
+    fun changeFilters(filters: ParkFilters) {
+        // The country draft is edited separately and deliberately not
+        // overwritten here: filters.countryCode is derived from it.
+        save(navigation.copy(
+            filterType = filters.type?.wire ?: "",
+            filterRegion = filters.region?.wire ?: "",
+            filterAudience = filters.audience?.wire ?: "",
+            filterStatus = filters.status?.wire ?: "",
+            filterClosed = filters.closed.wire ?: "",
+            page = if (navigation.page > 0) 1 else 0, listIndex = 0, listOffset = 0,
+        ))
+    }
+    fun resetFilters() {
+        save(navigation.copy(
+            filterType = "", filterRegion = "", filterCountry = "", filterAudience = "",
+            filterStatus = "", filterClosed = "",
+            page = if (navigation.page > 0) 1 else 0, listIndex = 0, listOffset = 0,
+        ))
+    }
+    fun changeCountry(raw: String) {
+        val next = raw.filter { it.isLetter() }.uppercase().take(2)
+        // The country filter takes effect as soon as the two-letter code is
+        // complete, and stops applying as soon as it is erased. Like every
+        // other filter change, that restarts pagination instead of asking
+        // for the current page of another country (Codex review, IMP-035).
+        val effective = next.takeIf { it.length == 2 }
+        if (effective != navigation.filters().countryCode) {
+            save(navigation.copy(filterCountry = next,
+                page = if (navigation.page > 0) 1 else 0, listIndex = 0, listOffset = 0))
+        } else {
+            save(navigation.copy(filterCountry = next))
+        }
+    }
+    fun retryVisible() {
+        when {
+            navigation.standaloneId.isNotBlank() -> session.refreshStandalone()
+            navigation.parkId.isNotBlank() -> session.refresh(true)
+            navigation.mode == NavigationSnapshot.MODE_GLOBAL -> session.refreshSearch()
+            else -> session.refresh(false)
+        }
     }
 
     // Only the visible explorer owns the request. Leaving cancels it; returning resumes
     // an unfinished request, or uses the completed bounded page already held in memory.
+    // The filters are an effect key on purpose: completing the two-letter
+    // country code changes them and applies the filter without another tap.
     val submitted = navigation.submitted
     val page = navigation.page
     val parkId = navigation.parkId
-    LaunchedEffect(browse, destination, submitted, page, parkId, session.retry) {
+    val standaloneId = navigation.standaloneId
+    val exploreMode = if (navigation.mode == NavigationSnapshot.MODE_GLOBAL) ExploreMode.GLOBAL else ExploreMode.PARKS
+    val filters = navigation.filters()
+    val category = navigation.searchCategory()
+    LaunchedEffect(browse, destination, submitted, page, parkId, standaloneId, exploreMode, filters, category, session.retry) {
         if (destination != Destination.EXPLORE) return@LaunchedEffect
-        if (parkId.isNotBlank()) {
-            session.loadDetail(parkId) {
+        when {
+            standaloneId.isNotBlank() -> session.loadStandalone(standaloneId) {
                 detailState.requestScrollToItem(navigation.detailIndex, navigation.detailOffset)
             }
-        } else if (page > 0) {
-            session.loadList(submitted, page) {
+            parkId.isNotBlank() -> session.loadDetail(parkId) {
+                detailState.requestScrollToItem(navigation.detailIndex, navigation.detailOffset)
+            }
+            page > 0 && exploreMode == ExploreMode.GLOBAL -> session.loadSearch(submitted, category, page) {
+                listState.requestScrollToItem(navigation.listIndex, navigation.listOffset)
+            }
+            page > 0 -> session.loadList(submitted, filters, page) {
                 listState.requestScrollToItem(navigation.listIndex, navigation.listOffset)
             }
         }
@@ -156,11 +236,18 @@ internal fun ApfShell(
 
     // Persist scroll only when idle and after a real page/detail is available. Do not
     // overwrite a restored position with the temporary loading-only layout.
-    LaunchedEffect(destination, parkId, session.result, session.detail) {
+    LaunchedEffect(destination, parkId, standaloneId, exploreMode, session.result, session.searchResult, session.detail, session.standalone) {
         if (destination != Destination.EXPLORE) return@LaunchedEffect
-        val detailVisible = parkId.isNotBlank()
-        if (detailVisible && session.detail !is CatalogResult.Data) return@LaunchedEffect
-        if (!detailVisible && session.result !is CatalogResult.Data) return@LaunchedEffect
+        val detailVisible = parkId.isNotBlank() || standaloneId.isNotBlank()
+        if (standaloneId.isNotBlank() && session.standalone !is CatalogResult.Data) return@LaunchedEffect
+        if (standaloneId.isBlank() && detailVisible && session.detail !is CatalogResult.Data) return@LaunchedEffect
+        // In global mode the visible list is the search result, not the park
+        // list result (submitting a search clears it): gate scroll
+        // persistence on the active mode's result (Codex review, IMP-035).
+        if (!detailVisible) {
+            val listResult = if (exploreMode == ExploreMode.GLOBAL) session.searchResult else session.result
+            if (listResult !is CatalogResult.Data) return@LaunchedEffect
+        }
         val state = if (detailVisible) detailState else listState
         snapshotFlow {
             if (state.isScrollInProgress || state.layoutInfo.totalItemsCount == 0) null
@@ -205,10 +292,13 @@ internal fun ApfShell(
                             }
                         }
                         Destination.EXPLORE -> CatalogRoute(environment, version,
-                            session.exploreState(navigation.query, navigation.submitted, navigation.page),
-                            session.detailState(navigation.parkId), listState, detailState,
-                            { save(navigation.copy(query = it.take(80))) }, ::load, ::open, ::goBack,
-                            { session.refresh(navigation.parkId.isNotBlank()) }, pilot)
+                            session.exploreState(navigation.query, navigation.submitted, navigation.page,
+                                exploreMode, filters, navigation.filterCountry, category),
+                            session.detailState(navigation.parkId), session.standaloneState(navigation.standaloneId),
+                            listState, detailState,
+                            { save(navigation.copy(query = it.take(80))) }, ::load, ::loadSearch,
+                            ::changeMode, ::changeFilters, ::resetFilters, ::changeCountry, ::changeCategory,
+                            ::open, ::openStandalone, ::goBack, ::retryVisible, pilot, onOpenWebUrl)
                         Destination.ME -> AppearanceScreen(appearance, if (environment == Environment.DEV) diagnostics else null, version, if (environment == Environment.DEV) packRecipeProbe else null, pilot, visitDashboard?.sessionHolder) { next ->
                             preferences.writeAppearance(next.name)
                             appearance = next
