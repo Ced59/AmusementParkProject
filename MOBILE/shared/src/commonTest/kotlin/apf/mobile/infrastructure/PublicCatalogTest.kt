@@ -460,7 +460,7 @@ class PublicCatalogTest {
     }
 
     @Test fun openingHoursStaysUnpublishedWhenNoHoursExistAtAll() = runTest {
-        val empty = """{"parkId":"park-1","timeZoneId":"Europe/Paris","days":[],"weeklyRules":[]}"""
+        val empty = """{"parkId":"park-1","timeZoneId":"Europe/Paris","fromDate":"2026-12-27","toDate":"2027-01-25","days":[],"weeklyRules":[]}"""
         val c = twoWindowClient(empty, empty)
         try {
             val hours = assertIs<CatalogResult.Data<apf.mobile.domain.ParkOpeningHours>>(
