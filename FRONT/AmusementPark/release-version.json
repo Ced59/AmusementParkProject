@@ -1,6 +1,20 @@
 {
-  "version": "7.2.4",
+  "version": "7.3.0",
   "history": [
+    {
+      "version": "7.3.0",
+      "releasedAt": "2026-12-28",
+      "labels": {
+        "fr": "Les articles d’actualité peuvent désormais afficher leur propre photo, sans lien avec un parc",
+        "en": "News articles can now display their own photo, without any link to a park",
+        "de": "Nachrichtenartikel können jetzt ihr eigenes Foto anzeigen, ganz ohne Parkbezug",
+        "nl": "Nieuwsartikelen kunnen nu hun eigen foto tonen, zonder enige link met een park",
+        "it": "Gli articoli di attualità possono ora mostrare la propria foto, senza alcun legame con un parco",
+        "es": "Los artículos de actualidad ya pueden mostrar su propia foto, sin ningún vínculo con un parque",
+        "pl": "Artykuły aktualności mogą teraz wyświetlać własne zdjęcie, bez żadnego powiązania z parkiem",
+        "pt": "Os artigos de atualidades podem agora exibir a sua própria foto, sem qualquer ligação a um parque"
+      }
+    },
     {
       "version": "7.2.4",
       "releasedAt": "2026-12-28",

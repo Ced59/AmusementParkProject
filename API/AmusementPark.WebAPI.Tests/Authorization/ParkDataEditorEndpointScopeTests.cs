@@ -88,6 +88,9 @@ public sealed class ParkDataEditorEndpointScopeTests
     [InlineData(ImageCategory.Logo, ImageOwnerType.Park, true)]
     [InlineData(ImageCategory.ParkItem, ImageOwnerType.ParkItem, true)]
     [InlineData(ImageCategory.StandaloneAttraction, ImageOwnerType.StandaloneAttraction, true)]
+    [InlineData(ImageCategory.NewsArticle, ImageOwnerType.NewsArticle, true)]
+    [InlineData(ImageCategory.NewsArticle, ImageOwnerType.Park, false)]
+    [InlineData(ImageCategory.Park, ImageOwnerType.NewsArticle, false)]
     [InlineData(ImageCategory.Avatar, ImageOwnerType.User, false)]
     [InlineData(ImageCategory.Park, ImageOwnerType.User, false)]
     public void ParkDataEditorImages_ShouldRestrictCategoryAndOwner(
@@ -101,6 +104,8 @@ public sealed class ParkDataEditorEndpointScopeTests
     [Theory]
     [InlineData(ImageCategory.Park, ImageOwnerType.None, null, true)]
     [InlineData(ImageCategory.Park, ImageOwnerType.Park, "park-1", true)]
+    [InlineData(ImageCategory.NewsArticle, ImageOwnerType.NewsArticle, "article-1", true)]
+    [InlineData(ImageCategory.NewsArticle, ImageOwnerType.Park, "park-1", false)]
     [InlineData(ImageCategory.Avatar, ImageOwnerType.User, "user-1", false)]
     [InlineData(ImageCategory.Logo, ImageOwnerType.ParkOperator, "operator-1", false)]
     [InlineData(ImageCategory.VideoThumbnail, ImageOwnerType.Video, "video-1", false)]

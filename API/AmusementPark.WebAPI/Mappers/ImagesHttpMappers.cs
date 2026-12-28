@@ -28,6 +28,7 @@ internal static class ImagesHttpMappers
             ImageCategoryDto.VIDEO_THUMBNAIL => ImageCategory.VideoThumbnail,
             ImageCategoryDto.STANDALONE_ATTRACTION => ImageCategory.StandaloneAttraction,
             ImageCategoryDto.COMMENT => ImageCategory.Comment,
+            ImageCategoryDto.NEWS_ARTICLE => ImageCategory.NewsArticle,
             _ => ImageCategory.Park,
         };
     }
@@ -45,6 +46,7 @@ internal static class ImagesHttpMappers
             ImageOwnerTypeDto.VIDEO => ImageOwnerType.Video,
             ImageOwnerTypeDto.STANDALONE_ATTRACTION => ImageOwnerType.StandaloneAttraction,
             ImageOwnerTypeDto.COMMENT_DRAFT => ImageOwnerType.CommentDraft,
+            ImageOwnerTypeDto.NEWS_ARTICLE => ImageOwnerType.NewsArticle,
             ImageOwnerTypeDto.COMMENT => ImageOwnerType.Comment,
             _ => ImageOwnerType.None,
         };
@@ -117,6 +119,7 @@ internal static class ImagesHttpMappers
             ImageCategory.VideoThumbnail => ImageCategoryDto.VIDEO_THUMBNAIL,
             ImageCategory.StandaloneAttraction => ImageCategoryDto.STANDALONE_ATTRACTION,
             ImageCategory.Comment => ImageCategoryDto.COMMENT,
+            ImageCategory.NewsArticle => ImageCategoryDto.NEWS_ARTICLE,
             _ => ImageCategoryDto.PARK,
         };
     }
@@ -135,6 +138,7 @@ internal static class ImagesHttpMappers
             ImageOwnerType.StandaloneAttraction => ImageOwnerTypeDto.STANDALONE_ATTRACTION,
             ImageOwnerType.CommentDraft => ImageOwnerTypeDto.COMMENT_DRAFT,
             ImageOwnerType.Comment => ImageOwnerTypeDto.COMMENT,
+            ImageOwnerType.NewsArticle => ImageOwnerTypeDto.NEWS_ARTICLE,
             _ => ImageOwnerTypeDto.NONE,
         };
     }
