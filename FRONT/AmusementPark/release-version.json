@@ -1,6 +1,20 @@
 {
-  "version": "7.2.0",
+  "version": "7.2.1",
   "history": [
+    {
+      "version": "7.2.1",
+      "releasedAt": "2026-12-28",
+      "labels": {
+        "fr": "Le fil d’actualité fonctionne à nouveau : correctif technique interne",
+        "en": "The news wire is working again: internal technical fix",
+        "de": "Der Nachrichtenfluss funktioniert wieder: interne technische Korrektur",
+        "nl": "De nieuwsstroom werkt weer: interne technische correctie",
+        "it": "Il filo di notizie funziona di nuovo: correzione tecnica interna",
+        "es": "El hilo de noticias vuelve a funcionar: corrección técnica interna",
+        "pl": "Serwis informacyjny działa ponownie: wewnętrzna poprawka techniczna",
+        "pt": "O fio de notícias volta a funcionar: correção técnica interna"
+      }
+    },
     {
       "version": "7.2.0",
       "releasedAt": "2026-12-28",
