@@ -19,6 +19,16 @@ class NavigationSnapshotTest {
         assertEquals("ME", state.navigate(Destination.ME).route)
     }
 
+    @Test fun deepDetailScrollPositionSurvivesNormalization() {
+        // IMP-037: the extended park page (a month of days, offers,
+        // paginated items) scrolls far past the original ten-row bound.
+        val state = NavigationSnapshot(route = "EXPLORE", page = 1, parkId = "park-1",
+            detailIndex = 87, detailOffset = 120)
+        val restored = NavigationSnapshot.decode(NavigationSnapshot.encode(state))
+        assertEquals(87, restored.detailIndex)
+        assertEquals(120, restored.detailOffset)
+    }
+
     @Test fun malformedOrUnboundedStateFallsBackSafely() {
         assertEquals(NavigationSnapshot(), NavigationSnapshot.decode("not json"))
         assertEquals(NavigationSnapshot(), NavigationSnapshot.decode("x".repeat(4097)))

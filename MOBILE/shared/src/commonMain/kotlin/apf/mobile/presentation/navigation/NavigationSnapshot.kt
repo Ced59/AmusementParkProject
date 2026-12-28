@@ -43,7 +43,11 @@ internal data class NavigationSnapshot(
         page = page.coerceIn(0, 100000),
         parkId = parkId.takeIf { it.matches(SAFE_ID) && page > 0 } ?: "",
         listIndex = listIndex.coerceIn(0, 30), listOffset = listOffset.coerceIn(0, 20000),
-        detailIndex = detailIndex.coerceIn(0, 10), detailOffset = detailOffset.coerceIn(0, 20000),
+        // IMP-037: the park page grew far beyond the original ten rows
+        // (a month of opening days, offers, paginated items); the detail
+        // scroll bound is sized for the extended page so a position deep
+        // in the pricing or items sections still restores.
+        detailIndex = detailIndex.coerceIn(0, 1000), detailOffset = detailOffset.coerceIn(0, 20000),
         mode = if (mode == MODE_GLOBAL) MODE_GLOBAL else MODE_PARKS,
         category = SearchCategory.fromWire(category)?.wire ?: "",
         filterType = ParkTypeFilter.fromWire(filterType)?.wire ?: "",
