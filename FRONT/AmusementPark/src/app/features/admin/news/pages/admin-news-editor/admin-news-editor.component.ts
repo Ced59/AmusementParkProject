@@ -15,6 +15,10 @@ import { AdminNewsStateFacade } from '@features/admin/news/state/admin-news-stat
 import { UiButtonDirective } from '@ui/primitives';
 
 interface EditorBlock {
+  // Identité du bloc d'origine : elle survit aux suppressions et aux
+  // réordonnancements dans l'éditeur, pour que les textes localisés
+  // retrouvés à l'enregistrement soient ceux du bon bloc.
+  id: string;
   type: string;
   headingLevel: number;
   text: string;
@@ -63,7 +67,7 @@ export class AdminNewsEditorComponent implements OnInit {
   protected readonly heroIsIllustration = signal(false);
   protected readonly linkedParkIds = signal('');
   protected readonly linkedParkItemIds = signal('');
-  protected readonly blocks = signal<EditorBlock[]>([{ type: 'Paragraph', headingLevel: 2, text: '', imageId: '' }]);
+  protected readonly blocks = signal<EditorBlock[]>([{ id: '', type: 'Paragraph', headingLevel: 2, text: '', imageId: '' }]);
   protected readonly sources = signal<EditorSource[]>([{ title: '', publisher: '', url: '', publishedAt: '' }]);
 
   private original: NewsArticle | null = null;
@@ -85,7 +89,7 @@ export class AdminNewsEditorComponent implements OnInit {
   }
 
   protected addBlock(): void {
-    this.blocks.update((current: EditorBlock[]) => [...current, { type: 'Paragraph', headingLevel: 2, text: '', imageId: '' }]);
+    this.blocks.update((current: EditorBlock[]) => [...current, { id: '', type: 'Paragraph', headingLevel: 2, text: '', imageId: '' }]);
   }
 
   protected removeBlock(index: number): void {
@@ -139,6 +143,7 @@ export class AdminNewsEditorComponent implements OnInit {
       .slice()
       .sort((left: NewsArticleBlock, right: NewsArticleBlock) => left.sortOrder - right.sortOrder)
       .map((block: NewsArticleBlock) => ({
+        id: block.id,
         type: block.type,
         headingLevel: block.headingLevel ?? 2,
         text: localizedValue(block.texts),
@@ -162,9 +167,12 @@ export class AdminNewsEditorComponent implements OnInit {
       standfirsts: replaceLocalized(original?.standfirsts ?? [], this.standfirstFr()),
       metaDescriptions: replaceLocalized(original?.metaDescriptions ?? [], this.metaFr()),
       blocks: this.blocks().map((block: EditorBlock, index: number): NewsArticleBlock => {
-        const existing: NewsArticleBlock | undefined = original?.blocks
-          .slice()
-          .sort((left: NewsArticleBlock, right: NewsArticleBlock) => left.sortOrder - right.sortOrder)[index];
+        // Le bloc est retrouvé par son identité, jamais par sa position :
+        // supprimer un bloc ne doit pas décaler les textes localisés des
+        // blocs suivants sur les identifiants de leurs voisins.
+        const existing: NewsArticleBlock | undefined = block.id
+          ? original?.blocks.find((candidate: NewsArticleBlock) => candidate.id === block.id)
+          : undefined;
         return {
           id: existing?.id ?? '',
           type: block.type,

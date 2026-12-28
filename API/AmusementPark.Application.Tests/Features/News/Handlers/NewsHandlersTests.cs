@@ -156,6 +156,22 @@ public sealed class NewsHandlersTests
     }
 
     [Fact]
+    public async Task Upsert_PublishedArticle_WithIncompleteReplacement_IsRejected()
+    {
+        FakeNewsArticleRepository repository = new FakeNewsArticleRepository(
+            NewsArticleTestData.CreateCompleteArticle("1", "published-slug", NewsArticleStatus.Published, DateTime.UtcNow.AddHours(-2)));
+        NewsArticle replacement = NewsArticleTestData.CreateCompleteArticle("1", "published-slug", NewsArticleStatus.Published, DateTime.UtcNow.AddHours(-2));
+        replacement.Sources.Clear();
+        replacement.AuthorName = string.Empty;
+
+        UpsertNewsArticleCommandHandler handler = new UpsertNewsArticleCommandHandler(repository, CreateHydration());
+        ApplicationResult<NewsArticleResult> result = await handler.HandleAsync(new UpsertNewsArticleCommand(replacement), CancellationToken.None);
+
+        Assert.False(result.IsSuccess);
+        Assert.Contains(result.Errors, error => error.Code == "news.publication.invalid");
+    }
+
+    [Fact]
     public async Task Upsert_NewArticle_IsForcedToDraft()
     {
         FakeNewsArticleRepository repository = new FakeNewsArticleRepository();

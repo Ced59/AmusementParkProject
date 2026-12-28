@@ -13,11 +13,16 @@ public sealed class UpsertNewsArticleCommandHandler : ICommandHandler<UpsertNews
 {
     private readonly INewsArticleRepository newsArticleRepository;
     private readonly NewsArticleHydration hydration;
+    private readonly NewsArticlePublicationValidator publicationValidator;
 
-    public UpsertNewsArticleCommandHandler(INewsArticleRepository newsArticleRepository, NewsArticleHydration hydration)
+    public UpsertNewsArticleCommandHandler(
+        INewsArticleRepository newsArticleRepository,
+        NewsArticleHydration hydration,
+        NewsArticlePublicationValidator? publicationValidator = null)
     {
         this.newsArticleRepository = newsArticleRepository;
         this.hydration = hydration;
+        this.publicationValidator = publicationValidator ?? new NewsArticlePublicationValidator();
     }
 
     public async Task<ApplicationResult<NewsArticleResult>> HandleAsync(UpsertNewsArticleCommand command, CancellationToken cancellationToken = default)
@@ -53,6 +58,21 @@ public sealed class UpsertNewsArticleCommandHandler : ICommandHandler<UpsertNews
             article.Status = existing.Status;
             article.PublishedAtUtc = existing.PublishedAtUtc;
             article.CreatedAtUtc = existing.CreatedAtUtc;
+
+            // Un article déjà publié reste soumis en permanence aux
+            // règles d'éligibilité du domaine : un remplacement de
+            // contenu qui les violerait (sources, auteur, traductions
+            // ou slugs retirés) est refusé avant persistance, comme le
+            // ferait la commande Publish. Pour éditer librement un
+            // contenu incomplet, il faut d'abord le rétracter.
+            if (existing.Status == NewsArticleStatus.Published)
+            {
+                IReadOnlyCollection<string> problems = this.publicationValidator.Validate(article);
+                if (problems.Count > 0)
+                {
+                    return ApplicationResult<NewsArticleResult>.Failure(NewsApplicationErrors.PublicationValidationFailed(problems));
+                }
+            }
             NewsArticle? updated = await this.newsArticleRepository.UpdateAsync(article, cancellationToken);
             if (updated is null)
             {

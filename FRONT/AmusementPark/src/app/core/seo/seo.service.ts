@@ -3238,7 +3238,19 @@ export class SeoService {
 
   applyNewsArticleSeo(article: NewsArticlePageViewModel, language: string, url: string): void {
     const normalizedLanguage: string = this.normalizeLanguage(language);
-    const seoUrl: string = this.resolveSeoUrl(url, null);
+    // L'URL canonique d'un article est toujours construite depuis le
+    // slug de la langue courante, jamais depuis l'URL visitée : la
+    // recherche par slug accepte les slugs de toutes les langues, donc
+    // /en/actualites/<slug-français> peut servir l'article anglais. Sans
+    // cette construction, cette URL deviendrait canonique et indexable
+    // en double de /en/actualites/<slug-anglais>.
+    const localizedEntry = article.languageSlugs.find((entry) => entry.language === normalizedLanguage);
+    const fallbackEntry = article.languageSlugs.find((entry) => entry.language === SEO_DEFAULT_LANGUAGE)
+      ?? article.languageSlugs[0];
+    const canonicalEntry = localizedEntry ?? fallbackEntry;
+    const seoUrl: string = canonicalEntry
+      ? `/${canonicalEntry.language}/actualites/${canonicalEntry.slug}`
+      : this.resolveSeoUrl(url, null);
     const description: string = truncateSeoText(
       normalizeSeoText(article.metaDescription ?? article.standfirst, article.title),
       160);
@@ -3248,7 +3260,7 @@ export class SeoService {
       title: `${article.title} — ${SITE_NAME}`,
       description,
       canonicalUrl: this.canonicalUrlService.buildCanonicalFromCurrentUrl(seoUrl),
-      robots: 'index,follow',
+      robots: localizedEntry ? 'index,follow' : 'noindex,follow',
       alternates: this.buildNewsArticleAlternates(article, normalizedLanguage),
       openGraphType: 'article',
       imageUrl: this.resolveImageIdAbsoluteUrl(imageId) ?? undefined,
