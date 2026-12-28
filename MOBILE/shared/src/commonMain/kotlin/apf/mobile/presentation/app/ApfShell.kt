@@ -254,14 +254,34 @@ internal fun ApfShell(
         session.loadPractice(parkId, loaded.hasCurrentPricing)
     }
 
+    // IMP-037: the stored park-page scroll position may sit inside the
+    // practical sections, which settle after the detail summary. Keep the
+    // target until every section has settled (success or failure), restore
+    // it then, and only afterwards let the collector below save positions
+    // again: an interim clamped position must never overwrite the stored
+    // one (Codex review).
+    val practiceSettled = detailData != null && detailData.park.id == parkId &&
+        session.hours != null && session.items != null &&
+        (!detailData.hasCurrentPricing || session.pricing != null)
+    var practiceRestoredFor by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(parkId, practiceSettled) {
+        if (parkId.isNotBlank() && practiceSettled && practiceRestoredFor != parkId) {
+            practiceRestoredFor = parkId
+            detailState.requestScrollToItem(navigation.detailIndex, navigation.detailOffset)
+        }
+    }
+
     // Persist scroll only when idle and after a real page/detail is available. Do not
     // overwrite a restored position with the temporary loading-only layout.
-    LaunchedEffect(destination, parkId, standaloneId, itemId, exploreMode, session.result, session.searchResult, session.detail, session.standalone, session.item) {
+    LaunchedEffect(destination, parkId, standaloneId, itemId, exploreMode, session.result, session.searchResult, session.detail, session.standalone, session.item, session.hours, session.items, session.pricing) {
         if (destination != Destination.EXPLORE) return@LaunchedEffect
         val detailVisible = parkId.isNotBlank() || standaloneId.isNotBlank() || itemId.isNotBlank()
         if (itemId.isNotBlank() && session.item !is CatalogResult.Data) return@LaunchedEffect
         if (standaloneId.isNotBlank() && session.standalone !is CatalogResult.Data) return@LaunchedEffect
         if (standaloneId.isBlank() && itemId.isBlank() && detailVisible && session.detail !is CatalogResult.Data) return@LaunchedEffect
+        // On the park page, no position is saved until the practical
+        // sections have settled (see practiceSettled above).
+        if (parkId.isNotBlank() && standaloneId.isBlank() && itemId.isBlank() && !practiceSettled) return@LaunchedEffect
         // In global mode the visible list is the search result, not the park
         // list result (submitting a search clears it): gate scroll
         // persistence on the active mode's result (Codex review, IMP-035).
