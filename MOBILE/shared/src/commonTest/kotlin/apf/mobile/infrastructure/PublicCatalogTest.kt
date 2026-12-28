@@ -426,7 +426,8 @@ class PublicCatalogTest {
             assertNull(parking.gatePrice?.amount)
             val credit = pricing.creditOffers.single()
             assertEquals(10, credit.quantity)
-            assertEquals(8.0, credit.onlinePrice)
+            assertEquals(8.0, credit.onlinePrice?.amount)
+            assertEquals(10.0, credit.gatePrice?.amount)
         } finally { c.close() }
     }
 

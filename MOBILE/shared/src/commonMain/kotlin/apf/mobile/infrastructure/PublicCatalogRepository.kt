@@ -189,6 +189,9 @@ internal class PublicCatalogRepository(
 
     private fun PriceValueDto.toDomain(): PriceValue = PriceValue(mode, amount, minimumAmount, maximumAmount)
 
+    /** Credit prices are published as plain amounts: a fixed price value. */
+    private fun Double.toFixedPrice(): PriceValue = PriceValue(mode = null, amount = this, minimum = null, maximum = null)
+
     private fun conditionTexts(texts: List<LocalizedTextDto>): List<String> =
         listOfNotNull(selectLocalized(texts)?.takeIf { it.isNotBlank() })
 
@@ -229,8 +232,8 @@ internal class PublicCatalogRepository(
         label = selectLocalized(labels),
         quantity = quantity,
         unitCode = unitCode?.takeIf { it.isNotBlank() },
-        onlinePrice = prices?.onlinePrice,
-        gatePrice = prices?.gatePrice,
+        onlinePrice = prices?.onlinePrice?.toFixedPrice(),
+        gatePrice = prices?.gatePrice?.toFixedPrice(),
         validFrom = validFrom, validTo = validTo,
         purchaseUrl = purchaseUrl?.takeIf { it.isNotBlank() },
         conditions = conditionTexts(conditions),

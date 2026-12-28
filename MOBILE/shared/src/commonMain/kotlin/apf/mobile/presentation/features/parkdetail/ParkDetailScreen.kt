@@ -110,7 +110,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.hoursSection(uiState:
                 calendar.weeklyRules.forEach { rule ->
                     item(key = "rule:" + rule.daysOfWeek.joinToString(",")) {
                         ApfPanel {
-                            val days = rule.daysOfWeek.joinToString(", ") { weekdayName(it) }
+                            val days = rule.daysOfWeek.map { weekdayName(it) }.joinToString(", ")
                             Text(days, style = MaterialTheme.typography.titleSmall)
                             Text(openingSummary(rule.closed, rule.ranges.map { range ->
                                 range.opensAt + "–" + range.closesAt

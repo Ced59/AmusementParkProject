@@ -97,9 +97,11 @@ private fun FactsPanel(facts: AttractionFacts) {
 @Composable
 private fun factsRows(facts: AttractionFacts): List<Pair<String, String>> {
     val rows = mutableListOf<Pair<String, String>>()
+    @Composable
     fun add(label: StringResource, value: String?) {
         value?.takeIf { it.isNotBlank() }?.let { rows += stringResource(label) to it }
     }
+    @Composable
     fun addYesNo(label: StringResource, value: Boolean?) {
         value?.let { rows += stringResource(label) to stringResource(if (it) Res.string.fact_yes else Res.string.fact_no) }
     }

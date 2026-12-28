@@ -72,8 +72,9 @@ data class CreditOffer(
     val label: String?,
     val quantity: Int,
     val unitCode: String?,
-    val onlinePrice: Double?,
-    val gatePrice: Double?,
+    /** Published as plain amounts on the wire; mapped to fixed price values. */
+    val onlinePrice: PriceValue?,
+    val gatePrice: PriceValue?,
     val validFrom: String?,
     val validTo: String?,
     val purchaseUrl: String?,
