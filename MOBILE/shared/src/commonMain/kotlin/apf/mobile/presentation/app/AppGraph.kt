@@ -11,6 +11,7 @@ import apf.mobile.application.Environment
 import apf.mobile.application.ResilientCatalogRepository
 import apf.mobile.infrastructure.PublicCatalogRepository
 import apf.mobile.infrastructure.createPlatformClient
+import apf.mobile.infrastructure.platformLanguageTag
 
 internal class AppGraph(
     environment: Environment, version: String,
@@ -21,7 +22,7 @@ internal class AppGraph(
     private val gate = MobileCapabilityGate(PublicMobileCapabilitySource(client, environment.baseUrl), version)
     val diagnostics = if (environment == Environment.DEV) LocalDiagnostics(diagnosticContext, diagnosticProbe) else null
     private val catalogue = ResilientCatalogRepository(
-        CapabilityCatalogRepository(PublicCatalogRepository(client, environment.baseUrl), gate))
+        CapabilityCatalogRepository(PublicCatalogRepository(client, environment.baseUrl, platformLanguageTag()), gate))
     val browse = BrowseParks(diagnostics?.let { DiagnosticCatalogRepository(catalogue, it) } ?: catalogue)
     fun close() = client.close()
 }

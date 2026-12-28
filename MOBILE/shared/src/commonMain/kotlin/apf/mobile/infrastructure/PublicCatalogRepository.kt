@@ -158,8 +158,13 @@ internal class PublicCatalogRepository(
         return http.get("/standalone-attractions/$id", StandaloneDto.serializer(), language = language) { dto ->
             require(dto.isVisible && dto.id != null && safeId.matches(dto.id))
             require(dto.id.equals(id, ignoreCase = true) && !dto.name.isNullOrBlank())
+            // Match on the primary language subtag: a regional device tag
+            // (fr-CA) must still select the French text, and English stays
+            // the fallback for genuinely missing translations only.
+            val wantedLanguage = language?.substringBefore('-')?.lowercase()
             val description = dto.descriptions.firstOrNull {
-                language != null && it.languageCode.equals(language, ignoreCase = true) && !it.value.isNullOrBlank()
+                wantedLanguage != null && it.languageCode.substringBefore('-')
+                    .equals(wantedLanguage, ignoreCase = true) && !it.value.isNullOrBlank()
             }?.value ?: dto.descriptions.firstOrNull {
                 it.languageCode.startsWith("en", ignoreCase = true) && !it.value.isNullOrBlank()
             }?.value ?: dto.descriptions.firstOrNull { !it.value.isNullOrBlank() }?.value

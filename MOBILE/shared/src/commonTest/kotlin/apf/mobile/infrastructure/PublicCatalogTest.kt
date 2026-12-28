@@ -300,6 +300,16 @@ class PublicCatalogTest {
         } finally { c.close() }
     }
 
+    @Test fun standaloneDescriptionMatchesRegionalLanguageTag() = runTest {
+        val body = """{"id":"lieu-1","name":"Grande roue de Lille","isVisible":true,"type":"ObservationRide","descriptions":[{"languageCode":"en","value":"A big wheel."},{"languageCode":"fr","value":"Une grande roue."}]}"""
+        val c = client(body)
+        try {
+            val place = assertIs<CatalogResult.Data<apf.mobile.domain.StandaloneAttraction>>(
+                PublicCatalogRepository(c, base, "fr-CA").standalone("lieu-1")).value
+            assertEquals("Une grande roue.", place.description)
+        } finally { c.close() }
+    }
+
     @Test fun standaloneDescriptionConvertsRichTextToPlainText() = runTest {
         val body = """{"id":"lieu-1","name":"Grande roue de Lille","isVisible":true,"type":"ObservationRide","descriptions":[{"languageCode":"fr","value":"<p>Une <strong>grande</strong> roue &amp; un manège.</p><p>Ouverte &#224; tous&nbsp;!</p>"}]}"""
         val c = client(body)
