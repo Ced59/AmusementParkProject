@@ -47,6 +47,7 @@ public static class ApplicationModuleServiceCollectionExtensions
                    namespaceName.Contains(".Features.ParkWeather.", StringComparison.Ordinal) ||
                    namespaceName.Contains(".Features.Images.", StringComparison.Ordinal) ||
                    namespaceName.Contains(".Features.History.", StringComparison.Ordinal) ||
+                   namespaceName.Contains(".Features.News.", StringComparison.Ordinal) ||
                    namespaceName.Contains(".Features.Videos.", StringComparison.Ordinal) ||
                    namespaceName.Contains(".Features.Contact.", StringComparison.Ordinal) ||
                    namespaceName.Contains(".Features.Comments.", StringComparison.Ordinal) ||

@@ -57,6 +57,12 @@ using AmusementPark.Application.Features.Videos.Commands;
 using AmusementPark.Application.Features.Videos.Contracts;
 using AmusementPark.Application.Features.Images.Ports;
 using AmusementPark.Application.Features.Videos.Queries;
+using System.Reflection;
+using AmusementPark.Application.Features.News.Commands;
+using AmusementPark.Application.Features.News.Handlers;
+using AmusementPark.Application.Features.News.Ports;
+using AmusementPark.Application.Features.News.Queries;
+using AmusementPark.Application.Features.News.Results;
 using AmusementPark.Application.Features.Watchlists.Commands;
 using AmusementPark.Application.Features.Watchlists.Ports;
 using AmusementPark.Application.Features.Watchlists.Queries;
@@ -64,6 +70,7 @@ using AmusementPark.Application.Features.Watchlists.Results;
 using AmusementPark.Core.Domain.Parks;
 using AmusementPark.Core.Domain.Videos;
 using AmusementPark.WebAPI.DependencyInjection;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -328,5 +335,89 @@ public sealed class ApplicationModuleServiceCollectionExtensionsTests
             ICommandHandler<SetTripItemPreferenceCommand, ApplicationResult<TripPreferenceBoardResult>>>());
         Assert.IsType<BulkSetTripItemPreferencesCommandHandler>(serviceProvider.GetRequiredService<
             ICommandHandler<BulkSetTripItemPreferencesCommand, ApplicationResult<TripPreferenceBoardResult>>>());
+    }
+
+    [Fact]
+    public void AddApplicationModules_WhenCalled_ShouldRegisterEveryHandlerRequiredByControllers()
+    {
+        ServiceCollection services = new ServiceCollection();
+        IConfiguration configuration = new ConfigurationBuilder().Build();
+
+        services.AddApplicationModules(configuration);
+
+        HashSet<Type> registeredServiceTypes = new HashSet<Type>(
+            services.Select(static service => service.ServiceType));
+        List<string> missingRegistrations = new List<string>();
+        Assembly webApiAssembly = typeof(NewsController).Assembly;
+        IEnumerable<Type> controllerTypes = webApiAssembly
+            .GetTypes()
+            .Where(static type => type is { IsAbstract: false, IsInterface: false })
+            .Where(static type => typeof(ControllerBase).IsAssignableFrom(type));
+
+        foreach (Type controllerType in controllerTypes)
+        {
+            foreach (ConstructorInfo constructor in controllerType.GetConstructors())
+            {
+                foreach (ParameterInfo parameter in constructor.GetParameters())
+                {
+                    Type parameterType = parameter.ParameterType;
+                    if (!parameterType.IsGenericType)
+                    {
+                        continue;
+                    }
+
+                    Type genericDefinition = parameterType.GetGenericTypeDefinition();
+                    if (genericDefinition != typeof(IQueryHandler<,>) &&
+                        genericDefinition != typeof(ICommandHandler<,>))
+                    {
+                        continue;
+                    }
+
+                    if (!registeredServiceTypes.Contains(parameterType))
+                    {
+                        missingRegistrations.Add(controllerType.Name + " -> " + parameterType.FullName);
+                    }
+                }
+            }
+        }
+
+        Assert.True(
+            missingRegistrations.Count == 0,
+            "Handlers requis par des contrôleurs mais non enregistrés : " +
+            string.Join(" ; ", missingRegistrations));
+    }
+
+    [Fact]
+    public void AddApplicationModules_WhenCalled_ShouldResolveNewsHandlers()
+    {
+        ServiceCollection services = new ServiceCollection();
+        IConfiguration configuration = new ConfigurationBuilder().Build();
+        services.AddLogging();
+        services.AddApplicationModules(configuration);
+        services.AddSingleton(Mock.Of<INewsArticleRepository>());
+        services.AddSingleton(Mock.Of<IParkRepository>());
+        services.AddSingleton(Mock.Of<IParkItemRepository>());
+        services.AddSingleton(Mock.Of<IImageRepository>());
+
+        using ServiceProvider serviceProvider = services.BuildServiceProvider();
+
+        Assert.IsType<GetNewsArticlesPageQueryHandler>(serviceProvider.GetRequiredService<
+            IQueryHandler<GetNewsArticlesPageQuery, ApplicationResult<PagedResult<NewsArticleResult>>>>());
+        Assert.IsType<GetNewsArticleBySlugQueryHandler>(serviceProvider.GetRequiredService<
+            IQueryHandler<GetNewsArticleBySlugQuery, ApplicationResult<NewsArticleResult>>>());
+        Assert.IsType<GetLatestNewsArticlesQueryHandler>(serviceProvider.GetRequiredService<
+            IQueryHandler<GetLatestNewsArticlesQuery, ApplicationResult<IReadOnlyCollection<NewsArticleResult>>>>());
+        Assert.IsType<GetAdminNewsArticlesPageQueryHandler>(serviceProvider.GetRequiredService<
+            IQueryHandler<GetAdminNewsArticlesPageQuery, ApplicationResult<PagedResult<NewsArticleResult>>>>());
+        Assert.IsType<GetAdminNewsArticleByIdQueryHandler>(serviceProvider.GetRequiredService<
+            IQueryHandler<GetAdminNewsArticleByIdQuery, ApplicationResult<NewsArticleResult>>>());
+        Assert.IsType<UpsertNewsArticleCommandHandler>(serviceProvider.GetRequiredService<
+            ICommandHandler<UpsertNewsArticleCommand, ApplicationResult<NewsArticleResult>>>());
+        Assert.IsType<PublishNewsArticleCommandHandler>(serviceProvider.GetRequiredService<
+            ICommandHandler<PublishNewsArticleCommand, ApplicationResult<NewsArticleResult>>>());
+        Assert.IsType<RetractNewsArticleCommandHandler>(serviceProvider.GetRequiredService<
+            ICommandHandler<RetractNewsArticleCommand, ApplicationResult<NewsArticleResult>>>());
+        Assert.IsType<DeleteNewsArticleCommandHandler>(serviceProvider.GetRequiredService<
+            ICommandHandler<DeleteNewsArticleCommand, ApplicationResult>>());
     }
 }
