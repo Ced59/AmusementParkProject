@@ -154,6 +154,20 @@ class RadarStateHolderTest {
         assertNull(holder.state.resultsError)
     }
 
+    @Test fun refreshResultsRestartsAtTheFirstPage() = runTest {
+        // The cached-results notice refreshes: it must re-request page
+        // 1, not the next page (Codex review).
+        val repo = Fixture()
+        val holder = RadarStateHolder(BrowseParks(repo), backgroundScope)
+        holder.useCenter(RadarCenter(50.0, 3.0, "", RadarCenterSource.MAP))
+        runCurrent()
+        assertEquals(1, repo.geoCalls.last().third)
+        holder.refreshResults()
+        runCurrent()
+        assertEquals(1, repo.geoCalls.last().third)
+        assertEquals(listOf("near", "far"), holder.state.results.map { it.park.id })
+    }
+
     @Test fun mapUnavailableFallsBackToTheList() = runTest {
         val holder = RadarStateHolder(BrowseParks(Fixture()), backgroundScope)
         assertEquals(RadarMode.MAP, holder.state.mode)

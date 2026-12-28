@@ -502,6 +502,7 @@ internal fun ApfShell(
                             onRadarOpenPark = ::openRadarPark,
                             onRadarLoadMore = { radar.loadMore() },
                             onRadarRetryResults = { radar.retryResults() },
+                            onRadarRefreshResults = { radar.refreshResults() },
                             onRadarRetryPoints = { radar.retryPoints() },
                             onRadarMapUnavailable = ::radarMapUnavailable)
                         Destination.ME -> AppearanceScreen(appearance, if (environment == Environment.DEV) diagnostics else null, version, if (environment == Environment.DEV) packRecipeProbe else null, pilot, visitDashboard?.sessionHolder) { next ->

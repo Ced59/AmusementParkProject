@@ -53,6 +53,7 @@ internal fun CatalogRoute(
     onRadarModeChange: (RadarMode) -> Unit = {},
     onRadarLoadMore: () -> Unit = {},
     onRadarRetryResults: () -> Unit = {},
+    onRadarRefreshResults: () -> Unit = {},
     onRadarRetryPoints: () -> Unit = {},
     onRadarMapUnavailable: () -> Unit = {},
 ) {
@@ -73,7 +74,7 @@ internal fun CatalogRoute(
                 radarLocationHolder,
                 onRadarQueryChange, onRadarPlaceSearch, onRadarPickPlace, onRadarCenterChosen,
                 onRadarRadiusChange, onRadarModeChange, onRadarOpenPark, onRadarLoadMore,
-                onRadarRetryResults, onRadarRetryPoints, onRadarMapUnavailable, onBack)
+                onRadarRetryResults, onRadarRefreshResults, onRadarRetryPoints, onRadarMapUnavailable, onBack)
             else -> ExploreScreen(environment, version, explore, listState, onQueryChange, load, loadSearch,
                 onModeChange, onFiltersChange, onFiltersReset, onCountryChange, onCategoryChange,
                 open, openStandalone, openItem, onRetry, onOpenRadar)

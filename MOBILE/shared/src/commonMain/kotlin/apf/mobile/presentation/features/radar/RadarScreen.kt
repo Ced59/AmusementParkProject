@@ -61,6 +61,7 @@ internal fun RadarScreen(
     onOpenPark: (String) -> Unit,
     onLoadMore: () -> Unit,
     onRetryResults: () -> Unit,
+    onRefreshResults: () -> Unit,
     onRetryPoints: () -> Unit,
     onMapUnavailable: () -> Unit,
     onBack: () -> Unit,
@@ -252,7 +253,8 @@ internal fun RadarScreen(
             item { CatalogFallbackNotice(state.pointsFallback, state.pointsBusy, onRetryPoints) }
         }
         if (state.resultsFallback != null) {
-            item { CatalogFallbackNotice(state.resultsFallback, state.resultsBusy, onRetryResults) }
+            // Refresh (restart at page 1), not the pagination retry.
+            item { CatalogFallbackNotice(state.resultsFallback, state.resultsBusy, onRefreshResults) }
         }
         if (state.pointsBusy) item { ApfLoading(stringResource(Res.string.loading)) }
         when {

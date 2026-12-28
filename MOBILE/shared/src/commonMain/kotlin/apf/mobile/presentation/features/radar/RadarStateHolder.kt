@@ -115,6 +115,16 @@ internal class RadarStateHolder(
         loadResults(firstPage = state.resultsPage == 0)
     }
 
+    /** Refresh for the cached-results notice: restart from the first
+     * page. Retrying a failed page load (retryResults) and refreshing
+     * cached pages are different operations — a "refresh" that fetched
+     * the next page would clear the warning without updating anything
+     * (Codex review). */
+    fun refreshResults() {
+        if (state.center == null || state.resultsBusy) return
+        loadResults(firstPage = true)
+    }
+
     fun retryPoints() = loadPoints(force = true)
 
     private fun loadResults(firstPage: Boolean) {
