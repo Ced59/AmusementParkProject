@@ -2562,6 +2562,7 @@
         "history": "Gérer les timelines, les jalons sourcés et les articles historiques.",
         "ratingRankings": "Diagnostiquer, simuler et reconstruire les classements de notes.",
         "passportBeta": "Vérifier si le passeport devient un usage régulier grâce à des indicateurs agrégés.",
+        "news": "Gérer les articles autonomes du fil d’actualité.",
         "standaloneAttractions": "Gérer les attractions qui ne dépendent d’aucun parc.",
         "fieldMode": "Compléter rapidement les photos et positions directement sur place.",
         "technicalPages": "Administrer les pages techniques et leurs contenus localisés.",
@@ -3503,6 +3504,97 @@
     },
     "technicalStats": {
       "navTitle": "Stats techniques"
+    },
+    "news": {
+      "title": "Actualités",
+      "subtitle": "Articles autonomes du fil d’actualité : brouillons, publication explicite, retrait.",
+      "create": "Nouvel article",
+      "status": "Statut",
+      "allStatuses": "Tous les statuts",
+      "search": "Recherche",
+      "filter": "Filtrer",
+      "reset": "Réinitialiser",
+      "statuses": {
+        "Draft": "Brouillon",
+        "InReview": "En relecture",
+        "Published": "Publié",
+        "Retracted": "Retiré"
+      },
+      "columns": {
+        "title": "Titre",
+        "category": "Catégorie",
+        "status": "Statut",
+        "author": "Auteur",
+        "eventDate": "Date de l’événement",
+        "publishedAt": "Publié le",
+        "actions": "Actions"
+      },
+      "edit": "Modifier",
+      "publish": "Publier",
+      "retract": "Retirer",
+      "delete": "Supprimer",
+      "previousPage": "Précédent",
+      "nextPage": "Suivant",
+      "pageIndicator": "Page {{page}} sur {{total}}",
+      "loadingTitle": "Chargement des articles",
+      "loadingMessage": "Les articles arrivent…",
+      "errorTitle": "Chargement impossible",
+      "errorMessage": "Impossible de charger les articles d’actualité.",
+      "emptyTitle": "Aucun article",
+      "emptyMessage": "Aucun article ne correspond à ces filtres.",
+      "actionError": "L’action n’a pas pu être enregistrée. Réessaie dans un instant.",
+      "saveError": "L’enregistrement a échoué. Vérifie les champs puis réessaie.",
+      "loadError": "Impossible de charger cet article.",
+      "backToList": "Retour à la liste",
+      "editTitle": "Modifier l’article",
+      "createTitle": "Nouvel article d’actualité",
+      "editorHint": "L’édition porte sur le contenu source (français) et les champs partagés ; les autres langues déjà présentes sont conservées. La publication reste un geste séparé, depuis la liste.",
+      "sections": {
+        "article": "Article",
+        "frenchContent": "Contenu source (français)",
+        "blocks": "Blocs de l’article",
+        "placeAndImage": "Lieu, image et liaisons",
+        "sources": "Sources"
+      },
+      "fields": {
+        "category": "Catégorie",
+        "author": "Auteur (nom affiché)",
+        "eventDate": "Date et heure de l’événement (local)",
+        "slug": "Slug (fr)",
+        "title": "Titre (fr)",
+        "standfirst": "Chapô (fr)",
+        "metaDescription": "Méta-description (fr)",
+        "blockType": "Type de bloc",
+        "headingLevel": "Niveau de titre",
+        "imageId": "Identifiant de l’image",
+        "blockText": "Texte (fr)",
+        "placeName": "Lieu (nom)",
+        "placeCity": "Ville",
+        "placeCountry": "Pays",
+        "heroImageId": "Image principale (identifiant)",
+        "heroImageCredit": "Crédit de l’image principale",
+        "heroIsIllustration": "L’image principale est une illustration (pas l’événement lui-même)",
+        "linkedParkIds": "Parcs liés (identifiants, séparés par des virgules)",
+        "linkedParkItemIds": "Éléments liés (identifiants, séparés par des virgules)",
+        "sourceTitle": "Titre de la source",
+        "sourcePublisher": "Éditeur",
+        "sourceUrl": "URL de la source",
+        "sourcePublishedAt": "Date de publication de la source"
+      },
+      "blockTypes": {
+        "Heading": "Titre",
+        "Paragraph": "Paragraphe",
+        "Quote": "Citation",
+        "Image": "Image",
+        "FactBox": "Encadré de faits",
+        "SourceNote": "Note de source"
+      },
+      "addBlock": "Ajouter un bloc",
+      "removeBlock": "Retirer ce bloc",
+      "addSource": "Ajouter une source",
+      "removeSource": "Retirer cette source",
+      "save": "Enregistrer",
+      "saved": "Enregistré."
     },
     "operators": {
       "total": "Exploitants : {{count}}",
@@ -6166,7 +6258,8 @@
     "manufacturers": "Constructeurs",
     "about": "À propos",
     "profile": "Profil",
-    "admin": "Admin"
+    "admin": "Admin",
+    "news": "Actualités"
   },
   "theme": {
     "change": "Changer le thème",
@@ -6552,6 +6645,12 @@
       "text": "Ouvre la carte ou plonge directement dans la liste.",
       "primary": "Explorer les parcs",
       "secondary": "Retour à l’accueil"
+    },
+    "newsroom": {
+      "kicker": "La rédaction",
+      "title": "Une rédaction, des sources, pas de sensationnel",
+      "text": "Amusement Parks Fun publie aussi un fil d’actualité : ouvertures, projets, sécurité, événements de parcs et de fêtes foraines. Chaque article cite ses sources, distingue les faits établis des éléments en cours de vérification, et respecte la présomption d’innocence. Quand une photo n’est pas celle de l’événement, elle est légendée comme illustration, avec son crédit.",
+      "cta": "Lire le fil d’actualité"
     }
   },
   "comments": {
@@ -7136,6 +7235,54 @@
   "publicNavigation": {
     "youAreHere": "Tu es ici",
     "treeAriaLabel": "Arborescence de navigation des parcs"
+  },
+  "news": {
+    "kicker": "Le fil des parcs et des loisirs",
+    "title": "Actualités",
+    "subtitle": "Ouvertures, projets, sécurité, événements : l’actualité des parcs d’attractions, des fêtes foraines et des loisirs, toujours sourcée, jamais racoleuse.",
+    "feedLink": "Flux RSS",
+    "filtersLabel": "Filtrer les actualités",
+    "paginationLabel": "Pages des actualités",
+    "previousPage": "Page précédente",
+    "nextPage": "Page suivante",
+    "pageIndicator": "Page {{page}} sur {{total}}",
+    "viewAll": "Toutes les actualités",
+    "homeKicker": "À la une",
+    "homeSubtitle": "Les derniers articles du fil d’actualité.",
+    "historyKicker": "Histoire",
+    "historyTitle": "À lire aussi : les derniers articles d’histoire",
+    "historySubtitle": "Ces articles vivent dans l’histoire de leur parc ou de leur attraction : le lien mène à leur page d’origine.",
+    "breadcrumb": "Fil d’Ariane",
+    "breadcrumbHome": "Accueil",
+    "categories": {
+      "all": "Toutes",
+      "News": "Actualité",
+      "Safety": "Sécurité",
+      "Opening": "Ouverture",
+      "Project": "Projet",
+      "Industry": "Industrie",
+      "Event": "Événement"
+    },
+    "list": {
+      "loadingTitle": "Chargement des actualités",
+      "loadingMessage": "Le fil se met à jour…",
+      "errorTitle": "Actualités indisponibles",
+      "errorMessage": "Impossible de charger le fil d’actualité pour le moment.",
+      "emptyTitle": "Rien à signaler pour le moment",
+      "emptyMessage": "Aucun article publié ne correspond à ce filtre."
+    },
+    "article": {
+      "loadingTitle": "Chargement de l’article",
+      "loadingMessage": "L’article arrive…",
+      "errorTitle": "Article introuvable",
+      "errorMessage": "Cet article n’existe pas ou n’est plus publié.",
+      "byline": "Par {{author}}",
+      "publishedOn": "Publié le {{date}}",
+      "eventOn": "Événement du {{date}}",
+      "illustrationCaption": "Photo d’illustration.",
+      "linkedTitle": "À découvrir aussi",
+      "sourcesTitle": "Sources"
+    }
   },
   "notFound": {
     "title": "Cette page a pris le mauvais virage",
