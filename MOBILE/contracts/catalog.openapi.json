@@ -637,7 +637,8 @@
           "FOUNDER",
           "VIDEO_THUMBNAIL",
           "STANDALONE_ATTRACTION",
-          "COMMENT"
+          "COMMENT",
+          "NEWS_ARTICLE"
         ],
         "type": "string"
       },
@@ -865,7 +866,8 @@
           "VIDEO",
           "STANDALONE_ATTRACTION",
           "COMMENT_DRAFT",
-          "COMMENT"
+          "COMMENT",
+          "NEWS_ARTICLE"
         ],
         "type": "string"
       },

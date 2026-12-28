@@ -1,6 +1,34 @@
 {
-  "version": "7.2.3",
+  "version": "7.3.0",
   "history": [
+    {
+      "version": "7.3.0",
+      "releasedAt": "2026-12-28",
+      "labels": {
+        "fr": "Les articles d’actualité peuvent désormais afficher leur propre photo, sans lien avec un parc",
+        "en": "News articles can now display their own photo, without any link to a park",
+        "de": "Nachrichtenartikel können jetzt ihr eigenes Foto anzeigen, ganz ohne Parkbezug",
+        "nl": "Nieuwsartikelen kunnen nu hun eigen foto tonen, zonder enige link met een park",
+        "it": "Gli articoli di attualità possono ora mostrare la propria foto, senza alcun legame con un parco",
+        "es": "Los artículos de actualidad ya pueden mostrar su propia foto, sin ningún vínculo con un parque",
+        "pl": "Artykuły aktualności mogą teraz wyświetlać własne zdjęcie, bez żadnego powiązania z parkiem",
+        "pt": "Os artigos de atualidades podem agora exibir a sua própria foto, sem qualquer ligação a um parque"
+      }
+    },
+    {
+      "version": "7.2.4",
+      "releasedAt": "2026-12-28",
+      "labels": {
+        "fr": "Les pages d’actualités adoptent le nouveau design du site, comme toutes les autres pages",
+        "en": "The news pages now use the site's new design, like every other page",
+        "de": "Die Nachrichtenseiten übernehmen das neue Design der Website, wie alle anderen Seiten",
+        "nl": "De nieuwspagina's nemen het nieuwe ontwerp van de site over, net als alle andere pagina's",
+        "it": "Le pagine delle notizie adottano il nuovo design del sito, come tutte le altre pagine",
+        "es": "Las páginas de noticias adoptan el nuevo diseño del sitio, como todas las demás páginas",
+        "pl": "Strony aktualności przejmują nowy wygląd serwisu, tak jak wszystkie pozostałe strony",
+        "pt": "As páginas de notícias adotam o novo design do site, como todas as outras páginas"
+      }
+    },
     {
       "version": "7.2.3",
       "releasedAt": "2026-12-28",

@@ -56,6 +56,24 @@ Famille `park-data-editor/news`, client officiel
   validation du contenu par le propriétaire.
 - `RetractNewsArticle -ArticleId <id>` : retrait explicite.
 
+**Image principale autonome (7.3.0)** : un article peut posséder ses
+propres images, sans aucun rattachement à un parc. L'import passe par le
+flux photo habituel du client officiel avec la catégorie `NEWS_ARTICLE`
+et le type de propriétaire `NEWS_ARTICLE`, l'identifiant de l'article
+comme `OwnerId` :
+
+- `ImportPhoto` (source publique, fichier local, métadonnées complètes
+  en 8 langues — textes alternatifs, légendes et crédits) téléverse,
+  rattache l'image à l'article et pose ses métadonnées.
+- L'identifiant d'image obtenu se renseigne ensuite dans le champ
+  `HeroImageId` du lot d'article (avec `HeroImageCredit` et le marqueur
+  `HeroImageIsIllustration` quand la photo n'est pas celle de
+  l'événement), appliqué par un nouvel `ApplyNewsArticle` ciblé.
+
+Ne jamais rattacher une image d'article à un parc ou à un élément qui ne
+correspond pas au sujet pour contourner l'import : la propriété
+`NEWS_ARTICLE` est la voie normale.
+
 Le format d'entrée est le DTO d'upsert (`NewsArticleUpsertRequestDto`) :
 les textes localisés sont des listes `{languageCode, value}`, jamais
 des objets indexés par langue. Il n'y a **aucun gate historique** sur

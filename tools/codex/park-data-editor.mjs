@@ -53,8 +53,8 @@ export const SUPPORTED_ACTIONS = [
   'PreviewNewsArticle', 'ApplyNewsArticle', 'PublishNewsArticle', 'RetractNewsArticle'
 ];
 
-const IMAGE_CATEGORIES = ['LOGO', 'PARK', 'PARK_ITEM', 'STANDALONE_ATTRACTION'];
-const IMAGE_OWNER_TYPES = ['PARK', 'PARK_ITEM', 'STANDALONE_ATTRACTION'];
+const IMAGE_CATEGORIES = ['LOGO', 'PARK', 'PARK_ITEM', 'STANDALONE_ATTRACTION', 'NEWS_ARTICLE'];
+const IMAGE_OWNER_TYPES = ['PARK', 'PARK_ITEM', 'STANDALONE_ATTRACTION', 'NEWS_ARTICLE'];
 
 export class ParkDataEditorError extends Error {}
 
@@ -743,7 +743,8 @@ const CATEGORY_DTO = {
   Manufacturer: 'MANUFACTURER', MANUFACTURER: 'MANUFACTURER',
   Founder: 'FOUNDER', FOUNDER: 'FOUNDER', VideoThumbnail: 'VIDEO_THUMBNAIL',
   VIDEO_THUMBNAIL: 'VIDEO_THUMBNAIL', StandaloneAttraction: 'STANDALONE_ATTRACTION',
-  STANDALONE_ATTRACTION: 'STANDALONE_ATTRACTION', Comment: 'COMMENT', COMMENT: 'COMMENT'
+  STANDALONE_ATTRACTION: 'STANDALONE_ATTRACTION', Comment: 'COMMENT', COMMENT: 'COMMENT',
+  NewsArticle: 'NEWS_ARTICLE', NEWS_ARTICLE: 'NEWS_ARTICLE'
 };
 const OWNER_TYPE_DTO = {
   None: 'NONE', NONE: 'NONE', Park: 'PARK', PARK: 'PARK', User: 'USER', USER: 'USER',
@@ -754,7 +755,8 @@ const OWNER_TYPE_DTO = {
   ParkFounder: 'PARK_FOUNDER', PARK_FOUNDER: 'PARK_FOUNDER',
   Video: 'VIDEO', VIDEO: 'VIDEO', StandaloneAttraction: 'STANDALONE_ATTRACTION',
   STANDALONE_ATTRACTION: 'STANDALONE_ATTRACTION', CommentDraft: 'COMMENT_DRAFT',
-  COMMENT_DRAFT: 'COMMENT_DRAFT', Comment: 'COMMENT', COMMENT: 'COMMENT'
+  COMMENT_DRAFT: 'COMMENT_DRAFT', Comment: 'COMMENT', COMMENT: 'COMMENT',
+  NewsArticle: 'NEWS_ARTICLE', NEWS_ARTICLE: 'NEWS_ARTICLE'
 };
 
 export function toImageCategoryDto(value) {
@@ -943,7 +945,8 @@ export async function importPhoto(client, {
   const allowed = (category === 'LOGO' && ownerType === 'PARK') ||
     (category === 'PARK' && ownerType === 'PARK') ||
     (category === 'PARK_ITEM' && ownerType === 'PARK_ITEM') ||
-    (category === 'STANDALONE_ATTRACTION' && ownerType === 'STANDALONE_ATTRACTION');
+    (category === 'STANDALONE_ATTRACTION' && ownerType === 'STANDALONE_ATTRACTION') ||
+    (category === 'NEWS_ARTICLE' && ownerType === 'NEWS_ARTICLE');
   if (!allowed) fail(`Category ${category} cannot be linked to owner type ${ownerType}.`);
 
   // Validate the complete metadata before uploading anything, so a bad

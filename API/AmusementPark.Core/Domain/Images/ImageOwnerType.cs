@@ -18,4 +18,5 @@ public enum ImageOwnerType
     StandaloneAttraction = 8,
     CommentDraft = 9,
     Comment = 10,
+    NewsArticle = 11,
 }

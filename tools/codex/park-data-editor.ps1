@@ -51,10 +51,10 @@ param(
 
     [string]$SourceUrl,
 
-    [ValidateSet('LOGO', 'PARK', 'PARK_ITEM', 'STANDALONE_ATTRACTION')]
+    [ValidateSet('LOGO', 'PARK', 'PARK_ITEM', 'STANDALONE_ATTRACTION', 'NEWS_ARTICLE')]
     [string]$Category,
 
-    [ValidateSet('PARK', 'PARK_ITEM', 'STANDALONE_ATTRACTION')]
+    [ValidateSet('PARK', 'PARK_ITEM', 'STANDALONE_ATTRACTION', 'NEWS_ARTICLE')]
     [string]$OwnerType,
 
     [string]$OwnerId,
@@ -866,6 +866,8 @@ function ConvertTo-ImageCategoryDtoValue {
         'STANDALONE_ATTRACTION' { return 'STANDALONE_ATTRACTION' }
         'Comment' { return 'COMMENT' }
         'COMMENT' { return 'COMMENT' }
+        'NewsArticle' { return 'NEWS_ARTICLE' }
+        'NEWS_ARTICLE' { return 'NEWS_ARTICLE' }
         default { throw "Unsupported image category '$Value'." }
     }
 }
@@ -897,6 +899,8 @@ function ConvertTo-ImageOwnerTypeDtoValue {
         'COMMENT_DRAFT' { return 'COMMENT_DRAFT' }
         'Comment' { return 'COMMENT' }
         'COMMENT' { return 'COMMENT' }
+        'NewsArticle' { return 'NEWS_ARTICLE' }
+        'NEWS_ARTICLE' { return 'NEWS_ARTICLE' }
         default { throw "Unsupported image owner type '$Value'." }
     }
 }
@@ -972,6 +976,7 @@ function Test-AllowedImageOwnership {
         'PARK' { $OwnerType -eq 'PARK' }
         'PARK_ITEM' { $OwnerType -eq 'PARK_ITEM' }
         'STANDALONE_ATTRACTION' { $OwnerType -eq 'STANDALONE_ATTRACTION' }
+        'NEWS_ARTICLE' { $OwnerType -eq 'NEWS_ARTICLE' }
         default { $false }
     }
 
