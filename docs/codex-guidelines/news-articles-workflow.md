@@ -111,11 +111,16 @@ ne passe pas par la validation des timelines.
 - JSON-LD `NewsArticle` sur la page article : auteur = champ de
   l'article (Person) ou l'organisation à défaut, dates éditoriales
   réelles (`datePublished`, `dateModified`), image principale.
-- `sitemap-news.xml` : uniquement les articles **publiés depuis moins
-  de 48 h** (fenêtre Google Actualités), métadonnées
-  `<news:news>` (nom de publication « Amusement Parks Fun », langue,
-  date de publication, titre). Au-delà de 48 h, l'article reste dans
-  l'archive `news-articles.xml` du sitemap classique et dans le fil.
+- Sitemap Google Actualités : un fichier **par langue**
+  `sitemap-news-{langue}.xml`, référencé depuis l'index `/sitemap.xml`,
+  avec uniquement les articles **publiés depuis moins de 48 h**
+  (fenêtre Google Actualités) et les métadonnées `<news:news>` (nom de
+  publication « Amusement Parks Fun », langue, date de publication,
+  titre). Au-delà de 48 h, l'article reste dans l'archive par langue
+  `news-articles-{langue}.xml` du sitemap classique et dans le fil. La
+  clé de section et le nom de fichier restent alignés
+  (`sitemap-news`) : c'est ce qui rend la section résoluble par son
+  nom de fichier public et récupérable par le snapshot statique SEO.
 - Hreflang de l'article : uniquement les langues où l'article a un slug
   **et** un titre publiés ; `x-default` sur le français quand il existe.
 
@@ -156,8 +161,9 @@ factuel, jamais putaclic, pour tous les sujets.
 
 - Rendu réel des pages liste et article dans les 8 langues (desktop et
   mobile, clair et sombre).
-- `sitemap-news.xml` servi en public dans la fenêtre de 48 h suivant la
-  première publication.
+- `sitemap-news-{langue}.xml` servi en public dans la fenêtre de 48 h
+  suivant la première publication, et index `/sitemap.xml` statique
+  republé avec les sections d'actualités après régénération.
 - Publication de bout en bout du premier article via le park data
   editor (Preview → Apply → Publish) et preuve du contenu servi.
 - Brouillon Facebook résolu depuis l'URL publique du premier article.

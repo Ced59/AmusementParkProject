@@ -1,7 +1,13 @@
+using AmusementPark.Application.Common.Results;
+using AmusementPark.Application.Features.Seo.Handlers;
 using AmusementPark.Application.Features.Seo.Models;
+using AmusementPark.Application.Features.Seo.Ports;
+using AmusementPark.Application.Features.Seo.Queries;
+using AmusementPark.Application.Features.Seo.Results;
 using AmusementPark.Application.Features.Seo.Services;
 using AmusementPark.Application.Tests.Features.News;
 using AmusementPark.Core.Domain.News;
+using Moq;
 using Xunit;
 
 namespace AmusementPark.Application.Tests.Features.Seo.Services;
@@ -79,6 +85,88 @@ public sealed class NewsSitemapSectionProviderTests
         Assert.Contains("<news:name>Amusement Parks Fun</news:name>", xml);
         Assert.Contains("<news:language>fr</news:language>", xml);
         Assert.Contains("<news:title>Titre</news:title>", xml);
+    }
+
+    [Fact]
+    public void NewsProviders_KeyStemMatchesFileNameStem()
+    {
+        // Le handler public résout une section par le nom de fichier
+        // demandé, comparé aux clés de section du snapshot : la clé et
+        // le nom de fichier doivent partager la même base, comme pour
+        // tous les autres providers. L'inversion historique
+        // (clé « news-sitemap », fichier « sitemap-news.xml ») rendait
+        // la section 48 h introuvable sous son nom public et faisait
+        // échouer la republication du snapshot statique SEO.
+        FakeNewsArticleRepository repository = new FakeNewsArticleRepository();
+
+        NewsSitemapSectionProvider newsProvider = new NewsSitemapSectionProvider(repository);
+        NewsArticlesSitemapSectionProvider archiveProvider = new NewsArticlesSitemapSectionProvider(repository);
+
+        Assert.Equal("sitemap-news", newsProvider.Key);
+        Assert.Equal("sitemap-news.xml", newsProvider.FileName);
+        Assert.Equal("news-articles", archiveProvider.Key);
+        Assert.Equal("news-articles.xml", archiveProvider.FileName);
+    }
+
+    [Fact]
+    public async Task GeneratedNewsSitemapSection_IsResolvableByItsPublicFileName()
+    {
+        FakeNewsArticleRepository repository = new FakeNewsArticleRepository(
+            NewsArticleTestData.CreateCompleteArticle("1", "recent", NewsArticleStatus.Published, DateTime.UtcNow.AddHours(-5)));
+
+        SitemapSnapshot? savedSnapshot = null;
+        Mock<ISeoSitemapSnapshotRepository> snapshotRepository = new Mock<ISeoSitemapSnapshotRepository>(MockBehavior.Strict);
+        Mock<ISeoSitemapGenerationHistoryRepository> historyRepository = new Mock<ISeoSitemapGenerationHistoryRepository>(MockBehavior.Strict);
+        snapshotRepository
+            .Setup(repository => repository.SaveAsync(It.IsAny<SitemapSnapshot>(), It.IsAny<CancellationToken>()))
+            .Callback<SitemapSnapshot, CancellationToken>((snapshot, _) => savedSnapshot = snapshot)
+            .Returns(Task.CompletedTask);
+        historyRepository
+            .Setup(repository => repository.WriteAsync(It.IsAny<SitemapGenerationHistoryEntry>(), It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        SeoSitemapGenerationOrchestrator orchestrator = new SeoSitemapGenerationOrchestrator(
+            new ISitemapSectionProvider[] { new NewsSitemapSectionProvider(repository) },
+            new SitemapXmlWriter(),
+            snapshotRepository.Object,
+            historyRepository.Object,
+            new InMemorySeoSitemapRuntimeStateStore());
+
+        SitemapGenerationResult generationResult = await orchestrator.GenerateAsync(
+            "https://amusement-parks.fun",
+            CreateContext(),
+            SitemapGenerationTrigger.Manual,
+            triggeredByUserId: null,
+            triggeredByUserEmail: null,
+            CancellationToken.None);
+
+        Assert.Equal(SitemapGenerationStatus.Succeeded, generationResult.Status);
+        Assert.NotNull(savedSnapshot);
+        SitemapSnapshot snapshot = savedSnapshot!;
+        Assert.Contains(snapshot.Sections, static section => section.Key == "sitemap-news-fr" && section.FileName == "sitemap-news-fr.xml");
+        Assert.Contains("https://amusement-parks.fun/sitemap-news-fr.xml", snapshot.IndexXml, StringComparison.Ordinal);
+        Assert.True(snapshot.SectionXmlByKey.ContainsKey("sitemap-news-fr"));
+
+        snapshotRepository
+            .Setup(repository => repository.GetLatestAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(snapshot);
+        snapshotRepository
+            .Setup(repository => repository.GetSectionXmlAsync("sitemap-news-fr", It.IsAny<CancellationToken>()))
+            .Returns(() => Task.FromResult<string?>(snapshot.SectionXmlByKey["sitemap-news-fr"]));
+
+        GetPublicSitemapDocumentQueryHandler handler = new GetPublicSitemapDocumentQueryHandler(
+            snapshotRepository.Object,
+            orchestrator,
+            new SitemapXmlWriter());
+
+        ApplicationResult<SitemapDocumentResult> result = await handler.HandleAsync(
+            new GetPublicSitemapDocumentQuery("sitemap-news-fr.xml", "https://amusement-parks.fun", Languages),
+            CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.NotNull(result.Value);
+        Assert.Contains("/fr/actualites/recent", result.Value!.Content, StringComparison.Ordinal);
+        Assert.Contains("<news:news>", result.Value.Content, StringComparison.Ordinal);
     }
 
     private static SitemapGenerationContext CreateContext()

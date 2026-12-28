@@ -1,6 +1,20 @@
 {
-  "version": "7.3.0",
+  "version": "7.3.2",
   "history": [
+    {
+      "version": "7.3.2",
+      "releasedAt": "2026-12-28",
+      "labels": {
+        "fr": "Les articles d’actualité récents réapparaissent dans les plans de site des moteurs de recherche",
+        "en": "Recent news articles are back in the search engine sitemaps",
+        "de": "Aktuelle Nachrichtenartikel erscheinen wieder in den Sitemaps der Suchmaschinen",
+        "nl": "Recente nieuwsartikelen verschijnen opnieuw in de sitemaps van zoekmachines",
+        "it": "Gli articoli di attualità recenti tornano nelle sitemap dei motori di ricerca",
+        "es": "Los artículos de actualidad recientes vuelven a los mapas del sitio de los buscadores",
+        "pl": "Najnowsze artykuły aktualności wracają do map witryny wyszukiwarek",
+        "pt": "Os artigos de atualidades recentes voltam aos mapas do site dos motores de busca"
+      }
+    },
     {
       "version": "7.3.0",
       "releasedAt": "2026-12-28",
