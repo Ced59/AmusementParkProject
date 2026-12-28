@@ -31,6 +31,12 @@ kotlin {
             implementation(libs.ktor.client.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)
+            // IMP-037 online park photo (arbitration A-V1-3, proposed in the
+            // PR for owner confirmation): Coil 3 is the KMP/Compose image
+            // loader; its Ktor 3 network backend reuses the existing client
+            // stack instead of adding a second HTTP engine.
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network.ktor3)
         }
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)

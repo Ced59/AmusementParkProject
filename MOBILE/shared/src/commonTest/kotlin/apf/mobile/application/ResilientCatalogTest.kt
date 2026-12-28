@@ -66,6 +66,26 @@ class ResilientCatalogTest {
         assertEquals(CatalogResult.NetworkError, repo.parks("a", ParkFilters.NONE, 1))
     }
 
+    @Test fun practiceResultsSurviveTransientFailuresPerKey() = runTest {
+        val upstream = Fixture()
+        val repo = ResilientCatalogRepository(upstream) { 0L }
+        assertIs<CatalogResult.Data<apf.mobile.domain.ParkOpeningHours>>(repo.openingHours("park"))
+        assertIs<CatalogResult.Data<apf.mobile.domain.ParkPricing>>(repo.pricing("park"))
+        assertIs<CatalogResult.Data<apf.mobile.domain.ParkItemPage>>(repo.parkItems("park", 1))
+        assertIs<CatalogResult.Data<apf.mobile.domain.ParkItem>>(repo.parkItem("item-1"))
+        upstream.error = CatalogResult.NetworkError
+        val cachedHours = assertIs<CatalogResult.Data<apf.mobile.domain.ParkOpeningHours>>(repo.openingHours("park"))
+        assertEquals(CatalogResult.NetworkError, cachedHours.fallback)
+        assertEquals(CatalogResult.NetworkError, repo.openingHours("other"))
+        val cachedItems = assertIs<CatalogResult.Data<apf.mobile.domain.ParkItemPage>>(repo.parkItems("park", 1))
+        assertEquals(CatalogResult.NetworkError, cachedItems.fallback)
+        // Another page of the same park is a different cache key.
+        assertEquals(CatalogResult.NetworkError, repo.parkItems("park", 2))
+        val cachedItem = assertIs<CatalogResult.Data<apf.mobile.domain.ParkItem>>(repo.parkItem("item-1"))
+        assertEquals(CatalogResult.NetworkError, cachedItem.fallback)
+        assertEquals(CatalogResult.NetworkError, repo.parkItem("item-2"))
+    }
+
     @Test fun searchAndStandaloneSurviveTransientFailures() = runTest {
         val upstream = Fixture()
         val repo = ResilientCatalogRepository(upstream) { 0L }
@@ -91,5 +111,13 @@ class ResilientCatalogTest {
             error ?: CatalogResult.Data(SearchPage(emptyList(), page, 1))
         override suspend fun standalone(id: String): CatalogResult<StandaloneAttraction> =
             error ?: CatalogResult.Data(StandaloneAttraction(id, "Lieu test", null, null, null, null, null, null))
+        override suspend fun openingHours(parkId: String): CatalogResult<apf.mobile.domain.ParkOpeningHours> =
+            error ?: CatalogResult.Data(apf.mobile.domain.ParkOpeningHours.empty(parkId))
+        override suspend fun pricing(parkId: String): CatalogResult<apf.mobile.domain.ParkPricing> =
+            error ?: CatalogResult.Data(apf.mobile.domain.ParkPricing.empty(parkId))
+        override suspend fun parkItems(parkId: String, page: Int): CatalogResult<apf.mobile.domain.ParkItemPage> =
+            error ?: CatalogResult.Data(apf.mobile.domain.ParkItemPage(emptyList(), page, 1))
+        override suspend fun parkItem(id: String): CatalogResult<apf.mobile.domain.ParkItem> =
+            error ?: CatalogResult.Data(apf.mobile.domain.ParkItem(id, "park", "Élément test", null, null, null, null, null, null))
     }
 }

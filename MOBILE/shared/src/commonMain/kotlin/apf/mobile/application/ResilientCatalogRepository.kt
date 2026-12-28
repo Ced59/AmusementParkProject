@@ -1,7 +1,11 @@
 package apf.mobile.application
 
+import apf.mobile.domain.ParkItem
+import apf.mobile.domain.ParkItemPage
+import apf.mobile.domain.ParkOpeningHours
 import apf.mobile.domain.ParkPage
 import apf.mobile.domain.ParkDetail
+import apf.mobile.domain.ParkPricing
 import apf.mobile.domain.SearchPage
 import apf.mobile.domain.StandaloneAttraction
 import kotlin.time.TimeSource
@@ -27,6 +31,10 @@ internal class ResilientCatalogRepository(
     private var detailEntry: Entry<String, ParkDetail>? = null
     private var searchEntry: Entry<Triple<String, SearchCategory?, Int>, SearchPage>? = null
     private var standaloneEntry: Entry<String, StandaloneAttraction>? = null
+    private var hoursEntry: Entry<String, ParkOpeningHours>? = null
+    private var pricingEntry: Entry<String, ParkPricing>? = null
+    private var itemsEntry: Entry<Pair<String, Int>, ParkItemPage>? = null
+    private var itemEntry: Entry<String, ParkItem>? = null
 
     override suspend fun parks(query: String, filters: ParkFilters, page: Int): CatalogResult<ParkPage> =
         cached(Triple(query, filters, page), { pageEntry }, { pageEntry = it }) { upstream.parks(query, filters, page) }
@@ -39,6 +47,18 @@ internal class ResilientCatalogRepository(
 
     override suspend fun standalone(id: String): CatalogResult<StandaloneAttraction> =
         cached(id, { standaloneEntry }, { standaloneEntry = it }) { upstream.standalone(id) }
+
+    override suspend fun openingHours(parkId: String): CatalogResult<ParkOpeningHours> =
+        cached(parkId, { hoursEntry }, { hoursEntry = it }) { upstream.openingHours(parkId) }
+
+    override suspend fun pricing(parkId: String): CatalogResult<ParkPricing> =
+        cached(parkId, { pricingEntry }, { pricingEntry = it }) { upstream.pricing(parkId) }
+
+    override suspend fun parkItems(parkId: String, page: Int): CatalogResult<ParkItemPage> =
+        cached(parkId to page, { itemsEntry }, { itemsEntry = it }) { upstream.parkItems(parkId, page) }
+
+    override suspend fun parkItem(id: String): CatalogResult<ParkItem> =
+        cached(id, { itemEntry }, { itemEntry = it }) { upstream.parkItem(id) }
 
     private suspend fun <K, V> cached(
         key: K,

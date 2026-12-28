@@ -27,7 +27,8 @@ internal fun ExploreScreen(
     onModeChange: (ExploreMode) -> Unit,
     onFiltersChange: (ParkFilters) -> Unit, onFiltersReset: () -> Unit, onCountryChange: (String) -> Unit,
     onCategoryChange: (SearchCategory?) -> Unit,
-    open: (String) -> Unit, openStandalone: (String) -> Unit, onRetry: () -> Unit,
+    open: (String) -> Unit, openStandalone: (String) -> Unit, openItem: (String) -> Unit,
+    onRetry: () -> Unit,
 ) {
     val query = uiState.query
     val submitted = uiState.submitted
@@ -50,10 +51,16 @@ internal fun ExploreScreen(
                 !busy, modifier = Modifier.testTag("catalog:query"))
         }
         item {
-            val canSubmit = !busy && environment.baseUrl != null &&
-                (!global || query.isNotBlank() || uiState.category != null)
+            // Every mode can be submitted empty: the parks list browses,
+            // a category browses its kind, and the "everything" mode
+            // browses the full category set (recipe fix, IMP-037).
+            val canSubmit = !busy && environment.baseUrl != null
             ApfAction(
-                if (!global && query.isBlank()) stringResource(Res.string.show_parks) else stringResource(Res.string.search),
+                when {
+                    global && query.isBlank() -> stringResource(Res.string.browse_all)
+                    !global && query.isBlank() -> stringResource(Res.string.show_parks)
+                    else -> stringResource(Res.string.search)
+                },
                 canSubmit,
                 { focus.clearFocus(); if (global) loadSearch(query, 1) else load(query, 1) },
                 modifier = Modifier.fillMaxWidth().testTag("catalog:search"))
@@ -85,7 +92,7 @@ internal fun ExploreScreen(
                     else {
                         item { ApfStatusChip(page.totalPages?.let { stringResource(Res.string.page_total, page.page, it) } ?: stringResource(Res.string.page, page.page)) }
                         itemsIndexed(page.hits, key = { _, hit -> "hit:" + hit.kind + ":" + hit.id }) { _, hit ->
-                            SearchHitRow(hit, !busy, Modifier.testTag("catalog:hit:" + hit.id), open, openStandalone)
+                            SearchHitRow(hit, !busy, Modifier.testTag("catalog:hit:" + hit.id), open, openStandalone, openItem)
                         }
                     }
                     item {

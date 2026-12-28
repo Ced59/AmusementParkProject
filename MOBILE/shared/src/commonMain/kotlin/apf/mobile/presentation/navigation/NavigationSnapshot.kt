@@ -33,6 +33,15 @@ internal data class NavigationSnapshot(
     val filterStatus: String = "",
     val filterClosed: String = "",
     val standaloneId: String = "",
+    // IMP-037 item page, same retro-compatible pattern as standaloneId.
+    val itemId: String = "",
+    // IMP-037 (revue Codex) : la fiche élément a sa propre position de
+    // défilement, distincte de celle de la fiche parc (detailIndex /
+    // detailOffset). Ouvrir un élément depuis le bas de la fiche parc
+    // n'écrase donc plus la position du parc, restaurée telle quelle
+    // au retour de la fiche élément.
+    val itemIndex: Int = 0,
+    val itemOffset: Int = 0,
 ) {
     fun normalized(): NavigationSnapshot = copy(
         route = Destination.fromStored(route).name,
@@ -41,7 +50,12 @@ internal data class NavigationSnapshot(
         page = page.coerceIn(0, 100000),
         parkId = parkId.takeIf { it.matches(SAFE_ID) && page > 0 } ?: "",
         listIndex = listIndex.coerceIn(0, 30), listOffset = listOffset.coerceIn(0, 20000),
-        detailIndex = detailIndex.coerceIn(0, 10), detailOffset = detailOffset.coerceIn(0, 20000),
+        // IMP-037: the park page grew far beyond the original ten rows
+        // (a month of opening days, offers, paginated items); the detail
+        // scroll bound is sized for the extended page so a position deep
+        // in the pricing or items sections still restores.
+        detailIndex = detailIndex.coerceIn(0, 1000), detailOffset = detailOffset.coerceIn(0, 20000),
+        itemIndex = itemIndex.coerceIn(0, 1000), itemOffset = itemOffset.coerceIn(0, 20000),
         mode = if (mode == MODE_GLOBAL) MODE_GLOBAL else MODE_PARKS,
         category = SearchCategory.fromWire(category)?.wire ?: "",
         filterType = ParkTypeFilter.fromWire(filterType)?.wire ?: "",
@@ -53,6 +67,7 @@ internal data class NavigationSnapshot(
         filterStatus = ParkStatusFilter.fromWire(filterStatus)?.wire ?: "",
         filterClosed = ClosedFilter.fromWire(filterClosed).wire ?: "",
         standaloneId = standaloneId.takeIf { it.matches(SAFE_ID) && page > 0 } ?: "",
+        itemId = itemId.takeIf { it.matches(SAFE_ID) && page > 0 } ?: "",
     )
 
     /** The validated park filters carried by this snapshot. */
@@ -69,6 +84,10 @@ internal data class NavigationSnapshot(
 
     fun navigate(next: Destination): NavigationSnapshot = if (next.available) copy(route = next.name) else this
     fun back(): NavigationSnapshot = when {
+        route == Destination.EXPLORE.name && itemId.isNotBlank() ->
+            // Leaving the item only clears the item's own scroll fields:
+            // the parent park page underneath keeps its position.
+            copy(itemId = "", itemIndex = 0, itemOffset = 0)
         route == Destination.EXPLORE.name && standaloneId.isNotBlank() ->
             copy(standaloneId = "", detailIndex = 0, detailOffset = 0)
         route == Destination.EXPLORE.name && parkId.isNotBlank() -> copy(parkId = "", detailIndex = 0, detailOffset = 0)

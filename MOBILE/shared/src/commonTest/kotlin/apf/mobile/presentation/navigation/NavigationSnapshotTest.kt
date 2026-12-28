@@ -19,6 +19,16 @@ class NavigationSnapshotTest {
         assertEquals("ME", state.navigate(Destination.ME).route)
     }
 
+    @Test fun deepDetailScrollPositionSurvivesNormalization() {
+        // IMP-037: the extended park page (a month of days, offers,
+        // paginated items) scrolls far past the original ten-row bound.
+        val state = NavigationSnapshot(route = "EXPLORE", page = 1, parkId = "park-1",
+            detailIndex = 87, detailOffset = 120)
+        val restored = NavigationSnapshot.decode(NavigationSnapshot.encode(state))
+        assertEquals(87, restored.detailIndex)
+        assertEquals(120, restored.detailOffset)
+    }
+
     @Test fun malformedOrUnboundedStateFallsBackSafely() {
         assertEquals(NavigationSnapshot(), NavigationSnapshot.decode("not json"))
         assertEquals(NavigationSnapshot(), NavigationSnapshot.decode("x".repeat(4097)))
@@ -49,12 +59,47 @@ class NavigationSnapshotTest {
         assertEquals("GLOBAL", back.mode)
     }
 
+    @Test fun itemStateRoundTripsAndBackLeavesTheItemFirst() {
+        // The park page is scrolled deep into its practical sections and
+        // the item page has its own position: the two never mix (Codex
+        // review, IMP-037).
+        val state = NavigationSnapshot(route = "EXPLORE", submitted = "tour", page = 1,
+            parkId = "park-1", itemId = "item-1",
+            detailIndex = 42, detailOffset = 300, itemIndex = 3, itemOffset = 40)
+        val restored = NavigationSnapshot.decode(NavigationSnapshot.encode(state))
+        assertEquals("item-1", restored.itemId)
+        assertEquals("park-1", restored.parkId)
+        assertEquals(42, restored.detailIndex)
+        assertEquals(300, restored.detailOffset)
+        assertEquals(3, restored.itemIndex)
+        assertEquals(40, restored.itemOffset)
+        val back = restored.back()
+        assertEquals("", back.itemId)
+        // Leaving the item clears only its own scroll fields.
+        assertEquals(0, back.itemIndex)
+        assertEquals(0, back.itemOffset)
+        // The parent park page is still underneath after leaving the
+        // item, with its scroll position intact for restoration.
+        assertEquals("park-1", back.parkId)
+        assertEquals(42, back.detailIndex)
+        assertEquals(300, back.detailOffset)
+        assertEquals("", back.back().parkId)
+        // An unsafe item id is dropped by normalization, never restored.
+        assertEquals("", NavigationSnapshot(itemId = "../hidden", page = 1).normalized().itemId)
+        // The item scroll fields are bounded like the detail ones.
+        val bounded = NavigationSnapshot(itemIndex = 5000, itemOffset = 999999).normalized()
+        assertEquals(1000, bounded.itemIndex)
+        assertEquals(20000, bounded.itemOffset)
+    }
+
     @Test fun legacySnapshotWithoutExplorerFieldsDecodesWithDefaults() {
         val legacy = """{"route":"EXPLORE","query":"","submitted":"Europa","page":2,"parkId":"park-1","listIndex":3,"listOffset":10,"detailIndex":0,"detailOffset":0}"""
         val restored = NavigationSnapshot.decode(legacy)
         assertEquals("park-1", restored.parkId)
         assertEquals("PARKS", restored.mode)
         assertEquals("", restored.standaloneId)
+        assertEquals(0, restored.itemIndex)
+        assertEquals(0, restored.itemOffset)
         assertEquals(apf.mobile.application.ParkFilters.NONE, restored.filters())
         assertNull(restored.searchCategory())
     }

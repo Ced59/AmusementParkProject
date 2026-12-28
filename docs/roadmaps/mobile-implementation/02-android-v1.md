@@ -146,7 +146,7 @@ Dépendance transverse : chaque extension de la projection mobile (filtres, coor
 <a id="imp-037"></a>
 ### IMP-037 — Horaires, tarifs, caractéristiques et restrictions
 
-- **Statut :** à faire.
+- **Statut :** en cours — PR ouverte, recette physique propriétaire en attente (train réel 0.4.0, pas de bump marketing ; compteurs de build incrémentés).
 - **Train / horizon :** 0.6 / V1.
 - **Dépendances directes :** [IMP-035](02-android-v1.md#imp-035), [IMP-002](01-pilote.md#imp-002)
 - **ECO :** `ECO-D03`, `ECO-F03`.
@@ -157,6 +157,8 @@ Dépendance transverse : chaque extension de la projection mobile (filtres, coor
 **Travail à réaliser.** Calendrier fuseau parc, date/source/validité, prix/devise originale et lien officiel externe ; fiches techniques et restrictions documentées, âge et incertitude, données manquantes ≠ fermé/autorisé. Cache local des champs durables permis.
 
 **Cadrage 27/12/2026 — branchement photo en ligne ajouté au périmètre.** Projeter `mainImage` (déjà exposé par `GET /parks/{id}/detail-summary`, `ParkDetailSummaryDto.MainImage`) dans la projection mobile versionnée (baseline `catalog.openapi.json` et modèles régénérés dans ce lot), introduire le chargeur d'images approuvé par le propriétaire (arbitrage A-V1-3 du cadrage du train) et brancher le hero de fiche (`ParkHero`, point d'intégration unique préparé au train 0.3, lot 2). Photo en ligne uniquement ; les packs restent sans média à ce train (DEC-019).
+
+**Réalisation (lot IMP-037).** Le port `CatalogRepository` gagne quatre lectures consommées par les mêmes décorateurs (capacité, résilience, diagnostics) : `GET /parks/{parkId}/opening-hours` (fenêtre bornée hier → +28 jours UTC ; un 404 = état de contenu vide nommé, un jour non défini = inconnu, jamais fermé — MOB-EXP-07), `GET /parks/{parkId}/pricing` (demandé seulement si le detail-summary annonce `hasCurrentPricing` ; montants affichés tels que publiés, dans la devise du contrat, aucune conversion ; modes Fixed/Range/Dynamic rendus explicitement), `GET /park-items/park/{parkId}` (liste paginée des éléments publics, « afficher plus ») et `GET /park-items/{id}` (fiche élément : description en texte brut, faits techniques structurés métrique d'abord sans conversion, conditions d'accès publiées — provenance/confiance non affichées dans ce lot). La projection contractuelle gagne ces quatre routes et leurs schémas (baseline régénérée dans le lot, modèles Kotlin régénérés) ; les libellés des 31 types `ParkItemTypeDto` et des 9 catégories, reportés d'IMP-035, sont partagés via `itemKindLabel` (design system) entre catalogue pilote hors ligne, fiche parc, fiche élément, fiche standalone et résultats de recherche (un résultat PARK_ITEM ouvre désormais la fiche élément, le parc parent restant joignable depuis cette fiche). Photo : `mainImage` projeté (id + textes alternatifs localisés), URL publique `/images/binary/{id}`, `ParkHero` charge la photo via **Coil 3** (backend réseau Ktor 3, réutilise la pile HTTP existante) avec repli dégradé si absente ou en échec et voile de lisibilité ; **A-V1-3 reste ouvert : ce choix est proposé au propriétaire dans la PR, non tranché par lui**. Aucune exigence MOB n'est soldée par ce lot.
 
 **Tests et preuves.** Tests dates DST/fuseaux, monnaie, nullable, restrictions contradictoires, offline TTL, labels longs ; pas de devis ni verdict sécurité.
 

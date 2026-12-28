@@ -37,6 +37,11 @@ internal fun StandaloneScreen(
                 item { ParkHero(place.name, place.location) }
                 item {
                     ApfPanel {
+                        // IMP-037: the type wire value gets its shared
+                        // localized label instead of staying invisible.
+                        place.type?.takeIf { it.isNotBlank() }?.let {
+                            Text(itemKindLabel(it), style = MaterialTheme.typography.titleMedium)
+                        }
                         place.subtype?.takeIf { it.isNotBlank() }?.let {
                             Text(it, style = MaterialTheme.typography.titleMedium)
                         }

@@ -1,7 +1,11 @@
 package apf.mobile.application
 
+import apf.mobile.domain.ParkItem
+import apf.mobile.domain.ParkItemPage
+import apf.mobile.domain.ParkOpeningHours
 import apf.mobile.domain.ParkPage
 import apf.mobile.domain.ParkDetail
+import apf.mobile.domain.ParkPricing
 import apf.mobile.domain.SearchPage
 import apf.mobile.domain.StandaloneAttraction
 
@@ -18,24 +22,38 @@ interface CatalogRepository {
     suspend fun detail(id: String): CatalogResult<ParkDetail>
     suspend fun search(query: String, category: SearchCategory?, page: Int): CatalogResult<SearchPage>
     suspend fun standalone(id: String): CatalogResult<StandaloneAttraction>
+    /** IMP-037 practical park page: published calendar window around today. */
+    suspend fun openingHours(parkId: String): CatalogResult<ParkOpeningHours>
+    /** IMP-037 practical park page: current published prices. */
+    suspend fun pricing(parkId: String): CatalogResult<ParkPricing>
+    /** IMP-037: one page of the park's public items. */
+    suspend fun parkItems(parkId: String, page: Int): CatalogResult<ParkItemPage>
+    /** IMP-037: one public item with its facts and access conditions. */
+    suspend fun parkItem(id: String): CatalogResult<ParkItem>
 }
 class BrowseParks(private val repository: CatalogRepository) {
     suspend fun parks(query: String, filters: ParkFilters = ParkFilters.NONE, page: Int = 1): CatalogResult<ParkPage> =
         repository.parks(query.trim().take(80), filters.normalized(), page.coerceIn(1, 100000))
 
     /**
-     * Global search (IMP-035): the public contract requires a term or a
-     * category; with neither, the request is refused locally as a named
-     * invalid response instead of surfacing the server's 400.
+     * Global search (IMP-035): a term, a category, or the "everything"
+     * mode, which always names the contract's full category set — so an
+     * empty term is a legal browse there (parks first, then the matching
+     * park items, in the server's kind-priority order) instead of the
+     * server's 400 (recipe fix, IMP-037).
      */
     suspend fun globalSearch(query: String, category: SearchCategory?, page: Int = 1): CatalogResult<SearchPage> {
         val term = query.trim().take(80)
-        if (term.isBlank() && category == null) return CatalogResult.InvalidResponse
         return repository.search(term, category, page.coerceIn(1, 100000))
     }
 
     suspend fun detail(id: String): CatalogResult<ParkDetail> = repository.detail(id)
     suspend fun standalone(id: String): CatalogResult<StandaloneAttraction> = repository.standalone(id)
+    suspend fun openingHours(parkId: String): CatalogResult<ParkOpeningHours> = repository.openingHours(parkId)
+    suspend fun pricing(parkId: String): CatalogResult<ParkPricing> = repository.pricing(parkId)
+    suspend fun parkItems(parkId: String, page: Int = 1): CatalogResult<ParkItemPage> =
+        repository.parkItems(parkId, page.coerceIn(1, 100000))
+    suspend fun parkItem(id: String): CatalogResult<ParkItem> = repository.parkItem(id)
 }
 enum class Environment(val label: String, val baseUrl: String?) {
     DEV("Dev", "https://amusement-parks.fun/api"),
