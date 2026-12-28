@@ -1826,7 +1826,7 @@ test('news (7.2.4): the news wire takes the v2 skin, list and article pages', ()
   assert.match(designStyles, /body\.design-v2 \.news-article \.news-article__hero \{\s*border: 2px solid var\(--v2-line\);/);
   assert.match(designStyles, /border-top: 4px solid var\(--v2-sun\);/);
   assert.match(designStyles, /body\.design-v2 \.news-article \.news-article__hero \{[^}]*border-radius: var\(--v2-radius-lg\);/);
-  assert.match(designStyles, /body\.design-v2 \.news-article h1 \{\s*color: var\(--v2-text\);\s*font-family: var\(--v2-font-display\);/);
+  assert.match(designStyles, /body\.design-v2 \.news-article \.news-article__hero h1 \{\s*color: var\(--v2-text\);\s*font-family: var\(--v2-font-display\);/);
   assert.match(designStyles, /body\.design-v2 \.news-article \.news-article__content \{\s*border: 2px solid var\(--v2-line\);/);
   assert.match(designStyles, /body\.design-v2 \.news-article \.news-article__content blockquote,\s*body\.design-v2 \.news-article \.news-article__factbox \{\s*border-color: var\(--v2-line\);/);
 
