@@ -6,6 +6,19 @@ import {
 } from './ssr-route-status.helpers';
 
 describe('SSR route status helpers', () => {
+  it.each(['fr', 'en', 'de', 'nl', 'it', 'es', 'pl', 'pt'])('recognizes news list and article requests in %s', language => {
+    const listUrl = `/${language}/actualites`;
+    const articleUrl = `/${language}/actualites/ouverture-du-nouveau-parc`;
+    expect(resolveSsrRouteStatusCode(listUrl)).toBe(200);
+    expect(isSsrNotFoundRoute(listUrl)).toBe(false);
+    expect(resolveXRobotsTagHeader(listUrl)).toBeNull();
+    expect(resolveSsrRouteStatusCode(articleUrl)).toBe(200);
+    expect(isSsrNotFoundRoute(articleUrl)).toBe(false);
+    expect(resolveXRobotsTagHeader(articleUrl)).toBeNull();
+    expect(resolveXRobotsTagHeader(articleUrl + '?source=test')).toBe('noindex, follow');
+    expect(resolveSsrRouteStatusCode(articleUrl + '/extra')).toBe(404);
+  });
+
   it.each(['fr', 'en', 'de', 'nl', 'it', 'es', 'pl', 'pt'])('recognizes direct standalone article requests in %s', language => {
     const url = `/${language}/attraction/standalone-123/dreamfly-porto/history/event-123/opening`;
     expect(resolveSsrRouteStatusCode(url)).toBe(200);
@@ -112,6 +125,8 @@ describe('SSR route status helpers', () => {
       '/fr/rankings/shared/opaque-token',
       '/fr/passport/shared/comparisons/opaque-token',
       '/fr/manufacturers',
+      '/fr/actualites',
+      '/fr/actualites/ouverture-du-nouveau-parc',
       '/fr/technical',
       '/fr/technical/chain-lift',
       '/fr/about',

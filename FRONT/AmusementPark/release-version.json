@@ -1,6 +1,20 @@
 {
-  "version": "7.2.1",
+  "version": "7.2.2",
   "history": [
+    {
+      "version": "7.2.2",
+      "releasedAt": "2026-12-28",
+      "labels": {
+        "fr": "La page du fil d’actualité est à nouveau reconnue par les moteurs de recherche : correctif technique interne",
+        "en": "The news wire page is recognized by search engines again: internal technical fix",
+        "de": "Die Nachrichtenseite wird von Suchmaschinen wieder erkannt: interne technische Korrektur",
+        "nl": "De nieuwspagina wordt weer herkend door zoekmachines: interne technische correctie",
+        "it": "La pagina delle notizie è di nuovo riconosciuta dai motori di ricerca: correzione tecnica interna",
+        "es": "La página de noticias vuelve a ser reconocida por los motores de búsqueda: corrección técnica interna",
+        "pl": "Strona serwisu informacyjnego jest ponownie rozpoznawana przez wyszukiwarki: wewnętrzna poprawka techniczna",
+        "pt": "A página de notícias volta a ser reconhecida pelos motores de busca: correção técnica interna"
+      }
+    },
     {
       "version": "7.2.1",
       "releasedAt": "2026-12-28",
