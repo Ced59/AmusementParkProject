@@ -188,6 +188,7 @@
     <string name="status_cancelled">Geannuleerd</string>
     <string name="category_all">Alles</string>
     <string name="category_standalone">Losse attracties</string>
+    <string name="browse_all">Alles tonen</string>
     <string name="no_results">Geen resultaten gevonden.</string>
     <string name="hit_in_park">In %1$s</string>
     <string name="standalone_website">Officiële website</string>
@@ -195,6 +196,8 @@
     <string name="standalone_back">Terug naar resultaten</string>
     <string name="park_hours_title">Openingstijden</string>
     <string name="park_hours_none">Er zijn nog geen openingstijden gepubliceerd voor dit park.</string>
+    <string name="park_hours_next_opening">Volgende opening op %1$s</string>
+    <string name="park_hours_season_ended">Het seizoen is voorbij — de komende openingstijden zijn nog niet gepubliceerd.</string>
     <string name="park_hours_closed">Gesloten</string>
     <string name="park_hours_unknown">Tijden niet gepubliceerd</string>
     <string name="park_hours_last_admission">laatste toegang %1$s</string>
@@ -205,6 +208,7 @@
     <string name="park_pricing_from">Vanaf %1$s</string>
     <string name="park_pricing_range">%1$s – %2$s</string>
     <string name="park_pricing_dynamic">Variabele tarieven</string>
+    <string name="park_pricing_free">Gratis</string>
     <string name="park_pricing_valid_from">Van %1$s</string>
     <string name="park_pricing_valid_until">tot %1$s</string>
     <string name="park_pricing_kind_admission">Toegang</string>

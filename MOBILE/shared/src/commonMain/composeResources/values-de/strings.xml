@@ -188,6 +188,7 @@
     <string name="status_cancelled">Abgesagt</string>
     <string name="category_all">Alles</string>
     <string name="category_standalone">Eigenständige Attraktionen</string>
+    <string name="browse_all">Alles anzeigen</string>
     <string name="no_results">Keine Ergebnisse gefunden.</string>
     <string name="hit_in_park">In %1$s</string>
     <string name="standalone_website">Offizielle Website</string>
@@ -195,6 +196,8 @@
     <string name="standalone_back">Zurück zu den Ergebnissen</string>
     <string name="park_hours_title">Öffnungszeiten</string>
     <string name="park_hours_none">Für diesen Park wurden noch keine Öffnungszeiten veröffentlicht.</string>
+    <string name="park_hours_next_opening">Nächste Öffnung am %1$s</string>
+    <string name="park_hours_season_ended">Die Saison ist beendet — die nächsten Öffnungszeiten wurden noch nicht veröffentlicht.</string>
     <string name="park_hours_closed">Geschlossen</string>
     <string name="park_hours_unknown">Zeiten nicht veröffentlicht</string>
     <string name="park_hours_last_admission">letzter Einlass %1$s</string>
@@ -205,6 +208,7 @@
     <string name="park_pricing_from">Ab %1$s</string>
     <string name="park_pricing_range">%1$s – %2$s</string>
     <string name="park_pricing_dynamic">Variable Preise</string>
+    <string name="park_pricing_free">Kostenlos</string>
     <string name="park_pricing_valid_from">Vom %1$s</string>
     <string name="park_pricing_valid_until">bis %1$s</string>
     <string name="park_pricing_kind_admission">Eintritt</string>

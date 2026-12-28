@@ -56,6 +56,16 @@ private const val PAGE_SIZE = 20
 private val safeId = Regex("[A-Za-z0-9_-]{1,128}")
 
 /**
+ * The full category set of the public search contract, sent by the
+ * "everything" mode (recipe fix, IMP-037). The contract requires a term
+ * or at least one category and normalizes each of these values; sending
+ * them all makes an empty-term browse legal and keeps the server's
+ * kind-priority order: parks first, then park items, standalone places
+ * and the reference kinds.
+ */
+private const val ALL_SEARCH_CATEGORIES = "park,parkItem,standaloneAttraction,operator,manufacturer,founder"
+
+/**
  * The standalone contract carries editorial rich text (the public web page
  * renders the same field as HTML). The app renders plain Compose text, so
  * the mapping converts the markup to readable text: block-level closings
@@ -177,15 +187,20 @@ internal class PublicCatalogRepository(
         ranges = timeRanges.mapNotNull { it.toDomain() },
     )
 
-    private fun OpeningHoursDto.toDomain(parkId: String): ParkOpeningHours = ParkOpeningHours(
-        parkId = parkId,
-        timeZoneId = timeZoneId?.takeIf { it.isNotBlank() },
-        sourceUrl = sourceUrl?.takeIf {
-            it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true)
-        },
-        days = days.map { it.toDomain() },
-        weeklyRules = weeklyRules.map { it.toDomain() },
-    )
+    private fun OpeningHoursDto.toDomain(parkId: String): ParkOpeningHours {
+        val mappedDays = days.map { it.toDomain() }
+        val mappedRules = weeklyRules.map { it.toDomain() }
+        return ParkOpeningHours(
+            parkId = parkId,
+            timeZoneId = timeZoneId?.takeIf { it.isNotBlank() },
+            sourceUrl = sourceUrl?.takeIf {
+                it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true)
+            },
+            days = mappedDays,
+            weeklyRules = mappedRules,
+            hasPublishedHours = mappedDays.any { it.state != OpeningDayState.UNKNOWN } || mappedRules.isNotEmpty(),
+        )
+    }
 
     private fun PriceValueDto.toDomain(): PriceValue = PriceValue(mode, amount, minimumAmount, maximumAmount)
 
@@ -334,12 +349,15 @@ internal class PublicCatalogRepository(
 
     override suspend fun search(query: String, category: SearchCategory?, page: Int): CatalogResult<SearchPage> {
         require(page in 1..100000 && query.length <= 80)
-        if (query.isBlank() && category == null) return CatalogResult.InvalidResponse
         val parameters = buildMap {
             put("page", page.toString())
             put("size", PAGE_SIZE.toString())
             if (query.isNotBlank()) put("query", query)
-            category?.let { put("categories", it.wire) }
+            // The "everything" mode (no category) always names the full
+            // category set: the contract requires a term or a category,
+            // and with a term the set changes nothing — the server
+            // already orders the mixed stream parks first, then items.
+            put("categories", category?.wire ?: ALL_SEARCH_CATEGORIES)
         }
         return http.get("/search", SearchPageDto.serializer(), parameters, language) { dto ->
             require(dto.data.size <= PAGE_SIZE)
@@ -373,24 +391,51 @@ internal class PublicCatalogRepository(
         }
     }
 
+    /** One calendar consultation; a 404 means the park has no schedule
+     * document at all and becomes the empty content state (R4). */
+    private suspend fun fetchOpeningHours(
+        parkId: String, fromEpochDays: Long, toEpochDays: Long,
+    ): CatalogResult<ParkOpeningHours> {
+        val parameters = mapOf(
+            "from" to VisitLocalDate.fromEpochDays(fromEpochDays),
+            "to" to VisitLocalDate.fromEpochDays(toEpochDays),
+        )
+        val result = http.get("/parks/$parkId/opening-hours", OpeningHoursDto.serializer(), parameters, language) { dto ->
+            dto.toDomain(parkId)
+        }
+        return if (result is CatalogResult.HttpError && result.status == 404) {
+            CatalogResult.Data(ParkOpeningHours.empty(parkId))
+        } else result
+    }
+
     override suspend fun openingHours(parkId: String): CatalogResult<ParkOpeningHours> {
         if (!safeId.matches(parkId)) return CatalogResult.InvalidResponse
         // A bounded window around today (UTC): yesterday for late-evening
         // arrivals, four weeks ahead for planning. The park calendar itself
         // is expressed in the park's own time zone by the contract.
         val today = VisitLocalDate.epochDaysOf(todayUtc())
-        val parameters = mapOf(
-            "from" to VisitLocalDate.fromEpochDays(today - 1),
-            "to" to VisitLocalDate.fromEpochDays(today + 28),
-        )
-        val result = http.get("/parks/$parkId/opening-hours", OpeningHoursDto.serializer(), parameters, language) { dto ->
-            dto.toDomain(parkId)
-        }
-        // No published schedule is a content state, not an error: the park
-        // page shows its named empty section instead of an error (R4).
-        return if (result is CatalogResult.HttpError && result.status == 404) {
-            CatalogResult.Data(ParkOpeningHours.empty(parkId))
-        } else result
+        val near = fetchOpeningHours(parkId, today - 1, today + 28)
+        val nearData = near as? CatalogResult.Data ?: return near
+        if (nearData.value.days.isNotEmpty() || nearData.value.weeklyRules.isNotEmpty()) return near
+        // The near window is empty: that alone does not mean the park has
+        // published nothing. A seasonal park between seasons has a past
+        // season and possibly a published next one beyond the four weeks.
+        // One widened consultation (a year each way; a full season is a
+        // few dozen kilobytes) separates the three honest states: next
+        // opening known, season over with hours on record, or no hours
+        // published at all (recipe fix, IMP-037).
+        val wide = fetchOpeningHours(parkId, today - 371, today + 371)
+        val wideData = wide as? CatalogResult.Data ?: return wide
+        val todayText = todayUtc()
+        val nextOpening = wideData.value.days
+            .filter { it.state == OpeningDayState.OPEN && it.localDate >= todayText }
+            .minByOrNull { it.localDate }
+        return CatalogResult.Data(nearData.value.copy(
+            timeZoneId = nearData.value.timeZoneId ?: wideData.value.timeZoneId,
+            sourceUrl = nearData.value.sourceUrl ?: wideData.value.sourceUrl,
+            nextOpening = nextOpening,
+            hasPublishedHours = wideData.value.hasPublishedHours,
+        ))
     }
 
     override suspend fun pricing(parkId: String): CatalogResult<ParkPricing> {

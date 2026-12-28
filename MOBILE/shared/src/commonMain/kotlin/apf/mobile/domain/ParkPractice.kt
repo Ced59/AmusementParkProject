@@ -43,6 +43,18 @@ data class ParkOpeningHours(
     val sourceUrl: String?,
     val days: List<OpeningDay>,
     val weeklyRules: List<WeeklyHoursRule>,
+    /**
+     * First published open day at or after today, found by the widened
+     * consultation when the near window itself is empty (seasonal parks
+     * between seasons). Null when no future opening is published.
+     */
+    val nextOpening: OpeningDay? = null,
+    /**
+     * Whether the park has any published hours at all (a defined day in
+     * the widened consultation, past or future, or a weekly rule). The
+     * "no hours published" state is only honest when this is false.
+     */
+    val hasPublishedHours: Boolean = false,
 ) {
     companion object {
         fun empty(parkId: String) = ParkOpeningHours(parkId, null, null, emptyList(), emptyList())
@@ -59,7 +71,12 @@ data class PriceOffer(
     val id: String?,
     val kind: PriceOfferKind,
     val label: String?,
-    /** Raw audience category wire value for admission offers; null otherwise. */
+    /**
+     * Raw audience category wire value for admission offers; null
+     * otherwise. Contract data only (grouping/filtering): it is never
+     * displayed — the offer's localized label already names the audience
+     * in the reader's language (recipe fix, IMP-037).
+     */
     val audienceCategory: String?,
     val onlinePrice: PriceValue?,
     val gatePrice: PriceValue?,

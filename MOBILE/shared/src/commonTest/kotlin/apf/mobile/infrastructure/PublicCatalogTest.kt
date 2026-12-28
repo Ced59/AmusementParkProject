@@ -29,6 +29,20 @@ class PublicCatalogTest {
             respond(body, code, headersOf(HttpHeaders.ContentType, "application/json"))
         }) { configurePublicClient() }
 
+    /** Answers the near opening-hours window (from 2026-12-27) and the
+     * widened one (from 2025-12-22) with different bodies; today is
+     * 2026-12-28 in the widening tests below. */
+    private fun twoWindowClient(nearBody: String, wideBody: String) =
+        HttpClient(MockEngine { req ->
+            assertEquals(HttpMethod.Get, req.method)
+            val body = when (req.url.parameters["from"]) {
+                "2026-12-27" -> nearBody
+                "2025-12-22" -> wideBody
+                else -> fail("Unexpected window: ${req.url.parameters["from"]}")
+            }
+            respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+        }) { configurePublicClient() }
+
     @Test fun listAndSearchUsePublicCardContract() = runTest {
         val c = client("""{"data":[$park],"pagination":{"currentPage":2,"totalPages":3}}""") {
             assertEquals("/api/parks", it.url.encodedPath)
@@ -250,7 +264,10 @@ class PublicCatalogTest {
         val c = client(body) {
             assertEquals("/api/search", it.url.encodedPath)
             assertEquals("tour", it.url.parameters["query"])
-            assertNull(it.url.parameters["categories"])
+            // The "everything" mode names the full category set of the
+            // contract (recipe fix, IMP-037).
+            assertEquals("park,parkItem,standaloneAttraction,operator,manufacturer,founder",
+                it.url.parameters["categories"])
         }
         try {
             val page = assertIs<CatalogResult.Data<apf.mobile.domain.SearchPage>>(
@@ -269,19 +286,30 @@ class PublicCatalogTest {
         } finally { c.close() }
     }
 
-    @Test fun globalSearchSendsTheCategoryAndRefusesAnEmptyRequest() = runTest {
-        val c = client("""{"data":[],"pagination":{"currentPage":1,"totalPages":0}}""") {
+    @Test fun globalSearchSendsTheCategoryAndBrowsesEverythingWithoutATerm() = runTest {
+        val categorized = client("""{"data":[],"pagination":{"currentPage":1,"totalPages":0}}""") {
             assertEquals("standaloneAttraction", it.url.parameters["categories"])
             assertNull(it.url.parameters["query"])
         }
         try {
-            val repo = PublicCatalogRepository(c, base)
             assertIs<CatalogResult.Data<apf.mobile.domain.SearchPage>>(
-                repo.search("", apf.mobile.application.SearchCategory.STANDALONE, 1))
-            assertEquals(CatalogResult.InvalidResponse, repo.search(" ", null, 1))
-            assertEquals(CatalogResult.InvalidResponse,
+                PublicCatalogRepository(categorized, base)
+                    .search("", apf.mobile.application.SearchCategory.STANDALONE, 1))
+        } finally { categorized.close() }
+        // Without a term, the "everything" mode stays legal by naming the
+        // full category set — the contract's term-or-category rule is met
+        // by the categories (recipe fix, IMP-037).
+        val everything = client("""{"data":[],"pagination":{"currentPage":1,"totalPages":0}}""") {
+            assertEquals("park,parkItem,standaloneAttraction,operator,manufacturer,founder",
+                it.url.parameters["categories"])
+            assertNull(it.url.parameters["query"])
+        }
+        try {
+            val repo = PublicCatalogRepository(everything, base)
+            assertIs<CatalogResult.Data<apf.mobile.domain.SearchPage>>(repo.search(" ", null, 1))
+            assertIs<CatalogResult.Data<apf.mobile.domain.SearchPage>>(
                 BrowseParks(repo).globalSearch("", null, 1))
-        } finally { c.close() }
+        } finally { everything.close() }
     }
 
     @Test fun standaloneDetailUsesItsOwnContract() = runTest {
@@ -391,6 +419,54 @@ class PublicCatalogTest {
             assertTrue(pricing.offers.isEmpty() && pricing.creditOffers.isEmpty())
             assertEquals(CatalogResult.InvalidResponse, repo.openingHours("../hidden"))
             assertEquals(CatalogResult.InvalidResponse, repo.pricing("../hidden"))
+        } finally { c.close() }
+    }
+
+    @Test fun openingHoursWidensToTheNextOpeningWhenTheNearWindowIsEmpty() = runTest {
+        val near = """{"parkId":"park-1","timeZoneId":"Europe/Paris","fromDate":"2026-12-27","toDate":"2027-01-25","days":[],"weeklyRules":[]}"""
+        val wide = """{"parkId":"park-1","timeZoneId":"Europe/Paris","fromDate":"2025-12-22","toDate":"2028-01-03","days":[
+            {"localDate":"2026-11-01","isClosed":false,"isDefined":true,"labels":[],"reasons":[],"timeRanges":[{"opensAt":"10:00","closesAt":"18:00","closesNextDay":false}]},
+            {"localDate":"2027-04-01","isClosed":true,"isDefined":true,"labels":[],"reasons":[],"timeRanges":[]},
+            {"localDate":"2027-04-03","isClosed":false,"isDefined":true,"labels":[],"reasons":[],"timeRanges":[{"opensAt":"10:30","closesAt":"18:00","closesNextDay":false}]},
+            {"localDate":"2027-04-04","isClosed":false,"isDefined":true,"labels":[],"reasons":[],"timeRanges":[{"opensAt":"10:30","closesAt":"18:00","closesNextDay":false}]}],
+            "weeklyRules":[]}"""
+        val c = twoWindowClient(near, wide)
+        try {
+            val hours = assertIs<CatalogResult.Data<apf.mobile.domain.ParkOpeningHours>>(
+                PublicCatalogRepository(c, base, todayUtc = { "2026-12-28" }).openingHours("park-1")).value
+            // The detailed near window itself stays empty; the widened
+            // consultation only adds the honest next-opening state.
+            assertTrue(hours.days.isEmpty() && hours.weeklyRules.isEmpty())
+            assertEquals("2027-04-03", hours.nextOpening?.localDate)
+            assertEquals("10:30", hours.nextOpening?.ranges?.single()?.opensAt)
+            assertTrue(hours.hasPublishedHours)
+            assertEquals("Europe/Paris", hours.timeZoneId)
+        } finally { c.close() }
+    }
+
+    @Test fun openingHoursReportsAFinishedSeasonWhenOnlyPastHoursExist() = runTest {
+        val near = """{"parkId":"park-1","timeZoneId":"Europe/Paris","fromDate":"2026-12-27","toDate":"2027-01-25","days":[],"weeklyRules":[]}"""
+        val wide = """{"parkId":"park-1","timeZoneId":"Europe/Paris","fromDate":"2025-12-22","toDate":"2028-01-03","days":[
+            {"localDate":"2026-10-31","isClosed":true,"isDefined":true,"labels":[],"reasons":[],"timeRanges":[]},
+            {"localDate":"2026-11-01","isClosed":false,"isDefined":true,"labels":[],"reasons":[],"timeRanges":[{"opensAt":"10:00","closesAt":"18:00","closesNextDay":false}]}],
+            "weeklyRules":[]}"""
+        val c = twoWindowClient(near, wide)
+        try {
+            val hours = assertIs<CatalogResult.Data<apf.mobile.domain.ParkOpeningHours>>(
+                PublicCatalogRepository(c, base, todayUtc = { "2026-12-28" }).openingHours("park-1")).value
+            assertNull(hours.nextOpening)
+            assertTrue(hours.hasPublishedHours)
+        } finally { c.close() }
+    }
+
+    @Test fun openingHoursStaysUnpublishedWhenNoHoursExistAtAll() = runTest {
+        val empty = """{"parkId":"park-1","timeZoneId":"Europe/Paris","days":[],"weeklyRules":[]}"""
+        val c = twoWindowClient(empty, empty)
+        try {
+            val hours = assertIs<CatalogResult.Data<apf.mobile.domain.ParkOpeningHours>>(
+                PublicCatalogRepository(c, base, todayUtc = { "2026-12-28" }).openingHours("park-1")).value
+            assertNull(hours.nextOpening)
+            assertFalse(hours.hasPublishedHours)
         } finally { c.close() }
     }
 

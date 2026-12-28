@@ -4,12 +4,14 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import apf.mobile.application.CatalogResult
 import apf.mobile.application.Environment
 import apf.mobile.domain.AccessCondition
 import apf.mobile.domain.AttractionFacts
+import apf.mobile.infrastructure.platformLanguageTag
 import apf.mobile.presentation.designsystem.components.*
 import apf.mobile.presentation.designsystem.theme.apfColors
 import apf.mobile.presentation.features.catalog.components.*
@@ -33,6 +35,9 @@ internal fun ItemDetailScreen(
     onOpenPark: (String) -> Unit,
 ) {
     val busy = uiState.busy
+    // Measurements render in the conventions of the active language,
+    // like the park page prices (recipe fix, IMP-037).
+    val languageTag = remember { platformLanguageTag() }
     CatalogFrame(environment, version, listState) {
         item { ApfAction(stringResource(Res.string.back), true, onBack, primary = false, modifier = Modifier.testTag("catalog:back")) }
         if (busy) item { ApfLoading(stringResource(Res.string.loading)) }
@@ -53,10 +58,10 @@ internal fun ItemDetailScreen(
                         }
                     }
                 }
-                entry.facts?.let { facts -> item { FactsPanel(facts) } }
+                entry.facts?.let { facts -> item { FactsPanel(facts, languageTag) } }
                 entry.facts?.accessConditions?.takeIf { it.isNotEmpty() }?.let { conditions ->
                     item { ApfHeading(stringResource(Res.string.item_conditions_title)) }
-                    conditions.forEach { condition -> item { AccessConditionPanel(condition) } }
+                    conditions.forEach { condition -> item { AccessConditionPanel(condition, languageTag) } }
                 }
                 item {
                     ApfAction(stringResource(Res.string.item_view_park), !busy,
@@ -77,8 +82,8 @@ internal fun ItemDetailScreen(
 }
 
 @Composable
-private fun FactsPanel(facts: AttractionFacts) {
-    val rows = factsRows(facts)
+private fun FactsPanel(facts: AttractionFacts, languageTag: String?) {
+    val rows = factsRows(facts, languageTag)
     if (rows.isEmpty()) return
     ApfPanel {
         ApfHeading(stringResource(Res.string.item_facts_title))
@@ -96,7 +101,7 @@ private fun FactsPanel(facts: AttractionFacts) {
  * as fallback only (never a conversion).
  */
 @Composable
-private fun factsRows(facts: AttractionFacts): List<Pair<String, String>> {
+private fun factsRows(facts: AttractionFacts, languageTag: String?): List<Pair<String, String>> {
     val rows = mutableListOf<Pair<String, String>>()
     @Composable
     fun add(label: StringResource, value: String?) {
@@ -134,27 +139,27 @@ private fun factsRows(facts: AttractionFacts): List<Pair<String, String>> {
     facts.capacityPerHour?.let { rows += stringResource(Res.string.fact_capacity) to it.toString() }
     when {
         facts.heightMeters != null -> rows += stringResource(Res.string.fact_height) to
-            stringResource(Res.string.unit_meters, formatAmount(facts.heightMeters))
+            stringResource(Res.string.unit_meters, formatAmount(facts.heightMeters, languageTag))
         facts.heightFeet != null -> rows += stringResource(Res.string.fact_height) to
-            stringResource(Res.string.unit_feet, formatAmount(facts.heightFeet))
+            stringResource(Res.string.unit_feet, formatAmount(facts.heightFeet, languageTag))
     }
     when {
         facts.lengthMeters != null -> rows += stringResource(Res.string.fact_length) to
-            stringResource(Res.string.unit_meters, formatAmount(facts.lengthMeters))
+            stringResource(Res.string.unit_meters, formatAmount(facts.lengthMeters, languageTag))
         facts.lengthFeet != null -> rows += stringResource(Res.string.fact_length) to
-            stringResource(Res.string.unit_feet, formatAmount(facts.lengthFeet))
+            stringResource(Res.string.unit_feet, formatAmount(facts.lengthFeet, languageTag))
     }
     when {
         facts.speedKmH != null -> rows += stringResource(Res.string.fact_speed) to
-            stringResource(Res.string.unit_kmh, formatAmount(facts.speedKmH))
+            stringResource(Res.string.unit_kmh, formatAmount(facts.speedKmH, languageTag))
         facts.speedMph != null -> rows += stringResource(Res.string.fact_speed) to
-            stringResource(Res.string.unit_mph, formatAmount(facts.speedMph))
+            stringResource(Res.string.unit_mph, formatAmount(facts.speedMph, languageTag))
     }
     when {
         facts.dropMeters != null -> rows += stringResource(Res.string.fact_drop) to
-            stringResource(Res.string.unit_meters, formatAmount(facts.dropMeters))
+            stringResource(Res.string.unit_meters, formatAmount(facts.dropMeters, languageTag))
         facts.dropFeet != null -> rows += stringResource(Res.string.fact_drop) to
-            stringResource(Res.string.unit_feet, formatAmount(facts.dropFeet))
+            stringResource(Res.string.unit_feet, formatAmount(facts.dropFeet, languageTag))
     }
     facts.inversionCount?.let { rows += stringResource(Res.string.fact_inversions) to it.toString() }
     facts.trainCount?.let { rows += stringResource(Res.string.fact_trains) to it.toString() }
@@ -258,7 +263,7 @@ private fun waterExposureResource(level: String): StringResource = when (level) 
 }
 
 @Composable
-private fun AccessConditionPanel(condition: AccessCondition) {
+private fun AccessConditionPanel(condition: AccessCondition, languageTag: String?) {
     ApfPanel {
         val title = condition.label?.takeIf { it.isNotBlank() }
             ?: condition.customTypeLabel?.takeIf { it.isNotBlank() }
@@ -266,10 +271,10 @@ private fun AccessConditionPanel(condition: AccessCondition) {
         Text(title, style = MaterialTheme.typography.titleSmall)
         val measure = condition.value?.let { value ->
             when (condition.unit) {
-                "Centimeter" -> stringResource(Res.string.unit_cm, formatAmount(value))
-                "Inch" -> stringResource(Res.string.unit_inch, formatAmount(value))
-                "Year" -> stringResource(Res.string.unit_years, formatAmount(value))
-                else -> formatAmount(value)
+                "Centimeter" -> stringResource(Res.string.unit_cm, formatAmount(value, languageTag))
+                "Inch" -> stringResource(Res.string.unit_inch, formatAmount(value, languageTag))
+                "Year" -> stringResource(Res.string.unit_years, formatAmount(value, languageTag))
+                else -> formatAmount(value, languageTag)
             }
         }
         measure?.let { Text(it, color = apfColors.muted) }

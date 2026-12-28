@@ -85,12 +85,15 @@ class CatalogStateHolderTest {
         assertNull(holder.standalone)
     }
 
-    @Test fun globalSearchWithoutTermOrCategoryIsRefusedLocally() = runTest {
+    @Test fun globalSearchWithoutTermBrowsesEverything() = runTest {
+        // The "everything" mode names the full category set, so an empty
+        // term is a legal browse (parks first, then items), not a local
+        // refusal (recipe fix, IMP-037).
         val repo = TestRepository()
         val holder = CatalogStateHolder(BrowseParks(repo))
         holder.loadSearch("  ", null, 1) {}
-        assertEquals(0, repo.globalSearches)
-        assertEquals(CatalogResult.InvalidResponse, holder.searchResult)
+        assertEquals(1, repo.globalSearches)
+        assertIs<CatalogResult.Data<SearchPage>>(holder.searchResult)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

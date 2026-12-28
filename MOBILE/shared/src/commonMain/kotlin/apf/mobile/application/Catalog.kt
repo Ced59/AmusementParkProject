@@ -36,13 +36,14 @@ class BrowseParks(private val repository: CatalogRepository) {
         repository.parks(query.trim().take(80), filters.normalized(), page.coerceIn(1, 100000))
 
     /**
-     * Global search (IMP-035): the public contract requires a term or a
-     * category; with neither, the request is refused locally as a named
-     * invalid response instead of surfacing the server's 400.
+     * Global search (IMP-035): a term, a category, or the "everything"
+     * mode, which always names the contract's full category set — so an
+     * empty term is a legal browse there (parks first, then the matching
+     * park items, in the server's kind-priority order) instead of the
+     * server's 400 (recipe fix, IMP-037).
      */
     suspend fun globalSearch(query: String, category: SearchCategory?, page: Int = 1): CatalogResult<SearchPage> {
         val term = query.trim().take(80)
-        if (term.isBlank() && category == null) return CatalogResult.InvalidResponse
         return repository.search(term, category, page.coerceIn(1, 100000))
     }
 

@@ -15,12 +15,13 @@ import apf.mobile.domain.OpeningDayState
 import apf.mobile.domain.PriceOffer
 import apf.mobile.domain.PriceOfferKind
 import apf.mobile.domain.PriceValue
+import apf.mobile.infrastructure.platformLanguageTag
 import apf.mobile.presentation.features.downloads.PilotDownloadPanel
 import apf.mobile.presentation.features.downloads.PilotDownloadStateHolder
 import apf.mobile.presentation.designsystem.components.*
 import apf.mobile.presentation.designsystem.theme.apfColors
 import apf.mobile.presentation.features.parkdetail.components.ParkHero
-import apf.mobile.presentation.features.parkdetail.components.formatAmount
+import apf.mobile.presentation.features.parkdetail.components.formatMoney
 import apf.mobile.presentation.features.parkdetail.components.shortDate
 import apf.mobile.presentation.features.parkdetail.components.weekdayIndex
 import apf.mobile.presentation.features.catalog.components.*
@@ -38,6 +39,9 @@ internal fun ParkDetailScreen(
 ) {
     val detail = uiState.detail
     val busy = uiState.busy
+    // The device language drives the price rendering, exactly as it
+    // already drives the selection of localized contract texts.
+    val languageTag = remember { platformLanguageTag() }
     // Route owns the transfer even when its LazyColumn item is not composed.
     val eligible = pilot?.takeIf { environment == Environment.DEV && it.parkId == uiState.parkId }
     val scope = rememberCoroutineScope()
@@ -86,7 +90,7 @@ internal fun ParkDetailScreen(
                 if (downloadHolder != null && eligible?.parkId == park.park.id)
                     item { PilotDownloadPanel(downloadHolder) }
                 hoursSection(uiState, onRetry)
-                if (park.hasCurrentPricing) pricingSection(uiState, onRetry)
+                if (park.hasCurrentPricing) pricingSection(uiState, languageTag, onRetry)
                 itemsSection(uiState, onOpenItem, onShowMoreItems, onRetry)
                 item { Text(stringResource(Res.string.source), style = MaterialTheme.typography.labelMedium, color = apfColors.muted) }
             }
@@ -105,7 +109,15 @@ private fun androidx.compose.foundation.lazy.LazyListScope.hoursSection(uiState:
             item { ApfHeading(stringResource(Res.string.park_hours_title)) }
             item { CatalogFallbackNotice(hours.fallback, uiState.busy, onRetry) }
             if (calendar.days.isEmpty() && calendar.weeklyRules.isEmpty()) {
-                item { ApfStatus(stringResource(Res.string.park_hours_none)) }
+                // An empty near window is not "nothing published": the
+                // repository's widened consultation separates a known
+                // next opening, a finished season with hours on record,
+                // and a park that truly never published any (recipe fix).
+                when {
+                    calendar.nextOpening != null -> item { NextOpeningPanel(calendar.nextOpening) }
+                    calendar.hasPublishedHours -> item { ApfStatus(stringResource(Res.string.park_hours_season_ended)) }
+                    else -> item { ApfStatus(stringResource(Res.string.park_hours_none)) }
+                }
             } else {
                 items(calendar.days, key = { "day:" + it.localDate }) { day -> OpeningDayRow(day) }
                 calendar.weeklyRules.forEach { rule ->
@@ -134,11 +146,27 @@ private fun OpeningDayRow(day: OpeningDay) {
     ApfPanel {
         Text(stringResource(weekdayResource(day.localDate)) + " " + shortDate(day.localDate),
             style = MaterialTheme.typography.titleSmall)
-        Text(openingSummary(day.state == OpeningDayState.CLOSED, day.ranges.map { range ->
-            range.opensAt + "–" + range.closesAt +
-                (range.lastAdmissionAt?.let { " · " + stringResource(Res.string.park_hours_last_admission, it) } ?: "")
-        }, day.label, day.reason, unknown = day.state == OpeningDayState.UNKNOWN), color = apfColors.muted)
+        Text(openingSummary(day.state == OpeningDayState.CLOSED, dayRangeTexts(day),
+            day.label, day.reason, unknown = day.state == OpeningDayState.UNKNOWN), color = apfColors.muted)
     }
+}
+
+/** The next published opening of a park whose near window is empty
+ * (between seasons): the date as a sentence, then its ranges. */
+@Composable
+private fun NextOpeningPanel(day: OpeningDay) {
+    ApfPanel {
+        Text(stringResource(Res.string.park_hours_next_opening,
+            stringResource(weekdayResource(day.localDate)) + " " + shortDate(day.localDate)),
+            style = MaterialTheme.typography.titleSmall)
+        Text(openingSummary(false, dayRangeTexts(day), day.label, day.reason), color = apfColors.muted)
+    }
+}
+
+@Composable
+private fun dayRangeTexts(day: OpeningDay): List<String> = day.ranges.map { range ->
+    range.opensAt + "–" + range.closesAt +
+        (range.lastAdmissionAt?.let { " · " + stringResource(Res.string.park_hours_last_admission, it) } ?: "")
 }
 
 @Composable
@@ -181,8 +209,12 @@ private fun weekdayName(englishDay: String): String = stringResource(when (engli
 })
 
 /** IMP-037 pricing: current published offers in the contract currency.
- * Amounts are displayed as published; nothing is converted. */
-private fun androidx.compose.foundation.lazy.LazyListScope.pricingSection(uiState: ParkDetailUiState, onRetry: () -> Unit) {
+ * Amounts are displayed as published; nothing is converted. Rendering
+ * follows the active language (recipe fix): separators, currency
+ * placement and the free label are localized. */
+private fun androidx.compose.foundation.lazy.LazyListScope.pricingSection(
+    uiState: ParkDetailUiState, languageTag: String?, onRetry: () -> Unit,
+) {
     when (val pricing = uiState.pricing) {
         is CatalogResult.Data -> {
             val document = pricing.value
@@ -195,7 +227,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.pricingSection(uiStat
                     // Keys carry the contract identity, never the display
                     // label: two seasonal offers may share one label.
                     item(key = "offer:" + (offer.id ?: "row:$index")) {
-                        PriceOfferPanel(offer, document.currencyCode)
+                        PriceOfferPanel(offer, document.currencyCode, languageTag)
                     }
                 }
                 document.creditOffers.forEachIndexed { index, credit ->
@@ -208,11 +240,11 @@ private fun androidx.compose.foundation.lazy.LazyListScope.pricingSection(uiStat
                             Text(pack, color = apfColors.muted)
                             credit.onlinePrice?.let {
                                 ApfStatRow(stringResource(Res.string.park_pricing_online),
-                                    priceText(it, document.currencyCode))
+                                    priceText(it, document.currencyCode, languageTag))
                             }
                             credit.gatePrice?.let {
                                 ApfStatRow(stringResource(Res.string.park_pricing_gate),
-                                    priceText(it, document.currencyCode))
+                                    priceText(it, document.currencyCode, languageTag))
                             }
                             credit.conditions.forEach { condition ->
                                 Text(condition, color = apfColors.muted)
@@ -234,21 +266,21 @@ private fun androidx.compose.foundation.lazy.LazyListScope.pricingSection(uiStat
 }
 
 @Composable
-private fun PriceOfferPanel(offer: PriceOffer, currencyCode: String?) {
+private fun PriceOfferPanel(offer: PriceOffer, currencyCode: String?, languageTag: String?) {
     ApfPanel {
         Text(offer.label ?: stringResource(when (offer.kind) {
             PriceOfferKind.ADMISSION -> Res.string.park_pricing_kind_admission
             PriceOfferKind.ANNUAL_PASS -> Res.string.park_pricing_kind_pass
             PriceOfferKind.PARKING -> Res.string.park_pricing_kind_parking
         }), style = MaterialTheme.typography.titleSmall)
-        offer.audienceCategory?.takeIf { it.isNotBlank() }?.let {
-            Text(it, color = apfColors.muted)
-        }
+        // The audience category is a raw contract code (adult, child,
+        // standard…): the localized label above already names the
+        // audience, so the code is never displayed (recipe fix).
         offer.onlinePrice?.let {
-            ApfStatRow(stringResource(Res.string.park_pricing_online), priceText(it, currencyCode))
+            ApfStatRow(stringResource(Res.string.park_pricing_online), priceText(it, currencyCode, languageTag))
         }
         offer.gatePrice?.let {
-            ApfStatRow(stringResource(Res.string.park_pricing_gate), priceText(it, currencyCode))
+            ApfStatRow(stringResource(Res.string.park_pricing_gate), priceText(it, currencyCode, languageTag))
         }
         val validity = listOfNotNull(
             offer.validFrom?.let { stringResource(Res.string.park_pricing_valid_from, shortDate(it)) },
@@ -260,19 +292,24 @@ private fun PriceOfferPanel(offer: PriceOffer, currencyCode: String?) {
 }
 
 @Composable
-private fun priceText(value: PriceValue, currencyCode: String?): String {
-    val currency = currencyCode?.takeIf { it.isNotBlank() }?.let { " $it" } ?: ""
+private fun priceText(value: PriceValue, currencyCode: String?, languageTag: String?): String {
     // The published shape decides, not the mode label: Range prices carry
     // bounds, and the Dynamic normalizer always clears the single amount
     // while keeping its published bounds — a bounded dynamic price shows
     // its range or starting bound, and the generic label is kept only
-    // for a price with neither amount nor bounds (Codex review).
+    // for a price with neither amount nor bounds (Codex review). Every
+    // amount renders through the language-aware money formatter, and a
+    // fixed price of exactly zero is the localized free label.
     return when {
         value.minimum != null && value.maximum != null ->
-            stringResource(Res.string.park_pricing_range, formatAmount(value.minimum), formatAmount(value.maximum)) + currency
-        value.minimum != null -> stringResource(Res.string.park_pricing_from, formatAmount(value.minimum)) + currency
-        value.maximum != null -> formatAmount(value.maximum) + currency
-        value.amount != null -> formatAmount(value.amount) + currency
+            stringResource(Res.string.park_pricing_range,
+                formatMoney(value.minimum, currencyCode, languageTag),
+                formatMoney(value.maximum, currencyCode, languageTag))
+        value.minimum != null -> stringResource(Res.string.park_pricing_from,
+            formatMoney(value.minimum, currencyCode, languageTag))
+        value.maximum != null -> formatMoney(value.maximum, currencyCode, languageTag)
+        value.amount != null -> if (value.amount == 0.0) stringResource(Res.string.park_pricing_free)
+            else formatMoney(value.amount, currencyCode, languageTag)
         else -> stringResource(Res.string.park_pricing_dynamic)
     }
 }

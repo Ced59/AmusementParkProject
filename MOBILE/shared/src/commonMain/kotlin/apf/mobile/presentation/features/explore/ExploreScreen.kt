@@ -51,10 +51,16 @@ internal fun ExploreScreen(
                 !busy, modifier = Modifier.testTag("catalog:query"))
         }
         item {
-            val canSubmit = !busy && environment.baseUrl != null &&
-                (!global || query.isNotBlank() || uiState.category != null)
+            // Every mode can be submitted empty: the parks list browses,
+            // a category browses its kind, and the "everything" mode
+            // browses the full category set (recipe fix, IMP-037).
+            val canSubmit = !busy && environment.baseUrl != null
             ApfAction(
-                if (!global && query.isBlank()) stringResource(Res.string.show_parks) else stringResource(Res.string.search),
+                when {
+                    global && query.isBlank() -> stringResource(Res.string.browse_all)
+                    !global && query.isBlank() -> stringResource(Res.string.show_parks)
+                    else -> stringResource(Res.string.search)
+                },
                 canSubmit,
                 { focus.clearFocus(); if (global) loadSearch(query, 1) else load(query, 1) },
                 modifier = Modifier.fillMaxWidth().testTag("catalog:search"))

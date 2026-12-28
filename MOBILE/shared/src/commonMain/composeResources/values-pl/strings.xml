@@ -188,6 +188,7 @@
     <string name="status_cancelled">Anulowany</string>
     <string name="category_all">Wszystko</string>
     <string name="category_standalone">Samodzielne atrakcje</string>
+    <string name="browse_all">Pokaż wszystko</string>
     <string name="no_results">Brak wyników.</string>
     <string name="hit_in_park">W %1$s</string>
     <string name="standalone_website">Oficjalna strona</string>
@@ -195,6 +196,8 @@
     <string name="standalone_back">Wróć do wyników</string>
     <string name="park_hours_title">Godziny otwarcia</string>
     <string name="park_hours_none">Nie opublikowano jeszcze godzin otwarcia dla tego parku.</string>
+    <string name="park_hours_next_opening">Następne otwarcie: %1$s</string>
+    <string name="park_hours_season_ended">Sezon się zakończył — godziny otwarcia na kolejny okres nie zostały jeszcze opublikowane.</string>
     <string name="park_hours_closed">Zamknięte</string>
     <string name="park_hours_unknown">Godziny nieopublikowane</string>
     <string name="park_hours_last_admission">ostatnie wejście %1$s</string>
@@ -205,6 +208,7 @@
     <string name="park_pricing_from">Od %1$s</string>
     <string name="park_pricing_range">%1$s – %2$s</string>
     <string name="park_pricing_dynamic">Ceny zmienne</string>
+    <string name="park_pricing_free">Za darmo</string>
     <string name="park_pricing_valid_from">Od %1$s</string>
     <string name="park_pricing_valid_until">do %1$s</string>
     <string name="park_pricing_kind_admission">Wstęp</string>
