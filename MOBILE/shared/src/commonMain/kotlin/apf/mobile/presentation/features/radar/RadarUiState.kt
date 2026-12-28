@@ -30,6 +30,12 @@ internal data class RadarUiState(
      * (CatalogResult.Data.fallback): the screen says so, with a retry. */
     val pointsFallback: CatalogResult<Nothing>? = null,
     val pointsBusy: Boolean = false,
+    /** Place-search suggestions for the query field: a SEPARATE load
+     * from the world point set. A place search never replaces the
+     * radar markers — choosing a centre keeps every world point on
+     * the map (Codex review). */
+    val placeResults: CatalogResult<List<ParkMapPoint>>? = null,
+    val placeBusy: Boolean = false,
     val center: RadarCenter? = null,
     val radiusKm: Int = 50,
     val results: List<GeoPark> = emptyList(),

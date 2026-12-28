@@ -27,9 +27,10 @@ internal class RadarStateHolder(
 
     private var pointsGeneration = 0
     private var pointsJob: Job? = null
+    private var placeGeneration = 0
+    private var placeJob: Job? = null
     private var resultsGeneration = 0
     private var resultsJob: Job? = null
-    private var loadedPointsQuery: String? = null
 
     /** Restores the persisted radar state (snapshot) without loading. */
     fun restore(
@@ -42,7 +43,9 @@ internal class RadarStateHolder(
     }
 
     fun setQuery(query: String) {
-        state = state.copy(query = query.take(80))
+        // Suggestions belong to the query they answered: typing a new
+        // query drops them instead of letting stale matches resurface.
+        state = state.copy(query = query.take(80), placeResults = null)
     }
 
     fun setMode(mode: RadarMode) {
@@ -54,20 +57,21 @@ internal class RadarStateHolder(
     }
 
     /**
-     * Loads the world points for the current query. A completed load for
-     * the same query is reused (the resilient decorator caches upstream
-     * too); a failed load may be retried explicitly.
+     * Loads the UNFILTERED world points — the radar markers. This set
+     * is never the place search's: filtering lives in [searchPlaces]
+     * so the map always shows every point, whatever the query field
+     * contains (Codex review). A completed load is reused (the
+     * resilient decorator caches upstream too); a failed load may be
+     * retried explicitly.
      */
     fun loadPoints(force: Boolean = false) {
-        val query = state.query.trim()
-        if (!force && loadedPointsQuery == query && state.points is CatalogResult.Data) return
-        if (pointsJob?.isActive == true && loadedPointsQuery == query && !force) return
+        if (!force && state.points is CatalogResult.Data) return
+        if (pointsJob?.isActive == true && !force) return
         val generation = ++pointsGeneration
         pointsJob?.cancel()
-        loadedPointsQuery = query
         state = state.copy(pointsBusy = true)
         pointsJob = scope.launch {
-            val result = browse.mapPoints(query)
+            val result = browse.mapPoints("")
             if (generation != pointsGeneration) return@launch
             state = state.copy(
                 points = result,
@@ -77,8 +81,33 @@ internal class RadarStateHolder(
         }
     }
 
+    /**
+     * Searches places matching the query field into [RadarUiState.placeResults]
+     * ONLY: the world point set (map markers, no-centre list) is left
+     * untouched, and choosing one of the suggestions as the centre
+     * therefore never loses the unfiltered points (Codex review).
+     */
+    fun searchPlaces() {
+        val query = state.query.trim()
+        if (query.isBlank()) return
+        val generation = ++placeGeneration
+        placeJob?.cancel()
+        state = state.copy(placeBusy = true)
+        placeJob = scope.launch {
+            val result = browse.mapPoints(query)
+            if (generation != placeGeneration) return@launch
+            state = state.copy(placeResults = result, placeBusy = false)
+        }
+    }
+
     fun useCenter(center: RadarCenter) {
+        // Choosing a centre ends the place search: its suggestions and
+        // any in-flight search are dropped, the world points stay.
+        placeGeneration++
+        placeJob?.cancel()
         state = state.copy(
+            placeResults = null,
+            placeBusy = false,
             center = center,
             results = emptyList(),
             resultsPage = 0,

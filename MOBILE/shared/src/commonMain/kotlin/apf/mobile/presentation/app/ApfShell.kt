@@ -247,7 +247,9 @@ internal fun ApfShell(
         save(navigation.copy(radarQuery = query.take(80)))
     }
     fun radarPlaceSearch() {
-        radar.loadPoints(force = true)
+        // Suggestions only: the world point set behind the map is a
+        // separate load and is never filtered by the query (IMP-036).
+        radar.searchPlaces()
     }
     fun radarPickPlace(point: apf.mobile.domain.ParkMapPoint) {
         val center = RadarCenter(point.latitude, point.longitude, point.name, RadarCenterSource.PLACE)

@@ -28,9 +28,11 @@ import kotlin.test.assertTrue
 class RadarStateHolderTest {
     private class Fixture : CatalogRepository {
         var points: List<ParkMapPoint> = emptyList()
+        var placePoints: List<ParkMapPoint>? = null
         var geoPages: Map<Int, GeoParkPage> = emptyMap()
         var geoError: CatalogResult<GeoParkPage>? = null
         var pointsCalls = 0
+        var pointsQueries = mutableListOf<String>()
         var geoCalls = mutableListOf<Triple<Double, Int, Int>>()
 
         override suspend fun parks(query: String, filters: ParkFilters, page: Int): CatalogResult<ParkPage> =
@@ -45,7 +47,9 @@ class RadarStateHolderTest {
         override suspend fun parkItem(id: String): CatalogResult<ParkItem> = CatalogResult.NetworkError
         override suspend fun mapPoints(query: String): CatalogResult<List<ParkMapPoint>> {
             pointsCalls++
-            return CatalogResult.Data(points)
+            pointsQueries += query
+            val matches = placePoints
+            return CatalogResult.Data(if (query.isNotBlank() && matches != null) matches else points)
         }
         override suspend fun geoSearch(
             latitude: Double, longitude: Double, radiusKm: Int, page: Int,
@@ -118,7 +122,7 @@ class RadarStateHolderTest {
         assertEquals(listOf("a"), holder.state.results.map { it.park.id })
     }
 
-    @Test fun pointsLoadIsReusedForTheSameQuery() = runTest {
+    @Test fun pointsLoadIsReusedUntilForced() = runTest {
         val repo = Fixture()
         val holder = RadarStateHolder(BrowseParks(repo), backgroundScope)
         holder.loadPoints()
@@ -126,10 +130,63 @@ class RadarStateHolderTest {
         holder.loadPoints()
         runCurrent()
         assertEquals(1, repo.pointsCalls)
-        holder.setQuery("Lille")
-        holder.loadPoints()
+        holder.retryPoints()
         runCurrent()
         assertEquals(2, repo.pointsCalls)
+        // The world set is always requested unfiltered: the query
+        // field belongs to the place search, never to the markers.
+        assertEquals(listOf("", ""), repo.pointsQueries)
+    }
+
+    @Test fun placeSearchKeepsTheWorldPointsUnfiltered() = runTest {
+        val repo = Fixture()
+        repo.points = listOf(ParkMapPoint("world", "Parc world", "Lille", "FR", "Operating", null, 50.0, 3.0))
+        repo.placePoints = listOf(ParkMapPoint("match", "Parc match", "Arras", "FR", "Operating", null, 50.4, 2.8))
+        val holder = RadarStateHolder(BrowseParks(repo), backgroundScope)
+        holder.loadPoints()
+        runCurrent()
+        holder.setQuery("match")
+        holder.searchPlaces()
+        runCurrent()
+        assertEquals(listOf("match"),
+            (holder.state.placeResults as CatalogResult.Data<List<ParkMapPoint>>).value.map { it.id })
+        // The radar markers still hold the whole world set.
+        assertEquals(listOf("world"),
+            (holder.state.points as CatalogResult.Data<List<ParkMapPoint>>).value.map { it.id })
+        assertEquals(listOf("", "match"), repo.pointsQueries)
+        // Choosing the suggestion as centre drops the suggestions,
+        // never the points.
+        holder.useCenter(RadarCenter(50.4, 2.8, "Parc match", RadarCenterSource.PLACE))
+        runCurrent()
+        assertNull(holder.state.placeResults)
+        assertEquals(listOf("world"),
+            (holder.state.points as CatalogResult.Data<List<ParkMapPoint>>).value.map { it.id })
+    }
+
+    @Test fun paginationFailureKeepsLoadedResultsAndRetryMergesThePage() = runTest {
+        val repo = Fixture()
+        repo.geoPages = mapOf(
+            1 to GeoParkPage(listOf(geo("near", 5.0)), 1, 2),
+            2 to GeoParkPage(listOf(geo("far", 40.0)), 2, 2),
+        )
+        val holder = RadarStateHolder(BrowseParks(repo), backgroundScope)
+        holder.useCenter(RadarCenter(50.0, 3.0, "", RadarCenterSource.MAP))
+        runCurrent()
+        assertEquals(listOf("near"), holder.state.results.map { it.park.id })
+        repo.geoError = CatalogResult.NetworkError
+        holder.loadMore()
+        runCurrent()
+        // The loaded page stays available, the failure is named and
+        // the page does not advance (Codex review).
+        assertEquals(listOf("near"), holder.state.results.map { it.park.id })
+        assertEquals(CatalogResult.NetworkError, holder.state.resultsError)
+        assertEquals(1, holder.state.resultsPage)
+        repo.geoError = null
+        holder.retryResults()
+        runCurrent()
+        assertNull(holder.state.resultsError)
+        assertEquals(listOf("near", "far"), holder.state.results.map { it.park.id })
+        assertEquals(2, holder.state.resultsPage)
     }
 
     @Test fun cachedFallbacksArePreservedForDisplay() = runTest {

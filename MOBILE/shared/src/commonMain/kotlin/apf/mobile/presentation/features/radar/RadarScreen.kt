@@ -104,17 +104,22 @@ internal fun RadarScreen(
         item { ApfStatus(stringResource(Res.string.radar_intro)) }
         item {
             ApfField(state.query, { onQueryChange(it); placeSearchPending = false },
-                stringResource(Res.string.radar_place_label), !state.pointsBusy,
+                stringResource(Res.string.radar_place_label), !state.placeBusy,
                 modifier = Modifier.testTag("radar:query"))
         }
         item {
             ApfAction(stringResource(Res.string.radar_place_search),
-                !state.pointsBusy && state.query.isNotBlank() && environment.baseUrl != null,
+                !state.placeBusy && state.query.isNotBlank() && environment.baseUrl != null,
                 { placeSearchPending = true; onPlaceSearch() },
                 modifier = Modifier.fillMaxWidth().testTag("radar:place-search"))
         }
-        if (placeSearchPending && !state.pointsBusy) {
-            when (val current = state.points) {
+        if (placeSearchPending && state.placeBusy) {
+            item { ApfLoading(stringResource(Res.string.loading)) }
+        }
+        if (placeSearchPending && !state.placeBusy) {
+            // Suggestions come from the dedicated place search, never
+            // from the world point set behind the map (Codex review).
+            when (val current = state.placeResults) {
                 is CatalogResult.Data -> {
                     if (current.value.isEmpty()) {
                         item { ApfStatus(stringResource(Res.string.radar_place_none)) }
@@ -131,7 +136,7 @@ internal fun RadarScreen(
                 null -> Unit
                 else -> item {
                     ApfStatus(catalogMessage(current), error = true)
-                    ApfAction(stringResource(Res.string.retry), true, onRetryPoints, primary = false)
+                    ApfAction(stringResource(Res.string.retry), true, onPlaceSearch, primary = false)
                 }
             }
         }
@@ -241,7 +246,7 @@ internal fun RadarScreen(
         // map and the list stay usable, but the missing points are never
         // silently presented as "no parks in the world".
         val pointsResult = state.points
-        if (pointsResult != null && pointsResult !is CatalogResult.Data && !state.pointsBusy && !placeSearchPending) {
+        if (pointsResult != null && pointsResult !is CatalogResult.Data && !state.pointsBusy) {
             item {
                 ApfStatus(catalogMessage(pointsResult), error = true)
                 ApfAction(stringResource(Res.string.retry), true, onRetryPoints, primary = false)
@@ -258,6 +263,37 @@ internal fun RadarScreen(
         }
         if (state.pointsBusy) item { ApfLoading(stringResource(Res.string.loading)) }
         when {
+            // Loaded cards come FIRST and stay on screen: pagination
+            // loading and a failed next page render ALONGSIDE them,
+            // never instead of them — parks already available stay
+            // reachable when connectivity drops mid-pagination
+            // (Codex review).
+            state.results.isNotEmpty() -> {
+                item { ApfStatusChip(stringResource(Res.string.radar_count, state.results.size)) }
+                itemsIndexed(state.results, key = { _, geo -> "geo:" + geo.park.id }) { index, geo ->
+                    val (whole, fraction) = RadarMapState.distanceParts(geo.distanceKm)
+                    val distance = if (fraction < 0) {
+                        stringResource(Res.string.radar_distance_m, whole)
+                    } else {
+                        stringResource(Res.string.radar_distance_km, whole, fraction)
+                    }
+                    val location = listOf(geo.park.location, distance)
+                        .filter { it.isNotBlank() }.joinToString(" · ")
+                    ParkCard(geo.park.name, location, index, true,
+                        modifier = Modifier.testTag("radar:park:" + geo.park.id)) { onOpenPark(geo.park.id) }
+                }
+                when {
+                    state.resultsBusy -> item { ApfLoading(stringResource(Res.string.loading)) }
+                    resultsError != null -> item {
+                        ApfStatus(catalogMessage(resultsError), error = true)
+                        ApfAction(stringResource(Res.string.retry), true, onRetryResults, primary = false)
+                    }
+                    state.resultsTotalPages?.let { state.resultsPage < it } == true -> item {
+                        ApfAction(stringResource(Res.string.radar_more), true, onLoadMore,
+                            primary = false, modifier = Modifier.fillMaxWidth().testTag("radar:more"))
+                    }
+                }
+            }
             state.resultsBusy -> item { ApfLoading(stringResource(Res.string.loading)) }
             resultsError != null -> item {
                 ApfStatus(catalogMessage(resultsError), error = true)
@@ -276,29 +312,8 @@ internal fun RadarScreen(
                     }
                 }
             }
-            state.results.isEmpty() && state.resultsPage > 0 -> item {
+            state.resultsPage > 0 -> item {
                 ApfStatus(stringResource(Res.string.radar_no_results, state.radiusKm))
-            }
-            state.results.isNotEmpty() -> {
-                item { ApfStatusChip(stringResource(Res.string.radar_count, state.results.size)) }
-                itemsIndexed(state.results, key = { _, geo -> "geo:" + geo.park.id }) { index, geo ->
-                    val (whole, fraction) = RadarMapState.distanceParts(geo.distanceKm)
-                    val distance = if (fraction < 0) {
-                        stringResource(Res.string.radar_distance_m, whole)
-                    } else {
-                        stringResource(Res.string.radar_distance_km, whole, fraction)
-                    }
-                    val location = listOf(geo.park.location, distance)
-                        .filter { it.isNotBlank() }.joinToString(" · ")
-                    ParkCard(geo.park.name, location, index, !state.resultsBusy,
-                        modifier = Modifier.testTag("radar:park:" + geo.park.id)) { onOpenPark(geo.park.id) }
-                }
-                if (state.resultsTotalPages?.let { state.resultsPage < it } == true) {
-                    item {
-                        ApfAction(stringResource(Res.string.radar_more), !state.resultsBusy, onLoadMore,
-                            primary = false, modifier = Modifier.fillMaxWidth().testTag("radar:more"))
-                    }
-                }
             }
         }
     }
