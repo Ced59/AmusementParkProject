@@ -1,4 +1,4 @@
-using AmusementPark.Application.Common.Results;
+using AmusementPark.Application.Errors;
 using AmusementPark.Application.Features.Seo.Handlers;
 using AmusementPark.Application.Features.Seo.Models;
 using AmusementPark.Application.Features.Seo.Ports;
