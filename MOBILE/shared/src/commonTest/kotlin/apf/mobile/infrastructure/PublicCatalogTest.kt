@@ -357,7 +357,7 @@ class PublicCatalogTest {
     }
 
     @Test fun openingHoursUsesBoundedWindowAndMapsDayStates() = runTest {
-        val body = """{"parkId":"park-1","timeZoneId":"Europe/Paris","days":[
+        val body = """{"parkId":"park-1","timeZoneId":"Europe/Paris","fromDate":"2026-12-27","toDate":"2027-01-25","days":[
             {"localDate":"2026-12-28","isClosed":false,"isDefined":true,"labels":[],"reasons":[],"timeRanges":[{"opensAt":"09:00","closesAt":"18:00","closesNextDay":false,"lastAdmissionAt":"17:00","lastAdmissionNextDay":false}]},
             {"localDate":"2026-12-29","isClosed":true,"isDefined":true,"labels":[],"reasons":[],"timeRanges":[]},
             {"localDate":"2026-12-30","isClosed":false,"isDefined":false,"labels":[],"reasons":[],"timeRanges":[]}],
