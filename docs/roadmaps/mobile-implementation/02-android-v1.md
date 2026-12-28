@@ -95,7 +95,7 @@ Dépendance transverse : chaque extension de la projection mobile (filtres, coor
 <a id="imp-035"></a>
 ### IMP-035 — Recherche globale et filtres natifs
 
-- **Statut :** en cours — lot livré en PR (mobile 0.4.0), recette physique propriétaire en attente ; clôture à renseigner après merge.
+- **Statut :** fusionné le 28/12/2026 (PR #1605, master `35a368335`) ; recette physique propriétaire validée le 28/12/2026.
 - **Train / horizon :** 0.4 / V1 (numérotation historique « 0.6 » abandonnée, voir A-V1-6).
 - **Dépendances directes :** [IMP-034](01-pilote.md#imp-034)
 - **ECO :** `ECO-D03`, `ECO-F06`.
@@ -121,8 +121,8 @@ Dépendance transverse : chaque extension de la projection mobile (filtres, coor
 <a id="imp-036"></a>
 ### IMP-036 — Radar mondial et recherche géographique
 
-- **Statut :** à faire.
-- **Train / horizon :** 0.6 / V1.
+- **Statut :** en cours — PR ouverte, recette physique propriétaire en attente (train réel 0.4.0, pas de bump marketing ; compteurs de build incrémentés).
+- **Train / horizon :** 0.4 / V1 (numérotation historique « 0.6 » abandonnée, voir A-V1-6).
 - **Dépendances directes :** [IMP-035](02-android-v1.md#imp-035), [IMP-024](01-pilote.md#imp-024)
 - **ECO :** `ECO-F06`.
 - **MOB responsables :** `MOB-EXP-03`.
@@ -130,6 +130,8 @@ Dépendance transverse : chaque extension de la projection mobile (filtres, coor
 - **Zones impactées :** MOBILE carte et UX-EXP-03 ; API geo-search/map-visible.
 
 **Travail à réaliser.** Carte monde à clusters, rayon/point manuel, carte/liste, GPS facultatif, bornes viewport/zoom/pagination et cache ; pas de collecte permanente. Distances approximatives, pas de trajet routier.
+
+**Réalisation (lot IMP-036).** Le port `CatalogRepository` gagne deux lectures consommées par les mêmes décorateurs (capacité, résilience, diagnostics) : `GET /parks/map-visible` (points minimaux des parcs visibles — identité, nom, ville, pays, statut, position validée ; réponse bornée par le plafond de transport) et `GET /parks/geo-search` (pages de 100 autour d'un centre, rayon parmi 10/25/50/100/250 km, défaut 50 comme le serveur ; un 404 `park.geo-search.empty` = page vide nommée « aucun parc autour », jamais une erreur affichée). Le serveur ne trie pas par distance : les pages sont fusionnées et classées par distance haversine côté client (`RadarStateHolder`), distances toujours libellées « à vol d'oiseau », jamais un trajet. La projection contractuelle gagne les deux routes et le schéma `ParkMapPointDto` (baseline = baseline de master + le seul delta du lot ; `ParkDto` gagne `latitude`/`longitude`, modèles Kotlin régénérés). Écran dédié `features/radar/` (état immuable, holder, logique carte pure testée : clusters par grille de zoom côté client, bornes viewport, anneau du rayon, élément le plus proche d'un tap, zoom d'encadrement) ; centres possibles sans aucune permission : lieu recherché (points `map-visible`), centre de la carte, ou position GPS — le GPS réutilise tel quel la pile premier plan d'IMP-024 (holder + adaptateur Android ; permission uniquement au tap explicite, position en mémoire seule, jamais stockée ni envoyée ; refus/off/no-fix nommés, le radar reste pleinement utilisable). Carte : **OpenStreetMap comme le site** (arbitrage propriétaire du 28/12/2026) — même gabarit de tuiles `https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png` (a/b/c, 256, zoom max 19), attribution « © OpenStreetMap contributors » affichée dans l'écran à côté du crédit APF, MapLibre Native 13.0.2 ; surface **en ligne uniquement**, aucun téléchargement de masse ni pré-chargement de tuiles (politique OSM), seul le cache ambiant du SDK ; la carte pilote hors ligne reste inchangée (frontière DEC-019). Échec ou absence de carte (iOS inclus) → repli liste nommé, mêmes parcs et mêmes actions (R4) ; un échec de recherche géographique ne masque jamais les points déjà chargés. État du radar (ouvert, lieu, centre, source, rayon, mode) porté par `NavigationSnapshot` avec défauts rétrocompatibles et validation par `normalized()`. Aucune exigence MOB n'est soldée par ce lot ; MOB-EXP-03 reste à solder après recette physique complète (point manuel, refus GPS, fallback liste).
 
 **Tests et preuves.** Tests point manuel, refus GPS, absence de données, grand viewport, débit et mémoire, carte inaccessible/list fallback.
 
@@ -146,8 +148,8 @@ Dépendance transverse : chaque extension de la projection mobile (filtres, coor
 <a id="imp-037"></a>
 ### IMP-037 — Horaires, tarifs, caractéristiques et restrictions
 
-- **Statut :** en cours — PR ouverte, recette physique propriétaire en attente (train réel 0.4.0, pas de bump marketing ; compteurs de build incrémentés).
-- **Train / horizon :** 0.6 / V1.
+- **Statut :** fusionné le 28/12/2026 (PR #1606, master `7d4fa365`) ; recette physique propriétaire validée le 28/12/2026.
+- **Train / horizon :** 0.4 / V1 (numérotation historique « 0.6 » abandonnée, voir A-V1-6).
 - **Dépendances directes :** [IMP-035](02-android-v1.md#imp-035), [IMP-002](01-pilote.md#imp-002)
 - **ECO :** `ECO-D03`, `ECO-F03`.
 - **MOB responsables :** `MOB-EXP-07`, `MOB-EXP-08`, `MOB-EXP-09`, `MOB-FAM-02`.

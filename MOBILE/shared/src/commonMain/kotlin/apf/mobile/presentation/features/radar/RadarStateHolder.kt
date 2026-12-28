@@ -1,0 +1,142 @@
+package apf.mobile.presentation.features.radar
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import apf.mobile.application.BrowseParks
+import apf.mobile.application.CatalogResult
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+
+/**
+ * State holder of the world radar (IMP-036): owns the world point set,
+ * the chosen centre, the radius and the paginated around-a-centre
+ * results. Every load is generation-guarded the way the catalog holder
+ * guards its own: a late answer for a superseded centre, radius or query
+ * is dropped, never merged. The server does not rank geo-search answers,
+ * so pages are merged here and ranked by straight-line distance — the
+ * list the user reads is always nearest-first.
+ */
+internal class RadarStateHolder(
+    private val browse: BrowseParks,
+    private val scope: CoroutineScope,
+) {
+    var state by mutableStateOf(RadarUiState())
+        private set
+
+    private var pointsGeneration = 0
+    private var pointsJob: Job? = null
+    private var resultsGeneration = 0
+    private var resultsJob: Job? = null
+    private var loadedPointsQuery: String? = null
+
+    /** Restores the persisted radar state (snapshot) without loading. */
+    fun restore(
+        query: String, center: RadarCenter?, radiusKm: Int, mode: RadarMode,
+    ) {
+        state = state.copy(query = query, center = center, radiusKm = radiusKm, mode = mode)
+        if (center != null && state.resultsPage == 0 && state.resultsError == null) {
+            loadResults(firstPage = true)
+        }
+    }
+
+    fun setQuery(query: String) {
+        state = state.copy(query = query.take(80))
+    }
+
+    fun setMode(mode: RadarMode) {
+        state = state.copy(mode = mode)
+    }
+
+    fun onMapUnavailable() {
+        state = state.copy(mapUnavailable = true, mode = RadarMode.LIST)
+    }
+
+    /**
+     * Loads the world points for the current query. A completed load for
+     * the same query is reused (the resilient decorator caches upstream
+     * too); a failed load may be retried explicitly.
+     */
+    fun loadPoints(force: Boolean = false) {
+        val query = state.query.trim()
+        if (!force && loadedPointsQuery == query && state.points is CatalogResult.Data) return
+        if (pointsJob?.isActive == true && loadedPointsQuery == query && !force) return
+        val generation = ++pointsGeneration
+        pointsJob?.cancel()
+        loadedPointsQuery = query
+        state = state.copy(pointsBusy = true)
+        pointsJob = scope.launch {
+            val result = browse.mapPoints(query)
+            if (generation != pointsGeneration) return@launch
+            state = state.copy(points = result, pointsBusy = false)
+        }
+    }
+
+    fun useCenter(center: RadarCenter) {
+        state = state.copy(
+            center = center,
+            results = emptyList(),
+            resultsPage = 0,
+            resultsTotalPages = null,
+            resultsError = null,
+        )
+        loadResults(firstPage = true)
+    }
+
+    fun useRadius(radiusKm: Int) {
+        if (radiusKm == state.radiusKm) return
+        state = state.copy(
+            radiusKm = radiusKm,
+            results = emptyList(),
+            resultsPage = 0,
+            resultsTotalPages = null,
+            resultsError = null,
+        )
+        if (state.center != null) loadResults(firstPage = true)
+    }
+
+    fun loadMore() {
+        val total = state.resultsTotalPages
+        if (state.resultsBusy || state.center == null) return
+        if (total != null && state.resultsPage >= total) return
+        if (total == null && state.resultsPage > 0) return
+        loadResults(firstPage = false)
+    }
+
+    fun retryResults() {
+        if (state.center == null) return
+        loadResults(firstPage = state.resultsPage == 0)
+    }
+
+    fun retryPoints() = loadPoints(force = true)
+
+    private fun loadResults(firstPage: Boolean) {
+        val center = state.center ?: return
+        val radiusKm = state.radiusKm
+        val page = if (firstPage) 1 else state.resultsPage + 1
+        val generation = ++resultsGeneration
+        resultsJob?.cancel()
+        state = state.copy(resultsBusy = true, resultsError = if (firstPage) null else state.resultsError)
+        resultsJob = scope.launch {
+            val result = browse.geoSearch(center.latitude, center.longitude, radiusKm, page)
+            if (generation != resultsGeneration) return@launch
+            state = when (result) {
+                is CatalogResult.Data -> {
+                    val merged = if (firstPage) result.value.parks else state.results + result.value.parks
+                    state.copy(
+                        results = merged.distinctBy { it.park.id }.sortedBy { it.distanceKm },
+                        resultsPage = result.value.page,
+                        resultsTotalPages = result.value.totalPages,
+                        resultsError = null,
+                        resultsBusy = false,
+                    )
+                }
+                else -> state.copy(
+                    resultsError = result,
+                    resultsBusy = false,
+                )
+            }
+        }
+    }
+}

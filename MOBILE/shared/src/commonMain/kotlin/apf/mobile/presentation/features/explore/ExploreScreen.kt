@@ -29,6 +29,7 @@ internal fun ExploreScreen(
     onCategoryChange: (SearchCategory?) -> Unit,
     open: (String) -> Unit, openStandalone: (String) -> Unit, openItem: (String) -> Unit,
     onRetry: () -> Unit,
+    onOpenRadar: () -> Unit = {},
 ) {
     val query = uiState.query
     val submitted = uiState.submitted
@@ -64,6 +65,13 @@ internal fun ExploreScreen(
                 canSubmit,
                 { focus.clearFocus(); if (global) loadSearch(query, 1) else load(query, 1) },
                 modifier = Modifier.fillMaxWidth().testTag("catalog:search"))
+        }
+        item {
+            // IMP-036: the world radar is its own screen — geographic
+            // search around a place, the map or your position.
+            ApfAction(stringResource(Res.string.radar_entry), !busy && environment.baseUrl != null,
+                onOpenRadar, primary = false,
+                modifier = Modifier.fillMaxWidth().testTag("catalog:open-radar"))
         }
         if (environment.baseUrl == null) item { ApfStatus(stringResource(Res.string.staging_missing)) }
         if (global) {

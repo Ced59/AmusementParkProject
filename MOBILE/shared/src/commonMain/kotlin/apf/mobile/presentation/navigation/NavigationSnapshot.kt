@@ -42,6 +42,18 @@ internal data class NavigationSnapshot(
     // au retour de la fiche élément.
     val itemIndex: Int = 0,
     val itemOffset: Int = 0,
+    // IMP-036 world radar, same retro-compatible pattern: the radar is
+    // open or not, its place draft, its centre (0.0/0.0 means "no centre
+    // yet" — a real centre is validated before it is stored), its label,
+    // its radius and its map/list mode.
+    val radarOpen: Boolean = false,
+    val radarQuery: String = "",
+    val radarCenterLat: Double = 0.0,
+    val radarCenterLon: Double = 0.0,
+    val radarCenterLabel: String = "",
+    val radarCenterSource: String = "",
+    val radarRadiusKm: Int = 50,
+    val radarMode: String = RADAR_MODE_MAP,
 ) {
     fun normalized(): NavigationSnapshot = copy(
         route = Destination.fromStored(route).name,
@@ -68,7 +80,18 @@ internal data class NavigationSnapshot(
         filterClosed = ClosedFilter.fromWire(filterClosed).wire ?: "",
         standaloneId = standaloneId.takeIf { it.matches(SAFE_ID) && page > 0 } ?: "",
         itemId = itemId.takeIf { it.matches(SAFE_ID) && page > 0 } ?: "",
+        radarQuery = radarQuery.take(80),
+        radarCenterLat = radarCenterLat.takeIf { it.isFinite() && it in -90.0..90.0 } ?: 0.0,
+        radarCenterLon = radarCenterLon.takeIf { it.isFinite() && it in -180.0..180.0 } ?: 0.0,
+        radarCenterLabel = radarCenterLabel.take(80),
+        radarCenterSource = radarCenterSource.takeIf { it in RADAR_SOURCES } ?: "",
+        radarRadiusKm = radarRadiusKm.takeIf { it in RADAR_RADII } ?: 50,
+        radarMode = if (radarMode == RADAR_MODE_LIST) RADAR_MODE_LIST else RADAR_MODE_MAP,
     )
+
+    /** The radar centre, or null while the user has not chosen one. */
+    fun radarCenter(): Pair<Double, Double>? =
+        if (radarCenterLat == 0.0 && radarCenterLon == 0.0) null else radarCenterLat to radarCenterLon
 
     /** The validated park filters carried by this snapshot. */
     fun filters(): ParkFilters = ParkFilters(
@@ -84,6 +107,8 @@ internal data class NavigationSnapshot(
 
     fun navigate(next: Destination): NavigationSnapshot = if (next.available) copy(route = next.name) else this
     fun back(): NavigationSnapshot = when {
+        route == Destination.EXPLORE.name && radarOpen && parkId.isBlank() && standaloneId.isBlank() && itemId.isBlank() ->
+            copy(radarOpen = false)
         route == Destination.EXPLORE.name && itemId.isNotBlank() ->
             // Leaving the item only clears the item's own scroll fields:
             // the parent park page underneath keeps its position.
@@ -98,6 +123,10 @@ internal data class NavigationSnapshot(
     companion object {
         const val MODE_PARKS = "PARKS"
         const val MODE_GLOBAL = "GLOBAL"
+        const val RADAR_MODE_MAP = "MAP"
+        const val RADAR_MODE_LIST = "LIST"
+        private val RADAR_RADII = listOf(10, 25, 50, 100, 250)
+        private val RADAR_SOURCES = listOf("PLACE", "MAP", "POSITION")
         private val SAFE_ID = Regex("[A-Za-z0-9_-]{1,128}")
         private val COUNTRY_CODE = Regex("[A-Z]{2}")
         private val COUNTRY_PARTIAL = Regex("[A-Z]{0,2}")

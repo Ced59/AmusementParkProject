@@ -238,6 +238,11 @@ class NavigationUiTest {
                 CatalogResult.Data(apf.mobile.domain.ParkItemPage(emptyList(), page, 1))
             override suspend fun parkItem(id: String) =
                 CatalogResult.Data(apf.mobile.domain.ParkItem(id, park.id, "Élément test", null, null, null, null, null, null))
+            override suspend fun mapPoints(query: String): CatalogResult<List<apf.mobile.domain.ParkMapPoint>> =
+                CatalogResult.NetworkError
+            override suspend fun geoSearch(
+                latitude: Double, longitude: Double, radiusKm: Int, page: Int,
+            ): CatalogResult<apf.mobile.domain.GeoParkPage> = CatalogResult.NetworkError
         })
         val port = object : OfflineDownloads {
             override val parkId = park.id
@@ -378,4 +383,9 @@ private class TestCatalog : CatalogRepository {
         CatalogResult.Data(apf.mobile.domain.ParkItemPage(emptyList(), page, 1))
     override suspend fun parkItem(id: String): CatalogResult<apf.mobile.domain.ParkItem> =
         CatalogResult.Data(apf.mobile.domain.ParkItem(id, "park-1", "Élément test", null, null, null, null, null, null))
+    override suspend fun mapPoints(query: String): CatalogResult<List<apf.mobile.domain.ParkMapPoint>> =
+        CatalogResult.NetworkError
+    override suspend fun geoSearch(
+        latitude: Double, longitude: Double, radiusKm: Int, page: Int,
+    ): CatalogResult<apf.mobile.domain.GeoParkPage> = CatalogResult.NetworkError
 }

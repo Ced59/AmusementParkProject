@@ -67,6 +67,10 @@ class LocalDiagnosticsTest {
                 CatalogResult.NetworkError
             override suspend fun parkItem(id: String): CatalogResult<apf.mobile.domain.ParkItem> =
                 CatalogResult.NetworkError
+            override suspend fun mapPoints(query: String): CatalogResult<List<apf.mobile.domain.ParkMapPoint>> =
+                CatalogResult.NetworkError
+            override suspend fun geoSearch(latitude: Double, longitude: Double, radiusKm: Int, page: Int): CatalogResult<apf.mobile.domain.GeoParkPage> =
+                CatalogResult.NetworkError
         }
         val repository = DiagnosticCatalogRepository(upstream, diagnostics)
         assertEquals(CatalogResult.HttpError(429, retryAfterSeconds = 15), repository.parks("private-query", ParkFilters.NONE, 2))
@@ -104,6 +108,10 @@ class LocalDiagnosticsTest {
             override suspend fun parkItems(parkId: String, page: Int): CatalogResult<apf.mobile.domain.ParkItemPage> =
                 CatalogResult.NetworkError
             override suspend fun parkItem(id: String): CatalogResult<apf.mobile.domain.ParkItem> =
+                CatalogResult.NetworkError
+            override suspend fun mapPoints(query: String): CatalogResult<List<apf.mobile.domain.ParkMapPoint>> =
+                CatalogResult.NetworkError
+            override suspend fun geoSearch(latitude: Double, longitude: Double, radiusKm: Int, page: Int): CatalogResult<apf.mobile.domain.GeoParkPage> =
                 CatalogResult.NetworkError
         }, diagnostics)
         assertFailsWith<CancellationException> { repository.parks("private-query", ParkFilters.NONE, 1) }

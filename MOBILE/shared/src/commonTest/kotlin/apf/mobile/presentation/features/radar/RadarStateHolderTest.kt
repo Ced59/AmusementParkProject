@@ -1,0 +1,142 @@
+package apf.mobile.presentation.features.radar
+
+import apf.mobile.application.BrowseParks
+import apf.mobile.application.CatalogRepository
+import apf.mobile.application.CatalogResult
+import apf.mobile.application.ParkFilters
+import apf.mobile.domain.GeoPark
+import apf.mobile.domain.GeoParkPage
+import apf.mobile.domain.Park
+import apf.mobile.domain.ParkDetail
+import apf.mobile.domain.ParkItem
+import apf.mobile.domain.ParkItemPage
+import apf.mobile.domain.ParkMapPoint
+import apf.mobile.domain.ParkOpeningHours
+import apf.mobile.domain.ParkPage
+import apf.mobile.domain.ParkPricing
+import apf.mobile.domain.SearchPage
+import apf.mobile.domain.StandaloneAttraction
+import apf.mobile.application.SearchCategory
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class RadarStateHolderTest {
+    private class Fixture : CatalogRepository {
+        var points: List<ParkMapPoint> = emptyList()
+        var geoPages: Map<Int, GeoParkPage> = emptyMap()
+        var geoError: CatalogResult<GeoParkPage>? = null
+        var pointsCalls = 0
+        var geoCalls = mutableListOf<Triple<Double, Int, Int>>()
+
+        override suspend fun parks(query: String, filters: ParkFilters, page: Int): CatalogResult<ParkPage> =
+            CatalogResult.NetworkError
+        override suspend fun detail(id: String): CatalogResult<ParkDetail> = CatalogResult.NetworkError
+        override suspend fun search(query: String, category: SearchCategory?, page: Int): CatalogResult<SearchPage> =
+            CatalogResult.NetworkError
+        override suspend fun standalone(id: String): CatalogResult<StandaloneAttraction> = CatalogResult.NetworkError
+        override suspend fun openingHours(parkId: String): CatalogResult<ParkOpeningHours> = CatalogResult.NetworkError
+        override suspend fun pricing(parkId: String): CatalogResult<ParkPricing> = CatalogResult.NetworkError
+        override suspend fun parkItems(parkId: String, page: Int): CatalogResult<ParkItemPage> = CatalogResult.NetworkError
+        override suspend fun parkItem(id: String): CatalogResult<ParkItem> = CatalogResult.NetworkError
+        override suspend fun mapPoints(query: String): CatalogResult<List<ParkMapPoint>> {
+            pointsCalls++
+            return CatalogResult.Data(points)
+        }
+        override suspend fun geoSearch(
+            latitude: Double, longitude: Double, radiusKm: Int, page: Int,
+        ): CatalogResult<GeoParkPage> {
+            geoCalls += Triple(latitude, radiusKm, page)
+            return geoError ?: CatalogResult.Data(geoPages[page] ?: GeoParkPage(emptyList(), page, 0))
+        }
+    }
+
+    private fun geo(id: String, distanceKm: Double) = GeoPark(
+        Park(id, "Parc $id", null, null), 50.0, 3.0, distanceKm)
+
+    @Test fun resultsAreRankedByDistanceAndPagesMerge() = runTest {
+        val repo = Fixture()
+        repo.geoPages = mapOf(
+            1 to GeoParkPage(listOf(geo("far", 40.0), geo("near", 5.0)), 1, 2),
+            2 to GeoParkPage(listOf(geo("mid", 20.0)), 2, 2),
+        )
+        val holder = RadarStateHolder(BrowseParks(repo), backgroundScope)
+        holder.useCenter(RadarCenter(50.0, 3.0, "Lille", RadarCenterSource.PLACE))
+        runCurrent()
+        assertEquals(listOf("near", "far"), holder.state.results.map { it.park.id })
+        assertEquals(1, holder.state.resultsPage)
+        holder.loadMore()
+        runCurrent()
+        assertEquals(listOf("near", "mid", "far"), holder.state.results.map { it.park.id })
+        assertEquals(2, holder.state.resultsPage)
+        // No third page exists: loadMore is a no-op now.
+        holder.loadMore()
+        runCurrent()
+        assertEquals(2, repo.geoCalls.size)
+    }
+
+    @Test fun changingTheRadiusRestartsTheSearch() = runTest {
+        val repo = Fixture()
+        repo.geoPages = mapOf(1 to GeoParkPage(listOf(geo("a", 3.0)), 1, 1))
+        val holder = RadarStateHolder(BrowseParks(repo), backgroundScope)
+        holder.useCenter(RadarCenter(50.0, 3.0, "", RadarCenterSource.MAP))
+        runCurrent()
+        holder.useRadius(250)
+        runCurrent()
+        assertEquals(listOf(50, 250), repo.geoCalls.map { it.second })
+        assertEquals(1, holder.state.resultsPage)
+        // Same radius again: no reload.
+        holder.useRadius(250)
+        runCurrent()
+        assertEquals(2, repo.geoCalls.size)
+    }
+
+    @Test fun aGeoFailureIsNamedAndKeepsThePoints() = runTest {
+        val repo = Fixture()
+        repo.points = listOf(ParkMapPoint("p1", "Parc p1", "Lille", "FR", "Operating", null, 50.0, 3.0))
+        repo.geoError = CatalogResult.NetworkError
+        val holder = RadarStateHolder(BrowseParks(repo), backgroundScope)
+        holder.loadPoints()
+        runCurrent()
+        assertIs<CatalogResult.Data<List<ParkMapPoint>>>(holder.state.points)
+        holder.useCenter(RadarCenter(50.0, 3.0, "", RadarCenterSource.POSITION))
+        runCurrent()
+        assertEquals(CatalogResult.NetworkError, holder.state.resultsError)
+        assertTrue(holder.state.results.isEmpty())
+        // The points survive the geo failure (R4: no silent blanking).
+        assertIs<CatalogResult.Data<List<ParkMapPoint>>>(holder.state.points)
+        // And a retry after recovery fills the list.
+        repo.geoError = null
+        repo.geoPages = mapOf(1 to GeoParkPage(listOf(geo("a", 3.0)), 1, 1))
+        holder.retryResults()
+        runCurrent()
+        assertNull(holder.state.resultsError)
+        assertEquals(listOf("a"), holder.state.results.map { it.park.id })
+    }
+
+    @Test fun pointsLoadIsReusedForTheSameQuery() = runTest {
+        val repo = Fixture()
+        val holder = RadarStateHolder(BrowseParks(repo), backgroundScope)
+        holder.loadPoints()
+        runCurrent()
+        holder.loadPoints()
+        runCurrent()
+        assertEquals(1, repo.pointsCalls)
+        holder.setQuery("Lille")
+        holder.loadPoints()
+        runCurrent()
+        assertEquals(2, repo.pointsCalls)
+    }
+
+    @Test fun mapUnavailableFallsBackToTheList() = runTest {
+        val holder = RadarStateHolder(BrowseParks(Fixture()), backgroundScope)
+        assertEquals(RadarMode.MAP, holder.state.mode)
+        holder.onMapUnavailable()
+        assertTrue(holder.state.mapUnavailable)
+        assertEquals(RadarMode.LIST, holder.state.mode)
+    }
+}

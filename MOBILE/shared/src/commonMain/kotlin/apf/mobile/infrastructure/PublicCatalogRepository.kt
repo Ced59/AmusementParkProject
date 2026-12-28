@@ -7,6 +7,9 @@ import apf.mobile.application.SearchCategory
 import apf.mobile.domain.AccessCondition
 import apf.mobile.domain.AttractionFacts
 import apf.mobile.domain.CreditOffer
+import apf.mobile.domain.GeoMath
+import apf.mobile.domain.GeoPark
+import apf.mobile.domain.GeoParkPage
 import apf.mobile.domain.OpeningDay
 import apf.mobile.domain.OpeningDayState
 import apf.mobile.domain.OpeningRange
@@ -15,6 +18,7 @@ import apf.mobile.domain.ParkImage
 import apf.mobile.domain.ParkItem
 import apf.mobile.domain.ParkItemPage
 import apf.mobile.domain.ParkItemSummary
+import apf.mobile.domain.ParkMapPoint
 import apf.mobile.domain.ParkOpeningHours
 import apf.mobile.domain.ParkPage
 import apf.mobile.domain.ParkDetail
@@ -36,6 +40,7 @@ import apf.mobile.infrastructure.contract.CreditOfferDto
 import apf.mobile.infrastructure.contract.ItemDto
 import apf.mobile.infrastructure.contract.ItemPageDto
 import apf.mobile.infrastructure.contract.LocalizedTextDto
+import apf.mobile.infrastructure.contract.MapPointDto
 import apf.mobile.infrastructure.contract.OpeningDayDto
 import apf.mobile.infrastructure.contract.OpeningHoursDto
 import apf.mobile.infrastructure.contract.ParkDto
@@ -51,8 +56,18 @@ import apf.mobile.infrastructure.contract.TimeRangeDto
 import apf.mobile.infrastructure.contract.WeeklyRuleDto
 import io.ktor.client.HttpClient
 import kotlin.time.Clock
+import kotlinx.serialization.builtins.ListSerializer
 
 private const val PAGE_SIZE = 20
+
+/** IMP-036: the geo-search page is fetched at the contract's maximum size
+ * so the radar can rank the whole answer by distance; the bounded
+ * transport still caps the payload. */
+private const val GEO_PAGE_SIZE = 100
+
+/** IMP-036: sanity bound for the world point set; the transport byte cap
+ * remains the real limit. */
+private const val MAX_MAP_POINTS = 5000
 private val safeId = Regex("[A-Za-z0-9_-]{1,128}")
 
 /**
@@ -488,5 +503,70 @@ internal class PublicCatalogRepository(
                 mainImageId = dto.mainImageId?.takeIf { safeId.matches(it) },
             )
         }
+    }
+
+    override suspend fun mapPoints(query: String): CatalogResult<List<ParkMapPoint>> {
+        require(query.length <= 80)
+        val parameters = if (query.isBlank()) emptyMap() else mapOf("query" to query)
+        return http.get("/parks/map-visible", ListSerializer(MapPointDto.serializer()), parameters, language) { dtos ->
+            require(dtos.size <= MAX_MAP_POINTS)
+            val points = dtos.map { it.toDomain() }
+            require(points.map { it.id }.distinct().size == points.size)
+            points
+        }
+    }
+
+    override suspend fun geoSearch(
+        latitude: Double, longitude: Double, radiusKm: Int, page: Int,
+    ): CatalogResult<GeoParkPage> {
+        require(page in 1..100000)
+        val parameters = mapOf(
+            "latitude" to latitude.toString(),
+            "longitude" to longitude.toString(),
+            "radiusKilometers" to radiusKm.toString(),
+            "page" to page.toString(),
+            "size" to GEO_PAGE_SIZE.toString(),
+        )
+        val result = http.get("/parks/geo-search", PageDto.serializer(), parameters, language) { dto ->
+            require(dto.data.size <= GEO_PAGE_SIZE)
+            val parks = dto.data.map { parkDto ->
+                val park = parkDto.toDomain()
+                require(GeoMath.isValidPosition(parkDto.latitude, parkDto.longitude))
+                GeoPark(
+                    park, parkDto.latitude, parkDto.longitude,
+                    GeoMath.haversineKm(latitude, longitude, parkDto.latitude, parkDto.longitude),
+                )
+            }
+            require(parks.map { it.park.id }.distinct().size == parks.size)
+            val meta = dto.pagination
+            require(meta?.currentPage == null || meta.currentPage == page)
+            require(meta?.totalPages == null || meta.totalPages >= 0)
+            GeoParkPage(parks, page, meta?.totalPages)
+        }
+        // The server answers 404 when no visible park lies in the
+        // location at all (application error park.geo-search.empty):
+        // for a geographic search that is the honest empty result, not
+        // an error state — the radar says "nothing around here" the way
+        // the opening-hours route says "nothing published" (IMP-037).
+        return if (result is CatalogResult.HttpError && result.status == 404) {
+            CatalogResult.Data(GeoParkPage(emptyList(), page, 0))
+        } else {
+            result
+        }
+    }
+
+    private fun MapPointDto.toDomain(): ParkMapPoint {
+        require(id != null && safeId.matches(id) && !name.isNullOrBlank())
+        require(GeoMath.isValidPosition(latitude, longitude))
+        return ParkMapPoint(
+            id = id,
+            name = name,
+            city = city?.takeIf { it.isNotBlank() },
+            countryCode = countryCode?.takeIf { it.isNotBlank() },
+            status = status,
+            audienceClassification = audienceClassification,
+            latitude = latitude,
+            longitude = longitude,
+        )
     }
 }

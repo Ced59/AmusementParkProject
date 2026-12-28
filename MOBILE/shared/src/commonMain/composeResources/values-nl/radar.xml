@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="radar_title">Wereldradar</string>
+    <string name="radar_intro">Vind parken rond een plaats, een punt op de kaart of je positie. Afstanden zijn hemelsbreed, nooit een route.</string>
+    <string name="radar_place_label">Stad of plaats</string>
+    <string name="radar_place_search">Zoek deze plaats</string>
+    <string name="radar_place_none">Geen zichtbaar park komt overeen met deze plaats.</string>
+    <string name="radar_use_map_center">Gebruik het kaartcentrum</string>
+    <string name="radar_center_place">Rond %1$s</string>
+    <string name="radar_center_map">Rond het kaartcentrum</string>
+    <string name="radar_center_position">Rond mijn positie</string>
+    <string name="radar_radius">Straal: %1$d km</string>
+    <string name="radar_mode_map">Kaart</string>
+    <string name="radar_mode_list">Lijst</string>
+    <string name="radar_no_results">Geen park binnen %1$d km van dit punt.</string>
+    <string name="radar_distance_km">%1$d,%2$d km hemelsbreed</string>
+    <string name="radar_distance_m">%1$d m hemelsbreed</string>
+    <string name="radar_count">%1$d parken gevonden</string>
+    <string name="radar_more">Meer tonen</string>
+    <string name="radar_map_unavailable">De kaart kan hier niet worden getoond. De lijst hieronder toont dezelfde parken.</string>
+    <string name="radar_attribution">© OpenStreetMap contributors · Gegevens: Amusement Parks Fan</string>
+    <string name="radar_cluster">%1$d parken</string>
+    <string name="radar_back">Terug</string>
+    <string name="radar_entry">Wereldradar</string>
+</resources>

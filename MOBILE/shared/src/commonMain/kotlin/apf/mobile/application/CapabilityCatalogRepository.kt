@@ -1,7 +1,9 @@
 package apf.mobile.application
 
+import apf.mobile.domain.GeoParkPage
 import apf.mobile.domain.ParkItem
 import apf.mobile.domain.ParkItemPage
+import apf.mobile.domain.ParkMapPoint
 import apf.mobile.domain.ParkOpeningHours
 import apf.mobile.domain.ParkPage
 import apf.mobile.domain.ParkDetail
@@ -37,4 +39,12 @@ internal class CapabilityCatalogRepository(
 
     override suspend fun parkItem(id: String): CatalogResult<ParkItem> =
         gate.restriction() ?: upstream.parkItem(id)
+
+    override suspend fun mapPoints(query: String): CatalogResult<List<ParkMapPoint>> =
+        gate.restriction() ?: upstream.mapPoints(query)
+
+    override suspend fun geoSearch(
+        latitude: Double, longitude: Double, radiusKm: Int, page: Int,
+    ): CatalogResult<GeoParkPage> =
+        gate.restriction() ?: upstream.geoSearch(latitude, longitude, radiusKm, page)
 }

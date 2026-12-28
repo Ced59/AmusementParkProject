@@ -1,7 +1,9 @@
 package apf.mobile.application
 
+import apf.mobile.domain.GeoParkPage
 import apf.mobile.domain.ParkItem
 import apf.mobile.domain.ParkItemPage
+import apf.mobile.domain.ParkMapPoint
 import apf.mobile.domain.ParkOpeningHours
 import apf.mobile.domain.ParkPage
 import apf.mobile.domain.ParkDetail
@@ -35,6 +37,10 @@ internal class ResilientCatalogRepository(
     private var pricingEntry: Entry<String, ParkPricing>? = null
     private var itemsEntry: Entry<Pair<String, Int>, ParkItemPage>? = null
     private var itemEntry: Entry<String, ParkItem>? = null
+    private var mapPointsEntry: Entry<String, List<ParkMapPoint>>? = null
+    private var geoEntry: Entry<GeoKey, GeoParkPage>? = null
+
+    private data class GeoKey(val latitude: Double, val longitude: Double, val radiusKm: Int, val page: Int)
 
     override suspend fun parks(query: String, filters: ParkFilters, page: Int): CatalogResult<ParkPage> =
         cached(Triple(query, filters, page), { pageEntry }, { pageEntry = it }) { upstream.parks(query, filters, page) }
@@ -59,6 +65,16 @@ internal class ResilientCatalogRepository(
 
     override suspend fun parkItem(id: String): CatalogResult<ParkItem> =
         cached(id, { itemEntry }, { itemEntry = it }) { upstream.parkItem(id) }
+
+    override suspend fun mapPoints(query: String): CatalogResult<List<ParkMapPoint>> =
+        cached(query, { mapPointsEntry }, { mapPointsEntry = it }) { upstream.mapPoints(query) }
+
+    override suspend fun geoSearch(
+        latitude: Double, longitude: Double, radiusKm: Int, page: Int,
+    ): CatalogResult<GeoParkPage> =
+        cached(GeoKey(latitude, longitude, radiusKm, page), { geoEntry }, { geoEntry = it }) {
+            upstream.geoSearch(latitude, longitude, radiusKm, page)
+        }
 
     private suspend fun <K, V> cached(
         key: K,

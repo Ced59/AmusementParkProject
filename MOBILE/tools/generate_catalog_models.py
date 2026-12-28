@@ -77,6 +77,8 @@ def generate(document):
     pricing = response(document, "/api/parks/{parkId}/pricing")
     item = response(document, "/api/park-items/{id}")
     items_page = response(document, "/api/park-items/park/{parkId}")
+    geo = response(document, "/api/parks/geo-search")
+    map_points = response(document, "/api/parks/map-visible")
     data = require_type(document, property_of(document, page, "data"), "array")
     list_park = data["items"]
     detail_park = property_of(document, detail, "park")
@@ -106,6 +108,16 @@ def generate(document):
     items_item = items_data["items"]
     items_pagination = property_of(document, items_page, "pagination")
     require_type(document, items_pagination, "object")
+    # IMP-036: geo-search reuses the park page envelope; map-visible is a
+    # bare array of minimal map points.
+    geo_data = require_type(document, property_of(document, geo, "data"), "array")
+    geo_park = geo_data["items"]
+    geo_pagination = property_of(document, geo, "pagination")
+    require_type(document, geo_pagination, "object")
+    map_points_array = require_type(document, map_points, "array")
+    map_point = map_points_array["items"]
+    if map_point.get("$ref") != "#/components/schemas/ParkMapPointDto":
+        raise ValueError("Expected map points on the map-visible contract")
 
     park_fields = [
         ("id", "string", "String?"),
@@ -118,6 +130,11 @@ def generate(document):
         ("type", "string", "String? = null"),
         ("status", "string", "String? = null"),
         ("audienceClassification", "string", "String? = null"),
+        # IMP-036: wire position of the park (0.0 when the park publishes
+        # none, the server's own sentinel); the geo consumer validates the
+        # range before placing a park around a search centre.
+        ("latitude", "number", "Double = 0.0"),
+        ("longitude", "number", "Double = 0.0"),
     ]
     search_fields = [
         ("originalId", "string", "String?"),
@@ -278,6 +295,22 @@ def generate(document):
         ("subtype", "string", "String? = null"),
         ("mainImageId", "string", "String? = null"),
     ]
+    # IMP-036: minimal public map point. The wire position is a plain
+    # number pair (the server only emits positioned parks); the consumer
+    # validates the range before placing a point on the radar.
+    map_point_fields = [
+        ("id", "string", "String?"),
+        ("name", "string", "String?"),
+        ("countryCode", "string", "String? = null"),
+        ("audienceClassification", "string", "String? = null"),
+        ("status", "string", "String? = null"),
+        ("city", "string", "String? = null"),
+        ("street", "string", "String? = null"),
+        ("postalCode", "string", "String? = null"),
+        ("latitude", "number", "Double"),
+        ("longitude", "number", "Double"),
+        ("currentLogoImageId", "string", "String? = null"),
+    ]
 
     def validate(schema, fields):
         require_type(document, schema, "object")
@@ -377,6 +410,10 @@ def generate(document):
         localized_array(item_schema, "descriptions", "park item")
     if items_data["items"].get("$ref") != "#/components/schemas/ParkItemDto":
         raise ValueError("Expected park items on the by-park contract")
+    validate(geo_park, park_fields)
+    validate(map_point, map_point_fields)
+    enum_field(map_point, "status", "map point")
+    enum_field(map_point, "audienceClassification", "map point")
     validate(item_details, attraction_details_fields)
     enum_field(item_details, "waterExposureLevel", "attraction details")
     ref_array(item_details, "accessConditions", "AttractionAccessConditionDto", "attraction details")
@@ -460,6 +497,7 @@ def generate(document):
             ("attractionDetails", "", "AttractionDetailsDto? = null"),
             ("mainImageId", "", "String? = null")]),
         model("ItemPageDto", [("data", "", "List<ItemDto>"), ("pagination", "", "PaginationDto? = null")]),
+        model("MapPointDto", map_point_fields),
     ])
 
 

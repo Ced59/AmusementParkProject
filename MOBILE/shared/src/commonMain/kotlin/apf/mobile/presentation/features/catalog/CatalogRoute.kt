@@ -10,10 +10,16 @@ import apf.mobile.application.SearchCategory
 import apf.mobile.presentation.features.explore.ExploreMode
 import apf.mobile.presentation.features.explore.ExploreScreen
 import apf.mobile.presentation.features.explore.ExploreUiState
+import apf.mobile.domain.ParkMapPoint
+import apf.mobile.presentation.features.downloads.PilotLocationStateHolder
 import apf.mobile.presentation.features.itemdetail.ItemDetailScreen
 import apf.mobile.presentation.features.itemdetail.ItemDetailUiState
 import apf.mobile.presentation.features.parkdetail.ParkDetailScreen
 import apf.mobile.presentation.features.parkdetail.ParkDetailUiState
+import apf.mobile.presentation.features.radar.RadarCenter
+import apf.mobile.presentation.features.radar.RadarMode
+import apf.mobile.presentation.features.radar.RadarScreen
+import apf.mobile.presentation.features.radar.RadarUiState
 import apf.mobile.presentation.features.standalone.StandaloneScreen
 import apf.mobile.presentation.features.standalone.StandaloneUiState
 
@@ -31,11 +37,29 @@ internal fun CatalogRoute(
     onBack: () -> Unit, onRetry: () -> Unit,
     pilot: OfflineDownloads? = null,
     onOpenWebUrl: ((String) -> Unit)? = null,
+    // IMP-036 world radar: its own selection below the detail pages, so
+    // a park opened from the radar returns to the radar on back.
+    radarOpen: Boolean = false,
+    radar: RadarUiState = RadarUiState(),
+    radarListState: LazyListState = listState,
+    radarLocationHolder: PilotLocationStateHolder,
+    onOpenRadar: () -> Unit = {},
+    onRadarQueryChange: (String) -> Unit = {},
+    onRadarPlaceSearch: () -> Unit = {},
+    onRadarPickPlace: (ParkMapPoint) -> Unit = {},
+    onRadarCenterChosen: (RadarCenter) -> Unit = {},
+    onRadarRadiusChange: (Int) -> Unit = {},
+    onRadarModeChange: (RadarMode) -> Unit = {},
+    onRadarLoadMore: () -> Unit = {},
+    onRadarRetryResults: () -> Unit = {},
+    onRadarRetryPoints: () -> Unit = {},
+    onRadarMapUnavailable: () -> Unit = {},
 ) {
     val selection = when {
         item.itemId.isNotBlank() -> "item"
         standalone.standaloneId.isNotBlank() -> "standalone"
         detail.parkId.isNotBlank() -> "detail"
+        radarOpen -> "radar"
         else -> "explore"
     }
     key(selection) {
@@ -44,9 +68,14 @@ internal fun CatalogRoute(
             "standalone" -> StandaloneScreen(environment, version, standalone, detailState, onBack, onRetry, onOpenWebUrl)
             "detail" -> ParkDetailScreen(environment, version, detail, detailState, onBack, onRetry, pilot,
                 onOpenItem = openItem, onShowMoreItems = onShowMoreItems)
+            "radar" -> RadarScreen(environment, version, radar, radarListState,
+                radarLocationHolder,
+                onRadarQueryChange, onRadarPlaceSearch, onRadarPickPlace, onRadarCenterChosen,
+                onRadarRadiusChange, onRadarModeChange, open, onRadarLoadMore,
+                onRadarRetryResults, onRadarRetryPoints, onRadarMapUnavailable, onBack)
             else -> ExploreScreen(environment, version, explore, listState, onQueryChange, load, loadSearch,
                 onModeChange, onFiltersChange, onFiltersReset, onCountryChange, onCategoryChange,
-                open, openStandalone, openItem, onRetry)
+                open, openStandalone, openItem, onRetry, onOpenRadar)
         }
     }
 }

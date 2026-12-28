@@ -579,4 +579,83 @@ class PublicCatalogTest {
         try { assertEquals(CatalogResult.HttpError(404), PublicCatalogRepository(missing, base).parkItem("item-9")) }
         finally { missing.close() }
     }
+
+    // IMP-036: the world radar contract — map points and geo-search.
+    private val geoPark = """{"id":"park-geo","name":"Parc lointain","isVisible":true,"city":"Lille","countryCode":"FR","latitude":50.6292,"longitude":3.0573}"""
+    private val mapPoint = """{"id":"park-geo","name":"Parc lointain","countryCode":"FR","status":"Operating","city":"Lille","latitude":50.6292,"longitude":3.0573}"""
+
+    @Test fun mapPointsUseTheVisiblePointContract() = runTest {
+        val c = client("""[$mapPoint]""") {
+            assertEquals("/api/parks/map-visible", it.url.encodedPath)
+            assertEquals("Lille", it.url.parameters["query"])
+        }
+        try {
+            val points = assertIs<CatalogResult.Data<List<apf.mobile.domain.ParkMapPoint>>>(
+                PublicCatalogRepository(c, base).mapPoints("Lille")).value
+            val point = points.single()
+            assertEquals("park-geo", point.id)
+            assertEquals("Lille · FR", point.location)
+            assertEquals(50.6292, point.latitude)
+            assertEquals("Operating", point.status)
+        } finally { c.close() }
+        val blank = client("""[]""") {
+            assertNull(it.url.parameters["query"])
+        }
+        try {
+            assertEquals(0, assertIs<CatalogResult.Data<List<apf.mobile.domain.ParkMapPoint>>>(
+                PublicCatalogRepository(blank, base).mapPoints("")).value.size)
+        } finally { blank.close() }
+    }
+
+    @Test fun mapPointsRejectInvalidCoordinatesDuplicatesAndOversized() = runTest {
+        for (body in listOf(
+            """[${mapPoint.replace("50.6292", "91.0")}]""",
+            """[${mapPoint.replace("3.0573", "181.0")}]""",
+            """[$mapPoint,$mapPoint]""",
+            """[${mapPoint.replace("\"park-geo\"", "\"bad id!\"")}]""",
+        )) {
+            val c = client(body)
+            try { assertEquals(CatalogResult.InvalidResponse, PublicCatalogRepository(c, base).mapPoints("")) }
+            finally { c.close() }
+        }
+    }
+
+    @Test fun geoSearchComputesStraightLineDistances() = runTest {
+        val c = client("""{"data":[$geoPark],"pagination":{"currentPage":1,"totalPages":1}}""") {
+            assertEquals("/api/parks/geo-search", it.url.encodedPath)
+            assertEquals("48.8566", it.url.parameters["latitude"])
+            assertEquals("2.3522", it.url.parameters["longitude"])
+            assertEquals("250", it.url.parameters["radiusKilometers"])
+            assertEquals("100", it.url.parameters["size"])
+            assertEquals("1", it.url.parameters["page"])
+        }
+        try {
+            val page = assertIs<CatalogResult.Data<apf.mobile.domain.GeoParkPage>>(
+                PublicCatalogRepository(c, base).geoSearch(48.8566, 2.3522, 250, 1)).value
+            val found = page.parks.single()
+            assertEquals("park-geo", found.park.id)
+            // Paris -> Lille is about 204 km as the crow flies.
+            assertTrue(found.distanceKm in 195.0..215.0, "distance was ${found.distanceKm}")
+            assertEquals(1, page.totalPages)
+        } finally { c.close() }
+    }
+
+    @Test fun geoSearchEmptyAreaIsAnHonestEmptyPage() = runTest {
+        // The server answers 404 (park.geo-search.empty) when no visible
+        // park lies in the location: the radar shows "nothing around
+        // here", not an error.
+        val c = client("""{"type":"about:blank","title":"Not Found","status":404}""", HttpStatusCode.NotFound)
+        try {
+            val page = assertIs<CatalogResult.Data<apf.mobile.domain.GeoParkPage>>(
+                PublicCatalogRepository(c, base).geoSearch(0.5, 0.5, 50, 1)).value
+            assertTrue(page.parks.isEmpty())
+            assertEquals(0, page.totalPages)
+        } finally { c.close() }
+    }
+
+    @Test fun geoSearchRejectsInvalidParkPositions() = runTest {
+        val c = client("""{"data":[${geoPark.replace("50.6292", "91.0")}],"pagination":{"currentPage":1,"totalPages":1}}""")
+        try { assertEquals(CatalogResult.InvalidResponse, PublicCatalogRepository(c, base).geoSearch(48.8566, 2.3522, 250, 1)) }
+        finally { c.close() }
+    }
 }

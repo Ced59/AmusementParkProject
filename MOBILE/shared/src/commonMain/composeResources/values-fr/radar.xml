@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="radar_title">Radar mondial</string>
+    <string name="radar_intro">Trouve les parcs autour d’un lieu, d’un point sur la carte ou de ta position. Les distances sont à vol d’oiseau : ce n’est pas un itinéraire.</string>
+    <string name="radar_place_label">Ville ou lieu</string>
+    <string name="radar_place_search">Rechercher ce lieu</string>
+    <string name="radar_place_none">Aucun parc visible ne correspond à ce lieu.</string>
+    <string name="radar_use_map_center">Utiliser le centre de la carte</string>
+    <string name="radar_center_place">Autour de %1$s</string>
+    <string name="radar_center_map">Autour du centre de la carte</string>
+    <string name="radar_center_position">Autour de ma position</string>
+    <string name="radar_radius">Rayon : %1$d km</string>
+    <string name="radar_mode_map">Carte</string>
+    <string name="radar_mode_list">Liste</string>
+    <string name="radar_no_results">Aucun parc à moins de %1$d km de ce point.</string>
+    <string name="radar_distance_km">%1$d,%2$d km à vol d’oiseau</string>
+    <string name="radar_distance_m">%1$d m à vol d’oiseau</string>
+    <string name="radar_count">%1$d parcs trouvés</string>
+    <string name="radar_more">Afficher plus</string>
+    <string name="radar_map_unavailable">La carte ne peut pas s’afficher ici. La liste ci-dessous montre les mêmes parcs.</string>
+    <string name="radar_attribution">© OpenStreetMap contributors · Données : Amusement Parks Fan</string>
+    <string name="radar_cluster">%1$d parcs</string>
+    <string name="radar_back">Retour</string>
+    <string name="radar_entry">Radar mondial</string>
+</resources>
