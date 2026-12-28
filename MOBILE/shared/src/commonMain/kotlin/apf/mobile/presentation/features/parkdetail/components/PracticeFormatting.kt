@@ -26,3 +26,12 @@ internal fun shortDate(localDate: String): String {
     val parts = localDate.split('-')
     return if (parts.size == 3) "${parts[2]}/${parts[1]}/${parts[0]}" else localDate
 }
+
+/**
+ * Item opening/closing display: the structured date wins (rendered as a
+ * short date from its ISO date part) and the published free text is the
+ * fallback, mirroring the Web `buildTechnicalRows` (Codex review).
+ */
+internal fun itemDateDisplay(structured: String?, text: String?): String? =
+    structured?.takeIf { it.isNotBlank() }?.let { shortDate(it.substringBefore('T')) }
+        ?: text?.takeIf { it.isNotBlank() }

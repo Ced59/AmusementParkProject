@@ -242,6 +242,8 @@ def generate(document):
         ("launchType", "string", "String? = null"),
         ("restraintType", "string", "String? = null"),
         ("isLaunched", "boolean", "Boolean? = null"),
+        ("openingDate", "string", "String? = null"),
+        ("closingDate", "string", "String? = null"),
         ("openingDateText", "string", "String? = null"),
         ("closingDateText", "string", "String? = null"),
         ("durationInSeconds", "integer", "Int? = null"),

@@ -121,6 +121,10 @@ data class AttractionFacts(
     val launchType: String?,
     val restraintType: String?,
     val isLaunched: Boolean?,
+    /** Structured ISO date-time as published; the free text below stays
+     * the fallback when no structured date exists (Codex review). */
+    val openingDate: String?,
+    val closingDate: String?,
     val openingDateText: String?,
     val closingDateText: String?,
     val durationInSeconds: Int?,

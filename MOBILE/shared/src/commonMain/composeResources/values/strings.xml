@@ -253,6 +253,15 @@
     <string name="water_soaking">Soaking</string>
     <string name="water_extreme">Extreme soaking</string>
     <string name="water_unknown">Other</string>
+    <string name="status_removed">Removed / dismantled</string>
+    <string name="status_unknown">Unknown</string>
+    <string name="tech_steel">Steel</string>
+    <string name="tech_sit_down">Sit-down</string>
+    <string name="tech_cable_lift">Cable lift</string>
+    <string name="tech_chain_lift">Chain lift</string>
+    <string name="tech_tire_lift">Tire lift</string>
+    <string name="tech_seat_belt">Seat belt</string>
+    <string name="tech_shared_lap_bar">Shared lap bar</string>
     <string name="unit_meters">%1$s m</string>
     <string name="unit_feet">%1$s ft</string>
     <string name="unit_kmh">%1$s km/h</string>

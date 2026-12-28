@@ -1,6 +1,7 @@
 package apf.mobile.presentation.features.parkdetail
 
 import apf.mobile.presentation.features.parkdetail.components.formatAmount
+import apf.mobile.presentation.features.parkdetail.components.itemDateDisplay
 import apf.mobile.presentation.features.parkdetail.components.shortDate
 import apf.mobile.presentation.features.parkdetail.components.weekdayIndex
 import kotlin.test.Test
@@ -24,5 +25,14 @@ class PracticeFormattingTest {
     @Test fun shortDateRearrangesTheCivilDate() {
         assertEquals("28/12/2026", shortDate("2026-12-28"))
         assertEquals("2026-12", shortDate("2026-12"))
+    }
+
+    @Test fun itemDatePrefersTheStructuredDateAndFallsBackToTheText() {
+        assertEquals("20/06/1998", itemDateDisplay("1998-06-20T00:00:00", "été 1998"))
+        assertEquals("20/06/1998", itemDateDisplay("1998-06-20", null))
+        assertEquals("été 1998", itemDateDisplay(null, "été 1998"))
+        assertEquals("été 1998", itemDateDisplay(" ", "été 1998"))
+        assertEquals(null, itemDateDisplay(null, null))
+        assertEquals(null, itemDateDisplay("", ""))
     }
 }

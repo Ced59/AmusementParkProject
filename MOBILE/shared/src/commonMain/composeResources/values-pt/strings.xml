@@ -253,6 +253,15 @@
     <string name="water_soaking">Encharcamento</string>
     <string name="water_extreme">Encharcamento extremo</string>
     <string name="water_unknown">Outra</string>
+    <string name="status_removed">Removido / desmontado</string>
+    <string name="status_unknown">Desconhecido</string>
+    <string name="tech_steel">Aço</string>
+    <string name="tech_sit_down">Sentado</string>
+    <string name="tech_cable_lift">Subida por cabo</string>
+    <string name="tech_chain_lift">Subida por corrente</string>
+    <string name="tech_tire_lift">Lift por pneus</string>
+    <string name="tech_seat_belt">Cinto de segurança</string>
+    <string name="tech_shared_lap_bar">Barra de colo partilhada</string>
     <string name="unit_meters">%1$s m</string>
     <string name="unit_feet">%1$s pés</string>
     <string name="unit_kmh">%1$s km/h</string>

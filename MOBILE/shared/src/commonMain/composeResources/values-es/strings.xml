@@ -253,6 +253,15 @@
     <string name="water_soaking">Empapamiento</string>
     <string name="water_extreme">Empapamiento extremo</string>
     <string name="water_unknown">Otra</string>
+    <string name="status_removed">Retirado / desmontado</string>
+    <string name="status_unknown">Desconocido</string>
+    <string name="tech_steel">Acero</string>
+    <string name="tech_sit_down">Sentado</string>
+    <string name="tech_cable_lift">Elevación por cable</string>
+    <string name="tech_chain_lift">Elevación por cadena</string>
+    <string name="tech_tire_lift">Elevación por neumáticos</string>
+    <string name="tech_seat_belt">Cinturón de seguridad</string>
+    <string name="tech_shared_lap_bar">Barra de regazo compartida</string>
     <string name="unit_meters">%1$s m</string>
     <string name="unit_feet">%1$s pies</string>
     <string name="unit_kmh">%1$s km/h</string>

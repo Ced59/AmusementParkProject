@@ -253,6 +253,15 @@
     <string name="water_soaking">Doorweekt</string>
     <string name="water_extreme">Extreem doorweekt</string>
     <string name="water_unknown">Andere</string>
+    <string name="status_removed">Verwijderd / afgebroken</string>
+    <string name="status_unknown">Onbekend</string>
+    <string name="tech_steel">Staal</string>
+    <string name="tech_sit_down">Zittend</string>
+    <string name="tech_cable_lift">Kabellift</string>
+    <string name="tech_chain_lift">Kettinglift</string>
+    <string name="tech_tire_lift">Bandenlift</string>
+    <string name="tech_seat_belt">Veiligheidsgordel</string>
+    <string name="tech_shared_lap_bar">Gedeelde schootbeugel</string>
     <string name="unit_meters">%1$s m</string>
     <string name="unit_feet">%1$s ft</string>
     <string name="unit_kmh">%1$s km/u</string>

@@ -269,6 +269,7 @@ internal class PublicCatalogRepository(
     private fun AttractionDetailsDto.toDomain(): AttractionFacts = AttractionFacts(
         model = model, status = status, materialType = materialType, seatingType = seatingType,
         launchType = launchType, restraintType = restraintType, isLaunched = isLaunched,
+        openingDate = openingDate, closingDate = closingDate,
         openingDateText = openingDateText, closingDateText = closingDateText,
         durationInSeconds = durationInSeconds, capacityPerHour = capacityPerHour,
         heightMeters = heightInMeters, heightFeet = heightInFeet,

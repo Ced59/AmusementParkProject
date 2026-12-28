@@ -15,6 +15,7 @@ import apf.mobile.presentation.designsystem.theme.apfColors
 import apf.mobile.presentation.features.catalog.components.*
 import apf.mobile.presentation.features.parkdetail.components.ParkHero
 import apf.mobile.presentation.features.parkdetail.components.formatAmount
+import apf.mobile.presentation.features.parkdetail.components.itemDateDisplay
 import apf.mobile.resources.*
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -106,14 +107,23 @@ private fun factsRows(facts: AttractionFacts): List<Pair<String, String>> {
         value?.let { rows += stringResource(label) to stringResource(if (it) Res.string.fact_yes else Res.string.fact_no) }
     }
     add(Res.string.fact_model, facts.model)
-    add(Res.string.fact_status, facts.status)
-    add(Res.string.fact_material, facts.materialType)
-    add(Res.string.fact_seating, facts.seatingType)
-    add(Res.string.fact_launch, facts.launchType)
-    add(Res.string.fact_restraint, facts.restraintType)
+    // Known status and technical values render through resources in all
+    // eight languages; free values keep the published text (Codex review,
+    // mirroring the Web status/technical value keys).
+    @Composable
+    fun addKnown(label: StringResource, value: String?, resource: StringResource?) {
+        value?.takeIf { it.isNotBlank() }?.let {
+            rows += stringResource(label) to (resource?.let { res -> stringResource(res) } ?: it)
+        }
+    }
+    addKnown(Res.string.fact_status, facts.status, facts.status?.let { statusResource(it) })
+    addKnown(Res.string.fact_material, facts.materialType, facts.materialType?.let { technicalResource("material", it) })
+    addKnown(Res.string.fact_seating, facts.seatingType, facts.seatingType?.let { technicalResource("seating", it) })
+    addKnown(Res.string.fact_launch, facts.launchType, facts.launchType?.let { technicalResource("launch", it) })
+    addKnown(Res.string.fact_restraint, facts.restraintType, facts.restraintType?.let { technicalResource("restraint", it) })
     addYesNo(Res.string.fact_launched, facts.isLaunched)
-    add(Res.string.fact_opening, facts.openingDateText)
-    add(Res.string.fact_closing, facts.closingDateText)
+    add(Res.string.fact_opening, itemDateDisplay(facts.openingDate, facts.openingDateText))
+    add(Res.string.fact_closing, itemDateDisplay(facts.closingDate, facts.closingDateText))
     facts.durationInSeconds?.let { seconds ->
         rows += stringResource(Res.string.fact_duration) to if (seconds >= 60) {
             stringResource(Res.string.fact_duration_min_sec, seconds / 60, seconds % 60)
@@ -158,6 +168,81 @@ private fun factsRows(facts: AttractionFacts): List<Pair<String, String>> {
         rows += stringResource(Res.string.fact_water) to stringResource(waterExposureResource(level))
     }
     return rows
+}
+
+/**
+ * Known attraction statuses, mirroring the Web
+ * `getAttractionStatusValueKey` normalization (case, spaces, underscores
+ * and hyphens ignored, published aliases included). An unrecognized
+ * status returns null and the caller keeps the published free text.
+ */
+private fun statusResource(status: String): StringResource? =
+    when (status.lowercase().replace(Regex("[\\s_-]+"), "")) {
+        "operating", "open", "opened", "enfonctionnement" -> Res.string.status_operating
+        "underconstruction", "construction" -> Res.string.status_under_construction
+        "temporarilyclosed", "temporaryclosed", "closedtemporarily" -> Res.string.status_temporarily_closed
+        "closeddefinitively", "permanentlyclosed", "definitivelyclosed", "fermedefinitivement" ->
+            Res.string.status_closed_definitively
+        "removed", "dismantled" -> Res.string.status_removed
+        "planned", "announced" -> Res.string.status_planned
+        "unknown" -> Res.string.status_unknown
+        else -> null
+    }
+
+/**
+ * Known technical values per kind, mirroring the Web
+ * `getAttractionTechnicalValueKey` segments and its normalization
+ * (trimmed, accent-folded, lowercased, separators spaced). An
+ * unrecognized value returns null and the caller keeps the free text.
+ */
+private fun technicalResource(kind: String, value: String): StringResource? {
+    val normalized = foldAccents(value.trim().lowercase())
+        .replace(Regex("[_-]+"), " ")
+        .replace(Regex("\\s+"), " ")
+    return when (kind) {
+        "material" -> when (normalized) {
+            "steel" -> Res.string.tech_steel
+            else -> null
+        }
+        "seating" -> when (normalized) {
+            "sit down", "sitdown" -> Res.string.tech_sit_down
+            else -> null
+        }
+        "launch" -> when (normalized) {
+            "lift a cable", "cable lift", "cablelift" -> Res.string.tech_cable_lift
+            "lift a chaine", "chain lift", "chainlift" -> Res.string.tech_chain_lift
+            "lift a pneus", "luft a pneus", "tire lift", "tyre lift" -> Res.string.tech_tire_lift
+            else -> null
+        }
+        "restraint" -> when (normalized) {
+            "ceinture", "ceinture de securite", "seat belt", "seatbelt" -> Res.string.tech_seat_belt
+            "common lap bar", "lap bar commune", "lapbar commune", "shared lap bar" -> Res.string.tech_shared_lap_bar
+            else -> null
+        }
+        else -> null
+    }
+}
+
+/** Latin-1 accent folding for the technical-value normalization (the
+ * common code has no NFD normalizer; the recognized values only need
+ * the Latin-1 letters). */
+private fun foldAccents(value: String): String = buildString(value.length) {
+    for (char in value) {
+        append(
+            when (char) {
+                'à', 'á', 'â', 'ã', 'ä', 'å' -> "a"
+                'ç' -> "c"
+                'è', 'é', 'ê', 'ë' -> "e"
+                'ì', 'í', 'î', 'ï' -> "i"
+                'ñ' -> "n"
+                'ò', 'ó', 'ô', 'õ', 'ö' -> "o"
+                'ù', 'ú', 'û', 'ü' -> "u"
+                'ý', 'ÿ' -> "y"
+                'ß' -> "ss"
+                else -> char.toString()
+            }
+        )
+    }
 }
 
 /** The 5 published water-exposure levels (`AttractionWaterExposureLevel`);

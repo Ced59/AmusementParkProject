@@ -253,6 +253,15 @@
     <string name="water_soaking">Przemoczenie</string>
     <string name="water_extreme">Ekstremalne przemoczenie</string>
     <string name="water_unknown">Inne</string>
+    <string name="status_removed">Usunięte / zdemontowane</string>
+    <string name="status_unknown">Nieznane</string>
+    <string name="tech_steel">Stal</string>
+    <string name="tech_sit_down">Siedzące</string>
+    <string name="tech_cable_lift">Wyciąg linowy</string>
+    <string name="tech_chain_lift">Wyciąg łańcuchowy</string>
+    <string name="tech_tire_lift">Wyciąg oponowy</string>
+    <string name="tech_seat_belt">Pas bezpieczeństwa</string>
+    <string name="tech_shared_lap_bar">Wspólny pałąk biodrowy</string>
     <string name="unit_meters">%1$s m</string>
     <string name="unit_feet">%1$s stóp</string>
     <string name="unit_kmh">%1$s km/h</string>

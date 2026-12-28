@@ -253,6 +253,15 @@
     <string name="water_soaking">Trempage</string>
     <string name="water_extreme">Trempage extrême</string>
     <string name="water_unknown">Autre</string>
+    <string name="status_removed">Supprimé / démonté</string>
+    <string name="status_unknown">Inconnu</string>
+    <string name="tech_steel">Acier</string>
+    <string name="tech_sit_down">Assis</string>
+    <string name="tech_cable_lift">Lift à câble</string>
+    <string name="tech_chain_lift">Lift à chaîne</string>
+    <string name="tech_tire_lift">Lift à pneus</string>
+    <string name="tech_seat_belt">Ceinture de sécurité</string>
+    <string name="tech_shared_lap_bar">Lap bar commune</string>
     <string name="unit_meters">%1$s m</string>
     <string name="unit_feet">%1$s pi</string>
     <string name="unit_kmh">%1$s km/h</string>

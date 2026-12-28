@@ -253,6 +253,15 @@
     <string name="water_soaking">Inzuppamento</string>
     <string name="water_extreme">Inzuppamento estremo</string>
     <string name="water_unknown">Altra</string>
+    <string name="status_removed">Rimosso / smontato</string>
+    <string name="status_unknown">Sconosciuto</string>
+    <string name="tech_steel">Acciaio</string>
+    <string name="tech_sit_down">Seduta</string>
+    <string name="tech_cable_lift">Risalita a cavo</string>
+    <string name="tech_chain_lift">Risalita a catena</string>
+    <string name="tech_tire_lift">Lift a pneumatici</string>
+    <string name="tech_seat_belt">Cintura di sicurezza</string>
+    <string name="tech_shared_lap_bar">Barra addominale condivisa</string>
     <string name="unit_meters">%1$s m</string>
     <string name="unit_feet">%1$s ft</string>
     <string name="unit_kmh">%1$s km/h</string>

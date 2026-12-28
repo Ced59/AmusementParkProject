@@ -231,6 +231,8 @@ internal data class AttractionDetailsDto(
     val launchType: String? = null,
     val restraintType: String? = null,
     val isLaunched: Boolean? = null,
+    val openingDate: String? = null,
+    val closingDate: String? = null,
     val openingDateText: String? = null,
     val closingDateText: String? = null,
     val durationInSeconds: Int? = null,

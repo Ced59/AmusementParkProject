@@ -253,6 +253,15 @@
     <string name="water_soaking">Durchnässung</string>
     <string name="water_extreme">Extreme Durchnässung</string>
     <string name="water_unknown">Andere</string>
+    <string name="status_removed">Entfernt / abgebaut</string>
+    <string name="status_unknown">Unbekannt</string>
+    <string name="tech_steel">Stahl</string>
+    <string name="tech_sit_down">Sitzend</string>
+    <string name="tech_cable_lift">Seillift</string>
+    <string name="tech_chain_lift">Kettenlift</string>
+    <string name="tech_tire_lift">Reibradlift</string>
+    <string name="tech_seat_belt">Sicherheitsgurt</string>
+    <string name="tech_shared_lap_bar">Gemeinsamer Schoßbügel</string>
     <string name="unit_meters">%1$s m</string>
     <string name="unit_feet">%1$s ft</string>
     <string name="unit_kmh">%1$s km/h</string>

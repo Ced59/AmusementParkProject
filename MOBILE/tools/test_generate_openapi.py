@@ -77,6 +77,8 @@ class GeneratorTests(unittest.TestCase):
         details = obj(model=string, status=string, materialType=string,
                       seatingType=string, launchType=string, restraintType=string,
                       isLaunched={"type": ["boolean", "null"]},
+                      openingDate={"type": ["string", "null"], "format": "date-time"},
+                      closingDate={"type": ["string", "null"], "format": "date-time"},
                       openingDateText=string, closingDateText=string,
                       durationInSeconds=integer, capacityPerHour=integer,
                       heightInMeters=number, heightInFeet=number,
