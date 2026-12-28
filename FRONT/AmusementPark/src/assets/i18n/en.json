@@ -2562,6 +2562,7 @@
         "history": "Manage timelines, sourced milestones and article content.",
         "ratingRankings": "Diagnose, simulate, and rebuild rating rankings.",
         "passportBeta": "Check whether the passport becomes a recurring habit through aggregated indicators.",
+        "news": "Manage the standalone news wire articles.",
         "standaloneAttractions": "Manage attractions that are not attached to a park.",
         "fieldMode": "Quickly complete photos and locations directly on site.",
         "technicalPages": "Manage technical pages and their localized content.",
@@ -3503,6 +3504,97 @@
     },
     "technicalStats": {
       "navTitle": "Technical stats"
+    },
+    "news": {
+      "title": "News",
+      "subtitle": "Standalone news wire articles: drafts, explicit publication, retraction.",
+      "create": "New article",
+      "status": "Status",
+      "allStatuses": "All statuses",
+      "search": "Search",
+      "filter": "Filter",
+      "reset": "Reset",
+      "statuses": {
+        "Draft": "Draft",
+        "InReview": "In review",
+        "Published": "Published",
+        "Retracted": "Retracted"
+      },
+      "columns": {
+        "title": "Title",
+        "category": "Category",
+        "status": "Status",
+        "author": "Author",
+        "eventDate": "Event date",
+        "publishedAt": "Published at",
+        "actions": "Actions"
+      },
+      "edit": "Edit",
+      "publish": "Publish",
+      "retract": "Retract",
+      "delete": "Delete",
+      "previousPage": "Previous",
+      "nextPage": "Next",
+      "pageIndicator": "Page {{page}} of {{total}}",
+      "loadingTitle": "Loading articles",
+      "loadingMessage": "The articles are on their way…",
+      "errorTitle": "Loading failed",
+      "errorMessage": "The news articles could not be loaded.",
+      "emptyTitle": "No article",
+      "emptyMessage": "No article matches these filters.",
+      "actionError": "The action could not be saved. Try again in a moment.",
+      "saveError": "Saving failed. Check the fields and try again.",
+      "loadError": "This article could not be loaded.",
+      "backToList": "Back to the list",
+      "editTitle": "Edit the article",
+      "createTitle": "New news article",
+      "editorHint": "Editing covers the source content (French) and the shared fields; existing other languages are preserved. Publication stays a separate action, from the list.",
+      "sections": {
+        "article": "Article",
+        "frenchContent": "Source content (French)",
+        "blocks": "Article blocks",
+        "placeAndImage": "Place, image and links",
+        "sources": "Sources"
+      },
+      "fields": {
+        "category": "Category",
+        "author": "Author (displayed name)",
+        "eventDate": "Event date and time (local)",
+        "slug": "Slug (fr)",
+        "title": "Title (fr)",
+        "standfirst": "Standfirst (fr)",
+        "metaDescription": "Meta description (fr)",
+        "blockType": "Block type",
+        "headingLevel": "Heading level",
+        "imageId": "Image identifier",
+        "blockText": "Text (fr)",
+        "placeName": "Place (name)",
+        "placeCity": "City",
+        "placeCountry": "Country",
+        "heroImageId": "Hero image (identifier)",
+        "heroImageCredit": "Hero image credit",
+        "heroIsIllustration": "The hero image is an illustration (not the event itself)",
+        "linkedParkIds": "Linked parks (identifiers, comma-separated)",
+        "linkedParkItemIds": "Linked items (identifiers, comma-separated)",
+        "sourceTitle": "Source title",
+        "sourcePublisher": "Publisher",
+        "sourceUrl": "Source URL",
+        "sourcePublishedAt": "Source publication date"
+      },
+      "blockTypes": {
+        "Heading": "Heading",
+        "Paragraph": "Paragraph",
+        "Quote": "Quote",
+        "Image": "Image",
+        "FactBox": "Fact box",
+        "SourceNote": "Source note"
+      },
+      "addBlock": "Add a block",
+      "removeBlock": "Remove this block",
+      "addSource": "Add a source",
+      "removeSource": "Remove this source",
+      "save": "Save",
+      "saved": "Saved."
     },
     "operators": {
       "total": "Operators: {{count}}",
@@ -6166,7 +6258,8 @@
     "manufacturers": "Manufacturers",
     "about": "About",
     "profile": "Profile",
-    "admin": "Admin"
+    "admin": "Admin",
+    "news": "News"
   },
   "theme": {
     "change": "Change theme",
@@ -6552,6 +6645,12 @@
       "text": "Open the map or jump straight into the full list.",
       "primary": "Explore parks",
       "secondary": "Back home"
+    },
+    "newsroom": {
+      "kicker": "The newsroom",
+      "title": "A newsroom, sources, no sensationalism",
+      "text": "Amusement Parks Fun also runs a news wire: openings, projects, safety, park and fairground events. Every article cites its sources, separates established facts from what is still being verified, and respects the presumption of innocence. When a photo is not of the event itself, it is captioned as an illustration, with its credit.",
+      "cta": "Read the news wire"
     }
   },
   "comments": {
@@ -7136,6 +7235,54 @@
   "publicNavigation": {
     "youAreHere": "You are here",
     "treeAriaLabel": "Parks navigation tree"
+  },
+  "news": {
+    "kicker": "Park and leisure news wire",
+    "title": "News",
+    "subtitle": "Openings, projects, safety, events: amusement park, fairground and leisure news, always sourced, never clickbait.",
+    "feedLink": "RSS feed",
+    "filtersLabel": "Filter the news",
+    "paginationLabel": "News pages",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "pageIndicator": "Page {{page}} of {{total}}",
+    "viewAll": "All the news",
+    "homeKicker": "Top stories",
+    "homeSubtitle": "The latest articles from the news wire.",
+    "historyKicker": "History",
+    "historyTitle": "Also read: the latest history articles",
+    "historySubtitle": "These articles live in the history of their park or attraction: the link leads to their original page.",
+    "breadcrumb": "Breadcrumb",
+    "breadcrumbHome": "Home",
+    "categories": {
+      "all": "All",
+      "News": "News",
+      "Safety": "Safety",
+      "Opening": "Opening",
+      "Project": "Project",
+      "Industry": "Industry",
+      "Event": "Event"
+    },
+    "list": {
+      "loadingTitle": "Loading the news",
+      "loadingMessage": "The wire is updating…",
+      "errorTitle": "News unavailable",
+      "errorMessage": "The news wire could not be loaded right now.",
+      "emptyTitle": "Nothing to report yet",
+      "emptyMessage": "No published article matches this filter."
+    },
+    "article": {
+      "loadingTitle": "Loading the article",
+      "loadingMessage": "The article is on its way…",
+      "errorTitle": "Article not found",
+      "errorMessage": "This article does not exist or is no longer published.",
+      "byline": "By {{author}}",
+      "publishedOn": "Published on {{date}}",
+      "eventOn": "Event on {{date}}",
+      "illustrationCaption": "Illustration photo.",
+      "linkedTitle": "Discover also",
+      "sourcesTitle": "Sources"
+    }
   },
   "notFound": {
     "title": "This page took the wrong turn",
