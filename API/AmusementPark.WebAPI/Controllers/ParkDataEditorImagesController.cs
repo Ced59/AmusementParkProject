@@ -21,7 +21,8 @@ namespace AmusementPark.WebAPI.Controllers;
 
 /// <summary>
 /// Surface technique Codex pour téléverser un fichier déjà téléchargé et le rattacher
-/// uniquement à une donnée de parc. Le workflow d'import distant existant reste séparé.
+/// uniquement à une donnée de parc ou à un article d'actualité. Le workflow d'import
+/// distant existant reste séparé.
 /// </summary>
 [ApiController]
 [Route("park-data-editor/images")]
@@ -236,7 +237,8 @@ public sealed class ParkDataEditorImagesController : ControllerBase
         return category is ImageCategory.Logo
             or ImageCategory.Park
             or ImageCategory.ParkItem
-            or ImageCategory.StandaloneAttraction;
+            or ImageCategory.StandaloneAttraction
+            or ImageCategory.NewsArticle;
     }
 
     internal static bool IsAllowedImageScope(Image image)
@@ -261,6 +263,7 @@ public sealed class ParkDataEditorImagesController : ControllerBase
             ImageCategory.Logo or ImageCategory.Park => ownerType == ImageOwnerType.Park,
             ImageCategory.ParkItem => ownerType == ImageOwnerType.ParkItem,
             ImageCategory.StandaloneAttraction => ownerType == ImageOwnerType.StandaloneAttraction,
+            ImageCategory.NewsArticle => ownerType == ImageOwnerType.NewsArticle,
             _ => false,
         };
     }

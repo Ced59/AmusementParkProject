@@ -18,4 +18,5 @@ public enum ImageCategoryDto
     VIDEO_THUMBNAIL = 7,
     STANDALONE_ATTRACTION = 8,
     COMMENT = 9,
+    NEWS_ARTICLE = 10,
 }

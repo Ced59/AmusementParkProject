@@ -461,6 +461,45 @@ test('import photo validates metadata before any upload and sends explicit choic
   }
 });
 
+test('import photo accepts a news article owner and rejects cross pairings', async () => {
+  const directory = mkdtempSync(join(tmpdir(), 'pde-test-'));
+  const metadataPath = join(directory, 'metadata.json');
+  const imagePath = join(directory, 'photo.jpg');
+  writeFileSync(imagePath, Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]));
+  writeFileSync(metadataPath, JSON.stringify(completeMetadata()));
+  const seen = [];
+  const { client, cleanup } = makeClient((call) => {
+    seen.push(call);
+    if (call.url.endsWith('/operations/status')) return jsonResponse(idleStatus);
+    if (call.url.endsWith('/park-data-editor/images')) return jsonResponse({ id: 'image-10' });
+    if (call.url.endsWith('/park-data-editor/images/links')) return jsonResponse({ id: 'image-10' });
+    if (call.url.endsWith('/park-data-editor/images/image-10/metadata')) return jsonResponse({ id: 'image-10' });
+    throw new Error(`unexpected ${call.url}`);
+  });
+  const options = {
+    sourceUrl: 'https://example.test/photo.jpg',
+    category: 'NEWS_ARTICLE', ownerType: 'NEWS_ARTICLE', ownerId: 'article-1',
+    filePath: imagePath, metadataJsonPath: metadataPath,
+    setAsCurrent: true, isPublished: true
+  };
+  try {
+    await assert.rejects(
+      importPhoto(client, { ...options, ownerType: 'PARK' }),
+      /cannot be linked/
+    );
+    const result = await importPhoto(client, options);
+    assert.equal(result.id, 'image-10');
+    const upload = seen.find((call) => call.url.endsWith('/park-data-editor/images'));
+    assert.equal(upload.init.body.get('Category'), 'NEWS_ARTICLE');
+    const link = seen.find((call) => call.url.endsWith('/images/links'));
+    assert.equal(JSON.parse(link.init.body).ownerType, 'NEWS_ARTICLE');
+    assert.equal(JSON.parse(link.init.body).ownerId, 'article-1');
+  } finally {
+    cleanup();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test('update photo metadata verifies identity and converts enums', async () => {
   const directory = mkdtempSync(join(tmpdir(), 'pde-test-'));
   const metadataPath = join(directory, 'metadata.json');

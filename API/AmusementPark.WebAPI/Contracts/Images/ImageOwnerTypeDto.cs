@@ -19,4 +19,5 @@ public enum ImageOwnerTypeDto
     STANDALONE_ATTRACTION = 8,
     COMMENT_DRAFT = 9,
     COMMENT = 10,
+    NEWS_ARTICLE = 11,
 }
