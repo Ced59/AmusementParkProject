@@ -1534,7 +1534,7 @@
             ]
           },
           "isPublishable": {
-            "description": "Éligibilité de publication calculée par le domaine (ParkItem.EvaluateContentQuality().IsPublishable). Le front consomme ce signal pour le seuil SEO sans recalculer la règle métier.",
+            "description": "Éligibilité de publication calculée par le domaine\n(`ParkItem.EvaluateContentQuality().IsPublishable`). Le front\nconsomme ce signal pour le seuil SEO sans recalculer la règle métier.",
             "type": "boolean"
           },
           "isVisible": {
