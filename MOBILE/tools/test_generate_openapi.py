@@ -43,6 +43,7 @@ class GeneratorTests(unittest.TestCase):
                    timeRanges={"type": "array", "items": ref("ParkOpeningHoursTimeRangeDto")})
         hours = obj(parkId=string, timeZoneId=string, sourceUrl=string,
                     lastVerifiedAtUtc=string, fromDate=string, toDate=string,
+                    firstDate=string, lastDate=string,
                     days={"type": "array", "items": ref("ParkOpeningHoursDayDto")},
                     weeklyRules={"type": "array", "items": ref("ParkOpeningHoursWeeklyRuleDto")})
         price_value = obj(mode=string, amount=number, minimumAmount=number,

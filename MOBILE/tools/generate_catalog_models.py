@@ -184,6 +184,11 @@ def generate(document):
         ("lastVerifiedAtUtc", "string", "String? = null"),
         ("fromDate", "string", "String?"),
         ("toDate", "string", "String?"),
+        # Bounds of the whole published schedule, computed by the server
+        # independently of the requested window; both null when the park
+        # has never published any hours (IMP-037 recipe fix).
+        ("firstDate", "string", "String? = null"),
+        ("lastDate", "string", "String? = null"),
     ]
     price_value_fields = [
         ("mode", "string", "String?"),

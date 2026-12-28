@@ -128,9 +128,6 @@ internal data class OpeningHoursDto(
     val lastVerifiedAtUtc: String? = null,
     val fromDate: String?,
     val toDate: String?,
-    /** Bounds of the whole published schedule, computed by the server
-     * independently of the requested window; both null when the park has
-     * never published any hours. */
     val firstDate: String? = null,
     val lastDate: String? = null,
     val days: List<OpeningDayDto> = emptyList(),
