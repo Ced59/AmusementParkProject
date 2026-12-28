@@ -37,8 +37,11 @@ import coil3.compose.AsyncImage
  * `ParkImage` with its public binary URL, and this component loads it
  * with Coil 3 (arbitration A-V1-3: loader choice proposed in the
  * IMP-037 PR for owner confirmation). The gradient stays the hero
- * whenever there is no image or the load fails, and a translucent
- * night scrim keeps the name/location readable over any photo.
+ * whenever there is no image or the load fails. Over a photo, the
+ * name/location switch to light foreground colors under a night
+ * gradient scrim that is strongest behind the text: the gradient
+ * hero's dark ink colors would be unreadable over a darkened photo
+ * (Codex review, IMP-037).
  *
  * OFFLINE stays gradient-only by construction: pilot packs are
  * Essential tier, whose manifest validator rejects `image` chunks
@@ -62,7 +65,8 @@ internal fun ParkHero(
             .background(Brush.linearGradient(listOf(p.heroStart, p.heroEnd)))
             .border(2.dp, p.strongLine, ApfSurfaceShape),
     ) {
-        if (photoVisible && photoUrl != null) {
+        val photoShown = photoVisible && photoUrl != null
+        if (photoShown) {
             AsyncImage(
                 model = photoUrl,
                 contentDescription = photoAltText,
@@ -70,9 +74,12 @@ internal fun ParkHero(
                 modifier = Modifier.matchParentSize(),
                 onError = { photoVisible = false },
             )
-            // Legibility scrim over the photo only; the gradient hero
-            // keeps its validated flat rendering without it.
-            Box(Modifier.matchParentSize().background(Color(0x590E1A33)))
+            // Legibility scrim over the photo only, strongest behind the
+            // text at the top; the gradient hero keeps its validated flat
+            // rendering without it. At 70% night over even a white photo,
+            // white text keeps a contrast above 5:1.
+            Box(Modifier.matchParentSize().background(
+                Brush.verticalGradient(listOf(Color(0xB30E1A33), Color(0x260E1A33)))))
         }
         Column(Modifier.padding(horizontal = 18.dp, vertical = 20.dp)) {
             // Heading semantics preserved from the ApfHeading this hero
@@ -80,10 +87,12 @@ internal fun ParkHero(
             // the park name (Codex review, PR #1591).
             Text(name, modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold, color = p.heroInk)
+                fontWeight = FontWeight.Bold,
+                color = if (photoShown) Color.White else p.heroInk)
             if (location.isNotBlank()) {
                 Text(location, style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.ExtraBold, color = p.heroMuted)
+                    fontWeight = FontWeight.ExtraBold,
+                    color = if (photoShown) Color(0xFFE3E8F2) else p.heroMuted)
             }
         }
     }
