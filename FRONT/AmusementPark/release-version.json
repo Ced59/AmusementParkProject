@@ -1,6 +1,20 @@
 {
-  "version": "7.2.2",
+  "version": "7.2.3",
   "history": [
+    {
+      "version": "7.2.3",
+      "releasedAt": "2026-12-28",
+      "labels": {
+        "fr": "Le fil d’actualité est désormais rendu côté serveur comme les autres pages : correctif technique interne",
+        "en": "The news wire is now server-rendered like the other pages: internal technical fix",
+        "de": "Der Nachrichtenfluss wird nun wie die anderen Seiten serverseitig gerendert: interne technische Korrektur",
+        "nl": "De nieuwsstroom wordt nu net als de andere pagina's op de server gerenderd: interne technische correctie",
+        "it": "Il filo di notizie è ora renderizzato lato server come le altre pagine: correzione tecnica interna",
+        "es": "El hilo de noticias ahora se renderiza en el servidor como las demás páginas: corrección técnica interna",
+        "pl": "Serwis informacyjny jest teraz renderowany po stronie serwera jak pozostałe strony: wewnętrzna poprawka techniczna",
+        "pt": "O fio de notícias passa a ser renderizado no servidor como as outras páginas: correção técnica interna"
+      }
+    },
     {
       "version": "7.2.2",
       "releasedAt": "2026-12-28",
