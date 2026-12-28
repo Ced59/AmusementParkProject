@@ -21,6 +21,8 @@ public static class SitemapSectionKeys
     public const string ParkItemVideos = "park-item-videos";
     public const string References = "references";
     public const string TechnicalPages = "technical-pages";
+    public const string NewsArticles = "news-articles";
+    public const string NewsSitemap = "news-sitemap";
 
     public static readonly IReadOnlyCollection<string> All = new[]
     {
@@ -40,5 +42,7 @@ public static class SitemapSectionKeys
         ParkItemVideos,
         References,
         TechnicalPages,
+        NewsArticles,
+        NewsSitemap,
     };
 }

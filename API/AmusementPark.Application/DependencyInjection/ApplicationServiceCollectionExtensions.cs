@@ -16,6 +16,7 @@ using AmusementPark.Application.Features.History.Handlers;
 using AmusementPark.Application.Features.History.Ports;
 using AmusementPark.Application.Features.History.Services;
 using AmusementPark.Application.Features.LiveData.Ports;
+using AmusementPark.Application.Features.News.Services;
 using AmusementPark.Application.Features.LiveData.Services;
 using AmusementPark.Application.Features.ParkItems;
 using AmusementPark.Application.Features.ParkItems.Services;
@@ -145,6 +146,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<StandaloneAttractionSocialPublicationTargetResolver>();
         services.AddScoped<ReferenceSocialPublicationTargetResolver>();
         services.AddScoped<ContentSocialPublicationTargetResolver>();
+        services.AddScoped<AmusementPark.Application.Features.SocialPublishing.Services.NewsSocialPublicationTargetResolver>();
         services.AddScoped<SocialPublicationTargetResolver>();
         services.AddScoped<ISocialPublicationComposerService, SocialPublicationComposerService>();
         services.AddScoped<ParkOpeningHoursScheduleNormalizer>();
@@ -327,6 +329,11 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<ISitemapSectionProvider, ParkItemVideosSitemapSectionProvider>();
         services.AddScoped<ISitemapSectionProvider, ReferencesSitemapSectionProvider>();
         services.AddScoped<ISitemapSectionProvider, TechnicalPagesSitemapSectionProvider>();
+        services.AddScoped<NewsArticleHydration>();
+        services.AddScoped<NewsArticlePublicationValidator>();
+        services.AddScoped<NewsFeedXmlBuilder>();
+        services.AddScoped<ISitemapSectionProvider, NewsArticlesSitemapSectionProvider>();
+        services.AddScoped<ISitemapSectionProvider, NewsSitemapSectionProvider>();
         services.AddScoped<ISitemapXmlWriter, SitemapXmlWriter>();
         services.AddScoped<SeoSitemapGenerationOrchestrator>();
         services.AddScoped<PublicSeoUrlResolver>();

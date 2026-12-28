@@ -14,19 +14,22 @@ public sealed class SocialPublicationTargetResolver
     private readonly StandaloneAttractionSocialPublicationTargetResolver standaloneAttractionTargetResolver;
     private readonly ReferenceSocialPublicationTargetResolver referenceTargetResolver;
     private readonly ContentSocialPublicationTargetResolver contentTargetResolver;
+    private readonly NewsSocialPublicationTargetResolver newsTargetResolver;
 
     public SocialPublicationTargetResolver(
         IPublicSeoContextProvider publicSeoContextProvider,
         ParkSocialPublicationTargetResolver parkTargetResolver,
         StandaloneAttractionSocialPublicationTargetResolver standaloneAttractionTargetResolver,
         ReferenceSocialPublicationTargetResolver referenceTargetResolver,
-        ContentSocialPublicationTargetResolver contentTargetResolver)
+        ContentSocialPublicationTargetResolver contentTargetResolver,
+        NewsSocialPublicationTargetResolver newsTargetResolver)
     {
         this.publicSeoContextProvider = publicSeoContextProvider;
         this.parkTargetResolver = parkTargetResolver;
         this.standaloneAttractionTargetResolver = standaloneAttractionTargetResolver;
         this.referenceTargetResolver = referenceTargetResolver;
         this.contentTargetResolver = contentTargetResolver;
+        this.newsTargetResolver = newsTargetResolver;
     }
 
     internal async Task<ResolvedSocialPublicationTarget?> ResolveAsync(
@@ -69,6 +72,9 @@ public sealed class SocialPublicationTargetResolver
                 await this.referenceTargetResolver.ResolveAsync(normalizedUrl, segments, cancellationToken),
             "technical" or "rankings" =>
                 await this.ResolveContentOrStaticPageAsync(normalizedUrl, segments, cancellationToken),
+            "actualites" => segments.Length == 3
+                ? await this.newsTargetResolver.ResolveAsync(normalizedUrl, segments, cancellationToken)
+                : ResolveStaticPage(normalizedUrl, segments),
             _ => ResolveStaticPage(normalizedUrl, segments),
         };
     }
@@ -164,6 +170,7 @@ public sealed class SocialPublicationTargetResolver
             "manufacturers" => new SocialPublicationPageNames("Les constructeurs d’attractions", "Attraction manufacturers"),
             "rankings" => new SocialPublicationPageNames("Les classements", "The rankings"),
             "about" => new SocialPublicationPageNames("À propos d’Amusement Parks", "About Amusement Parks"),
+            "actualites" => new SocialPublicationPageNames("Les actualités des parcs et des loisirs", "Park and leisure news"),
             "contact" => new SocialPublicationPageNames("Contacter Amusement Parks", "Contact Amusement Parks"),
             "versions" => new SocialPublicationPageNames("Les nouveautés d’Amusement Parks", "What’s new on Amusement Parks"),
             "privacy" => new SocialPublicationPageNames("La politique de confidentialité", "The privacy policy"),

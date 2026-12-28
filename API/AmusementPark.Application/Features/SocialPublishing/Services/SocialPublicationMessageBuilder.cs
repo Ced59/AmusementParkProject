@@ -26,6 +26,14 @@ internal static class SocialPublicationMessageBuilder
                 + "Découvre-la dès maintenant.\n\n"
                 + $"🇬🇧 A new attraction is now available on Amusement Parks: {target.EnglishName}!\n"
                 + "Discover it now.",
+            SocialPublicationTargetKind.NewsArticle =>
+                // Actualité, y compris les sujets graves : message
+                // factuel, sans superlatif ni ton festif. Le texte reste
+                // personnalisable à la résolution du brouillon.
+                $"Nouvel article sur Amusement Parks Fun : {target.FrenchName}.\n"
+                + "À lire ici :\n\n"
+                + $"🇬🇧 New article on Amusement Parks Fun: {target.EnglishName}.\n"
+                + "Read it here:",
             SocialPublicationTargetKind.Video =>
                 $"🎬 Une vidéo est à découvrir sur Amusement Parks : {target.FrenchName} !\n"
                 + "Regarde-la dès maintenant.\n\n"

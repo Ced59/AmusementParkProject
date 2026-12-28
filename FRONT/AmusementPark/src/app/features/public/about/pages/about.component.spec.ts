@@ -103,7 +103,7 @@ describe('AboutComponent', () => {
     const homeLink: HTMLAnchorElement | null = fixture.nativeElement.querySelector('.about-final-cta__actions a[appUiButton="ghost"]');
 
     expect(Array.from(parksLinks).map((link: HTMLAnchorElement): string | null => link.getAttribute('href')))
-      .toEqual(['/fr/parks', '/fr/parks']);
+      .toEqual(['/fr/parks', '/fr/actualites', '/fr/parks']);
     expect(homeLink?.getAttribute('href')).toBe('/fr/home');
   });
 

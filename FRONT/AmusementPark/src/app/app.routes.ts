@@ -7,6 +7,7 @@ import { completeTranslationsGuard } from '@core/guards/complete-translations.gu
 import { HISTORY_ARTICLE_ROUTE_DATA_KEY, historyArticleResolver } from '@features/public/history/state/history-article.resolver';
 import { HISTORY_TIMELINE_ROUTE_DATA_KEY, historyTimelineResolver } from '@features/public/history/state/history-timeline.resolver';
 import { HISTORICAL_LINEAGE_ROUTE_DATA_KEY, historicalLineageResolver } from '@features/public/history/state/historical-lineage.resolver';
+import { NEWS_ARTICLE_ROUTE_DATA_KEY, newsArticleResolver } from '@features/public/news/state/news-article.resolver';
 import {
   PARK_HISTORY_EXPLORER_ROUTE_DATA_KEY,
   parkHistoricalComparisonResolver,
@@ -116,6 +117,18 @@ export const routes: Routes = [
           {
             path: 'history',
             loadComponent: () => import('@features/admin/history/pages/admin-history/admin-history.component').then((m) => m.AdminHistoryComponent)
+          },
+          {
+            path: 'news/new',
+            loadComponent: () => import('@features/admin/news/pages/admin-news-editor/admin-news-editor.component').then((m) => m.AdminNewsEditorComponent)
+          },
+          {
+            path: 'news/:articleId/edit',
+            loadComponent: () => import('@features/admin/news/pages/admin-news-editor/admin-news-editor.component').then((m) => m.AdminNewsEditorComponent)
+          },
+          {
+            path: 'news',
+            loadComponent: () => import('@features/admin/news/pages/admin-news/admin-news.component').then((m) => m.AdminNewsComponent)
           },
           {
             path: 'live-operations',
@@ -250,6 +263,12 @@ export const routes: Routes = [
           { path: 'passport/local/:draftId', loadComponent: () => import('@features/profile/passport/anonymous-drafts/pages/passport-anonymous-draft-editor-page/passport-anonymous-draft-editor-page.component').then((m) => m.PassportAnonymousDraftEditorPageComponent) },
           { path: 'passport/local', loadComponent: () => import('@features/profile/passport/anonymous-drafts/pages/passport-anonymous-drafts-page/passport-anonymous-drafts-page.component').then((m) => m.PassportAnonymousDraftsPageComponent) },
           { path: 'about', loadComponent: () => import('@features/public/about/pages/about.component').then((m) => m.AboutComponent) },
+          { path: 'actualites', loadComponent: () => import('@features/public/news/pages/news-list-page.component').then((m) => m.NewsListPageComponent) },
+          {
+            path: 'actualites/:slug',
+            resolve: { [NEWS_ARTICLE_ROUTE_DATA_KEY]: newsArticleResolver },
+            loadComponent: () => import('@features/public/news/pages/news-article-page.component').then((m) => m.NewsArticlePageComponent)
+          },
           { path: 'contact', loadComponent: () => import('@features/public/contact/pages/contact-page.component').then((m) => m.ContactPageComponent) },
           { path: 'versions', loadComponent: () => import('@features/public/version-history/pages/version-history-page.component').then((m) => m.VersionHistoryPageComponent) },
           { path: 'privacy', loadComponent: () => import('./features/public/legal/pages/privacy-policy-page.component').then((m) => m.PrivacyPolicyPageComponent) },

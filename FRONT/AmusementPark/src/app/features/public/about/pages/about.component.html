@@ -124,6 +124,20 @@
     </div>
   </section>
 
+  <section id="about-newsroom" class="about-newsroom" appUiSurface="panel" appUiSurfacePadding="spacious">
+    <div class="about-section-heading">
+      <app-ui-kicker tone="sky" iconClass="pi pi-bolt">
+        {{ 'aboutPage.newsroom.kicker' | translate }}
+      </app-ui-kicker>
+      <h2>{{ 'aboutPage.newsroom.title' | translate }}</h2>
+      <p>{{ 'aboutPage.newsroom.text' | translate }}</p>
+    </div>
+    <a appUiButton="primary" [routerLink]="['/', currentLanguage(), 'actualites']">
+      <span>{{ 'aboutPage.newsroom.cta' | translate }}</span>
+      <i class="pi pi-arrow-right" aria-hidden="true"></i>
+    </a>
+  </section>
+
   <section class="about-final-cta" appUiSurface="hero" appUiSurfacePadding="spacious">
     <div>
       <app-ui-kicker tone="lime" iconClass="pi pi-flag">

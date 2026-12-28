@@ -296,6 +296,8 @@ public sealed class MongoDbSettings
 
     public string HistoricalNarrativesCollectionName { get; set; } = "historical-narratives";
 
+    public string NewsArticlesCollectionName { get; set; } = "news-articles";
+
     /// <summary>
     /// Lie la configuration et applique des valeurs par défaut.
     /// </summary>

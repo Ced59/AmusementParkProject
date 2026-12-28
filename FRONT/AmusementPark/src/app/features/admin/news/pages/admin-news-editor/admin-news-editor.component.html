@@ -1,0 +1,163 @@
+<section class="admin-news-editor">
+  <header class="admin-news-editor__header">
+    <a appUiButton="ghost" [routerLink]="backLink()">
+      <i class="pi pi-arrow-left" aria-hidden="true"></i>
+      <span>{{ 'admin.news.backToList' | translate }}</span>
+    </a>
+    <h1>{{ (articleId() ? 'admin.news.editTitle' : 'admin.news.createTitle') | translate }}</h1>
+    <p>{{ 'admin.news.editorHint' | translate }}</p>
+  </header>
+
+  @if (errorMessage(); as message) {
+    <p class="admin-news-editor__error">{{ message | translate }}</p>
+  }
+
+  <form class="admin-news-editor__form" (submit)="$event.preventDefault(); save()">
+    <fieldset>
+      <legend>{{ 'admin.news.sections.article' | translate }}</legend>
+      <label>
+        <span>{{ 'admin.news.fields.category' | translate }}</span>
+        <select [value]="category()" (change)="category.set($any($event.target).value)">
+          @for (entry of categories; track entry) {
+            <option [value]="entry">{{ 'news.categories.' + entry | translate }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        <span>{{ 'admin.news.fields.author' | translate }}</span>
+        <input type="text" [value]="authorName()" (input)="authorName.set($any($event.target).value)" />
+      </label>
+      <label>
+        <span>{{ 'admin.news.fields.eventDate' | translate }}</span>
+        <input type="datetime-local" [value]="eventDate()" (input)="eventDate.set($any($event.target).value)" />
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>{{ 'admin.news.sections.frenchContent' | translate }}</legend>
+      <label>
+        <span>{{ 'admin.news.fields.slug' | translate }}</span>
+        <input type="text" [value]="slugFr()" (input)="slugFr.set($any($event.target).value)" />
+      </label>
+      <label>
+        <span>{{ 'admin.news.fields.title' | translate }}</span>
+        <input type="text" [value]="titleFr()" (input)="titleFr.set($any($event.target).value)" />
+      </label>
+      <label>
+        <span>{{ 'admin.news.fields.standfirst' | translate }}</span>
+        <textarea rows="3" [value]="standfirstFr()" (input)="standfirstFr.set($any($event.target).value)"></textarea>
+      </label>
+      <label>
+        <span>{{ 'admin.news.fields.metaDescription' | translate }}</span>
+        <textarea rows="2" [value]="metaFr()" (input)="metaFr.set($any($event.target).value)"></textarea>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>{{ 'admin.news.sections.blocks' | translate }}</legend>
+      @for (block of blocks(); track $index) {
+        <div class="admin-news-editor__block">
+          <label>
+            <span>{{ 'admin.news.fields.blockType' | translate }}</span>
+            <select [value]="block.type" (change)="updateBlock($index, { type: $any($event.target).value })">
+              @for (type of blockTypes; track type) {
+                <option [value]="type">{{ 'admin.news.blockTypes.' + type | translate }}</option>
+              }
+            </select>
+          </label>
+          @if (block.type === 'Heading') {
+            <label>
+              <span>{{ 'admin.news.fields.headingLevel' | translate }}</span>
+              <select [value]="block.headingLevel" (change)="updateBlock($index, { headingLevel: +$any($event.target).value })">
+                <option [value]="2">H2</option>
+                <option [value]="3">H3</option>
+              </select>
+            </label>
+          }
+          @if (block.type === 'Image') {
+            <label>
+              <span>{{ 'admin.news.fields.imageId' | translate }}</span>
+              <input type="text" [value]="block.imageId" (input)="updateBlock($index, { imageId: $any($event.target).value })" />
+            </label>
+          } @else {
+            <label class="admin-news-editor__block-text">
+              <span>{{ 'admin.news.fields.blockText' | translate }}</span>
+              <textarea rows="4" [value]="block.text" (input)="updateBlock($index, { text: $any($event.target).value })"></textarea>
+            </label>
+          }
+          <button appUiButton="ghost" type="button" (click)="removeBlock($index)">{{ 'admin.news.removeBlock' | translate }}</button>
+        </div>
+      }
+      <button appUiButton="ghost" type="button" (click)="addBlock()">{{ 'admin.news.addBlock' | translate }}</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>{{ 'admin.news.sections.placeAndImage' | translate }}</legend>
+      <label>
+        <span>{{ 'admin.news.fields.placeName' | translate }}</span>
+        <input type="text" [value]="placeName()" (input)="placeName.set($any($event.target).value)" />
+      </label>
+      <label>
+        <span>{{ 'admin.news.fields.placeCity' | translate }}</span>
+        <input type="text" [value]="placeCity()" (input)="placeCity.set($any($event.target).value)" />
+      </label>
+      <label>
+        <span>{{ 'admin.news.fields.placeCountry' | translate }}</span>
+        <input type="text" [value]="placeCountry()" (input)="placeCountry.set($any($event.target).value)" />
+      </label>
+      <label>
+        <span>{{ 'admin.news.fields.heroImageId' | translate }}</span>
+        <input type="text" [value]="heroImageId()" (input)="heroImageId.set($any($event.target).value)" />
+      </label>
+      <label>
+        <span>{{ 'admin.news.fields.heroImageCredit' | translate }}</span>
+        <input type="text" [value]="heroImageCredit()" (input)="heroImageCredit.set($any($event.target).value)" />
+      </label>
+      <label class="admin-news-editor__checkbox">
+        <input type="checkbox" [checked]="heroIsIllustration()" (change)="heroIsIllustration.set($any($event.target).checked)" />
+        <span>{{ 'admin.news.fields.heroIsIllustration' | translate }}</span>
+      </label>
+      <label>
+        <span>{{ 'admin.news.fields.linkedParkIds' | translate }}</span>
+        <input type="text" [value]="linkedParkIds()" (input)="linkedParkIds.set($any($event.target).value)" />
+      </label>
+      <label>
+        <span>{{ 'admin.news.fields.linkedParkItemIds' | translate }}</span>
+        <input type="text" [value]="linkedParkItemIds()" (input)="linkedParkItemIds.set($any($event.target).value)" />
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>{{ 'admin.news.sections.sources' | translate }}</legend>
+      @for (source of sources(); track $index) {
+        <div class="admin-news-editor__source">
+          <label>
+            <span>{{ 'admin.news.fields.sourceTitle' | translate }}</span>
+            <input type="text" [value]="source.title" (input)="updateSource($index, { title: $any($event.target).value })" />
+          </label>
+          <label>
+            <span>{{ 'admin.news.fields.sourcePublisher' | translate }}</span>
+            <input type="text" [value]="source.publisher" (input)="updateSource($index, { publisher: $any($event.target).value })" />
+          </label>
+          <label>
+            <span>{{ 'admin.news.fields.sourceUrl' | translate }}</span>
+            <input type="url" [value]="source.url" (input)="updateSource($index, { url: $any($event.target).value })" />
+          </label>
+          <label>
+            <span>{{ 'admin.news.fields.sourcePublishedAt' | translate }}</span>
+            <input type="datetime-local" [value]="source.publishedAt" (input)="updateSource($index, { publishedAt: $any($event.target).value })" />
+          </label>
+          <button appUiButton="ghost" type="button" (click)="removeSource($index)">{{ 'admin.news.removeSource' | translate }}</button>
+        </div>
+      }
+      <button appUiButton="ghost" type="button" (click)="addSource()">{{ 'admin.news.addSource' | translate }}</button>
+    </fieldset>
+
+    <div class="admin-news-editor__actions">
+      <button appUiButton="primary" type="submit" [disabled]="busy()">{{ 'admin.news.save' | translate }}</button>
+      @if (saved()) {
+        <span>{{ 'admin.news.saved' | translate }}</span>
+      }
+    </div>
+  </form>
+</section>

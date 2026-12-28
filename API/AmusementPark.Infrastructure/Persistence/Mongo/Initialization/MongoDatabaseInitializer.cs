@@ -10,6 +10,7 @@ using AmusementPark.Infrastructure.Persistence.Mongo.Documents.CaptainCoaster;
 using AmusementPark.Infrastructure.Persistence.Mongo.Documents.Common;
 using AmusementPark.Infrastructure.Persistence.Mongo.Documents.Countries;
 using AmusementPark.Infrastructure.Persistence.Mongo.Documents.History;
+using AmusementPark.Infrastructure.Persistence.Mongo.Documents.News;
 using AmusementPark.Infrastructure.Persistence.Mongo.Documents.Images;
 using AmusementPark.Infrastructure.Persistence.Mongo.Documents.LiveData;
 using AmusementPark.Infrastructure.Persistence.Mongo.Documents.Parks;
@@ -1214,6 +1215,9 @@ private readonly IMongoDatabase database;
 
         await this.InitializeHistoryEventsIndexesAsync(cancellationToken);
 
+        await this.EnsureCollectionExistsAsync(this.settings.NewsArticlesCollectionName, cancellationToken);
+        await this.InitializeNewsArticlesIndexesAsync(cancellationToken);
+
         AttractionAccessConditionProvenanceMigration parkItemAccessConditionMigration =
             new AttractionAccessConditionProvenanceMigration(
                 this.database.GetCollection<BsonDocument>(this.settings.ParkItemsCollectionName));
@@ -1333,6 +1337,36 @@ private readonly IMongoDatabase database;
             new CreateIndexModel<StandaloneAttractionDocument>(
                 Builders<StandaloneAttractionDocument>.IndexKeys.Geo2DSphere(document => document.Location),
                 new CreateIndexOptions { Name = "standaloneAttractions_location" }),
+        };
+
+        await collection.Indexes.CreateManyAsync(indexes, cancellationToken);
+    }
+
+private async Task InitializeNewsArticlesIndexesAsync(CancellationToken cancellationToken)
+    {
+        IMongoCollection<NewsArticleDocument> collection = this.database.GetCollection<NewsArticleDocument>(this.settings.NewsArticlesCollectionName);
+        List<CreateIndexModel<NewsArticleDocument>> indexes = new List<CreateIndexModel<NewsArticleDocument>>
+        {
+            new CreateIndexModel<NewsArticleDocument>(
+                Builders<NewsArticleDocument>.IndexKeys
+                    .Ascending(item => item.Status)
+                    .Descending(item => item.PublishedAtUtc),
+                new CreateIndexOptions { Name = "idx_news_status_published" }),
+            new CreateIndexModel<NewsArticleDocument>(
+                Builders<NewsArticleDocument>.IndexKeys
+                    .Ascending(item => item.Status)
+                    .Ascending(item => item.Category)
+                    .Descending(item => item.PublishedAtUtc),
+                new CreateIndexOptions { Name = "idx_news_status_category_published" }),
+            new CreateIndexModel<NewsArticleDocument>(
+                Builders<NewsArticleDocument>.IndexKeys
+                    .Ascending(item => item.LinkedParkIds)
+                    .Descending(item => item.PublishedAtUtc),
+                new CreateIndexOptions { Name = "idx_news_linked_park_published" }),
+            new CreateIndexModel<NewsArticleDocument>(
+                Builders<NewsArticleDocument>.IndexKeys
+                    .Ascending(item => item.Slugs),
+                new CreateIndexOptions { Name = "idx_news_slugs" }),
         };
 
         await collection.Indexes.CreateManyAsync(indexes, cancellationToken);

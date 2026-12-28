@@ -17,6 +17,7 @@ import {
   HistoryTimelineEventViewModel,
   HistoryTimelinePageViewModel
 } from '@features/public/history/models/history-view.model';
+import { NewsArticlePageViewModel } from '@features/public/news/models/news-view.model';
 import { CommentThread } from '@app/models/comments/comment.models';
 import { environment } from '../../../environments/environment';
 import { SOCIAL_PREVIEW_PATH_VERSION } from '@shared/utils/images/social-preview-image.constants';
@@ -181,6 +182,22 @@ interface HistorySeoCopy {
   timelineDescription: (ownerName: string) => string;
   articleDescription: (ownerName: string, dateLabel: string) => string;
 }
+
+interface NewsSeoCopy {
+  homeLabel: string;
+  listLabel: string;
+}
+
+const NEWS_SEO_COPY: Record<string, NewsSeoCopy> = {
+  fr: { homeLabel: 'Accueil', listLabel: 'Actualités' },
+  en: { homeLabel: 'Home', listLabel: 'News' },
+  de: { homeLabel: 'Startseite', listLabel: 'Aktuelles' },
+  nl: { homeLabel: 'Home', listLabel: 'Nieuws' },
+  it: { homeLabel: 'Home', listLabel: 'Notizie' },
+  es: { homeLabel: 'Inicio', listLabel: 'Noticias' },
+  pl: { homeLabel: 'Strona główna', listLabel: 'Aktualności' },
+  pt: { homeLabel: 'Início', listLabel: 'Notícias' }
+};
 
 interface ParkZonesSeoCopy {
   parkFallback: string;
@@ -1814,6 +1831,10 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
       title: 'Amusement Parks Fun — Explore parks, rides and destinations',
       description: DEFAULT_DESCRIPTION,
     },
+    news: {
+      title: 'Park and leisure news — Amusement Parks Fun',
+      description: 'Follow amusement park, fairground and leisure news: openings, projects, safety and events, with cited sources.',
+    },
     parks: {
       title: 'Amusement parks around the world — Amusement Parks Fun',
       description: 'Explore amusement parks, water parks and zoos around the world: opening hours, prices, weather, photos and attractions for every park, to plan your visit.',
@@ -1876,6 +1897,10 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
       title: 'Amusement Parks Fun — Explorer les parcs, attractions et destinations',
       description: 'Explore les parcs de loisirs du monde entier : horaires, tarifs, météo, photos, attractions et guides pratiques pour préparer ta visite.',
     },
+    news: {
+      title: 'Actualités des parcs et des loisirs — Amusement Parks Fun',
+      description: 'Suis l’actualité des parcs d’attractions, des fêtes foraines et des loisirs : ouvertures, projets, sécurité et événements, avec des sources citées.',
+    },
     parks: {
       title: 'Parcs de loisirs dans le monde — Amusement Parks Fun',
       description: 'Explore les parcs d\'attractions, parcs aquatiques et zoos du monde entier : horaires, tarifs, météo, photos et attractions de chaque parc pour préparer ta visite.',
@@ -1929,6 +1954,7 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
   es: {
     manufacturers: { title: 'Fabricantes de atracciones — Amusement Parks Fun', description: 'Explora fabricantes de atracciones y coasters con su ficha pública, historia y enlaces útiles.' },
     home: { title: 'Amusement Parks Fun — Explora parques, atracciones y destinos', description: 'Explora parques de ocio de todo el mundo: horarios, precios, tiempo, fotos, atracciones y guías prácticas para preparar tu visita.' },
+    news: { title: 'Noticias de parques y ocio — Amusement Parks Fun', description: 'Sigue la actualidad de parques de atracciones, ferias y ocio: aperturas, proyectos, seguridad y eventos, con fuentes citadas.' },
     parks: { title: 'Parques de ocio del mundo — Amusement Parks Fun', description: 'Explora parques de atracciones, parques acuáticos y zoológicos de todo el mundo: horarios, precios, tiempo, fotos y atracciones de cada parque para preparar tu visita.' },
     sitemap: { title: 'Mapa del sitio - Amusement Parks Fun', description: 'Explora el mapa público de Amusement Parks Fun con parques, mapas interactivos, guías técnicas y páginas de referencia.' },
     rankings: { title: 'Clasificaciones — Amusement Parks Fun', description: 'Descubre parques, atracciones, restaurantes, hoteles y servicios valorados de forma constante por visitantes.' },
@@ -1945,6 +1971,7 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
   de: {
     manufacturers: { title: 'Hersteller von Attraktionen — Amusement Parks Fun', description: 'Durchsuche Hersteller von Attraktionen und Coastern mit Profil, Geschichte und nützlichen Links.' },
     home: { title: 'Amusement Parks Fun — Parks, Attraktionen und Reiseziele entdecken', description: 'Entdecke Freizeitparks weltweit: Öffnungszeiten, Preise, Wetter, Fotos, Attraktionen und praktische Guides für deinen Besuch.' },
+    news: { title: 'Aktuelles aus Parks und Freizeit — Amusement Parks Fun', description: 'Nachrichten aus Freizeitparks, von Volksfesten und Freizeitangeboten: Eröffnungen, Projekte, Sicherheit und Veranstaltungen, mit Quellenangaben.' },
     parks: { title: 'Freizeitparks weltweit — Amusement Parks Fun', description: 'Entdecke Freizeitparks, Wasserparks und Zoos weltweit: Öffnungszeiten, Preise, Wetter, Fotos und Attraktionen zu jedem Park für deine Besuchsplanung.' },
     sitemap: { title: 'Seitenübersicht - Amusement Parks Fun', description: 'Erkunde die öffentliche Sitemap von Amusement Parks Fun mit Parks, interaktiven Karten, Technik-Guides und Referenzseiten.' },
     rankings: { title: 'Ranglisten — Amusement Parks Fun', description: 'Entdecke Parks, Attraktionen, Restaurants, Hotels und Services, die Besucher dauerhaft hoch bewerten.' },
@@ -1961,6 +1988,7 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
   it: {
     manufacturers: { title: 'Costruttori di attrazioni — Amusement Parks Fun', description: 'Sfoglia costruttori di attrazioni e coaster con scheda pubblica, storia e link utili.' },
     home: { title: 'Amusement Parks Fun — Esplora parchi, attrazioni e destinazioni', description: 'Esplora parchi divertimento in tutto il mondo: orari, prezzi, meteo, foto, attrazioni e guide pratiche per preparare la tua visita.' },
+    news: { title: 'Notizie su parchi e tempo libero — Amusement Parks Fun', description: 'Segui le notizie su parchi divertimento, fiere e tempo libero: aperture, progetti, sicurezza ed eventi, con fonti citate.' },
     parks: { title: 'Parchi divertimento nel mondo — Amusement Parks Fun', description: 'Esplora parchi divertimento, parchi acquatici e zoo in tutto il mondo: orari, prezzi, meteo, foto e attrazioni di ogni parco per preparare la tua visita.' },
     sitemap: { title: 'Mappa del sito - Amusement Parks Fun', description: 'Esplora la mappa pubblica di Amusement Parks Fun con parchi, mappe interattive, guide tecniche e pagine di riferimento.' },
     rankings: { title: 'Classifiche — Amusement Parks Fun', description: 'Scopri parchi, attrazioni, ristoranti, hotel e servizi valutati con continuità dai visitatori.' },
@@ -1977,6 +2005,7 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
   pl: {
     manufacturers: { title: 'Producenci atrakcji — Amusement Parks Fun', description: 'Przeglądaj producentów atrakcji i coasterów z publicznym profilem, historią i przydatnymi linkami.' },
     home: { title: 'Amusement Parks Fun — Odkrywaj parki, atrakcje i kierunki', description: 'Odkrywaj parki rozrywki na całym świecie: godziny otwarcia, ceny, pogoda, zdjęcia, atrakcje i praktyczne przewodniki do planowania wizyty.' },
+    news: { title: 'Aktualności o parkach i rekreacji — Amusement Parks Fun', description: 'Śledź aktualności o parkach rozrywki, jarmarkach i rekreacji: otwarcia, projekty, bezpieczeństwo i wydarzenia, z podanymi źródłami.' },
     parks: { title: 'Parki rozrywki na świecie — Amusement Parks Fun', description: 'Odkryj parki rozrywki, aquaparki i zoo na całym świecie: godziny otwarcia, ceny, pogoda, zdjęcia i atrakcje każdego parku, aby zaplanować wizytę.' },
     sitemap: { title: 'Mapa strony - Amusement Parks Fun', description: 'Przeglądaj publiczną mapę Amusement Parks Fun z parkami, interaktywnymi mapami, przewodnikami technicznymi i stronami referencyjnymi.' },
     rankings: { title: 'Rankingi — Amusement Parks Fun', description: 'Odkrywaj parki, atrakcje, restauracje, hotele i usługi stale wysoko oceniane przez odwiedzających.' },
@@ -1993,6 +2022,7 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
   nl: {
     manufacturers: { title: 'Attractiebouwers — Amusement Parks Fun', description: 'Bekijk attractie- en coasterbouwers met publiek profiel, geschiedenis en nuttige links.' },
     home: { title: 'Amusement Parks Fun — Ontdek parken, attracties en bestemmingen', description: 'Ontdek pretparken over de hele wereld: openingstijden, prijzen, weer, foto\'s, attracties en praktische gidsen voor je bezoek.' },
+    news: { title: 'Nieuws over parken en vrije tijd — Amusement Parks Fun', description: 'Volg het nieuws over pretparken, kermissen en vrijetijdsbesteding: openingen, projecten, veiligheid en evenementen, met bronvermelding.' },
     parks: { title: 'Pretparken wereldwijd — Amusement Parks Fun', description: 'Ontdek attractieparken, waterparken en dierentuinen over de hele wereld: openingstijden, prijzen, weer, foto\'s en attracties van elk park om je bezoek voor te bereiden.' },
     sitemap: { title: 'Websitekaart - Amusement Parks Fun', description: 'Bekijk de publieke sitemap van Amusement Parks Fun met parken, interactieve kaarten, technische gidsen en referentiepagina’s.' },
     rankings: { title: 'Ranglijsten — Amusement Parks Fun', description: 'Ontdek parken, attracties, restaurants, hotels en services die bezoekers blijvend hoog beoordelen.' },
@@ -2009,6 +2039,7 @@ const STATIC_SEO_COPY: Record<string, Record<string, StaticSeoCopy>> = {
   pt: {
     manufacturers: { title: 'Fabricantes de atrações — Amusement Parks Fun', description: 'Explore fabricantes de atrações e coasters com perfil público, história e links úteis.' },
     home: { title: 'Amusement Parks Fun — Explore parques, atrações e destinos', description: 'Explore parques de diversão em todo o mundo: horários, preços, meteorologia, fotos, atrações e guias práticos para preparar a tua visita.' },
+    news: { title: 'Notícias de parques e lazer — Amusement Parks Fun', description: 'Acompanhe as notícias de parques de diversões, feiras e lazer: aberturas, projetos, segurança e eventos, com fontes citadas.' },
     parks: { title: 'Parques de diversão no mundo — Amusement Parks Fun', description: 'Explora parques de diversões, parques aquáticos e zoológicos de todo o mundo: horários, preços, meteorologia, fotos e atrações de cada parque para preparares a tua visita.' },
     sitemap: { title: 'Mapa do site - Amusement Parks Fun', description: 'Explora o mapa público do Amusement Parks Fun com parques, mapas interativos, guias técnicos e páginas de referência.' },
     rankings: { title: 'Classificações — Amusement Parks Fun', description: 'Descubra parques, atrações, restaurantes, hotéis e serviços avaliados de forma consistente pelos visitantes.' },
@@ -3199,6 +3230,126 @@ export class SeoService {
         this.buildHistoryArticleJsonLd(article, seoUrl, description)
       ]
     });
+  }
+
+  applyNewsListSeo(language: string, url: string): void {
+    this.apply(this.buildStaticRouteData('news', language, url, 'index,follow'));
+  }
+
+  applyNewsArticleSeo(article: NewsArticlePageViewModel, language: string, url: string): void {
+    const normalizedLanguage: string = this.normalizeLanguage(language);
+    const seoUrl: string = this.resolveSeoUrl(url, null);
+    const description: string = truncateSeoText(
+      normalizeSeoText(article.metaDescription ?? article.standfirst, article.title),
+      160);
+    const imageId: string | null = article.heroImageId;
+
+    this.apply({
+      title: `${article.title} — ${SITE_NAME}`,
+      description,
+      canonicalUrl: this.canonicalUrlService.buildCanonicalFromCurrentUrl(seoUrl),
+      robots: 'index,follow',
+      alternates: this.buildNewsArticleAlternates(article, normalizedLanguage),
+      openGraphType: 'article',
+      imageUrl: this.resolveImageIdAbsoluteUrl(imageId) ?? undefined,
+      imageAlt: article.title,
+      jsonLd: [
+        this.buildNewsArticleBreadcrumbJsonLd(article, seoUrl, normalizedLanguage),
+        this.buildNewsArticleJsonLd(article, seoUrl, description)
+      ]
+    });
+  }
+
+  private buildNewsArticleAlternates(article: NewsArticlePageViewModel, currentLanguage: string): SeoAlternateLink[] {
+    const alternates: SeoAlternateLink[] = article.languageSlugs.map((entry) => ({
+      hreflang: entry.language,
+      href: this.canonicalUrlService.buildAbsoluteUrl(`/${entry.language}/actualites/${entry.slug}`)
+    }));
+
+    const defaultEntry = article.languageSlugs.find((entry) => entry.language === SEO_DEFAULT_LANGUAGE)
+      ?? article.languageSlugs.find((entry) => entry.language === currentLanguage)
+      ?? article.languageSlugs[0];
+    if (defaultEntry) {
+      alternates.push({
+        hreflang: 'x-default',
+        href: this.canonicalUrlService.buildAbsoluteUrl(`/${defaultEntry.language}/actualites/${defaultEntry.slug}`)
+      });
+    }
+
+    return alternates;
+  }
+
+  private buildNewsArticleBreadcrumbJsonLd(article: NewsArticlePageViewModel, url: string, language: string): unknown {
+    const copy: NewsSeoCopy = NEWS_SEO_COPY[language] ?? NEWS_SEO_COPY[SEO_DEFAULT_LANGUAGE];
+    const canonicalUrl: string = this.canonicalUrlService.buildCanonicalFromCurrentUrl(url);
+
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: copy.homeLabel,
+          item: this.canonicalUrlService.buildAbsoluteUrl(`/${language}/home`)
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: copy.listLabel,
+          item: this.canonicalUrlService.buildAbsoluteUrl(`/${language}/actualites`)
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: article.title,
+          item: canonicalUrl
+        }
+      ]
+    };
+  }
+
+  private buildNewsArticleJsonLd(article: NewsArticlePageViewModel, url: string, description: string): unknown {
+    const canonicalUrl: string = this.canonicalUrlService.buildCanonicalFromCurrentUrl(url);
+    const siteUrl: string = this.canonicalUrlService.buildAbsoluteUrl('/');
+    const authorName: string = article.authorName?.trim() ?? '';
+    const articleJsonLd: Record<string, unknown> = {
+      '@context': 'https://schema.org',
+      '@type': 'NewsArticle',
+      headline: article.title,
+      description,
+      url: canonicalUrl,
+      mainEntityOfPage: canonicalUrl,
+      datePublished: article.publishedAtUtc ?? article.eventDateUtc,
+      dateModified: article.updatedAtUtc,
+      articleSection: article.category,
+      author: authorName.length > 0
+        ? {
+          '@type': 'Person',
+          name: authorName
+        }
+        : {
+          '@type': 'Organization',
+          name: SITE_NAME,
+          url: siteUrl
+        },
+      publisher: {
+        '@type': 'Organization',
+        name: SITE_NAME,
+        url: siteUrl,
+        logo: {
+          '@type': 'ImageObject',
+          url: this.canonicalUrlService.buildAbsoluteUrl(DEFAULT_SOCIAL_IMAGE_PATH)
+        }
+      }
+    };
+
+    const imageUrl: string | null = this.resolveImageIdAbsoluteUrl(article.heroImageId);
+    if (imageUrl) {
+      articleJsonLd['image'] = imageUrl;
+    }
+
+    return articleJsonLd;
   }
 
   setHtmlLanguage(language: string): void {

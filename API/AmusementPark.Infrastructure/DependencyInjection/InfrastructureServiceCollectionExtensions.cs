@@ -414,6 +414,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IParkPricingRepository, ParkPricingRepository>();
         services.AddScoped<IStandaloneAttractionPricingRepository, StandaloneAttractionPricingRepository>();
         services.AddScoped<IHistoryEventRepository, HistoryEventRepository>();
+        services.AddScoped<AmusementPark.Application.Features.News.Ports.INewsArticleRepository, NewsArticleRepository>();
         services.AddScoped<IHistoricalSubjectPublicationStateReader, HistoricalSubjectPublicationStateReader>();
         services.AddScoped<IHistoricalFactRepository, HistoricalFactRepository>();
         services.AddScoped<IHistoricalKeyYearFactReader, HistoricalKeyYearFactReader>();

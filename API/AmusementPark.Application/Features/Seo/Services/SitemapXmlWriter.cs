@@ -17,11 +17,14 @@ public sealed class SitemapXmlWriter : ISitemapXmlWriter
 
     internal const string VideoNamespace = "http://www.google.com/schemas/sitemap-video/1.1";
 
+    internal const string NewsNamespace = "http://www.google.com/schemas/sitemap-news/0.9";
+
     public string WriteUrlSet(string publicBaseUrl, IReadOnlyCollection<SitemapUrlEntry> urls)
     {
         string normalizedBaseUrl = NormalizePublicBaseUrl(publicBaseUrl);
         bool hasImages = urls.Any(static url => url.Images.Count > 0);
         bool hasVideos = urls.Any(static url => url.Videos.Count > 0);
+        bool hasNews = urls.Any(static url => url.News is not null);
         XmlWriterSettings settings = CreateSettings();
         using StringWriterWithEncoding stringWriter = new StringWriterWithEncoding(Encoding.UTF8);
         using (XmlWriter writer = XmlWriter.Create(stringWriter, settings))
@@ -36,6 +39,11 @@ public sealed class SitemapXmlWriter : ISitemapXmlWriter
             if (hasVideos)
             {
                 writer.WriteAttributeString("xmlns", "video", null, VideoNamespace);
+            }
+
+            if (hasNews)
+            {
+                writer.WriteAttributeString("xmlns", "news", null, NewsNamespace);
             }
 
             foreach (SitemapUrlEntry url in urls.OrderBy(static value => value.RelativePath, StringComparer.OrdinalIgnoreCase))
@@ -59,6 +67,11 @@ public sealed class SitemapXmlWriter : ISitemapXmlWriter
                     writer.WriteElementString("priority", priority.ToString("0.0", CultureInfo.InvariantCulture));
                 }
 
+                if (url.News is not null)
+                {
+                    WriteNewsEntry(writer, url.News);
+                }
+
                 foreach (SitemapImageEntry image in url.Images)
                 {
                     WriteImageEntry(writer, normalizedBaseUrl, image);
@@ -77,6 +90,18 @@ public sealed class SitemapXmlWriter : ISitemapXmlWriter
         }
 
         return stringWriter.ToString();
+    }
+
+    private static void WriteNewsEntry(XmlWriter writer, SitemapNewsEntry news)
+    {
+        writer.WriteStartElement("news", "news", NewsNamespace);
+        writer.WriteStartElement("news", "publication", NewsNamespace);
+        writer.WriteElementString("news", "name", NewsNamespace, news.PublicationName.Trim());
+        writer.WriteElementString("news", "language", NewsNamespace, news.Language.Trim().ToLowerInvariant());
+        writer.WriteEndElement();
+        writer.WriteElementString("news", "publication_date", NewsNamespace, news.PublicationDateUtc.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture));
+        writer.WriteElementString("news", "title", NewsNamespace, news.Title.Trim());
+        writer.WriteEndElement();
     }
 
     private static void WriteImageEntry(XmlWriter writer, string normalizedBaseUrl, SitemapImageEntry image)

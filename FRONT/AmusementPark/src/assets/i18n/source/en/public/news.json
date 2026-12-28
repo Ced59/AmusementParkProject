@@ -1,0 +1,50 @@
+{
+  "news": {
+    "kicker": "Park and leisure news wire",
+    "title": "News",
+    "subtitle": "Openings, projects, safety, events: amusement park, fairground and leisure news, always sourced, never clickbait.",
+    "feedLink": "RSS feed",
+    "filtersLabel": "Filter the news",
+    "paginationLabel": "News pages",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "pageIndicator": "Page {{page}} of {{total}}",
+    "viewAll": "All the news",
+    "homeKicker": "Top stories",
+    "homeSubtitle": "The latest articles from the news wire.",
+    "historyKicker": "History",
+    "historyTitle": "Also read: the latest history articles",
+    "historySubtitle": "These articles live in the history of their park or attraction: the link leads to their original page.",
+    "breadcrumb": "Breadcrumb",
+    "breadcrumbHome": "Home",
+    "categories": {
+      "all": "All",
+      "News": "News",
+      "Safety": "Safety",
+      "Opening": "Opening",
+      "Project": "Project",
+      "Industry": "Industry",
+      "Event": "Event"
+    },
+    "list": {
+      "loadingTitle": "Loading the news",
+      "loadingMessage": "The wire is updating…",
+      "errorTitle": "News unavailable",
+      "errorMessage": "The news wire could not be loaded right now.",
+      "emptyTitle": "Nothing to report yet",
+      "emptyMessage": "No published article matches this filter."
+    },
+    "article": {
+      "loadingTitle": "Loading the article",
+      "loadingMessage": "The article is on its way…",
+      "errorTitle": "Article not found",
+      "errorMessage": "This article does not exist or is no longer published.",
+      "byline": "By {{author}}",
+      "publishedOn": "Published on {{date}}",
+      "eventOn": "Event on {{date}}",
+      "illustrationCaption": "Illustration photo.",
+      "linkedTitle": "Discover also",
+      "sourcesTitle": "Sources"
+    }
+  }
+}

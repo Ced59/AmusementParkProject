@@ -1,0 +1,29 @@
+<section class="public-panel home-latest-news" appUiSurface="panel" appUiSurfacePadding="regular">
+  <app-ui-section-header
+    kickerIconClass="pi pi-bolt"
+    kickerLabelKey="news.homeKicker"
+    titleKey="news.title"
+    subtitleKey="news.homeSubtitle">
+    <a uiSectionActions appUiButton="ghost" [routerLink]="['/', currentLang(), 'actualites']">
+      <span>{{ 'news.viewAll' | translate }}</span>
+      <i class="pi pi-arrow-right" aria-hidden="true"></i>
+    </a>
+  </app-ui-section-header>
+
+  <app-page-state
+    [state]="latestNewsState().kind"
+    [messages]="{
+      loadingTitleKey: 'news.list.loadingTitle',
+      loadingMessageKey: 'news.list.loadingMessage',
+      errorTitleKey: 'news.list.errorTitle',
+      errorMessageKey: 'news.list.errorMessage',
+      emptyTitleKey: 'news.list.emptyTitle',
+      emptyMessageKey: 'news.list.emptyMessage'
+    }">
+    <div class="home-latest-news__grid">
+      @for (card of latestNews(); track card.id ?? card.title) {
+        <app-ui-article-card [article]="card"></app-ui-article-card>
+      }
+    </div>
+  </app-page-state>
+</section>

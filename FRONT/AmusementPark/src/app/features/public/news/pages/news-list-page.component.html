@@ -1,0 +1,87 @@
+<section class="public-page news-list-page">
+  <section class="public-panel news-list" appUiSurface="panel" appUiSurfacePadding="regular">
+    <header class="news-list__header">
+      <app-ui-kicker iconClass="pi pi-bolt">{{ 'news.kicker' | translate }}</app-ui-kicker>
+      <h1>{{ 'news.title' | translate }}</h1>
+      <p class="news-list__subtitle">{{ 'news.subtitle' | translate }}</p>
+      <a class="news-list__feed" [href]="feedUrl()" target="_blank" rel="noopener">
+        <i class="pi pi-rss" aria-hidden="true"></i>
+        <span>{{ 'news.feedLink' | translate }}</span>
+      </a>
+    </header>
+
+    <nav class="news-list__filters" [attr.aria-label]="'news.filtersLabel' | translate">
+      <a
+        appUiButton="ghost"
+        [routerLink]="['/', currentLanguage(), 'actualites']"
+        [class.news-list__filter--active]="category() === null">
+        {{ 'news.categories.all' | translate }}
+      </a>
+      @for (entry of categories; track entry) {
+        <a
+          appUiButton="ghost"
+          [routerLink]="['/', currentLanguage(), 'actualites']"
+          [queryParams]="{ category: entry }"
+          [class.news-list__filter--active]="category() === entry">
+          {{ 'news.categories.' + entry | translate }}
+        </a>
+      }
+    </nav>
+
+    <app-page-state
+      [state]="state().kind"
+      [messages]="{
+        loadingTitleKey: 'news.list.loadingTitle',
+        loadingMessageKey: 'news.list.loadingMessage',
+        errorTitleKey: 'news.list.errorTitle',
+        errorMessageKey: 'news.list.errorMessage',
+        emptyTitleKey: 'news.list.emptyTitle',
+        emptyMessageKey: 'news.list.emptyMessage'
+      }">
+      <div class="news-list__grid">
+        @for (card of cards(); track card.id ?? card.title) {
+          <app-ui-article-card [article]="card"></app-ui-article-card>
+        }
+      </div>
+
+      @if (totalPages() > 1) {
+        <nav class="news-list__pagination" [attr.aria-label]="'news.paginationLabel' | translate">
+          @if (page() > 1) {
+            <a
+              appUiButton="ghost"
+              [routerLink]="['/', currentLanguage(), 'actualites']"
+              [queryParams]="{ page: page() - 1, category: category() }">
+              <i class="pi pi-arrow-left" aria-hidden="true"></i>
+              <span>{{ 'news.previousPage' | translate }}</span>
+            </a>
+          }
+          <span class="news-list__page-indicator">{{ 'news.pageIndicator' | translate: { page: page(), total: totalPages() } }}</span>
+          @if (page() < totalPages()) {
+            <a
+              appUiButton="ghost"
+              [routerLink]="['/', currentLanguage(), 'actualites']"
+              [queryParams]="{ page: page() + 1, category: category() }">
+              <span>{{ 'news.nextPage' | translate }}</span>
+              <i class="pi pi-arrow-right" aria-hidden="true"></i>
+            </a>
+          }
+        </nav>
+      }
+    </app-page-state>
+  </section>
+
+  @if (historyCards().length > 0) {
+    <section class="public-panel news-list__history" appUiSurface="panel" appUiSurfacePadding="regular">
+      <header class="news-list__history-header">
+        <app-ui-kicker iconClass="pi pi-book">{{ 'news.historyKicker' | translate }}</app-ui-kicker>
+        <h2>{{ 'news.historyTitle' | translate }}</h2>
+        <p>{{ 'news.historySubtitle' | translate }}</p>
+      </header>
+      <div class="news-list__grid">
+        @for (card of historyCards(); track card.id ?? card.title) {
+          <app-ui-article-card [article]="card"></app-ui-article-card>
+        }
+      </div>
+    </section>
+  }
+</section>
