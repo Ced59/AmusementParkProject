@@ -41,6 +41,7 @@ import {
 import type { RobotFamily } from './src/server/ssr/robot-ssr-policy';
 import { isPublicCommentSsrRoute } from './src/server/ssr/public-comment-ssr-route-policy';
 import { isPublicStandaloneAttractionArticleRoute } from './src/app/core/ssr/public-standalone-article-route-policy';
+import { isPublicNewsArticleRoute, isPublicNewsListRoute } from './src/app/core/ssr/public-news-route-policy';
 import { isPublicSharedUserRankingSsrRoute } from './src/server/ssr/public-shared-user-rankings-ssr-route-policy';
 import { isPublicSharedVisitRecapSsrRoute } from './src/server/ssr/public-shared-visit-recap-ssr-route-policy';
 import { isPublicSharedYearRecapSsrRoute } from './src/server/ssr/public-shared-year-recap-ssr-route-policy';
@@ -2500,7 +2501,7 @@ function isPublicStaticSsrRoute(path: string): boolean {
     || isPublicRatingMethodologySsrRoute(path)
     || /^\/[a-z]{2}\/manufacturers\/?$/i.test(path)
     || /^\/[a-z]{2}\/technical(?:\/[^/]+)?\/?$/i.test(path)
-    || /^\/[a-z]{2}\/actualites\/?$/i.test(path)
+    || isPublicNewsListRoute(path)
     || /^\/[a-z]{2}\/about\/?$/i.test(path)
     || /^\/[a-z]{2}\/contact\/?$/i.test(path)
     || /^\/[a-z]{2}\/versions\/?$/i.test(path)
@@ -2509,10 +2510,6 @@ function isPublicStaticSsrRoute(path: string): boolean {
 
 function isPublicParkDetailRoute(path: string): boolean {
   return /^\/[a-z]{2}\/park\/[^/]+\/[^/]+\/?$/i.test(path);
-}
-
-function isPublicNewsArticleRoute(path: string): boolean {
-  return /^\/[a-z]{2}\/actualites\/[^/]+\/?$/i.test(path);
 }
 
 function isPublicStandaloneAttractionRoute(path: string): boolean {

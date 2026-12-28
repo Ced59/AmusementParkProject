@@ -4,6 +4,7 @@ import { resolvePublicDirectoryLocation } from '../../shared/utils/routing/publi
 import { hasSignificantQueryParams } from '../../shared/utils/routing/public-tracking-query-params';
 import { isPublicTripInvitationRoute } from './public-trip-invitation-route-policy';
 import { isPublicStandaloneAttractionArticleRoute } from './public-standalone-article-route-policy';
+import { isPublicNewsArticleRoute, isPublicNewsListRoute } from './public-news-route-policy';
 
 const SUPPORTED_ROUTE_LANGUAGES: ReadonlySet<string> = new Set<string>(
   LANGUAGES.map((language: LanguageOption): string => language.value)
@@ -63,10 +64,11 @@ function isKnownLocalizedPageRoute(path: string): boolean {
 
 function isKnownPublicPageRoute(path: string): boolean {
   return /^\/[a-z]{2}\/?$/i.test(path)
-    || /^\/[a-z]{2}\/(?:home|parks|sitemap|rankings|manufacturers|about|actualites|contact|versions|privacy)\/?$/i.test(path)
+    || /^\/[a-z]{2}\/(?:home|parks|sitemap|rankings|manufacturers|about|contact|versions|privacy)\/?$/i.test(path)
+    || isPublicNewsListRoute(path)
     || /^\/[a-z]{2}\/rankings\/methodology(?:\/[^/]+)?\/?$/i.test(path)
     || /^\/[a-z]{2}\/technical(?:\/[^/]+)?\/?$/i.test(path)
-    || /^\/[a-z]{2}\/actualites\/[^/]+\/?$/i.test(path)
+    || isPublicNewsArticleRoute(path)
     || isSharedUserRankingRoute(path)
     || isSharedVisitRecapRoute(path)
     || isSharedYearRecapRoute(path)
