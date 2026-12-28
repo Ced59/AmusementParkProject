@@ -247,6 +247,12 @@
     <string name="fact_reduced_mobility">Acesso para mobilidade reduzida</string>
     <string name="fact_indoor">Interior</string>
     <string name="fact_water">Exposição à água</string>
+    <string name="water_none">Nenhuma</string>
+    <string name="water_splash">Salpicos</string>
+    <string name="water_moderate">Moderada</string>
+    <string name="water_soaking">Encharcamento</string>
+    <string name="water_extreme">Encharcamento extremo</string>
+    <string name="water_unknown">Outra</string>
     <string name="unit_meters">%1$s m</string>
     <string name="unit_feet">%1$s pés</string>
     <string name="unit_kmh">%1$s km/h</string>

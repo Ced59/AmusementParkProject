@@ -247,6 +247,12 @@
     <string name="fact_reduced_mobility">Dostęp dla osób o ograniczonej mobilności</string>
     <string name="fact_indoor">Kryty</string>
     <string name="fact_water">Kontakt z wodą</string>
+    <string name="water_none">Brak</string>
+    <string name="water_splash">Zachlapanie</string>
+    <string name="water_moderate">Umiarkowane</string>
+    <string name="water_soaking">Przemoczenie</string>
+    <string name="water_extreme">Ekstremalne przemoczenie</string>
+    <string name="water_unknown">Inne</string>
     <string name="unit_meters">%1$s m</string>
     <string name="unit_feet">%1$s stóp</string>
     <string name="unit_kmh">%1$s km/h</string>

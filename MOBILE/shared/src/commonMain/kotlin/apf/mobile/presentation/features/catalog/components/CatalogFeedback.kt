@@ -27,12 +27,25 @@ internal fun catalogMessage(result: CatalogResult<*>): String = when (result) {
 @Composable
 internal fun CatalogFreshness(fallback: CatalogResult<Nothing>?, busy: Boolean, onRefresh: () -> Unit) {
     if (fallback != null) {
+        CatalogFallbackNotice(fallback, busy, onRefresh)
+    } else {
+        ApfAction(stringResource(Res.string.refresh_catalog), !busy, onRefresh, primary = false)
+    }
+}
+
+/**
+ * The fallback warning of [CatalogFreshness] on its own, for screens
+ * whose sections each carry their own result (IMP-037 park page): a
+ * section served from the bounded cache says so, with its own retry,
+ * instead of silently looking current.
+ */
+@Composable
+internal fun CatalogFallbackNotice(fallback: CatalogResult<Nothing>?, busy: Boolean, onRefresh: () -> Unit) {
+    if (fallback != null) {
         ApfPanel {
             ApfStatus(stringResource(Res.string.cached_catalog))
             ApfStatus(catalogMessage(fallback), error = true)
             ApfAction(stringResource(Res.string.retry), !busy, onRefresh, primary = false)
         }
-    } else {
-        ApfAction(stringResource(Res.string.refresh_catalog), !busy, onRefresh, primary = false)
     }
 }

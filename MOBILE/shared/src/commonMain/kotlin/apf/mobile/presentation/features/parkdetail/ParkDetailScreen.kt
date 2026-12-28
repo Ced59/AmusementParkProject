@@ -85,9 +85,9 @@ internal fun ParkDetailScreen(
                 }
                 if (downloadHolder != null && eligible?.parkId == park.park.id)
                     item { PilotDownloadPanel(downloadHolder) }
-                hoursSection(uiState)
-                if (park.hasCurrentPricing) pricingSection(uiState)
-                itemsSection(uiState, onOpenItem, onShowMoreItems)
+                hoursSection(uiState, onRetry)
+                if (park.hasCurrentPricing) pricingSection(uiState, onRetry)
+                itemsSection(uiState, onOpenItem, onShowMoreItems, onRetry)
                 item { Text(stringResource(Res.string.source), style = MaterialTheme.typography.labelMedium, color = apfColors.muted) }
             }
             null -> Unit
@@ -98,11 +98,12 @@ internal fun ParkDetailScreen(
 
 /** IMP-037 opening hours: the published calendar window, day by day. An
  * undefined day is shown as unpublished, never as closed (MOB-EXP-07). */
-private fun androidx.compose.foundation.lazy.LazyListScope.hoursSection(uiState: ParkDetailUiState) {
+private fun androidx.compose.foundation.lazy.LazyListScope.hoursSection(uiState: ParkDetailUiState, onRetry: () -> Unit) {
     when (val hours = uiState.hours) {
         is CatalogResult.Data -> {
             val calendar = hours.value
             item { ApfHeading(stringResource(Res.string.park_hours_title)) }
+            item { CatalogFallbackNotice(hours.fallback, uiState.busy, onRetry) }
             if (calendar.days.isEmpty() && calendar.weeklyRules.isEmpty()) {
                 item { ApfStatus(stringResource(Res.string.park_hours_none)) }
             } else {
@@ -181,11 +182,12 @@ private fun weekdayName(englishDay: String): String = stringResource(when (engli
 
 /** IMP-037 pricing: current published offers in the contract currency.
  * Amounts are displayed as published; nothing is converted. */
-private fun androidx.compose.foundation.lazy.LazyListScope.pricingSection(uiState: ParkDetailUiState) {
+private fun androidx.compose.foundation.lazy.LazyListScope.pricingSection(uiState: ParkDetailUiState, onRetry: () -> Unit) {
     when (val pricing = uiState.pricing) {
         is CatalogResult.Data -> {
             val document = pricing.value
             item { ApfHeading(stringResource(Res.string.park_pricing_title)) }
+            item { CatalogFallbackNotice(pricing.fallback, uiState.busy, onRetry) }
             if (document.offers.isEmpty() && document.creditOffers.isEmpty()) {
                 item { ApfStatus(stringResource(Res.string.park_pricing_none)) }
             } else {
@@ -278,11 +280,13 @@ private fun priceText(value: PriceValue, currencyCode: String?): String {
 /** IMP-037 item list: every public item of the park opens its own page. */
 private fun androidx.compose.foundation.lazy.LazyListScope.itemsSection(
     uiState: ParkDetailUiState, onOpenItem: (String) -> Unit, onShowMoreItems: () -> Unit,
+    onRetry: () -> Unit,
 ) {
     when (val items = uiState.items) {
         is CatalogResult.Data -> {
             val page = items.value
             item { ApfHeading(stringResource(Res.string.park_items_title)) }
+            item { CatalogFallbackNotice(items.fallback, uiState.busy, onRetry) }
             if (page.items.isEmpty()) {
                 item { ApfStatus(stringResource(Res.string.park_items_none)) }
             } else {

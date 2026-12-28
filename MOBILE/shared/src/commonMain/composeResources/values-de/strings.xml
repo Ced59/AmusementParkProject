@@ -247,6 +247,12 @@
     <string name="fact_reduced_mobility">Zugang für Menschen mit eingeschränkter Mobilität</string>
     <string name="fact_indoor">Indoor</string>
     <string name="fact_water">Wasserkontakt</string>
+    <string name="water_none">Keine</string>
+    <string name="water_splash">Spritzer</string>
+    <string name="water_moderate">Moderat</string>
+    <string name="water_soaking">Durchnässung</string>
+    <string name="water_extreme">Extreme Durchnässung</string>
+    <string name="water_unknown">Andere</string>
     <string name="unit_meters">%1$s m</string>
     <string name="unit_feet">%1$s ft</string>
     <string name="unit_kmh">%1$s km/h</string>

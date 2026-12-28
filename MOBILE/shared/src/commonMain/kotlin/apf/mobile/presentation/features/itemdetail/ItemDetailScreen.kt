@@ -154,8 +154,22 @@ private fun factsRows(facts: AttractionFacts): List<Pair<String, String>> {
     addYesNo(Res.string.fact_fast_pass, facts.hasFastPass)
     addYesNo(Res.string.fact_reduced_mobility, facts.accessibleForReducedMobility)
     addYesNo(Res.string.fact_indoor, facts.isIndoor)
-    add(Res.string.fact_water, facts.waterExposureLevel)
+    facts.waterExposureLevel?.takeIf { it.isNotBlank() }?.let { level ->
+        rows += stringResource(Res.string.fact_water) to stringResource(waterExposureResource(level))
+    }
     return rows
+}
+
+/** The 5 published water-exposure levels (`AttractionWaterExposureLevel`);
+ * an unknown future value keeps the generic label instead of leaking the
+ * raw wire value, like the access-condition types below. */
+private fun waterExposureResource(level: String): StringResource = when (level) {
+    "None" -> Res.string.water_none
+    "Splash" -> Res.string.water_splash
+    "Moderate" -> Res.string.water_moderate
+    "Soaking" -> Res.string.water_soaking
+    "ExtremeSoaking" -> Res.string.water_extreme
+    else -> Res.string.water_unknown
 }
 
 @Composable

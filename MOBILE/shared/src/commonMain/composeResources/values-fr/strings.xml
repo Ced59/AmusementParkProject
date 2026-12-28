@@ -247,6 +247,12 @@
     <string name="fact_reduced_mobility">Accès mobilité réduite</string>
     <string name="fact_indoor">Intérieur</string>
     <string name="fact_water">Exposition à l’eau</string>
+    <string name="water_none">Aucune</string>
+    <string name="water_splash">Éclaboussures</string>
+    <string name="water_moderate">Modérée</string>
+    <string name="water_soaking">Trempage</string>
+    <string name="water_extreme">Trempage extrême</string>
+    <string name="water_unknown">Autre</string>
     <string name="unit_meters">%1$s m</string>
     <string name="unit_feet">%1$s pi</string>
     <string name="unit_kmh">%1$s km/h</string>
