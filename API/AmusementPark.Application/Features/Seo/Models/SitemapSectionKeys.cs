@@ -22,7 +22,7 @@ public static class SitemapSectionKeys
     public const string References = "references";
     public const string TechnicalPages = "technical-pages";
     public const string NewsArticles = "news-articles";
-    public const string NewsSitemap = "news-sitemap";
+    public const string NewsSitemap = "sitemap-news";
 
     public static readonly IReadOnlyCollection<string> All = new[]
     {
