@@ -1,0 +1,50 @@
+{
+  "news": {
+    "kicker": "El hilo de noticias de parques y ocio",
+    "title": "Noticias",
+    "subtitle": "Aperturas, proyectos, seguridad, eventos: la actualidad de parques de atracciones, ferias y ocio, siempre con fuentes, nunca sensacionalista.",
+    "feedLink": "Feed RSS",
+    "filtersLabel": "Filtrar las noticias",
+    "paginationLabel": "Páginas de noticias",
+    "previousPage": "Página anterior",
+    "nextPage": "Página siguiente",
+    "pageIndicator": "Página {{page}} de {{total}}",
+    "viewAll": "Todas las noticias",
+    "homeKicker": "Destacado",
+    "homeSubtitle": "Los últimos artículos del hilo de noticias.",
+    "historyKicker": "Historia",
+    "historyTitle": "Lee también: los últimos artículos de historia",
+    "historySubtitle": "Estos artículos viven en la historia de su parque o atracción: el enlace lleva a su página original.",
+    "breadcrumb": "Ruta de navegación",
+    "breadcrumbHome": "Inicio",
+    "categories": {
+      "all": "Todas",
+      "News": "Noticias",
+      "Safety": "Seguridad",
+      "Opening": "Apertura",
+      "Project": "Proyecto",
+      "Industry": "Sector",
+      "Event": "Evento"
+    },
+    "list": {
+      "loadingTitle": "Cargando las noticias",
+      "loadingMessage": "El hilo se está actualizando…",
+      "errorTitle": "Noticias no disponibles",
+      "errorMessage": "No se pudo cargar el hilo de noticias en este momento.",
+      "emptyTitle": "Nada que señalar por ahora",
+      "emptyMessage": "Ningún artículo publicado coincide con este filtro."
+    },
+    "article": {
+      "loadingTitle": "Cargando el artículo",
+      "loadingMessage": "El artículo está en camino…",
+      "errorTitle": "Artículo no encontrado",
+      "errorMessage": "Este artículo no existe o ya no está publicado.",
+      "byline": "Por {{author}}",
+      "publishedOn": "Publicado el {{date}}",
+      "eventOn": "Evento del {{date}}",
+      "illustrationCaption": "Foto ilustrativa.",
+      "linkedTitle": "Descubre también",
+      "sourcesTitle": "Fuentes"
+    }
+  }
+}

@@ -1,0 +1,156 @@
+@let currentState = state();
+@let currentArticle = article();
+
+<app-page-state
+  [state]="currentState"
+  [messages]="{
+    loadingTitleKey: 'news.article.loadingTitle',
+    loadingMessageKey: 'news.article.loadingMessage',
+    errorTitleKey: 'news.article.errorTitle',
+    errorMessageKey: 'news.article.errorMessage'
+  }">
+  @if (currentArticle) {
+    <article class="news-article">
+      <nav class="news-breadcrumb" [attr.aria-label]="'news.breadcrumb' | translate">
+        <a [routerLink]="['/', currentLanguage(), 'home']">{{ 'news.breadcrumbHome' | translate }}</a>
+        <i class="pi pi-chevron-right" aria-hidden="true"></i>
+        <a [routerLink]="['/', currentLanguage(), 'actualites']">{{ 'news.title' | translate }}</a>
+        <i class="pi pi-chevron-right" aria-hidden="true"></i>
+        <span aria-current="page">{{ currentArticle.title }}</span>
+      </nav>
+
+      <header class="news-article__hero">
+        <div class="news-article__hero-copy">
+          <div class="news-article__context">
+            <app-ui-chip tone="sky" iconClass="pi pi-bolt">{{ 'news.categories.' + currentArticle.category | translate }}</app-ui-chip>
+            @if (currentArticle.placeLabel) {
+              <app-ui-chip tone="gold" iconClass="pi pi-map-marker">{{ currentArticle.placeLabel }}</app-ui-chip>
+            }
+          </div>
+
+          <h1>{{ currentArticle.title }}</h1>
+
+          @if (currentArticle.standfirst) {
+            <p class="news-article__standfirst">{{ currentArticle.standfirst }}</p>
+          }
+
+          <p class="news-article__meta">
+            @if (currentArticle.authorName) {
+              <span>{{ 'news.article.byline' | translate: { author: currentArticle.authorName } }}</span>
+            }
+            @if (currentArticle.publishedLabel) {
+              <span>{{ 'news.article.publishedOn' | translate: { date: currentArticle.publishedLabel } }}</span>
+            }
+            <span>{{ 'news.article.eventOn' | translate: { date: currentArticle.eventLabel } }}</span>
+          </p>
+        </div>
+
+        @if (currentArticle.heroImageId) {
+          <figure class="news-article__hero-media">
+            <app-image-display
+              [imageId]="currentArticle.heroImageId"
+              [alt]="currentArticle.title"
+              loading="eager"
+              fetchPriority="high"
+              sizes="(max-width: 900px) 100vw, 720px"
+              [srcWidth]="900"
+              imgClass="news-article__hero-img"
+              placeholderClass="news-article__hero-placeholder"
+              placeholderKind="photo">
+            </app-image-display>
+            @if (currentArticle.heroImageIsIllustration || currentArticle.heroImageCredit) {
+              <figcaption class="news-article__hero-caption">
+                @if (currentArticle.heroImageIsIllustration) {
+                  <span>{{ 'news.article.illustrationCaption' | translate }}</span>
+                }
+                @if (currentArticle.heroImageCredit) {
+                  <span>{{ currentArticle.heroImageCredit }}</span>
+                }
+              </figcaption>
+            }
+          </figure>
+        }
+      </header>
+
+      <div class="news-article__body">
+        <main class="news-article__content app-editorial-copy">
+          @for (block of currentArticle.blocks; track block.id) {
+            @if (isHeading(block)) {
+              @if (block.headingLevel === 3) {
+                <h3>{{ block.text }}</h3>
+              } @else {
+                <h2>{{ block.text }}</h2>
+              }
+            } @else if (isImage(block)) {
+              @if (block.imageId) {
+                <figure class="news-article__figure">
+                  <app-image-display
+                    [imageId]="block.imageId"
+                    [alt]="currentArticle.title"
+                    loading="lazy"
+                    fetchPriority="low"
+                    sizes="(max-width: 900px) 100vw, 820px"
+                    [srcWidth]="900"
+                    imgClass="news-article__figure-img"
+                    placeholderClass="news-article__figure-placeholder"
+                    placeholderKind="photo">
+                  </app-image-display>
+                </figure>
+              }
+            } @else if (isQuote(block)) {
+              <blockquote>{{ block.text }}</blockquote>
+            } @else if (isFactBox(block)) {
+              <aside class="news-article__factbox">
+                <p>{{ block.text }}</p>
+              </aside>
+            } @else {
+              <p>{{ block.text }}</p>
+            }
+          }
+
+          @if (currentArticle.linkedParks.length > 0 || currentArticle.linkedParkItems.length > 0) {
+            <section class="news-article__linked">
+              <h2>{{ 'news.article.linkedTitle' | translate }}</h2>
+              <ul>
+                @for (park of currentArticle.linkedParks; track park.id) {
+                  <li>
+                    @if (park.detailLink) {
+                      <a [routerLink]="park.detailLink">{{ park.name }}</a>
+                    } @else {
+                      <span>{{ park.name }}</span>
+                    }
+                  </li>
+                }
+                @for (item of currentArticle.linkedParkItems; track item.id) {
+                  <li>
+                    @if (item.detailLink) {
+                      <a [routerLink]="item.detailLink">{{ item.name }}</a>
+                    } @else {
+                      <span>{{ item.name }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
+          @if (currentArticle.sources.length > 0) {
+            <section class="news-article__sources">
+              <h2>{{ 'news.article.sourcesTitle' | translate }}</h2>
+              <ul>
+                @for (source of currentArticle.sources; track source.url) {
+                  <li>
+                    <a [href]="source.url" target="_blank" rel="noopener noreferrer">{{ source.title }}</a>
+                    @if (source.publisher) {
+                      <span> — {{ source.publisher }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        </main>
+      </div>
+    </article>
+  }
+</app-page-state>

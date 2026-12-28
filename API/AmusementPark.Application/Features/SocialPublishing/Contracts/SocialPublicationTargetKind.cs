@@ -11,5 +11,6 @@ public enum SocialPublicationTargetKind
     Video = 2,
     Page = 3,
     StandaloneAttraction = 4,
+    NewsArticle = 5,
 }
 

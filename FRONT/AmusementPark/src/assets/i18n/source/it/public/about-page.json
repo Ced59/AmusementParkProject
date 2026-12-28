@@ -77,6 +77,12 @@
       "text": "Apri la mappa o tuffati direttamente nell’elenco completo.",
       "primary": "Esplora i parchi",
       "secondary": "Torna alla home"
+    },
+    "newsroom": {
+      "kicker": "La redazione",
+      "title": "Una redazione, fonti, niente sensazionalismo",
+      "text": "Amusement Parks Fun pubblica anche un filo di notizie: aperture, progetti, sicurezza, eventi di parchi e fiere. Ogni articolo cita le sue fonti, distingue i fatti accertati da ciò che è ancora in verifica e rispetta la presunzione di innocenza. Quando una foto non è dell’evento, è didascalizzata come illustrazione, con il suo credito.",
+      "cta": "Leggi il filo di notizie"
     }
   }
 }

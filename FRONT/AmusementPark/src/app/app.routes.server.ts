@@ -26,6 +26,8 @@ export const serverRoutes: ServerRoute[] = [
   { path: ':lang/passport/shared/profiles/:shareId', renderMode: RenderMode.Server },
   { path: ':lang/passport/shared/comparisons/:shareId', renderMode: RenderMode.Server },
   { path: ':lang/about', renderMode: RenderMode.Server },
+  { path: ':lang/actualites', renderMode: RenderMode.Server },
+  { path: ':lang/actualites/:slug', renderMode: RenderMode.Server },
   { path: ':lang/contact', renderMode: RenderMode.Server },
   { path: ':lang/versions', renderMode: RenderMode.Server },
   { path: ':lang/privacy', renderMode: RenderMode.Server },

@@ -77,6 +77,12 @@
       "text": "Öffne die Karte oder spring direkt in die Parkliste.",
       "primary": "Parks entdecken",
       "secondary": "Zur Startseite"
+    },
+    "newsroom": {
+      "kicker": "Die Redaktion",
+      "title": "Eine Redaktion, Quellen, keine Sensationsmache",
+      "text": "Amusement Parks Fun führt auch einen Nachrichtenfluss: Eröffnungen, Projekte, Sicherheit, Ereignisse aus Parks und von Volksfesten. Jeder Artikel nennt seine Quellen, trennt gesicherte Fakten von noch ungeprüften Angaben und achtet die Unschuldsvermutung. Ist ein Foto nicht vom Ereignis selbst, ist es als Symbolfoto gekennzeichnet, mit Bildnachweis.",
+      "cta": "Den Nachrichtenfluss lesen"
     }
   }
 }

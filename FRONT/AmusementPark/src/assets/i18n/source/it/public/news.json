@@ -1,0 +1,50 @@
+{
+  "news": {
+    "kicker": "Il filo delle notizie su parchi e tempo libero",
+    "title": "Notizie",
+    "subtitle": "Aperture, progetti, sicurezza, eventi: le notizie su parchi divertimento, fiere e tempo libero, sempre con fonti, mai acchiappaclic.",
+    "feedLink": "Feed RSS",
+    "filtersLabel": "Filtra le notizie",
+    "paginationLabel": "Pagine delle notizie",
+    "previousPage": "Pagina precedente",
+    "nextPage": "Pagina successiva",
+    "pageIndicator": "Pagina {{page}} di {{total}}",
+    "viewAll": "Tutte le notizie",
+    "homeKicker": "In evidenza",
+    "homeSubtitle": "Gli ultimi articoli dal filo delle notizie.",
+    "historyKicker": "Storia",
+    "historyTitle": "Leggi anche: gli ultimi articoli di storia",
+    "historySubtitle": "Questi articoli vivono nella storia del loro parco o della loro attrazione: il link porta alla pagina originale.",
+    "breadcrumb": "Percorso di navigazione",
+    "breadcrumbHome": "Home",
+    "categories": {
+      "all": "Tutte",
+      "News": "Notizie",
+      "Safety": "Sicurezza",
+      "Opening": "Apertura",
+      "Project": "Progetto",
+      "Industry": "Settore",
+      "Event": "Evento"
+    },
+    "list": {
+      "loadingTitle": "Caricamento delle notizie",
+      "loadingMessage": "Il filo si aggiorna…",
+      "errorTitle": "Notizie non disponibili",
+      "errorMessage": "Impossibile caricare il filo delle notizie in questo momento.",
+      "emptyTitle": "Niente da segnalare per ora",
+      "emptyMessage": "Nessun articolo pubblicato corrisponde a questo filtro."
+    },
+    "article": {
+      "loadingTitle": "Caricamento dell’articolo",
+      "loadingMessage": "L’articolo sta arrivando…",
+      "errorTitle": "Articolo non trovato",
+      "errorMessage": "Questo articolo non esiste o non è più pubblicato.",
+      "byline": "Di {{author}}",
+      "publishedOn": "Pubblicato il {{date}}",
+      "eventOn": "Evento del {{date}}",
+      "illustrationCaption": "Foto illustrativa.",
+      "linkedTitle": "Scopri anche",
+      "sourcesTitle": "Fonti"
+    }
+  }
+}

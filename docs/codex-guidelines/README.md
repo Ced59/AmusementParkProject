@@ -41,6 +41,7 @@ Dans ChatGPT, le même orchestrateur et les mêmes exigences éditoriales s’ap
 - `codex-park-data-editor-api-workflow.md` : surcouche d’exécution API autonome réservée à Codex et Muse ; ChatGPT continue d’utiliser l’orchestrateur et les étapes existantes sans changement.
 - `published-park-backlog-workflow.md` : sélection, garnissage, seuil de sortie, publication et retrait cumulatif des parcs déjà visibles inscrits au backlog.
 - `standalone-attraction-data-integration.md` : flux d’intégration et de migration des attractions fixes isolées.
+- `news-articles-workflow.md` : fil d’actualité autonome (lot 7.2.0) — modèle `NewsArticle`, famille park data editor `news`, consignes éditoriales « actualité », règle SEO « aucune seconde URL pour les articles d’histoire » et publication Facebook explicite séparée.
 - `park-graph-upsert-enums.md` : liste des enums et valeurs autorisées dans les JSON Park Graph Upsert.
 - `park-data-integration-steps/00-intake-and-export.md` : cadrage, pertinence, export et découpage anti-saturation.
 - `park-data-integration-steps/01-park-core-upsert.md` : identité du parc, dates principales, coordonnées, statut, exploitant et fondateur.

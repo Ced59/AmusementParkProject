@@ -1,0 +1,50 @@
+{
+  "news": {
+    "kicker": "Nieuws over parken en vrije tijd",
+    "title": "Nieuws",
+    "subtitle": "Openingen, projecten, veiligheid, evenementen: nieuws over pretparken, kermissen en vrijetijdsbesteding, altijd met bronnen, nooit clickbait.",
+    "feedLink": "RSS-feed",
+    "filtersLabel": "Nieuws filteren",
+    "paginationLabel": "Nieuwspagina’s",
+    "previousPage": "Vorige pagina",
+    "nextPage": "Volgende pagina",
+    "pageIndicator": "Pagina {{page}} van {{total}}",
+    "viewAll": "Al het nieuws",
+    "homeKicker": "Uitgelicht",
+    "homeSubtitle": "De nieuwste artikelen uit de nieuwsstroom.",
+    "historyKicker": "Geschiedenis",
+    "historyTitle": "Lees ook: de nieuwste geschiedenisartikelen",
+    "historySubtitle": "Deze artikelen horen bij de geschiedenis van hun park of attractie: de link leidt naar hun oorspronkelijke pagina.",
+    "breadcrumb": "Kruimelpad",
+    "breadcrumbHome": "Home",
+    "categories": {
+      "all": "Alles",
+      "News": "Nieuws",
+      "Safety": "Veiligheid",
+      "Opening": "Opening",
+      "Project": "Project",
+      "Industry": "Sector",
+      "Event": "Evenement"
+    },
+    "list": {
+      "loadingTitle": "Nieuws laden",
+      "loadingMessage": "De stroom wordt bijgewerkt…",
+      "errorTitle": "Nieuws niet beschikbaar",
+      "errorMessage": "De nieuwsstroom kon nu niet worden geladen.",
+      "emptyTitle": "Nog niets te melden",
+      "emptyMessage": "Geen gepubliceerd artikel voldoet aan deze filter."
+    },
+    "article": {
+      "loadingTitle": "Artikel laden",
+      "loadingMessage": "Het artikel is onderweg…",
+      "errorTitle": "Artikel niet gevonden",
+      "errorMessage": "Dit artikel bestaat niet of is niet meer gepubliceerd.",
+      "byline": "Door {{author}}",
+      "publishedOn": "Gepubliceerd op {{date}}",
+      "eventOn": "Evenement op {{date}}",
+      "illustrationCaption": "Illustratiefoto.",
+      "linkedTitle": "Ontdek ook",
+      "sourcesTitle": "Bronnen"
+    }
+  }
+}

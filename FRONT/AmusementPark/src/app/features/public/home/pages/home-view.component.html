@@ -141,6 +141,12 @@
     <div class="home-latest-deferred-placeholder" aria-hidden="true"></div>
   }
 
+  @defer (on viewport; hydrate on viewport; prefetch on idle) {
+    <app-home-latest-news></app-home-latest-news>
+  } @placeholder {
+    <div class="home-latest-deferred-placeholder" aria-hidden="true"></div>
+  }
+
   <app-public-share-panel
     targetType="Home"
     titleKey="shareSocial.home.title"

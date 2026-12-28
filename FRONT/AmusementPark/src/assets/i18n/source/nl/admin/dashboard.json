@@ -17,7 +17,8 @@
         "seoSitemaps": "Beheer sitemap-index, XML-secties, statistieken en IndexNow.",
         "history": "Tijdlijnen, onderbouwde mijlpalen en historische artikelen beheren.",
         "ratingRankings": "Beoordelingsranglijsten controleren, simuleren en opnieuw opbouwen.",
-        "passportBeta": "Met geaggregeerde indicatoren controleren of het paspoort regelmatig wordt gebruikt."
+        "passportBeta": "Met geaggregeerde indicatoren controleren of het paspoort regelmatig wordt gebruikt.",
+        "news": "De autonome nieuwsartikelen beheren."
       }
     }
   }

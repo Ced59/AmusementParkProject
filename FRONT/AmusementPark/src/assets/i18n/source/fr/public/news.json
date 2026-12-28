@@ -1,0 +1,50 @@
+{
+  "news": {
+    "kicker": "Le fil des parcs et des loisirs",
+    "title": "Actualités",
+    "subtitle": "Ouvertures, projets, sécurité, événements : l’actualité des parcs d’attractions, des fêtes foraines et des loisirs, toujours sourcée, jamais racoleuse.",
+    "feedLink": "Flux RSS",
+    "filtersLabel": "Filtrer les actualités",
+    "paginationLabel": "Pages des actualités",
+    "previousPage": "Page précédente",
+    "nextPage": "Page suivante",
+    "pageIndicator": "Page {{page}} sur {{total}}",
+    "viewAll": "Toutes les actualités",
+    "homeKicker": "À la une",
+    "homeSubtitle": "Les derniers articles du fil d’actualité.",
+    "historyKicker": "Histoire",
+    "historyTitle": "À lire aussi : les derniers articles d’histoire",
+    "historySubtitle": "Ces articles vivent dans l’histoire de leur parc ou de leur attraction : le lien mène à leur page d’origine.",
+    "breadcrumb": "Fil d’Ariane",
+    "breadcrumbHome": "Accueil",
+    "categories": {
+      "all": "Toutes",
+      "News": "Actualité",
+      "Safety": "Sécurité",
+      "Opening": "Ouverture",
+      "Project": "Projet",
+      "Industry": "Industrie",
+      "Event": "Événement"
+    },
+    "list": {
+      "loadingTitle": "Chargement des actualités",
+      "loadingMessage": "Le fil se met à jour…",
+      "errorTitle": "Actualités indisponibles",
+      "errorMessage": "Impossible de charger le fil d’actualité pour le moment.",
+      "emptyTitle": "Rien à signaler pour le moment",
+      "emptyMessage": "Aucun article publié ne correspond à ce filtre."
+    },
+    "article": {
+      "loadingTitle": "Chargement de l’article",
+      "loadingMessage": "L’article arrive…",
+      "errorTitle": "Article introuvable",
+      "errorMessage": "Cet article n’existe pas ou n’est plus publié.",
+      "byline": "Par {{author}}",
+      "publishedOn": "Publié le {{date}}",
+      "eventOn": "Événement du {{date}}",
+      "illustrationCaption": "Photo d’illustration.",
+      "linkedTitle": "À découvrir aussi",
+      "sourcesTitle": "Sources"
+    }
+  }
+}

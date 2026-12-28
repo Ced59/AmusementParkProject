@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('SaveAccountCredential', 'ClearAccountCredential', 'RegisterAccount', 'CreateToken', 'SaveToken', 'ClearToken', 'Status', 'SearchParks', 'SearchStandaloneAttractions', 'ExportPark', 'ExportStandaloneAttraction', 'Preview', 'Apply', 'PreviewDeletion', 'ApplyDeletion', 'Completeness', 'HistoryDiagnostics', 'ImportPhoto', 'ImportOfficialMap', 'UpdatePhotoMetadata', 'ResolveFacebookPublication', 'PublishFacebook', 'DeleteOwnFacebookPublication', 'RetryFacebookPublication', 'RetryOwnFacebookPublication', 'RevokeCurrent')]
+    [ValidateSet('SaveAccountCredential', 'ClearAccountCredential', 'RegisterAccount', 'CreateToken', 'SaveToken', 'ClearToken', 'Status', 'SearchParks', 'SearchStandaloneAttractions', 'ExportPark', 'ExportStandaloneAttraction', 'Preview', 'Apply', 'PreviewDeletion', 'ApplyDeletion', 'Completeness', 'HistoryDiagnostics', 'ImportPhoto', 'ImportOfficialMap', 'UpdatePhotoMetadata', 'ResolveFacebookPublication', 'PublishFacebook', 'DeleteOwnFacebookPublication', 'RetryFacebookPublication', 'RetryOwnFacebookPublication', 'PreviewNewsArticle', 'ApplyNewsArticle', 'PublishNewsArticle', 'RetractNewsArticle', 'RevokeCurrent')]
     [string]$Action,
 
     [string]$ApiBaseUrl = 'https://amusement-parks.fun/api/',
@@ -71,6 +71,8 @@ param(
     [string]$FilePath,
 
     [string]$PublicationId,
+
+    [string]$ArticleId,
 
     [string]$Url,
 
@@ -1674,6 +1676,34 @@ switch ($Action) {
             -Method POST `
             -RelativePath "park-data-editor/social-publications/facebook/$([Uri]::EscapeDataString($PublicationId.Trim()))/retry" `
             -Body @{}
+    }
+    'PreviewNewsArticle' {
+        $resolvedJsonPath = Resolve-RequiredFile -Path $JsonPath -ParameterName 'JsonPath'
+        $jsonBody = [IO.File]::ReadAllText($resolvedJsonPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+        Wait-ParkDataEditorAvailability | Out-Null
+        Invoke-ParkDataEditorJsonApi -Method POST -RelativePath 'park-data-editor/news/preview' -Body $jsonBody
+    }
+    'ApplyNewsArticle' {
+        $resolvedJsonPath = Resolve-RequiredFile -Path $JsonPath -ParameterName 'JsonPath'
+        $jsonBody = [IO.File]::ReadAllText($resolvedJsonPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+        Wait-ParkDataEditorAvailability | Out-Null
+        Invoke-ParkDataEditorJsonApi -Method POST -RelativePath 'park-data-editor/news/apply' -Body $jsonBody
+    }
+    'PublishNewsArticle' {
+        if ([string]::IsNullOrWhiteSpace($ArticleId)) {
+            throw 'ArticleId is required for PublishNewsArticle.'
+        }
+
+        Wait-ParkDataEditorAvailability | Out-Null
+        Invoke-ParkDataEditorJsonApi -Method POST -RelativePath "park-data-editor/news/$([Uri]::EscapeDataString($ArticleId.Trim()))/publish" -Body @{}
+    }
+    'RetractNewsArticle' {
+        if ([string]::IsNullOrWhiteSpace($ArticleId)) {
+            throw 'ArticleId is required for RetractNewsArticle.'
+        }
+
+        Wait-ParkDataEditorAvailability | Out-Null
+        Invoke-ParkDataEditorJsonApi -Method POST -RelativePath "park-data-editor/news/$([Uri]::EscapeDataString($ArticleId.Trim()))/retract" -Body @{}
     }
     'RevokeCurrent' {
         Invoke-ParkDataEditorJsonApi -Method DELETE -RelativePath 'park-data-editor/tokens/current' -Body $null | Out-Null

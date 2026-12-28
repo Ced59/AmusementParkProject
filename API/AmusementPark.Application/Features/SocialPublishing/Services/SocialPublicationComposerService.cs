@@ -130,6 +130,23 @@ public sealed class SocialPublicationComposerService : ISocialPublicationCompose
         int pageSize,
         CancellationToken cancellationToken)
     {
+        if (!string.IsNullOrWhiteSpace(target.DirectImageId))
+        {
+            Image? directImage = await this.imageRepository.GetByIdAsync(target.DirectImageId, cancellationToken);
+            List<SocialPublicationImageOption> directOptions = directImage is not null && IsEligibleImage(target, directImage)
+                ? new List<SocialPublicationImageOption>
+                {
+                    new SocialPublicationImageOption(
+                        directImage.Id,
+                        ResolveImageLabel(directImage, target.LanguageCode, 1),
+                        directImage.IsCurrent,
+                        directImage.Width,
+                        directImage.Height),
+                }
+                : new List<SocialPublicationImageOption>();
+            return new PagedResult<SocialPublicationImageOption>(directOptions, page, pageSize, directOptions.Count);
+        }
+
         if (target.ImageOwnerType is null
             || target.ImageOwnerId is null
             || target.ImageCategory is null)
@@ -175,6 +192,12 @@ public sealed class SocialPublicationComposerService : ISocialPublicationCompose
 
     private static bool IsEligibleImage(ResolvedSocialPublicationTarget target, Image image)
     {
+        if (!string.IsNullOrWhiteSpace(target.DirectImageId))
+        {
+            return image.IsPublished
+                && string.Equals(image.Id, target.DirectImageId, StringComparison.Ordinal);
+        }
+
         return target.ImageOwnerType is not null
             && target.ImageOwnerId is not null
             && target.ImageCategory is not null
