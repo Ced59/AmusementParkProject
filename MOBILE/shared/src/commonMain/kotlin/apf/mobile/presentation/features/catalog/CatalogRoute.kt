@@ -21,7 +21,7 @@ import apf.mobile.presentation.features.standalone.StandaloneUiState
 internal fun CatalogRoute(
     environment: Environment, version: String, explore: ExploreUiState, detail: ParkDetailUiState,
     standalone: StandaloneUiState, item: ItemDetailUiState,
-    listState: LazyListState, detailState: LazyListState, onQueryChange: (String) -> Unit,
+    listState: LazyListState, detailState: LazyListState, itemState: LazyListState, onQueryChange: (String) -> Unit,
     load: (String, Int) -> Unit, loadSearch: (String, Int) -> Unit,
     onModeChange: (ExploreMode) -> Unit,
     onFiltersChange: (ParkFilters) -> Unit, onFiltersReset: () -> Unit, onCountryChange: (String) -> Unit,
@@ -40,7 +40,7 @@ internal fun CatalogRoute(
     }
     key(selection) {
         when (selection) {
-            "item" -> ItemDetailScreen(environment, version, item, detailState, onBack, onRetry, open)
+            "item" -> ItemDetailScreen(environment, version, item, itemState, onBack, onRetry, open)
             "standalone" -> StandaloneScreen(environment, version, standalone, detailState, onBack, onRetry, onOpenWebUrl)
             "detail" -> ParkDetailScreen(environment, version, detail, detailState, onBack, onRetry, pilot,
                 onOpenItem = openItem, onShowMoreItems = onShowMoreItems)

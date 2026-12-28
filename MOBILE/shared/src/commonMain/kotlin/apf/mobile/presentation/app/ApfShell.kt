@@ -52,6 +52,11 @@ internal fun ApfShell(
     val destination = Destination.fromStored(navigation.route)
     val listState = rememberLazyListState(navigation.listIndex, navigation.listOffset)
     val detailState = rememberLazyListState(navigation.detailIndex, navigation.detailOffset)
+    // IMP-037 (revue Codex) : la fiche élément a son propre état de
+    // défilement, distinct de celui de la fiche parc. L'ouvrir ne fait
+    // plus défiler l'état du parc, dont la position — vive et persistée —
+    // est retrouvée intacte au retour.
+    val itemState = rememberLazyListState(navigation.itemIndex, navigation.itemOffset)
     val session = remember(browse) { CatalogStateHolder(browse) }
     val pilot = if (environment == Environment.DEV) offlineDownloads else null
     // IMP-028: the shell owns the field dashboard holder — and through it
@@ -101,7 +106,7 @@ internal fun ApfShell(
             save(navigation.copy(
                 route = Destination.EXPLORE.name, parkId = result.parkId, standaloneId = "", itemId = "",
                 page = if (navigation.page > 0) navigation.page else 1,
-                detailIndex = 0, detailOffset = 0,
+                detailIndex = 0, detailOffset = 0, itemIndex = 0, itemOffset = 0,
             ))
             session.requestReload()
         }
@@ -130,31 +135,33 @@ internal fun ApfShell(
     fun load(text: String, page: Int) {
         session.resetSearch()
         listState.requestScrollToItem(0)
-        save(navigation.copy(submitted = text.trim(), page = page, parkId = "", standaloneId = "", itemId = "", listIndex = 0, listOffset = 0, detailIndex = 0, detailOffset = 0))
+        save(navigation.copy(submitted = text.trim(), page = page, parkId = "", standaloneId = "", itemId = "", listIndex = 0, listOffset = 0, detailIndex = 0, detailOffset = 0, itemIndex = 0, itemOffset = 0))
         session.requestReload()
     }
     fun loadSearch(text: String, page: Int) {
         session.resetSearch()
         listState.requestScrollToItem(0)
-        save(navigation.copy(submitted = text.trim(), page = page, parkId = "", standaloneId = "", itemId = "", listIndex = 0, listOffset = 0, detailIndex = 0, detailOffset = 0))
+        save(navigation.copy(submitted = text.trim(), page = page, parkId = "", standaloneId = "", itemId = "", listIndex = 0, listOffset = 0, detailIndex = 0, detailOffset = 0, itemIndex = 0, itemOffset = 0))
         session.requestReload()
     }
     fun open(id: String) {
         session.resetDetail()
         detailState.requestScrollToItem(0)
-        save(navigation.copy(parkId = id, standaloneId = "", itemId = "", detailIndex = 0, detailOffset = 0))
+        save(navigation.copy(parkId = id, standaloneId = "", itemId = "", detailIndex = 0, detailOffset = 0, itemIndex = 0, itemOffset = 0))
         session.requestReload()
     }
     fun openStandalone(id: String) {
         session.resetStandalone()
         detailState.requestScrollToItem(0)
-        save(navigation.copy(standaloneId = id, parkId = "", itemId = "", detailIndex = 0, detailOffset = 0))
+        save(navigation.copy(standaloneId = id, parkId = "", itemId = "", detailIndex = 0, detailOffset = 0, itemIndex = 0, itemOffset = 0))
         session.requestReload()
     }
     fun openItem(id: String) {
         session.resetItem()
-        detailState.requestScrollToItem(0)
-        save(navigation.copy(itemId = id, detailIndex = 0, detailOffset = 0))
+        itemState.requestScrollToItem(0)
+        // Only the item's own scroll fields are reset: the park page
+        // underneath keeps its live and persisted position (Codex review).
+        save(navigation.copy(itemId = id, itemIndex = 0, itemOffset = 0))
         session.requestReload()
     }
     // IMP-035 explorer controls: mode, category and chip filters only rewrite
@@ -229,7 +236,7 @@ internal fun ApfShell(
         if (destination != Destination.EXPLORE) return@LaunchedEffect
         when {
             itemId.isNotBlank() -> session.loadItem(itemId) {
-                detailState.requestScrollToItem(navigation.detailIndex, navigation.detailOffset)
+                itemState.requestScrollToItem(navigation.itemIndex, navigation.itemOffset)
             }
             standaloneId.isNotBlank() -> session.loadStandalone(standaloneId) {
                 detailState.requestScrollToItem(navigation.detailIndex, navigation.detailOffset)
@@ -289,14 +296,25 @@ internal fun ApfShell(
             val listResult = if (exploreMode == ExploreMode.GLOBAL) session.searchResult else session.result
             if (listResult !is CatalogResult.Data) return@LaunchedEffect
         }
-        val state = if (detailVisible) detailState else listState
+        // Each visible page owns its scroll state and its snapshot
+        // fields: the item page writes itemIndex/itemOffset, never the
+        // park page's detailIndex/detailOffset (Codex review, IMP-037).
+        val itemVisible = itemId.isNotBlank()
+        val state = when {
+            itemVisible -> itemState
+            detailVisible -> detailState
+            else -> listState
+        }
         snapshotFlow {
             if (state.isScrollInProgress || state.layoutInfo.totalItemsCount == 0) null
             else state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset
         }.collect { position ->
             if (position != null) {
-                val next = if (detailVisible) navigation.copy(detailIndex = position.first, detailOffset = position.second)
-                    else navigation.copy(listIndex = position.first, listOffset = position.second)
+                val next = when {
+                    itemVisible -> navigation.copy(itemIndex = position.first, itemOffset = position.second)
+                    detailVisible -> navigation.copy(detailIndex = position.first, detailOffset = position.second)
+                    else -> navigation.copy(listIndex = position.first, listOffset = position.second)
+                }
                 if (next != navigation) save(next)
             }
         }
@@ -337,7 +355,7 @@ internal fun ApfShell(
                                 exploreMode, filters, navigation.filterCountry, category),
                             session.detailState(navigation.parkId), session.standaloneState(navigation.standaloneId),
                             session.itemState(navigation.itemId),
-                            listState, detailState,
+                            listState, detailState, itemState,
                             { save(navigation.copy(query = it.take(80))) }, ::load, ::loadSearch,
                             ::changeMode, ::changeFilters, ::resetFilters, ::changeCountry, ::changeCategory,
                             ::open, ::openStandalone, ::openItem,
