@@ -1,6 +1,20 @@
 {
-  "version": "7.3.0",
+  "version": "7.3.1",
   "history": [
+    {
+      "version": "7.3.1",
+      "releasedAt": "2026-12-28",
+      "labels": {
+        "fr": "Les pages d’informations du site (versions, à propos, contact, confidentialité) adoptent le nouveau design, comme toutes les autres pages",
+        "en": "The site's information pages (versions, about, contact, privacy) now use the new design, like every other page",
+        "de": "Die Informationsseiten der Website (Versionen, Über uns, Kontakt, Datenschutz) übernehmen das neue Design, wie alle anderen Seiten",
+        "nl": "De informatiepagina's van de site (versies, over ons, contact, privacy) nemen het nieuwe ontwerp over, net als alle andere pagina's",
+        "it": "Le pagine informative del sito (versioni, chi siamo, contatti, privacy) adottano il nuovo design, come tutte le altre pagine",
+        "es": "Las páginas de información del sitio (versiones, acerca de, contacto, privacidad) adoptan el nuevo diseño, como todas las demás páginas",
+        "pl": "Strony informacyjne serwisu (wersje, o nas, kontakt, prywatność) przejmują nowy wygląd, tak jak wszystkie pozostałe strony",
+        "pt": "As páginas de informação do site (versões, sobre, contacto, privacidade) adotam o novo design, como todas as outras páginas"
+      }
+    },
     {
       "version": "7.3.0",
       "releasedAt": "2026-12-28",
