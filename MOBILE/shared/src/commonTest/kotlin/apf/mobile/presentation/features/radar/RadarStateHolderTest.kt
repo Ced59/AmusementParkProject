@@ -230,6 +230,26 @@ class RadarStateHolderTest {
         assertEquals(listOf("fresh"), holder.state.results.map { it.park.id })
     }
 
+    @Test fun restoreKeepsAnUnpersistedGpsCentre() = runTest {
+        val repo = Fixture()
+        repo.geoPages = mapOf(1 to GeoParkPage(listOf(geo("a", 3.0)), 1, 1))
+        val holder = RadarStateHolder(BrowseParks(repo), backgroundScope)
+        holder.useCenter(RadarCenter(50.0, 3.0, "", RadarCenterSource.POSITION))
+        runCurrent()
+        assertEquals(listOf("a"), holder.state.results.map { it.park.id })
+        // Reopening the radar restores from the snapshot, which never
+        // persists a GPS centre: the in-memory centre and its results
+        // must survive (Codex review).
+        holder.restore("", null, 50, RadarMode.MAP)
+        runCurrent()
+        assertEquals(RadarCenterSource.POSITION, holder.state.center?.source)
+        assertEquals(listOf("a"), holder.state.results.map { it.park.id })
+        // And a radius change still relaunches against the kept centre.
+        holder.useRadius(250)
+        runCurrent()
+        assertEquals(250, repo.geoCalls.last().second)
+    }
+
     @Test fun mapUnavailableFallsBackToTheList() = runTest {
         val holder = RadarStateHolder(BrowseParks(Fixture()), backgroundScope)
         assertEquals(RadarMode.MAP, holder.state.mode)

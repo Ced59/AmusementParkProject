@@ -36,8 +36,15 @@ internal class RadarStateHolder(
     fun restore(
         query: String, center: RadarCenter?, radiusKm: Int, mode: RadarMode,
     ) {
-        state = state.copy(query = query, center = center, radiusKm = radiusKm, mode = mode)
-        if (center != null && state.resultsPage == 0 && state.resultsError == null) {
+        // A GPS centre is deliberately never persisted: reopening the
+        // radar within the session must not erase the in-memory
+        // centre — nor strand its results without a centre — just
+        // because the snapshot carries none (Codex review). A
+        // persisted centre always wins; a fresh holder (process
+        // restore) has no centre to keep.
+        val effectiveCenter = center ?: state.center
+        state = state.copy(query = query, center = effectiveCenter, radiusKm = radiusKm, mode = mode)
+        if (effectiveCenter != null && state.resultsPage == 0 && state.resultsError == null) {
             loadResults(firstPage = true)
         }
     }
