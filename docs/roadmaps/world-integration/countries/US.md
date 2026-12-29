@@ -20,11 +20,12 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 - SUMMIT One Vanderbilt : observatoire immersif new-yorkais créé et publié le 25 novembre 2026 avec trois photos libres exactes, huit descriptions et publication Facebook. Prix variables et horaires datés suivis dans le backlog permanent.
 - Edge NYC : observatoire immersif new-yorkais créé et publié le 25 novembre 2026 avec trois photos libres exactes, huit descriptions et publication Facebook. Prix variables et horaires datés suivis dans le backlog permanent.
 - Gateway Arch — Tram Ride to the Top : fiche autonome publiée le 27 novembre 2026 avec quatre photos exactes, calendrier de fin d’année, tarifs variables, accessibilité et publication Facebook ; prochaine vérification des données saisonnières.
+- Veille ferroviaire et miniatures du 2026-12-11 : 5 nouveaux candidats, 2 dossiers existants enrichis. Voir RAILWAY-MINIATURE-PARKS-20261211.md ; vérifier la présence PDE et le périmètre avant création.
 
 | État éditorial | Nombre |
 | --- | ---: |
 | À intégrer | 229 |
-| À qualifier | 1721 |
+| À qualifier | 1726 |
 | En cours | 0 |
 | Bloqué | 1 |
 | Intégration achevée | 70 |
@@ -32,11 +33,11 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 | Hors périmètre enregistré | 19 |
 | Doublon conservé | 11 |
 
-Couverture : **Pistes sourcées ; compléments locaux requis**. Observations externes : **2626**. Sources : ADG — Project Book, AZA, Aerophile — références constructeur, Brogent — projet constructeur, Découverte complémentaire — site officiel, Intamin — référence constructeur, RCDB, RCDB — Mountain Coaster, Site officiel (attraction autonome), WAZA, Wiegand — références constructeur, Wikipédia (découverte), ZipRider — référence constructeur.
+Couverture : **Pistes sourcées ; compléments locaux requis**. Observations externes : **2633**. Sources : ADG — Project Book, AZA, Aerophile — références constructeur, Brogent — projet constructeur, Découverte complémentaire — site officiel, Intamin — référence constructeur, RCDB, RCDB — Mountain Coaster, Site officiel (attraction autonome), WAZA, Wiegand — références constructeur, Wikipédia (découverte), ZipRider — référence constructeur, Découverte complémentaire — site officiel / tourisme, Découverte complémentaire — presse.
 
 Pays proposé par rapprochement pour **0** fiches du site sans code pays au relevé ; **0** code(s) déjà renseigné(s) corrigé(s) sur source. Confirmation à effectuer avant modification de production.
 
-Parcs : **38 publiés**, **229 masqués à intégrer**, **21 masqués NotRelevant à réexaminer**, **1527 candidats sans fiche**.
+Parcs : **38 publiés**, **229 masqués à intégrer**, **21 masqués NotRelevant à réexaminer**, **1532 candidats sans fiche**.
 
 Standalone : **70 publiées**, **0 masquées**, **22 candidates sans fiche**. Autres dossiers : **2 types à décider**, **165 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
 
@@ -56,4 +57,4 @@ La liste est paginée pour rester lisible dans GitHub. Toutes les lignes restent
 - [Page 6 — lignes 1251 à 1500](US/006.md)
 - [Page 7 — lignes 1501 à 1750](US/007.md)
 - [Page 8 — lignes 1751 à 2000](US/008.md)
-- [Page 9 — lignes 2001 à 2089](US/009.md)
+- [Page 9 — lignes 2001 à 2094](US/009.md)

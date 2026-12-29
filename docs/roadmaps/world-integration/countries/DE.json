@@ -6,7 +6,7 @@
   "geographicScope": "Europe — périmètre national/territorial des sources",
   "geographicGroup": "Europe",
   "coverageStatus": "Pistes sourcées ; compléments locaux requis",
-  "sourceObservationCount": 1058,
+  "sourceObservationCount": 1060,
   "sourceFamilies": [
     "Aerophile — références constructeur",
     "AmusementForce",
@@ -18,7 +18,8 @@
     "RCDB — Mountain Coaster",
     "WAZA",
     "Wiegand — références constructeur",
-    "Wikipédia (découverte)"
+    "Wikipédia (découverte)",
+    "Découverte complémentaire — site officiel / tourisme"
   ],
   "rcdbCountryDirectory": "https://rcdb.com/r.htm?ot=3&ol=25853",
   "notes": [
@@ -28,7 +29,8 @@
     "Couverture : Pistes sourcées ; compléments locaux requis. Un pays sans ligne n’est jamais déclaré terminé.",
     "Revue standalone du 22 octobre : 177 observations supplémentaires d’installations, avant dédoublonnage. Le constructeur ou RCDB ne prouve pas l’autonomie par rapport à un parc.",
     "Recherche externe dédiée aux absences : 6 observations d’opérateurs et d’Aerophile, y compris références historiques. Comparer avec les fiches masquées ; qualifier le cycle de vie avant création.",
-    "Qualification du 25 novembre : d’Rodelbahn St. Englmar est un Park multi-activités masqué. Bayerwald-Coaster est un parkItem ; les références Wiegand ne créent aucune standalone, et Rodel- und Freizeitparadies est l’ancien nom du même parc."
+    "Qualification du 25 novembre : d’Rodelbahn St. Englmar est un Park multi-activités masqué. Bayerwald-Coaster est un parkItem ; les références Wiegand ne créent aucune standalone, et Rodel- und Freizeitparadies est l’ancien nom du même parc.",
+    "Veille ferroviaire et miniatures du 2026-12-11 : 1 nouveaux candidats, 1 dossiers existants enrichis. Voir RAILWAY-MINIATURE-PARKS-20261211.md ; vérifier la présence PDE et le périmètre avant création."
   ],
   "entries": [
     {
@@ -4958,12 +4960,17 @@
       "assignedTo": null,
       "lastDataIntegrationAt": null,
       "integrationHistory": [],
-      "nextAction": "Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création.",
+      "nextAction": "Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. Veille 2026-12-11 : Réseaux miniatures et attractions actives dont coaster virtuel. Confirmer l'offre et le périmètre avant intégration.",
       "sources": [
         {
           "label": "Freizeitpark App",
           "url": "https://www.freizeitparkapp.de/en/parks/deutschland/blue-brix/",
           "accessedAt": "2026-10-22"
+        },
+        {
+          "label": "Découverte ferroviaire / miniatures — Blue Brix",
+          "url": "https://www.bluebrix.de/",
+          "accessedAt": "2026-12-11"
         }
       ]
     },
@@ -36524,6 +36531,39 @@
           "evidence": "PARK_DATA_EDITOR:facebook:b724bfb4ea754950844cc834096a5716"
         }
       }
+    },
+    {
+      "entryId": "DE-candidate-railway-erlebnis-und-miniaturenpark-elsterwerda-20261211",
+      "name": "Erlebnis- und Miniaturenpark Elsterwerda",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Elsterwerda, Brandenburg",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Deux réseaux dont train à passagers, miniatures et jeux",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "Kleine Lausitz",
+        "Miniaturenpark Elsterwerda"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Erlebnis- und Miniaturenpark Elsterwerda",
+          "url": "https://www.elsterwerda.de/kultur-tourismus/erlebnis-und-miniaturenpark/",
+          "accessedAt": "2026-12-11"
+        }
+      ]
     }
   ]
 }

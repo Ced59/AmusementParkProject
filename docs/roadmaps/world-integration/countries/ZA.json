@@ -6,14 +6,15 @@
   "geographicScope": "Afrique — périmètre national/territorial des sources",
   "geographicGroup": "Afrique",
   "coverageStatus": "Pistes sourcées ; compléments locaux requis",
-  "sourceObservationCount": 50,
+  "sourceObservationCount": 53,
   "sourceFamilies": [
     "AmusementForce",
     "RCDB",
     "RCDB — Mountain Coaster",
     "WAZA",
     "Wiegand — références constructeur",
-    "Wikipédia (découverte)"
+    "Wikipédia (découverte)",
+    "Découverte complémentaire — site officiel / tourisme"
   ],
   "rcdbCountryDirectory": "https://rcdb.com/r.htm?ot=3&ol=26778",
   "notes": [
@@ -22,7 +23,8 @@
     "NotRelevant est conservé avec son motif hérité ; ce classement ne suffit pas à exclure définitivement un vrai lieu. Les doublons legacy ne sont pas comptés deux fois.",
     "Couverture : Pistes sourcées ; compléments locaux requis. Un pays sans ligne n’est jamais déclaré terminé.",
     "Revue standalone du 22 octobre : 2 observations supplémentaires d’installations, avant dédoublonnage. Le constructeur ou RCDB ne prouve pas l’autonomie par rapport à un parc.",
-    "Table Mountain Aerial Cableway : téléphérique autonome créé et publié le 25 novembre 2026 avec trois photos libres exactes, huit descriptions et publication Facebook. La météo et la divergence du 1er février dans les horaires officiels sont suivies dans le backlog permanent."
+    "Table Mountain Aerial Cableway : téléphérique autonome créé et publié le 25 novembre 2026 avec trois photos libres exactes, huit descriptions et publication Facebook. La météo et la divergence du 1er février dans les horaires officiels sont suivies dans le backlog permanent.",
+    "Veille ferroviaire et miniatures du 2026-12-11 : 3 nouveaux candidats, 0 dossiers existants enrichis. Voir RAILWAY-MINIATURE-PARKS-20261211.md ; vérifier la présence PDE et le périmètre avant création."
   ],
   "entries": [
     {
@@ -2660,6 +2662,102 @@
           "label": "Stade Moses Mabhida — site officiel",
           "url": "https://www.mmstadium.com/",
           "accessedAt": "2026-11-29"
+        }
+      ]
+    },
+    {
+      "entryId": "ZA-candidate-railway-winelands-light-railway-20261211",
+      "name": "Winelands Light Railway",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Koelenhof, Stellenbosch, Western Cape",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Mini-trains, jeux extérieurs, entrée commune",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "Winelands Light Railway Train Park"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Winelands Light Railway",
+          "url": "https://www.winelandsrail.co.za/",
+          "accessedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entryId": "ZA-candidate-railway-the-blue-train-park-20261211",
+      "name": "The Blue Train Park",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Mouille Point, Cape Town, Western Cape",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Train miniature, jeux et entrée combinée",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "Blue Train Park"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — The Blue Train Park",
+          "url": "https://thetrainpark.co.za/tbtp/",
+          "accessedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entryId": "ZA-candidate-railway-cedar-junction-20261211",
+      "name": "Cedar Junction",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Pretoria, Gauteng",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Parc à thème ferroviaire, train miniature de 1,2 km et loisirs extérieurs",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "Cedar Junction Train Theme Park"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Cedar Junction",
+          "url": "https://cedarjunction.co.za/about-us/",
+          "accessedAt": "2026-12-11"
         }
       ]
     }

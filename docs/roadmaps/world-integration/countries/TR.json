@@ -6,7 +6,7 @@
   "geographicScope": "Extension nationale transcontinentale / Caucase",
   "geographicGroup": "Pays transcontinentaux et Caucase",
   "coverageStatus": "Pistes sourcées ; compléments locaux requis",
-  "sourceObservationCount": 242,
+  "sourceObservationCount": 243,
   "sourceFamilies": [
     "Aerophile — références constructeur",
     "AmusementForce",
@@ -15,7 +15,8 @@
     "RCDB — Mountain Coaster",
     "WAZA",
     "Wiegand — références constructeur",
-    "Wikipédia (découverte)"
+    "Wikipédia (découverte)",
+    "Découverte complémentaire — site officiel / tourisme"
   ],
   "rcdbCountryDirectory": "https://rcdb.com/r.htm?ot=3&ol=26304",
   "notes": [
@@ -25,7 +26,8 @@
     "Extension nationale transcontinentale/Caucase : les sources couvrent tout le pays, y compris des lieux hors d’Europe géographique. Totaux séparés dans le rapport.",
     "Couverture : Pistes sourcées ; compléments locaux requis. Un pays sans ligne n’est jamais déclaré terminé.",
     "Revue standalone du 22 octobre : 18 observations supplémentaires d’installations, avant dédoublonnage. Le constructeur ou RCDB ne prouve pas l’autonomie par rapport à un parc.",
-    "Recherche externe dédiée aux absences : 2 observations d’opérateurs et d’Aerophile, y compris références historiques. Comparer avec les fiches masquées ; qualifier le cycle de vie avant création."
+    "Recherche externe dédiée aux absences : 2 observations d’opérateurs et d’Aerophile, y compris références historiques. Comparer avec les fiches masquées ; qualifier le cycle de vie avant création.",
+    "Veille ferroviaire et miniatures du 2026-12-11 : 1 nouveaux candidats, 0 dossiers existants enrichis. Voir RAILWAY-MINIATURE-PARKS-20261211.md ; vérifier la présence PDE et le périmètre avant création."
   ],
   "entries": [
     {
@@ -6086,7 +6088,7 @@
         {
           "siteId": "4096f703-aeca-4ff0-8abf-9dd7fd6db644",
           "name": "Eski Lunapark",
-          "similarity": 80.0
+          "similarity": 80
         }
       ],
       "aliases": [],
@@ -9018,6 +9020,36 @@
           "label": "Wikimedia Commons — entrée Taşkışla, Palpettin",
           "url": "https://commons.wikimedia.org/wiki/File:Taşkışla_giriş.jpg",
           "accessedAt": "2026-11-29"
+        }
+      ]
+    },
+    {
+      "entryId": "TR-candidate-railway-miniaturk-20261211",
+      "name": "Miniatürk",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Beyoğlu, İstanbul",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Monuments miniatures, train de visite, bateaux télécommandés, labyrinthe",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Miniatürk",
+          "url": "https://miniaturk.com.tr/en/about",
+          "accessedAt": "2026-12-11"
         }
       ]
     }

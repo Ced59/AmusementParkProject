@@ -6,7 +6,7 @@
   "geographicScope": "Europe — périmètre national/territorial des sources",
   "geographicGroup": "Europe",
   "coverageStatus": "Pistes sourcées ; compléments locaux requis",
-  "sourceObservationCount": 459,
+  "sourceObservationCount": 468,
   "sourceFamilies": [
     "Aerophile — références constructeur",
     "AmusementForce",
@@ -20,7 +20,8 @@
     "Sunkid — archive de projets",
     "WAZA",
     "Wiegand — références constructeur",
-    "Wikipédia (découverte)"
+    "Wikipédia (découverte)",
+    "Découverte complémentaire — site officiel / tourisme"
   ],
   "rcdbCountryDirectory": "https://rcdb.com/r.htm?ot=3&ol=26828",
   "notes": [
@@ -32,7 +33,8 @@
     "Recherche externe dédiée aux absences : 2 observations d’opérateurs et d’Aerophile, y compris références historiques. Comparer avec les fiches masquées ; qualifier le cycle de vie avant création.",
     "Contrôle supplémentaire alpine coasters : 1 références ADG, archives Sunkid ou exploitant rapprochées de dossiers déjà présents. Ne pas les compter comme de nouvelles créations.",
     "Découverte du 25 novembre : The View from The Shard publié avec tarifs officiels, calendrier à exceptions et trois photos exactes créditées.",
-    "Découverte du 25 novembre : Sky Garden publié avec réservation gratuite, fermetures officielles et trois photos exactes créditées."
+    "Découverte du 25 novembre : Sky Garden publié avec réservation gratuite, fermetures officielles et trois photos exactes créditées.",
+    "Veille ferroviaire et miniatures du 2026-12-11 : 8 nouveaux candidats, 0 dossiers existants enrichis. Voir RAILWAY-MINIATURE-PARKS-20261211.md ; vérifier la présence PDE et le périmètre avant création."
   ],
   "entries": [
     {
@@ -16877,6 +16879,312 @@
         "attractions": [],
         "rationale": "Tour d’observation à billet autonome et nouvel exploitant identifié ; aucune fiche Park porteuse trouvée."
       }
+    },
+    {
+      "entryId": "GB-candidate-discovery-emsr-20261211",
+      "name": "EMSR Adventure Park",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs familial et ferroviaire",
+      "locality": "Eastbourne, East Sussex, England",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Parc saisonnier exploité ; site officiel décrivant un accès commun à toutes les attractions et un trajet en train inclus",
+      "identityConfidence": "Identité, adresse et offre de loisirs confirmées par le site officiel ; aucune ligne GB correspondante ni résultat dans la recherche Web publique, présence dans PDE à vérifier",
+      "possibleMatches": [],
+      "aliases": [
+        "Eastbourne Miniature Steam Railway",
+        "Eastbourne Miniature Steam Railway Adventure Park",
+        "E.M.S.R. Adventure Park"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et adresse Lottbridge Drove, Eastbourne BN23 6QJ via PARK_DATA_EDITOR, y compris les fiches masquées. Confirmer le périmètre Park (train miniature, mini-golf, labyrinthe, jeux et services), les horaires et le cycle de vie avant toute création ; intégrer selon le workflow complet sans publication anticipée.",
+      "sources": [
+        {
+          "label": "EMSR — site officiel",
+          "url": "https://emsr.co.uk/",
+          "accessedAt": "2026-12-11"
+        },
+        {
+          "label": "EMSR — adresse officielle",
+          "url": "https://emsr.co.uk/find-us/",
+          "accessedAt": "2026-12-11"
+        },
+        {
+          "label": "EMSR — admission commune et train inclus",
+          "url": "https://emsr.co.uk/admission-prices/",
+          "accessedAt": "2026-12-11"
+        },
+        {
+          "label": "Visit Eastbourne — office de tourisme",
+          "url": "https://www.visiteastbourne.com/things-to-do/eastbourne-miniature-steam-railway-p1440791",
+          "accessedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entryId": "GB-candidate-railway-whistlestop-valley-20261211",
+      "name": "Whistlestop Valley",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Clayton West, West Yorkshire, England",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Train à voie étroite, circuit miniature, jeux et mini-golf",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "Kirklees Light Railway"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Whistlestop Valley",
+          "url": "https://www.whistlestopvalley.co.uk/whats-on",
+          "accessedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entryId": "GB-candidate-railway-pecorama-20261211",
+      "name": "Pecorama",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Beer, Devon, England",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Train miniature à passagers et jardins, réouverture annoncée pour 2026",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "Beer Heights Light Railway"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Pecorama",
+          "url": "https://www.pecorama.co.uk/pages/an-update-for-2026",
+          "accessedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entryId": "GB-candidate-railway-bressingham-steam-gardens-20261211",
+      "name": "Bressingham Steam & Gardens",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Bressingham, Norfolk, England",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Quatre chemins de fer, jardins, carrousel et décors",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "Bressingham Steam Museum",
+        "Bressingham Gardens"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Bressingham Steam & Gardens",
+          "url": "https://bressingham.co.uk/",
+          "accessedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entryId": "GB-candidate-railway-bekonscot-model-village-railway-20261211",
+      "name": "Bekonscot Model Village & Railway",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Beaconsfield, Buckinghamshire, England",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Village de maquettes, train miniature à passagers et jeux",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "Bekonscot Model Village",
+        "Bekonscot"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Bekonscot Model Village & Railway",
+          "url": "https://www.chilterns.org.uk/map_marker/bekonscot-model-village/",
+          "accessedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entryId": "GB-candidate-railway-statfold-country-park-20261211",
+      "name": "Statfold Country Park",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Tamworth, Staffordshire, England",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Deux réseaux, mini-golf, jeux et attractions foraines",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "Statfold Barn Railway"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Statfold Country Park",
+          "url": "https://statfold.com/pricing-and-opening-times/",
+          "accessedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entryId": "GB-candidate-railway-perrygrove-railway-adventure-20261211",
+      "name": "Perrygrove Railway Adventure",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Coleford, Gloucestershire, England",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Trains illimités, cabanes, parcours dans les arbres, jeux",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "Perrygrove Railway"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Perrygrove Railway Adventure",
+          "url": "https://www.perrygrove.co.uk/explore/",
+          "accessedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entryId": "GB-candidate-railway-audley-end-enchanted-railway-20261211",
+      "name": "Audley End Enchanted Railway",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Saffron Walden, Essex, England",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Train miniature dans un univers forestier féerique et animations",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "Audley End Railway",
+        "Audley End Miniature Railway"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Audley End Enchanted Railway",
+          "url": "https://audley-end-railway.co.uk/from-steam-trains-to-christmas-magic-the-story-of-audley-end-enchanted-railway/",
+          "accessedAt": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "entryId": "GB-candidate-railway-wroxham-miniature-worlds-20261211",
+      "name": "Wroxham Miniature Worlds",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Hoveton, Norfolk, England",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Maquettes, simulateurs ferroviaires et de vol, réseaux pilotables",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Wroxham Miniature Worlds",
+          "url": "https://visitnorfolk.co.uk/businesses/wroxham-miniature-worlds",
+          "accessedAt": "2026-12-11"
+        }
+      ]
     }
   ]
 }

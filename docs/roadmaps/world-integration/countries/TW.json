@@ -6,14 +6,15 @@
   "geographicScope": "Asie — périmètre national/territorial des sources",
   "geographicGroup": "Asie",
   "coverageStatus": "Pistes sourcées ; compléments locaux requis",
-  "sourceObservationCount": 65,
+  "sourceObservationCount": 67,
   "sourceFamilies": [
     "Aerophile — références constructeur",
     "Brogent — projet constructeur",
     "Intamin — référence constructeur",
     "RCDB",
     "Wiegand — références constructeur",
-    "Wikipédia (découverte)"
+    "Wikipédia (découverte)",
+    "Découverte complémentaire — site officiel / tourisme"
   ],
   "rcdbCountryDirectory": "https://rcdb.com/r.htm?ot=3&ol=26551",
   "notes": [
@@ -23,7 +24,8 @@
     "NotRelevant est conservé avec son motif hérité ; ce classement ne suffit pas à exclure définitivement un vrai lieu. Les doublons legacy ne sont pas comptés deux fois.",
     "Couverture : Pistes sourcées ; compléments locaux requis. Un pays sans ligne n’est jamais déclaré terminé.",
     "Revue standalone du 22 octobre : 3 observations supplémentaires d’installations, avant dédoublonnage. Le constructeur ou RCDB ne prouve pas l’autonomie par rapport à un parc.",
-    "Recherche externe dédiée aux absences : 1 observations d’opérateurs et d’Aerophile, y compris références historiques. Comparer avec les fiches masquées ; qualifier le cycle de vie avant création."
+    "Recherche externe dédiée aux absences : 1 observations d’opérateurs et d’Aerophile, y compris références historiques. Comparer avec les fiches masquées ; qualifier le cycle de vie avant création.",
+    "Veille ferroviaire et miniatures du 2026-12-11 : 1 nouveaux candidats, 1 dossiers existants enrichis. Voir RAILWAY-MINIATURE-PARKS-20261211.md ; vérifier la présence PDE et le périmètre avant création."
   ],
   "entries": [
     {
@@ -2285,7 +2287,7 @@
       "assignedTo": null,
       "lastDataIntegrationAt": null,
       "integrationHistory": [],
-      "nextAction": "Rapprochement incertain avec une fiche existante : trancher avant de compter un nouvel établissement. Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création.",
+      "nextAction": "Rapprochement incertain avec une fiche existante : trancher avant de compter un nouvel établissement. Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. Veille 2026-12-11 : Parc thématique à miniatures, maintenir rapprochement incertain. Confirmer l'offre et le périmètre avant intégration.",
       "sources": [
         {
           "label": "RCDB",
@@ -2296,6 +2298,11 @@
           "label": "Wikipédia (découverte)",
           "url": "https://en.wikipedia.org/wiki/List_of_amusement_parks_in_Asia#Taiwan",
           "accessedAt": "2026-10-22"
+        },
+        {
+          "label": "Découverte ferroviaire / miniatures — Window on World Theme Park",
+          "url": "https://www.wow.com.tw/en/about/index.aspx",
+          "accessedAt": "2026-12-11"
         }
       ]
     },
@@ -2815,6 +2822,39 @@
           "failureMessage": null
         }
       }
+    },
+    {
+      "entryId": "TW-candidate-railway-hamasen-taiwan-railway-museum-20261211",
+      "name": "Hamasen Taiwan Railway Museum",
+      "entityKind": "Park",
+      "proposedEntityKind": "Park",
+      "category": "Parc de loisirs ferroviaire ou de miniatures",
+      "locality": "Yancheng, Kaohsiung",
+      "siteId": null,
+      "legacySiteIds": [],
+      "presence": "NotFound",
+      "presenceObservedAt": "2026-12-11",
+      "editorialStatus": "ToQualify",
+      "siteReviewStatusAtInventory": null,
+      "lifecycleAtInventory": null,
+      "sourceLifecycleSignal": "Maquettes et train miniature à passagers en billet combiné ; qualifier opérateurs et parent Pier-2",
+      "identityConfidence": "Découverte ciblée ; offre de loisirs documentée, aucune identité correspondante trouvée dans le registre national. Présence dans PDE et type final à contrôler.",
+      "possibleMatches": [],
+      "aliases": [
+        "Hamasen Railway Museum",
+        "哈瑪星台灣鐵道館"
+      ],
+      "assignedTo": null,
+      "lastDataIntegrationAt": null,
+      "integrationHistory": [],
+      "nextAction": "Rechercher nom, alias et coordonnées dans PARK_DATA_EDITOR, y compris fiches masquées. Confirmer périmètre Park (ou attraction autonome si une seule expérience indépendante), exploitant, billetterie et cycle de vie ; intégration complète avant toute publication.",
+      "sources": [
+        {
+          "label": "Découverte ferroviaire / miniatures — Hamasen Taiwan Railway Museum",
+          "url": "https://kaohsiung.funpass.app/tour/Kvwd?lang=en_US",
+          "accessedAt": "2026-12-11"
+        }
+      ]
     }
   ]
 }

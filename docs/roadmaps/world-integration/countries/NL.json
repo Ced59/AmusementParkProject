@@ -6,7 +6,7 @@
   "geographicScope": "Europe — périmètre national/territorial des sources",
   "geographicGroup": "Europe",
   "coverageStatus": "Pistes sourcées ; compléments locaux requis",
-  "sourceObservationCount": 150,
+  "sourceObservationCount": 152,
   "sourceFamilies": [
     "AmusementForce",
     "Brogent — projet constructeur",
@@ -16,7 +16,8 @@
     "RCDB — Mountain Coaster",
     "WAZA",
     "Wiegand — références constructeur",
-    "Wikipédia (découverte)"
+    "Wikipédia (découverte)",
+    "Découverte complémentaire — site officiel / tourisme"
   ],
   "rcdbCountryDirectory": "https://rcdb.com/r.htm?ot=3&ol=25963",
   "notes": [
@@ -25,7 +26,8 @@
     "NotRelevant est conservé avec son motif hérité ; ce classement ne suffit pas à exclure définitivement un vrai lieu. Les doublons legacy ne sont pas comptés deux fois.",
     "Couverture : Pistes sourcées ; compléments locaux requis. Un pays sans ligne n’est jamais déclaré terminé.",
     "Revue standalone du 22 octobre : 6 observations supplémentaires d’installations, avant dédoublonnage. Le constructeur ou RCDB ne prouve pas l’autonomie par rapport à un parc.",
-    "Recherche externe dédiée aux absences : 2 observations d’opérateurs et d’Aerophile, y compris références historiques. Comparer avec les fiches masquées ; qualifier le cycle de vie avant création."
+    "Recherche externe dédiée aux absences : 2 observations d’opérateurs et d’Aerophile, y compris références historiques. Comparer avec les fiches masquées ; qualifier le cycle de vie avant création.",
+    "Veille ferroviaire et miniatures du 2026-12-11 : 0 nouveaux candidats, 2 dossiers existants enrichis. Voir RAILWAY-MINIATURE-PARKS-20261211.md ; vérifier la présence PDE et le périmètre avant création."
   ],
   "entries": [
     {
@@ -1919,7 +1921,7 @@
       "assignedTo": null,
       "lastDataIntegrationAt": null,
       "integrationHistory": [],
-      "nextAction": "Relever la prochaine intégration réelle ; audit éditorial historique non recalculé lors de ce recensement.",
+      "nextAction": "Relever la prochaine intégration réelle ; audit éditorial historique non recalculé lors de ce recensement. Veille 2026-12-11 : Miniatures, train de parc, coaster et manèges. Confirmer l'offre et le périmètre avant intégration.",
       "sources": [
         {
           "label": "Relevé du site — méthode",
@@ -1940,6 +1942,11 @@
           "label": "Site officiel enregistré (à revérifier)",
           "url": "https://minimundi.nl/",
           "accessedAt": "2026-10-22"
+        },
+        {
+          "label": "Découverte ferroviaire / miniatures — Familiepretpark Mini Mundi",
+          "url": "https://minimundi.nl/attracties",
+          "accessedAt": "2026-12-11"
         }
       ],
       "countryCodeAtInventory": "NL",
@@ -3110,12 +3117,17 @@
       "assignedTo": null,
       "lastDataIntegrationAt": null,
       "integrationHistory": [],
-      "nextAction": "Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création.",
+      "nextAction": "Confirmer identité, adresse, cycle de vie et source officielle ; rechercher à nouveau noms, alias et coordonnées avant création. Veille 2026-12-11 : Réseau ferroviaire miniature, attractions et jeux participatifs. Confirmer l'offre et le périmètre avant intégration.",
       "sources": [
         {
           "label": "Wikipédia (découverte)",
           "url": "https://en.wikipedia.org/wiki/List_of_amusement_parks_in_Europe#Netherlands",
           "accessedAt": "2026-10-22"
+        },
+        {
+          "label": "Découverte ferroviaire / miniatures — Madurodam",
+          "url": "https://denhaag.com/nl/madurodam",
+          "accessedAt": "2026-12-11"
         }
       ]
     },
