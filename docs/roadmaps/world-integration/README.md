@@ -16,7 +16,7 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 
 | Type | Publiés¹ | Fiches masquées à intégrer | Candidats sans fiche |
 | --- | ---: | ---: | ---: |
-| Parcs | 324 | 1866 | 7554 |
+| Parcs | 325 | 1865 | 7554 |
 | Standalone | 490 | 1 | 103 |
 
 **Reprise standalone :** en plus des 103 candidates sans correspondance, **192 fiches Park masquées** et **20 fiches Park publiées** contiennent une piste standalone à requalifier ; **533 dossiers sans identifiant du site** demandent encore un rapprochement ou une décision sur leur rattachement à un parc. Les fiches Park sont des sous-ensembles des compteurs Park, les dossiers incertains un sous-ensemble des rapprochements : ne pas les additionner deux fois. **87 dossiers rattachés à un parc structuré** restent hors des créations standalone. [Vérification dédiée, sources et limites](STANDALONE-AUDIT.md).
@@ -77,11 +77,11 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 | [Slovaquie](countries/SK.md) | 0 | 8 | 5 | 21 | 36 |
 | [Slovénie](countries/SI.md) | 0 | 4 | 1 | 14 | 25 |
 | [Suède](countries/SE.md) | 0 | 21 | 12 | 39 | 111 |
-| [Suisse](countries/CH.md) | 1 | 25 | 14 | 31 | 108 |
+| [Suisse](countries/CH.md) | 2 | 24 | 14 | 31 | 108 |
 | [Svalbard et Jan Mayen](countries/SJ.md) | 0 | 0 | 0 | 0 | 0 |
 | [Tchéquie](countries/CZ.md) | 1 | 21 | 48 | 46 | 115 |
 | [Ukraine](countries/UA.md) | 1 | 33 | 1 | 42 | 72 |
-| **Total** | **226** | **766** | **672** | **1849** | **4610** |
+| **Total** | **227** | **765** | **672** | **1849** | **4610** |
 
 ### Attractions standalone et dossiers à trancher
 
@@ -141,7 +141,7 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 | [Ukraine](countries/UA.md) | 0 | 0 | 0 | 0 | 4 | 0 |
 | **Total** | **207** | **1** | **19** | **64** | **255** | **18** |
 
-Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **184**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
+Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **185**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
 
 - Allemagne : 47 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Autriche : 22 intégrations achevées et auditées, dont 0 fiches encore masquées.
@@ -168,7 +168,7 @@ Intégrations achevées avec preuve et audit enregistrés depuis la création du
 - Serbie : 1 intégration achevée et auditée, dont 0 fiches encore masquées.
 - Slovaquie : 3 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Suède : 2 intégrations achevées et auditées, dont 0 fiches encore masquées.
-- Suisse : 10 intégrations achevées et auditées, dont 0 fiches encore masquées.
+- Suisse : 11 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Tchéquie : 7 intégrations achevées et auditées, dont 0 fiches encore masquées.
 ### Pistes standalone à requalifier
 

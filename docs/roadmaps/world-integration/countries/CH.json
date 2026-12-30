@@ -717,9 +717,9 @@
       "locality": null,
       "siteId": "94c69bc1-a4bd-44f1-8790-db161c9a848b",
       "legacySiteIds": [],
-      "presence": "Hidden",
-      "presenceObservedAt": "2026-10-22",
-      "editorialStatus": "ToIntegrate",
+      "presence": "Published",
+      "presenceObservedAt": "2026-12-30T12:55:00Z",
+      "editorialStatus": "Integrated",
       "siteReviewStatusAtInventory": "ToReview",
       "lifecycleAtInventory": "Operating",
       "sourceLifecycleSignal": "Operating",
@@ -729,9 +729,20 @@
         "Connyland"
       ],
       "assignedTo": null,
-      "lastDataIntegrationAt": null,
-      "integrationHistory": [],
-      "nextAction": "Intégration éditoriale complète : la fiche masquée est une coquille, pas une intégration achevée.",
+      "lastDataIntegrationAt": "2026-12-30T12:25:11Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-95a40871-123c-45cc-acb5-587a0126ba47",
+          "appliedAt": "2026-12-30T12:25:11Z",
+          "outcome": "completed",
+          "entityKind": "Park",
+          "entityId": "94c69bc1-a4bd-44f1-8790-db161c9a848b",
+          "evidence": "PARK_DATA_EDITOR:apply:95a40871-123c-45cc-acb5-587a0126ba47",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/park-ch-conny-land-20261230/audit.json",
+          "summary": "Intégration complète appliquée : descriptions huit langues, horaires, tarifs, historique et article dolphinarium ; audit final 93/100 sans bloqueur ; publication du site et annonce Facebook réussies le 30 décembre 2026."
+        }
+      ],
+      "nextAction": "Conserver la ligne ; suivre séparément la publication et les prochaines mises à jour.",
       "sources": [
         {
           "label": "Relevé du site — méthode",
