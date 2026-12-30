@@ -141,7 +141,7 @@ Compléments datés du relevé : [créations standalone candidates](CREATIONS-ST
 | [Ukraine](countries/UA.md) | 0 | 0 | 0 | 0 | 4 | 0 |
 | **Total** | **207** | **1** | **19** | **64** | **255** | **18** |
 
-Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **185**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
+Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **186**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
 
 - Allemagne : 47 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Autriche : 22 intégrations achevées et auditées, dont 0 fiches encore masquées.
@@ -150,7 +150,7 @@ Intégrations achevées avec preuve et audit enregistrés depuis la création du
 - Espagne : 7 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Estonie : 2 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Finlande : 1 intégration achevée et auditée, dont 0 fiches encore masquées.
-- France : 15 intégrations achevées et auditées, dont 0 fiches encore masquées.
+- France : 16 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Gibraltar : 1 intégration achevée et auditée, dont 0 fiches encore masquées.
 - Hongrie : 5 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Islande : 1 intégration achevée et auditée, dont 0 fiches encore masquées.
@@ -387,10 +387,10 @@ Les deux colonnes de fiches Park sont des sous-ensembles des totaux Park ; la co
 | [Yémen](countries/YE.md) | 0 | 0 | 0 | 0 | 4 | 0 |
 | **Total** | **121** | **0** | **50** | **4** | **689** | **0** |
 
-Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **118**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
+Intégrations achevées avec preuve et audit enregistrés depuis la création du registre : **119**. Fiches créées depuis le relevé dont la visibilité reste à contrôler : **0**.
 
 - Cambodge : 2 intégrations achevées et auditées, dont 0 fiches encore masquées.
-- Chine : 8 intégrations achevées et auditées, dont 0 fiches encore masquées.
+- Chine : 9 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Corée du Sud : 11 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Émirats arabes unis : 6 intégrations achevées et auditées, dont 0 fiches encore masquées.
 - Inde : 2 intégrations achevées et auditées, dont 0 fiches encore masquées.

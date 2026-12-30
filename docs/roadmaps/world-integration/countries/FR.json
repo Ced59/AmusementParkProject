@@ -4983,7 +4983,7 @@
       ],
       "presence": "Published",
       "presenceObservedAt": "2026-10-22",
-      "editorialStatus": "PublishedDateUnknown",
+      "editorialStatus": "Integrated",
       "siteReviewStatusAtInventory": "Validated",
       "lifecycleAtInventory": "Operating",
       "sourceLifecycleSignal": "Operating",
@@ -4991,9 +4991,20 @@
       "possibleMatches": [],
       "aliases": [],
       "assignedTo": null,
-      "lastDataIntegrationAt": null,
-      "integrationHistory": [],
-      "nextAction": "Relever la prochaine intégration réelle ; audit éditorial historique non recalculé lors de ce recensement.",
+      "lastDataIntegrationAt": "2026-12-30T13:29:31Z",
+      "integrationHistory": [
+        {
+          "eventId": "apply-f214e307-f9d7-4585-8843-1f328a1961ac",
+          "appliedAt": "2026-12-30T13:29:31Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "9a7818e7-3539-4845-9957-ff7e97028497",
+          "evidence": "PARK_DATA_EDITOR:apply:f214e307-f9d7-4585-8843-1f328a1961ac",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-fr-clecy-gliss-20261230/audit.json",
+          "summary": "Enrichissement Clécy Gliss : subtype aligné sur le vocabulaire exploitant (« Rail luge », luge en monorail), offre tubing ajoutée aux tarifs (4 €, à partir de 90 cm accompagné), fermeture saisonnière consignée (règle datée 01/10→26/03 isClosed + textes de dates), conditions d'accès re-vérifiées contre le site officiel ; tarifs re-vérifiés le 30/12/2026."
+        }
+      ],
+      "nextAction": "Conserver la ligne ; suivre séparément la publication et les prochaines mises à jour.",
       "sources": [
         {
           "label": "Relevé du site — méthode",
@@ -5033,7 +5044,7 @@
             "sourceOpenedYear": "2006"
           }
         ],
-        "rationale": "Fiche StandaloneAttraction déjà présente ; conserver son identité et rapprocher les références de l’installation."
+        "rationale": "Type StandaloneAttraction confirmé par le reçu d’intégration apply-f214e307-f9d7-4585-8843-1f328a1961ac ; conserver les références de découverte."
       }
     },
     {

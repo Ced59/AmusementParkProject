@@ -18,8 +18,8 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 | À qualifier | 207 |
 | En cours | 11 |
 | Bloqué | 15 |
-| Intégration achevée | 15 |
-| Publié, date inconnue | 127 |
+| Intégration achevée | 16 |
+| Publié, date inconnue | 126 |
 | Hors périmètre enregistré | 101 |
 | Doublon conservé | 2 |
 

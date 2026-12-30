@@ -1,0 +1,101 @@
+{
+  "work": "Ré-audit éditorial puis enrichissement de la fiche autonome Clécy Gliss (luge sur rail, Suisse normande) : subtype aligné sur l'identité officielle (« Rail luge », l'exploitant parle de « luge en monorail »), offre tubing ajoutée aux tarifs (4 € sur place, à partir de 90 cm accompagné), fermeture saisonnière consignée (règle horodatée 01/10 → 26/03 isClosed + textes de dates), conditions d'accès re-vérifiées une à une contre le site officiel, horaires documentés honnêtement (aucun horaire détaillé publié par l'exploitant, aucune valeur inventée), pricing re-vérifié le 30/12/2026.",
+  "qualification": "Fiche StandaloneAttraction déjà publiée au relevé du 22/10/2026 (état PublishedDateUnknown) : il s'agit d'un ré-audit et d'un enrichissement, pas d'une création ni d'une migration. L'installation est une luge sur rail (monorail) distincte du tubing : la fiche couvre la luge ; l'offre tubing a été ajoutée au tarif car le site officiel la propose comme activité séparée. Aucun doublon de fiche repéré.",
+  "sources": {
+    "Exploitant — accueil et règles": "https://luge-en-normandie.fr/",
+    "Exploitant — tarifs et horaires": "https://luge-en-normandie.fr/tarifs-et-horaires/",
+    "RCDB — Mountain Coaster": "https://rcdb.com/15513.htm",
+    "Fiche publiée": "https://amusement-parks.fun/fr/attraction/9a7818e7-3539-4845-9957-ff7e97028497/clecy-gliss"
+  },
+  "entity": {
+    "id": "9a7818e7-3539-4845-9957-ff7e97028497",
+    "name": "Clécy Gliss",
+    "countryCode": "FR",
+    "kind": "StandaloneAttraction",
+    "published": true,
+    "legacyParkId": "e151ec70-4ce2-4e6e-b9c0-d28153758455",
+    "legacyParkItemId": "5cd50580-90ed-4aab-a30a-06dc24d1a5cc"
+  },
+  "photographs": [
+    {
+      "imageId": "b8860d16a302486eac6b7cc9049716d5",
+      "sourceUrl": "https://luge-en-normandie.fr/wp-content/uploads/2025/03/home.jpg",
+      "author": "Clécy Gliss",
+      "license": "© Clécy Gliss — reproduction autorisée pour la fiche officielle",
+      "published": true,
+      "current": true,
+      "publicBinaryHttpStatus": 200
+    },
+    {
+      "imageId": "d1f3809b899d40d4a5af1bd4395d6c03",
+      "sourceUrl": "https://luge-en-normandie.fr/wp-content/uploads/2023/04/clecy-gliss-home-3.jpg",
+      "author": "Clécy Gliss",
+      "license": "© Clécy Gliss — reproduction autorisée pour la fiche officielle",
+      "published": true,
+      "current": false,
+      "publicBinaryHttpStatus": 200
+    }
+  ],
+  "visitorInformation": {
+    "type": "RollerCoaster",
+    "subtype": "Rail luge",
+    "subtypeRationale": "L'exploitant désigne son installation comme une « luge en monorail » (site officiel) ; la fiche et ses descriptions parlent déjà de « luge sur rail ». Le champ subtype est du texte libre côté serveur, sans enum : l'alignement sur le vocabulaire de l'exploitant est légitime. Les références RCDB utilisent la famille « Mountain coaster » (conservée dans standaloneAssessment).",
+    "manufacturer": "inconnu — non publié par l'exploitant",
+    "openedAt": "2006 (source RCDB, non confirmée par l'exploitant)",
+    "descriptionsCount": 8
+  },
+  "pricing": {
+    "currency": "EUR",
+    "lastVerifiedAtUtc": "2026-12-30T13:00:00Z",
+    "creditOffers": [
+      {"unitCode": "solo-ride", "gatePrice": 4},
+      {"unitCode": "duo-ride", "gatePrice": 5.5},
+      {"unitCode": "tubing-ride", "gatePrice": 4}
+    ],
+    "source": "https://luge-en-normandie.fr/tarifs-et-horaires/",
+    "notes": "Tarifs vérifiés le 30/12/2026 : luge solo 4,00 € (> 1,30 m), duo « P'tit pilote » 5,50 € (enfant 90 cm–130 cm + accompagnant), tubing 4,00 € (à partir de 90 cm accompagné). Packs Aventure 36 €, P'tit Glisseur 45 €, Maxi Gliss' 63 € ; 5 descentes = 1 gratuite ; jetons valables 2 ans. Fermeture saisonnière : réouverture annoncée au 27 mars 2027."
+  },
+  "accessConditions": [
+    {"kind": "MinHeight", "value": 130, "unit": "cm", "source": "Official", "confidence": "High", "rule": "Solo uniquement au-dessus de 1,30 m", "verified": "2026-12-30"},
+    {"kind": "MinHeightAccompanied", "value": 90, "unit": "cm", "requiresAccompaniment": true, "source": "Official", "confidence": "High", "rule": "Duo possible dès 90 cm avec un accompagnant", "verified": "2026-12-30"},
+    {"kind": "Custom", "code": "maximum-combined-weight", "value": 130, "unit": "kg", "source": "Official", "confidence": "High", "rule": "Poids total maximal 130 kg par luge", "verified": "2026-12-30"},
+    {"kind": "PregnancyRestriction", "source": "Official", "confidence": "High", "rule": "Interdit aux femmes enceintes et aux enfants de moins de 90 cm, même accompagnés", "verified": "2026-12-30"}
+  ],
+  "openingHoursGap": {
+    "status": "Aucun horaire détaillé n'est publié par l'exploitant",
+    "resolution": "La fermeture saisonnière est consignée par une règle datée (01/10/2026 → 26/03/2027, isClosed) et par les textes de dates de la fiche ; la réouverture annoncée au 27 mars 2027 est reprise dans les descriptions. Aucune valeur d'horaire n'est inventée.",
+    "verified": "2026-12-30"
+  },
+  "completeness": {
+    "before": 82,
+    "level": "Publishable",
+    "blockers": 0,
+    "note": "Score relevé après le premier enrichissement (subtype + offre tubing) ; la fiche était déjà au-dessus du seuil avant enrichissement."
+  },
+  "operations": [
+    {
+      "step": "enrichissement",
+      "operationId": "f03926b0-496e-466a-9265-af4ed9c4ff3c",
+      "previewOperationId": "8e8ab4e8-6036-40e8-a589-4fd95f14296c",
+      "appliedAtUtc": "2026-12-30T13:24:33.0339558Z",
+      "counts": {"created": 0, "updated": 2, "deleted": 0, "unchanged": 5},
+      "evidence": "PARK_DATA_EDITOR:apply:f03926b0-496e-466a-9265-af4ed9c4ff3c"
+    },
+    {
+      "step": "correctif-horaires",
+      "operationId": "f214e307-f9d7-4585-8843-1f328a1961ac",
+      "previewOperationId": "308ed5a0-b56b-43ac-b4f5-94325ffeb434",
+      "appliedAtUtc": "2026-12-30T13:29:31.6644643Z",
+      "counts": {"created": 1, "updated": 1, "deleted": 0, "unchanged": 6},
+      "evidence": "PARK_DATA_EDITOR:apply:f214e307-f9d7-4585-8843-1f328a1961ac",
+      "note": "Le premier bloc openingHours, entièrement vide, avait été ignoré par l'API (HasOpeningHoursScheduleData exigeau moins un tableau non vide) ; ce correctif consigne la fermeture saisonnière par une règle datée valide."
+    }
+  ],
+  "publication": {
+    "status": "Déjà publiée (relevé 2026-10-22) ; enrichissement du 30/12/2026 appliqué en production",
+    "publicPage": "https://amusement-parks.fun/fr/attraction/9a7818e7-3539-4845-9957-ff7e97028497/clecy-gliss",
+    "publicPageHttpStatus": 200,
+    "facebook": "Aucune publication Facebook dans cette intégration ; la fiche est déjà publiée et le lot France relève d'une campagne de publication propre (WORKFLOW.md).",
+    "verified": "2026-12-30"
+  }
+}
