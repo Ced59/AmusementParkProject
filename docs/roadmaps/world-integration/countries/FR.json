@@ -36375,7 +36375,7 @@
       "legacySiteIds": [],
       "presence": "Hidden",
       "presenceObservedAt": "2026-10-22",
-      "editorialStatus": "ToIntegrate",
+      "editorialStatus": "Integrated",
       "siteReviewStatusAtInventory": "ToReview",
       "lifecycleAtInventory": "Operating",
       "sourceLifecycleSignal": "Operating",
@@ -36383,9 +36383,20 @@
       "possibleMatches": [],
       "aliases": [],
       "assignedTo": null,
-      "lastDataIntegrationAt": null,
-      "integrationHistory": [],
-      "nextAction": "Intégration éditoriale complète : la fiche masquée est une coquille, pas une intégration achevée.",
+      "lastDataIntegrationAt": "2026-12-31T11:16:44Z",
+      "integrationHistory": [
+        {
+          "eventId": "integrate-youpiland-20261231",
+          "appliedAt": "2026-12-31T11:16:44Z",
+          "outcome": "completed",
+          "entityKind": "Park",
+          "entityId": "578f9edc-e057-46d4-973c-0da3dc831364",
+          "evidence": "PARK_DATA_EDITOR:integrate:2bf6903f-00bb-4d65-9be2-a1db1235b934..f1160552-964e-4036-be13-f2387ceaf2c3;history-replay:e05a1b57-2765-482d-b7de-92eec2e87783;04c-repair:d223b032-e123-4972-b623-d34e0eb5c572..bd1e198e-0ade-4be9-87e6-03687a26cb09",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/park-fr-youpiland-20261231/audit.json",
+          "summary": "Intégration complète Youpiland (parc familial, Is-en-Brie) : fiche, 2 attractions (Brucomela Operating, Lilo & Stitch ClosedDefinitively 2025), descriptions en huit langues, 4 images publiées sans watermark, tarifs, 3 faits d'historique publiés (ouverture Brucomela 2021, ouverture Lilo & Stitch 2022, fermeture définitive 2025) ; réparation des doublons fantômes 04c ; mise en visibilité Validated + isVisible le 2026-12-31T11:16:44Z ; annonce Facebook automatique déjà publiée (pas de doublon) ; complétude 80/89 Publishable avec bloqueur media.logo-required ; idempotence et rendu anonyme vérifiés."
+        }
+      ],
+      "nextAction": "Conserver la ligne ; suivre séparément la publication et les prochaines mises à jour.",
       "sources": [
         {
           "label": "Relevé du site — méthode",
