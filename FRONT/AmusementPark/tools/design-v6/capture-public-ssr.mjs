@@ -947,10 +947,10 @@ try {
               const { x, y, width, height, bottom, right } = element.getBoundingClientRect();
               return { x, y, width, height, bottom, right };
             };
-            const aliases = Object.fromEntries(['--app-field','--app-map','--app-line','--app-line-weak','--app-on-accent','--app-surface-muted']
+            const aliases = Object.fromEntries(['--v2-surface-2','--v2-line','--v2-on-accent']
               .map(name => [name,bodyStyle.getPropertyValue(name).trim()]));
             const probe = document.createElement('span');
-            probe.style.color = 'var(--app-heading)';
+            probe.style.color = 'var(--v2-text)';
             document.body.append(probe);
             const headingColor = getComputedStyle(probe).color;
             probe.remove();
