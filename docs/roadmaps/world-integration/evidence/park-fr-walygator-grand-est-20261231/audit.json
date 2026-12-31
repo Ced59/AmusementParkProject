@@ -1,0 +1,34 @@
+{
+  "note": "Réconciliation du registre mondial pour Walygator Grand Est (parc, Maizières-lès-Metz, France) : la fiche existait déjà en production mais était enregistrée comme coquille masquée à intégrer. Constat du 2026-12-31 par export et audit de complétude du client éditorial : fiche complète (60 attractions, 55 images, horaires, tarifs, descriptions en huit langues), page publique en ligne sans noindex, zéro bloqueur de publication. Aucune opération Apply n'a été émise : seule la ligne du registre a été réconciliée (ToIntegrate/coquille => Integrated/Published). Les reçus bruts restent hors du dépôt.",
+  "parkId": "e3fd2dee-462d-4649-bd34-8e2d71d1d943",
+  "lifecycleVerification": {
+    "verifiedLifecycle": "Operating",
+    "source": "Fiche en production (statut Operating, review Validated, isVisible true) + site officiel + RCDB 4855."
+  },
+  "reconciliationEvidence": {
+    "obtainedAtUtc": "2026-12-31T14:20:00Z",
+    "exportFile": "wge-export.json (hors dépôt)",
+    "itemCount": 60,
+    "imageCount": 55,
+    "descriptions": "huit langues présentes",
+    "openingHours": true,
+    "pricing": true
+  },
+  "publicPageVerification": {
+    "url": "https://amusement-parks.fun/fr/park/e3fd2dee-462d-4649-bd34-8e2d71d1d943/walygator-grand-est",
+    "httpStatus": 200,
+    "noindex": false,
+    "checkedAt": "2026-12-31"
+  },
+  "finalAudit": {
+    "obtainedAtUtc": "2026-12-31T14:20:00Z",
+    "result": {
+      "completenessScore": 100,
+      "dataQualityLevel": "Excellent",
+      "applicableMaxPoints": 106,
+      "earnedPoints": 106,
+      "publicationBlockers": [],
+      "formulaicPublicTextIssue": null
+    }
+  }
+}

@@ -33162,9 +33162,9 @@
       "locality": null,
       "siteId": "7e00d9c1-1e8b-4593-8be3-2c876c71ad1b",
       "legacySiteIds": [],
-      "presence": "Hidden",
-      "presenceObservedAt": "2026-10-22",
-      "editorialStatus": "ToIntegrate",
+      "presence": "Published",
+      "presenceObservedAt": "2026-12-31",
+      "editorialStatus": "Integrated",
       "siteReviewStatusAtInventory": "ToProcessLater",
       "lifecycleAtInventory": "Operating",
       "sourceLifecycleSignal": "Operating",
@@ -33174,9 +33174,20 @@
         "Touro Parc"
       ],
       "assignedTo": null,
-      "lastDataIntegrationAt": null,
-      "integrationHistory": [],
-      "nextAction": "Intégration éditoriale complète : la fiche masquée est une coquille, pas une intégration achevée.",
+      "lastDataIntegrationAt": "2026-12-31T00:00:00Z",
+      "integrationHistory": [
+        {
+          "eventId": "reconcile-touroparc-20261231",
+          "appliedAt": "2026-12-31T00:00:00Z",
+          "outcome": "completed",
+          "entityKind": "Park",
+          "entityId": "7e00d9c1-1e8b-4593-8be3-2c876c71ad1b",
+          "evidence": "export:7e00d9c1-1e8b-4593-8be3-2c876c71ad1b",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/park-fr-touroparc-20261231/audit.json",
+          "summary": "Réconciliation registre : fiche Touroparc déjà présente et publiée sur le site (complétude 98/102 Excellent, 23 attractions, 21 images, horaires et tarifs disponibles). Page publique : https://amusement-parks.fun/fr/park/7e00d9c1-1e8b-4593-8be3-2c876c71ad1b/touroparc. Visibilité : True."
+        }
+      ],
+      "nextAction": "Conserver la ligne ; suivre séparément la publication et les prochaines mises à jour.",
       "sources": [
         {
           "label": "Relevé du site — méthode",
@@ -35584,9 +35595,9 @@
       "locality": null,
       "siteId": "e3fd2dee-462d-4649-bd34-8e2d71d1d943",
       "legacySiteIds": [],
-      "presence": "Hidden",
-      "presenceObservedAt": "2026-10-22",
-      "editorialStatus": "ToIntegrate",
+      "presence": "Published",
+      "presenceObservedAt": "2026-12-31",
+      "editorialStatus": "Integrated",
       "siteReviewStatusAtInventory": "ToReview",
       "lifecycleAtInventory": "Operating",
       "sourceLifecycleSignal": "Operating",
@@ -35594,9 +35605,20 @@
       "possibleMatches": [],
       "aliases": [],
       "assignedTo": null,
-      "lastDataIntegrationAt": null,
-      "integrationHistory": [],
-      "nextAction": "Intégration éditoriale complète : la fiche masquée est une coquille, pas une intégration achevée.",
+      "lastDataIntegrationAt": "2026-12-31T00:00:00Z",
+      "integrationHistory": [
+        {
+          "eventId": "reconcile-walygator-grand-est-20261231",
+          "appliedAt": "2026-12-31T00:00:00Z",
+          "outcome": "completed",
+          "entityKind": "Park",
+          "entityId": "e3fd2dee-462d-4649-bd34-8e2d71d1d943",
+          "evidence": "export:e3fd2dee-462d-4649-bd34-8e2d71d1d943",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/park-fr-walygator-grand-est-20261231/audit.json",
+          "summary": "Réconciliation registre : fiche Walygator Grand Est déjà présente et publiée sur le site (complétude 100/106 Excellent, 60 attractions, 55 images, horaires et tarifs disponibles). Page publique : https://amusement-parks.fun/fr/park/e3fd2dee-462d-4649-bd34-8e2d71d1d943/walygator-grand-est. Visibilité : True."
+        }
+      ],
+      "nextAction": "Conserver la ligne ; suivre séparément la publication et les prochaines mises à jour.",
       "sources": [
         {
           "label": "Relevé du site — méthode",
