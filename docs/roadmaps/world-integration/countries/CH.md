@@ -12,11 +12,11 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 
 | État éditorial | Nombre |
 | --- | ---: |
-| À intégrer | 25 |
+| À intégrer | 24 |
 | À qualifier | 43 |
 | En cours | 0 |
 | Bloqué | 0 |
-| Intégration achevée | 10 |
+| Intégration achevée | 11 |
 | Publié, date inconnue | 1 |
 | Hors périmètre enregistré | 14 |
 | Doublon conservé | 1 |
@@ -25,7 +25,7 @@ Couverture : **Pistes sourcées ; compléments locaux requis**. Observations ext
 
 Pays proposé par rapprochement pour **0** fiches du site sans code pays au relevé ; **0** code(s) déjà renseigné(s) corrigé(s) sur source. Confirmation à effectuer avant modification de production.
 
-Parcs : **1 publiés**, **25 masqués à intégrer**, **14 masqués NotRelevant à réexaminer**, **31 candidats sans fiche**.
+Parcs : **2 publiés**, **24 masqués à intégrer**, **14 masqués NotRelevant à réexaminer**, **31 candidats sans fiche**.
 
 Standalone : **10 publiées**, **0 masquées**, **0 candidates sans fiche**. Autres dossiers : **0 types à décider**, **12 rapprochements incertains**, **0 anciens parcs liés à une standalone**.
 
@@ -49,7 +49,7 @@ Chaque candidat passe par une qualification avant création. Le type proposé ne
 | CH-park-73b59b2a-78e1-427d-900e-84946b617aeb | Belli’s Mini-Freizeitpark | Roggwil | Park | Published | Publié, date inconnue | Inconnue — non inventée | — | Relever la prochaine intégration réelle ; audit éditorial historique non recalculé lors de ce recensement. Signal source : Operating. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) · [RCDB](https://rcdb.com/21751.htm) · [Site officiel enregistré (à revérifier)](https://mini-freizeitpark.ch/) |
 | CH-park-85e3e3ad-b2a4-4f0f-bc7d-1b5e1cc7827b | Bosco Gurin | — | Park | Hidden | À intégrer | Inconnue — non inventée | — | Installation fixe documentée ; identité exacte, appartenance à un vrai parc ou autonomie encore à résoudre. Ne pas compter comme création standalone certaine. Fiche Park existante : vérifier une migration vers StandaloneAttraction plutôt que créer un doublon. Rechercher noms, adresse et coordonnées dans Park et StandaloneAttraction via le client officiel avant toute décision. Qualification standalone : ParentToResolve. Installation fixe documentée ; identité exacte, appartenance à un vrai parc ou autonomie encore à résoudre. Ne pas compter comme création standalone certaine. Installations référencées : Slittovia. Signal source : Operating. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) · [RCDB](https://rcdb.com/16282.htm) · [RCDB — Mountain Coaster](https://rcdb.com/16283.htm) |
 | CH-park-bdbc5476-f640-478f-8881-35480976692e | Charles Tissot | — | Park | Hidden | Hors périmètre enregistré | Inconnue — non inventée | — | Classement NotRelevant hérité ; vérifier une preuve de lieu fixe avant toute réouverture. Les exploitants forains ne sont pas des parcs. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) |
-| CH-park-94c69bc1-a4bd-44f1-8790-db161c9a848b | Conny-Land | — | Park | Hidden | À intégrer | Inconnue — non inventée | — | Intégration éditoriale complète : la fiche masquée est une coquille, pas une intégration achevée. Signal source : Operating. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) · [RCDB](https://rcdb.com/5951.htm) · [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_amusement_parks_in_Europe#Switzerland) |
+| CH-park-94c69bc1-a4bd-44f1-8790-db161c9a848b | Conny-Land | — | Park | Published | Intégration achevée | 2026-12-30T12:25:11Z | — | Conserver la ligne ; suivre séparément la publication et les prochaines mises à jour. Signal source : Operating. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) · [RCDB](https://rcdb.com/5951.htm) · [Wikipédia (découverte)](https://en.wikipedia.org/wiki/List_of_amusement_parks_in_Europe#Switzerland) |
 | CH-park-c95d4338-590d-4df6-811b-832337031e9a | Disentis | — | Park | Hidden | À intégrer | Inconnue — non inventée | — | Installation fixe documentée ; identité exacte, appartenance à un vrai parc ou autonomie encore à résoudre. Ne pas compter comme création standalone certaine. Fiche Park existante : vérifier une migration vers StandaloneAttraction plutôt que créer un doublon. Rechercher noms, adresse et coordonnées dans Park et StandaloneAttraction via le client officiel avant toute décision. Qualification standalone : ParentToResolve. Installation fixe documentée ; identité exacte, appartenance à un vrai parc ou autonomie encore à résoudre. Ne pas compter comme création standalone certaine. Installations référencées : Catrina Rodelbahn ; Disentis. Signal source : Operating. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) · [RCDB](https://rcdb.com/22389.htm) · [RCDB — Mountain Coaster](https://rcdb.com/22390.htm) · [Wiegand — références constructeur](https://www.wiegandslide.com/en/products/alpine-coaster/references.html?wgrls=216#location-id-2201) |
 | CH-park-b4b51580-1f29-443c-8f17-4ff7b056192a | Edy Meier | — | Park | Hidden | Hors périmètre enregistré | Inconnue — non inventée | — | Classement NotRelevant hérité ; vérifier une preuve de lieu fixe avant toute réouverture. Les exploitants forains ne sont pas des parcs. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) |
 | CH-park-718aa73b-3953-4427-9760-e0d03e979946 | Ella Dössegger & Karl Moser | — | Park | Hidden | Hors périmètre enregistré | Inconnue — non inventée | — | Classement NotRelevant hérité ; vérifier une preuve de lieu fixe avant toute réouverture. Les exploitants forains ne sont pas des parcs. [Relevé du site — méthode](https://github.com/Ced59/AmusementParkProject/blob/master/docs/roadmaps/world-integration/METHODOLOGY.md) |

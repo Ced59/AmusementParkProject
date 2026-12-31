@@ -16,9 +16,9 @@ Source de vérité : le fichier JSON du même pays. Ne jamais supprimer une entr
 | --- | ---: |
 | À intégrer | 201 |
 | À qualifier | 1605 |
-| En cours | 1 |
+| En cours | 0 |
 | Bloqué | 0 |
-| Intégration achevée | 8 |
+| Intégration achevée | 9 |
 | Publié, date inconnue | 4 |
 | Hors périmètre enregistré | 1 |
 | Doublon conservé | 0 |

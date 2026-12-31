@@ -1,0 +1,53 @@
+{
+  "note": "Preuve consolidée de la finalisation du dossier Conny-Land (audit de complétude sans bloqueur, publication du site et annonce Facebook réussie). Les reçus bruts du client éditorial (identifiants d’opération, horodatages UTC) sont consignés ici ; les fichiers eux-mêmes restent hors du dépôt, conformément aux règles du registre.",
+  "parkId": "94c69bc1-a4bd-44f1-8790-db161c9a848b",
+  "finalAudit": {
+    "obtainedAtUtc": "2026-12-30",
+    "result": {
+      "completenessScore": 93,
+      "dataQualityLevel": "Good",
+      "applicableMaxPoints": 88,
+      "earnedPoints": 82,
+      "publicationBlockers": [],
+      "formulaicPublicTextIssue": null
+    }
+  },
+  "publication": {
+    "images": {
+      "operationId": "872c295e-da5a-440a-93ba-1355ae72e4c1",
+      "appliedAtUtc": "2026-12-30T11:47:47.9503489Z",
+      "counts": {
+        "updated": 14,
+        "errors": 0
+      }
+    },
+    "park": {
+      "operationId": "03635da3-3499-47d7-8ea9-181c1eb00453",
+      "appliedAtUtc": "2026-12-30T11:49:09.7708841Z",
+      "counts": {
+        "updated": 1,
+        "errors": 0
+      }
+    },
+    "historyArticle": {
+      "operationId": "c03d3962-55b0-4809-83e4-0a13acc8f8e8",
+      "appliedAtUtc": "2026-12-30T12:06:48.9312415Z",
+      "counts": {
+        "updated": 2,
+        "errors": 0
+      }
+    }
+  },
+  "facebook": {
+    "publicationId": "ef60bde37c904ab6a1067b8135f9c38d",
+    "status": "Published",
+    "publishedAtUtc": "2026-12-30T12:11:02.5164614Z",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122133053781424431",
+    "note": "Annonce Facebook réussie : le client officiel a renvoyé Published avec son lien. Ne pas republier."
+  },
+  "lastDataCorrection": {
+    "operationId": "95a40871-123c-45cc-acb5-587a0126ba47",
+    "appliedAtUtc": "2026-12-30T12:25:11.7393495Z",
+    "summary": "Correction de la coquille néerlandaise de la description (het dressuurprogramma) ; dernier Apply réel."
+  }
+}

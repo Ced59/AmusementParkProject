@@ -1,0 +1,33 @@
+{
+  "note": "Réconciliation du registre mondial pour Touroparc (parc, Romanèche-Thorins, France) : la fiche existait déjà en production mais était enregistrée comme coquille masquée à intégrer. Constat du 2026-12-31 par export et audit de complétude du client éditorial : fiche complète (23 attractions, 21 images, horaires, tarifs, descriptions en huit langues), page publique en ligne, zéro bloqueur de publication. Aucune opération Apply n'a été émise : seule la ligne du registre a été réconciliée (ToIntegrate/coquille => Integrated/Published). Les reçus bruts restent hors du dépôt.",
+  "parkId": "7e00d9c1-1e8b-4593-8be3-2c876c71ad1b",
+  "lifecycleVerification": {
+    "verifiedLifecycle": "Operating",
+    "source": "Fiche en production (statut Operating) + site officiel touroparc.com + RCDB 5718."
+  },
+  "reconciliationEvidence": {
+    "obtainedAtUtc": "2026-12-31T14:23:00Z",
+    "exportFile": "shell-7e00d9c1-1e8b-4593-8be3-2c876c71ad1b.json (hors dépôt)",
+    "itemCount": 23,
+    "imageCount": 21,
+    "descriptions": "huit langues présentes, description française 1833 caractères",
+    "openingHours": true,
+    "pricing": true
+  },
+  "publicPageVerification": {
+    "url": "https://amusement-parks.fun/fr/park/7e00d9c1-1e8b-4593-8be3-2c876c71ad1b/touroparc",
+    "httpStatus": 200,
+    "checkedAt": "2026-12-31"
+  },
+  "finalAudit": {
+    "obtainedAtUtc": "2026-12-31T14:23:00Z",
+    "result": {
+      "completenessScore": 98,
+      "dataQualityLevel": "Excellent",
+      "applicableMaxPoints": 102,
+      "earnedPoints": 100,
+      "publicationBlockers": [],
+      "formulaicPublicTextIssue": null
+    }
+  }
+}

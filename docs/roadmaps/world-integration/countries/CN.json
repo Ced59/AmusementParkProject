@@ -18358,7 +18358,7 @@
       "legacySiteIds": [],
       "presence": "Published",
       "presenceObservedAt": "2026-11-15T10:02:50.5302483Z",
-      "editorialStatus": "InProgress",
+      "editorialStatus": "Integrated",
       "siteReviewStatusAtInventory": null,
       "lifecycleAtInventory": null,
       "sourceLifecycleSignal": "RCDB classe la Sliding Car comme opérationnelle ; la page touristique officielle de Beijing distingue la luge du billet de la Grande Muraille.",
@@ -18370,7 +18370,7 @@
         "八达岭长城滑车"
       ],
       "assignedTo": null,
-      "lastDataIntegrationAt": "2026-11-15T10:05:59.396Z",
+      "lastDataIntegrationAt": "2026-12-30T13:48:15Z",
       "integrationHistory": [
         {
           "eventId": "apply-919ea4ec-e4e7-4719-a1f7-7de779610718",
@@ -18431,9 +18431,29 @@
           "evidence": "PARK_DATA_EDITOR:apply:9dd0be7f-21fa-4d58-be4c-222ddbc9bd59",
           "auditEvidence": null,
           "summary": "Correction du tutoiement sur la description française de visite."
+        },
+        {
+          "eventId": "apply-64866244-e7d6-4787-bc85-edd0389059e1",
+          "appliedAt": "2026-12-30T12:55:56Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "34654c76-67a7-4d58-8156-95296c5a6ec4",
+          "evidence": "PARK_DATA_EDITOR:apply:64866244-e7d6-4787-bc85-edd0389059e1",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-cn-badaling-20261230/audit.json",
+          "summary": "Enrichissement Badaling Sliding Car : tarifs 60/30 CNY vérifiés contre le guide officiel du tourisme de Beijing (article 4JVuaiIYLAk, 20/09/2024), restriction d'âge consignée (Custom, VerifiedSecondary/High), 8 descriptions localisées ; complétude 65 Partial → 78 Publishable."
+        },
+        {
+          "eventId": "apply-7890bb03-5cd7-45c3-9b56-92a1badcb528",
+          "appliedAt": "2026-12-30T13:48:15Z",
+          "outcome": "completed",
+          "entityKind": "StandaloneAttraction",
+          "entityId": "34654c76-67a7-4d58-8156-95296c5a6ec4",
+          "evidence": "PARK_DATA_EDITOR:apply:7890bb03-5cd7-45c3-9b56-92a1badcb528",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/standalone-cn-badaling-20261230/audit.json",
+          "summary": "Correctif des artefacts de langue sur les pages publiques Badaling : note FR (caractère 购 résiduel), note NL (torgids→toergids, simple→enkele rit), note PL (fragment français→polonais), conditions ES (Restracción→Restricción, 2 offres) ; revérifié sur les 8 pages publiques."
         }
       ],
-      "nextAction": "Conserver cette ligne comme intégration partielle. Obtenir auprès de l’exploitant vérifié les tarifs, horaires et restrictions d’accès en vigueur, mettre à jour la fiche, puis passer un audit de complétude avant de la déclarer achevée. Les anciennes valeurs non datées ou simplement indicatives ne doivent pas être reprises. Annonce Facebook déjà publiée : ne pas la dupliquer.",
+      "nextAction": "Conserver la ligne ; suivre séparément la publication et les prochaines mises à jour.",
       "sources": [
         {
           "label": "RCDB",
@@ -18481,7 +18501,7 @@
             "sourceOpenedYear": "2005"
           }
         ],
-        "rationale": "La Sliding Car est une installation fixe à billetterie distincte au sein du site patrimonial de Badaling ; elle dispose désormais d’une fiche autonome publique mais de données visiteurs encore partielles."
+        "rationale": "Type StandaloneAttraction confirmé par le reçu d’intégration apply-7890bb03-5cd7-45c3-9b56-92a1badcb528 ; conserver les références de découverte."
       }
     },
     {

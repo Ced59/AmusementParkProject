@@ -1,0 +1,125 @@
+{
+  "entryId": "CN-candidate-82d7ed26191682",
+  "entityKind": "StandaloneAttraction",
+  "entityId": "34654c76-67a7-4d58-8156-95296c5a6ec4",
+  "name": "Badaling Sliding Car",
+  "countryCode": "CN",
+  "auditAtUtc": "2026-12-30T13:50:00Z",
+  "editorialStatus": "Integrated",
+  "siteUrl": "https://amusement-parks.fun/fr/attraction/34654c76-67a7-4d58-8156-95296c5a6ec4/badaling-sliding-car",
+  "siteLocalesHttp200": [
+    "fr",
+    "en",
+    "de",
+    "nl",
+    "it",
+    "es",
+    "pl",
+    "pt"
+  ],
+  "work": "Ré-audit éditorial puis enrichissement de la fiche autonome Badaling Sliding Car (Great Wall, Beijing) : tarifs re-vérifiés le 30/12/2026 contre l'article du guide officiel du tourisme de Beijing (visitbeijing.com.cn, article daté du 20/09/2024) et saisis en production (aller-retour 60 CNY, aller simple 30 CNY, vente sur place), restriction d'âge consignée comme condition d'accès Custom vérifiée source secondaire (sourceConfidence High), 8 descriptions réécrites et localisées, puis correctif des artefacts de langue détectés sur les pages publiques (note FR portant un caractère chinois résiduel « 购 », note NL avec « torgids » au lieu de « toergids » et « simple » au lieu de « enkele rit », note PL contenant un fragment français, conditions ES avec « Restracción » au lieu de « Restricción »).",
+  "qualification": "Fiche StandaloneAttraction déjà publiée (relevé 2026-11-15) : il s'agit d'un ré-audit et d'un enrichissement, pas d'une création ni d'une migration. L'installation est une luge sur rail couverte (« Sliding Car ») distincte du billet de la Grande Muraille ; le tarif de la muraille n'est jamais intégré comme tarif de l'attraction.",
+  "sources": {
+    "Guide officiel du tourisme de Beijing — article tarifs et restrictions": "https://www.visitbeijing.com.cn/article/4JVuaiIYLAk",
+    "Visite Beijing — page attraction": "https://s.visitbeijing.com.cn/attraction/101406",
+    "RCDB": "https://rcdb.com/22804.htm",
+    "Fiche publiée": "https://amusement-parks.fun/fr/attraction/34654c76-67a7-4d58-8156-95296c5a6ec4/badaling-sliding-car"
+  },
+  "visitorInformation": {
+    "type": "RollerCoaster",
+    "subtype": "Mountain coaster",
+    "subtypeRationale": "L'installation est répertoriée par RCDB dans la famille « Mountain coaster » ; aucune désignation d'exploitant plus fine n'est publiée. La fiche et ses descriptions parlent de luge sur rail couverte.",
+    "manufacturer": "inconnu — non publié",
+    "openedAt": "non publié",
+    "descriptionsCount": 8
+  },
+  "photographs": [
+    {
+      "imageId": "385f767023b1415aa3341e5aae4c5f59",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Great_Wall,_Badaling_(9863402973).jpg",
+      "creator": "Gary Todd",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "isCurrent": true,
+      "binaryHttpStatus": 200
+    },
+    {
+      "imageId": "620215283e654cbc952cc4238451abaf",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:View_at_Great_Wall_of_China_at_Badaling_04.jpg",
+      "creator": "Dquai",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "isCurrent": false,
+      "binaryHttpStatus": 200
+    }
+  ],
+  "photoCount": 2,
+  "pricing": {
+    "currency": "CNY",
+    "lastVerifiedAtUtc": "2026-12-30T12:41:00Z",
+    "source": "https://www.visitbeijing.com.cn/article/4JVuaiIYLAk",
+    "offers": [
+      {"code": "round-trip", "gatePrice": 60, "audienceCategory": "visitor"},
+      {"code": "one-way", "gatePrice": 30, "audienceCategory": "visitor"}
+    ],
+    "notes": "Tarifs vérifiés le 30/12/2026 d'après l'article du 20/09/2024 du guide officiel du tourisme de Beijing : aller-retour 60 CNY par personne, aller simple 30 CNY, billets vendus sur place. Aucune vente en ligne publiée. Les horaires en vigueur ne sont pas publiés en ligne (aucune valeur d'horaire inventée)."
+  },
+  "accessConditions": [
+    {
+      "kind": "Custom",
+      "customTypeKey": "age-restriction",
+      "source": "VerifiedSecondary",
+      "sourceConfidence": "High",
+      "sourceUrl": "https://www.visitbeijing.com.cn/article/4JVuaiIYLAk",
+      "rule": "Les personnes âgées et les jeunes enfants ne peuvent pas emprunter la luge (restriction d'âge sans valeur numérique publiée).",
+      "verified": "2026-12-30"
+    }
+  ],
+  "openingHoursAssessment": "Aucun horaire détaillé de l'attraction n'est publié par une source officielle ; les horaires d'entrée de la Grande Muraille ne sont pas traités comme horaires de l'attraction. Aucune valeur inventée.",
+  "languageArtifactsCorrection": {
+    "status": "Corrigés et revérifiés sur les pages publiques le 30/12/2026",
+    "detail": "Note FR : caractère chinois résiduel « 购 » supprimé ; note NL : « torgids » → « toergids » et « simple 30 CNY » → « enkele rit 30 CNY » ; note PL : fragment français « (article daté du 20 septembre 2024) » remplacé par « (artykuł z 20 września 2024 roku) » ; conditions ES (2 offres) : « Restracción » → « Restricción ». La condition IT « Restrizione » était correctement orthographiée et n'a pas été modifiée.",
+    "verified": "2026-12-30"
+  },
+  "completeness": {
+    "before": 65,
+    "beforeLevel": "Partial",
+    "after": 78,
+    "afterLevel": "Publishable",
+    "earnedPoints": 56,
+    "applicableMaxPoints": 72,
+    "publicationBlockers": []
+  },
+  "operations": [
+    {
+      "step": "enrichissement (pricing + description + restriction d'âge)",
+      "operationId": "64866244-e7d6-4787-bc85-edd0389059e1",
+      "previewOperationId": "7690c69a-881d-4a13-96a9-ffc08d4743d2",
+      "appliedAtUtc": "2026-12-30T12:55:56.5753044Z",
+      "counts": {"created": 1, "updated": 1, "deleted": 0, "unchanged": 2},
+      "evidence": "PARK_DATA_EDITOR:apply:64866244-e7d6-4787-bc85-edd0389059e1"
+    },
+    {
+      "step": "correctif-langue (notes FR/NL/PL + conditions ES)",
+      "operationId": "7890bb03-5cd7-45c3-9b56-92a1badcb528",
+      "previewOperationId": "2998bdee-c891-4a4d-8168-3354184ea1c1",
+      "appliedAtUtc": "2026-12-30T13:48:15.6872203Z",
+      "counts": {"created": 0, "updated": 1, "deleted": 0, "unchanged": 1},
+      "evidence": "PARK_DATA_EDITOR:apply:7890bb03-5cd7-45c3-9b56-92a1badcb528",
+      "note": "Correctif des artefacts de langue constatés sur les pages publiques après l'enrichissement ; les deux offres d'entrée ont été renvoyées intégralement (sémantique de remplacement complet du pricing)."
+    }
+  ],
+  "publication": {
+    "status": "Déjà publiée (relevé 2026-11-15) ; enrichissement et correctif du 30/12/2026 appliqués en production",
+    "publicPage": "https://amusement-parks.fun/fr/attraction/34654c76-67a7-4d58-8156-95296c5a6ec4/badaling-sliding-car",
+    "publicPageHttpStatus": 200,
+    "facebook": {
+      "status": "Published",
+      "postUrl": "https://www.facebook.com/1285475681307050/posts/122127437475424431",
+      "publishedAtUtc": "2026-11-15T10:03:54.5159489Z",
+      "note": "Annonce Facebook déjà publiée en novembre : ne pas dupliquer."
+    },
+    "verified": "2026-12-30"
+  },
+  "lastDataIntegrationAt": "2026-12-30T13:48:15.6872203Z"
+}
