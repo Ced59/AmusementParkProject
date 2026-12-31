@@ -30,14 +30,14 @@
     gap: 0.35rem;
     min-width: 0;
     padding: 1rem;
-    border: 1px solid var(--app-border);
-    border-radius: var(--radius-lg);
+    border: 1px solid var(--v2-line);
+    border-radius: var(--v2-radius-lg);
     background: rgba(255, 255, 255, 0.045);
   }
 
   span,
   small {
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     font-weight: 800;
     overflow-wrap: anywhere;
   }
@@ -51,7 +51,7 @@
   }
 
   strong {
-    color: var(--app-heading);
+    color: var(--v2-text);
     font-size: clamp(1.65rem, 4vw, 2.35rem);
     line-height: 1;
   }
@@ -63,7 +63,7 @@
   max-width: 100%;
   gap: 0.9rem;
   margin-bottom: 1.2rem;
-  border-bottom: 1px solid var(--app-border);
+  border-bottom: 1px solid var(--v2-line);
   padding-bottom: 1.2rem;
 
   header,
@@ -79,13 +79,13 @@
   }
 
   h3 {
-    color: var(--app-heading);
+    color: var(--v2-text);
     font-size: 1.35rem;
   }
 
   p {
     margin-top: 0.3rem;
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
   }
 }
 
@@ -105,14 +105,14 @@
 }
 
 .admin-park-fit-data-quality-action-error {
-  border: 1px solid var(--app-danger);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--v2-cat-rose-ink);
+  border-radius: var(--v2-radius-md);
   padding: 0.8rem;
-  color: var(--app-danger);
+  color: var(--v2-cat-rose-ink);
 }
 
 .admin-park-fit-data-quality-park__reports {
-  color: var(--app-warning);
+  color: var(--v2-warning-ink);
   font-weight: 850;
 }
 
@@ -121,7 +121,7 @@
   max-width: 100%;
 
   summary {
-    color: var(--app-heading);
+    color: var(--v2-text);
     font-weight: 850;
     cursor: pointer;
   }
@@ -142,7 +142,7 @@
 
   span {
     display: block;
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     font-size: 0.8rem;
   }
 }
@@ -161,8 +161,8 @@
   min-width: 0;
   max-width: 100%;
   padding: 1rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
   background: rgba(255, 255, 255, 0.035);
 
   > header {
@@ -183,13 +183,13 @@
     }
 
     h3 {
-      color: var(--app-heading);
+      color: var(--v2-text);
       font-size: 1.12rem;
     }
 
     p {
       margin-top: 0.3rem;
-      color: var(--app-text-muted);
+      color: var(--v2-text-muted);
       font-size: 0.86rem;
     }
 
@@ -210,7 +210,7 @@
   min-width: 0;
 
   strong {
-    color: var(--app-heading);
+    color: var(--v2-text);
     white-space: nowrap;
   }
 }
@@ -220,14 +220,14 @@
   height: 0.7rem;
   overflow: hidden;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--app-border) 75%, transparent);
+  background: color-mix(in srgb, var(--v2-line) 75%, transparent);
 
   span {
     display: block;
     max-width: 100%;
     height: 100%;
     border-radius: inherit;
-    background: var(--app-primary);
+    background: var(--v2-coral);
   }
 }
 
@@ -241,8 +241,8 @@
   div {
     min-width: 0;
     padding: 0.7rem;
-    border-radius: var(--radius-md);
-    background: color-mix(in srgb, var(--app-surface) 86%, transparent);
+    border-radius: var(--v2-radius-md);
+    background: color-mix(in srgb, var(--v2-surface) 86%, transparent);
   }
 
   dt,
@@ -252,7 +252,7 @@
   }
 
   dt {
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     font-size: 0.7rem;
     font-weight: 800;
     text-transform: uppercase;
@@ -261,7 +261,7 @@
 
   dd {
     margin-top: 0.25rem;
-    color: var(--app-heading);
+    color: var(--v2-text);
     font-weight: 800;
   }
 }
@@ -275,10 +275,10 @@
   span {
     max-width: 100%;
     padding: 0.35rem 0.55rem;
-    border: 1px solid color-mix(in srgb, var(--app-warning) 40%, var(--app-border));
+    border: 1px solid color-mix(in srgb, var(--v2-warning-ink) 40%, var(--v2-line));
     border-radius: 999px;
-    color: var(--app-text);
-    background: color-mix(in srgb, var(--app-warning) 8%, transparent);
+    color: var(--v2-text);
+    background: color-mix(in srgb, var(--v2-warning-ink) 8%, transparent);
     font-size: 0.75rem;
     font-weight: 800;
     overflow-wrap: anywhere;
@@ -288,11 +288,11 @@
 .admin-park-fit-data-quality-samples {
   min-width: 0;
   padding: 0.75rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
 
   summary {
-    color: var(--app-heading);
+    color: var(--v2-text);
     font-weight: 850;
     cursor: pointer;
     overflow-wrap: anywhere;
@@ -315,14 +315,14 @@
   }
 
   a {
-    color: var(--app-primary);
+    color: var(--v2-coral);
     font-weight: 850;
   }
 
   span {
     display: block;
     margin-top: 0.2rem;
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     font-size: 0.78rem;
   }
 }
@@ -343,7 +343,7 @@
 
   span {
     min-width: 0;
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     font-weight: 800;
     text-align: center;
     overflow-wrap: anywhere;
@@ -352,7 +352,7 @@
 
 .admin-park-fit-data-quality-empty {
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   text-align: center;
 }
 

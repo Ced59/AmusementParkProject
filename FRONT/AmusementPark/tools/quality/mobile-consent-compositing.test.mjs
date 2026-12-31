@@ -14,10 +14,10 @@ test('mobile consent keeps a readable opaque panel without backdrop filtering', 
   const mobilePanel = mobile.match(/\.app-cookie-consent__inner\s*\{([^}]+)\}/)[1];
   assert.doesNotMatch(desktopPanel, /backdrop-filter:/);
   assert.match(desktopPanel, /pointer-events: auto;/);
-  assert.match(desktopPanel, /background: var\(--app-surface\);/);
+  assert.match(desktopPanel, /background: var\(--v2-surface\);/);
   assert.doesNotMatch(mobilePanel, /backdrop-filter:/);
   assert.doesNotMatch(mobilePanel, /linear-gradient/);
-  assert.match(mobilePanel, /background: var\(--app-surface\);/);
+  assert.match(mobilePanel, /background: var\(--v2-surface\);/);
   assert.match(mobilePanel, /grid-template-columns: 1fr;/);
   assert.doesNotMatch(mobile, /(?:display|visibility|content-visibility|opacity):\s*(?:none|hidden|0)\s*;/);
   assert.match(mobile, /bottom: calc\(var\(--bottom-nav-height\) \+ 0\.9rem\);/);

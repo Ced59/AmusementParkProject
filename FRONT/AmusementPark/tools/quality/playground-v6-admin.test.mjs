@@ -42,7 +42,7 @@ const parkEditor = read('src/app/features/admin/parks/pages/admin-parks/admin-pa
 
 test('historical admin controls use the existing themed cyan instead of the old fixed accent', () => {
   const styles = read('src/app/features/admin/history/pages/admin-history/admin-history.component.scss');
-  assert.match(styles, /accent-color:\s*var\(--c-sky\)/);
+  assert.match(styles, /accent-color:\s*var\(--v2-cat-sky\)/);
   assert.doesNotMatch(styles, /accent-color:\s*#38c5f5/);
 });
 
@@ -144,9 +144,9 @@ test('standalone row selection has a named native keyboard alternative while ret
   assert.match(html, /type="checkbox" \[attr.aria-label\]="row.name"/);
   assert.doesNotMatch(html, /<tr[^>]+role="button"/);
   const scss = read('src/app/features/admin/standalone-attractions/pages/admin-standalone-attractions/admin-standalone-attractions.component.scss');
-  assert.ok(!/rgba\(56, 197, 245|rgba\(255, 90, 31|color: var\(--c-sky\)|color: var\(--c-orange\)/.test(scss), 'standalone surfaces and small text must use the themed semantic palette');
-  assert.ok(scss.includes('background: var(--app-field)'));
-  assert.ok(scss.includes('outline: 2px solid var(--text)'));
+  assert.ok(!/rgba\(56, 197, 245|rgba\(255, 90, 31|color: var\(--v2-cat-sky\)|color: var\(--v2-cat-orange\)/.test(scss), 'standalone surfaces and small text must use the themed semantic palette');
+  assert.ok(scss.includes('background: var(--v2-surface-2)'));
+  assert.ok(scss.includes('outline: 2px solid var(--v2-text)'));
 });
 
 test('every specialist administration domain remains represented', () => {
@@ -174,7 +174,7 @@ test('every specialist administration domain remains represented', () => {
 });
 
 test('admin surfaces use the dense flat Playground system at desktop and mobile widths', () => {
-  assert.match(adminStyles, /--admin-panel-bg:\s*var\(--app-surface\)/);
+  assert.match(adminStyles, /--admin-panel-bg:\s*var\(--v2-surface\)/);
   assert.match(adminStyles, /\.admin-data-table[\s\S]*?data-label/);
   assert.match(adminStyles, /@media \(max-width:\s*760px\)/);
   assert.match(adminStyles, /grid-template-columns:\s*minmax\(7rem, 36%\) minmax\(0, 1fr\)/);

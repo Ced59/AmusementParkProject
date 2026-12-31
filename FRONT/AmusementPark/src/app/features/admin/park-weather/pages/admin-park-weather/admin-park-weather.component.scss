@@ -28,10 +28,10 @@
 .admin-park-weather__run,
 .admin-park-weather__failures,
 .admin-park-weather__empty {
-  border: 1px solid var(--app-border, rgba(255, 210, 140, 0.16));
+  border: 1px solid var(--v2-line, rgba(255, 210, 140, 0.16));
   border-radius: var(--admin-radius, 0.5rem);
   background: rgba(255, 210, 140, 0.035);
-  color: var(--app-text, #f7efe2);
+  color: var(--v2-text, #f7efe2);
 }
 
 .admin-weather-stat-card {
@@ -55,12 +55,12 @@
 .admin-park-weather__run dt,
 .admin-park-weather__failures p,
 .admin-weather-failures-table__muted {
-  color: var(--app-text-muted, #c9bca7);
+  color: var(--v2-text-muted, #c9bca7);
 }
 
 .admin-weather-stat-card strong {
-  color: var(--app-heading, #fff7ea);
-  font-family: var(--font-heading, inherit);
+  color: var(--v2-text, #fff7ea);
+  font-family: var(--v2-font-display, inherit);
   font-size: 2rem;
   line-height: 1;
 }
@@ -81,7 +81,7 @@
 
 .admin-park-weather__run h3,
 .admin-park-weather__failures h3 {
-  color: var(--app-heading, #fff7ea);
+  color: var(--v2-text, #fff7ea);
 }
 
 .admin-park-weather__run dl {
@@ -93,7 +93,7 @@
 
 .admin-park-weather__run dd {
   margin: 0.2rem 0 0;
-  color: var(--app-heading, #fff7ea);
+  color: var(--v2-text, #fff7ea);
   font-weight: 700;
 }
 
@@ -120,7 +120,7 @@
 }
 
 .admin-park-weather__empty i {
-  color: var(--c-sky, #38c5f5);
+  color: var(--v2-cat-sky, #38c5f5);
   font-size: 2rem;
 }
 

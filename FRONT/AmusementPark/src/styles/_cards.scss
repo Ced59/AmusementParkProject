@@ -2,10 +2,10 @@
 .public-feature-card,
 .public-shell-card,
 .public-stat-card {
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface);
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
 }
 
 .app-card--interactive,
@@ -20,8 +20,8 @@ a.public-feature-card {
 .app-card--interactive:hover,
 .public-feature-card[href]:hover,
 a.public-feature-card:hover {
-  border-color: var(--app-border-stronger);
-  box-shadow: var(--shadow-card);
+  border-color: var(--v2-line);
+  box-shadow: var(--v2-shadow-card);
 }
 
 .public-stat-grid,
@@ -37,14 +37,14 @@ a.public-feature-card:hover {
 
 .public-stat-card--accent,
 .app-stat-card--accent {
-  border-top: 3px solid var(--c-orange);
-  background: var(--app-surface);
+  border-top: 3px solid var(--v2-cat-orange);
+  background: var(--v2-surface);
 }
 
 .public-stat-card__label,
 .app-stat-card__label {
   display: block;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.78rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -55,8 +55,8 @@ a.public-feature-card:hover {
 .app-stat-card__value {
   display: block;
   margin-top: 0.45rem;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1.25rem, 4vw, 2rem);
   font-weight: 900;
   letter-spacing: 0;
@@ -66,7 +66,7 @@ a.public-feature-card:hover {
 .app-stat-card__hint {
   display: block;
   margin-top: 0.3rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.88rem;
 }
 
@@ -88,7 +88,7 @@ a.public-feature-card:hover {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.8rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -98,8 +98,8 @@ a.public-feature-card:hover {
 .public-feature-card__title,
 .app-info-card__title {
   margin: 0.8rem 0 0.35rem;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: 1.1rem;
   letter-spacing: 0;
 }
@@ -107,34 +107,34 @@ a.public-feature-card:hover {
 .public-feature-card__text,
 .app-info-card__text {
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.6;
 }
 
 
 .app-stat-card--lime {
-  border-top: 3px solid var(--c-lime);
-  background: var(--app-surface);
+  border-top: 3px solid var(--v2-cat-lime);
+  background: var(--v2-surface);
 }
 
 .app-stat-card--sky {
-  border-top: 3px solid var(--c-sky);
-  background: var(--app-surface);
+  border-top: 3px solid var(--v2-cat-sky);
+  background: var(--v2-surface);
 }
 
 .app-stat-card--rose {
-  border-top: 3px solid var(--c-rose);
-  background: var(--app-surface);
+  border-top: 3px solid var(--v2-cat-rose);
+  background: var(--v2-surface);
 }
 
 .app-stat-card--gold {
-  border-top: 3px solid var(--c-gold);
-  background: var(--app-surface);
+  border-top: 3px solid var(--v2-cat-gold);
+  background: var(--v2-surface);
 }
 
 .app-stat-card--purple {
-  border-top: 3px solid var(--c-purple);
-  background: var(--app-surface);
+  border-top: 3px solid var(--v2-cat-purple);
+  background: var(--v2-surface);
 }
 
 /* M05 shared card components. Keep card structure here so feature components stay layout-only. */
@@ -146,10 +146,10 @@ a.public-feature-card:hover {
   display: grid;
   overflow: hidden;
   height: 100%;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface);
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
   transition:
     border-color var(--transition),
     box-shadow var(--transition),
@@ -160,8 +160,8 @@ a.public-feature-card:hover {
 .ui-item-card:hover,
 .ui-result-card:hover,
 .ui-info-card:hover {
-  border-color: var(--app-border-stronger);
-  box-shadow: var(--shadow-card);
+  border-color: var(--v2-line);
+  box-shadow: var(--v2-shadow-card);
 }
 
 .ui-park-card {
@@ -174,7 +174,7 @@ a.public-feature-card:hover {
   min-height: 12rem;
   place-items: center;
   overflow: hidden;
-  background: var(--app-logo-surface);
+  background: var(--logo-matte);
 }
 
 .ui-park-card__visual::after {
@@ -182,7 +182,7 @@ a.public-feature-card:hover {
 }
 
 .ui-park-card__visual--placeholder {
-  background: var(--app-map);
+  background: var(--v2-surface-2);
 }
 
 .ui-park-card__badges,
@@ -239,7 +239,7 @@ a.public-feature-card:hover {
 
 .ui-park-card__eyebrow {
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.78rem;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -251,8 +251,8 @@ a.public-feature-card:hover {
 .ui-result-card__title,
 .ui-info-card__title {
   margin: 0;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1.15rem, 2.3vw, 1.45rem);
   font-weight: 900;
   line-height: 1.12;
@@ -265,7 +265,7 @@ a.public-feature-card:hover {
 .ui-info-card__text,
 .ui-item-card__subtitle {
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.62;
 }
 
@@ -287,15 +287,15 @@ a.public-feature-card:hover {
   display: grid;
   gap: 0.15rem;
   padding: 0.75rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-sm);
-  background: var(--app-surface-2);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-sm);
+  background: var(--v2-surface-2);
 }
 
 .ui-park-card__label,
 .ui-info-card__metric span,
 .app-distance-panel__metric span {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.72rem;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -305,17 +305,17 @@ a.public-feature-card:hover {
 .ui-park-card__detail strong,
 .ui-info-card__metric strong,
 .app-distance-panel__metric strong {
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-weight: 900;
 }
 
 .ui-park-card__detail--distance {
-  border-color: var(--app-border);
-  background: var(--app-surface-2);
+  border-color: var(--v2-line);
+  background: var(--v2-surface-2);
 }
 
 .ui-park-card__detail--distance strong {
-  color: var(--app-heading);
+  color: var(--v2-text);
 }
 
 .ui-park-card__footer,
@@ -364,7 +364,7 @@ a.public-feature-card:hover {
   display: grid;
   gap: 0.85rem;
   padding: 1rem;
-  background: var(--app-surface-2);
+  background: var(--v2-surface-2);
 }
 
 .ui-item-card__icon {
@@ -372,10 +372,10 @@ a.public-feature-card:hover {
   width: 3.2rem;
   height: 3.2rem;
   place-items: center;
-  border-radius: var(--radius-sm);
-  background: var(--app-primary);
-  color: var(--app-on-accent);
-  box-shadow: var(--shadow-soft-orange);
+  border-radius: var(--v2-radius-sm);
+  background: var(--v2-coral);
+  color: var(--v2-on-accent);
+  box-shadow: none;
   font-size: 1.35rem;
 }
 
@@ -390,10 +390,10 @@ a.public-feature-card:hover {
   align-items: center;
   min-height: 1.8rem;
   padding: 0.28rem 0.65rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-pill);
-  color: var(--app-text-muted);
-  background: var(--app-surface-2);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-pill);
+  color: var(--v2-text-muted);
+  background: var(--v2-surface-2);
   font-size: 0.78rem;
   font-weight: 800;
 }
@@ -411,35 +411,35 @@ a.public-feature-card:hover {
   height: 3.15rem;
   flex: 0 0 auto;
   place-items: center;
-  border-radius: var(--radius-md);
-  color: var(--app-primary);
-  background: color-mix(in srgb, var(--c-orange) 12%, var(--app-surface));
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-coral);
+  background: color-mix(in srgb, var(--v2-cat-orange) 12%, var(--v2-surface));
   font-size: 1.25rem;
 }
 
 .ui-result-card[data-tone="sky"] .ui-result-card__icon {
-  color: var(--c-sky);
-  background: color-mix(in srgb, var(--c-sky) 12%, var(--app-surface));
+  color: var(--v2-cat-sky);
+  background: color-mix(in srgb, var(--v2-cat-sky) 12%, var(--v2-surface));
 }
 
 .ui-result-card[data-tone="gold"] .ui-result-card__icon {
-  color: var(--c-gold);
-  background: color-mix(in srgb, var(--c-gold) 12%, var(--app-surface));
+  color: var(--v2-cat-gold);
+  background: color-mix(in srgb, var(--v2-cat-gold) 12%, var(--v2-surface));
 }
 
 .ui-result-card[data-tone="purple"] .ui-result-card__icon {
-  color: var(--c-purple);
-  background: color-mix(in srgb, var(--c-purple) 12%, var(--app-surface));
+  color: var(--v2-cat-purple);
+  background: color-mix(in srgb, var(--v2-cat-purple) 12%, var(--v2-surface));
 }
 
 .ui-result-card[data-tone="lime"] .ui-result-card__icon {
-  color: var(--c-lime);
-  background: color-mix(in srgb, var(--c-lime) 12%, var(--app-surface));
+  color: var(--v2-cat-lime);
+  background: color-mix(in srgb, var(--v2-cat-lime) 12%, var(--v2-surface));
 }
 
 .ui-result-card[data-tone="rose"] .ui-result-card__icon {
-  color: var(--c-rose);
-  background: color-mix(in srgb, var(--c-rose) 12%, var(--app-surface));
+  color: var(--v2-cat-rose);
+  background: color-mix(in srgb, var(--v2-cat-rose) 12%, var(--v2-surface));
 }
 
 .ui-result-card__main {
@@ -480,18 +480,18 @@ a.public-feature-card:hover {
 }
 
 .ui-result-card__description :where(strong, b) {
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-weight: 900;
 }
 
 .ui-result-card__description :where(em, i) {
-  color: var(--app-text);
+  color: var(--v2-text);
 }
 
 .ui-result-card__description :where(blockquote) {
   padding-left: 0.75rem;
   border-left: 2px solid rgba(255, 90, 31, 0.32);
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .ui-result-card__description :where(ul, ol) {
@@ -501,8 +501,8 @@ a.public-feature-card:hover {
 .ui-result-card__description :where(code) {
   padding: 0.05rem 0.3rem;
   border: 1px solid rgba(196, 255, 39, 0.14);
-  border-radius: var(--radius-xs);
-  color: var(--c-lime);
+  border-radius: var(--v2-radius-sm);
+  color: var(--v2-cat-lime);
   background: rgba(196, 255, 39, 0.07);
   font-size: 0.9em;
 }
@@ -548,8 +548,8 @@ a.public-feature-card:hover {
 }
 
 .ui-search-result-card {
-  --search-result-accent: var(--c-orange);
-  --search-result-soft: color-mix(in srgb, var(--c-orange) 12%, var(--app-surface));
+  --search-result-accent: var(--v2-cat-orange);
+  --search-result-soft: color-mix(in srgb, var(--v2-cat-orange) 12%, var(--v2-surface));
 
   position: relative;
   display: grid;
@@ -557,11 +557,11 @@ a.public-feature-card:hover {
   gap: 1rem 1.1rem;
   align-items: start;
   padding: 1.05rem 1.15rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  color: var(--text);
-  background: var(--app-surface);
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-text);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
   transition: border-color var(--transition), box-shadow var(--transition);
 }
 
@@ -570,39 +570,39 @@ a.public-feature-card:hover {
   position: absolute;
   inset: 0 auto 0 0;
   width: 3px;
-  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  border-radius: var(--v2-radius-md) 0 0 var(--v2-radius-md);
   background: var(--search-result-accent);
   opacity: 0.9;
 }
 
 .ui-search-result-card:hover {
-  border-color: color-mix(in srgb, var(--search-result-accent) 36%, var(--border-3));
-  box-shadow: var(--shadow-card);
+  border-color: color-mix(in srgb, var(--search-result-accent) 36%, var(--v2-line));
+  box-shadow: var(--v2-shadow-card);
 }
 
 .ui-search-result-card--sky {
-  --search-result-accent: var(--c-sky);
-  --search-result-soft: color-mix(in srgb, var(--c-sky) 12%, var(--app-surface));
+  --search-result-accent: var(--v2-cat-sky);
+  --search-result-soft: color-mix(in srgb, var(--v2-cat-sky) 12%, var(--v2-surface));
 }
 
 .ui-search-result-card--gold {
-  --search-result-accent: var(--c-gold);
-  --search-result-soft: color-mix(in srgb, var(--c-gold) 12%, var(--app-surface));
+  --search-result-accent: var(--v2-cat-gold);
+  --search-result-soft: color-mix(in srgb, var(--v2-cat-gold) 12%, var(--v2-surface));
 }
 
 .ui-search-result-card--purple {
-  --search-result-accent: var(--c-purple);
-  --search-result-soft: color-mix(in srgb, var(--c-purple) 12%, var(--app-surface));
+  --search-result-accent: var(--v2-cat-purple);
+  --search-result-soft: color-mix(in srgb, var(--v2-cat-purple) 12%, var(--v2-surface));
 }
 
 .ui-search-result-card--lime {
-  --search-result-accent: var(--c-lime);
-  --search-result-soft: color-mix(in srgb, var(--c-lime) 12%, var(--app-surface));
+  --search-result-accent: var(--v2-cat-lime);
+  --search-result-soft: color-mix(in srgb, var(--v2-cat-lime) 12%, var(--v2-surface));
 }
 
 .ui-search-result-card--rose {
-  --search-result-accent: var(--c-rose);
-  --search-result-soft: color-mix(in srgb, var(--c-rose) 12%, var(--app-surface));
+  --search-result-accent: var(--v2-cat-rose);
+  --search-result-soft: color-mix(in srgb, var(--v2-cat-rose) 12%, var(--v2-surface));
 }
 
 .ui-search-result-card__visual {
@@ -612,8 +612,8 @@ a.public-feature-card:hover {
   place-items: center;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--search-result-accent) 18%, transparent);
-  border-radius: var(--radius-md);
-  background: var(--app-surface-2);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
 }
 
 .ui-search-result-card__icon,
@@ -632,7 +632,7 @@ a.public-feature-card:hover {
   height: 100%;
   object-fit: contain;
   padding: 0.36rem;
-  background: var(--app-logo-surface);
+  background: var(--logo-matte);
 }
 
 .ui-search-result-card__content {
@@ -651,8 +651,8 @@ a.public-feature-card:hover {
   margin: 0;
   display: -webkit-box;
   overflow: hidden;
-  color: var(--heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: 1.02rem;
   font-weight: 800;
   line-height: 1.22;
@@ -666,7 +666,7 @@ a.public-feature-card:hover {
   flex-wrap: wrap;
   gap: 0.35rem;
   margin: 0;
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.79rem;
   font-weight: 650;
   line-height: 1.45;
@@ -680,7 +680,7 @@ a.public-feature-card:hover {
 
 .ui-search-result-card__meta span + span::before {
   content: "·";
-  color: var(--text-faint);
+  color: var(--v2-text-muted);
   font-weight: 900;
 }
 
@@ -688,7 +688,7 @@ a.public-feature-card:hover {
   display: -webkit-box;
   max-height: 4.35rem;
   overflow: hidden;
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.9rem;
   font-weight: 560;
   line-height: 1.48;
@@ -709,12 +709,12 @@ a.public-feature-card:hover {
 }
 
 .ui-search-result-card__description :where(strong, b) {
-  color: var(--text);
+  color: var(--v2-text);
   font-weight: 760;
 }
 
 .ui-search-result-card__description :where(em, i) {
-  color: var(--text);
+  color: var(--v2-text);
 }
 
 .ui-search-result-card__actions {
@@ -732,7 +732,7 @@ a.public-feature-card:hover {
   min-height: 1.8rem;
   padding: 0.33rem 0.75rem;
   border: 1px solid color-mix(in srgb, var(--search-result-accent) 18%, transparent);
-  border-radius: var(--radius-pill);
+  border-radius: var(--v2-radius-pill);
   color: var(--search-result-accent);
   background: var(--search-result-soft);
   font-size: 0.74rem;
@@ -767,11 +767,11 @@ a.public-feature-card:hover {
 
 /* M06 Home featured parks. Mirrors the MVP mockup park card while staying data-driven. */
 .ui-featured-park-card {
-  --featured-park-accent: var(--c-orange);
-  --featured-park-accent-2: var(--c-gold);
-  --featured-park-soft: color-mix(in srgb, var(--c-orange) 14%, var(--app-surface));
-  --featured-park-logo-bg: var(--app-logo-surface);
-  --featured-park-button-color: var(--c-orange);
+  --featured-park-accent: var(--v2-cat-orange);
+  --featured-park-accent-2: var(--v2-cat-gold);
+  --featured-park-soft: color-mix(in srgb, var(--v2-cat-orange) 14%, var(--v2-surface));
+  --featured-park-logo-bg: var(--logo-matte);
+  --featured-park-button-color: var(--v2-cat-orange);
 
   position: relative;
   display: flex;
@@ -779,17 +779,17 @@ a.public-feature-card:hover {
   min-height: 27.5rem;
   overflow: hidden;
   flex-direction: column;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  color: var(--text);
-  background: var(--app-surface);
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-text);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
   transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .ui-featured-park-card:hover {
-  border-color: color-mix(in srgb, var(--featured-park-accent) 32%, var(--border-3));
-  box-shadow: var(--shadow-card);
+  border-color: color-mix(in srgb, var(--featured-park-accent) 32%, var(--v2-line));
+  box-shadow: var(--v2-shadow-card);
 }
 
 .ui-featured-park-card::before {
@@ -802,17 +802,17 @@ a.public-feature-card:hover {
 }
 
 .ui-featured-park-card[data-tone="sky"] {
-  --featured-park-accent: var(--c-sky);
-  --featured-park-accent-2: var(--c-lime);
-  --featured-park-soft: color-mix(in srgb, var(--c-sky) 14%, var(--app-surface));
-  --featured-park-button-color: var(--c-sky);
+  --featured-park-accent: var(--v2-cat-sky);
+  --featured-park-accent-2: var(--v2-cat-lime);
+  --featured-park-soft: color-mix(in srgb, var(--v2-cat-sky) 14%, var(--v2-surface));
+  --featured-park-button-color: var(--v2-cat-sky);
 }
 
 .ui-featured-park-card[data-tone="purple"] {
-  --featured-park-accent: var(--c-purple);
-  --featured-park-accent-2: var(--c-rose);
-  --featured-park-soft: color-mix(in srgb, var(--c-purple) 14%, var(--app-surface));
-  --featured-park-button-color: var(--c-purple);
+  --featured-park-accent: var(--v2-cat-purple);
+  --featured-park-accent-2: var(--v2-cat-rose);
+  --featured-park-soft: color-mix(in srgb, var(--v2-cat-purple) 14%, var(--v2-surface));
+  --featured-park-button-color: var(--v2-cat-purple);
 }
 
 .ui-featured-park-card__visual {
@@ -821,7 +821,7 @@ a.public-feature-card:hover {
   min-height: 11.25rem;
   place-items: center;
   overflow: hidden;
-  background: color-mix(in srgb, var(--featured-park-accent) 12%, var(--app-map));
+  background: color-mix(in srgb, var(--featured-park-accent) 12%, var(--v2-surface-2));
 }
 
 .ui-featured-park-card__visual-bg {
@@ -863,7 +863,7 @@ body.light-mode .ui-featured-park-card__visual-bg {
   height: 5rem;
   place-items: center;
   overflow: hidden;
-  border-radius: var(--radius-sm);
+  border-radius: var(--v2-radius-sm);
   color: var(--featured-park-accent);
   background: var(--featured-park-logo-bg);
   font-size: 2rem;
@@ -902,21 +902,21 @@ body.light-mode .ui-featured-park-card__visual-bg {
   gap: 0.4rem;
   align-items: center;
   margin: 0;
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.8rem;
   font-weight: 700;
   line-height: 1.35;
 }
 
 .ui-featured-park-card__location i {
-  color: var(--c-rose);
+  color: var(--v2-cat-rose);
   font-size: 0.82rem;
 }
 
 .ui-featured-park-card__name {
   margin: 0;
-  color: var(--heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1.24rem, 2.15vw, 1.55rem);
   font-weight: 900;
   letter-spacing: 0;
@@ -927,7 +927,7 @@ body.light-mode .ui-featured-park-card__visual-bg {
   display: -webkit-box;
   margin: 0;
   overflow: hidden;
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.88rem;
   line-height: 1.65;
   -webkit-box-orient: vertical;
@@ -952,14 +952,14 @@ body.light-mode .ui-featured-park-card__visual-bg {
 .ui-featured-park-card__cta.app-button,
 .ui-featured-park-card__cta.btn {
   border-color: transparent;
-  color: var(--app-on-accent);
+  color: var(--v2-on-accent);
   background: var(--featured-park-button-color);
   box-shadow: none;
 }
 
 .ui-featured-park-card[data-tone="purple"] .ui-featured-park-card__cta.app-button,
 .ui-featured-park-card[data-tone="purple"] .ui-featured-park-card__cta.btn {
-  color: var(--app-on-purple);
+  color: var(--v2-on-cat);
 }
 
 .ui-featured-park-card__sponsored-badge {
@@ -967,7 +967,7 @@ body.light-mode .ui-featured-park-card__visual-bg {
   gap: 0.35rem;
   align-items: center;
   margin-left: auto;
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.78rem;
   font-weight: 800;
   line-height: 1;
@@ -1014,14 +1014,14 @@ body.light-mode .ui-featured-park-card__visual-bg {
 .home-hero-card__image-placeholder {
   min-height: 10rem;
   border-radius: 0;
-  color: var(--app-text-muted);
-  background: var(--app-map);
+  color: var(--v2-text-muted);
+  background: var(--v2-surface-2);
 }
 
 @media (max-width: 680px) {
   .ui-featured-park-card {
     min-height: 26rem;
-    border-radius: var(--radius-md);
+    border-radius: var(--v2-radius-md);
   }
 
   .ui-featured-park-card__visual {

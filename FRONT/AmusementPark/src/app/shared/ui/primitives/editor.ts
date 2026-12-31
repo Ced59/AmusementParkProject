@@ -73,7 +73,7 @@ export type ManagedImagePreviewResolver = (imageId: string) => string | null;
     .p-editor-managed-image-input { display: none; }
     .p-editor-upload-status {
       align-items: center;
-      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      background: color-mix(in srgb, var(--v2-surface) 92%, transparent);
       bottom: .6rem;
       display: flex;
       font-size: .82rem;
@@ -86,9 +86,9 @@ export type ManagedImagePreviewResolver = (imageId: string) => string | null;
     }
     .p-editor-upload-status::before {
       animation: p-editor-spin .8s linear infinite;
-      border: 2px solid color-mix(in srgb, var(--c-sky) 30%, transparent);
+      border: 2px solid color-mix(in srgb, var(--v2-cat-sky) 30%, transparent);
       border-radius: 50%;
-      border-top-color: var(--c-sky);
+      border-top-color: var(--v2-cat-sky);
       content: '';
       height: .8rem;
       width: .8rem;

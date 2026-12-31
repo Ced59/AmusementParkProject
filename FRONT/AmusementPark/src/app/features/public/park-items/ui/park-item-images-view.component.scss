@@ -63,12 +63,12 @@
   justify-items: center;
   gap: 0.7rem;
   text-align: center;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .park-item-images-empty i {
   font-size: 2.5rem;
-  color: var(--app-accent-cyan);
+  color: var(--v2-cat-sky-ink);
 }
 
 .park-item-images-empty h2,
@@ -77,8 +77,8 @@
 }
 
 .park-item-images-empty h2 {
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
 }
 
 .park-item-images-empty p {

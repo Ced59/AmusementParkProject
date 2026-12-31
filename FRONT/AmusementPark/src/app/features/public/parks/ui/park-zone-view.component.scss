@@ -13,7 +13,7 @@
 .zone-hero {
   grid-template-columns: minmax(0, 1fr);
   align-items: end;
-  border-top: 4px solid var(--app-primary);
+  border-top: 4px solid var(--v2-coral);
 }
 
 .zone-hero__content,
@@ -24,7 +24,7 @@
 
 .zone-hero__media {
   overflow: hidden;
-  border-radius: var(--radius-sm);
+  border-radius: var(--v2-radius-sm);
 }
 
 .zone-hero__media img {
@@ -36,8 +36,8 @@
 
 .zone-hero h1 {
   margin: 0;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(2.4rem, 6vw, 4.6rem);
   line-height: 1.06;
   letter-spacing: 0;
@@ -46,7 +46,7 @@
 .zone-hero__description {
   max-width: 76ch;
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.74;
 }
 
@@ -83,8 +83,8 @@
 .zone-map__header h2,
 .zone-items__header h2 {
   margin: 0.55rem 0 0;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1.45rem, 3vw, 2.15rem);
   line-height: 1.05;
   letter-spacing: 0;
@@ -93,7 +93,7 @@
 :host ::ng-deep .zone-map .leaflet-map-container {
   height: clamp(22rem, 38vw, 31rem);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--v2-radius-md);
   box-shadow: none;
 }
 

@@ -62,10 +62,10 @@ describe('ParkLifecycleNoticeComponent', () => {
   it('uses the centralized semantic theme tokens for contrast', () => {
     const styles: string = readComponentStyles();
 
-    expect(styles).toContain('var(--app-surface)');
-    expect(styles).toContain('var(--app-text)');
-    expect(styles).toContain('var(--app-text-muted)');
-    expect(styles).toContain('var(--app-warning)');
+    expect(styles).toContain('var(--v2-surface)');
+    expect(styles).toContain('var(--v2-text)');
+    expect(styles).toContain('var(--v2-text-muted)');
+    expect(styles).toContain('var(--v2-warning-ink)');
     expect(styles).not.toContain('--surface-card');
     expect(styles).not.toContain('--text-color-secondary');
   });

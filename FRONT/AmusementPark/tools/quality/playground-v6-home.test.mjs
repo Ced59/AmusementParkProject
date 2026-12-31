@@ -242,8 +242,8 @@ test('featured, latest and sharing blocks keep their deferred production composi
 
 test('the Playground home uses the editorial split without decorative effects', () => {
   assert.match(styles, /grid-template-columns:\s*minmax\(0, 1\.08fr\) minmax\(0, 0\.92fr\)/);
-  assert.match(styles, /\.home-hero__spotlight[\s\S]*?border-left:\s*3px solid var\(--app-heading\)/);
-  assert.match(styles, /\.home-hero-card--1[\s\S]*?border-top:\s*5px solid var\(--c-orange\)/);
+  assert.match(styles, /\.home-hero__spotlight[\s\S]*?border-left:\s*3px solid var\(--v2-text\)/);
+  assert.match(styles, /\.home-hero-card--1[\s\S]*?border-top:\s*5px solid var\(--v2-cat-orange\)/);
   assert.match(styles, /@media \(max-width:\s*960px\)[\s\S]*?grid-template-columns:\s*1fr/);
   assert.match(styles, /@media \(max-width:\s*680px\)/);
   assert.equal(styles.match(/linear-gradient\(/g)?.length, 3, 'hero photo readability gradients and the mobile photo fade mask');
@@ -259,7 +259,7 @@ test('the home title and primary image use the supplied V6 dimensions rather tha
   assert.match(styles, /gap:\s*clamp\(18px, 3vw, 38px\)/);
   assert.match(styles, /\.home-hero-card--1 \.home-hero-card__media\s*\{[^}]*height:\s*205px/);
   assert.match(styles, /font-size:\s*clamp\(38px, 9vw, 53px\)/);
-  assert.match(styles, /\.home-hero__title-line--outline\s*\{[^}]*color:\s*var\(--app-heading\);[^}]*-webkit-text-stroke:\s*0/);
+  assert.match(styles, /\.home-hero__title-line--outline\s*\{[^}]*color:\s*var\(--v2-text\);[^}]*-webkit-text-stroke:\s*0/);
   assert.doesNotMatch(accessibilityStyles, /\.home-hero__title-line--outline/,
     'a higher-specificity light theme override must not restore the V5 orange outline on mobile');
 });

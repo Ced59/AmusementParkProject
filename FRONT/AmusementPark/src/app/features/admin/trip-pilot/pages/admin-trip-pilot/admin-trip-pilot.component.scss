@@ -39,8 +39,8 @@
 .trip-pilot__health,
 .trip-pilot__activity {
   padding: 1rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
   background: rgba(255, 255, 255, .04);
 }
 
@@ -53,12 +53,12 @@
 .trip-pilot__kpis span,
 .trip-pilot__activity span,
 .trip-pilot__generated {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   overflow-wrap: anywhere;
 }
 
 .trip-pilot__kpis strong {
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: clamp(1.35rem, 3vw, 1.9rem);
 }
 
@@ -66,26 +66,26 @@
   display: flex;
   margin-top: 1rem;
   gap: .75rem;
-  border-color: color-mix(in srgb, var(--app-success) 45%, var(--app-border));
+  border-color: color-mix(in srgb, var(--v2-success-ink) 45%, var(--v2-line));
 }
 
 .trip-pilot__health > i {
-  color: var(--app-success);
+  color: var(--v2-success-ink);
   font-size: 1.35rem;
 }
 
 .trip-pilot__health--warning {
-  border-color: color-mix(in srgb, var(--app-warning) 45%, var(--app-border));
+  border-color: color-mix(in srgb, var(--v2-warning-ink) 45%, var(--v2-line));
 }
 
 .trip-pilot__health--warning > i {
-  color: var(--app-warning);
+  color: var(--v2-warning-ink);
 }
 
 .trip-pilot__health p,
 .trip-pilot__activity > div > p {
   margin-top: .3rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .trip-pilot__activity {
@@ -119,7 +119,7 @@
   display: block;
   width: var(--bar-width);
   height: 100%;
-  background: var(--c-sky);
+  background: var(--v2-cat-sky);
 }
 
 .trip-pilot__generated {

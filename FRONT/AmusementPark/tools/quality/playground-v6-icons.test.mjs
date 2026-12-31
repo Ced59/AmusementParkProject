@@ -22,7 +22,7 @@ test('completed masks reproduce literal SVG data from the locked existing Lucide
   const installed = JSON.parse(read('node_modules/@lucide/angular/package.json'));
   assert.equal(installed.version, locked.version);
   const generated = completedIconStyles(read('node_modules/@lucide/angular/fesm2022/lucide-angular.mjs'));
-  assert.equal(Object.keys(completedIconAliases).length, 43);
+  assert.equal(Object.keys(completedIconAliases).length, 44);
   for (const block of generated.trim().split('\n\n')) assert.ok(styles.includes(block), 'checked-in mask differs from its installed source');
   assert.doesNotMatch(generated, /url\("https?:\/\/|<script|foreignObject|onload/);
   assert.equal(read('src/assets/licenses/lucide.txt'), read('node_modules/@lucide/angular/LICENSE'));
@@ -39,7 +39,7 @@ test('filled watch and collection states remain visually distinct without changi
 });
 
 test('compact data URLs preserve the geometry of all 144 original masks and escape CSS-sensitive bytes', () => {
-  const original = [...styles.matchAll(/\.pi\.(pi-[a-z0-9-]+)\s*\{\s*--app-icon-mask: url\("data:image\/svg\+xml,([^"\r\n]+)"\);\s*\}/g)]
+  const original = [...styles.matchAll(/\.pi\.(pi-[a-z0-9-]+)\s*\{\s*--icon-mask: url\("data:image\/svg\+xml,([^"\r\n]+)"\);\s*\}/g)]
     .filter(match => !Object.hasOwn(completedIconAliases, match[1]))
     .map(match => [match[1], decodeURIComponent(match[2]).replaceAll('"', "'")])
     .sort(([left], [right]) => left.localeCompare(right));
@@ -47,7 +47,7 @@ test('compact data URLs preserve the geometry of all 144 original masks and esca
   // Captured before lossless re-encoding; drawings and names must not drift.
   assert.equal(createHash('sha256').update(JSON.stringify(original)).digest('hex'),
     '3df4e51789726c0966c425b340676e3d540cb76a7f1299513827d1f71cfe12ba');
-  const mask = selector => styles.match(new RegExp(`${selector}\\s*\\{\\s*--app-icon-mask: url\\("data:image/svg\\+xml,([^"\\r\\n]+)"\\);`))?.[1];
+  const mask = selector => styles.match(new RegExp(`${selector}\\s*\\{\\s*--icon-mask: url\\("data:image/svg\\+xml,([^"\\r\\n]+)"\\);`))?.[1];
   assert.equal(decodeURIComponent(mask('\\.pi-chip-remove-icon')), decodeURIComponent(mask('\\.pi\\.pi-times')),
     'the extra chip-close mask must retain its original X geometry too');
   const source = '<svg xmlns="http://www.w3.org/2000/svg"><path d="M1 1h2" fill="#fff" /></svg>';

@@ -28,8 +28,8 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: 1rem;
-  border-color: color-mix(in srgb, var(--c-gold) 35%, var(--app-border));
-  border-top: 4px solid var(--c-gold);
+  border-color: color-mix(in srgb, var(--v2-cat-gold) 35%, var(--v2-line));
+  border-top: 4px solid var(--v2-cat-gold);
 }
 
 .anonymous-passport__hero > div:first-child {
@@ -47,7 +47,7 @@
 }
 
 .anonymous-passport h1 {
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: clamp(2rem, 5vw, 4rem);
   line-height: 1;
 }
@@ -55,7 +55,7 @@
 .anonymous-passport__hero p,
 .anonymous-passport__import p,
 .anonymous-passport__empty p {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.55;
 }
 
@@ -81,20 +81,20 @@
 }
 
 .anonymous-passport__warning {
-  border-color: color-mix(in srgb, var(--c-gold) 35%, var(--app-border));
+  border-color: color-mix(in srgb, var(--v2-cat-gold) 35%, var(--v2-line));
 }
 
 .anonymous-passport__warning i {
   flex: 0 0 auto;
-  color: var(--c-gold);
+  color: var(--v2-cat-gold);
 }
 
 .anonymous-passport__error {
   margin: 0;
   padding: 0.85rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--app-danger) 45%, var(--app-border));
-  border-radius: var(--app-radius-md);
-  color: var(--app-danger);
+  border: 1px solid color-mix(in srgb, var(--v2-cat-rose-ink) 45%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-cat-rose-ink);
   overflow-wrap: anywhere;
 }
 
@@ -139,12 +139,12 @@
 
 .anonymous-draft-card__date,
 .anonymous-draft-card small {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-weight: 700;
 }
 
 .anonymous-draft-card h3 {
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: 1.35rem;
 }
 
@@ -156,7 +156,7 @@
 }
 
 .anonymous-passport__empty > i {
-  color: var(--c-gold);
+  color: var(--v2-cat-gold);
   font-size: 2rem;
 }
 

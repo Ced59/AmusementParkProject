@@ -1,13 +1,13 @@
 .admin-contextual-block {
   position: relative;
-  outline: 2px dashed color-mix(in srgb, var(--app-primary) 50%, transparent);
+  outline: 2px dashed color-mix(in srgb, var(--v2-coral) 50%, transparent);
   outline-offset: 0.35rem;
   isolation: isolate;
 }
 
 .admin-contextual-block--selected {
   outline-style: solid;
-  outline-color: color-mix(in srgb, var(--app-accent-gold) 82%, var(--app-primary));
+  outline-color: color-mix(in srgb, var(--v2-cat-gold-ink) 82%, var(--v2-coral));
 }
 
 .admin-contextual-block:focus-visible {
@@ -27,10 +27,10 @@
   justify-content: center;
   gap: 0.45rem;
   padding: 0.58rem 0.8rem;
-  border: 1px solid color-mix(in srgb, var(--app-primary) 50%, var(--app-border));
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--app-surface) 94%, transparent);
-  color: var(--app-heading);
+  border: 1px solid color-mix(in srgb, var(--v2-coral) 50%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-surface) 94%, transparent);
+  color: var(--v2-text);
   box-shadow: 0 12px 32px color-mix(in srgb, #000 24%, transparent);
   font: inherit;
   font-size: 0.86rem;
@@ -41,9 +41,9 @@
 
 .admin-contextual-block__edit-button:hover,
 .admin-contextual-block__edit-button:focus-visible {
-  border-color: var(--app-primary);
-  background: var(--app-primary);
-  color: var(--app-on-accent, #fff);
+  border-color: var(--v2-coral);
+  background: var(--v2-coral);
+  color: var(--v2-on-sun, #fff);
 }
 
 .admin-contextual-block__edit-button span {

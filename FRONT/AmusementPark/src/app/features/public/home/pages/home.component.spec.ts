@@ -42,8 +42,8 @@ describe('HomeComponent', () => {
     expect(styles).toMatch(/\.home-hero__inner[\s\S]*grid-template-columns: minmax\(0, 1\.08fr\) minmax\(0, 0\.92fr\)[\s\S]*align-items: start/);
     expect(styles).toMatch(/\.home-hero__title[\s\S]*width: 100%[\s\S]*max-width: none[\s\S]*font-size: clamp\(39px, 5\.3vw, 74px\)/);
     expect(styles).toMatch(/\.home-hero__title-line[\s\S]*text-wrap: balance/);
-    expect(styles).toMatch(/\.home-hero__spotlight[\s\S]*border-left: 3px solid var\(--app-heading\)/);
-    expect(styles).toMatch(/\.home-hero-card--1[\s\S]*border-top: 5px solid var\(--c-orange\)/);
+    expect(styles).toMatch(/\.home-hero__spotlight[\s\S]*border-left: 3px solid var\(--v2-text\)/);
+    expect(styles).toMatch(/\.home-hero-card--1[\s\S]*border-top: 5px solid var\(--v2-cat-orange\)/);
     expect(styles).toMatch(/@media \(max-width: 960px\)[\s\S]*\.home-hero__inner[\s\S]*grid-template-columns: 1fr/);
     expect(styles).toMatch(/@media \(max-width: 960px\)[\s\S]*\.home-hero__spotlight[\s\S]*border-left: 0/);
     expect(styles).toMatch(/@media \(max-width: 680px\)[\s\S]*\.home-hero__title[\s\S]*font-size: clamp\(38px, 9vw, 53px\)/);

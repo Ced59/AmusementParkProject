@@ -1,14 +1,14 @@
 .admin-shell {
-  --admin-radius: 0.5rem;
-  --admin-radius-sm: 0.35rem;
+  --admin-radius: var(--v2-radius-md);
+  --admin-radius-sm: var(--v2-radius-sm);
   --admin-gap: 0.85rem;
-  --admin-panel-bg: var(--app-surface);
-  --admin-panel-border: var(--app-border);
-  --admin-control-bg: color-mix(in srgb, var(--app-surface-2) 96%, transparent);
-  --admin-row-bg: color-mix(in srgb, var(--app-surface) 90%, transparent);
-  --admin-row-hover: color-mix(in srgb, var(--app-primary-soft) 52%, transparent);
-  --admin-soft: rgba(255, 210, 140, 0.055);
-  --admin-soft-strong: rgba(255, 210, 140, 0.09);
+  --admin-panel-bg: var(--v2-surface);
+  --admin-panel-border: var(--v2-line);
+  --admin-control-bg: var(--v2-surface-2);
+  --admin-row-bg: var(--v2-surface);
+  --admin-row-hover: color-mix(in srgb, var(--v2-sun) 10%, var(--v2-surface));
+  --admin-soft: color-mix(in srgb, var(--v2-sun) 7%, transparent);
+  --admin-soft-strong: color-mix(in srgb, var(--v2-sun) 13%, transparent);
 }
 
 .admin-surface,
@@ -27,7 +27,7 @@
 
 .admin-card {
   display: block;
-  color: var(--app-text);
+  color: var(--v2-text);
   overflow: hidden;
 }
 
@@ -37,8 +37,8 @@
 .admin-card h2,
 .admin-card h3,
 .admin-editor-card h2 {
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: 1.35rem;
   font-weight: 900;
   letter-spacing: 0;
@@ -52,12 +52,12 @@
 
 .admin-muted,
 .text-color-secondary {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .admin-kicker,
 .admin-field-label {
-  color: var(--app-text-faint);
+  color: var(--v2-text-muted);
   font-size: 0.72rem;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -74,10 +74,10 @@
   width: fit-content;
   min-height: 1.75rem;
   padding: 0.28rem 0.65rem;
-  border: 1px solid color-mix(in srgb, var(--c-sky) 28%, var(--app-border));
+  border: 1px solid color-mix(in srgb, var(--v2-cat-sky) 28%, var(--v2-line));
   border-radius: var(--admin-radius-sm);
   background: rgba(56, 197, 245, 0.1);
-  color: var(--c-sky);
+  color: var(--v2-cat-sky);
   font-size: 0.75rem;
   font-weight: 900;
   line-height: 1.1;
@@ -85,45 +85,45 @@
 }
 
 .admin-count-chip {
-  border-color: var(--app-border-strong);
+  border-color: var(--v2-line);
   background: var(--admin-soft);
-  color: var(--app-text);
+  color: var(--v2-text);
 }
 
 .admin-badge--success,
 .admin-shell .p-tag-success {
-  border-color: color-mix(in srgb, var(--c-lime) 30%, var(--app-border));
+  border-color: color-mix(in srgb, var(--v2-cat-lime) 30%, var(--v2-line));
   background: rgba(196, 255, 39, 0.1);
-  color: var(--app-success);
+  color: var(--v2-success-ink);
 }
 
 .admin-badge--warning,
 .admin-shell .p-tag-warn,
 .admin-shell .p-tag-warning {
-  border-color: color-mix(in srgb, var(--c-gold) 30%, var(--app-border));
+  border-color: color-mix(in srgb, var(--v2-cat-gold) 30%, var(--v2-line));
   background: rgba(255, 182, 39, 0.1);
-  color: var(--app-warning);
+  color: var(--v2-warning-ink);
 }
 
 .admin-badge--danger,
 .admin-shell .p-tag-danger {
-  border-color: color-mix(in srgb, var(--c-rose) 30%, var(--app-border));
+  border-color: color-mix(in srgb, var(--v2-cat-rose) 30%, var(--v2-line));
   background: rgba(255, 77, 139, 0.1);
-  color: var(--app-danger);
+  color: var(--v2-cat-rose-ink);
 }
 
 .admin-badge--neutral,
 .admin-shell .p-tag-secondary {
-  border-color: var(--app-border-strong);
+  border-color: var(--v2-line);
   background: var(--admin-soft);
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .admin-shell .p-card {
   border: 1px solid var(--admin-panel-border);
   border-radius: var(--admin-radius);
   background: var(--admin-panel-bg);
-  color: var(--app-text);
+  color: var(--v2-text);
   box-shadow: none;
   overflow: hidden;
 }
@@ -157,7 +157,7 @@
 
 .admin-list-header {
   padding: 1rem;
-  border-bottom: 1px solid var(--app-border);
+  border-bottom: 1px solid var(--v2-line);
 }
 
 .admin-list-header h2,
@@ -169,7 +169,7 @@
 .page-header small,
 .page-header p {
   margin: 0.35rem 0 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.9rem;
   line-height: 1.55;
 }
@@ -214,7 +214,7 @@
   top: 50%;
   left: 0.8rem;
   transform: translateY(-50%);
-  color: var(--app-text-faint);
+  color: var(--v2-text-muted);
   pointer-events: none;
   z-index: 1;
 }
@@ -238,7 +238,7 @@
 .admin-shell label,
 .admin-shell .app-field__label,
 .admin-shell .field label {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -255,10 +255,10 @@
 .admin-shell .p-inputnumber-input {
   width: 100%;
   min-height: 2.55rem;
-  border: 1px solid var(--app-border-strong);
+  border: 1px solid var(--v2-line);
   border-radius: var(--admin-radius);
   background: var(--admin-control-bg);
-  color: var(--app-text);
+  color: var(--v2-text);
   font-size: 0.92rem;
   outline: none;
   transition:
@@ -286,14 +286,14 @@
 .admin-shell .p-inputtext:enabled:focus,
 .admin-shell .p-select:not(.p-disabled).p-focus,
 .admin-shell .p-multiselect:not(.p-disabled).p-focus {
-  border-color: color-mix(in srgb, var(--app-primary) 48%, var(--app-border));
-  box-shadow: var(--shadow-focus);
+  border-color: color-mix(in srgb, var(--v2-coral) 48%, var(--v2-line));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--v2-sky) 32%, transparent);
 }
 
 .admin-shell input[type='checkbox'] {
   width: 1rem;
   height: 1rem;
-  accent-color: var(--c-orange);
+  accent-color: var(--v2-cat-orange);
 }
 
 .admin-shell .p-button,
@@ -304,10 +304,10 @@
   gap: 0.5rem;
   min-height: 2.45rem;
   padding: 0.65rem 1rem;
-  border: 1px solid var(--app-primary);
+  border: 1px solid var(--v2-coral);
   border-radius: var(--admin-radius);
-  background: var(--app-primary);
-  color: var(--app-on-accent);
+  background: var(--v2-coral);
+  color: var(--v2-on-accent);
   font-weight: 900;
   line-height: 1;
   text-decoration: none;
@@ -322,7 +322,7 @@
 
 .admin-shell .p-button:hover,
 .admin-button:hover {
-  border-color: color-mix(in srgb, var(--app-primary) 72%, var(--app-border));
+  border-color: color-mix(in srgb, var(--v2-coral) 72%, var(--v2-line));
 }
 
 .admin-button:disabled,
@@ -343,9 +343,9 @@
 .admin-shell .p-button-outlined,
 .admin-shell .p-button-text,
 .admin-button--secondary {
-  border-color: var(--app-border-strong);
+  border-color: var(--v2-line);
   background: var(--admin-soft);
-  color: var(--app-text);
+  color: var(--v2-text);
 }
 
 .admin-shell .p-button-text {
@@ -355,23 +355,23 @@
 
 .admin-shell .p-button-danger,
 .admin-button--danger {
-  border-color: color-mix(in srgb, var(--app-danger) 36%, var(--app-border));
+  border-color: color-mix(in srgb, var(--v2-cat-rose-ink) 36%, var(--v2-line));
   background: rgba(255, 77, 139, 0.12);
-  color: var(--app-danger);
+  color: var(--v2-cat-rose-ink);
 }
 
 .admin-shell .p-button-success,
 .admin-button--success {
-  border-color: color-mix(in srgb, var(--app-success) 36%, var(--app-border));
+  border-color: color-mix(in srgb, var(--v2-success-ink) 36%, var(--v2-line));
   background: rgba(196, 255, 39, 0.11);
-  color: var(--app-success);
+  color: var(--v2-success-ink);
 }
 
 .admin-shell .p-button-warning,
 .admin-button--warning {
-  border-color: color-mix(in srgb, var(--app-warning) 36%, var(--app-border));
+  border-color: color-mix(in srgb, var(--v2-warning-ink) 36%, var(--v2-line));
   background: rgba(255, 182, 39, 0.12);
-  color: var(--app-warning);
+  color: var(--v2-warning-ink);
 }
 
 .admin-bulk-bar {
@@ -381,19 +381,19 @@
   gap: 1rem;
   margin-bottom: 1rem;
   padding: 0.8rem;
-  border: 1px solid color-mix(in srgb, var(--c-lime) 22%, var(--app-border));
+  border: 1px solid color-mix(in srgb, var(--v2-cat-lime) 22%, var(--v2-line));
   border-radius: var(--admin-radius);
   background: rgba(196, 255, 39, 0.075);
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-weight: 900;
 }
 
 .admin-data-table.p-datatable,
 .admin-shell .p-datatable {
   overflow: hidden;
-  border: 1px solid var(--app-border);
+  border: 1px solid var(--v2-line);
   border-radius: var(--admin-radius);
-  background: color-mix(in srgb, var(--app-surface) 92%, transparent);
+  background: color-mix(in srgb, var(--v2-surface) 92%, transparent);
 }
 
 .admin-shell .p-datatable-table {
@@ -403,9 +403,9 @@
 
 .admin-shell .p-datatable-thead > tr > th {
   border: 0;
-  border-bottom: 1px solid var(--app-border);
-  background: color-mix(in srgb, var(--app-surface-2) 84%, rgba(56, 197, 245, 0.06));
-  color: var(--app-text-faint);
+  border-bottom: 1px solid var(--v2-line);
+  background: color-mix(in srgb, var(--v2-surface-2) 84%, rgba(56, 197, 245, 0.06));
+  color: var(--v2-text-muted);
   font-size: 0.72rem;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -415,14 +415,14 @@
 
 .admin-shell .p-datatable-tbody > tr {
   background: var(--admin-row-bg);
-  color: var(--app-text);
+  color: var(--v2-text);
   transition: background-color var(--transition-fast);
 }
 
 .admin-shell .p-datatable-tbody > tr > td {
   border: 0;
-  border-bottom: 1px solid var(--app-border);
-  color: var(--app-text);
+  border-bottom: 1px solid var(--v2-line);
+  color: var(--v2-text);
   vertical-align: middle;
 }
 
@@ -435,7 +435,7 @@
 }
 
 .admin-row-title {
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-weight: 900;
 }
 
@@ -473,30 +473,30 @@
 .admin-shell .p-tab {
   min-height: 2.35rem;
   padding: 0.55rem 0.85rem;
-  border: 1px solid var(--app-border);
+  border: 1px solid var(--v2-line);
   border-radius: var(--admin-radius);
   background: var(--admin-soft);
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.84rem;
   font-weight: 900;
 }
 
 .admin-shell .p-tab:hover,
 .admin-shell .p-tab.p-tab-active {
-  border-color: color-mix(in srgb, var(--app-primary) 34%, var(--app-border));
-  background: var(--app-primary-soft);
-  color: var(--app-heading);
+  border-color: color-mix(in srgb, var(--v2-coral) 34%, var(--v2-line));
+  background: var(--v2-coral-soft);
+  color: var(--v2-text);
 }
 
 .admin-shell .p-tabpanels,
 .admin-shell .p-tabpanel {
   padding: 0;
   background: transparent;
-  color: var(--app-text);
+  color: var(--v2-text);
 }
 
 .admin-shell .p-panel {
-  border: 1px solid var(--app-border);
+  border: 1px solid var(--v2-line);
   border-radius: var(--admin-radius);
   overflow: hidden;
 }
@@ -504,11 +504,11 @@
 .admin-shell .p-panel-header,
 .admin-shell .p-panel-content {
   background: transparent;
-  color: var(--app-text);
+  color: var(--v2-text);
 }
 
 .admin-shell .p-toggleswitch.p-toggleswitch-checked .p-toggleswitch-slider {
-  background: var(--c-orange);
+  background: var(--v2-cat-orange);
 }
 
 .admin-shell .p-progressbar {
@@ -518,7 +518,7 @@
 }
 
 .admin-shell .p-progressbar-value {
-  background: var(--c-orange);
+  background: var(--v2-cat-orange);
 }
 
 .admin-mini-table {
@@ -529,12 +529,12 @@
 .admin-mini-table th,
 .admin-mini-table td {
   padding: 0.55rem 0.65rem;
-  border-bottom: 1px solid var(--app-border);
+  border-bottom: 1px solid var(--v2-line);
   text-align: left;
 }
 
 .admin-mini-table th {
-  color: var(--app-text-faint);
+  color: var(--v2-text-muted);
   font-size: 0.72rem;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -548,10 +548,10 @@
   gap: 0.65rem;
   align-items: center;
   padding: 0.8rem;
-  border: 1px solid color-mix(in srgb, var(--app-danger) 24%, var(--app-border));
+  border: 1px solid color-mix(in srgb, var(--v2-cat-rose-ink) 24%, var(--v2-line));
   border-radius: var(--admin-radius);
   background: rgba(255, 77, 139, 0.07);
-  color: var(--app-text);
+  color: var(--v2-text);
 }
 
 .editor-toolbar {
@@ -568,22 +568,22 @@
   gap: 0.45rem;
   min-height: 2.25rem;
   padding: 0.45rem 0.7rem;
-  border: 1px solid var(--app-border);
+  border: 1px solid var(--v2-line);
   border-radius: var(--admin-radius);
   background: var(--admin-soft);
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.8rem;
   font-weight: 900;
 }
 
 .editor-toolbar__status.is-dirty {
-  border-color: color-mix(in srgb, var(--c-gold) 28%, var(--app-border));
-  color: var(--app-warning);
+  border-color: color-mix(in srgb, var(--v2-cat-gold) 28%, var(--v2-line));
+  color: var(--v2-warning-ink);
 }
 
 .editor-toolbar__status.is-saving {
-  border-color: color-mix(in srgb, var(--c-sky) 30%, var(--app-border));
-  color: var(--c-sky);
+  border-color: color-mix(in srgb, var(--v2-cat-sky) 30%, var(--v2-line));
+  color: var(--v2-cat-sky);
 }
 
 .admin-data-table code,
@@ -687,7 +687,7 @@
   .admin-data-table .p-datatable-tbody > tr {
     display: grid;
     padding: 0.75rem;
-    border: 1px solid var(--app-border);
+    border: 1px solid var(--v2-line);
     border-radius: var(--admin-radius);
     background: var(--admin-panel-bg);
     box-shadow: none;
@@ -697,8 +697,8 @@
     min-width: 0;
     padding: 0.58rem 0;
     border: 0;
-    border-bottom: 1px solid var(--app-border);
-    color: var(--app-text);
+    border-bottom: 1px solid var(--v2-line);
+    color: var(--v2-text);
     overflow-wrap: anywhere;
   }
 
@@ -717,7 +717,7 @@
   .admin-data-table .p-datatable-tbody > tr > td[data-label]::before {
     content: attr(data-label);
     display: block;
-    color: var(--app-text-faint);
+    color: var(--v2-text-muted);
     font-size: 0.72rem;
     font-weight: 900;
     line-height: 1.25;
@@ -765,7 +765,7 @@
 
   .admin-mini-table tr {
     padding: 0.65rem;
-    border: 1px solid var(--app-border);
+    border: 1px solid var(--v2-line);
     border-radius: var(--admin-radius);
     background: var(--admin-soft);
   }
@@ -775,7 +775,7 @@
     grid-template-columns: minmax(6.5rem, 36%) minmax(0, 1fr);
     gap: 0.7rem;
     border-top: 0;
-    border-bottom: 1px solid var(--app-border);
+    border-bottom: 1px solid var(--v2-line);
   }
 
   .admin-mini-table td:last-child {
@@ -784,7 +784,7 @@
 
   .admin-mini-table td[data-label]::before {
     content: attr(data-label);
-    color: var(--app-text-faint);
+    color: var(--v2-text-muted);
     font-size: 0.72rem;
     font-weight: 900;
     letter-spacing: 0.08em;

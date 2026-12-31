@@ -5,8 +5,8 @@
   z-index: 2;
   flex: 0 0 auto;
   padding: clamp(2.5rem, 6vw, 4.5rem) 0 1.5rem;
-  border-top: 4px solid var(--c-orange);
-  background: var(--bg-2);
+  border-top: 4px solid var(--v2-cat-orange);
+  background: var(--v2-bg-2);
 }
 
 .app-public-footer__inner {
@@ -34,8 +34,8 @@
   gap: 0;
   width: fit-content;
   max-width: 100%;
-  color: var(--app-heading);
-  font-family: var(--font-display);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   // The protected lettering is a graphic: fit its wrapper, not the glyph styles.
   font-size: min(28.8px, 10.8cqi);
   letter-spacing: 0.04em;
@@ -50,15 +50,15 @@
   min-width: 0;
   max-width: min(100%, 30ch);
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   overflow: visible;
   white-space: normal;
 }
 
 .app-public-footer__slogan-base {
   display: inline-block;
-  color: var(--app-heading);
-  font-family: var(--font-display);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1rem, 1.35vw, 1.25rem);
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -70,8 +70,8 @@
 .app-public-footer__slogan-fun {
   display: inline-block;
   padding: 0;
-  color: var(--app-primary-strong);
-  font-family: var(--font-heading);
+  color: var(--v2-coral-strong);
+  font-family: var(--v2-font-display);
   font-size: 0.95rem;
   font-weight: 800;
   letter-spacing: 0.01em;
@@ -86,8 +86,8 @@
 .app-public-footer__col-title {
   overflow-wrap: anywhere;
   margin: 0 0 0.9rem;
-  color: var(--app-text-muted);
-  font-family: var(--font-heading);
+  color: var(--v2-text-muted);
+  font-family: var(--v2-font-display);
   font-size: 0.82rem;
   font-weight: 900;
   letter-spacing: 0.1em;
@@ -110,7 +110,7 @@
   width: fit-content;
   max-width: 100%;
   overflow-wrap: anywhere;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.88rem;
   font-weight: 700;
   transition: color var(--transition);
@@ -118,17 +118,17 @@
 
 .app-public-footer__links a:hover,
 .app-public-footer__links .app-public-footer__language-link--active {
-  color: var(--app-heading);
+  color: var(--v2-text);
   text-decoration: underline;
-  text-decoration-color: var(--c-orange);
+  text-decoration-color: var(--v2-cat-orange);
   text-decoration-thickness: 0.12em;
   text-underline-offset: 0.24em;
 }
 
 .app-public-footer__language-link--active .app-public-footer__flag {
   box-shadow:
-    0 0 0 2px var(--c-orange),
-    0 0 0 4px var(--app-bg-elevated);
+    0 0 0 2px var(--v2-cat-orange),
+    0 0 0 4px var(--v2-bg-2);
 }
 
 .app-public-footer__flag {
@@ -138,14 +138,14 @@
   border-radius: 50%;
   object-fit: cover;
   object-position: center;
-  box-shadow: 0 0 0 1px var(--app-border-strong);
+  box-shadow: 0 0 0 1px var(--v2-line);
 }
 
 .app-public-footer__bottom {
   width: min(100% - 2.5rem, var(--content-max-width));
   margin: 2.3rem auto 0;
   padding-top: 1.4rem;
-  border-top: 1px solid var(--app-border);
+  border-top: 1px solid var(--v2-line);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -156,7 +156,7 @@
 .app-public-footer__copy {
   min-width: 0;
   overflow-wrap: anywhere;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.8rem;
 }
 

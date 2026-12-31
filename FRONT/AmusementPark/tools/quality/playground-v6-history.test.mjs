@@ -103,7 +103,7 @@ test('every generated history browser expression parses, including dates, invali
 
 test('small timeline labels and narrative links use readable semantic text accents', () => {
   for (const selector of ['canonical-history-event__type', 'history-narrative-link']) {
-    assert.match(historyStyles, new RegExp(`\\.${selector}\\s*\\{[^}]*color:\\s*var\\(--app-primary-strong\\)`));
+    assert.match(historyStyles, new RegExp(`\\.${selector}\\s*\\{[^}]*color:\\s*var\\(--v2-coral-strong\\)`));
   }
 });
 
@@ -198,10 +198,10 @@ test('snapshots, comparisons and lineages preserve their evidence models', () =>
 });
 
 test('historical surfaces follow the flat Playground system', () => {
-  assert.match(historyStyles, /\.history-hero[\s\S]*?border-top:\s*4px solid var\(--app-primary\)/);
-  assert.match(historyStyles, /\.history-article__hero[\s\S]*?border-top:\s*4px solid var\(--app-primary\)/);
-  assert.match(historyStyles, /\.historical-lineage-hero[\s\S]*?border-top:\s*4px solid var\(--app-primary\)/);
-  assert.match(historyStyles, /\.park-history-hero[\s\S]*?border-top:\s*4px solid var\(--app-primary\)/);
+  assert.match(historyStyles, /\.history-hero[\s\S]*?border-top:\s*4px solid var\(--v2-coral\)/);
+  assert.match(historyStyles, /\.history-article__hero[\s\S]*?border-top:\s*4px solid var\(--v2-coral\)/);
+  assert.match(historyStyles, /\.historical-lineage-hero[\s\S]*?border-top:\s*4px solid var\(--v2-coral\)/);
+  assert.match(historyStyles, /\.park-history-hero[\s\S]*?border-top:\s*4px solid var\(--v2-coral\)/);
   assert.doesNotMatch(historyStyles, /(?:linear|radial|conic|repeating-linear)-gradient\(/);
   assert.doesNotMatch(historyStyles, /mask-image\s*:/);
 });

@@ -42,7 +42,7 @@ p {
 
 h1 {
   max-width: 13ch;
-  font-family: var(--font-heading);
+  font-family: var(--v2-font-display);
   font-size: clamp(2.5rem, 8vw, 5.4rem);
   line-height: 0.92;
 }
@@ -51,7 +51,7 @@ h1 {
 .trip-composer p,
 .trip-card__dates,
 .trip-list-page__empty p {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.5;
 }
 
@@ -84,10 +84,10 @@ input {
   min-height: 46px;
   box-sizing: border-box;
   padding: 0.75rem 0.85rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface-2);
-  color: var(--app-text);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
   font: inherit;
 }
 
@@ -97,7 +97,7 @@ input {
 }
 
 .trip-list-page__error {
-  color: var(--c-rose);
+  color: var(--v2-cat-rose);
 }
 
 .trip-list-page__grid {
@@ -124,8 +124,8 @@ input {
   height: 3.5rem;
   place-items: center;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--c-sky) 16%, transparent);
-  color: var(--c-sky);
+  background: color-mix(in srgb, var(--v2-cat-sky) 16%, transparent);
+  color: var(--v2-cat-sky);
   font-size: 1.5rem;
 }
 

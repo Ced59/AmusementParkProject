@@ -16,7 +16,7 @@
 
 .park-weather-hero__kicker {
   margin: 0;
-  color: var(--app-accent-cyan, #38c5f5);
+  color: var(--v2-cat-sky-ink, #38c5f5);
   font-size: 0.8rem;
   font-weight: 800;
   letter-spacing: 0;
@@ -25,8 +25,8 @@
 
 .park-weather-hero h1 {
   margin: 0;
-  color: var(--app-heading, #ffffff);
-  font-family: var(--font-heading, inherit);
+  color: var(--v2-text, #ffffff);
+  font-family: var(--v2-font-display, inherit);
   font-size: clamp(2.125rem, 5vw, 3.5625rem);
   font-weight: 900;
   line-height: 1.06;
@@ -36,7 +36,7 @@
 .park-weather-hero p {
   max-width: 68ch;
   margin: 0;
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
 }
 
 .park-weather-hero__back {
@@ -45,7 +45,7 @@
   gap: 0.5rem;
   width: fit-content;
   min-height: 2.5rem;
-  color: var(--app-accent-cyan, #38c5f5);
+  color: var(--v2-cat-sky-ink, #38c5f5);
   font-weight: 700;
   text-decoration: none;
 }
@@ -54,21 +54,21 @@
   --weather-axis-width: 4.6rem;
   --weather-day-width: minmax(5.8rem, 1fr);
   --weather-chart-min-width: 47.5rem;
-  --weather-panel-bg: var(--app-surface, #1a140f);
-  --weather-panel-border: color-mix(in srgb, var(--app-accent-cyan, #38c5f5) 20%, var(--app-border, rgba(255, 210, 140, 0.12)));
-  --weather-grid-line: color-mix(in srgb, var(--app-border, rgba(255, 210, 140, 0.12)) 78%, var(--app-text-muted, #b09d7a));
-  --weather-max: var(--app-primary, #ff5a1f);
-  --weather-min: var(--app-accent-cyan, #38c5f5);
+  --weather-panel-bg: var(--v2-surface, #1a140f);
+  --weather-panel-border: color-mix(in srgb, var(--v2-cat-sky-ink, #38c5f5) 20%, var(--v2-line, rgba(255, 210, 140, 0.12)));
+  --weather-grid-line: color-mix(in srgb, var(--v2-line, rgba(255, 210, 140, 0.12)) 78%, var(--v2-text-muted, #b09d7a));
+  --weather-max: var(--v2-coral, #ff5a1f);
+  --weather-min: var(--v2-cat-sky-ink, #38c5f5);
 
   display: grid;
   gap: 1rem;
   padding: clamp(1rem, 2.5vw, 1.35rem);
   overflow: hidden;
   border: 1px solid var(--weather-panel-border);
-  border-radius: var(--radius-md, 8px);
+  border-radius: var(--v2-radius-md, 8px);
   background: var(--weather-panel-bg);
   box-shadow: none;
-  color: var(--app-text, #f6eed9);
+  color: var(--v2-text, #f6eed9);
 }
 
 .park-weather-board__summary {
@@ -83,9 +83,9 @@
   width: clamp(3.4rem, 8vw, 4.4rem);
   height: clamp(3.4rem, 8vw, 4.4rem);
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--weather-min) 30%, var(--app-border, rgba(255, 210, 140, 0.12)));
-  border-radius: var(--radius-md, 8px);
-  background: color-mix(in srgb, var(--weather-min) 13%, var(--app-surface, #1a140f));
+  border: 1px solid color-mix(in srgb, var(--weather-min) 30%, var(--v2-line, rgba(255, 210, 140, 0.12)));
+  border-radius: var(--v2-radius-md, 8px);
+  background: color-mix(in srgb, var(--weather-min) 13%, var(--v2-surface, #1a140f));
   color: var(--weather-min);
   font-size: clamp(1.55rem, 4vw, 2rem);
 }
@@ -103,7 +103,7 @@
 }
 
 .park-weather-board__main > span:not(.park-weather-board__park) {
-  color: var(--app-text-faint, #75644e);
+  color: var(--v2-text-muted, #75644e);
   font-size: 0.72rem;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -116,7 +116,7 @@
   gap: 0.35rem;
   width: fit-content;
   max-width: 100%;
-  color: var(--app-heading, #ffffff);
+  color: var(--v2-text, #ffffff);
   font-size: 0.94rem;
   font-weight: 900;
   line-height: 1.2;
@@ -127,19 +127,19 @@
 }
 
 .park-weather-board__main h2 {
-  color: var(--app-heading, #ffffff);
-  font-family: var(--font-heading, inherit);
+  color: var(--v2-text, #ffffff);
+  font-family: var(--v2-font-display, inherit);
   font-size: clamp(1.35rem, 4vw, 2.25rem);
   line-height: 1.02;
 }
 
 .park-weather-board__main p {
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
 }
 
 .park-weather-board__temperature {
-  color: var(--app-heading, #ffffff);
-  font-family: var(--font-heading, inherit);
+  color: var(--v2-text, #ffffff);
+  font-family: var(--v2-font-display, inherit);
   font-size: clamp(1.45rem, 4vw, 2.2rem);
   line-height: 1;
   text-align: right;
@@ -157,7 +157,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
   font-size: 0.78rem;
   font-weight: 900;
 }
@@ -166,12 +166,12 @@
   content: '';
   width: 0.9rem;
   height: 0.2rem;
-  border-radius: var(--radius-sm, 4px);
+  border-radius: var(--v2-radius-sm, 4px);
   background: currentColor;
 }
 
 .park-weather-board__legend-item--max {
-  color: var(--app-primary-strong);
+  color: var(--v2-coral-strong);
 }
 
 .park-weather-board__legend-item--max::before {
@@ -186,7 +186,7 @@
   overflow-x: auto;
   overscroll-behavior-x: contain;
   padding-bottom: 0.45rem;
-  scrollbar-color: color-mix(in srgb, var(--weather-min) 40%, var(--app-border, rgba(255, 210, 140, 0.12))) transparent;
+  scrollbar-color: color-mix(in srgb, var(--weather-min) 40%, var(--v2-line, rgba(255, 210, 140, 0.12))) transparent;
 }
 
 .park-weather-chart {
@@ -210,7 +210,7 @@
 }
 
 .park-weather-chart__grid text {
-  fill: var(--app-text-muted, #b09d7a);
+  fill: var(--v2-text-muted, #b09d7a);
   font-size: 14px;
   font-weight: 800;
 }
@@ -231,7 +231,7 @@
 }
 
 .park-weather-chart__point {
-  stroke: color-mix(in srgb, var(--app-surface, #1a140f) 92%, transparent);
+  stroke: color-mix(in srgb, var(--v2-surface, #1a140f) 92%, transparent);
   stroke-width: 3;
 }
 
@@ -244,7 +244,7 @@
 }
 
 .park-weather-chart__value {
-  fill: var(--app-heading, #ffffff);
+  fill: var(--v2-text, #ffffff);
   font-size: 15px;
   font-weight: 900;
   text-anchor: middle;
@@ -253,14 +253,14 @@
 .park-weather-chart__matrix {
   display: grid;
   gap: 0;
-  border-top: 1px solid var(--app-border, rgba(255, 210, 140, 0.12));
+  border-top: 1px solid var(--v2-line, rgba(255, 210, 140, 0.12));
 }
 
 .park-weather-chart__row {
   display: grid;
   grid-template-columns: var(--weather-axis-width) repeat(var(--weather-day-count, 7), var(--weather-day-width));
   min-width: 0;
-  border-bottom: 1px solid var(--app-border, rgba(255, 210, 140, 0.12));
+  border-bottom: 1px solid var(--v2-line, rgba(255, 210, 140, 0.12));
 }
 
 .park-weather-chart__row:last-child {
@@ -280,8 +280,8 @@
   z-index: 1;
   display: flex;
   align-items: center;
-  background: color-mix(in srgb, var(--app-surface, #1a140f) 92%, transparent);
-  color: var(--app-text-muted, #b09d7a);
+  background: color-mix(in srgb, var(--v2-surface, #1a140f) 92%, transparent);
+  color: var(--v2-text-muted, #b09d7a);
   font-size: 0.7rem;
   font-weight: 900;
   letter-spacing: 0.04em;
@@ -293,7 +293,7 @@
 }
 
 .park-weather-chart__row--days strong {
-  color: var(--app-heading, #ffffff);
+  color: var(--v2-text, #ffffff);
   font-size: 0.88rem;
   text-align: center;
 }
@@ -302,7 +302,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--app-heading, #ffffff);
+  color: var(--v2-text, #ffffff);
   font-size: 0.88rem;
   font-weight: 800;
   text-align: center;
@@ -313,7 +313,7 @@
   gap: 0.35rem;
   justify-items: center;
   align-content: center;
-  color: var(--app-text, #f6eed9);
+  color: var(--v2-text, #f6eed9);
   line-height: 1.2;
 }
 
@@ -333,14 +333,14 @@
   --weather-axis-width: 4.6rem;
   --weather-day-width: minmax(5.8rem, 1fr);
   --weather-chart-min-width: 47.5rem;
-  --weather-history-bg: color-mix(in srgb, var(--app-surface-2, #211a13) 78%, transparent);
-  --weather-history-border: color-mix(in srgb, var(--app-accent-cyan, #38c5f5) 18%, var(--app-border, rgba(255, 210, 140, 0.12)));
+  --weather-history-bg: color-mix(in srgb, var(--v2-surface-2, #211a13) 78%, transparent);
+  --weather-history-border: color-mix(in srgb, var(--v2-cat-sky-ink, #38c5f5) 18%, var(--v2-line, rgba(255, 210, 140, 0.12)));
 
   overflow: hidden;
   border: 1px solid var(--weather-history-border);
-  border-radius: var(--radius-lg, 1rem);
+  border-radius: var(--v2-radius-lg, 1rem);
   background: var(--weather-history-bg);
-  color: var(--app-text, #f6eed9);
+  color: var(--v2-text, #f6eed9);
 }
 
 .park-weather-history__summary {
@@ -363,29 +363,29 @@
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
-  color: var(--app-heading, #ffffff);
+  color: var(--v2-text, #ffffff);
   font-weight: 900;
 }
 
 .park-weather-history__summary span i {
-  color: var(--app-accent-cyan, #38c5f5);
+  color: var(--v2-cat-sky-ink, #38c5f5);
 }
 
 .park-weather-history__summary small {
   grid-column: 1 / 2;
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
   line-height: 1.35;
 }
 
 .park-weather-history__chevron {
   grid-column: 2;
   grid-row: 1 / span 2;
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
   transition: transform 0.18s ease;
 }
 
 .park-weather-history[open] .park-weather-history__summary {
-  border-bottom: 1px solid var(--app-border, rgba(255, 210, 140, 0.12));
+  border-bottom: 1px solid var(--v2-line, rgba(255, 210, 140, 0.12));
 }
 
 .park-weather-history[open] .park-weather-history__chevron {
@@ -394,19 +394,19 @@
 
 .park-weather-history__state {
   padding: 1rem;
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
   font-weight: 700;
 }
 
 .park-weather-history__state--error {
-  color: var(--app-danger, #ff6b6b);
+  color: var(--v2-cat-rose-ink, #ff6b6b);
 }
 
 .park-weather-history-scroll {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   padding: 0.25rem 1rem 1rem;
-  scrollbar-color: color-mix(in srgb, var(--app-accent-cyan, #38c5f5) 40%, var(--app-border, rgba(255, 210, 140, 0.12))) transparent;
+  scrollbar-color: color-mix(in srgb, var(--v2-cat-sky-ink, #38c5f5) 40%, var(--v2-line, rgba(255, 210, 140, 0.12))) transparent;
 }
 
 .park-weather-history-grid {
@@ -418,7 +418,7 @@
   display: grid;
   grid-template-columns: var(--weather-axis-width) repeat(var(--weather-day-count, 7), var(--weather-day-width));
   min-width: 0;
-  border-bottom: 1px solid var(--app-border, rgba(255, 210, 140, 0.12));
+  border-bottom: 1px solid var(--v2-line, rgba(255, 210, 140, 0.12));
 }
 
 .park-weather-history-grid__row:last-child {
@@ -438,8 +438,8 @@
   z-index: 1;
   display: flex;
   align-items: center;
-  background: color-mix(in srgb, var(--app-surface, #1a140f) 90%, transparent);
-  color: var(--app-text-muted, #b09d7a);
+  background: color-mix(in srgb, var(--v2-surface, #1a140f) 90%, transparent);
+  color: var(--v2-text-muted, #b09d7a);
   font-size: 0.72rem;
   font-weight: 900;
   line-height: 1.15;
@@ -447,7 +447,7 @@
 }
 
 .park-weather-history-grid__row--days strong {
-  color: var(--app-heading, #ffffff);
+  color: var(--v2-text, #ffffff);
   font-size: 0.88rem;
   text-align: center;
 }
@@ -457,25 +457,25 @@
   gap: 0.22rem;
   justify-items: center;
   align-content: start;
-  color: var(--app-text, #f6eed9);
+  color: var(--v2-text, #f6eed9);
   font-size: 0.78rem;
   line-height: 1.2;
   text-align: center;
 }
 
 .park-weather-history-grid__cell i {
-  color: var(--app-accent-cyan, #38c5f5);
+  color: var(--v2-cat-sky-ink, #38c5f5);
   font-size: 1.05rem;
 }
 
 .park-weather-history-grid__cell small,
 .park-weather-history-grid__cell em {
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
   font-style: normal;
 }
 
 .park-weather-history-grid__cell strong {
-  color: var(--app-heading, #ffffff);
+  color: var(--v2-text, #ffffff);
   font-size: 0.84rem;
 }
 
@@ -488,19 +488,19 @@
 
 .park-weather-history-grid__cell--empty {
   align-content: center;
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
   font-weight: 900;
 }
 
 .park-weather-attribution {
   margin: 0;
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
   font-size: 0.9rem;
 }
 
 .park-weather-attribution a {
   margin-left: 0.5rem;
-  color: var(--app-accent-cyan, #38c5f5);
+  color: var(--v2-cat-sky-ink, #38c5f5);
   font-weight: 700;
 }
 

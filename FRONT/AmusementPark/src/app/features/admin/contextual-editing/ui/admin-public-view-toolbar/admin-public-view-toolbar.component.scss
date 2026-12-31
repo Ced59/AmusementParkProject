@@ -16,9 +16,9 @@ app-admin-public-view-toolbar {
   justify-content: space-between;
   gap: 0.7rem;
   padding: 0.55rem;
-  border: 1px solid var(--app-border-strong);
-  border-radius: var(--radius-md);
-  background: var(--app-surface);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
   box-shadow: none;
   pointer-events: auto;
 }
@@ -30,7 +30,7 @@ app-admin-public-view-toolbar {
 }
 
 .admin-public-view-toolbar__label {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.7rem;
   font-weight: 900;
   letter-spacing: 0.04em;
@@ -60,10 +60,10 @@ app-admin-public-view-toolbar {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-sm);
-  color: var(--app-text-muted);
-  background: color-mix(in srgb, var(--app-surface-2) 88%, transparent);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-sm);
+  color: var(--v2-text-muted);
+  background: color-mix(in srgb, var(--v2-surface-2) 88%, transparent);
   font: inherit;
   font-size: 0.82rem;
   font-weight: 900;
@@ -96,10 +96,10 @@ app-admin-public-view-toolbar {
 .admin-public-view-toolbar__restore {
   position: relative;
   margin-left: auto;
-  border-color: color-mix(in srgb, var(--c-orange) 38%, var(--app-border));
+  border-color: color-mix(in srgb, var(--v2-cat-orange) 38%, var(--v2-line));
   border-radius: 999px;
-  background: var(--app-surface);
-  color: var(--c-orange);
+  background: var(--v2-surface);
+  color: var(--v2-cat-orange);
   box-shadow: none;
   pointer-events: auto;
 }
@@ -110,9 +110,9 @@ app-admin-public-view-toolbar {
   right: 0.35rem;
   width: 0.55rem;
   height: 0.55rem;
-  border: 2px solid var(--app-surface);
+  border: 2px solid var(--v2-surface);
   border-radius: 999px;
-  background: var(--c-orange);
+  background: var(--v2-cat-orange);
 }
 
 .admin-public-view-toolbar__mode:hover,
@@ -120,15 +120,15 @@ app-admin-public-view-toolbar {
 .admin-public-view-toolbar__collapse:hover,
 .admin-public-view-toolbar__restore:hover {
   transform: translateY(-1px);
-  border-color: var(--app-border-stronger);
-  color: var(--app-heading);
+  border-color: var(--v2-line);
+  color: var(--v2-text);
 }
 
 .admin-public-view-toolbar__mode--active,
 .admin-public-view-toolbar__edition--active {
-  border-color: color-mix(in srgb, var(--c-orange) 45%, var(--app-border));
-  color: var(--app-primary-strong);
-  background: color-mix(in srgb, var(--c-orange) 12%, transparent);
+  border-color: color-mix(in srgb, var(--v2-cat-orange) 45%, var(--v2-line));
+  color: var(--v2-coral-strong);
+  background: color-mix(in srgb, var(--v2-cat-orange) 12%, transparent);
 }
 
 .admin-public-view-toolbar__edition:disabled {
@@ -140,14 +140,14 @@ app-admin-public-view-toolbar {
 .admin-public-view-toolbar__edition:focus-visible,
 .admin-public-view-toolbar__collapse:focus-visible,
 .admin-public-view-toolbar__restore:focus-visible {
-  outline: 2px solid var(--app-primary);
+  outline: 2px solid var(--v2-coral);
   outline-offset: 2px;
 }
 
 @media (max-width: 680px) {
   app-admin-public-view-toolbar {
     right: 0.75rem;
-    bottom: calc(var(--bottom-nav-height) + var(--app-floating-control-gap));
+    bottom: calc(var(--bottom-nav-height) + var(--floating-control-gap));
     left: 0.75rem;
     width: auto;
   }
@@ -157,7 +157,7 @@ app-admin-public-view-toolbar {
     flex-direction: column;
     max-height: min(34vh, 15rem);
     overflow-y: auto;
-    border-radius: var(--app-radius-md);
+    border-radius: var(--v2-radius-md);
     -webkit-overflow-scrolling: touch;
   }
 
@@ -197,7 +197,7 @@ app-admin-public-view-toolbar {
     overflow-x: scroll;
     overflow-y: hidden;
     scroll-padding-inline: 4px;
-    scrollbar-color: var(--app-text-muted) var(--app-surface-2);
+    scrollbar-color: var(--v2-text-muted) var(--v2-surface-2);
   }
 
   .admin-public-view-toolbar__view-group,

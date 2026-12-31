@@ -8,16 +8,16 @@
 .not-found-page__content {
   width: min(760px, 100%);
   border: 1px solid rgba(255, 210, 140, 0.16);
-  border-radius: var(--radius-md);
+  border-radius: var(--v2-radius-md);
   padding: clamp(1.5rem, 5vw, 3rem);
-  border-top: 4px solid var(--c-orange);
-  background: var(--app-surface);
+  border-top: 4px solid var(--v2-cat-orange);
+  background: var(--v2-surface);
   text-align: center;
 }
 
 .not-found-page__eyebrow {
   margin: 0 0 0.35rem;
-  color: var(--app-primary-strong);
+  color: var(--v2-coral-strong);
   font-weight: 900;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -32,7 +32,7 @@
 .not-found-page p:not(.not-found-page__eyebrow) {
   margin: 1rem auto 0;
   max-width: 54ch;
-  color: var(--ap-text-muted, #c9b793);
+  color: var(--v2-text-muted, #c9b793);
 }
 
 .not-found-page__actions {
@@ -56,7 +56,7 @@
 }
 
 .not-found-page__primary {
-  background: var(--c-lime, #c4ff27);
+  background: var(--v2-cat-lime, #c4ff27);
   color: #101010;
 }
 

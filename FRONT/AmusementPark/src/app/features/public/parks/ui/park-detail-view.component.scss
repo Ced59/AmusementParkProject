@@ -8,9 +8,9 @@
 .park-banner {
   position: relative;
   display: block;
-  border-top: 4px solid var(--c-orange);
-  border-bottom: 3px solid var(--app-heading);
-  background: var(--app-bg);
+  border-top: 4px solid var(--v2-cat-orange);
+  border-bottom: 3px solid var(--v2-text);
+  background: var(--v2-bg);
 }
 
 .park-banner__hero {
@@ -20,7 +20,7 @@
   align-items: flex-end;
   min-height: clamp(200px, 26vw, 280px);
   overflow: hidden;
-  background: color-mix(in srgb, var(--c-orange) 18%, #151a17);
+  background: color-mix(in srgb, var(--v2-cat-orange) 18%, var(--v2-night));
   color: #f5f5ec;
 }
 
@@ -44,7 +44,7 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #151a17;
+  background: var(--v2-night);
   pointer-events: none;
 }
 
@@ -58,7 +58,7 @@
 .park-banner__photo-placeholder {
   display: grid;
   place-items: center;
-  background: color-mix(in srgb, var(--c-orange) 18%, #151a17);
+  background: color-mix(in srgb, var(--v2-cat-orange) 18%, var(--v2-night));
 }
 
 .park-banner__content {
@@ -81,16 +81,16 @@
   overflow: hidden;
   border: 2px solid rgb(245 245 236 / 85%);
   border-radius: 0;
-  background: var(--app-logo-surface);
+  background: var(--logo-matte);
   box-shadow: none;
 }
 
 .park-logo-frame--placeholder {
-  background: var(--app-logo-surface);
+  background: var(--logo-matte);
 }
 
 .park-logo-frame.logo-matte--dark {
-  background: var(--app-logo-surface-dark);
+  background: var(--logo-matte-dark);
 }
 
 :host ::ng-deep .park-logo-frame img {
@@ -104,7 +104,7 @@
   height: 100%;
   display: grid;
   place-items: center;
-  color: var(--app-primary);
+  color: var(--v2-coral);
   font-size: 2.15rem;
 }
 
@@ -118,7 +118,7 @@
 .park-banner__name {
   margin: 0;
   color: #f5f5ec;
-  font-family: var(--font-heading);
+  font-family: var(--v2-font-display);
   font-size: clamp(34px, 4.4vw, 57px);
   font-weight: 900;
   line-height: 1.08;
@@ -132,6 +132,12 @@
   align-items: center;
   min-width: 0;
   gap: 0.55rem;
+  // The banner is a dark photo surface in both themes (same pattern as
+  // the forced-theme panels): its chips keep the dark-theme categorical
+  // tones in the light theme too.
+  --v2-cat-rose: #ff8fae;
+  --v2-cat-purple: #c4a7ff;
+  --v2-cat-orange: #ff967a;
 }
 
 .park-banner__meta app-ui-chip {
@@ -139,7 +145,7 @@
   min-width: 0;
   height: auto;
   border: 1px solid rgb(245 245 236 / 32%);
-  background: rgb(21 26 23 / 78%);
+  background: color-mix(in srgb, var(--v2-night) 78%, transparent);
   line-height: 1.25;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -163,15 +169,15 @@
 }
 
 .park-banner__meta app-ui-chip.app-chip--rose {
-  color: #ff8fae;
+  color: var(--v2-cat-rose);
 }
 
 .park-banner__meta app-ui-chip.app-chip--purple {
-  color: #c4a7ff;
+  color: var(--v2-cat-purple);
 }
 
 .park-banner__meta app-ui-chip.app-chip--primary {
-  color: #ff967a;
+  color: var(--v2-cat-orange);
 }
 
 .park-banner__below {
@@ -204,7 +210,7 @@
   gap: 0.5rem;
   align-items: center;
   padding-top: 0.85rem;
-  border-top: 1px solid var(--app-line);
+  border-top: 1px solid var(--v2-line);
 }
 
 .park-banner__actions > button,
@@ -261,9 +267,9 @@
   display: block;
   height: clamp(13rem, 30vw, 22rem);
   overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface-2);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
   color: inherit;
   text-decoration: none;
   box-shadow: none;
@@ -287,7 +293,7 @@
 .park-main-photo__placeholder {
   display: grid;
   place-items: center;
-  background: color-mix(in srgb, var(--app-primary) 14%, transparent);
+  background: color-mix(in srgb, var(--v2-coral) 14%, transparent);
 }
 
 .park-main-photo__caption {
@@ -302,13 +308,13 @@
   align-items: flex-end;
   justify-content: space-between;
   padding: 0.85rem 1rem;
-  border-top: 1px solid var(--app-line);
-  color: var(--app-heading);
-  background: var(--app-surface);
+  border-top: 1px solid var(--v2-line);
+  color: var(--v2-text);
+  background: var(--v2-surface);
 }
 
 .park-main-photo__caption span {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.78rem;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -320,26 +326,26 @@
   align-items: center;
   gap: 0.42rem;
   max-width: 100%;
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: 0.96rem;
   line-height: 1.25;
 }
 
 .park-main-photo__link:hover,
 .park-main-photo__link:focus-visible {
-  border-color: color-mix(in srgb, var(--app-primary) 42%, var(--app-border));
+  border-color: color-mix(in srgb, var(--v2-coral) 42%, var(--v2-line));
 }
 
 .park-main-photo__link:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--app-primary) 30%, transparent);
+  outline: 3px solid color-mix(in srgb, var(--v2-coral) 30%, transparent);
   outline-offset: 3px;
 }
 
 .park-desc,
 .park-side-card {
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
   box-shadow: none;
 }
 
@@ -356,14 +362,14 @@
 
 .park-desc__title {
   margin: 0;
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: clamp(1.45rem, 2.5vw, 2rem);
   letter-spacing: 0;
 }
 
 .park-desc__text {
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.98rem;
   line-height: 1.82;
 }
@@ -381,7 +387,7 @@
   gap: 0.8rem;
   align-items: flex-start;
   padding: 1.1rem 1.2rem 0.95rem;
-  border-bottom: 1px solid var(--app-border);
+  border-bottom: 1px solid var(--v2-line);
 }
 
 .info-card__header-icon {
@@ -390,26 +396,26 @@
   flex: 0 0 36px;
   display: grid;
   place-items: center;
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--app-primary) 12%, transparent);
-  color: var(--app-primary);
+  border-radius: var(--v2-radius-sm);
+  background: color-mix(in srgb, var(--v2-coral) 12%, transparent);
+  color: var(--v2-coral);
 }
 
 .info-card__header-icon--gold {
-  background: color-mix(in srgb, var(--app-accent-gold) 12%, transparent);
-  color: var(--app-accent-gold);
+  background: color-mix(in srgb, var(--v2-cat-gold-ink) 12%, transparent);
+  color: var(--v2-cat-gold-ink);
 }
 
 .info-card__title {
   margin: 0;
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: 1rem;
   line-height: 1.2;
 }
 
 .info-card__header p {
   margin: 0.28rem 0 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.82rem;
   line-height: 1.5;
 }
@@ -430,7 +436,7 @@
   gap: 0.8rem;
   align-items: center;
   padding: 0.76rem 0;
-  border-bottom: 1px solid var(--app-border);
+  border-bottom: 1px solid var(--v2-line);
 }
 
 .park-info-row:first-child {
@@ -446,7 +452,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  color: var(--app-text-faint);
+  color: var(--v2-text-muted);
   font-size: 0.76rem;
   font-weight: 900;
   letter-spacing: 0.075em;
@@ -454,12 +460,12 @@
 }
 
 .park-info-row dt i {
-  color: var(--app-primary);
+  color: var(--v2-coral);
 }
 
 .park-info-row dd {
   margin: 0;
-  color: var(--app-text);
+  color: var(--v2-text);
   font-size: 0.86rem;
   font-weight: 750;
   text-align: right;
@@ -467,9 +473,9 @@
 }
 
 .park-info-row dd a {
-  color: var(--app-heading);
+  color: var(--v2-text);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--app-primary) 52%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--v2-coral) 52%, transparent);
 }
 
 .park-info-row__link {
@@ -480,10 +486,10 @@
   max-width: 100%;
   min-height: 2rem;
   padding: 0.24rem 0.62rem;
-  border: 1px solid color-mix(in srgb, var(--app-primary) 26%, transparent);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--app-primary) 8%, transparent);
-  color: var(--app-heading);
+  border: 1px solid color-mix(in srgb, var(--v2-coral) 26%, transparent);
+  border-radius: var(--v2-radius-sm);
+  background: color-mix(in srgb, var(--v2-coral) 8%, transparent);
+  color: var(--v2-text);
   text-decoration: none;
   transition: border-color var(--transition), background-color var(--transition), color var(--transition);
 }
@@ -497,7 +503,7 @@
 
 .park-info-row__link i {
   flex: 0 0 auto;
-  color: var(--app-primary);
+  color: var(--v2-coral);
   font-size: 0.72rem;
 }
 
@@ -515,9 +521,9 @@
 
 .park-info-row__link:hover,
 .park-info-row__link:focus-visible {
-  border-color: color-mix(in srgb, var(--app-primary) 48%, transparent);
-  background: color-mix(in srgb, var(--app-primary) 14%, transparent);
-  color: var(--app-primary);
+  border-color: color-mix(in srgb, var(--v2-coral) 48%, transparent);
+  background: color-mix(in srgb, var(--v2-coral) 14%, transparent);
+  color: var(--v2-coral);
 }
 
 .park-side-card--location-admin-anchor {
@@ -527,9 +533,9 @@
 .park-side-card--location-admin-anchor.admin-contextual-block {
   min-height: 5rem;
   display: block;
-  border: 1px dashed color-mix(in srgb, var(--app-primary) 42%, var(--app-border));
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--app-primary) 6%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--v2-coral) 42%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-coral) 6%, transparent);
 }
 
 .park-pricing-cta {
@@ -538,18 +544,18 @@
   gap: 0.85rem;
   align-items: center;
   padding: 1rem 1.1rem;
-  color: var(--app-heading);
+  color: var(--v2-text);
   text-decoration: none;
-  border-color: color-mix(in srgb, var(--app-primary) 34%, var(--app-border));
-  border-left: 4px solid var(--app-primary);
-  background: var(--app-surface);
+  border-color: color-mix(in srgb, var(--v2-coral) 34%, var(--v2-line));
+  border-left: 4px solid var(--v2-coral);
+  background: var(--v2-surface);
   transition: border-color var(--transition), background-color var(--transition);
 }
 
 .park-pricing-cta:hover,
 .park-pricing-cta:focus-visible {
-  border-color: color-mix(in srgb, var(--app-primary) 62%, var(--app-border));
-  background: var(--app-surface-2);
+  border-color: color-mix(in srgb, var(--v2-coral) 62%, var(--v2-line));
+  background: var(--v2-surface-2);
 }
 
 .park-pricing-cta__icon {
@@ -557,9 +563,9 @@
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: var(--radius-md);
-  color: var(--app-on-accent);
-  background: var(--app-primary);
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-on-accent);
+  background: var(--v2-coral);
 }
 
 .park-pricing-cta__copy {
@@ -573,12 +579,12 @@
 }
 
 .park-pricing-cta__copy small {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.4;
 }
 
 .park-pricing-cta__arrow {
-  color: var(--app-primary);
+  color: var(--v2-coral);
 }
 
 @media (min-width: 680px) {

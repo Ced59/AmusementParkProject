@@ -45,6 +45,51 @@ body.design-v2 {
   --v2-on-coral: #ffffff;
   --v2-shadow-card: 0 12px 32px rgba(2, 6, 17, 0.45);
   --v2-shadow-hard: 0 4px 0 rgba(2, 6, 17, 0.55);
+  --v2-coral-soft: color-mix(in srgb, var(--v2-coral) 13%, transparent);
+  // Shading mixer for hover states (white in the dark theme, black in
+  // the light theme), mixed into accent fills by the shared primitives.
+  --v2-hover-shade: #ffffff;
+
+  // Categorical palette: these hues encode data (map marker types,
+  // item-type tones, access-condition tones), not page paint, so they
+  // stay distinct in both themes. Values preserve the pre-migration
+  // categorical colors exactly.
+  --v2-cat-orange: #ff7551;
+  --v2-cat-lime: #d1ec70;
+  --v2-cat-lime-2: #e0f59a;
+  --v2-cat-sky: #49c9df;
+  --v2-cat-sky-2: #83dfed;
+  --v2-cat-rose: #ff8fae;
+  --v2-cat-gold: #f5c451;
+  --v2-cat-purple: #c4a7ff;
+  --type-coaster: #ff7551;
+  --type-water: #49c9df;
+  --type-family: #d1ec70;
+  --type-show: #c4a7ff;
+  --type-food: #f5c451;
+  --type-thrill: #ff8fae;
+
+  // Text inks paired with the categorical hues and the state colors:
+  // the AA-tuned variants used when a hue carries small text (links,
+  // labels, feedback) instead of a fill. Values preserve the
+  // pre-migration per-theme inks (the dark coral-strong, sky and rose
+  // inks are lightened one step so the inks keep AA on the brighter
+  // night surfaces).
+  // --v2-on-cat is the ink laid on a categorical fill (dark ink on the
+  // bright dark-theme fills, white on the deep light-theme fills), and
+  // --v2-on-accent is the near-black ink for mid-luminance accent
+  // fills, whose blue night ink cannot reach AA there; its values are
+  // the previous system's tuned near-blacks, kept as a constant.
+  --v2-coral-strong: #ffb59d;
+  --v2-on-accent: #151a17;
+  --v2-cat-lime-ink: #d1ec70;
+  --v2-cat-sky-ink: #6fd3e7;
+  --v2-cat-gold-ink: #f5c451;
+  --v2-cat-rose-ink: #ffaabe;
+  --v2-cat-purple-ink: #c4a7ff;
+  --v2-success-ink: #d1ec70;
+  --v2-warning-ink: #f5c451;
+  --v2-on-cat: #0e1a33;
 }
 
 body.design-v2.light-mode {
@@ -60,6 +105,37 @@ body.design-v2.light-mode {
   --v2-on-coral: #ffffff;
   --v2-shadow-card: 0 12px 28px rgba(14, 26, 51, 0.14);
   --v2-shadow-hard: 0 4px 0 rgba(14, 26, 51, 0.9);
+  --v2-coral-soft: color-mix(in srgb, var(--v2-coral) 13%, transparent);
+  --v2-hover-shade: #000000;
+
+  // Categorical palette and item-type tones, light theme (see the dark
+  // foundations above; values preserve the pre-migration colors).
+  --v2-cat-orange: #e54b28;
+  --v2-cat-lime: #d5ed60;
+  --v2-cat-lime-2: #bed643;
+  --v2-cat-sky: #0c8ca3;
+  --v2-cat-sky-2: #087286;
+  --v2-cat-rose: #bd315d;
+  --v2-cat-gold: #9a6500;
+  --v2-cat-purple: #7250a8;
+  --type-coaster: #e54b28;
+  --type-water: #075f6e;
+  --type-family: #495a00;
+  --type-show: #6f36b8;
+  --type-food: #794500;
+  --type-thrill: #9c1643;
+
+  // Text inks, light theme (see the dark foundations above).
+  --v2-coral-strong: #9a2c15;
+  --v2-on-accent: #101512;
+  --v2-cat-lime-ink: #495a00;
+  --v2-cat-sky-ink: #075f6e;
+  --v2-cat-gold-ink: #794500;
+  --v2-cat-rose-ink: #9c1643;
+  --v2-cat-purple-ink: #6f36b8;
+  --v2-success-ink: #536600;
+  --v2-warning-ink: #8a4f00;
+  --v2-on-cat: #ffffff;
 }
 
 // --- Primitives (base styles only; screens adopt them from lot 1 on) ---
@@ -667,8 +743,8 @@ body.design-v2 .apf-theme-panel--light {
 }
 
 // The v1 base stylesheet colors headings, paragraphs and strong text
-// directly from the AMBIENT theme variables (--app-heading,
-// --app-text-muted): those element rules beat inheritance, so without
+// directly from the AMBIENT theme variables (--v2-text,
+// --v2-text-muted): those element rules beat inheritance, so without
 // this override the primitives inside a panel keep the site theme's
 // ink — white on cream in the forced light panel under a dark site
 // theme, near-black on night in the forced dark panel under a light
@@ -9747,12 +9823,12 @@ body.design-v2 .park-reference-detail .park-reference-hero__icon {
 // The logo tile keeps its matte: a reference logo is the identity of
 // the page, shown as-is on its contrasting ground in both themes.
 body.design-v2 .park-reference-detail .park-reference-hero__icon--logo {
-  background: var(--app-logo-surface);
+  background: var(--logo-matte);
   color: var(--v2-text-muted);
 }
 
 body.design-v2:not(.light-mode) .park-reference-detail .park-reference-hero__icon--logo {
-  background: var(--app-logo-surface-dark);
+  background: var(--logo-matte-dark);
 }
 
 body.design-v2 .park-reference-detail .park-reference-hero__name {
@@ -13327,18 +13403,10 @@ body.design-v2 .notifications-page .live-alert__types .live-alert__type--selecte
 // their explicit v2 treatment. Radii come from the --v2-radius-*
 // tokens only, like everywhere else in this file.
 
-// Variable bridge: the whole admin skin follows the v2 palette.
+// The admin skin speaks the v2 tokens directly: the --admin-* variables
+// are defined on the v2 tokens in _admin-skin.scss, and the shell only
+// pins its text color and body face here.
 body.design-v2 .admin-shell {
-  --admin-radius: var(--v2-radius-md);
-  --admin-radius-sm: var(--v2-radius-sm);
-  --admin-panel-bg: var(--v2-surface);
-  --admin-panel-border: var(--v2-line);
-  --admin-control-bg: var(--v2-surface-2);
-  --admin-row-bg: var(--v2-surface);
-  --admin-row-hover: color-mix(in srgb, var(--v2-sun) 10%, var(--v2-surface));
-  --admin-soft: color-mix(in srgb, var(--v2-sun) 7%, transparent);
-  --admin-soft-strong: color-mix(in srgb, var(--v2-sun) 13%, transparent);
-
   color: var(--v2-text);
   font-family: var(--v2-font-body);
 }

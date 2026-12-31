@@ -20,7 +20,7 @@
 }
 
 .watch-action__trigger--active {
-  color: var(--c-lime);
+  color: var(--v2-cat-lime);
 }
 
 .watch-action__panel {
@@ -50,7 +50,7 @@
 .watch-action__heading p,
 .watch-action__group small,
 .watch-action__privacy {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.45;
 }
 
@@ -62,8 +62,8 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--c-sky) 14%, transparent);
-  color: var(--c-sky);
+  background: color-mix(in srgb, var(--v2-cat-sky) 14%, transparent);
+  color: var(--v2-cat-sky);
 }
 
 .watch-action__groups {
@@ -78,9 +78,9 @@
   padding: 0.8rem;
   gap: 0.65rem;
   align-items: flex-start;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-lg);
-  background: var(--app-surface-2);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -94,13 +94,13 @@
 }
 
 .watch-action__group--selected {
-  border-color: color-mix(in srgb, var(--c-sky) 65%, var(--app-border));
-  background: color-mix(in srgb, var(--c-sky) 12%, var(--app-surface-2));
+  border-color: color-mix(in srgb, var(--v2-cat-sky) 65%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-cat-sky) 12%, var(--v2-surface-2));
 }
 
 .watch-action__group--selected .watch-action__group-check {
-  background: var(--c-sky);
-  color: var(--app-surface);
+  background: var(--v2-cat-sky);
+  color: var(--v2-surface);
 }
 
 .watch-action__privacy {
@@ -110,11 +110,11 @@
 }
 
 .watch-action__warning {
-  color: var(--c-gold);
+  color: var(--v2-cat-gold);
 }
 
 .watch-action__error {
-  color: var(--c-rose);
+  color: var(--v2-cat-rose);
 }
 
 .watch-action__buttons {

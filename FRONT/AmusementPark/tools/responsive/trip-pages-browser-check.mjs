@@ -25,6 +25,7 @@ const componentStyles = [
   'src/styles/_tokens.scss',
   'src/styles/_theme-dark.scss',
   'src/styles/_theme-light.scss',
+  'src/styles/_design-v2.scss',
   'src/styles/_buttons.scss',
   'src/styles/_layout.scss',
   'src/styles/_cards.scss',
@@ -519,16 +520,16 @@ const fixtureMarkup = `
   <nav class="test-mobile-navigation" aria-hidden="true">Navigation mobile</nav>`;
 
 const baseStyles = `
-  :root { --font-heading: sans-serif; --text-muted: #bbc5bc; --text-primary: #f5f5ec; --app-border: #67716a; --app-surface: #252c26; --app-surface-2: #1c241e; --c-rose: #ff477e; --c-orange: #ff7551; --c-sky: #49c9df; --c-gold: #d6a945; --c-lime: #d1ec70; --c-purple: #a978ff; --radius-md: 0.25rem; --radius-lg: 0.375rem; --shadow-lg: none; --bottom-nav-height: 4.75rem; --content-max-width: 1160px; --content-wide-max-width: 1480px; --topbar-height: 4rem; }
+  :root { --fixture-text: #f5f5ec; --fixture-border: #67716a; --fixture-surface: #252c26; --fixture-radius: 0.375rem; --bottom-nav-height: 4.75rem; --content-max-width: 1160px; --content-wide-max-width: 1480px; --topbar-height: 4rem; }
   * { box-sizing: border-box; }
   html, body { width: 100%; max-width: 100%; margin: 0; overflow-x: clip; }
-  body { background: #151a17; color: var(--text-primary); font: 16px/1.4 sans-serif; }
-  body[data-theme="light"] { --text-muted: #57605a; --text-primary: #19201d; --app-border: #aeb7ae; --app-surface: #eeefe8; --app-surface-2: #fff; --c-orange: #e54b28; --c-sky: #0c8ca3; --c-lime: #d5ed60; background: #f7f6f0; }
+  body { background: #151a17; color: var(--fixture-text); font: 16px/1.4 sans-serif; }
+  body[data-theme="light"] { --fixture-text: #19201d; --fixture-border: #aeb7ae; --fixture-surface: #eeefe8; background: #f7f6f0; }
   button, input, select, textarea, a { max-width: 100%; font: inherit; }
   button, a { overflow-wrap: anywhere; }
-  .surface { padding: 1rem; border: 1px solid var(--app-border); border-radius: var(--radius-lg); background: var(--app-surface); }
+  .surface { padding: 1rem; border: 1px solid var(--fixture-border); border-radius: var(--fixture-radius); background: var(--fixture-surface); }
   .test-mobile-navigation { display: none; }
-  @media (max-width: 36rem) { .test-mobile-navigation { position: fixed; z-index: 10; right: 0.75rem; bottom: 0; left: 0.75rem; display: grid; height: 4.75rem; place-items: center; border: 1px solid var(--app-border); border-radius: 1rem 1rem 0 0; background: #120d09; } }
+  @media (max-width: 36rem) { .test-mobile-navigation { position: fixed; z-index: 10; right: 0.75rem; bottom: 0; left: 0.75rem; display: grid; height: 4.75rem; place-items: center; border: 1px solid var(--fixture-border); border-radius: 1rem 1rem 0 0; background: #120d09; } }
 `;
 
 const evaluationScript = `
@@ -540,7 +541,7 @@ const evaluationScript = `
       .filter((element) => !element.closest('.wishlist-strip'));
     const violations = [];
     const bodyStyle = getComputedStyle(document.body);
-    for (const alias of ['--app-field', '--app-map', '--app-line', '--app-line-weak', '--app-on-accent']) {
+    for (const alias of ['--v2-surface-2', '--v2-line', '--v2-on-accent']) {
       if (!bodyStyle.getPropertyValue(alias).trim()) {
         violations.push({ reason: 'unresolved-theme-alias', alias });
       }
@@ -721,7 +722,7 @@ const evidenceResults = [];
 
 try {
   const htmlPath = join(workingDirectory, 'trip-responsive.html');
-  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${baseStyles}\n${componentStyles}</style></head><body>${fixtureMarkup}<pre id="responsive-result"></pre><script>${evaluationScript}</script></body></html>`;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${baseStyles}\n${componentStyles}</style></head><body class="design-v2">${fixtureMarkup}<pre id="responsive-result"></pre><script>${evaluationScript}</script></body></html>`;
   await writeFile(htmlPath, html, 'utf8');
   const port = await reservePort();
   chromeProcess = spawn(chromeExecutable, [

@@ -43,27 +43,27 @@
   gap: .85rem;
   margin-bottom: 1rem;
   padding: 1rem;
-  border: 1px solid color-mix(in srgb, var(--c-sky) 45%, var(--app-border));
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--c-sky) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--v2-cat-sky) 45%, var(--v2-line));
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-cat-sky) 8%, transparent);
 }
 
 .live-mappings__rule > i {
   flex: 0 0 auto;
-  color: var(--c-sky);
+  color: var(--v2-cat-sky);
   font-size: 1.35rem;
 }
 
 .live-mappings__rule p {
   margin-top: .3rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .live-mappings__create,
 .live-mappings__filters,
 .live-mappings__card {
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
   background: rgba(255, 255, 255, .035);
 }
 
@@ -115,7 +115,7 @@
 .live-mappings__form label > span,
 .live-mappings__filters label > span,
 .live-mappings__review-fields label > span {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: .78rem;
   font-weight: 700;
   overflow-wrap: anywhere;
@@ -129,10 +129,10 @@
   min-width: 0;
   max-width: 100%;
   padding: .72rem .8rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-md);
-  color: var(--app-text);
-  background: var(--app-surface, #17130f);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-text);
+  background: var(--v2-surface, #17130f);
   font: inherit;
 }
 
@@ -155,18 +155,18 @@
 .live-mappings__feedback {
   margin: 0 0 1rem;
   padding: .75rem 1rem;
-  border-radius: var(--app-radius-md);
+  border-radius: var(--v2-radius-md);
   overflow-wrap: anywhere;
 }
 
 .live-mappings__feedback--success {
-  border: 1px solid color-mix(in srgb, var(--app-success) 45%, transparent);
-  color: var(--app-success);
+  border: 1px solid color-mix(in srgb, var(--v2-success-ink) 45%, transparent);
+  color: var(--v2-success-ink);
 }
 
 .live-mappings__feedback--error {
-  border: 1px solid color-mix(in srgb, var(--app-danger) 45%, transparent);
-  color: var(--app-danger);
+  border: 1px solid color-mix(in srgb, var(--v2-cat-rose-ink) 45%, transparent);
+  color: var(--v2-cat-rose-ink);
 }
 
 .live-mappings__list {
@@ -188,7 +188,7 @@
 .live-mappings__source,
 .live-mappings__identity span {
   display: block;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: .75rem;
   font-weight: 700;
   overflow-wrap: anywhere;
@@ -200,7 +200,7 @@
 
 .live-mappings__card header p {
   margin-top: .2rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .live-mappings__status {
@@ -213,19 +213,19 @@
 }
 
 .live-mappings__status--verified {
-  color: var(--app-success);
-  background: color-mix(in srgb, var(--app-success) 14%, transparent);
+  color: var(--v2-success-ink);
+  background: color-mix(in srgb, var(--v2-success-ink) 14%, transparent);
 }
 
 .live-mappings__status--candidate {
-  color: var(--app-warning);
-  background: color-mix(in srgb, var(--app-warning) 14%, transparent);
+  color: var(--v2-warning-ink);
+  background: color-mix(in srgb, var(--v2-warning-ink) 14%, transparent);
 }
 
 .live-mappings__status--suspended,
 .live-mappings__status--rejected,
 .live-mappings__status--superseded {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   background: rgba(255, 255, 255, .08);
 }
 
@@ -236,7 +236,7 @@
   gap: 1rem;
   margin-top: 1rem;
   padding: 1rem;
-  border-radius: var(--app-radius-md);
+  border-radius: var(--v2-radius-md);
   background: rgba(0, 0, 0, .16);
 }
 
@@ -252,11 +252,11 @@
 }
 
 .live-mappings__identity small {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .live-mappings__unresolved strong {
-  color: var(--app-warning);
+  color: var(--v2-warning-ink);
 }
 
 .live-mappings__meta {
@@ -264,7 +264,7 @@
   margin-top: .85rem;
   gap: .7rem 1rem;
   flex-wrap: wrap;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: .8rem;
 }
 
@@ -277,13 +277,13 @@
 }
 
 .live-mappings__meta .live-mappings__eligible {
-  color: var(--app-success);
+  color: var(--v2-success-ink);
 }
 
 .live-mappings__review {
   margin-top: 1rem;
   padding-top: 1rem;
-  border-top: 1px solid var(--app-border);
+  border-top: 1px solid var(--v2-line);
 }
 
 .live-mappings__review-fields {

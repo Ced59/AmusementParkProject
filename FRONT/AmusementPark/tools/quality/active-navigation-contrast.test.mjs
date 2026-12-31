@@ -22,7 +22,16 @@ function blend(foreground, background, percentage) {
 
 for (const theme of ['dark', 'light']) {
   test(`active desktop, mobile and contextual navigation meets WCAG AA contrast in ${theme} mode`, () => {
-    const source = tokens + adapters + readFileSync(resolve(styles, `_theme-${theme}.scss`), 'utf8');
+    const designV2 = readFileSync(resolve(styles, '_design-v2.scss'), 'utf8');
+    const darkBlock = designV2.slice(
+      designV2.indexOf('body.design-v2 {'),
+      designV2.indexOf('body.design-v2.light-mode {'),
+    );
+    const lightBlock = designV2.slice(
+      designV2.indexOf('body.design-v2.light-mode {'),
+      designV2.indexOf('// --- Primitives'),
+    );
+    const source = tokens + adapters + (theme === 'dark' ? darkBlock : `${darkBlock}\n${lightBlock}`);
     const variables = new Map([...source.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, key, value]) => [key, value]));
     function color(value) {
       assert.equal(typeof value, 'string', 'every tested semantic color must resolve');

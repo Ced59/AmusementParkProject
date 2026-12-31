@@ -208,8 +208,8 @@ test('the park detail keeps a single eager hero and lazy secondary photography',
 
 test('the park detail uses the editorial Playground surface at every breakpoint', () => {
   assert.match(parkStyles, /--park-detail-content-max-width:\s*var\(--content-max-width, 1160px\)/);
-  assert.match(parkStyles, /\.park-banner[\s\S]*?border-top:\s*4px solid var\(--c-orange\)/);
-  assert.match(parkStyles, /\.park-desc,[\s\S]*?border-radius:\s*var\(--radius-md\)[\s\S]*?background:\s*var\(--app-surface\)/);
+  assert.match(parkStyles, /\.park-banner[\s\S]*?border-top:\s*4px solid var\(--v2-cat-orange\)/);
+  assert.match(parkStyles, /\.park-desc,[\s\S]*?border-radius:\s*var\(--v2-radius-md\)[\s\S]*?background:\s*var\(--v2-surface\)/);
   assert.match(parkStyles, /@media \(max-width:\s*680px\)/);
   assert.doesNotMatch(parkStyles, /(?:radial|conic|repeating-linear)-gradient\(/);
   assert.doesNotMatch(parkStyles, /mask-image\s*:/);
@@ -217,8 +217,8 @@ test('the park detail uses the editorial Playground surface at every breakpoint'
 });
 
 test('the ParkItem inventory preserves all filters, zone map, unlocated items and server paging', () => {
-  assert.match(itemListStyles, /\.items-map-panel__chip--active\s*\{[^}]*color:\s*var\(--app-heading\)/);
-  assert.doesNotMatch(itemListStyles, /\.items-map-panel__chip--all\s*\{[^}]*color:\s*var\(--app-primary\)/);
+  assert.match(itemListStyles, /\.items-map-panel__chip--active\s*\{[^}]*color:\s*var\(--v2-text\)/);
+  assert.doesNotMatch(itemListStyles, /\.items-map-panel__chip--all\s*\{[^}]*color:\s*var\(--v2-coral\)/);
   for (const contract of [
     '[selectedCategory]="selectedCategory"',
     '[selectedType]="selectedType"',
@@ -267,9 +267,9 @@ test('the ParkItem detail preserves navigation, media, technical, access and soc
 });
 
 test('ParkItem inventory and detail use flat Playground surfaces', () => {
-  assert.match(itemListStyles, /\.results-workbench \.app-search-panel[\s\S]*?border-radius:\s*var\(--radius-md\)/);
+  assert.match(itemListStyles, /\.results-workbench \.app-search-panel[\s\S]*?border-radius:\s*var\(--v2-radius-md\)/);
   assert.match(itemStyles, /\.item-detail-hero[\s\S]*?border-top:\s*4px solid var\(--item-tone\)/);
-  assert.match(itemStyles, /\.detail-panel[\s\S]*?background:\s*var\(--app-surface\)[\s\S]*?border-radius:\s*var\(--app-radius-md\)/);
+  assert.match(itemStyles, /\.detail-panel[\s\S]*?background:\s*var\(--v2-surface\)[\s\S]*?border-radius:\s*var\(--v2-radius-md\)/);
   assert.match(itemStyles, /@media \(max-width:\s*680px\)/);
   assert.doesNotMatch(`${itemListStyles}\n${itemStyles}`, /(?:linear|radial|conic|repeating-linear)-gradient\(/);
   assert.doesNotMatch(itemStyles, /mask-image\s*:/);
@@ -357,9 +357,9 @@ test('zone list and detail preserve counts, deep links, filters, map and item ca
 test('standalone and zone surfaces use the flat Playground visual language', () => {
   const styles = [standaloneStyles, standalonePricingStyles, zonesStyles, zoneStyles, zonesSectionStyles].join('\n');
   assert.match(standaloneStyles, /--standalone-content-max-width:\s*var\(--content-max-width,\s*1160px\)/);
-  assert.match(standaloneStyles, /\.standalone-hero[\s\S]*?border-top:\s*4px solid var\(--app-primary\)/);
-  assert.match(zonesStyles, /\.zones-hero[\s\S]*?border-top:\s*4px solid var\(--app-primary\)/);
-  assert.match(zoneStyles, /\.zone-hero[\s\S]*?border-top:\s*4px solid var\(--app-primary\)/);
+  assert.match(standaloneStyles, /\.standalone-hero[\s\S]*?border-top:\s*4px solid var\(--v2-coral\)/);
+  assert.match(zonesStyles, /\.zones-hero[\s\S]*?border-top:\s*4px solid var\(--v2-coral\)/);
+  assert.match(zoneStyles, /\.zone-hero[\s\S]*?border-top:\s*4px solid var\(--v2-coral\)/);
   assert.doesNotMatch(styles, /(?:linear|radial|conic|repeating-linear)-gradient\(/);
   assert.doesNotMatch(styles, /mask-image\s*:/);
   assert.doesNotMatch(styles, /!important/);

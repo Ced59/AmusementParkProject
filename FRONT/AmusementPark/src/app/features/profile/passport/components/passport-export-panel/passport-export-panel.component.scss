@@ -13,7 +13,7 @@
   min-width: 0;
   max-width: 100%;
   gap: clamp(1rem, 3vw, 2rem);
-  border-color: color-mix(in srgb, var(--c-sky) 24%, var(--app-border));
+  border-color: color-mix(in srgb, var(--v2-cat-sky) 24%, var(--v2-line));
 }
 
 .passport-export__copy,
@@ -35,13 +35,13 @@
 }
 
 .passport-export h2 {
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: clamp(1.35rem, 3vw, 2rem);
 }
 
 .passport-export p,
 .passport-export small {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.5;
 }
 
@@ -55,7 +55,7 @@
 .passport-export small i {
   flex: 0 0 auto;
   margin-top: 0.2rem;
-  color: var(--c-gold);
+  color: var(--v2-cat-gold);
 }
 
 .passport-export__actions {
@@ -90,7 +90,7 @@
   display: flex;
   align-items: flex-start;
   gap: 0.45rem;
-  color: var(--app-danger) !important;
+  color: var(--v2-cat-rose-ink) !important;
 }
 
 .passport-export__error i {

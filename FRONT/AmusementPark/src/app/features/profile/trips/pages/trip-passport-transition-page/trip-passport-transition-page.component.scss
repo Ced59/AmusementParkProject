@@ -50,7 +50,7 @@ time {
 
 h1 {
   max-width: 18ch;
-  font-family: var(--font-heading);
+  font-family: var(--v2-font-display);
   font-size: clamp(2.35rem, 8vw, 5rem);
   line-height: 0.95;
 }
@@ -60,7 +60,7 @@ h1 {
 .trip-passport-day > p,
 .trip-passport-day__neutral,
 .trip-passport-day__confirm > span {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.5;
 }
 
@@ -90,8 +90,8 @@ h1 {
   height: 3rem;
   place-items: center;
   border-radius: 999px;
-  background: var(--c-orange);
-  color: var(--app-on-accent);
+  background: var(--v2-cat-orange);
+  color: var(--v2-on-accent);
   font-weight: 800;
 }
 
@@ -103,7 +103,7 @@ h1 {
 
 .trip-passport-intro__privacy i {
   margin-top: 0.2rem;
-  color: var(--c-lime);
+  color: var(--v2-cat-lime);
 }
 
 .trip-passport-days {
@@ -125,7 +125,7 @@ h1 {
 }
 
 .trip-passport-day__header time {
-  color: var(--app-primary-strong);
+  color: var(--v2-coral-strong);
   font-size: 0.82rem;
   font-weight: 800;
   letter-spacing: 0.05em;
@@ -146,9 +146,9 @@ h1 {
   align-items: stretch;
   gap: 0.85rem;
   overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-lg);
-  background: var(--app-surface-2);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -158,12 +158,12 @@ h1 {
 .trip-passport-attraction:hover,
 .trip-passport-attraction:focus-visible,
 .trip-passport-attraction--selected {
-  border-color: var(--c-orange);
-  background: color-mix(in srgb, var(--c-orange) 8%, var(--app-surface-2));
+  border-color: var(--v2-cat-orange);
+  background: color-mix(in srgb, var(--v2-cat-orange) 8%, var(--v2-surface-2));
 }
 
 .trip-passport-attraction:focus-visible {
-  outline: 2px solid var(--c-orange);
+  outline: 2px solid var(--v2-cat-orange);
   outline-offset: 2px;
 }
 
@@ -172,7 +172,7 @@ h1 {
   min-width: 0;
   aspect-ratio: 1;
   overflow: hidden;
-  background: var(--app-surface-3);
+  background: var(--v2-surface-2);
 }
 
 .trip-passport-attraction__visual app-image-display {
@@ -189,7 +189,7 @@ h1 {
 }
 
 .trip-passport-attraction__copy small {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
 }
 
 .trip-passport-attraction__copy small i {
@@ -197,13 +197,13 @@ h1 {
 }
 
 .trip-passport-attraction__warning {
-  color: var(--c-gold) !important;
+  color: var(--v2-cat-gold) !important;
 }
 
 .trip-passport-attraction__choice {
   align-self: center;
   padding-right: 1rem;
-  color: var(--c-orange);
+  color: var(--v2-cat-orange);
   font-size: 1.25rem;
 }
 
@@ -213,7 +213,7 @@ h1 {
   align-items: center;
   gap: 1rem;
   padding-top: 1rem;
-  border-top: 1px solid var(--app-border);
+  border-top: 1px solid var(--v2-line);
 }
 
 .trip-passport-day__confirm > div {
@@ -227,7 +227,7 @@ h1 {
 }
 
 .trip-passport-message--error {
-  color: var(--c-rose);
+  color: var(--v2-cat-rose);
 }
 
 @media (max-width: 48rem) {

@@ -21,8 +21,8 @@
   display: inline-grid;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--app-border);
-  background: var(--app-surface-2);
+  border: 1px solid var(--v2-line);
+  background: var(--v2-surface-2);
 }
 
 .profile-page {
@@ -36,9 +36,9 @@
   grid-template-columns: auto minmax(0, 1fr);
   gap: clamp(1.25rem, 3vw, 2.25rem);
   min-height: 15rem;
-  border-color: color-mix(in srgb, var(--app-primary) 25%, var(--app-border));
-  border-top: 4px solid var(--app-primary);
-  background: var(--app-surface);
+  border-color: color-mix(in srgb, var(--v2-coral) 25%, var(--v2-line));
+  border-top: 4px solid var(--v2-coral);
+  background: var(--v2-surface);
 }
 
 .profile-hero__avatar {
@@ -72,19 +72,19 @@
   align-items: center;
   min-width: 0;
   padding: clamp(1rem, 2vw, 1.35rem);
-  border: 1px solid color-mix(in srgb, var(--c-gold) 38%, var(--app-border));
-  border-radius: var(--app-radius-md);
-  background: color-mix(in srgb, var(--c-gold) 8%, var(--app-surface));
+  border: 1px solid color-mix(in srgb, var(--v2-cat-gold) 38%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-cat-gold) 8%, var(--v2-surface));
 }
 
 .profile-passport-entry--collections {
-  border-color: color-mix(in srgb, var(--c-rose) 38%, var(--app-border));
-  background: color-mix(in srgb, var(--c-rose) 8%, var(--app-surface));
+  border-color: color-mix(in srgb, var(--v2-cat-rose) 38%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-cat-rose) 8%, var(--v2-surface));
 }
 
 .profile-passport-entry--collections .profile-passport-entry__icon {
-  background: color-mix(in srgb, var(--c-rose) 18%, var(--app-surface));
-  color: var(--c-rose);
+  background: color-mix(in srgb, var(--v2-cat-rose) 18%, var(--v2-surface));
+  color: var(--v2-cat-rose);
 }
 
 .profile-passport-entry__icon {
@@ -92,9 +92,9 @@
   width: 3rem;
   height: 3rem;
   place-items: center;
-  border-radius: var(--app-radius-md);
-  background: color-mix(in srgb, var(--c-gold) 18%, var(--app-surface));
-  color: var(--c-gold);
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-cat-gold) 18%, var(--v2-surface));
+  color: var(--v2-cat-gold);
   font-size: 1.35rem;
 }
 
@@ -124,12 +124,12 @@
 }
 
 .profile-passport-entry__copy h2 {
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: 1.1rem;
 }
 
 .profile-passport-entry__copy p {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.45;
 }
 
@@ -159,28 +159,28 @@
   min-height: 4.4rem;
   padding: 0.8rem;
   border: 1px solid transparent;
-  border-radius: var(--app-radius-md);
+  border-radius: var(--v2-radius-md);
   background: transparent;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   text-align: left;
 }
 
 .profile-tabs__button > i:first-child {
-  color: var(--app-primary);
+  color: var(--v2-coral);
   font-size: 1.15rem;
 }
 
 .profile-tabs__button:hover,
 .profile-tabs__button:focus-visible {
-  border-color: var(--app-border);
-  background: color-mix(in srgb, var(--app-primary) 7%, var(--app-surface));
+  border-color: var(--v2-line);
+  background: color-mix(in srgb, var(--v2-coral) 7%, var(--v2-surface));
 }
 
 .profile-tabs__button--active {
-  border-color: color-mix(in srgb, var(--app-primary) 48%, var(--app-border));
-  background: color-mix(in srgb, var(--app-primary) 12%, var(--app-surface));
-  color: var(--app-heading);
-  border-left: 0.25rem solid var(--app-primary);
+  border-color: color-mix(in srgb, var(--v2-coral) 48%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-coral) 12%, var(--v2-surface));
+  color: var(--v2-text);
+  border-left: 0.25rem solid var(--v2-coral);
 }
 
 .profile-tabs__copy {
@@ -197,7 +197,7 @@
 .profile-tabs__copy small {
   display: -webkit-box;
   overflow: hidden;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.35;
@@ -253,7 +253,7 @@
   align-content: center;
   min-height: 5rem;
   padding: 1rem;
-  background: color-mix(in srgb, var(--app-surface-2) 76%, transparent);
+  background: color-mix(in srgb, var(--v2-surface-2) 76%, transparent);
 }
 
 .profile-row--wide {
@@ -274,7 +274,7 @@
 }
 
 .profile-value--identity small {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-weight: 600;
   line-height: 1.45;
 }
@@ -288,9 +288,9 @@
   align-items: center;
   gap: 0.25rem;
   padding: 0.2rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-sm);
-  background: var(--app-surface-2);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-sm);
+  background: var(--v2-surface-2);
 }
 
 .profile-measurement-actions button {
@@ -298,9 +298,9 @@
 }
 
 .profile-measurement-actions__active {
-  border-color: var(--app-primary);
-  background: var(--app-surface);
-  color: var(--app-primary);
+  border-color: var(--v2-coral);
+  background: var(--v2-surface);
+  color: var(--v2-coral);
 }
 
 @media (max-width: 1080px) {

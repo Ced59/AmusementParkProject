@@ -39,8 +39,8 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: 1rem;
-  border-color: color-mix(in srgb, var(--c-gold) 35%, var(--app-border));
-  border-top: 4px solid var(--c-gold);
+  border-color: color-mix(in srgb, var(--v2-cat-gold) 35%, var(--v2-line));
+  border-top: 4px solid var(--v2-cat-gold);
 }
 
 .anonymous-editor__hero > div:first-child,
@@ -50,7 +50,7 @@
 }
 
 .anonymous-editor__hero h1 {
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: clamp(2rem, 5vw, 3.75rem);
   line-height: 1;
 }
@@ -58,7 +58,7 @@
 .anonymous-editor__hero p,
 .anonymous-editor__section-heading p,
 .anonymous-editor__empty {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.5;
 }
 
@@ -83,19 +83,19 @@
 }
 
 .anonymous-editor__warning {
-  border-color: color-mix(in srgb, var(--c-gold) 35%, var(--app-border));
+  border-color: color-mix(in srgb, var(--v2-cat-gold) 35%, var(--v2-line));
 }
 
 .anonymous-editor__warning i {
   flex: 0 0 auto;
-  color: var(--c-gold);
+  color: var(--v2-cat-gold);
 }
 
 .anonymous-editor__error {
   padding: 0.8rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--app-danger) 45%, var(--app-border));
-  border-radius: var(--app-radius-md);
-  color: var(--app-danger);
+  border: 1px solid color-mix(in srgb, var(--v2-cat-rose-ink) 45%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-cat-rose-ink);
 }
 
 .anonymous-editor__workspace {
@@ -122,7 +122,7 @@
   display: grid;
   min-width: 0;
   gap: 0.35rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-weight: 700;
 }
 
@@ -134,10 +134,10 @@
   max-width: 100%;
   box-sizing: border-box;
   padding: 0.75rem 0.85rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-sm);
-  background: var(--field);
-  color: var(--app-text);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-sm);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
   font: inherit;
 }
 
@@ -157,30 +157,30 @@
   min-width: 0;
   gap: 0.25rem;
   padding: 0.75rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-sm);
-  background: var(--field);
-  color: var(--app-text);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-sm);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
   text-align: left;
   overflow-wrap: anywhere;
 }
 
 .anonymous-attraction--selected {
-  border-color: var(--app-primary);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--app-primary) 20%, transparent);
+  border-color: var(--v2-coral);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--v2-coral) 20%, transparent);
 }
 
 .anonymous-attraction small {
-  color: var(--c-gold);
+  color: var(--v2-cat-gold);
 }
 
 .anonymous-editor__ride-form {
   display: grid;
   gap: 0.8rem;
   padding: 1rem;
-  border: 1px solid color-mix(in srgb, var(--app-primary) 30%, var(--app-border));
-  border-radius: var(--app-radius-md);
-  background: color-mix(in srgb, var(--app-primary) 6%, var(--app-surface));
+  border: 1px solid color-mix(in srgb, var(--v2-coral) 30%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-coral) 6%, var(--v2-surface));
 }
 
 .anonymous-editor__fields {
@@ -201,7 +201,7 @@
 }
 
 .anonymous-editor__ride-form .anonymous-editor__check--warning {
-  color: var(--app-accent-gold);
+  color: var(--v2-cat-gold-ink);
 }
 
 .anonymous-editor__inline-message {
@@ -210,7 +210,7 @@
   align-items: flex-start;
   gap: 0.5rem;
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   overflow-wrap: anywhere;
 }
 
@@ -229,9 +229,9 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.8rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-sm);
-  background: var(--field);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-sm);
+  background: var(--v2-surface-2);
 }
 
 .anonymous-ride__copy {
@@ -242,7 +242,7 @@
 
 .anonymous-ride__copy span,
 .anonymous-ride__copy small {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .anonymous-ride__actions {
@@ -256,10 +256,10 @@
   width: 2.35rem;
   height: 2.35rem;
   place-items: center;
-  border: 1px solid var(--app-border);
+  border: 1px solid var(--v2-line);
   border-radius: 50%;
   background: transparent;
-  color: var(--app-text);
+  color: var(--v2-text);
 }
 
 .anonymous-editor__state {

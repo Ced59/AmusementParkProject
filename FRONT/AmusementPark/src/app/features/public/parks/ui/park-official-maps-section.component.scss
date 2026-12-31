@@ -28,13 +28,13 @@
 
 .official-maps__header h2,
 .official-map-card h3 {
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
 }
 
 .official-maps__header p,
 .official-map-card__filename {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .official-maps__year {
@@ -42,7 +42,7 @@
   flex: 0 0 auto;
   gap: 0.3rem;
   min-width: 8rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.75rem;
   font-weight: 850;
   text-transform: uppercase;
@@ -51,10 +51,10 @@
 .official-maps__year select {
   min-height: 2.45rem;
   padding: 0 0.75rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface);
-  color: var(--app-heading);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+  color: var(--v2-text);
   font: inherit;
 }
 
@@ -67,9 +67,9 @@
 .official-map-card {
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
 }
 
 .official-map-card__preview,
@@ -79,7 +79,7 @@
   aspect-ratio: 16 / 10;
   place-items: center;
   overflow: hidden;
-  background: color-mix(in srgb, var(--app-primary) 10%, var(--app-surface));
+  background: color-mix(in srgb, var(--v2-coral) 10%, var(--v2-surface));
 }
 
 .official-map-card__preview img {
@@ -91,7 +91,7 @@
 
 .official-map-card__placeholder {
   gap: 0.5rem;
-  color: var(--app-primary);
+  color: var(--v2-coral);
 }
 
 .official-map-card__placeholder i {
@@ -99,7 +99,7 @@
 }
 
 .official-map-card__placeholder strong {
-  font-family: var(--font-heading);
+  font-family: var(--v2-font-display);
   font-size: 1.35rem;
 }
 
@@ -118,9 +118,9 @@
 
 .official-map-card__meta span {
   padding: 0.2rem 0.5rem;
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--app-primary) 10%, transparent);
-  color: var(--app-text-muted);
+  border-radius: var(--v2-radius-sm);
+  background: color-mix(in srgb, var(--v2-coral) 10%, transparent);
+  color: var(--v2-text-muted);
   font-size: 0.78rem;
   font-weight: 750;
 }

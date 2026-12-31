@@ -10,7 +10,7 @@
   align-items: center;
   font-size: .76rem;
   flex-wrap: wrap;
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
   opacity: .6;
 }
 
@@ -21,7 +21,7 @@
 .change-item__field {
   font-weight: 800;
   min-width: 88px;
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
   font-size: .7rem;
   text-transform: uppercase;
 }
@@ -29,22 +29,22 @@
 .change-item__local,
 .change-item__ext {
   padding: .05rem .3rem;
-  border-radius: var(--app-radius-sm);
+  border-radius: var(--v2-radius-sm);
   font-family: monospace;
 }
 
 .change-item__local {
-  color: var(--app-accent-pink);
-  background: color-mix(in srgb, var(--c-rose) 16%, transparent);
+  color: var(--v2-cat-rose-ink);
+  background: color-mix(in srgb, var(--v2-cat-rose) 16%, transparent);
 }
 
 .change-item__ext {
-  color: var(--app-accent-lime);
-  background: color-mix(in srgb, var(--c-lime) 16%, transparent);
+  color: var(--v2-cat-lime-ink);
+  background: color-mix(in srgb, var(--v2-cat-lime) 16%, transparent);
 }
 
 i.pi-arrow-right {
-  color: var(--app-text-faint, #75644e);
+  color: var(--v2-text-muted, #75644e);
   font-size: .65rem;
 }
 
@@ -53,7 +53,7 @@ i.pi-arrow-right {
   flex-direction: column;
   gap: .9rem;
   padding: .75rem;
-  border-radius: var(--radius-md);
+  border-radius: var(--v2-radius-md);
   border: 1px solid rgba(220, 38, 38, .22);
   background: rgba(220, 38, 38, .08);
 }
@@ -63,7 +63,7 @@ i.pi-arrow-right {
   display: flex;
   gap: .65rem;
   flex-wrap: wrap;
-  color: var(--app-text, #f6eed9);
+  color: var(--v2-text, #f6eed9);
   font-size: .85rem;
 }
 
@@ -88,21 +88,21 @@ i.pi-arrow-right {
   flex-direction: column;
   gap: .5rem;
   padding: .75rem;
-  border-radius: var(--app-radius-md);
-  border: 1px solid var(--app-border, rgba(255, 210, 140, .14));
-  background: var(--app-surface, #1a140f);
-  color: var(--app-text, #f6eed9);
+  border-radius: var(--v2-radius-md);
+  border: 1px solid var(--v2-line, rgba(255, 210, 140, .14));
+  background: var(--v2-surface, #1a140f);
+  color: var(--v2-text, #f6eed9);
   cursor: pointer;
 }
 
 .duplicate-variant-card--selected {
-  border-color: var(--app-accent-cyan, var(--app-primary, #3b82f6));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--app-accent-cyan, #38c5f5) 28%, transparent);
+  border-color: var(--v2-cat-sky-ink, var(--v2-coral, #3b82f6));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--v2-cat-sky-ink, #38c5f5) 28%, transparent);
 }
 
 .duplicate-variant-card--suggested {
-  border-color: color-mix(in srgb, var(--c-sky) 42%, var(--app-border));
-  background: color-mix(in srgb, var(--c-sky) 8%, var(--app-surface, #1a140f));
+  border-color: color-mix(in srgb, var(--v2-cat-sky) 42%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-cat-sky) 8%, var(--v2-surface, #1a140f));
 }
 
 .duplicate-variant-card__header {
@@ -121,8 +121,8 @@ i.pi-arrow-right {
 .duplicate-variant-card__badge {
   font-size: .72rem;
   font-weight: 800;
-  color: var(--app-accent-cyan);
-  background: color-mix(in srgb, var(--c-sky) 18%, transparent);
+  color: var(--v2-cat-sky-ink);
+  background: color-mix(in srgb, var(--v2-cat-sky) 18%, transparent);
   border-radius: 999px;
   padding: .15rem .5rem;
 }
@@ -132,9 +132,9 @@ i.pi-arrow-right {
   flex-direction: column;
   gap: .5rem;
   padding: .75rem;
-  border-radius: var(--app-radius-md);
-  background: var(--app-surface, #1a140f);
-  border: 1px solid var(--app-border, rgba(255, 210, 140, .14));
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface, #1a140f);
+  border: 1px solid var(--v2-line, rgba(255, 210, 140, .14));
 }
 
 .merge-row {
@@ -145,7 +145,7 @@ i.pi-arrow-right {
 }
 
 .merge-row__field {
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
   font-size: .78rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -153,16 +153,16 @@ i.pi-arrow-right {
 
 .merge-row__select {
   width: 100%;
-  border: 1px solid var(--app-border, rgba(255, 210, 140, .14));
-  border-radius: var(--app-radius-sm);
+  border: 1px solid var(--v2-line, rgba(255, 210, 140, .14));
+  border-radius: var(--v2-radius-sm);
   min-height: 2.25rem;
   padding: .35rem .6rem;
-  background: var(--app-surface-2, #211a13);
-  color: var(--app-text, #f6eed9);
+  background: var(--v2-surface-2, #211a13);
+  color: var(--v2-text, #f6eed9);
 }
 
 .duplicate-panel__summary {
-  color: var(--app-heading, #fff);
+  color: var(--v2-text, #fff);
   font-size: .82rem;
   font-weight: 700;
 }

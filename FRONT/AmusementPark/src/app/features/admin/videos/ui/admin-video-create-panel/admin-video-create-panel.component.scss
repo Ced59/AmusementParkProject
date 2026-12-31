@@ -21,8 +21,8 @@
 
 .admin-video-create-panel__header h3 {
   margin: 0.25rem 0 0;
-  color: var(--heading, var(--app-text));
-  font-family: var(--font-heading, inherit);
+  color: var(--v2-text, var(--v2-text));
+  font-family: var(--v2-font-display, inherit);
   font-size: 1.08rem;
 }
 
@@ -34,9 +34,9 @@
   min-height: 1.8rem;
   padding: 0.25rem 0.65rem;
   border: 1px solid rgba(56, 197, 245, 0.24);
-  border-radius: var(--radius-pill, 999px);
+  border-radius: var(--v2-radius-pill, 999px);
   background: rgba(56, 197, 245, 0.1);
-  color: var(--c-sky, #2563eb);
+  color: var(--v2-cat-sky, #2563eb);
   font-size: 0.75rem;
   font-weight: 900;
   overflow-wrap: anywhere;
@@ -45,13 +45,13 @@
 .admin-video-create-panel__provider {
   border-color: rgba(155, 93, 229, 0.22);
   background: rgba(155, 93, 229, 0.1);
-  color: var(--c-purple, #7c3aed);
+  color: var(--v2-cat-purple, #7c3aed);
 }
 
 .admin-video-create-panel__message {
   margin: 0;
   padding: 0.7rem 0.85rem;
-  border-radius: var(--radius-lg, 8px);
+  border-radius: var(--v2-radius-lg, 8px);
   font-size: 0.88rem;
   font-weight: 800;
 }
@@ -59,13 +59,13 @@
 .admin-video-create-panel__message--error {
   border: 1px solid rgba(255, 90, 31, 0.28);
   background: rgba(255, 90, 31, 0.1);
-  color: var(--c-orange, #ea580c);
+  color: var(--v2-cat-orange, #ea580c);
 }
 
 .admin-video-create-panel__message--success {
   border: 1px solid rgba(34, 197, 94, 0.28);
   background: rgba(34, 197, 94, 0.1);
-  color: var(--app-accent-lime, #15803d);
+  color: var(--v2-cat-lime-ink, #15803d);
 }
 
 .admin-video-create-panel__message--warning {
@@ -91,7 +91,7 @@
 .admin-video-create-panel__field span,
 .admin-video-create-panel__localized > span,
 .admin-video-create-panel__tags > span {
-  color: var(--app-text-muted, var(--text-muted));
+  color: var(--v2-text-muted, var(--v2-text-muted));
   font-size: 0.74rem;
   font-weight: 900;
   letter-spacing: 0.04em;
@@ -102,10 +102,10 @@
 .admin-video-create-panel__field select,
 .admin-video-create-panel__field textarea {
   min-height: 2.55rem;
-  border: 1px solid var(--border-2, var(--app-border-stronger));
-  border-radius: var(--radius-md, 8px);
-  background: color-mix(in srgb, var(--bg, var(--field)) 72%, transparent);
-  color: var(--text, var(--app-text));
+  border: 1px solid var(--v2-line, var(--v2-line));
+  border-radius: var(--v2-radius-md, 8px);
+  background: color-mix(in srgb, var(--v2-bg, var(--v2-surface-2)) 72%, transparent);
+  color: var(--v2-text, var(--v2-text));
   outline: none;
   transition: var(--transition, border-color 160ms ease, box-shadow 160ms ease);
 }
@@ -149,13 +149,13 @@
   align-items: center;
   min-height: 2.5rem;
   gap: 0.55rem;
-  color: var(--heading, var(--app-text));
+  color: var(--v2-text, var(--v2-text));
   font-weight: 800;
 }
 
 .admin-video-create-panel__switch input,
 .admin-video-create-panel__tags-grid input {
-  accent-color: var(--c-sky, #2563eb);
+  accent-color: var(--v2-cat-sky, #2563eb);
 }
 
 .admin-video-create-panel__tags {
@@ -173,8 +173,8 @@
   max-height: 12rem;
   overflow: auto;
   padding: 0.55rem;
-  border: 1px solid var(--border, var(--app-border-stronger));
-  border-radius: var(--radius-lg, 8px);
+  border: 1px solid var(--v2-line, var(--v2-line));
+  border-radius: var(--v2-radius-lg, 8px);
   background: rgba(56, 197, 245, 0.04);
 }
 
@@ -183,7 +183,7 @@
   align-items: center;
   gap: 0.45rem;
   min-width: 0;
-  color: var(--text-muted, var(--app-text-muted));
+  color: var(--v2-text-muted, var(--v2-text-muted));
   font-size: 0.78rem;
 }
 
@@ -201,9 +201,9 @@
   width: 12rem;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border: 1px solid var(--border, var(--app-border-stronger));
-  border-radius: var(--radius-lg, 8px);
-  background: color-mix(in srgb, var(--bg, var(--field)) 70%, transparent);
+  border: 1px solid var(--v2-line, var(--v2-line));
+  border-radius: var(--v2-radius-lg, 8px);
+  background: color-mix(in srgb, var(--v2-bg, var(--v2-surface-2)) 70%, transparent);
 }
 
 :host ::ng-deep .admin-video-create-panel__thumbnail--placeholder {
@@ -227,17 +227,17 @@
   gap: 0.45rem;
   min-height: 220px;
   padding: 2rem;
-  color: var(--text-muted, var(--app-text-muted));
+  color: var(--v2-text-muted, var(--v2-text-muted));
   text-align: center;
 }
 
 .admin-video-create-panel__empty .pi {
-  color: var(--c-sky, #2563eb);
+  color: var(--v2-cat-sky, #2563eb);
   font-size: 2rem;
 }
 
 .admin-video-create-panel__empty strong {
-  color: var(--heading, var(--app-text));
+  color: var(--v2-text, var(--v2-text));
 }
 
 @container (max-width: 44rem) {

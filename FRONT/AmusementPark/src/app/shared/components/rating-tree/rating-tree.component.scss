@@ -9,9 +9,9 @@
 
 .rating-tree__park {
   overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-md);
-  background: var(--app-surface);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
 }
 
 .rating-tree__park-summary,
@@ -42,9 +42,9 @@
   width: 3rem;
   height: 3rem;
   place-items: center;
-  border-radius: var(--app-radius-sm);
-  background: color-mix(in srgb, #f7b733 18%, var(--app-surface-2));
-  color: var(--app-heading);
+  border-radius: var(--v2-radius-sm);
+  background: color-mix(in srgb, #f7b733 18%, var(--v2-surface-2));
+  color: var(--v2-text);
   font-weight: 900;
 }
 
@@ -80,7 +80,7 @@
 }
 
 .rating-tree__score-label {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.75rem;
   font-weight: 800;
 }
@@ -88,7 +88,7 @@
 .rating-tree__title,
 .rating-tree__section-title,
 .rating-tree__item-name {
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-weight: 900;
 }
 
@@ -104,7 +104,7 @@
 .rating-tree__metrics,
 .rating-tree__item,
 .rating-tree__item-secondary {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.88rem;
 }
 
@@ -117,7 +117,7 @@
 }
 
 .rating-tree__score strong {
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: 1.3rem;
 }
 
@@ -131,10 +131,10 @@
   align-items: center;
   justify-content: center;
   padding: 0.35rem 0.65rem;
-  border: 1px solid color-mix(in srgb, var(--app-primary) 38%, var(--app-border));
+  border: 1px solid color-mix(in srgb, var(--v2-coral) 38%, var(--v2-line));
   border-radius: 999px;
-  background: color-mix(in srgb, var(--app-primary) 10%, transparent);
-  color: var(--app-primary);
+  background: color-mix(in srgb, var(--v2-coral) 10%, transparent);
+  color: var(--v2-coral);
   font-size: 0.78rem;
   font-weight: 900;
   line-height: 1;
@@ -181,7 +181,7 @@ details[open] > summary .rating-tree__toggle-open {
 }
 
 .rating-tree__star-empty {
-  color: color-mix(in srgb, #f7b733 30%, var(--app-text-muted));
+  color: color-mix(in srgb, #f7b733 30%, var(--v2-text-muted));
 }
 
 .rating-tree__star-filled {
@@ -197,7 +197,7 @@ details[open] > summary .rating-tree__toggle-open {
   gap: 0.85rem;
   margin: 0 0.95rem 0.95rem 1rem;
   padding-left: 1rem;
-  border-left: 2px solid color-mix(in srgb, var(--app-primary) 30%, var(--app-border));
+  border-left: 2px solid color-mix(in srgb, var(--v2-coral) 30%, var(--v2-line));
 }
 
 .rating-tree__park--ranked .rating-tree__park-content {
@@ -226,7 +226,7 @@ details[open] > summary .rating-tree__toggle-open {
 
 .rating-tree__park-link {
   width: fit-content;
-  color: var(--app-primary);
+  color: var(--v2-coral);
   font-size: 0.88rem;
   font-weight: 900;
   text-decoration: none;
@@ -236,7 +236,7 @@ details[open] > summary .rating-tree__toggle-open {
 .rating-tree__park-link:focus-visible,
 .rating-tree__item-name:hover,
 .rating-tree__item-name:focus-visible {
-  color: var(--app-primary);
+  color: var(--v2-coral);
 }
 
 .rating-tree__section {
@@ -244,7 +244,7 @@ details[open] > summary .rating-tree__toggle-open {
 }
 
 .rating-tree__section + .rating-tree__section {
-  border-top: 1px solid var(--app-border);
+  border-top: 1px solid var(--v2-line);
 }
 
 .rating-tree__section-summary {
@@ -259,7 +259,7 @@ details[open] > summary .rating-tree__toggle-open {
   margin-top: 0.65rem;
   margin-left: 1rem;
   padding-left: 1rem;
-  border-left: 2px solid color-mix(in srgb, #f7b733 32%, var(--app-border));
+  border-left: 2px solid color-mix(in srgb, #f7b733 32%, var(--v2-line));
 }
 
 .rating-tree__item {
@@ -276,7 +276,7 @@ a.rating-tree__item-name {
 }
 
 .rating-tree__item + .rating-tree__item {
-  border-top: 1px solid color-mix(in srgb, var(--app-border) 70%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--v2-line) 70%, transparent);
 }
 
 .rating-tree__item-name {
@@ -308,7 +308,7 @@ a.rating-tree__item-name {
 }
 
 .rating-tree__star-hit:focus-visible {
-  outline: 2px solid var(--app-primary);
+  outline: 2px solid var(--v2-coral);
   outline-offset: 2px;
 }
 

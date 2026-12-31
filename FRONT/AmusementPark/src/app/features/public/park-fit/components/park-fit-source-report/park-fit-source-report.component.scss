@@ -20,7 +20,7 @@
   align-items: center;
   border: 0;
   padding: 0;
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   background: transparent;
   font: inherit;
   font-size: 0.82rem;
@@ -32,14 +32,14 @@
 
 .park-fit-source-report form {
   gap: 0.7rem;
-  border-left: 3px solid var(--c-gold);
+  border-left: 3px solid var(--v2-cat-gold);
   padding: 0.8rem;
-  background: color-mix(in srgb, var(--c-gold) 6%, transparent);
+  background: color-mix(in srgb, var(--v2-cat-gold) 6%, transparent);
 }
 
 .park-fit-source-report label {
   gap: 0.3rem;
-  color: var(--heading);
+  color: var(--v2-text);
   font-size: 0.82rem;
   font-weight: 800;
 }
@@ -49,11 +49,11 @@
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
   padding: 0.7rem;
-  color: var(--text);
-  background: var(--app-surface);
+  color: var(--v2-text);
+  background: var(--v2-surface);
   font: inherit;
 }
 
@@ -74,11 +74,11 @@
 }
 
 .park-fit-source-report__success {
-  color: var(--app-accent-lime);
+  color: var(--v2-cat-lime-ink);
 }
 
 .park-fit-source-report__error {
-  color: var(--app-danger);
+  color: var(--v2-cat-rose-ink);
 }
 
 @media (max-width: 420px) {

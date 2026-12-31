@@ -9,13 +9,13 @@
 
 .zone-card {
   padding: 0.95rem;
-  border-left: 4px solid var(--app-primary);
-  background: var(--app-surface);
+  border-left: 4px solid var(--v2-coral);
+  background: var(--v2-surface);
 }
 
 .zone-card--active {
-  border-color: color-mix(in srgb, var(--app-primary) 46%, var(--app-border));
-  background: color-mix(in srgb, var(--app-primary) 7%, var(--app-surface));
+  border-color: color-mix(in srgb, var(--v2-coral) 46%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-coral) 7%, var(--v2-surface));
 }
 
 .zone-card__header {
@@ -31,7 +31,7 @@
 
 .zone-card__header p {
   margin: 0.25rem 0 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.9rem;
 }
 

@@ -1,6 +1,6 @@
 :host {
   display: block;
-  color: var(--app-text, #f6eed9);
+  color: var(--v2-text, #f6eed9);
 }
 
 .session-panel {
@@ -20,13 +20,13 @@
   display: flex;
   align-items: center;
   gap: .4rem;
-  color: var(--app-accent-cyan, var(--app-primary-strong, #3b82f6));
+  color: var(--v2-cat-sky-ink, var(--v2-coral-strong, #3b82f6));
   font-size: .85rem;
 }
 
 .session-message {
   margin: 0;
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
   font-size: .9rem;
 }
 
@@ -41,26 +41,26 @@
   display: flex;
   flex-direction: column;
   gap: .25rem;
-  border: 1px solid var(--app-border, rgba(255, 210, 140, .14));
-  background: var(--app-surface, #1a140f);
-  color: var(--app-heading, #fff);
+  border: 1px solid var(--v2-line, rgba(255, 210, 140, .14));
+  background: var(--v2-surface, #1a140f);
+  color: var(--v2-text, #fff);
   box-shadow: none;
 }
 
 .metric-card {
   padding: .85rem 1rem;
-  border-radius: var(--app-radius-md);
+  border-radius: var(--v2-radius-md);
 }
 
 .metric-card__label,
 .status-card__label {
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
   font-size: .78rem;
 }
 
 .metric-card strong,
 .status-card strong {
-  color: var(--app-heading, #fff);
+  color: var(--v2-text, #fff);
   font-weight: 800;
 }
 
@@ -73,17 +73,17 @@
 
 .status-card {
   padding: 1rem;
-  border-radius: var(--app-radius-md);
+  border-radius: var(--v2-radius-md);
 }
 
 :host ::ng-deep .p-card {
-  background: var(--app-surface, #1a140f);
-  border: 1px solid var(--app-border, rgba(255, 210, 140, .14));
-  color: var(--app-text, #f6eed9);
+  background: var(--v2-surface, #1a140f);
+  border: 1px solid var(--v2-line, rgba(255, 210, 140, .14));
+  color: var(--v2-text, #f6eed9);
 }
 
 :host ::ng-deep .p-progressbar {
-  background: color-mix(in srgb, var(--app-surface-2, #211a13) 76%, #fff 8%);
-  border: 1px solid var(--app-border, rgba(255, 210, 140, .14));
+  background: color-mix(in srgb, var(--v2-surface-2, #211a13) 76%, #fff 8%);
+  border: 1px solid var(--v2-line, rgba(255, 210, 140, .14));
   overflow: hidden;
 }

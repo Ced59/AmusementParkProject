@@ -18,9 +18,9 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: clamp(1rem, 3vw, 2.25rem);
-  border-color: color-mix(in srgb, var(--c-gold) 34%, var(--app-border));
-  border-top: 4px solid var(--c-gold);
-  background: var(--app-surface);
+  border-color: color-mix(in srgb, var(--v2-cat-gold) 34%, var(--v2-line));
+  border-top: 4px solid var(--v2-cat-gold);
+  background: var(--v2-surface);
 }
 
 .passport-overview__hero-copy,
@@ -47,14 +47,14 @@
 }
 
 .passport-overview__hero h1 {
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: clamp(2rem, 5vw, 4rem);
   line-height: 0.96;
 }
 
 .passport-overview__hero-copy > p {
   max-width: 46rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: clamp(1rem, 2vw, 1.15rem);
   line-height: 1.55;
 }
@@ -63,7 +63,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  color: var(--app-accent-gold);
+  color: var(--v2-cat-gold-ink);
   font-size: 0.9rem;
   font-weight: 700;
 }
@@ -89,7 +89,7 @@
 }
 
 .passport-overview__state > i {
-  color: var(--app-primary);
+  color: var(--v2-coral);
   font-size: 2rem;
 }
 
@@ -101,7 +101,7 @@
 }
 
 .passport-overview__state p {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.5;
 }
 
@@ -124,12 +124,12 @@
 }
 
 .passport-overview__heading h2 {
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: clamp(1.5rem, 3vw, 2.3rem);
 }
 
 .passport-overview__heading > span {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.9rem;
   font-weight: 700;
   white-space: nowrap;
@@ -146,7 +146,7 @@
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: 1rem;
-  border-color: color-mix(in srgb, var(--app-primary) 18%, var(--app-border));
+  border-color: color-mix(in srgb, var(--v2-coral) 18%, var(--v2-line));
 }
 
 .passport-visit-card__topline {
@@ -162,14 +162,14 @@
   min-width: 0;
   align-items: center;
   gap: 0.45rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 
 .passport-visit-card__date i {
   flex: 0 0 auto;
-  color: var(--c-gold);
+  color: var(--v2-cat-gold);
 }
 
 .passport-visit-card__copy {
@@ -179,12 +179,12 @@
 }
 
 .passport-visit-card h3 {
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: clamp(1.2rem, 2.5vw, 1.55rem);
 }
 
 .passport-visit-card p {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.45;
 }
 
@@ -192,7 +192,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-weight: 600;
 }
 
@@ -209,9 +209,9 @@
   gap: 0.5rem;
   margin: 0;
   padding: 0.85rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--app-danger) 45%, var(--app-border));
-  border-radius: var(--app-radius-md);
-  color: var(--app-danger);
+  border: 1px solid color-mix(in srgb, var(--v2-cat-rose-ink) 45%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-cat-rose-ink);
   overflow-wrap: anywhere;
 }
 

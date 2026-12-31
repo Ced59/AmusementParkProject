@@ -42,7 +42,7 @@ p {
 
 h1 {
   max-width: 18ch;
-  font-family: var(--font-heading);
+  font-family: var(--v2-font-display);
   font-size: clamp(2.35rem, 8vw, 5rem);
   line-height: 0.95;
 }
@@ -51,7 +51,7 @@ h1 {
 .trip-activity-feed__heading p,
 .trip-activity-empty p,
 .trip-activity-entry time {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.5;
 }
 
@@ -83,7 +83,7 @@ h1 {
   bottom: 0;
   left: 3.85rem;
   height: 1px;
-  background: var(--app-border);
+  background: var(--v2-line);
   content: '';
 }
 
@@ -93,8 +93,8 @@ h1 {
   height: 3rem;
   place-items: center;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--c-sky) 12%, var(--app-surface-2));
-  color: var(--c-sky);
+  background: color-mix(in srgb, var(--v2-cat-sky) 12%, var(--v2-surface-2));
+  color: var(--v2-cat-sky);
 }
 
 .trip-activity-entry__body {
@@ -113,14 +113,14 @@ h1 {
   padding: 1rem;
   align-items: flex-start;
   gap: 0.8rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-lg);
-  background: var(--app-surface-2);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
 }
 
 .trip-activity-message--error,
 .trip-activity-inline-error {
-  color: var(--c-rose);
+  color: var(--v2-cat-rose);
 }
 
 @media (max-width: 22.5rem) {

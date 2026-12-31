@@ -10,7 +10,7 @@
   height: auto;
   padding: 0.78rem 1.5rem;
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--v2-radius-sm);
   color: inherit;
   background: transparent;
   font-size: 0.92rem;
@@ -40,95 +40,95 @@
 .btn:focus-visible,
 .app-button:focus-visible {
   outline: none;
-  box-shadow: var(--shadow-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--v2-sky) 32%, transparent);
 }
 
 .btn--primary,
 .app-button--primary {
-  color: var(--app-on-accent);
-  background: var(--c-orange);
-  box-shadow: var(--shadow-soft-orange);
+  color: var(--v2-on-accent);
+  background: var(--v2-cat-orange);
+  box-shadow: none;
 }
 
 .btn--primary:hover,
 .app-button--primary:hover {
-  color: var(--app-on-accent-hover);
-  background: var(--c-orange-2);
+  color: var(--v2-on-cat);
+  background: var(--v2-coral-strong);
 }
 
 .btn--lime,
 .app-button--lime {
-  color: var(--app-on-accent);
-  background: var(--c-lime);
-  box-shadow: var(--shadow-soft-lime);
+  color: var(--v2-on-accent);
+  background: var(--v2-cat-lime);
+  box-shadow: none;
 }
 
 .btn--lime:hover,
 .app-button--lime:hover {
-  background: var(--c-lime-2);
+  background: var(--v2-cat-lime-2);
 }
 
 .btn--sky,
 .app-button--sky {
-  color: var(--app-on-accent);
-  background: var(--c-sky);
+  color: var(--v2-on-accent);
+  background: var(--v2-cat-sky);
   box-shadow: none;
 }
 
 .btn--sky:hover,
 .app-button--sky:hover {
-  color: var(--app-on-accent-hover);
-  background: var(--c-sky-2);
+  color: var(--v2-on-cat);
+  background: var(--v2-cat-sky-2);
 }
 
 .btn--rose,
 .app-button--rose {
-  color: var(--app-on-rose);
-  background: var(--c-rose);
+  color: var(--v2-on-cat);
+  background: var(--v2-cat-rose);
   box-shadow: none;
 }
 
 .btn--rose:hover,
 .app-button--rose:hover {
-  background: color-mix(in srgb, var(--c-rose) 82%, var(--app-accent-hover-mix));
+  background: color-mix(in srgb, var(--v2-cat-rose) 82%, var(--v2-hover-shade));
 }
 
 .btn--gold,
 .app-button--gold {
-  color: var(--app-on-gold);
-  background: var(--c-gold);
+  color: var(--v2-on-cat);
+  background: var(--v2-cat-gold);
   box-shadow: none;
 }
 
 .btn--gold:hover,
 .app-button--gold:hover {
-  background: color-mix(in srgb, var(--c-gold) 82%, var(--app-accent-hover-mix));
+  background: color-mix(in srgb, var(--v2-cat-gold) 82%, var(--v2-hover-shade));
 }
 
 .btn--purple,
 .app-button--purple {
-  color: var(--app-on-purple);
-  background: var(--c-purple);
+  color: var(--v2-on-cat);
+  background: var(--v2-cat-purple);
   box-shadow: none;
 }
 
 .btn--purple:hover,
 .app-button--purple:hover {
-  background: color-mix(in srgb, var(--c-purple) 82%, var(--app-accent-hover-mix));
+  background: color-mix(in srgb, var(--v2-cat-purple) 82%, var(--v2-hover-shade));
 }
 
 .btn--soft,
 .app-button--soft {
-  color: var(--app-text-muted);
-  border: 1px solid var(--app-border);
-  background: var(--app-surface);
+  color: var(--v2-text-muted);
+  border: 1px solid var(--v2-line);
+  background: var(--v2-surface);
 }
 
 .btn--soft:hover,
 .app-button--soft:hover {
-  color: var(--app-heading);
-  border-color: var(--app-border-stronger);
-  background: var(--app-surface-2);
+  color: var(--v2-text);
+  border-color: var(--v2-line);
+  background: var(--v2-surface-2);
 }
 
 .app-button--disabled,
@@ -139,16 +139,16 @@
 
 .btn--ghost,
 .app-button--ghost {
-  color: var(--app-text);
-  border: 1.5px solid var(--app-border-strong);
+  color: var(--v2-text);
+  border: 1.5px solid var(--v2-line);
   background: transparent;
 }
 
 .btn--ghost:hover,
 .app-button--ghost:hover {
-  color: var(--app-heading);
-  border-color: var(--app-border-stronger);
-  background: var(--app-surface-2);
+  color: var(--v2-text);
+  border-color: var(--v2-line);
+  background: var(--v2-surface-2);
 }
 
 .btn--full,
@@ -171,7 +171,7 @@
   min-height: 2.5rem;
   padding: 0.52rem 1.05rem;
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--v2-radius-sm);
   font-size: 0.86rem;
   font-weight: 800;
   line-height: 1;
@@ -187,28 +187,28 @@
 
 .btn-nav:focus-visible {
   outline: none;
-  box-shadow: var(--shadow-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--v2-sky) 32%, transparent);
 }
 
 .btn-nav--ghost {
-  color: var(--app-text-muted);
-  border: 1px solid var(--app-border);
+  color: var(--v2-text-muted);
+  border: 1px solid var(--v2-line);
   background: transparent;
 }
 
 .btn-nav--ghost:hover {
-  color: var(--app-heading);
-  border-color: var(--app-border-stronger);
-  background: var(--app-surface);
+  color: var(--v2-text);
+  border-color: var(--v2-line);
+  background: var(--v2-surface);
 }
 
 .btn-nav--primary {
-  color: var(--app-on-accent);
-  background: var(--c-orange);
-  box-shadow: var(--shadow-soft-orange);
+  color: var(--v2-on-accent);
+  background: var(--v2-cat-orange);
+  box-shadow: none;
 }
 
 .btn-nav--primary:hover {
-  color: var(--app-on-accent-hover);
-  background: var(--c-orange-2);
+  color: var(--v2-on-cat);
+  background: var(--v2-coral-strong);
 }

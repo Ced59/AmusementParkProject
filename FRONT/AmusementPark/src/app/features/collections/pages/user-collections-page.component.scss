@@ -28,7 +28,7 @@
   display: grid;
   gap: 1rem;
   padding-top: clamp(1rem, 3vw, 2rem);
-  border-top: 4px solid var(--c-rose);
+  border-top: 4px solid var(--v2-cat-rose);
 }
 
 h1,
@@ -40,7 +40,7 @@ p {
 
 h1 {
   max-width: 14ch;
-  font-family: var(--font-heading);
+  font-family: var(--v2-font-display);
   font-size: clamp(2.5rem, 8vw, 5.4rem);
   line-height: 1;
 }
@@ -48,7 +48,7 @@ h1 {
 .collections-page__hero > p,
 .collection-card__content > p,
 .collections-page__empty p {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.5;
 }
 
@@ -59,8 +59,8 @@ h1 {
   gap: 0.55rem;
   align-items: flex-start;
   padding: 0.75rem 0.9rem;
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--c-sky) 10%, transparent);
+  border-radius: var(--v2-radius-sm);
+  background: color-mix(in srgb, var(--v2-cat-sky) 10%, transparent);
 }
 
 .collections-page__filters {
@@ -75,19 +75,19 @@ h1 {
   flex: 0 0 auto;
   min-height: 44px;
   padding: 0.65rem 0.9rem;
-  border: 1px solid var(--app-border);
+  border: 1px solid var(--v2-line);
   border-radius: 999px;
-  background: var(--app-surface);
-  color: var(--text-muted);
+  background: var(--v2-surface);
+  color: var(--v2-text-muted);
   font: inherit;
   font-weight: 800;
   cursor: pointer;
 }
 
 .collections-page__filter--active {
-  border-color: color-mix(in srgb, var(--c-rose) 62%, var(--app-border));
-  background: color-mix(in srgb, var(--c-rose) 15%, var(--app-surface));
-  color: var(--app-accent-pink);
+  border-color: color-mix(in srgb, var(--v2-cat-rose) 62%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-cat-rose) 15%, var(--v2-surface));
+  color: var(--v2-cat-rose-ink);
 }
 
 .collections-page__grid {
@@ -104,7 +104,7 @@ h1 {
 
 .collection-card__visual {
   min-height: 13rem;
-  background: color-mix(in srgb, var(--c-orange) 10%, var(--app-surface-2));
+  background: color-mix(in srgb, var(--v2-cat-orange) 10%, var(--v2-surface-2));
 }
 
 .collection-card__visual app-image-display,
@@ -117,7 +117,7 @@ h1 {
 .collection-card__placeholder {
   display: grid;
   place-items: center;
-  color: var(--c-orange);
+  color: var(--v2-cat-orange);
   font-size: 2.2rem;
 }
 
@@ -150,13 +150,13 @@ h1 {
 
 .collections-page__message--error,
 .collections-page__action-error {
-  color: var(--c-rose);
+  color: var(--v2-cat-rose);
 }
 
 .collections-page__action-error {
   padding: 0.8rem;
-  border: 1px solid color-mix(in srgb, var(--c-rose) 45%, var(--app-border));
-  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--v2-cat-rose) 45%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
 }
 
 @media (max-width: 36rem) {

@@ -243,7 +243,7 @@ test('the unencapsulated public admin toolbar targets its real host, including t
   const source = read(root + '.scss');
   assert.doesNotMatch(source, /:host\b/);
   assert.match(source, /app-admin-public-view-toolbar\s*\{\s*position:\s*fixed/);
-  assert.match(source, /@media \(max-width: 680px\)\s*\{\s*app-admin-public-view-toolbar\s*\{[^}]*bottom:\s*calc\(var\(--bottom-nav-height\) \+ var\(--app-floating-control-gap\)\)/);
+  assert.match(source, /@media \(max-width: 680px\)\s*\{\s*app-admin-public-view-toolbar\s*\{[^}]*bottom:\s*calc\(var\(--bottom-nav-height\) \+ var\(--floating-control-gap\)\)/);
 });
 
 test('admin shell recipe preserves the actual distinct account and public layout composition', () => {
@@ -292,7 +292,7 @@ test('the participant header does not stretch a compact count chip to paragraph 
   assert.match(source, /\.participant-panel__heading > div\s*\{[^}]*min-width:\s*0;[^}]*flex:\s*1/);
   const tablet = source.split('@media (max-width: 42rem)')[1].split('@media')[0];
   assert.doesNotMatch(tablet, /\.participant-panel__heading/);
-  assert.match(source, /\.participant-panel__message--error\s*\{[^}]*color:\s*var\(--app-danger\)/);
+  assert.match(source, /\.participant-panel__message--error\s*\{[^}]*color:\s*var\(--v2-cat-rose-ink\)/);
 });
 
 test('anonymous continue selects the unlocked card regardless of IndexedDB list ordering, never deletion', () => {
@@ -1224,9 +1224,9 @@ test('trip planning keeps creation, dates, preferences, participants and exports
 });
 
 test('account and profile surfaces use the flat Playground visual language', () => {
-  assert.match(accountStyles, /\.auth-form-card--login\s*\{[^}]*border-top:\s*4px solid var\(--c-sky\)/s);
-  assert.match(accountStyles, /\.profile-hero\s*\{[^}]*border-top:\s*4px solid var\(--app-primary\)/s);
-  assert.match(accountStyles, /\.passport-overview__hero\s*\{[^}]*border-top:\s*4px solid var\(--c-gold\)/s);
+  assert.match(accountStyles, /\.auth-form-card--login\s*\{[^}]*border-top:\s*4px solid var\(--v2-cat-sky\)/s);
+  assert.match(accountStyles, /\.profile-hero\s*\{[^}]*border-top:\s*4px solid var\(--v2-coral\)/s);
+  assert.match(accountStyles, /\.passport-overview__hero\s*\{[^}]*border-top:\s*4px solid var\(--v2-cat-gold\)/s);
   assert.doesNotMatch(accountStyles, /(?:linear|radial|conic|repeating-linear)-gradient\(/);
   assert.doesNotMatch(accountStyles, /backdrop-filter\s*:/);
 });

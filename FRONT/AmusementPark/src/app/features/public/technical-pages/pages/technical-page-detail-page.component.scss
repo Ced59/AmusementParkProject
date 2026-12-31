@@ -7,28 +7,28 @@
   display: grid;
   place-items: center;
   gap: 0.9rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   text-align: center;
 }
 
 .technical-detail__state i {
-  color: var(--app-accent-lime);
+  color: var(--v2-cat-lime-ink);
   font-size: 1.7rem;
 }
 
 .technical-detail__state--error i {
-  color: var(--app-danger);
+  color: var(--v2-cat-rose-ink);
 }
 
 .technical-detail__state a {
-  color: var(--app-accent-lime);
+  color: var(--v2-cat-lime-ink);
   font-weight: 800;
 }
 
 .technical-detail__hero {
-  border-bottom: 1px solid var(--app-border);
-  border-top: 4px solid var(--app-accent-cyan);
-  background: var(--app-surface);
+  border-bottom: 1px solid var(--v2-line);
+  border-top: 4px solid var(--v2-cat-sky-ink);
+  background: var(--v2-surface);
 }
 
 .technical-detail__hero-inner,
@@ -61,23 +61,23 @@
 }
 
 .technical-detail__back {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .technical-detail__back:hover {
-  color: var(--app-accent-lime);
+  color: var(--v2-cat-lime-ink);
 }
 
 .technical-detail__category {
-  color: var(--app-accent-lime);
+  color: var(--v2-cat-lime-ink);
   letter-spacing: 0.08em;
 }
 
 .technical-detail h1 {
   max-width: 14ch;
   margin: 0;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(2.6rem, 7vw, 5.2rem);
   line-height: 1;
   letter-spacing: 0;
@@ -86,7 +86,7 @@
 .technical-detail__hero p {
   max-width: 76ch;
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: clamp(1rem, 2vw, 1.18rem);
   line-height: 1.72;
 }
@@ -101,22 +101,22 @@
   display: grid;
   gap: 1rem;
   padding: clamp(1.15rem, 3vw, 1.8rem);
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
 }
 
 .technical-block h2 {
   margin: 0;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1.45rem, 3vw, 2.2rem);
   line-height: 1.12;
   letter-spacing: 0;
 }
 
 .technical-rich-text {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 1rem;
   line-height: 1.82;
 }
@@ -129,7 +129,7 @@
 }
 
 .technical-rich-text ::ng-deep a {
-  color: var(--app-accent-lime);
+  color: var(--v2-cat-lime-ink);
   font-weight: 800;
 }
 
@@ -143,15 +143,15 @@
   width: 100%;
   max-height: 620px;
   object-fit: cover;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--app-border);
-  background: var(--app-bg);
+  border-radius: var(--v2-radius-lg);
+  border: 1px solid var(--v2-line);
+  background: var(--v2-bg);
 }
 
 .technical-block figcaption,
 .technical-block__caption {
   margin: 0;
-  color: var(--app-text-faint);
+  color: var(--v2-text-muted);
   font-size: 0.85rem;
   line-height: 1.55;
 }
@@ -165,9 +165,9 @@
   align-items: center;
   padding: 1.2rem;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--app-accent-cyan) 30%, var(--app-border));
-  border-radius: var(--radius-md);
-  background: var(--app-surface-2);
+  border: 1px solid color-mix(in srgb, var(--v2-cat-sky-ink) 30%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
 }
 
 .technical-diagram__rail {
@@ -178,7 +178,7 @@
   height: 0.35rem;
   transform: translateY(-50%);
   border-radius: 999px;
-  background: var(--app-accent-cyan);
+  background: var(--v2-cat-sky-ink);
 }
 
 .technical-diagram__node {
@@ -188,10 +188,10 @@
   display: grid;
   place-items: center;
   padding: 0.9rem;
-  border: 1px solid var(--app-border-strong);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--app-surface) 92%, transparent);
-  color: var(--app-heading);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-sm);
+  background: color-mix(in srgb, var(--v2-surface) 92%, transparent);
+  color: var(--v2-text);
   font-weight: 900;
   text-align: center;
 }
@@ -204,7 +204,7 @@
   top: 50%;
   height: 2.25rem;
   transform: translateY(-50%) rotate(-9deg);
-  border-block: 2px solid color-mix(in srgb, var(--app-text-faint) 42%, transparent);
+  border-block: 2px solid color-mix(in srgb, var(--v2-text-muted) 42%, transparent);
 }
 
 .technical-diagram[data-diagram-key='chain-lift']::after {
@@ -214,16 +214,16 @@
   top: calc(50% + 1.4rem);
   width: 3rem;
   aspect-ratio: 1;
-  border: 0.4rem solid var(--app-accent-lime);
+  border: 0.4rem solid var(--v2-cat-lime-ink);
   border-radius: 50%;
-  background: var(--app-surface);
+  background: var(--v2-surface);
 }
 
 .technical-diagram[data-diagram-key='chain-lift'] .technical-diagram__rail {
   height: 0.55rem;
   transform: translateY(-50%) rotate(-9deg);
-  border: 1px solid color-mix(in srgb, var(--app-accent-lime) 48%, var(--app-bg));
-  background: var(--app-accent-lime);
+  border: 1px solid color-mix(in srgb, var(--v2-cat-lime-ink) 48%, var(--v2-bg));
+  background: var(--v2-cat-lime-ink);
 }
 
 .technical-table-wrap {
@@ -239,24 +239,24 @@
 .technical-table th,
 .technical-table td {
   padding: 0.85rem;
-  border: 1px solid var(--app-border);
+  border: 1px solid var(--v2-line);
   text-align: left;
   vertical-align: top;
 }
 
 .technical-table th {
-  color: var(--app-heading);
-  background: color-mix(in srgb, var(--app-accent-lime) 10%, var(--app-surface));
+  color: var(--v2-text);
+  background: color-mix(in srgb, var(--v2-cat-lime-ink) 10%, var(--v2-surface));
 }
 
 .technical-table td {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .technical-block--list ul {
   margin: 0;
   padding-left: 1.2rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.75;
 }
 
@@ -274,50 +274,50 @@
   display: grid;
   gap: 0.35rem;
   padding: 1rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--app-bg) 76%, var(--app-surface) 24%);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-bg) 76%, var(--v2-surface) 24%);
 }
 
 .technical-metric span,
 .technical-metric small {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .technical-metric strong {
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: 1.3rem;
 }
 
 .technical-column h3 {
   margin: 0;
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: 1.08rem;
 }
 
 .technical-block--callout {
-  border-color: color-mix(in srgb, var(--callout-color, var(--app-accent-cyan)) 36%, var(--app-border));
-  background: color-mix(in srgb, var(--callout-color, var(--app-accent-cyan)) 9%, var(--app-surface));
+  border-color: color-mix(in srgb, var(--callout-color, var(--v2-cat-sky-ink)) 36%, var(--v2-line));
+  background: color-mix(in srgb, var(--callout-color, var(--v2-cat-sky-ink)) 9%, var(--v2-surface));
 }
 
 .technical-block--callout[data-tone='success'] {
-  --callout-color: var(--app-accent-lime);
+  --callout-color: var(--v2-cat-lime-ink);
 }
 
 .technical-block--callout[data-tone='warning'] {
-  --callout-color: var(--app-warning);
+  --callout-color: var(--v2-warning-ink);
 }
 
 .technical-block--callout[data-tone='danger'] {
-  --callout-color: var(--app-danger);
+  --callout-color: var(--v2-cat-rose-ink);
 }
 
 .technical-block--quote {
-  border-left: 0.35rem solid var(--app-accent-lime);
+  border-left: 0.35rem solid var(--v2-cat-lime-ink);
 }
 
 .technical-block--quote cite {
-  color: var(--app-text-faint);
+  color: var(--v2-text-muted);
   font-style: normal;
   font-weight: 800;
 }
@@ -325,13 +325,13 @@
 .technical-link-list a {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-weight: 800;
   text-decoration: none;
 }
 
 .technical-link-list a:hover {
-  color: var(--app-accent-lime);
+  color: var(--v2-cat-lime-ink);
 }
 
 @media (max-width: 680px) {
@@ -362,7 +362,7 @@
     height: auto;
     transform: translateX(-50%);
     border-block: 0;
-    border-inline: 2px solid color-mix(in srgb, var(--app-text-faint) 42%, transparent);
+    border-inline: 2px solid color-mix(in srgb, var(--v2-text-muted) 42%, transparent);
   }
 
   .technical-diagram[data-diagram-key='chain-lift']::after {
@@ -375,6 +375,6 @@
     width: 0.55rem;
     height: auto;
     transform: translateX(-50%);
-    background: var(--app-accent-lime);
+    background: var(--v2-cat-lime-ink);
   }
 }

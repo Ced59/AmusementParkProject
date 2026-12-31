@@ -12,7 +12,19 @@ function luminance(hex) {
 }
 for (const theme of ['dark', 'light']) {
   test(`small footer text meets WCAG AA contrast in ${theme} mode`, () => {
-    const source = readFileSync(resolve(styles, `_theme-${theme}.scss`), 'utf8');
+    // Theme values live in the v2 foundations since the 7.4.0 token
+    // migration: the dark block carries the dark theme, the light
+    // block overrides it for the light theme.
+    const designV2 = readFileSync(resolve(styles, '_design-v2.scss'), 'utf8');
+    const darkBlock = designV2.slice(
+      designV2.indexOf('body.design-v2 {'),
+      designV2.indexOf('body.design-v2.light-mode {'),
+    );
+    const lightBlock = designV2.slice(
+      designV2.indexOf('body.design-v2.light-mode {'),
+      designV2.indexOf('// --- Primitives'),
+    );
+    const source = theme === 'dark' ? darkBlock : `${darkBlock}\n${lightBlock}`;
     const variables = new Map([...source.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, key, value]) => [key, value]));
     function color(value) {
       return value.startsWith('var(') ? color(variables.get(value.slice(4, -1))) : value.slice(1);
@@ -27,6 +39,6 @@ for (const theme of ['dark', 'light']) {
 }
 
 test('the footer slogan uses a semantic AA text accent rather than the raw decorative orange', () => {
-  assert.match(footer, /\.app-public-footer__slogan-fun\s*\{[^}]*color:\s*var\(--app-primary-strong\)/);
-  assert.doesNotMatch(footer, /\.app-public-footer__slogan-fun\s*\{[^}]*color:\s*var\(--c-orange\)/);
+  assert.match(footer, /\.app-public-footer__slogan-fun\s*\{[^}]*color:\s*var\(--v2-coral-strong\)/);
+  assert.doesNotMatch(footer, /\.app-public-footer__slogan-fun\s*\{[^}]*color:\s*var\(--v2-cat-orange\)/);
 });

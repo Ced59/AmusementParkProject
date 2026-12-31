@@ -17,8 +17,8 @@ const chips = read('_chips.scss');
 test('Playground shared surfaces and cards are flat editorial panels', () => {
   assert.doesNotMatch(`${surfaces}\n${cards}\n${forms}`, /(?:linear|radial|conic)-gradient\(/);
   assert.doesNotMatch(`${surfaces}\n${primitives}`, /backdrop-filter\s*:/);
-  assert.match(surfaces, /border-radius:\s*var\(--radius-md\)/);
-  assert.match(cards, /\.ui-park-card[\s\S]*?border-radius:\s*var\(--radius-md\)/);
+  assert.match(surfaces, /border-radius:\s*var\(--v2-radius-md\)/);
+  assert.match(cards, /\.ui-park-card[\s\S]*?border-radius:\s*var\(--v2-radius-md\)/);
 });
 
 function fixedLegacyCorners(source) {
@@ -36,7 +36,7 @@ test('the corner audit catches small rem and multi-value legacy corners without 
   assert.deepEqual(fixedLegacyCorners('.a{border-radius:.3rem;} .b{border-radius:.35rem .35rem .1rem .1rem;}'),
     ['border-radius:.3rem;', 'border-radius:.35rem .35rem .1rem .1rem;']);
   assert.deepEqual(fixedLegacyCorners('.a{border-top-left-radius:12px;}'), ['border-top-left-radius:12px;']);
-  assert.deepEqual(fixedLegacyCorners('.a{border-radius:50%;} .b{border-radius:var(--radius-sm,.5rem);} .c{border-radius:999px;}'), []);
+  assert.deepEqual(fixedLegacyCorners('.a{border-radius:50%;} .b{border-radius:var(--v2-radius-sm,.5rem);} .c{border-radius:999px;}'), []);
 });
 
 test('all local and global surfaces use existing V6 radius tokens instead of fixed legacy corners', () => {
@@ -54,15 +54,15 @@ test('all local and global surfaces use existing V6 radius tokens instead of fix
   assert.deepEqual(violations, []);
   for (const name of ['comparison-tab', 'admin-provider']) {
     const source = readFileSync(resolve(appRoot, `features/admin/data/ui/captain-coaster-${name}.component.scss`), 'utf8');
-    assert.ok(source.includes('border-radius: var(--app-radius-pill)'));
+    assert.ok(source.includes('border-radius: var(--v2-radius-pill)'));
   }
 });
 
 test('Playground buttons and fields keep square control geometry', () => {
-  assert.match(buttons, /\.btn,[\s\S]*?border-radius:\s*var\(--radius-sm\)/);
-  assert.match(forms, /\.public-input,[\s\S]*?border-radius:\s*var\(--radius-sm\)/);
-  assert.match(primitives, /\.p-button\s*\{[\s\S]*?border-radius:\s*var\(--app-radius-sm\)/);
-  assert.match(primitives, /\.p-inputtext,[\s\S]*?background:\s*var\(--app-field\)/);
+  assert.match(buttons, /\.btn,[\s\S]*?border-radius:\s*var\(--v2-radius-sm\)/);
+  assert.match(forms, /\.public-input,[\s\S]*?border-radius:\s*var\(--v2-radius-sm\)/);
+  assert.match(primitives, /\.p-button\s*\{[\s\S]*?border-radius:\s*var\(--v2-radius-sm\)/);
+  assert.match(primitives, /\.p-inputtext,[\s\S]*?background:\s*var\(--v2-surface-2\)/);
   assert.doesNotMatch(buttons, /translateY\(/);
 });
 
@@ -70,20 +70,20 @@ test('Playground primitives cover dense data, overlays and feedback states', () 
   for (const selector of ['.p-datatable', '.p-paginator', '.p-tabs', '.p-dialog', '.p-toast', '.p-editor-container']) {
     assert.ok(primitives.includes(selector), `${selector} must remain styled`);
   }
-  assert.match(maps, /background:\s*var\(--app-map\)/);
+  assert.match(maps, /background:\s*var\(--v2-surface-2\)/);
   assert.doesNotMatch(primitives, /backdrop-filter\s*:/);
 });
 
 test('small primary kickers and chips use semantic foregrounds rather than decorative accents', () => {
-  assert.match(chips, /\.app-kicker\s*\{[^}]*color:\s*var\(--app-primary-strong\)/);
-  assert.match(chips, /\.app-chip--primary,[\s\S]*?\.public-pill\s*\{[^}]*color:\s*var\(--app-primary-strong\)/);
+  assert.match(chips, /\.app-kicker\s*\{[^}]*color:\s*var\(--v2-coral-strong\)/);
+  assert.match(chips, /\.app-chip--primary,[\s\S]*?\.public-pill\s*\{[^}]*color:\s*var\(--v2-coral-strong\)/);
 });
 
 test('segmented tabs use flat editorial separators, visible focus and reduced motion', () => {
   const tabs = readFileSync(resolve(styles, '../app/ui/primitives/segmented-tabs/ui-segmented-tabs.component.scss'), 'utf8');
   assert.doesNotMatch(tabs, /box-shadow|border-radius:\s*[1-9]/);
-  assert.match(tabs, /border-bottom-color:\s*var\(--app-primary-strong\)/);
-  assert.match(tabs, /outline:\s*3px solid var\(--app-primary-strong\)/);
+  assert.match(tabs, /border-bottom-color:\s*var\(--v2-coral-strong\)/);
+  assert.match(tabs, /outline:\s*3px solid var\(--v2-coral-strong\)/);
   assert.match(tabs, /overflow-wrap:\s*anywhere/);
   assert.match(tabs, /prefers-reduced-motion:\s*reduce/);
 });

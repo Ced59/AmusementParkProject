@@ -47,7 +47,7 @@
 }
 
 .location-card {
-  border: 1px solid var(--app-border);
+  border: 1px solid var(--v2-line);
 }
 
 .location-card--active {
@@ -75,8 +75,8 @@
   align-items: center;
   padding: 0.3rem 0.65rem;
   border-radius: 999px;
-  background: var(--app-surface);
-  color: var(--app-text-muted);
+  background: var(--v2-surface);
+  color: var(--v2-text-muted);
   font-size: 0.85rem;
 }
 
@@ -94,7 +94,7 @@
 
 .section-actions {
   padding-top: 0.5rem;
-  border-top: 1px solid var(--app-border-stronger);
+  border-top: 1px solid var(--v2-line);
 }
 
 :host ::ng-deep .location-card .p-card-body,

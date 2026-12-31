@@ -10,7 +10,7 @@
   max-width: 72rem;
   margin: 0 auto;
   padding-top: clamp(1rem, 3vw, 2rem);
-  border-top: 4px solid var(--app-primary);
+  border-top: 4px solid var(--v2-coral);
 }
 
 .methodology-page > *,
@@ -25,14 +25,14 @@
   flex-wrap: wrap;
   gap: 0.45rem;
   align-items: center;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.9rem;
 }
 
 .methodology-breadcrumb a,
 .methodology-version a,
 .methodology-history a {
-  color: var(--app-primary-strong);
+  color: var(--v2-coral-strong);
   font-weight: 800;
   text-underline-offset: 0.2em;
 }
@@ -40,7 +40,7 @@
 .methodology-intro {
   max-width: 58rem;
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 1.05rem;
   line-height: 1.75;
 }
@@ -51,9 +51,9 @@
   gap: 0.75rem 1.25rem;
   align-items: center;
   padding: 1rem 1.15rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-lg);
-  background: var(--app-surface);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
 }
 
 .methodology-version__badge,
@@ -65,8 +65,8 @@
 
 .methodology-version__badge {
   padding: 0.35rem 0.65rem;
-  border-radius: var(--app-radius-pill);
-  background: color-mix(in srgb, var(--app-primary) 12%, transparent);
+  border-radius: var(--v2-radius-pill);
+  background: color-mix(in srgb, var(--v2-coral) 12%, transparent);
   font-family: monospace;
   font-weight: 900;
   overflow-wrap: anywhere;
@@ -87,9 +87,9 @@
 .methodology-report,
 .methodology-state {
   padding: clamp(1.1rem, 2.5vw, 1.75rem);
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-md);
-  background: var(--app-surface);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
 }
 
 .methodology-card h2,
@@ -97,7 +97,7 @@
 .methodology-report h2,
 .methodology-state h2 {
   margin: 0 0 0.65rem;
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: clamp(1.15rem, 2vw, 1.45rem);
 }
 
@@ -106,14 +106,14 @@
 .methodology-report p,
 .methodology-state p {
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.7;
 }
 
 .methodology-section--accent {
-  border-color: color-mix(in srgb, var(--app-primary) 42%, var(--app-border));
-  border-left: 4px solid var(--app-primary);
-  background: color-mix(in srgb, var(--app-primary) 8%, var(--app-surface));
+  border-color: color-mix(in srgb, var(--v2-coral) 42%, var(--v2-line));
+  border-left: 4px solid var(--v2-coral);
+  background: color-mix(in srgb, var(--v2-coral) 8%, var(--v2-surface));
 }
 
 .methodology-formula {
@@ -121,9 +121,9 @@
   margin-top: 1rem;
   padding: 1rem;
   overflow-x: auto;
-  border-radius: var(--app-radius-md);
-  background: color-mix(in srgb, var(--app-heading) 7%, transparent);
-  color: var(--app-heading);
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-text) 7%, transparent);
+  color: var(--v2-text);
   text-align: center;
 }
 
@@ -132,7 +132,7 @@
   min-width: 0;
   margin-top: 1rem;
   overflow-x: auto;
-  border-radius: var(--app-radius-md);
+  border-radius: var(--v2-radius-md);
   outline-offset: 0.2rem;
 }
 
@@ -145,19 +145,19 @@ table {
 th,
 td {
   padding: 0.8rem;
-  border-bottom: 1px solid var(--app-border);
+  border-bottom: 1px solid var(--v2-line);
   text-align: left;
   vertical-align: top;
 }
 
 thead th {
-  background: color-mix(in srgb, var(--app-primary) 9%, var(--app-surface));
+  background: color-mix(in srgb, var(--v2-coral) 9%, var(--v2-surface));
 }
 
 tbody th i {
   width: 1.1rem;
   margin-right: 0.35rem;
-  color: var(--app-primary);
+  color: var(--v2-coral);
 }
 
 .methodology-note {
@@ -170,14 +170,14 @@ tbody th i {
   gap: 0.6rem;
   align-items: flex-start;
   padding: 0.8rem 0.9rem;
-  border-left: 0.25rem solid var(--app-primary);
-  border-radius: var(--app-radius-sm);
-  background: color-mix(in srgb, var(--app-primary) 7%, transparent);
+  border-left: 0.25rem solid var(--v2-coral);
+  border-radius: var(--v2-radius-sm);
+  background: color-mix(in srgb, var(--v2-coral) 7%, transparent);
 }
 
 .methodology-note--active i {
   margin-top: 0.25rem;
-  color: var(--app-primary);
+  color: var(--v2-coral);
 }
 
 .methodology-history {
@@ -189,12 +189,12 @@ tbody th i {
 
 .methodology-history li {
   padding: 1rem;
-  border-left: 0.25rem solid var(--app-border);
-  background: color-mix(in srgb, var(--app-heading) 3%, transparent);
+  border-left: 0.25rem solid var(--v2-line);
+  background: color-mix(in srgb, var(--v2-text) 3%, transparent);
 }
 
 .methodology-history__item--selected {
-  border-left-color: var(--app-primary) !important;
+  border-left-color: var(--v2-coral) !important;
 }
 
 .methodology-history header {
@@ -221,7 +221,7 @@ tbody th i {
 
 .methodology-history dd {
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .methodology-report {
@@ -232,7 +232,7 @@ tbody th i {
 }
 
 .methodology-state--error {
-  border-color: color-mix(in srgb, var(--app-danger) 45%, var(--app-border));
+  border-color: color-mix(in srgb, var(--v2-cat-rose-ink) 45%, var(--v2-line));
 }
 
 @media (max-width: 800px) {

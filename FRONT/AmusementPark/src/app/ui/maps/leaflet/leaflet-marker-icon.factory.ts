@@ -12,217 +12,217 @@ interface LeafletMarkerIconDefinition {
 const MarkerDefinitions: Record<MapMarkerIconKind, LeafletMarkerIconDefinition> = {
   park: {
     label: 'Parc',
-    color: 'var(--c-orange)',
+    color: 'var(--v2-cat-orange)',
     symbol: '🎢',
     family: 'park'
   },
   site: {
     label: 'Site',
-    color: 'var(--c-orange)',
+    color: 'var(--v2-cat-orange)',
     symbol: '🎢',
     family: 'park'
   },
   entrance: {
     label: 'Entrée',
-    color: 'var(--c-lime)',
+    color: 'var(--v2-cat-lime)',
     symbol: '↪',
     family: 'location'
   },
   exit: {
     label: 'Sortie',
-    color: 'var(--c-rose)',
+    color: 'var(--v2-cat-rose)',
     symbol: '↩',
     family: 'location'
   },
   fastPassEntrance: {
     label: 'Entrée Fast Pass',
-    color: 'var(--c-sky)',
+    color: 'var(--v2-cat-sky)',
     symbol: '⚡',
     family: 'location'
   },
   accessibleEntrance: {
     label: 'Entrée PMR',
-    color: 'var(--c-purple)',
+    color: 'var(--v2-cat-purple)',
     symbol: '♿',
     family: 'location'
   },
   attraction: {
     label: 'Attraction',
-    color: 'var(--c-orange)',
+    color: 'var(--v2-cat-orange)',
     symbol: '🎡',
     family: 'item'
   },
   rollerCoaster: {
     label: 'Roller coaster',
-    color: 'var(--c-orange)',
+    color: 'var(--v2-cat-orange)',
     symbol: '🎢',
     family: 'item'
   },
   waterRide: {
     label: 'Attraction aquatique',
-    color: 'var(--c-sky)',
+    color: 'var(--v2-cat-sky)',
     symbol: '🌊',
     family: 'item'
   },
   darkRide: {
     label: 'Dark ride',
-    color: 'var(--c-purple)',
+    color: 'var(--v2-cat-purple)',
     symbol: '🌙',
     family: 'item'
   },
   flatRide: {
     label: 'Flat ride',
-    color: 'var(--c-gold)',
+    color: 'var(--v2-cat-gold)',
     symbol: '🎠',
     family: 'item'
   },
   familyRide: {
     label: 'Attraction familiale',
-    color: 'var(--c-lime)',
+    color: 'var(--v2-cat-lime)',
     symbol: '👨‍👩‍👧',
     family: 'item'
   },
   thrillRide: {
     label: 'Sensation forte',
-    color: 'var(--c-rose)',
+    color: 'var(--v2-cat-rose)',
     symbol: '⚡',
     family: 'item'
   },
   transportRide: {
     label: 'Transport ride',
-    color: 'var(--c-sky)',
+    color: 'var(--v2-cat-sky)',
     symbol: '🚝',
     family: 'item'
   },
   walkThrough: {
     label: 'Walkthrough',
-    color: 'var(--c-purple)',
+    color: 'var(--v2-cat-purple)',
     symbol: '🚶',
     family: 'item'
   },
   playground: {
     label: 'Aire de jeux',
-    color: 'var(--c-lime)',
+    color: 'var(--v2-cat-lime)',
     symbol: '🧸',
     family: 'item'
   },
   interactiveExperience: {
     label: 'Expérience interactive',
-    color: 'var(--c-rose)',
+    color: 'var(--v2-cat-rose)',
     symbol: '🎯',
     family: 'item'
   },
   observationRide: {
     label: 'Point de vue',
-    color: 'var(--c-sky)',
+    color: 'var(--v2-cat-sky)',
     symbol: '🔭',
     family: 'item'
   },
   animal: {
     label: 'Animal',
-    color: 'var(--c-lime)',
+    color: 'var(--v2-cat-lime)',
     symbol: '🦁',
     family: 'item'
   },
   show: {
     label: 'Spectacle',
-    color: 'var(--c-purple)',
+    color: 'var(--v2-cat-purple)',
     symbol: '🎭',
     family: 'item'
   },
   restaurant: {
     label: 'Restaurant',
-    color: 'var(--c-gold)',
+    color: 'var(--v2-cat-gold)',
     symbol: '🍔',
     family: 'item'
   },
   snack: {
     label: 'Snack',
-    color: 'var(--c-gold)',
+    color: 'var(--v2-cat-gold)',
     symbol: '🍦',
     family: 'item'
   },
   shop: {
     label: 'Boutique',
-    color: 'var(--c-lime)',
+    color: 'var(--v2-cat-lime)',
     symbol: '🛍️',
     family: 'item'
   },
   hotel: {
     label: 'Hôtel',
-    color: 'var(--c-sky)',
+    color: 'var(--v2-cat-sky)',
     symbol: '🏨',
     family: 'item'
   },
   game: {
     label: 'Jeu',
-    color: 'var(--c-rose)',
+    color: 'var(--v2-cat-rose)',
     symbol: '🎯',
     family: 'item'
   },
   meetAndGreet: {
     label: 'Rencontre personnage',
-    color: 'var(--c-rose)',
+    color: 'var(--v2-cat-rose)',
     symbol: '⭐',
     family: 'item'
   },
   transport: {
     label: 'Transport',
-    color: 'var(--c-sky)',
+    color: 'var(--v2-cat-sky)',
     symbol: '🚝',
     family: 'item'
   },
   station: {
     label: 'Station',
-    color: 'var(--c-sky)',
+    color: 'var(--v2-cat-sky)',
     symbol: '🚉',
     family: 'item'
   },
   photo: {
     label: 'Photo',
-    color: 'var(--c-sky)',
+    color: 'var(--v2-cat-sky)',
     symbol: 'IMG',
     family: 'item'
   },
   toilets: {
     label: 'Toilettes',
-    color: 'var(--app-text-muted)',
+    color: 'var(--v2-text-muted)',
     symbol: '🚻',
     family: 'item'
   },
   firstAid: {
     label: 'Premiers secours',
-    color: 'var(--c-rose)',
+    color: 'var(--v2-cat-rose)',
     symbol: '✚',
     family: 'item'
   },
   information: {
     label: 'Information',
-    color: 'var(--c-sky)',
+    color: 'var(--v2-cat-sky)',
     symbol: 'i',
     family: 'item'
   },
   locker: {
     label: 'Consigne',
-    color: 'var(--app-text-muted)',
+    color: 'var(--v2-text-muted)',
     symbol: '🔐',
     family: 'item'
   },
   parking: {
     label: 'Parking',
-    color: 'var(--app-text-muted)',
+    color: 'var(--v2-text-muted)',
     symbol: 'P',
     family: 'item'
   },
   service: {
     label: 'Service',
-    color: 'var(--app-text-muted)',
+    color: 'var(--v2-text-muted)',
     symbol: '🛠️',
     family: 'item'
   },
   other: {
     label: 'Autre',
-    color: 'var(--app-text-muted)',
+    color: 'var(--v2-text-muted)',
     symbol: '•',
     family: 'item'
   }

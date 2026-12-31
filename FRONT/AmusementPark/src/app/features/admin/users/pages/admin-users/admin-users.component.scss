@@ -27,7 +27,7 @@ p-card {
   transition: background-color 0.15s ease;
 
   &:hover {
-    background-color: var(--app-surface-2, rgba(0, 0, 0, 0.04));
+    background-color: var(--v2-surface-2, rgba(0, 0, 0, 0.04));
   }
 }
 

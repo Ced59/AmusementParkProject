@@ -23,15 +23,15 @@
 }
 
 .collection-actions__button--active {
-  border-color: color-mix(in srgb, var(--c-rose) 58%, var(--app-border));
-  background: color-mix(in srgb, var(--c-rose) 14%, var(--app-surface));
-  color: var(--c-rose);
+  border-color: color-mix(in srgb, var(--v2-cat-rose) 58%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-cat-rose) 14%, var(--v2-surface));
+  color: var(--v2-cat-rose);
 }
 
 .collection-actions__error {
   flex-basis: 100%;
   margin: 0;
-  color: var(--c-rose);
+  color: var(--v2-cat-rose);
   overflow-wrap: anywhere;
 }
 

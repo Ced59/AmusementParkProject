@@ -50,7 +50,7 @@ span {
 
 h1 {
   max-width: 18ch;
-  font-family: var(--font-heading);
+  font-family: var(--v2-font-display);
   font-size: clamp(2.35rem, 8vw, 5rem);
   line-height: 0.95;
 }
@@ -62,7 +62,7 @@ h1 {
 .trip-export-footer,
 .trip-export-day__heading span,
 .trip-export-decisions span {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.5;
 }
 
@@ -93,8 +93,8 @@ h1 {
   height: 3rem;
   place-items: center;
   border-radius: 999px;
-  background: var(--c-orange);
-  color: var(--app-on-accent);
+  background: var(--v2-cat-orange);
+  color: var(--v2-on-accent);
   font-weight: 800;
 }
 
@@ -109,9 +109,9 @@ h1 {
 .trip-export-card,
 .trip-export-day,
 .trip-export-decisions > li {
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-lg);
-  background: var(--app-surface-2);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
 }
 
 .trip-export-facts > div {
@@ -121,7 +121,7 @@ h1 {
 }
 
 .trip-export-facts dt {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.8rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -155,7 +155,7 @@ h1 {
 }
 
 .trip-export-card__title i {
-  color: var(--c-orange);
+  color: var(--v2-cat-orange);
 }
 
 .trip-export-card__dates {
@@ -194,14 +194,14 @@ h1 {
 }
 
 .trip-export-day__heading time {
-  color: var(--app-primary-strong);
+  color: var(--v2-coral-strong);
   font-weight: 800;
 }
 
 .trip-export-day__note {
   padding: 0.75rem;
-  border-left: 3px solid var(--c-gold);
-  background: color-mix(in srgb, var(--c-gold) 8%, transparent);
+  border-left: 3px solid var(--v2-cat-gold);
+  background: color-mix(in srgb, var(--v2-cat-gold) 8%, transparent);
 }
 
 .trip-export-blocks {
@@ -217,11 +217,11 @@ h1 {
   grid-template-columns: 3.5rem minmax(0, 1fr);
   padding-top: 0.6rem;
   gap: 0.7rem;
-  border-top: 1px solid var(--app-border);
+  border-top: 1px solid var(--v2-line);
 }
 
 .trip-export-blocks > li > span {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -240,7 +240,7 @@ h1 {
 }
 
 .trip-export-message--error {
-  color: var(--c-rose);
+  color: var(--v2-cat-rose);
 }
 
 .trip-export-footer {

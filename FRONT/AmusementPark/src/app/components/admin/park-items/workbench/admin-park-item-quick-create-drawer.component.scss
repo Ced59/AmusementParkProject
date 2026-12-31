@@ -26,8 +26,8 @@
   gap: 1.1rem;
   padding: 1.15rem;
   overflow-y: auto;
-  border-left: 1px solid var(--border);
-  background: var(--bg-card);
+  border-left: 1px solid var(--v2-line);
+  background: var(--v2-surface);
   box-shadow: none;
 }
 
@@ -39,15 +39,15 @@
 
   h2 {
     margin: 0.25rem 0 0;
-    color: var(--heading);
-    font-family: var(--font-heading);
+    color: var(--v2-text);
+    font-family: var(--v2-font-display);
     font-size: 1.35rem;
     font-weight: 800;
   }
 
   p {
     margin: 0.35rem 0 0;
-    color: var(--text-muted);
+    color: var(--v2-text-muted);
     font-size: 0.88rem;
   }
 }
@@ -71,7 +71,7 @@
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-faint);
+  color: var(--v2-text-muted);
 }
 
 .admin-field {
@@ -83,10 +83,10 @@
 .admin-field select,
 .admin-field input[appUiInputText] {
   min-height: 2.55rem;
-  border: 1px solid var(--border-2);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
-  color: var(--text);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-bg) 72%, transparent);
+  color: var(--v2-text);
   outline: none;
 }
 
@@ -106,13 +106,13 @@
   gap: 0.35rem;
   padding: 0.75rem 0.85rem;
   border: 1px solid rgba(255, 189, 56, 0.22);
-  border-radius: var(--radius-md);
+  border-radius: var(--v2-radius-md);
   background: rgba(255, 189, 56, 0.08);
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.84rem;
 
   strong {
-    color: var(--heading);
+    color: var(--v2-text);
   }
 }
 

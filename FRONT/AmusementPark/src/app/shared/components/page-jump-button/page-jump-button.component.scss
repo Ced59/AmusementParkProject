@@ -1,27 +1,27 @@
 .page-jump-button {
   position: fixed;
   right: clamp(1rem, 2vw, 1.5rem);
-  bottom: var(--app-page-jump-bottom);
+  bottom: var(--page-jump-bottom);
   z-index: 900;
   display: inline-grid;
   width: 44px;
   height: 44px;
   place-items: center;
-  border: 1px solid var(--app-border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--app-surface);
-  color: var(--app-accent-cyan);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-sm);
+  background: var(--v2-surface);
+  color: var(--v2-cat-sky-ink);
   box-shadow: none;
   cursor: pointer;
   transition: background var(--transition-fast), border-color var(--transition-fast);
 
   &:hover {
-    border-color: var(--app-accent-cyan);
-    background: color-mix(in srgb, var(--c-sky) 14%, var(--app-surface));
+    border-color: var(--v2-cat-sky-ink);
+    background: color-mix(in srgb, var(--v2-cat-sky) 14%, var(--v2-surface));
   }
 
   &:focus-visible {
-    outline: 3px solid var(--app-accent-cyan);
+    outline: 3px solid var(--v2-cat-sky-ink);
     outline-offset: 3px;
   }
 }

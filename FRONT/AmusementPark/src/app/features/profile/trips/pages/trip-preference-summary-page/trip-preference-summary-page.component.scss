@@ -49,7 +49,7 @@ p {
 
 h1 {
   max-width: 16ch;
-  font-family: var(--font-heading);
+  font-family: var(--v2-font-display);
   font-size: clamp(2.4rem, 8vw, 5.2rem);
   line-height: 0.94;
 }
@@ -58,7 +58,7 @@ h1 {
 .trip-summary-message,
 .trip-summary-no-decision,
 .trip-summary-editor small {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.5;
 }
 
@@ -77,9 +77,9 @@ h1 {
   max-width: 58rem;
   padding: 0.9rem 1rem;
   gap: 0.7rem;
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--c-lime) 10%, var(--app-surface-2));
-  color: var(--app-text);
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-cat-lime) 10%, var(--v2-surface-2));
+  color: var(--v2-text);
 }
 
 .trip-summary-tools {
@@ -100,10 +100,10 @@ textarea {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface-2);
-  color: var(--app-text);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
   font: inherit;
 }
 
@@ -122,14 +122,14 @@ textarea {
   min-width: 0;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface-2);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
 }
 
 .trip-summary-search__field i {
   padding-left: 0.85rem;
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
 }
 
 .trip-summary-search__field input {
@@ -145,10 +145,10 @@ textarea {
   justify-content: center;
   padding: 0.55rem 0.75rem;
   gap: 0.45rem;
-  border: 1px solid var(--app-border);
+  border: 1px solid var(--v2-line);
   border-radius: 999px;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   font: inherit;
   font-weight: 800;
   cursor: pointer;
@@ -160,26 +160,26 @@ textarea {
   min-height: 1.65rem;
   place-items: center;
   border-radius: 999px;
-  background: var(--app-surface-2);
-  color: var(--app-text);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
 }
 
 .trip-summary-filter--active {
-  border-color: color-mix(in srgb, var(--c-sky) 55%, var(--app-border));
-  background: color-mix(in srgb, var(--c-sky) 13%, transparent);
-  color: var(--app-text);
+  border-color: color-mix(in srgb, var(--v2-cat-sky) 55%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-cat-sky) 13%, transparent);
+  color: var(--v2-text);
 }
 
 .trip-summary-feedback {
   padding: 0.9rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--c-rose) 45%, var(--app-border));
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--c-rose) 9%, var(--app-surface));
+  border: 1px solid color-mix(in srgb, var(--v2-cat-rose) 45%, var(--v2-line));
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-cat-rose) 9%, var(--v2-surface));
 }
 
 .trip-summary-feedback--success {
-  border-color: color-mix(in srgb, var(--c-lime) 45%, var(--app-border));
-  background: color-mix(in srgb, var(--c-lime) 9%, var(--app-surface));
+  border-color: color-mix(in srgb, var(--v2-cat-lime) 45%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-cat-lime) 9%, var(--v2-surface));
 }
 
 .trip-summary-board {
@@ -192,23 +192,23 @@ textarea {
 .trip-summary-card {
   position: relative;
   overflow: hidden;
-  border-top: 3px solid var(--app-border);
+  border-top: 3px solid var(--v2-line);
 }
 
 .trip-summary-card--conflict {
-  border-top-color: var(--c-rose);
+  border-top-color: var(--v2-cat-rose);
 }
 
 .trip-summary-card--consensus {
-  border-top-color: var(--c-lime);
+  border-top-color: var(--v2-cat-lime);
 }
 
 .trip-summary-card--mixed {
-  border-top-color: var(--c-gold);
+  border-top-color: var(--v2-cat-gold);
 }
 
 .trip-summary-card--unknown {
-  border-top-color: var(--c-sky);
+  border-top-color: var(--v2-cat-sky);
 }
 
 .trip-summary-card__identity {
@@ -224,9 +224,9 @@ textarea {
   aspect-ratio: 1;
   overflow: hidden;
   place-items: center;
-  border-radius: var(--radius-lg);
-  background: var(--app-surface-2);
-  color: var(--text-muted);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
 }
 
 .trip-summary-card__image app-image-display {
@@ -237,7 +237,7 @@ textarea {
 .trip-summary-card__park {
   display: block;
   margin-bottom: 0.25rem;
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.82rem;
   font-weight: 800;
   overflow-wrap: anywhere;
@@ -254,7 +254,7 @@ textarea {
   padding: 0.5rem 0.65rem;
   gap: 0.4rem;
   border-radius: 999px;
-  background: var(--app-surface-2);
+  background: var(--v2-surface-2);
   font-size: 0.78rem;
   font-weight: 900;
   overflow-wrap: anywhere;
@@ -272,8 +272,8 @@ textarea {
   padding: 0.65rem 0.35rem;
   place-items: center;
   gap: 0.2rem;
-  border-radius: var(--radius-md);
-  background: var(--app-surface-2);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
   text-align: center;
 }
 
@@ -283,7 +283,7 @@ textarea {
 
 .trip-summary-count small {
   max-width: 100%;
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.68rem;
   line-height: 1.15;
   overflow-wrap: anywhere;
@@ -291,15 +291,15 @@ textarea {
 
 .trip-summary-count--must strong,
 .trip-summary-count--constraint strong {
-  color: var(--c-rose);
+  color: var(--v2-cat-rose);
 }
 
 .trip-summary-count--want strong {
-  color: var(--c-sky);
+  color: var(--v2-cat-sky);
 }
 
 .trip-summary-count--optional strong {
-  color: var(--c-gold);
+  color: var(--v2-cat-gold);
 }
 
 .trip-summary-signal,
@@ -308,25 +308,25 @@ textarea {
   align-items: flex-start;
   padding: 0.75rem 0.85rem;
   gap: 0.55rem;
-  border-radius: var(--radius-md);
-  background: var(--app-surface-2);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
   font-size: 0.9rem;
 }
 
 .trip-summary-signal--conflict {
-  background: color-mix(in srgb, var(--c-rose) 10%, var(--app-surface-2));
+  background: color-mix(in srgb, var(--v2-cat-rose) 10%, var(--v2-surface-2));
 }
 
 .trip-summary-signal--priority {
-  background: color-mix(in srgb, var(--c-lime) 10%, var(--app-surface-2));
+  background: color-mix(in srgb, var(--v2-cat-lime) 10%, var(--v2-surface-2));
 }
 
 .trip-summary-official,
 .trip-summary-editor {
   min-width: 0;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--app-surface-2) 75%, transparent);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-surface-2) 75%, transparent);
 }
 
 .trip-summary-official summary,
@@ -351,7 +351,7 @@ textarea {
 }
 
 .trip-summary-official a {
-  color: var(--c-sky);
+  color: var(--v2-cat-sky);
   font-weight: 800;
   overflow-wrap: anywhere;
 }
@@ -361,8 +361,8 @@ textarea {
   grid-template-columns: auto minmax(0, 1fr);
   padding: 0.9rem;
   gap: 0.8rem;
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--c-lime) 9%, var(--app-surface-2));
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-cat-lime) 9%, var(--v2-surface-2));
 }
 
 .trip-summary-decision__icon {
@@ -371,7 +371,7 @@ textarea {
   height: 2.5rem;
   place-items: center;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--c-lime) 18%, var(--app-surface));
+  background: color-mix(in srgb, var(--v2-cat-lime) 18%, var(--v2-surface));
 }
 
 .trip-summary-decision div {
@@ -382,7 +382,7 @@ textarea {
 
 .trip-summary-decision small,
 .trip-summary-decision span {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
 }
 
 .trip-summary-editor__body {
@@ -404,10 +404,10 @@ textarea {
   place-items: center;
   padding: 0.55rem;
   gap: 0.3rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
   background: transparent;
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   font: inherit;
   font-size: 0.78rem;
   font-weight: 900;
@@ -416,9 +416,9 @@ textarea {
 }
 
 .trip-summary-decision-picker .trip-summary-decision-choice--active {
-  border-color: var(--c-lime);
-  background: color-mix(in srgb, var(--c-lime) 12%, var(--app-surface-2));
-  color: var(--app-text);
+  border-color: var(--v2-cat-lime);
+  background: color-mix(in srgb, var(--v2-cat-lime) 12%, var(--v2-surface-2));
+  color: var(--v2-text);
 }
 
 .trip-summary-message {
@@ -427,7 +427,7 @@ textarea {
 }
 
 .trip-summary-message--error {
-  border: 1px solid color-mix(in srgb, var(--c-rose) 45%, var(--app-border));
+  border: 1px solid color-mix(in srgb, var(--v2-cat-rose) 45%, var(--v2-line));
 }
 
 @media (max-width: 64rem) {

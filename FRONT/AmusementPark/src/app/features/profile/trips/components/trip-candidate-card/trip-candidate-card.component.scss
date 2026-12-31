@@ -16,7 +16,7 @@
 
 .candidate-card__visual {
   min-height: 10rem;
-  background: color-mix(in srgb, var(--c-orange) 10%, var(--app-surface-2));
+  background: color-mix(in srgb, var(--v2-cat-orange) 10%, var(--v2-surface-2));
 }
 
 .candidate-card__visual app-image-display,
@@ -29,7 +29,7 @@
 .candidate-card__placeholder {
   display: grid;
   place-items: center;
-  color: var(--c-orange);
+  color: var(--v2-cat-orange);
   font-size: 2rem;
 }
 
@@ -51,9 +51,9 @@
   width: 2.75rem;
   min-height: 2.75rem;
   place-items: center;
-  border: 1px dashed var(--app-border);
-  border-radius: var(--radius-md);
-  color: var(--text-muted);
+  border: 1px dashed var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-text-muted);
   cursor: grab;
 }
 
@@ -65,7 +65,7 @@ p {
 
 .candidate-card__heading p,
 .candidate-card__note {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
 }
 
 .candidate-card__states,

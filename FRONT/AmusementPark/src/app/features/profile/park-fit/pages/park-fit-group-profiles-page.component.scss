@@ -46,7 +46,7 @@ p {
 
 h1 {
   max-width: 15ch;
-  font-family: var(--font-heading);
+  font-family: var(--v2-font-display);
   font-size: clamp(2.4rem, 7vw, 5rem);
   line-height: 0.96;
 }
@@ -55,7 +55,7 @@ h1 {
 .park-fit-profiles__heading p,
 .park-fit-profiles__status,
 .park-fit-profiles__empty span {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.5;
 }
 
@@ -65,9 +65,9 @@ h1 {
   gap: 0.7rem;
   align-items: start;
   padding: 0.9rem;
-  border: 1px solid color-mix(in srgb, var(--c-sky) 34%, var(--app-border));
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--c-sky) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--v2-cat-sky) 34%, var(--v2-line));
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-cat-sky) 8%, transparent);
   overflow-wrap: anywhere;
 }
 
@@ -114,16 +114,16 @@ h1 {
   min-width: 0;
   min-height: 48px;
   padding: 0.75rem 0.85rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface-2);
-  color: var(--text);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
   font: inherit;
 }
 
 .park-fit-profiles__field small,
 .park-fit-profiles__check small {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.4;
 }
 
@@ -140,7 +140,7 @@ h1 {
   position: absolute;
   top: 50%;
   right: 0.85rem;
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   transform: translateY(-50%);
 }
 
@@ -156,7 +156,7 @@ h1 {
 .park-fit-profiles__check input {
   width: 1.2rem;
   height: 1.2rem;
-  accent-color: var(--c-orange);
+  accent-color: var(--v2-cat-orange);
 }
 
 .park-fit-profiles__check span {
@@ -167,9 +167,9 @@ h1 {
 
 .park-fit-profiles__card {
   padding: 1rem;
-  border: 1px solid color-mix(in srgb, var(--c-sky) 23%, var(--app-border));
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--app-surface-2) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--v2-cat-sky) 23%, var(--v2-line));
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-surface-2) 90%, transparent);
 }
 
 .park-fit-profiles__card header > div {
@@ -190,8 +190,8 @@ h1 {
   height: 2.8rem;
   place-items: center;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--c-sky) 18%, var(--app-surface));
-  color: var(--c-sky);
+  background: color-mix(in srgb, var(--v2-cat-sky) 18%, var(--v2-surface));
+  color: var(--v2-cat-sky);
   font-size: 1.2rem;
   font-weight: 900;
   text-transform: uppercase;
@@ -209,12 +209,12 @@ h1 {
   min-width: 0;
   gap: 0.15rem;
   padding: 0.65rem;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--app-surface) 84%, transparent);
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-surface) 84%, transparent);
 }
 
 .park-fit-profiles__card dt {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.78rem;
 }
 
@@ -237,18 +237,18 @@ h1 {
 
 .park-fit-profiles__delete,
 .park-fit-profiles__error {
-  color: var(--c-rose);
+  color: var(--v2-cat-rose);
 }
 
 .park-fit-profiles__empty {
   justify-items: start;
   padding: 1.25rem;
-  border: 1px dashed var(--app-border);
-  border-radius: var(--radius-lg);
+  border: 1px dashed var(--v2-line);
+  border-radius: var(--v2-radius-lg);
 }
 
 .park-fit-profiles__empty i {
-  color: var(--c-sky);
+  color: var(--v2-cat-sky);
   font-size: 1.6rem;
 }
 

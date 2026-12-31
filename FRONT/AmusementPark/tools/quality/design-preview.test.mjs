@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import test from 'node:test';
@@ -1735,12 +1735,16 @@ test('lot 11 (7.1.0): the admin takes the v2 skin, its structural skin partials 
   assert.match(adminLayoutStyles, /admin-skin/);
   assert.match(adminLayoutStyles, /admin-editor-mobile/);
 
-  // The variable bridge: one rule re-points the whole skin at the
-  // v2 tokens.
-  assert.match(designStyles, /body\.design-v2 \.admin-shell \{\s*--admin-radius: var\(--v2-radius-md\);/);
-  assert.match(designStyles, /--admin-panel-bg: var\(--v2-surface\);/);
-  assert.match(designStyles, /--admin-panel-border: var\(--v2-line\);/);
-  assert.match(designStyles, /--admin-control-bg: var\(--v2-surface-2\);/);
+  // The admin skin variables speak the v2 tokens directly in their
+  // base definitions (_admin-skin.scss): the lot 11 variable bridge
+  // that re-pointed them from _design-v2.scss is gone since the
+  // 7.4.0 token migration removed the old token system underneath.
+  const adminSkinStyles = readFileSync(resolve(frontRoot, 'src/styles/_admin-skin.scss'), 'utf8');
+  assert.match(adminSkinStyles, /\.admin-shell \{\s*--admin-radius: var\(--v2-radius-md\);/);
+  assert.match(adminSkinStyles, /--admin-panel-bg: var\(--v2-surface\);/);
+  assert.match(adminSkinStyles, /--admin-panel-border: var\(--v2-line\);/);
+  assert.match(adminSkinStyles, /--admin-control-bg: var\(--v2-surface-2\);/);
+  assert.doesNotMatch(designStyles, /--admin-radius:/);
 
   // Shell chrome: sun brand tile, card sidebar, pill nav, sun active.
   assert.match(designStyles, /body\.design-v2 \.app-admin-layout \{\s*background: var\(--v2-bg\);/);
@@ -2027,8 +2031,10 @@ test('design coverage inventory: every routed page root is pinned to a v2 covera
     ['passport-visits-overview-page.component', /body\.design-v2 \.app-account-layout/],
     ['passport-visit-editor-page.component', /body\.design-v2 \.app-account-layout/],
     ['profile-page.component', /body\.design-v2 \.app-account-layout/],
-    // Admin pages (lot 11, painted through the shell variable bridge
-    // and the shared admin surfaces).
+    // Admin pages (lot 11, painted through the admin shell and the
+    // shared admin surfaces; the news and field-mode pages joined the
+    // covered set with the 7.4.0 token migration, which removed the
+    // v1 tokens they used to paint from).
     ['admin-dashboard.component', /body\.design-v2 \.admin-shell \{/],
     ['admin-standalone-attractions.component', /body\.design-v2 \.admin-shell \{/],
     ['admin-park-graph-upserts.component', /body\.design-v2 \.admin-shell \{/],
@@ -2055,17 +2061,14 @@ test('design coverage inventory: every routed page root is pinned to a v2 covera
     ['admin-trip-pilot.component', /body\.design-v2 \.admin-shell \{/],
     ['admin-technical-stats.component', /body\.design-v2 \.admin-shell \{/],
     ['admin-videos.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-news.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-news-editor.component', /body\.design-v2 \.admin-shell \{/],
+    ['admin-field-mode.component', /body\.design-v2 \.admin-shell \{/],
   ];
 
-  // Known uncovered, with the reason named: these admin pages paint
-  // their own surfaces straight from the v1 tokens (--app-*,
-  // --font-heading) and sit outside the lot 11 bridge. Tracked for a
-  // separate admin arbitration; they must not grow silently.
-  const knownUncovered = [
-    'admin-news.component',
-    'admin-news-editor.component',
-    'admin-field-mode.component',
-  ];
+  // Known uncovered: none. A page may only (re)enter this list with
+  // a named reason in this comment, never silently.
+  const knownUncovered = [];
 
   for (const [component, anchor] of covered) {
     assert.match(designStyles, anchor, `${component}: its v2 coverage anchor is missing from _design-v2.scss`);
@@ -2084,4 +2087,43 @@ test('design coverage inventory: every routed page root is pinned to a v2 covera
   for (const component of routedComponents) {
     assert.ok(pinned.has(component), `routed page ${component} is missing from the design coverage inventory`);
   }
+});
+
+test('token migration (7.4.0): no pre-v2 design token survives anywhere under src', () => {
+  // The 7.4.0 lot migrated every live use of the former design system
+  // to the v2 tokens and deleted the old definitions. This inventory
+  // makes the regression impossible silently: any old token name, in a
+  // definition, a var() use or a string, in any stylesheet, template
+  // or script under src (specs included), fails the gate. Comments are
+  // stripped first (historical lot notes may still name the old
+  // system); the functional logo mattes keep their constant values on
+  // their own definition lines only.
+  const bannedToken = /(?<![\w-])--(?:app|ap)-[\w-]+|(?<![\w-])--c-(?:orange|lime|sky|rose|gold|purple)(?:-2)?(?![\w-])|(?<![\w-])--font-(?:display|heading|body)(?![\w-])|(?<![\w-])--radius-(?:xs|sm|md|lg|xl|2xl|pill)(?![\w-])|(?<![\w-])--shadow-(?:card|lift|focus|soft-(?:orange|lime|sky))(?![\w-])|(?<![\w-])--(?:bg|bg-2|bg-3|bg-card|bg-card-2|surface|field|map|text|text-muted|text-faint|heading|line|line-weak|border|border-2|border-3|nav-bg|page-bg|on-accent)(?![\w-])/;
+  const bannedHex = /#(?:151a17|1c241e|252c26|243c34|19201d|eeefe8|e0e8de|f7f6f0)\b|rgb\(21 26 23|rgba\(21, 26, 23|rgb\(25 32 29|rgba\(25, 32, 29/;
+  const offenders = [];
+  const walk = (directory) => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const path = resolve(directory, entry.name);
+      if (entry.isDirectory()) {
+        walk(path);
+      } else if (/\.(?:scss|ts|html)$/.test(entry.name)) {
+        const stripped = readFileSync(path, 'utf8')
+          .replace(/\/\*[\s\S]*?\*\//g, match => match.replace(/[^\n]/g, ' '))
+          .replace(/^\s*\/\/[^\n]*/gm, match => match.replace(/[^\n]/g, ' '));
+        stripped.split('\n').forEach((line, index) => {
+          if (bannedToken.test(line)) {
+            offenders.push(`${path}:${index + 1} (old token) ${line.trim().slice(0, 80)}`);
+          }
+          if (/var\((?!--)/.test(line)) {
+            offenders.push(`${path}:${index + 1} (var() without a custom property) ${line.trim().slice(0, 80)}`);
+          }
+          if (bannedHex.test(line) && !/--(?:logo-matte(?:-dark)?|v2-on-accent):/.test(line)) {
+            offenders.push(`${path}:${index + 1} (v1 hex) ${line.trim().slice(0, 80)}`);
+          }
+        });
+      }
+    }
+  };
+  walk(resolve(frontRoot, 'src'));
+  assert.deepEqual(offenders, []);
 });

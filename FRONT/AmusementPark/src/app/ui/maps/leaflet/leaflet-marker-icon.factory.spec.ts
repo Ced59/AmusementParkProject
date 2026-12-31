@@ -28,7 +28,7 @@ describe('Playground Leaflet marker presentation', () => {
       expect(options.popupAnchor).toEqual(location ? [0, -54] : [0, -48]);
       expect(options.className).toContain(`app-leaflet-marker--${kind}`);
       expect(options.html).toContain(`data-marker-kind="${kind}"`);
-      expect(options.html).toMatch(/--marker-color: var\(--(?:c-|app-)/);
+      expect(options.html).toMatch(/--marker-color: var\(--v2-/);
       expect(options.html).toContain('aria-label=');
       expect(options.html).not.toMatch(/#[0-9a-f]{6}|<img/i);
     });

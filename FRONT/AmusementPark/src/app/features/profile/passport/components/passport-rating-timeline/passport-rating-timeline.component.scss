@@ -32,12 +32,12 @@
 }
 
 .passport-rating-timeline h2 {
-  color: var(--app-heading);
+  color: var(--v2-text);
 }
 
 .passport-rating-timeline header p,
 .passport-rating-timeline__empty {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.5;
 }
 
@@ -48,8 +48,8 @@
   flex: 0 0 auto;
   place-items: center;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--c-sky) 15%, transparent);
-  color: var(--c-sky);
+  background: color-mix(in srgb, var(--v2-cat-sky) 15%, transparent);
+  color: var(--v2-cat-sky);
 }
 
 .passport-rating-timeline ol {
@@ -75,17 +75,17 @@
   bottom: -0.4rem;
   left: 0.43rem;
   width: 2px;
-  background: var(--app-border);
+  background: var(--v2-line);
   content: '';
 }
 
 .passport-rating-timeline__marker {
   width: 0.85rem;
   height: 0.85rem;
-  border: 2px solid var(--app-surface);
+  border: 2px solid var(--v2-surface);
   border-radius: 999px;
-  background: var(--app-primary);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--app-primary) 35%, transparent);
+  background: var(--v2-coral);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--v2-coral) 35%, transparent);
   z-index: 1;
 }
 
@@ -95,13 +95,13 @@
 }
 
 .passport-rating-timeline li strong {
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: 1.05rem;
 }
 
 .passport-rating-timeline li span,
 .passport-rating-timeline li small {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   overflow-wrap: anywhere;
 }
 

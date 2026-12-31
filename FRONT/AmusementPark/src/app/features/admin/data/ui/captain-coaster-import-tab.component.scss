@@ -1,7 +1,7 @@
 .import-description {
   margin-bottom: 1.25rem;
   line-height: 1.6;
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
 }
 
 .import-form {
@@ -20,7 +20,7 @@
   display: flex;
   flex-direction: column;
   gap: .2rem;
-  color: var(--app-heading, #fff);
+  color: var(--v2-text, #fff);
 }
 
 .file-label__text {
@@ -30,18 +30,18 @@
   gap: .4rem;
 
   code {
-    background: color-mix(in srgb, var(--c-lime) 8%, transparent);
-    border: 1px solid color-mix(in srgb, var(--c-lime) 16%, var(--app-border));
-    color: var(--app-accent-lime);
+    background: color-mix(in srgb, var(--v2-cat-lime) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--v2-cat-lime) 16%, var(--v2-line));
+    color: var(--v2-cat-lime-ink);
     padding: .1rem .4rem;
-    border-radius: var(--app-radius-sm);
+    border-radius: var(--v2-radius-sm);
     font-size: .85em;
   }
 }
 
 .file-label__hint {
   font-size: .82rem;
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
 }
 
 .file-input-row {
@@ -59,7 +59,7 @@
   display: flex;
   align-items: center;
   gap: .5rem;
-  color: var(--app-text, #f6eed9);
+  color: var(--v2-text, #f6eed9);
 }
 
 .checkbox-inline span {
@@ -70,15 +70,15 @@
   min-width: 200px;
   flex: 1;
   padding: .65rem .85rem;
-  border: 1px dashed var(--app-border-strong, rgba(255, 210, 140, 0.22));
-  border-radius: var(--app-radius-md);
-  background: color-mix(in srgb, var(--app-bg, #0f0b06) 82%, transparent);
-  color: var(--app-text, #f6eed9);
+  border: 1px dashed var(--v2-line, rgba(255, 210, 140, 0.22));
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-bg, #0f0b06) 82%, transparent);
+  color: var(--v2-text, #f6eed9);
   cursor: pointer;
   font-size: .9rem;
 
   &:hover {
-    border-color: var(--c-orange, #ff5a1f);
+    border-color: var(--v2-cat-orange, #ff5a1f);
   }
 }
 
@@ -86,12 +86,12 @@
   display: flex;
   align-items: center;
   gap: .4rem;
-  color: var(--c-lime, #c4ff27);
+  color: var(--v2-cat-lime, #c4ff27);
   font-size: .85rem;
   font-weight: 700;
 
   i {
-    color: var(--c-lime, #c4ff27);
+    color: var(--v2-cat-lime, #c4ff27);
   }
 }
 
@@ -101,7 +101,7 @@
   gap: 1rem;
   margin-top: 1.5rem;
   padding-top: 1.5rem;
-  border-top: 1px solid var(--app-border, rgba(255, 210, 140, 0.08));
+  border-top: 1px solid var(--v2-line, rgba(255, 210, 140, 0.08));
 }
 
 .status-card,
@@ -111,16 +111,16 @@
   gap: .35rem;
   min-height: 100%;
   padding: 1rem;
-  border: 1px solid var(--app-border, rgba(255, 210, 140, 0.08));
-  border-radius: var(--radius-md);
-  background: var(--app-surface, #1a140f);
-  color: var(--app-text, #f6eed9);
+  border: 1px solid var(--v2-line, rgba(255, 210, 140, 0.08));
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface, #1a140f);
+  color: var(--v2-text, #f6eed9);
   box-shadow: none;
 }
 
 .status-card__label {
   font-size: .78rem;
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
   text-transform: uppercase;
   letter-spacing: .06em;
   font-weight: 800;
@@ -147,12 +147,12 @@
   font-size: .9rem;
   font-weight: 800;
   line-height: 1.35;
-  color: var(--app-heading, #fff);
+  color: var(--v2-text, #fff);
 }
 
 .setting-card__hint {
   font-size: .8rem;
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
   line-height: 1.45;
 }
 
@@ -160,8 +160,8 @@
   width: 100%;
   min-height: 2.25rem;
   padding: .35rem .6rem;
-  border: 1px solid var(--app-border-strong, rgba(255, 210, 140, 0.22));
-  border-radius: var(--app-radius-sm);
-  background: var(--app-bg, #0f0b06);
-  color: var(--app-text, #f6eed9);
+  border: 1px solid var(--v2-line, rgba(255, 210, 140, 0.22));
+  border-radius: var(--v2-radius-sm);
+  background: var(--v2-bg, #0f0b06);
+  color: var(--v2-text, #f6eed9);
 }
