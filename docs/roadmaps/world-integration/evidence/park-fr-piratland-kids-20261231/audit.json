@@ -1,0 +1,113 @@
+{
+  "note": "Preuve consolidée de l'intégration complète de Piratland Kids (Caissargues, Gard, France) : parcours éditorial 0-9, mise en visibilité du site, correction de la galerie d'images, historique factuel, audit de complétude sans bloqueur, idempotence confirmée et rendu anonyme vérifié. L'annonce Facebook de première mise en visibilité a été générée automatiquement ; aucune seconde publication n'a été émise (doctrine 09). Les reçus bruts du client éditorial (identifiants d'opération, horodatages UTC) sont consignés ici ; les fichiers eux-mêmes restent hors du dépôt, conformément aux règles du registre.",
+  "parkId": "ce238026-7156-4d70-99c1-2929b15ce6d9",
+  "lifecycleVerification": {
+    "verifiedLifecycle": "Operating",
+    "source": "Site officiel du parc + RCDB 22838 (vérification avant intégration, consigne utilisateur respectée)."
+  },
+  "finalAudit": {
+    "obtainedAtUtc": "2026-12-31",
+    "result": {
+      "completenessScore": 94,
+      "dataQualityLevel": "Good",
+      "applicableMaxPoints": 96,
+      "earnedPoints": 90,
+      "publicationBlockers": [],
+      "formulaicPublicTextIssue": null
+    }
+  },
+  "publication": {
+    "step01ParkCore": {
+      "operationId": "09b142b9-a9bf-4b3d-8ded-97527107cc38",
+      "appliedAtUtc": "2026-12-30T14:18:42.8642401Z",
+      "counts": { "created": 1, "updated": 1, "deleted": 0, "errors": 0 }
+    },
+    "step03Items": {
+      "operationId": "224c1115-cde2-4493-91be-81d344395e3f",
+      "appliedAtUtc": "2026-12-30T14:20:37.7956453Z",
+      "counts": { "created": 8, "updated": 1, "deleted": 0, "errors": 0 }
+    },
+    "step04aParkDescription": {
+      "operationId": "f19608ba-9c16-4fb0-9aa2-5f25c2f0dcf2",
+      "appliedAtUtc": "2026-12-30T14:21:35.8063719Z",
+      "counts": { "updated": 1, "errors": 0 }
+    },
+    "step04bItemsDescription": {
+      "operationId": "c56d06a5-7855-4fd0-ae8d-7b5105c05cb7",
+      "appliedAtUtc": "2026-12-30T14:30:16.1961617Z",
+      "counts": { "created": 7, "errors": 0 }
+    },
+    "step05Images": {
+      "operationId": "895ca1f7-a66c-4bc4-a874-7a08e41809cc",
+      "appliedAtUtc": "2026-12-30T14:38:04.6912733Z",
+      "counts": { "created": 6, "unchanged": 8, "errors": 0 }
+    },
+    "step06OpeningHours": {
+      "operationId": "8d745290-425d-4b29-a333-6fe9544cfdc4",
+      "appliedAtUtc": "2026-12-30T14:41:43.3896586Z",
+      "counts": { "created": 1, "errors": 0 }
+    },
+    "step07Pricing": {
+      "operationId": "ac74dec1-4118-48ae-9290-f537584c24cf",
+      "appliedAtUtc": "2026-12-30T14:49:13.5461371Z",
+      "counts": { "created": 1, "errors": 0 }
+    },
+    "step08History": {
+      "operationId": "c249a577-7c4c-4ee8-994a-fa6f0c64776b",
+      "appliedAtUtc": "2026-12-30T15:07:27.5655097Z",
+      "counts": { "created": 2, "errors": 0 }
+    },
+    "step09ParkVisibility": {
+      "operationId": "4fd4ab7e-4521-4170-adaf-379883be716e",
+      "appliedAtUtc": "2026-12-30T15:35:29.6319937Z",
+      "counts": { "updated": 1, "errors": 0 },
+      "note": "Validated + isVisible:true ; annonce Facebook automatique de première mise en visibilité déclenchée."
+    },
+    "step09GalleryPublish": {
+      "operationId": "ec6a2f80-762a-4a4b-9b28-3928b767a1e2",
+      "appliedAtUtc": "2026-12-30T15:34:47.2252594Z",
+      "counts": { "updated": 6, "errors": 0 }
+    },
+    "step09BlankImageFix": {
+      "operationId": "5b1cc9fe-4160-4265-a62f-cf4a75dc8de1",
+      "appliedAtUtc": "2026-12-30T15:49:27.7432413Z",
+      "counts": { "updated": 3, "errors": 0 },
+      "note": "Correction de la galerie : bannière a49112ed remise en état, photo d'anniversaire f2c2ac0b importée, hero vide 703038b8 dépubliée."
+    }
+  },
+  "historyReplay": {
+    "operationId": "20a367b3-f025-49e9-ae34-8d942a19390e",
+    "appliedAtUtc": "2026-12-31T08:10:55.004575Z",
+    "counts": { "created": 0, "updated": 2, "deleted": 0, "unchanged": 1, "errors": 0 },
+    "note": "Replay ciblé pour résoudre 2 faits d'historique restés en Draft sous rolloutGate fermé ; après Apply : 2 faits Published, 2 brouillons transitoires Retracted."
+  },
+  "historyDiagnosticsResidual": {
+    "factCount": 4,
+    "publishedFactCount": 2,
+    "blockingIssueCount": 0,
+    "rolloutGate": {
+      "isOpen": false,
+      "hasEnoughStructuredFacts": true,
+      "hasCompleteSourceCoverage": true,
+      "hasMajorMilestone": true,
+      "hasIndexableKeyYear": false,
+      "indexableKeyYears": []
+    },
+    "note": "Résidu documenté comme pour Marineland Antibes : aucune année atteignable en couverture Substantial à partir des sources disponibles ; aucun fait inventé pour forcer l'ouverture du gate."
+  },
+  "idempotence": {
+    "previewCounts": { "created": 0, "updated": 0, "deleted": 0, "unchanged": 3, "warnings": 0, "errors": 0 },
+    "note": "Preview de relecture du document de replay après Apply : toutes les entités Unchanged, aucune mutation inattendue."
+  },
+  "anonymousRendering": {
+    "checkedAtUtc": "2026-12-31",
+    "result": "Pages publiques toutes en 200 et propres (fiche, historique, carte, tarifs, images, attractions, détail d'attraction, images d'attraction) : aucun GUID, aucune enum brute, nom d'exploitant résolu (MHS MANEGES), og:image = bannière corrigée. /opening-hours en 404 conforme à la doctrine (rythme hebdomadaire sans borne de date => pas de calendrier public ; guide 06).",
+    "publicUrl": "https://amusement-parks.fun/fr/park/ce238026-7156-4d70-99c1-2929b15ce6d9/piratland-kids"
+  },
+  "facebook": {
+    "publicationId": "e38d3d6e8d2e45d9a294b43e06e61896",
+    "status": "Published",
+    "externalPostUrl": "https://www.facebook.com/1285475681307050/posts/122133075399424431",
+    "note": "Annonce automatique de première mise en visibilité déjà publiée (hasPublishedParkAnnouncement: true). Doctrine 09 : ne pas republier l'annonce automatique sans instruction explicite."
+  }
+}

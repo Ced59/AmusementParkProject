@@ -29741,7 +29741,7 @@
       "legacySiteIds": [],
       "presence": "Hidden",
       "presenceObservedAt": "2026-10-22",
-      "editorialStatus": "ToIntegrate",
+      "editorialStatus": "Integrated",
       "siteReviewStatusAtInventory": "ToProcessLater",
       "lifecycleAtInventory": "Operating",
       "sourceLifecycleSignal": "Non vérifié",
@@ -29749,9 +29749,20 @@
       "possibleMatches": [],
       "aliases": [],
       "assignedTo": null,
-      "lastDataIntegrationAt": null,
-      "integrationHistory": [],
-      "nextAction": "Intégration éditoriale complète : la fiche masquée est une coquille, pas une intégration achevée.",
+      "lastDataIntegrationAt": "2026-12-31T08:22:00Z",
+      "integrationHistory": [
+        {
+          "eventId": "integrate-piratland-kids-20261231",
+          "appliedAt": "2026-12-31T08:22:00Z",
+          "outcome": "completed",
+          "entityKind": "Park",
+          "entityId": "ce238026-7156-4d70-99c1-2929b15ce6d9",
+          "evidence": "PARK_DATA_EDITOR:integrate:09b142b9-a9bf-4b3d-8ded-97527107cc38..5b1cc9fe-4160-4265-a62f-cf4a75dc8de1;history-replay:20a367b3-f025-49e9-ae34-8d942a19390e",
+          "auditEvidence": "docs/roadmaps/world-integration/evidence/park-fr-piratland-kids-20261231/audit.json",
+          "summary": "Intégration complète Piratland Kids (parc familial, Caissargues) : fiche, 8 attractions, descriptions, images (galerie corrigée), horaires hebdomadaires, tarifs, 2 faits d'historique publiés ; mise en visibilité le 2026-12-30 (Validated, isVisible) ; complétude 94/100 Good sans bloqueur ; idempotence et rendu anonyme vérifiés ; annonce Facebook automatique déjà publiée, pas de doublon."
+        }
+      ],
+      "nextAction": "Conserver la ligne ; suivre séparément la publication et les prochaines mises à jour.",
       "sources": [
         {
           "label": "Relevé du site — méthode",
