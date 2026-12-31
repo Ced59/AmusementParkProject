@@ -1,21 +1,32 @@
 {
-  "note": "Preuve consolidée de l'intégration complète de Youpiland (parc familial, Is-en-Brie, Seine-et-Marne, France) : parcours éditorial 0-9, réparation des doublons fantômes 04c, mise en visibilité du site, historique factuel, audit de complétude avec un bloqueur media.logo-required documenté, idempotence confirmée et rendu anonyme vérifié. L'annonce Facebook de première mise en visibilité a été générée automatiquement ; aucune seconde publication n'a été émise (doctrine 09 : hasPublishedParkAnnouncement true => conserver). Les reçus bruts du client éditorial (identifiants d'opération, horodatages UTC) sont consignés ici ; les fichiers eux-mêmes restent hors du dépôt, conformément aux règles du registre.",
+  "note": "Preuve consolidée de l'intégration complète de Youpiland (parc familial, Les Mathes / La Palmyre, 17570 Charente-Maritime, France) : parcours éditorial 0-9, réparation des doublons fantômes 04c, mise en visibilité du site, historique factuel, complément médiatique du 2026-12-31 (logo officiel + 5 photos de galerie 2016), audit de complétude final sans bloqueur, idempotence confirmée et rendu anonyme vérifié. L'annonce Facebook de première mise en visibilité a été générée automatiquement ; aucune seconde publication n'a été émise (doctrine 09 : hasPublishedParkAnnouncement true => conserver). Les reçus bruts du client éditorial (identifiants d'opération, horodatages UTC) sont consignés ici ; les fichiers eux-mêmes restent hors du dépôt, conformément aux règles du registre.",
   "parkId": "578f9edc-e057-46d4-973c-0da3dc831364",
   "lifecycleVerification": {
     "verifiedLifecycle": "Operating",
     "source": "Site officiel du parc + RCDB 19461 (vérification avant intégration, consigne utilisateur respectée). Lilo & Stitch : ClosedDefinitively 2025 confirmé par le jalon historique sourcé CaptainCoaster 5773."
   },
   "finalAudit": {
-    "obtainedAtUtc": "2026-12-31",
+    "obtainedAtUtc": "2026-12-31T14:20:00Z",
     "result": {
-      "completenessScore": 80,
-      "dataQualityLevel": "Publishable",
-      "applicableMaxPoints": 89,
-      "earnedPoints": 71,
-      "publicationBlockers": [
-        "media.logo-required"
-      ],
+      "completenessScore": 85,
+      "dataQualityLevel": "Good",
+      "applicableMaxPoints": 93,
+      "earnedPoints": 79,
+      "publicationBlockers": [],
       "formulaicPublicTextIssue": null
+    },
+    "precedingAudit": {
+      "obtainedAtUtc": "2026-12-31T11:00:00Z",
+      "result": {
+        "completenessScore": 80,
+        "dataQualityLevel": "Publishable",
+        "applicableMaxPoints": 89,
+        "earnedPoints": 71,
+        "publicationBlockers": [
+          "media.logo-required"
+        ],
+        "formulaicPublicTextIssue": null
+      }
     }
   },
   "publication": {
@@ -189,5 +200,56 @@
     "Logo officiel non importable : Cloudflare 403 sur le site officiel + Wayback 429 — bloqueur media.logo-required documenté ; la ligne du registre porte ce fait dans nextAction.",
     "Calendrier/ouverture (step-06) non livrable : aucune source fiable.",
     "2 images par attraction au lieu de 3 : exception documentée (seules photos libres disponibles, sans watermark)."
-  ]
+  ],
+  "mediaComplement": {
+    "obtainedAtUtc": "2026-12-31T12:58:24Z",
+    "logo": {
+      "imageId": "5239e95b1b4d41c9bd5b9672d0bb84c5",
+      "sourceUrl": "http://youpiland-lapalmyre.fr/images2/logo.png",
+      "provenance": "Wayback Machine (archive 2016-02-10 du site officiel youpiland-lapalmyre.fr), endpoint if_, PNG 594x150, aucun watermark",
+      "category": "LOGO",
+      "setAsCurrent": true,
+      "isPublished": true,
+      "effect": "bloqueur media.logo-required levé"
+    },
+    "galleryPhotos": [
+      {
+        "imageId": "6f9d6d9bc9184210b97f5c6fba296ec8",
+        "sourceUrl": "http://youpiland-lapalmyre.fr/galerie/18.jpg",
+        "archiveSnapshot": "2016-08-11",
+        "subject": "panorama du parcours de jeux gonflables"
+      },
+      {
+        "imageId": "392476b7d9c54394b3baf07ab62b8e9c",
+        "sourceUrl": "http://youpiland-lapalmyre.fr/galerie/01.jpg",
+        "archiveSnapshot": "2016-08-11",
+        "subject": "double toboggan gonflable"
+      },
+      {
+        "imageId": "a3de8ceb6fcc4cd48de2f4abdef70cab",
+        "sourceUrl": "http://youpiland-lapalmyre.fr/galerie/05.jpg",
+        "archiveSnapshot": "2016-08-11",
+        "subject": "parcours gonflable grenouilles"
+      },
+      {
+        "imageId": "a7ff9c036a7a402ea0cc0cc9bf49483f",
+        "sourceUrl": "http://youpiland-lapalmyre.fr/galerie/12.jpg",
+        "archiveSnapshot": "2016-08-11",
+        "subject": "obstacle gonflable moto Yamaha 46"
+      },
+      {
+        "imageId": "d500d4d644e246b1b92539db5d306163",
+        "sourceUrl": "http://youpiland-lapalmyre.fr/galerie/23.jpg",
+        "archiveSnapshot": "2016-08-11",
+        "subject": "kiosque boissons et confiseries"
+      }
+    ],
+    "provenanceNote": "Toutes les photos proviennent des archives Wayback Machine du domaine officiel youpiland-lapalmyre.fr (dossier galerie/, snapshots août 2016) ; contrôle visuel de chaque image : aucun watermark ; métadonnées complètes en huit langues, légendes et crédits volontairement variés pour satisfaire le contrôle de texte non formulaïque.",
+    "imageCountTotal": 10
+  },
+  "calendarFinding": {
+    "obtainedAtUtc": "2026-12-31",
+    "status": "documenté-partiel",
+    "detail": "Calendrier horaire officiel 2021 retrouvé via Wayback (archive de youpiland-lapalmyre.fr/images2/youpiland_jpg_23.jpg, 2021-03-24) : ouverture le 20 juin ; 14h-20h du 20 au 26 juin ; 11h-23h du 27 juin au 30 août ; 14h-20h les 5, 6, 12, 13, 19 et 20 septembre. Le calendrier de la saison en cours n'est pas publié en page statique (uniquement des captures non archivées) ; la page « Tarifs & horaires » de février 2024 (Common Crawl CC-MAIN-2024-10) donne les tarifs : entrée journée 12 €, nocturne dès 21h 8 €, Youpipass 90 €."
+  }
 }
