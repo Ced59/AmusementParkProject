@@ -14,7 +14,7 @@
   display: grid;
   gap: 0.8rem;
   padding-top: clamp(1rem, 3vw, 2rem);
-  border-top: 4px solid var(--app-primary);
+  border-top: 4px solid var(--v2-coral);
 }
 
 .manufacturers-hero h1 {
@@ -26,7 +26,7 @@
 .manufacturers-hero p {
   max-width: 56rem;
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 1.05rem;
   line-height: 1.65;
 }
@@ -37,7 +37,7 @@
 }
 
 .manufacturers-toolbar label {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.82rem;
   font-weight: 800;
   letter-spacing: 0;
@@ -46,7 +46,7 @@
 
 .manufacturers-toolbar p {
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.95rem;
 }
 
@@ -56,13 +56,13 @@
   gap: 0.65rem;
   align-items: center;
   padding: 0.78rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-sm);
-  background: var(--app-surface);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-sm);
+  background: var(--v2-surface);
 }
 
 .manufacturers-toolbar__search > i {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .manufacturers-toolbar__search input {
@@ -71,12 +71,12 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--app-text);
+  color: var(--v2-text);
   font: inherit;
 }
 
 .manufacturers-toolbar__search input::placeholder {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .manufacturers-state {
@@ -85,12 +85,12 @@
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-weight: 700;
 }
 
 .manufacturers-state--error {
-  color: var(--app-danger, #b42318);
+  color: var(--v2-cat-rose-ink, #b42318);
 }
 
 .manufacturers-groups {
@@ -107,15 +107,15 @@
 
 .manufacturers-group__letter {
   position: sticky;
-  top: calc(var(--app-public-header-height, 5rem) + 1rem);
+  top: calc(5rem + 1rem);
   display: grid;
   width: 3rem;
   aspect-ratio: 1;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--app-primary) 28%, var(--app-border));
-  border-radius: var(--app-radius-md);
-  background: color-mix(in srgb, var(--app-primary) 12%, var(--app-surface));
-  color: var(--app-primary-strong);
+  border: 1px solid color-mix(in srgb, var(--v2-coral) 28%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-coral) 12%, var(--v2-surface));
+  color: var(--v2-coral-strong);
   font-size: 1.2rem;
   font-weight: 900;
 }
@@ -137,7 +137,7 @@
 
 .manufacturer-card:hover,
 .manufacturer-card:focus-visible {
-  border-color: color-mix(in srgb, var(--app-primary) 42%, var(--app-border));
+  border-color: color-mix(in srgb, var(--v2-coral) 42%, var(--v2-line));
   box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
   transform: translateY(-2px);
 }
@@ -146,9 +146,9 @@
   display: grid;
   min-height: 7.4rem;
   overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-md);
-  background: color-mix(in srgb, var(--app-surface) 84%, transparent);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-surface) 84%, transparent);
 }
 
 :host ::ng-deep .manufacturer-card__image {
@@ -156,7 +156,7 @@
   aspect-ratio: 16 / 7;
   object-fit: contain;
   padding: 0.75rem;
-  background: color-mix(in srgb, var(--app-surface) 90%, transparent);
+  background: color-mix(in srgb, var(--v2-surface) 90%, transparent);
 }
 
 :host ::ng-deep .manufacturer-card__image--placeholder {
@@ -175,20 +175,20 @@
 
 .manufacturer-card__name {
   min-width: 0;
-  color: var(--app-text);
+  color: var(--v2-text);
   font-size: 1.2rem;
   font-weight: 900;
   overflow-wrap: anywhere;
 }
 
 .manufacturer-card__legal {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.9rem;
   font-weight: 700;
 }
 
 .manufacturer-card__summary {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.55;
 }
 
@@ -209,10 +209,10 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.4rem 0.55rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-sm);
-  background: color-mix(in srgb, var(--app-surface) 78%, transparent);
-  color: var(--app-text-muted);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-sm);
+  background: color-mix(in srgb, var(--v2-surface) 78%, transparent);
+  color: var(--v2-text-muted);
   font-size: 0.82rem;
   font-weight: 800;
   overflow-wrap: anywhere;

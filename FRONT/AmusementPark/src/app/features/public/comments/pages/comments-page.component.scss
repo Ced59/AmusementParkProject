@@ -8,7 +8,7 @@
 
 .comments-breadcrumb {
   align-items: center;
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   display: flex;
   flex-wrap: wrap;
   font-size: 0.86rem;
@@ -21,7 +21,7 @@
 }
 
 .comments-breadcrumb a:hover {
-  color: var(--c-lime);
+  color: var(--v2-cat-lime);
 }
 
 .comments-breadcrumb .pi {
@@ -44,7 +44,7 @@
 .comments-hero p,
 .comment-editor p,
 .comments-empty p {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   margin: 0;
 }
 
@@ -62,7 +62,7 @@
 }
 
 .comments-language-filter > .pi {
-  color: var(--c-sky);
+  color: var(--v2-cat-sky);
   font-size: 1.2rem;
 }
 
@@ -95,9 +95,9 @@
 
 .comment-editor__official {
   align-items: start;
-  background: color-mix(in srgb, var(--c-lime) 10%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--c-lime) 34%, var(--border));
-  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--v2-cat-lime) 10%, var(--v2-surface));
+  border: 1px solid color-mix(in srgb, var(--v2-cat-lime) 34%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
   cursor: pointer;
   display: flex;
   gap: 0.75rem;
@@ -105,7 +105,7 @@
 }
 
 .comment-editor__official input {
-  accent-color: var(--c-lime);
+  accent-color: var(--v2-cat-lime);
   margin-top: 0.2rem;
 }
 
@@ -116,7 +116,7 @@
 }
 
 .comment-editor__official small {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
 }
 
 .comment-editor__actions {
@@ -127,7 +127,7 @@
 }
 
 .comment-editor__error {
-  color: var(--c-rose) !important;
+  color: var(--v2-cat-rose) !important;
   font-weight: 700;
 }
 
@@ -142,14 +142,14 @@
 }
 
 .comment-card--official {
-  border-left: 4px solid var(--c-lime);
-  background: color-mix(in srgb, var(--c-lime) 8%, var(--surface));
-  border-color: color-mix(in srgb, var(--c-lime) 44%, var(--border));
+  border-left: 4px solid var(--v2-cat-lime);
+  background: color-mix(in srgb, var(--v2-cat-lime) 8%, var(--v2-surface));
+  border-color: color-mix(in srgb, var(--v2-cat-lime) 44%, var(--v2-line));
 }
 
 .comment-card__header {
   align-items: center;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--v2-line);
   display: flex;
   gap: 1rem;
   justify-content: space-between;
@@ -173,12 +173,12 @@
 }
 
 .comment-card__meta time {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.8rem;
 }
 
 :host ::ng-deep .comment-card__avatar {
-  background: color-mix(in srgb, var(--c-sky) 15%, var(--surface));
+  background: color-mix(in srgb, var(--v2-cat-sky) 15%, var(--v2-surface));
   border-radius: 50%;
   display: block;
   flex: 0 0 auto;
@@ -189,14 +189,14 @@
 
 :host ::ng-deep .comment-card__avatar--placeholder {
   align-items: center;
-  color: var(--c-sky);
+  color: var(--v2-cat-sky);
   display: inline-flex;
   justify-content: center;
 }
 
 :host ::ng-deep .comment-card--official .comment-card__avatar {
-  background: color-mix(in srgb, var(--c-lime) 17%, var(--surface));
-  color: var(--c-lime);
+  background: color-mix(in srgb, var(--v2-cat-lime) 17%, var(--v2-surface));
+  color: var(--v2-cat-lime);
 }
 
 .comment-card__meta {
@@ -217,7 +217,7 @@
 }
 
 .comment-card__body ::ng-deep img.rich-text__image {
-  border-radius: var(--radius-sm);
+  border-radius: var(--v2-radius-sm);
   height: auto;
   max-width: 100%;
 }
@@ -256,11 +256,11 @@
 }
 
 .comment-card__body ::ng-deep a {
-  color: var(--c-sky);
+  color: var(--v2-cat-sky);
 }
 
 .comment-card__actions {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--v2-line);
   display: flex;
   flex-wrap: wrap;
   gap: 0.65rem;
@@ -274,7 +274,7 @@
 }
 
 .comments-empty > .pi {
-  color: var(--c-lime);
+  color: var(--v2-cat-lime);
   font-size: 2rem;
 }
 

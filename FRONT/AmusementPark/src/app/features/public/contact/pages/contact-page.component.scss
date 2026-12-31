@@ -27,9 +27,9 @@
 .contact-form {
   position: relative;
   isolation: isolate;
-  border-color: color-mix(in srgb, var(--c-rose) 34%, var(--app-border-strong));
-  border-top: 4px solid var(--c-rose);
-  background: var(--app-surface);
+  border-color: color-mix(in srgb, var(--v2-cat-rose) 34%, var(--v2-line));
+  border-top: 4px solid var(--v2-cat-rose);
+  background: var(--v2-surface);
 }
 
 .contact-form::before {
@@ -38,7 +38,7 @@
   inset: 0 0 auto;
   height: 4px;
   pointer-events: none;
-  background: var(--c-rose);
+  background: var(--v2-cat-rose);
 }
 
 .contact-hero h1,
@@ -46,8 +46,8 @@
 .contact-email h2,
 .contact-privacy h2 {
   margin: 0;
-  color: var(--heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   letter-spacing: 0;
   line-height: 1.05;
 }
@@ -64,13 +64,13 @@
 .contact-privacy p,
 .contact-privacy li {
   margin: 0;
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.75;
 }
 
 .contact-email a {
-  color: var(--app-accent-cyan);
-  font-family: var(--font-heading);
+  color: var(--v2-cat-sky-ink);
+  font-family: var(--v2-font-display);
   font-size: 1.35rem;
   overflow-wrap: anywhere;
   text-decoration: none;
@@ -82,7 +82,7 @@
 }
 
 .contact-form__field span {
-  color: var(--text);
+  color: var(--v2-text);
   font-weight: 800;
 }
 
@@ -90,11 +90,11 @@
   width: 100%;
   min-height: 14rem;
   resize: vertical;
-  border: 1px solid color-mix(in srgb, var(--c-rose) 24%, var(--border-3));
-  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--v2-cat-rose) 24%, var(--v2-line));
+  border-radius: var(--v2-radius-lg);
   padding: 1rem;
-  color: var(--text);
-  background: color-mix(in srgb, var(--bg-card) 88%, var(--app-surface-2) 12%);
+  color: var(--v2-text);
+  background: color-mix(in srgb, var(--v2-surface) 88%, var(--v2-surface-2) 12%);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, #ffffff 5%, transparent);
   font: inherit;
   line-height: 1.6;
@@ -105,11 +105,11 @@
 }
 
 .contact-form textarea:focus {
-  border-color: var(--c-sky);
+  border-color: var(--v2-cat-sky);
   outline: none;
   box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--c-sky) 24%, transparent),
-    inset 0 0 0 1px color-mix(in srgb, var(--c-sky) 18%, transparent);
+    0 0 0 3px color-mix(in srgb, var(--v2-cat-sky) 24%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--v2-cat-sky) 18%, transparent);
 }
 
 .contact-form__trap {
@@ -124,26 +124,26 @@
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.9rem;
 }
 
 .contact-form__error,
 .contact-form__success {
   padding: 0.85rem 1rem;
-  border-radius: var(--radius-lg);
+  border-radius: var(--v2-radius-lg);
 }
 
 .contact-form__error {
-  border: 1px solid color-mix(in srgb, var(--c-rose) 42%, var(--border));
-  color: var(--c-rose);
-  background: color-mix(in srgb, var(--c-rose) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--v2-cat-rose) 42%, var(--v2-line));
+  color: var(--v2-cat-rose);
+  background: color-mix(in srgb, var(--v2-cat-rose) 10%, transparent);
 }
 
 .contact-form__success {
-  border: 1px solid color-mix(in srgb, var(--c-lime) 42%, var(--border));
-  color: var(--c-lime);
-  background: color-mix(in srgb, var(--c-lime) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--v2-cat-lime) 42%, var(--v2-line));
+  color: var(--v2-cat-lime);
+  background: color-mix(in srgb, var(--v2-cat-lime) 10%, transparent);
 }
 
 .contact-form button {
@@ -172,7 +172,7 @@
   height: 0.55rem;
   border-radius: 999px;
   background: currentColor;
-  color: var(--c-lime);
+  color: var(--v2-cat-lime);
 }
 
 @media (max-width: 920px) {

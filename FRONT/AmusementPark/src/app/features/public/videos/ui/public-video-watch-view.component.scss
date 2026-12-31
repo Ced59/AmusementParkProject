@@ -15,8 +15,8 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 1rem;
   align-items: end;
-  border-top: 4px solid var(--app-primary);
-  border-color: color-mix(in srgb, var(--app-primary) 22%, var(--app-border));
+  border-top: 4px solid var(--v2-coral);
+  border-color: color-mix(in srgb, var(--v2-coral) 22%, var(--v2-line));
 }
 
 .public-video-watch__headline {
@@ -27,8 +27,8 @@
 
 .public-video-watch__headline h1 {
   margin: 0;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1.85rem, 4vw, 3.1rem);
   line-height: 1.02;
 }
@@ -57,7 +57,7 @@
 .public-video-watch__player {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-md);
+  border-radius: var(--v2-radius-md);
   background: #050505;
   box-shadow: none;
   aspect-ratio: 16 / 9;
@@ -112,10 +112,10 @@
   align-content: center;
   justify-items: center;
   gap: 0.35rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface);
-  color: var(--app-text);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+  color: var(--v2-text);
   text-align: center;
   text-decoration: none;
   padding: 0.9rem 0.65rem;
@@ -124,18 +124,18 @@
 
 .public-video-watch__nav:hover,
 .public-video-watch__nav:focus-visible {
-  border-color: color-mix(in srgb, var(--app-primary) 38%, var(--app-border));
-  background: var(--app-surface-2);
+  border-color: color-mix(in srgb, var(--v2-coral) 38%, var(--v2-line));
+  background: var(--v2-surface-2);
   outline: none;
 }
 
 .public-video-watch__nav i {
-  color: var(--app-primary);
+  color: var(--v2-coral);
   font-size: 1.5rem;
 }
 
 .public-video-watch__nav span {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.82rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -144,8 +144,8 @@
 .public-video-watch__nav strong {
   display: -webkit-box;
   overflow: hidden;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   line-height: 1.15;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -170,7 +170,7 @@
 }
 
 .public-video-watch__facts dt {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0;
@@ -180,7 +180,7 @@
 .public-video-watch__facts dd {
   min-width: 0;
   margin: 0;
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-weight: 800;
 }
 
@@ -191,21 +191,21 @@
 
 .public-video-watch__facts a:hover,
 .public-video-watch__facts a:focus-visible {
-  color: var(--app-primary);
+  color: var(--v2-coral);
   outline: none;
 }
 
 .public-video-watch__details p {
   max-width: 72rem;
   margin: 0;
-  color: var(--app-text);
+  color: var(--v2-text);
   line-height: 1.65;
 }
 
 .public-video-watch__tags span {
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--app-primary) 9%, transparent);
-  color: var(--app-text);
+  border-radius: var(--v2-radius-sm);
+  background: color-mix(in srgb, var(--v2-coral) 9%, transparent);
+  color: var(--v2-text);
   padding: 0.18rem 0.5rem;
   font-size: 0.85rem;
   font-weight: 700;
@@ -213,7 +213,7 @@
 
 .public-video-watch__tags .public-video-watch__tags-label {
   background: transparent;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   padding-left: 0;
   text-transform: uppercase;
 }

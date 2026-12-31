@@ -19,9 +19,9 @@
   gap: 1rem;
   align-items: center;
   padding: 1rem;
-  border: 1px solid var(--app-border-strong);
-  border-radius: var(--radius-md);
-  background: var(--app-surface);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
   box-shadow: none;
   pointer-events: auto;
 }
@@ -31,9 +31,9 @@
   height: 3rem;
   display: grid;
   place-items: center;
-  border-radius: var(--radius-md);
+  border-radius: var(--v2-radius-md);
   color: #000000;
-  background: var(--c-lime);
+  background: var(--v2-cat-lime);
   box-shadow: none;
 }
 
@@ -43,21 +43,21 @@
 
 .app-cookie-consent__title {
   margin: 0 0 0.25rem;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: 1rem;
   font-weight: 900;
 }
 
 .app-cookie-consent__text {
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.9rem;
   line-height: 1.55;
 }
 
 .app-cookie-consent__text a {
-  color: var(--app-primary-strong);
+  color: var(--v2-coral-strong);
   font-weight: 900;
   text-decoration: underline;
   text-underline-offset: 0.18em;
@@ -71,8 +71,8 @@
 }
 
 .app-cookie-consent__button {
-  border: 1px solid var(--app-border-strong);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-sm);
   padding: 0.72rem 1rem;
   font: inherit;
   font-size: 0.82rem;
@@ -82,18 +82,18 @@
 }
 
 .app-cookie-consent__button:hover {
-  border-color: var(--app-heading);
+  border-color: var(--v2-text);
 }
 
 .app-cookie-consent__button--primary {
   color: #000000;
   border-color: transparent;
-  background: var(--c-orange);
+  background: var(--v2-cat-orange);
 }
 
 .app-cookie-consent__button--ghost {
-  color: var(--app-heading);
-  background: color-mix(in srgb, var(--app-surface-2) 80%, transparent);
+  color: var(--v2-text);
+  background: color-mix(in srgb, var(--v2-surface-2) 80%, transparent);
 }
 
 @media (max-width: 780px) {
@@ -104,7 +104,7 @@
   .app-cookie-consent__inner {
     grid-template-columns: 1fr;
     align-items: start;
-    background: var(--app-surface);
+    background: var(--v2-surface);
   }
 
   .app-cookie-consent__icon {

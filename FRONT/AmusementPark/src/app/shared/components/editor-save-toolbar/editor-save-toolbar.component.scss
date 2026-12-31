@@ -12,19 +12,19 @@
   gap: 0.5rem;
   padding: 0.6rem 0.85rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--c-lime) 14%, transparent);
-  color: var(--app-accent-lime);
+  background: color-mix(in srgb, var(--v2-cat-lime) 14%, transparent);
+  color: var(--v2-cat-lime-ink);
   font-weight: 600;
 }
 
 .editor-toolbar__status.is-dirty {
-  background: color-mix(in srgb, var(--c-gold) 18%, transparent);
-  color: var(--app-accent-gold);
+  background: color-mix(in srgb, var(--v2-cat-gold) 18%, transparent);
+  color: var(--v2-cat-gold-ink);
 }
 
 .editor-toolbar__status.is-saving {
-  background: color-mix(in srgb, var(--c-sky) 16%, transparent);
-  color: var(--app-accent-cyan);
+  background: color-mix(in srgb, var(--v2-cat-sky) 16%, transparent);
+  color: var(--v2-cat-sky-ink);
 }
 
 .editor-toolbar__actions {

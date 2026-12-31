@@ -15,8 +15,8 @@
   align-items: center;
   gap: 0.55rem;
   margin: 0;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1.15rem, 2.4vw, 1.45rem);
   font-weight: 900;
   line-height: 1.2;
@@ -27,8 +27,8 @@
   content: "";
   flex: 0 0 1.35rem;
   height: 0.32rem;
-  border-radius: var(--radius-pill, 999px);
-  background: var(--c-orange);
+  border-radius: var(--v2-radius-pill, 999px);
+  background: var(--v2-cat-orange);
 }
 
 .park-glance__tile {
@@ -39,27 +39,27 @@
   min-width: 0;
   min-height: 44px;
   padding: 0.8rem 0.9rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface);
-  color: var(--app-heading);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+  color: var(--v2-text);
   text-decoration: none;
   transition: border-color var(--transition), background-color var(--transition);
 }
 
 a.park-glance__tile:hover,
 a.park-glance__tile:focus-visible {
-  border-color: color-mix(in srgb, var(--app-primary) 55%, var(--app-border));
-  background: var(--app-surface-2);
+  border-color: color-mix(in srgb, var(--v2-coral) 55%, var(--v2-line));
+  background: var(--v2-surface-2);
 }
 
 a.park-glance__tile:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--app-primary) 30%, transparent);
+  outline: 3px solid color-mix(in srgb, var(--v2-coral) 30%, transparent);
   outline-offset: 2px;
 }
 
 .park-glance__tile--muted {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .park-glance__icon {
@@ -67,14 +67,14 @@ a.park-glance__tile:focus-visible {
   place-items: center;
   width: 2.5rem;
   height: 2.5rem;
-  border-radius: var(--radius-md);
-  color: var(--app-on-accent);
-  background: var(--app-primary);
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-on-accent);
+  background: var(--v2-coral);
 }
 
 .park-glance__tile--muted .park-glance__icon {
-  color: var(--app-text-muted);
-  background: color-mix(in srgb, var(--app-primary) 12%, transparent);
+  color: var(--v2-text-muted);
+  background: color-mix(in srgb, var(--v2-coral) 12%, transparent);
 }
 
 .park-glance__copy {
@@ -90,14 +90,14 @@ a.park-glance__tile:focus-visible {
 }
 
 .park-glance__copy small {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.82rem;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
 .park-glance__arrow {
-  color: var(--app-primary);
+  color: var(--v2-coral);
   font-size: 0.8rem;
 }
 

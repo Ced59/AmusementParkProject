@@ -9,7 +9,7 @@
   width: min(100% - 2rem, var(--history-content-max-width));
   margin: 0 auto;
   padding: 1.5rem 0 calc(5.5rem + env(safe-area-inset-bottom));
-  color: var(--app-text);
+  color: var(--v2-text);
 }
 
 .history-hero {
@@ -21,10 +21,10 @@
   overflow: hidden;
   min-height: clamp(16rem, 28vh, 22rem);
   padding: clamp(1.5rem, 4vw, 3.5rem);
-  border: 1px solid var(--app-border);
-  border-top: 4px solid var(--app-primary);
-  border-radius: var(--radius-md);
-  background: var(--app-surface);
+  border: 1px solid var(--v2-line);
+  border-top: 4px solid var(--v2-coral);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
   box-shadow: none;
 }
 
@@ -52,7 +52,7 @@
 
 .history-hero__kicker {
   margin: 0 0 0.75rem;
-  color: var(--app-accent-cyan);
+  color: var(--v2-cat-sky-ink);
   font-size: 0.85rem;
   font-weight: 900;
   letter-spacing: 0;
@@ -62,8 +62,8 @@
 .history-hero h1 {
   max-width: 100%;
   margin: 0;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(2.25rem, 5vw, 4.8rem);
   font-weight: 900;
   line-height: 1.05;
@@ -75,7 +75,7 @@
 .history-hero p:not(.history-hero__kicker) {
   max-width: 48rem;
   margin: 1rem 0 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: clamp(0.98rem, 1.6vw, 1.1rem);
   line-height: 1.75;
 }
@@ -104,9 +104,9 @@
   overflow: hidden;
   min-height: 6.75rem;
   padding: 1rem 1.15rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
   box-shadow: none;
 }
 
@@ -117,14 +117,14 @@
   width: 3.5rem;
   height: 0.22rem;
   content: '';
-  border-radius: var(--radius-sm);
-  background: var(--app-primary);
+  border-radius: var(--v2-radius-sm);
+  background: var(--v2-coral);
 }
 
 .history-summary span {
   display: block;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1.85rem, 4vw, 2.7rem);
   font-weight: 900;
   line-height: 1;
@@ -133,7 +133,7 @@
 .history-summary strong {
   display: block;
   margin-top: 0.55rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.78rem;
   font-weight: 900;
   letter-spacing: 0.04em;
@@ -154,10 +154,10 @@
   justify-content: center;
   min-height: 2.5rem;
   padding: 0.55rem 0.85rem;
-  border: 1px solid color-mix(in srgb, var(--app-primary) 24%, var(--app-border));
-  border-radius: var(--radius-sm);
-  color: var(--app-text);
-  background: color-mix(in srgb, var(--app-surface) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--v2-coral) 24%, var(--v2-line));
+  border-radius: var(--v2-radius-sm);
+  color: var(--v2-text);
+  background: color-mix(in srgb, var(--v2-surface) 78%, transparent);
   font-size: 0.86rem;
   font-weight: 900;
   line-height: 1.2;
@@ -171,9 +171,9 @@
 .history-pagination__link:hover,
 .history-pagination__link:focus-visible,
 .history-pagination__link--current {
-  border-color: var(--app-primary);
-  color: var(--app-heading);
-  background: color-mix(in srgb, var(--app-primary) 14%, var(--app-surface));
+  border-color: var(--v2-coral);
+  color: var(--v2-text);
+  background: color-mix(in srgb, var(--v2-coral) 14%, var(--v2-surface));
 }
 
 .history-timeline {
@@ -200,10 +200,10 @@
   width: 100%;
   min-height: 2.1rem;
   padding: 0.35rem 0.55rem;
-  border: 1px solid color-mix(in srgb, var(--app-primary) 28%, var(--app-border));
-  border-radius: var(--radius-sm);
-  color: color-mix(in srgb, var(--app-text-muted) 82%, var(--app-heading));
-  background: color-mix(in srgb, var(--app-surface) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--v2-coral) 28%, var(--v2-line));
+  border-radius: var(--v2-radius-sm);
+  color: color-mix(in srgb, var(--v2-text-muted) 82%, var(--v2-text));
+  background: color-mix(in srgb, var(--v2-surface) 70%, transparent);
   font-size: 0.82rem;
   font-weight: 900;
   text-align: right;
@@ -216,9 +216,9 @@
 
 .history-timeline__year:hover,
 .history-timeline__year:focus-visible {
-  border-color: var(--app-primary);
-  color: var(--app-heading);
-  background: color-mix(in srgb, var(--app-primary) 12%, var(--app-surface));
+  border-color: var(--v2-coral);
+  color: var(--v2-text);
+  background: color-mix(in srgb, var(--v2-coral) 12%, var(--v2-surface));
 }
 
 .history-timeline__events {
@@ -236,8 +236,8 @@
   inset: 0 auto 0 0.15rem;
   width: 3px;
   content: '';
-  border-radius: var(--radius-sm);
-  background: var(--app-primary);
+  border-radius: var(--v2-radius-sm);
+  background: var(--v2-coral);
 }
 
 .history-event {
@@ -257,8 +257,8 @@
 
 .history-event__date strong {
   display: block;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1.3rem, 2.6vw, 2rem);
   font-weight: 900;
   line-height: 1;
@@ -268,7 +268,7 @@
 .history-event__date span {
   display: block;
   margin-top: 0.35rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.78rem;
   font-weight: 900;
   line-height: 1.3;
@@ -282,14 +282,14 @@
   z-index: 1;
   width: 1.05rem;
   height: 1.05rem;
-  border: 3px solid var(--app-accent-cyan);
+  border: 3px solid var(--v2-cat-sky-ink);
   border-radius: 50%;
-  background: var(--app-bg);
+  background: var(--v2-bg);
   box-shadow: none;
 }
 
 .history-event--major .history-event__dot {
-  border-color: var(--app-primary);
+  border-color: var(--v2-coral);
 }
 
 .history-event__body {
@@ -297,9 +297,9 @@
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
   min-width: 0;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
   box-shadow: none;
 }
 
@@ -310,8 +310,8 @@
 .history-event__image {
   min-height: 100%;
   padding: 0.8rem;
-  border-right: 1px solid var(--app-border);
-  background: color-mix(in srgb, var(--app-bg) 42%, transparent);
+  border-right: 1px solid var(--v2-line);
+  background: color-mix(in srgb, var(--v2-bg) 42%, transparent);
 }
 
 .history-event__image app-image-display {
@@ -325,15 +325,15 @@
   width: 100%;
   height: 100%;
   min-height: 7.25rem;
-  border-radius: var(--radius-md);
+  border-radius: var(--v2-radius-md);
   object-fit: contain;
 }
 
 :host ::ng-deep .history-event__placeholder {
   display: grid;
   place-items: center;
-  color: var(--app-primary);
-  background: color-mix(in srgb, var(--app-primary) 10%, transparent);
+  color: var(--v2-coral);
+  background: color-mix(in srgb, var(--v2-coral) 10%, transparent);
 }
 
 .history-event__content {
@@ -344,7 +344,7 @@
 .history-event__meta {
   flex-wrap: wrap;
   margin-bottom: 0.75rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.78rem;
   font-weight: 900;
   line-height: 1.35;
@@ -358,8 +358,8 @@
 
 .history-event h2 {
   margin: 0;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1.25rem, 2.4vw, 1.65rem);
   font-weight: 900;
   line-height: 1.15;
@@ -369,19 +369,19 @@
 
 .history-event p {
   margin: 0.65rem 0 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.7;
 }
 
 .history-event__article-link {
   margin-top: 1rem;
-  color: var(--app-primary);
+  color: var(--v2-coral);
   font-weight: 900;
   text-decoration: none;
 }
 
 .history-event__article-link:hover {
-  color: var(--app-primary-strong);
+  color: var(--v2-coral-strong);
 }
 
 @media (max-width: 900px) {
@@ -454,7 +454,7 @@
 
   .history-event__image {
     border-right: 0;
-    border-bottom: 1px solid var(--app-border);
+    border-bottom: 1px solid var(--v2-line);
   }
 }
 
@@ -462,7 +462,7 @@
   .history-hero,
   .history-summary div,
   .history-event__body {
-    border-radius: var(--radius-md);
+    border-radius: var(--v2-radius-md);
   }
 
   .history-button {

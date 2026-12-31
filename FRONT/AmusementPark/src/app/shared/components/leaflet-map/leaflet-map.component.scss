@@ -3,19 +3,19 @@
 .leaflet-map-container {
   width: 100%;
   height: 420px;
-  border-radius: var(--app-radius-md);
+  border-radius: var(--v2-radius-md);
   overflow: hidden;
-  border: 1px solid var(--app-border);
+  border: 1px solid var(--v2-line);
   box-shadow: none;
 }
 
 app-leaflet-map,
 app-leaflet-static-map {
   .leaflet-popup-content-wrapper {
-    border: 1px solid var(--app-heading);
-    border-radius: var(--app-radius-sm);
-    background: var(--app-field);
-    color: var(--app-text);
+    border: 1px solid var(--v2-text);
+    border-radius: var(--v2-radius-sm);
+    background: var(--v2-surface-2);
+    color: var(--v2-text);
     box-shadow: none;
   }
 
@@ -30,14 +30,14 @@ app-leaflet-static-map {
   }
 
   .leaflet-popup-tip {
-    background: var(--app-field);
+    background: var(--v2-surface-2);
     box-shadow: none;
   }
 
   .leaflet-container a.leaflet-popup-close-button {
     width: 2rem;
     height: 2rem;
-    color: var(--app-heading);
+    color: var(--v2-text);
   }
 }
 
@@ -46,7 +46,7 @@ app-leaflet-static-map .leaflet-popup-content strong {
   display: block;
   margin-bottom: 0.25rem;
   padding-right: 1.5rem;
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-weight: 800;
 }
 
@@ -54,7 +54,7 @@ app-leaflet-map .leaflet-map-popup__lines,
 app-leaflet-static-map .leaflet-map-popup__lines {
   display: grid;
   gap: 0.16rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.82rem;
   line-height: 1.35;
 }
@@ -67,9 +67,9 @@ app-leaflet-static-map .leaflet-map-popup__action {
   min-height: 2.75rem;
   margin-top: 0.65rem;
   padding: 0.45rem 0.75rem;
-  border-radius: var(--app-radius-sm);
-  background: var(--c-orange);
-  color: var(--app-on-accent);
+  border-radius: var(--v2-radius-sm);
+  background: var(--v2-cat-orange);
+  color: var(--v2-on-accent);
   font-size: 0.78rem;
   font-weight: 800;
   text-decoration: none;
@@ -77,8 +77,8 @@ app-leaflet-static-map .leaflet-map-popup__action {
 
 app-leaflet-map .leaflet-map-popup__action:hover,
 app-leaflet-static-map .leaflet-map-popup__action:hover {
-  background: var(--c-orange-2);
-  color: var(--app-on-accent-hover);
+  background: var(--v2-coral-strong);
+  color: var(--v2-on-cat);
 }
 
 app-leaflet-map .leaflet-map-popup__actions,
@@ -96,12 +96,12 @@ app-leaflet-static-map .leaflet-map-popup__actions .leaflet-map-popup__action {
 
 app-leaflet-map .leaflet-map-popup__action--detail,
 app-leaflet-static-map .leaflet-map-popup__action--detail {
-  background: var(--c-lime);
-  color: var(--app-on-accent);
+  background: var(--v2-cat-lime);
+  color: var(--v2-on-accent);
 }
 
 app-leaflet-map .leaflet-map-popup__action--detail:hover,
 app-leaflet-static-map .leaflet-map-popup__action--detail:hover {
-  background: var(--c-lime-2);
-  color: var(--app-on-accent);
+  background: var(--v2-cat-lime-2);
+  color: var(--v2-on-accent);
 }

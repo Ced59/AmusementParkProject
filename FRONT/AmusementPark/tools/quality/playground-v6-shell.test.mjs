@@ -57,13 +57,13 @@ test('the protected wordmark keeps its original ink independently from the V6 he
   assert.match(wordmarkStyles, /\.app-brand-wordmark\s*\{[^}]*--brand-wordmark-base-ink:\s*#ffffff/);
   assert.match(wordmarkStyles, /body\.light-mode \.app-brand-wordmark\s*\{[^}]*--brand-wordmark-base-ink:\s*#160a00/);
   assert.match(wordmarkStyles, /color:\s*var\(--brand-wordmark-base-ink\)/);
-  assert.match(wordmarkStyles, /font-family:\s*var\(--font-display\)/);
-  assert.match(wordmarkStyles, /\.app-brand-wordmark\s*\{[^}]*--font-display:\s*"Bebas Neue", "Syne", "Plus Jakarta Sans", sans-serif/);
+  assert.match(wordmarkStyles, /font-family:\s*var\(--wordmark-font\)/);
+  assert.match(wordmarkStyles, /\.app-brand-wordmark\s*\{[^}]*--wordmark-font:\s*"Bebas Neue", "Syne", "Plus Jakarta Sans", sans-serif/);
   assert.match(wordmarkStyles, /font-family:\s*"Satisfy Brand Fun"/);
 });
 
 test('keyboard focus uses an opaque semantic outline in addition to the soft halo', () => {
-  assert.match(accessibilityStyles, /:focus-visible\s*\{[^}]*outline:\s*3px solid var\(--app-accent-cyan\)/);
+  assert.match(accessibilityStyles, /:focus-visible\s*\{[^}]*outline:\s*3px solid var\(--v2-cat-sky-ink\)/);
 });
 
 test('the public header and footer keep the protected wordmark without the optional pictogram', () => {
@@ -154,7 +154,7 @@ test('the Playground shell uses editorial width, flat navigation and safe mobile
   assert.match(publicLayoutStyles, /--content-max-width:\s*min\(92vw, 2400px\)/);
   assert.match(navigationStyles, /grid-template-areas:\s*"brand actions"\s*"links links"/);
   assert.match(navigationStyles, /grid-template-rows:\s*minmax\(85px, auto\) auto/);
-  assert.match(navigationStyles, /border-block:\s*2px solid var\(--app-heading\)/);
+  assert.match(navigationStyles, /border-block:\s*2px solid var\(--v2-text\)/);
   assert.match(navigationStyles, /grid-template-areas:\s*"brand" "actions"/);
   assert.match(navigationStyles, /html:has\(\.app-public-nav\)\s*\{[^}]*--topbar-height:\s*134px/);
   assert.match(navigationStyles, /\.app-public-nav__links > li > a/);
@@ -173,8 +173,8 @@ test('the footer and account/admin shells share the flat Playground composition'
     footerStyles,
     /grid-template-columns:\s*minmax\(0, 1\.35fr\) repeat\(3, minmax\(0, 0\.75fr\)\)/,
   );
-  assert.match(footerStyles, /border-top:\s*4px solid var\(--c-orange\)/);
+  assert.match(footerStyles, /border-top:\s*4px solid var\(--v2-cat-orange\)/);
   assert.doesNotMatch(footerStyles, /(?:linear|radial|conic)-gradient\(/);
-  assert.match(layoutStyles, /\.app-account-layout__aside[\s\S]*?border-top:\s*4px solid var\(--c-orange\)/);
+  assert.match(layoutStyles, /\.app-account-layout__aside[\s\S]*?border-top:\s*4px solid var\(--v2-cat-orange\)/);
   assert.match(layoutStyles, /\.app-admin-layout__body[\s\S]*?grid-template-columns:\s*minmax\(15rem, 17rem\) minmax\(0, 1fr\)/);
 });

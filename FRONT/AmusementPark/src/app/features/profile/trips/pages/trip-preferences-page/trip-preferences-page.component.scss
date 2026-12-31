@@ -50,7 +50,7 @@ p {
 
 h1 {
   max-width: 16ch;
-  font-family: var(--font-heading);
+  font-family: var(--v2-font-display);
   font-size: clamp(2.4rem, 8vw, 5.2rem);
   line-height: 0.94;
 }
@@ -59,7 +59,7 @@ h1 {
 .trip-preferences-message,
 .preference-card__reason,
 .preference-savebar span {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.5;
 }
 
@@ -75,9 +75,9 @@ h1 {
   align-items: center;
   padding: 0.85rem 1rem;
   gap: 0.65rem;
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--c-sky) 9%, var(--app-surface-2));
-  color: var(--text-muted);
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-cat-sky) 9%, var(--v2-surface-2));
+  color: var(--v2-text-muted);
 }
 
 .preference-filters {
@@ -100,10 +100,10 @@ select {
   min-height: 46px;
   box-sizing: border-box;
   padding: 0.72rem 0.8rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface-2);
-  color: var(--app-text);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
   font: inherit;
 }
 
@@ -112,14 +112,14 @@ select {
   min-width: 0;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface-2);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
 }
 
 .preference-input-shell i {
   padding-left: 0.8rem;
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
 }
 
 .preference-input-shell input {
@@ -129,14 +129,14 @@ select {
 
 .trip-preferences-feedback {
   padding: 0.85rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--c-rose) 45%, var(--app-border));
-  border-radius: var(--radius-md);
-  color: var(--c-rose);
+  border: 1px solid color-mix(in srgb, var(--v2-cat-rose) 45%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-cat-rose);
 }
 
 .trip-preferences-feedback--success {
-  border-color: color-mix(in srgb, var(--c-lime) 45%, var(--app-border));
-  color: var(--c-lime);
+  border-color: color-mix(in srgb, var(--v2-cat-lime) 45%, var(--v2-line));
+  color: var(--v2-cat-lime);
 }
 
 .trip-preferences-message {
@@ -145,7 +145,7 @@ select {
 }
 
 .trip-preferences-message--error {
-  color: var(--c-rose);
+  color: var(--v2-cat-rose);
 }
 
 .preference-groups {
@@ -162,7 +162,7 @@ select {
 }
 
 .preference-group__heading i {
-  color: var(--c-orange);
+  color: var(--v2-cat-orange);
 }
 
 .preference-group__heading span {
@@ -171,8 +171,8 @@ select {
   height: 2rem;
   place-items: center;
   border-radius: 999px;
-  background: var(--app-surface-2);
-  color: var(--text-muted);
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
   font-weight: 900;
 }
 
@@ -204,9 +204,9 @@ select {
   height: 5.25rem;
   place-items: center;
   overflow: hidden;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--c-orange) 10%, var(--app-surface-2));
-  color: var(--c-orange);
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-cat-orange) 10%, var(--v2-surface-2));
+  color: var(--v2-cat-orange);
   font-size: 1.5rem;
 }
 
@@ -224,23 +224,23 @@ select {
   padding: 0.32rem 0.6rem;
   gap: 0.4rem;
   border-radius: 999px;
-  background: var(--app-surface-2);
-  color: var(--text-muted);
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
   font-size: 0.85rem;
   font-weight: 900;
   overflow-wrap: anywhere;
 }
 
 .preference-card__current--mustdo {
-  color: var(--app-primary-strong);
+  color: var(--v2-coral-strong);
 }
 
 .preference-card__current--wanttodo {
-  color: var(--c-rose);
+  color: var(--v2-cat-rose);
 }
 
 .preference-card__current--notforme {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
 }
 
 .preference-picker {
@@ -256,10 +256,10 @@ select {
   padding: 0.55rem 0.35rem;
   place-items: center;
   gap: 0.35rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface-2);
-  color: var(--text-muted);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
   font: inherit;
   font-size: 0.74rem;
   font-weight: 900;
@@ -273,32 +273,32 @@ select {
 }
 
 .preference-choice--active {
-  border-color: var(--c-orange);
-  background: color-mix(in srgb, var(--c-orange) 12%, var(--app-surface-2));
-  color: var(--app-text);
-  box-shadow: inset 0 0 0 1px var(--c-orange);
+  border-color: var(--v2-cat-orange);
+  background: color-mix(in srgb, var(--v2-cat-orange) 12%, var(--v2-surface-2));
+  color: var(--v2-text);
+  box-shadow: inset 0 0 0 1px var(--v2-cat-orange);
 }
 
 .preference-choice--wanttodo.preference-choice--active {
-  border-color: var(--c-rose);
-  background: color-mix(in srgb, var(--c-rose) 10%, var(--app-surface-2));
-  box-shadow: inset 0 0 0 1px var(--c-rose);
+  border-color: var(--v2-cat-rose);
+  background: color-mix(in srgb, var(--v2-cat-rose) 10%, var(--v2-surface-2));
+  box-shadow: inset 0 0 0 1px var(--v2-cat-rose);
 }
 
 .preference-choice--optional.preference-choice--active {
-  border-color: var(--c-sky);
-  background: color-mix(in srgb, var(--c-sky) 10%, var(--app-surface-2));
-  box-shadow: inset 0 0 0 1px var(--c-sky);
+  border-color: var(--v2-cat-sky);
+  background: color-mix(in srgb, var(--v2-cat-sky) 10%, var(--v2-surface-2));
+  box-shadow: inset 0 0 0 1px var(--v2-cat-sky);
 }
 
 .preference-choice:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--c-sky) 55%, transparent);
+  outline: 3px solid color-mix(in srgb, var(--v2-cat-sky) 55%, transparent);
   outline-offset: 2px;
 }
 
 .preference-reason {
   padding-top: 0.25rem;
-  border-top: 1px solid var(--app-border);
+  border-top: 1px solid var(--v2-line);
 }
 
 .preference-savebar {
@@ -312,9 +312,9 @@ select {
   justify-content: space-between;
   padding: 0.85rem;
   gap: 1rem;
-  border: 1px solid color-mix(in srgb, var(--c-orange) 40%, var(--app-border));
-  border-radius: var(--radius-md);
-  background: var(--app-surface);
+  border: 1px solid color-mix(in srgb, var(--v2-cat-orange) 40%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
 }
 
 .preference-savebar > div:first-child {

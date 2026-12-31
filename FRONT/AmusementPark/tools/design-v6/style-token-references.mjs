@@ -1,6 +1,6 @@
 // Lexical coverage only: a declaration elsewhere does not prove CSS scope or contrast.
 // Browser captures remain required for computed style, both themes and each layout.
-export const optionalExternalStyleTokens = ['--app-public-header-height', '--p-primary-color'];
+export const optionalExternalStyleTokens = ['--p-primary-color'];
 
 export function auditStyleTokenReferences(documents, optionalNames = optionalExternalStyleTokens) {
   const definitions = new Set();

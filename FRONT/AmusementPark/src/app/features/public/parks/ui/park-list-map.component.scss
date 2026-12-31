@@ -19,10 +19,10 @@
 }
 
 .parks-map__filter {
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-sm);
-  background: var(--app-field);
-  color: var(--app-text-muted);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-sm);
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
   cursor: pointer;
   font-size: 0.72rem;
   font-weight: 800;
@@ -30,18 +30,18 @@
   line-height: 1;
   padding: 0.5rem 0.78rem;
   text-transform: uppercase;
-  transition: border-color var(--app-transition-fast), background-color var(--app-transition-fast), color var(--app-transition-fast);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .parks-map__filter:hover,
 .parks-map__filter--active {
-  border-color: color-mix(in srgb, var(--c-sky) 42%, var(--app-border));
-  background: color-mix(in srgb, var(--c-sky) 14%, transparent);
-  color: var(--c-sky);
+  border-color: color-mix(in srgb, var(--v2-cat-sky) 42%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-cat-sky) 14%, transparent);
+  color: var(--v2-cat-sky);
 }
 
 .parks-map__filter--active {
-  outline: 2px solid color-mix(in srgb, var(--c-sky) 32%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--v2-cat-sky) 32%, transparent);
   outline-offset: 1px;
 }
 

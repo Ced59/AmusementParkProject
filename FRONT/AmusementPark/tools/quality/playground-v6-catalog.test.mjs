@@ -115,10 +115,10 @@ test('the map remains a real lazy-compatible Leaflet interaction surface', () =>
 });
 
 test('catalogue surfaces follow the flat Playground visual language', () => {
-  assert.match(styles, /\.parks-hero[\s\S]*?border-top:\s*4px solid var\(--c-orange\)/);
-  assert.match(styles, /\.parks-results[\s\S]*?border-top:\s*3px solid var\(--app-heading\)/);
-  assert.match(styles, /\.public-filter-panel[\s\S]*?background:\s*var\(--app-surface-2\)/);
-  assert.match(mapStyles, /border-radius:\s*var\(--app-radius-sm\)/);
+  assert.match(styles, /\.parks-hero[\s\S]*?border-top:\s*4px solid var\(--v2-cat-orange\)/);
+  assert.match(styles, /\.parks-results[\s\S]*?border-top:\s*3px solid var\(--v2-text\)/);
+  assert.match(styles, /\.public-filter-panel[\s\S]*?background:\s*var\(--v2-surface-2\)/);
+  assert.match(mapStyles, /border-radius:\s*var\(--v2-radius-sm\)/);
   assert.doesNotMatch(`${styles}\n${mapStyles}`, /(?:linear|radial|conic)-gradient\(/);
   assert.doesNotMatch(`${styles}\n${mapStyles}`, /backdrop-filter\s*:/);
 });

@@ -2,11 +2,11 @@
   display: grid;
   gap: 1rem;
   padding: 1rem;
-  border: 1px solid var(--app-border, rgba(255, 210, 140, 0.12));
-  border-radius: var(--radius-md, 8px);
-  background: var(--app-surface, #1a140f);
+  border: 1px solid var(--v2-line, rgba(255, 210, 140, 0.12));
+  border-radius: var(--v2-radius-md, 8px);
+  background: var(--v2-surface, #1a140f);
   box-shadow: none;
-  color: var(--app-text, #f6eed9);
+  color: var(--v2-text, #f6eed9);
 }
 
 .park-opening-hours-card__header {
@@ -21,10 +21,10 @@
   height: 3.25rem;
   place-items: center;
   flex: 0 0 auto;
-  border: 1px solid color-mix(in srgb, var(--app-accent-gold, #ffd166) 28%, var(--app-border, rgba(255, 210, 140, 0.12)));
-  border-radius: var(--radius-md, 8px);
-  background: color-mix(in srgb, var(--app-accent-gold, #ffd166) 12%, var(--app-surface, #1a140f));
-  color: var(--app-accent-gold, #ffd166);
+  border: 1px solid color-mix(in srgb, var(--v2-cat-gold-ink, #ffd166) 28%, var(--v2-line, rgba(255, 210, 140, 0.12)));
+  border-radius: var(--v2-radius-md, 8px);
+  background: color-mix(in srgb, var(--v2-cat-gold-ink, #ffd166) 12%, var(--v2-surface, #1a140f));
+  color: var(--v2-cat-gold-ink, #ffd166);
   font-size: 1.45rem;
 }
 
@@ -36,14 +36,14 @@
 }
 
 .park-opening-hours-card h2 {
-  color: var(--app-heading, #ffffff);
+  color: var(--v2-text, #ffffff);
   font-size: 1rem;
   line-height: 1.25;
 }
 
 .park-opening-hours-card__header p,
 .park-opening-hours-card__visitor {
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
   font-size: 0.9rem;
 }
 
@@ -53,18 +53,18 @@
   align-items: center;
   min-height: 2rem;
   padding: 0.35rem 0.7rem;
-  border: 1px solid color-mix(in srgb, var(--app-danger, #ff6b6b) 36%, transparent);
-  border-radius: var(--radius-sm, 4px);
-  background: color-mix(in srgb, var(--app-danger, #ff6b6b) 12%, transparent);
-  color: var(--app-danger, #ff6b6b);
+  border: 1px solid color-mix(in srgb, var(--v2-cat-rose-ink, #ff6b6b) 36%, transparent);
+  border-radius: var(--v2-radius-sm, 4px);
+  background: color-mix(in srgb, var(--v2-cat-rose-ink, #ff6b6b) 12%, transparent);
+  color: var(--v2-cat-rose-ink, #ff6b6b);
   font-size: 0.8rem;
   font-weight: 900;
 }
 
 .park-opening-hours-card__status--open {
-  border-color: color-mix(in srgb, var(--app-success, #42d392) 36%, transparent);
-  background: color-mix(in srgb, var(--app-success, #42d392) 12%, transparent);
-  color: var(--app-success, #42d392);
+  border-color: color-mix(in srgb, var(--v2-success-ink, #42d392) 36%, transparent);
+  background: color-mix(in srgb, var(--v2-success-ink, #42d392) 12%, transparent);
+  color: var(--v2-success-ink, #42d392);
 }
 
 .park-opening-hours-card__rows {
@@ -78,7 +78,7 @@
   gap: 0.75rem;
   align-items: center;
   padding: 0.68rem 0;
-  border-bottom: 1px solid var(--app-border, rgba(255, 210, 140, 0.12));
+  border-bottom: 1px solid var(--v2-line, rgba(255, 210, 140, 0.12));
 }
 
 .park-opening-hours-card__rows > div:first-child {
@@ -91,7 +91,7 @@
 }
 
 .park-opening-hours-card dt {
-  color: var(--app-text-faint, #75644e);
+  color: var(--v2-text-muted, #75644e);
   font-size: 0.72rem;
   font-weight: 900;
   letter-spacing: 0.07em;
@@ -99,7 +99,7 @@
 }
 
 .park-opening-hours-card dd {
-  color: var(--app-heading, #ffffff);
+  color: var(--v2-text, #ffffff);
   font-size: 0.9rem;
   font-weight: 800;
   text-align: right;
@@ -112,7 +112,7 @@
   justify-content: space-between;
   gap: 0.5rem;
   min-height: 2.5rem;
-  color: var(--app-accent-gold, #ffd166);
+  color: var(--v2-cat-gold-ink, #ffd166);
   font-weight: 800;
   text-decoration: none;
 }

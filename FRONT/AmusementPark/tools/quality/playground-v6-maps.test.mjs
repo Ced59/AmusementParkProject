@@ -80,14 +80,14 @@ const listTemplate = read('src/app/features/public/parks/ui/park-list-map.compon
 const leafletStyles = read('src/app/shared/components/leaflet-map/leaflet-map.component.scss');
 
 test('real popup surfaces/actions are themed and open popup reflow uses public Leaflet update without changing zoom or data', () => {
-  assert.match(leafletStyles, /\.leaflet-popup-content-wrapper\s*\{[^}]*border-radius:\s*var\(--app-radius-sm\);[^}]*background:\s*var\(--app-field\)/);
+  assert.match(leafletStyles, /\.leaflet-popup-content-wrapper\s*\{[^}]*border-radius:\s*var\(--v2-radius-sm\);[^}]*background:\s*var\(--v2-surface-2\)/);
   assert.doesNotMatch(leafletStyles, /#(?:ff5a1f|c4ff27|1a140f|3a3026)/i);
   assert.ok(leafletStyles.includes('min-height: 2.75rem'));
   assert.ok(leafletStyles.includes('max-height: min(14rem, 224px)'));
   const popupLayout = read('src/app/ui/maps/leaflet/leaflet-popup-layout.factory.ts');
   assert.ok(popupLayout.includes('autoPanPaddingTopLeft: [5, 80]'));
   assert.doesNotMatch(popupLayout, /(?:autoPan|keepInView|zoom|center)\s*:|(?:setView|panBy)\s*\(/);
-  assert.match(interactiveStyles, /\.leaflet-map-popup__lines span:first-child\s*\{[^}]*color:\s*var\(--app-primary-strong\)/);
+  assert.match(interactiveStyles, /\.leaflet-map-popup__lines span:first-child\s*\{[^}]*color:\s*var\(--v2-coral-strong\)/);
   assert.doesNotMatch(interactiveStyles, /#6a4424/);
   const source = read('src/app/shared/components/leaflet-map/leaflet-map.component.ts');
   const reflow = source.slice(source.indexOf('  private refreshOpenPopupLayout()'), source.indexOf('  private bindViewportChangeListeners()'));
@@ -99,8 +99,8 @@ test('real popup surfaces/actions are themed and open popup reflow uses public L
 
 test('actual Leaflet pins and clusters use flat themed Playground markers, not residual V5 gradients or the separate pictogram', () => {
   const styles = read('src/styles/_maps.scss').split('/* Centralized Leaflet marker design. */')[1].split('/* M10 responsive hardening')[0];
-  assert.match(styles, /\.app-leaflet-marker__head\s*\{[^}]*background:\s*var\(--app-field\)/);
-  assert.match(styles, /\.app-leaflet-marker__symbol\s*\{[^}]*color:\s*var\(--app-heading\)/);
+  assert.match(styles, /\.app-leaflet-marker__head\s*\{[^}]*background:\s*var\(--v2-surface-2\)/);
+  assert.match(styles, /\.app-leaflet-marker__symbol\s*\{[^}]*color:\s*var\(--v2-text\)/);
   assert.doesNotMatch(styles, /gradient\(|drop-shadow\(|text-shadow:/);
   // Pins keep the square Playground shape; only clusters are circles, so a
   // zoom cycle cannot turn them into large squares masking the map.
@@ -178,8 +178,8 @@ test('official maps preserve year, original documents, metadata and sources', ()
 test('map containers use flat, stable Playground surfaces', () => {
   const styles = [viewStyles, interactiveStyles, officialStyles, leafletStyles].join('\n');
   assert.match(viewStyles, /\.park-subpage-hero[\s\S]*?@include m\.public-editorial-header/);
-  assert.match(interactiveStyles, /\.park-items-map[\s\S]*?background:\s*var\(--app-surface\)[\s\S]*?box-shadow:\s*none/);
-  assert.match(leafletStyles, /\.leaflet-map-container[\s\S]*?border-radius:\s*var\(--app-radius-md\)[\s\S]*?box-shadow:\s*none/);
+  assert.match(interactiveStyles, /\.park-items-map[\s\S]*?background:\s*var\(--v2-surface\)[\s\S]*?box-shadow:\s*none/);
+  assert.match(leafletStyles, /\.leaflet-map-container[\s\S]*?border-radius:\s*var\(--v2-radius-md\)[\s\S]*?box-shadow:\s*none/);
   assert.doesNotMatch(styles, /(?:linear|radial|conic|repeating-linear)-gradient\(/);
   assert.doesNotMatch(styles, /mask-image\s*:/);
   assert.doesNotMatch(styles, /!important/);

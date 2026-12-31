@@ -12,25 +12,25 @@
 .category-choice {
   display: grid;
   gap: 0.4rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.9rem;
   font-weight: 700;
 }
 
 .category-choice select {
   min-height: 2.55rem;
-  border: 1px solid var(--app-border-stronger);
-  border-radius: var(--app-radius-sm);
-  background: var(--app-surface);
-  color: var(--app-text);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-sm);
+  background: var(--v2-surface);
+  color: var(--v2-text);
   padding: 0 0.75rem;
 }
 
 .drop-zone {
   position: relative;
   min-width: 0;
-  border: 2px dashed var(--app-border-stronger);
-  border-radius: var(--app-radius-sm);
+  border: 2px dashed var(--v2-line);
+  border-radius: var(--v2-radius-sm);
   padding: 1.25rem;
   min-height: 16rem;
   display: flex;
@@ -56,7 +56,7 @@
 }
 
 .drop-zone__picker:focus-visible {
-  outline: 3px solid var(--app-primary-strong);
+  outline: 3px solid var(--v2-coral-strong);
   outline-offset: -3px;
 }
 
@@ -73,8 +73,8 @@
 }
 
 .drop-zone--dragging {
-  border-color: var(--app-primary);
-  background: color-mix(in srgb, var(--app-primary) 8%, transparent);
+  border-color: var(--v2-coral);
+  background: color-mix(in srgb, var(--v2-coral) 8%, transparent);
 }
 
 .drop-zone--disabled {
@@ -102,14 +102,14 @@
 .preview-image {
   max-width: 100%;
   max-height: 20rem;
-  border-radius: var(--app-radius-sm);
+  border-radius: var(--v2-radius-sm);
   object-fit: cover;
 }
 
 .selected-file-name {
   overflow-wrap: anywhere;
   font-size: 0.9rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .remote-import {
@@ -122,14 +122,14 @@
   justify-content: center;
   min-height: 8rem;
   padding: 0.75rem;
-  border: 1px solid var(--app-border-stronger);
-  border-radius: var(--app-radius-sm);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-sm);
 }
 
 .remote-preview-image {
   max-width: 100%;
   max-height: 14rem;
-  border-radius: var(--app-radius-sm);
+  border-radius: var(--v2-radius-sm);
   object-fit: contain;
 }
 
@@ -137,7 +137,7 @@
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.9rem;
   font-weight: 600;
 }
@@ -148,7 +148,7 @@
 }
 
 .upload-error {
-  color: var(--app-danger);
+  color: var(--v2-cat-rose-ink);
   font-size: 0.9rem;
 }
 

@@ -58,8 +58,8 @@ test('the language entry keeps eight choices without reusing the legacy standalo
 test('the small language-entry eyebrow uses a readable semantic foreground', () => {
   const eyebrow = languageEntryStyles.match(/\.language-entry__eyebrow\s*\{([^}]+)\}/)?.[1];
   assert.ok(eyebrow, 'the language-entry eyebrow rule must exist');
-  assert.match(eyebrow, /color:\s*var\(--app-primary-strong\)/);
-  assert.doesNotMatch(eyebrow, /color:\s*var\(--c-orange\)/);
+  assert.match(eyebrow, /color:\s*var\(--v2-coral-strong\)/);
+  assert.doesNotMatch(eyebrow, /color:\s*var\(--v2-cat-orange\)/);
 });
 
 test('the root shell keeps toast, privacy consent and the page jump control', () => {
@@ -121,8 +121,8 @@ test('uploads and floating controls retain disabled, focus and safe-area states'
   assert.ok(ownerUpload.includes('(click)="cancel()"'));
   assert.ok(pageJump.includes('[attr.aria-label]="labelKey | translate"'));
   assert.ok(pageJump.includes('(click)="togglePageScroll()"'));
-  assert.ok(pageJumpStyles.includes('var(--app-page-jump-bottom)'));
-  assert.match(navigationStyles, /--app-page-jump-bottom:\s*calc\(var\(--bottom-nav-height\) \+ var\(--app-floating-control-gap\)\)/);
+  assert.ok(pageJumpStyles.includes('var(--page-jump-bottom)'));
+  assert.match(navigationStyles, /--page-jump-bottom:\s*calc\(var\(--bottom-nav-height\) \+ var\(--floating-control-gap\)\)/);
   assert.ok(pageJumpState.includes("['.app-mobile-bottom-nav', '--bottom-nav-height']"));
   assert.ok(pageJumpState.includes('element?.offsetHeight'));
   assert.match(navigationStyles, /padding: 0\.35rem 0\.5rem max\(0\.35rem, env\(safe-area-inset-bottom\)\)/);
@@ -140,9 +140,9 @@ test('rare and previously missed surfaces use flat Playground styling', () => {
     zoneListStyles,
     pageJumpStyles,
   ].join('\n');
-  assert.match(languageEntryStyles, /border-top:\s*4px solid var\(--c-orange\)/);
-  assert.match(cookieConsentStyles, /background:\s*var\(--app-surface\)/);
-  assert.match(contentSummaryStyles, /border-left:\s*4px solid var\(--app-primary\)/);
+  assert.match(languageEntryStyles, /border-top:\s*4px solid var\(--v2-cat-orange\)/);
+  assert.match(cookieConsentStyles, /background:\s*var\(--v2-surface\)/);
+  assert.match(contentSummaryStyles, /border-left:\s*4px solid var\(--v2-coral\)/);
   assert.doesNotMatch(flattenedStyles, /(?:linear|radial|conic|repeating-linear)-gradient\(/);
   assert.doesNotMatch(flattenedStyles, /backdrop-filter\s*:/);
 });

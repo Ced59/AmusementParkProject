@@ -3,8 +3,8 @@
   gap: 1.1rem;
   min-width: 0;
   margin-block: clamp(1.5rem, 4vw, 3rem);
-  border-color: color-mix(in srgb, var(--app-border) 82%, var(--c-sky, #38bdf8) 18%);
-  border-top: 4px solid var(--app-accent-cyan);
+  border-color: color-mix(in srgb, var(--v2-line) 82%, var(--v2-cat-sky, #38bdf8) 18%);
+  border-top: 4px solid var(--v2-cat-sky-ink);
 }
 
 .public-share-panel__header {
@@ -15,14 +15,14 @@
 
   h2 {
     margin: 0;
-    color: var(--app-heading);
+    color: var(--v2-text);
     font-size: clamp(1.25rem, 1.7vw, 1.55rem);
     line-height: 1.2;
   }
 
   p {
     margin: 0.35rem 0 0;
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     line-height: 1.55;
   }
 }
@@ -37,7 +37,7 @@
 
 .public-share-panel__secondary {
   padding-top: 1rem;
-  border-top: 1px solid var(--app-border);
+  border-top: 1px solid var(--v2-line);
 }
 
 .public-share-button {
@@ -47,10 +47,10 @@
   gap: 0.5rem;
   min-height: 2.65rem;
   padding: 0.62rem 0.95rem;
-  border: 1px solid color-mix(in srgb, var(--app-border) 84%, #94a3b8 16%);
-  border-radius: var(--app-radius-sm);
-  background: color-mix(in srgb, var(--app-surface) 88%, transparent);
-  color: var(--app-heading);
+  border: 1px solid color-mix(in srgb, var(--v2-line) 84%, #94a3b8 16%);
+  border-radius: var(--v2-radius-sm);
+  background: color-mix(in srgb, var(--v2-surface) 88%, transparent);
+  color: var(--v2-text);
   font: inherit;
   font-weight: 800;
   text-decoration: none;
@@ -63,13 +63,13 @@
 
   &:hover,
   &:focus-visible {
-    border-color: color-mix(in srgb, var(--c-sky, #38bdf8) 65%, var(--app-border) 35%);
-    background: color-mix(in srgb, var(--c-sky, #38bdf8) 12%, var(--app-surface) 88%);
+    border-color: color-mix(in srgb, var(--v2-cat-sky, #38bdf8) 65%, var(--v2-line) 35%);
+    background: color-mix(in srgb, var(--v2-cat-sky, #38bdf8) 12%, var(--v2-surface) 88%);
   }
 }
 
 .public-share-button--primary {
-  background: color-mix(in srgb, var(--c-sky, #38bdf8) 18%, var(--app-surface) 82%);
+  background: color-mix(in srgb, var(--v2-cat-sky, #38bdf8) 18%, var(--v2-surface) 82%);
 }
 
 .public-share-panel__qr {
@@ -78,13 +78,13 @@
   min-width: 0;
   width: min(100%, 28rem);
   padding: 1rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--app-surface) 90%, #ffffff 10%);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-surface) 90%, #ffffff 10%);
 
   h3 {
     margin: 0;
-    color: var(--app-heading);
+    color: var(--v2-text);
     font-size: 1.05rem;
   }
 
@@ -92,7 +92,7 @@
     display: block;
     max-width: 100%;
     height: auto;
-    border-radius: var(--radius-sm);
+    border-radius: var(--v2-radius-sm);
     background: #ffffff;
   }
 
@@ -103,9 +103,9 @@
     min-width: 0;
     max-width: 100%;
     padding: 0.65rem 0.75rem;
-    border-radius: var(--radius-md);
+    border-radius: var(--v2-radius-md);
     background: rgba(15, 23, 42, 0.07);
-    color: var(--app-text);
+    color: var(--v2-text);
     font-size: 0.82rem;
     white-space: normal;
     word-break: break-word;
@@ -115,7 +115,7 @@
 
 .public-share-panel__qr-error {
   margin: 0;
-  color: var(--app-danger, #c61855);
+  color: var(--v2-cat-rose-ink, #c61855);
   font-weight: 800;
   line-height: 1.45;
 }
@@ -124,7 +124,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-weight: 800;
 }
 

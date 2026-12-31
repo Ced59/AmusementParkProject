@@ -4,7 +4,7 @@
   align-items: center;
   gap: 0.45rem;
   margin: 0 0 1rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.9rem;
 }
 
@@ -15,7 +15,7 @@
 
 .history-breadcrumb a:hover,
 .history-breadcrumb a:focus-visible {
-  color: var(--app-primary);
+  color: var(--v2-coral);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -26,6 +26,6 @@
 }
 
 .history-breadcrumb span[aria-current='page'] {
-  color: var(--app-text);
+  color: var(--v2-text);
   font-weight: 700;
 }

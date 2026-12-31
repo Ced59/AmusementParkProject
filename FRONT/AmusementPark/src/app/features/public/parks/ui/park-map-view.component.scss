@@ -63,7 +63,7 @@
   display: grid;
   gap: 0.3rem;
   min-width: min(100%, 13rem);
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.75rem;
   font-weight: 850;
   text-transform: uppercase;
@@ -72,10 +72,10 @@
 .park-map-page__closed-filter select {
   min-height: 2.45rem;
   padding: 0 0.75rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--app-surface) 86%, transparent);
-  color: var(--app-heading);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-surface) 86%, transparent);
+  color: var(--v2-text);
   font: inherit;
   text-transform: none;
 }
@@ -85,12 +85,12 @@
   justify-items: center;
   gap: 0.7rem;
   text-align: center;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .park-images-empty i {
   font-size: 2.5rem;
-  color: var(--app-accent-cyan);
+  color: var(--v2-cat-sky-ink);
 }
 
 .park-images-empty h2,
@@ -99,8 +99,8 @@
 }
 
 .park-images-empty h2 {
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
 }
 
 .park-images-empty p {

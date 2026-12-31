@@ -151,10 +151,10 @@ test('secondary pages preserve legal, contact, sitemap, rich content, invitation
 });
 
 test('secondary public surfaces follow the flat Playground language', () => {
-  assert.match(secondaryStyles, /\.manufacturers-group__letter\s*\{[^}]*color:\s*var\(--app-primary-strong\)/);
-  assert.match(secondaryStyles, /\.park-fit-hero[\s\S]*?border-top:\s*4px solid var\(--c-orange\)/);
-  assert.match(secondaryStyles, /\.shared-passport__story[^}]*border-top:\s*4px solid var\(--c-gold\)/);
-  assert.match(secondaryStyles, /\.technical-detail__hero[\s\S]*?border-top:\s*4px solid var\(--app-accent-cyan\)/);
+  assert.match(secondaryStyles, /\.manufacturers-group__letter\s*\{[^}]*color:\s*var\(--v2-coral-strong\)/);
+  assert.match(secondaryStyles, /\.park-fit-hero[\s\S]*?border-top:\s*4px solid var\(--v2-cat-orange\)/);
+  assert.match(secondaryStyles, /\.shared-passport__story[^}]*border-top:\s*4px solid var\(--v2-cat-gold\)/);
+  assert.match(secondaryStyles, /\.technical-detail__hero[\s\S]*?border-top:\s*4px solid var\(--v2-cat-sky-ink\)/);
   assert.match(secondaryStyles, /\.park-reference-hero__bg[\s\S]*?border-top:\s*4px solid var\(--reference-accent/);
   assert.doesNotMatch(secondaryStyles, /(?:linear|radial|conic|repeating-linear)-gradient\(/);
   assert.doesNotMatch(secondaryStyles, /backdrop-filter\s*:/);

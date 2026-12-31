@@ -24,9 +24,9 @@
 .snapshot-overview article {
   min-width: 0;
   padding: 1rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-lg);
-  background: var(--app-surface);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
 }
 
 .snapshot-overview strong,
@@ -37,14 +37,14 @@
 
 .snapshot-overview strong {
   margin-top: 0.65rem;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1.35rem, 4vw, 2.1rem);
 }
 
 .snapshot-overview small {
   margin-top: 0.25rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.4;
 }
 
@@ -54,9 +54,9 @@
   align-items: flex-start;
   margin: 0.75rem 0 0;
   padding: 0.85rem 1rem;
-  border-radius: var(--radius-md);
-  color: var(--app-text-muted);
-  background: color-mix(in srgb, var(--app-accent-cyan) 7%, var(--app-surface));
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-text-muted);
+  background: color-mix(in srgb, var(--v2-cat-sky-ink) 7%, var(--v2-surface));
   line-height: 1.5;
 }
 
@@ -64,15 +64,15 @@
   min-width: 0;
   margin-top: 1.5rem;
   padding: clamp(1rem, 3vw, 1.5rem);
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
 }
 
 .snapshot-section > header p,
 .snapshot-today p {
   margin: 0;
-  color: var(--app-primary-strong);
+  color: var(--v2-coral-strong);
   font-size: 0.76rem;
   font-weight: 900;
   letter-spacing: 0.04em;
@@ -82,24 +82,24 @@
 .snapshot-section > header h2,
 .snapshot-today h2 {
   margin: 0.25rem 0 0;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1.55rem, 5vw, 2.4rem);
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
 
 .snapshot-section--caution {
-  border-color: color-mix(in srgb, var(--app-accent-gold) 32%, var(--app-border));
+  border-color: color-mix(in srgb, var(--v2-cat-gold-ink) 32%, var(--v2-line));
 }
 
 .snapshot-section--uncertain {
-  border-color: color-mix(in srgb, var(--app-primary) 34%, var(--app-border));
+  border-color: color-mix(in srgb, var(--v2-coral) 34%, var(--v2-line));
 }
 
 .snapshot-section--uncertain > p,
 .snapshot-subject-card > p {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.55;
 }
 
@@ -114,15 +114,15 @@
 .snapshot-identity-card {
   min-width: 0;
   padding: 1rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--app-bg) 62%, transparent);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-bg) 62%, transparent);
 }
 
 .snapshot-subject-card h3,
 .snapshot-identity-card h3 {
   margin: 0.75rem 0 0;
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: 1.12rem;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -131,7 +131,7 @@
 .snapshot-subject-card > small {
   display: block;
   margin-top: 0.85rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .snapshot-identity-card {
@@ -159,7 +159,7 @@
 
 .snapshot-subject-card dt,
 .snapshot-identity-card dt {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.78rem;
   font-weight: 800;
 }
@@ -168,17 +168,17 @@
 .snapshot-identity-card dd {
   min-width: 0;
   margin: 0;
-  color: var(--app-heading);
+  color: var(--v2-text);
   overflow-wrap: anywhere;
 }
 
 .snapshot-section__empty {
   margin: 1rem 0 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .snapshot-name-origin {
-  color: var(--app-text-muted, #b9aa93);
+  color: var(--v2-text-muted, #b9aa93);
   display: block;
   font-size: 0.82rem;
   line-height: 1.35;
@@ -207,13 +207,13 @@
   gap: 0.15rem 0.65rem;
   min-width: 0;
   padding: 0.8rem;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--app-bg) 62%, transparent);
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-bg) 62%, transparent);
 }
 
 .snapshot-zone-list i {
   grid-row: 1 / 3;
-  color: var(--app-accent-cyan);
+  color: var(--v2-cat-sky-ink);
 }
 
 .snapshot-zone-list span,
@@ -223,12 +223,12 @@
 }
 
 .snapshot-zone-list span {
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-weight: 800;
 }
 
 .snapshot-zone-list small {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .snapshot-uncertain-list {
@@ -238,9 +238,9 @@
 .snapshot-uncertain-list li {
   min-width: 0;
   padding: 0.7rem 0.8rem;
-  border-left: 3px solid var(--app-primary);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: color-mix(in srgb, var(--app-primary) 6%, var(--app-bg));
+  border-left: 3px solid var(--v2-coral);
+  border-radius: 0 var(--v2-radius-sm) var(--v2-radius-sm) 0;
+  background: color-mix(in srgb, var(--v2-coral) 6%, var(--v2-bg));
   overflow-wrap: anywhere;
 }
 
@@ -252,9 +252,9 @@
   min-width: 0;
   margin-top: 1.5rem;
   padding: clamp(1rem, 3vw, 1.5rem);
-  border: 1px solid color-mix(in srgb, var(--app-accent-cyan) 32%, var(--app-border));
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--app-accent-cyan) 6%, var(--app-surface));
+  border: 1px solid color-mix(in srgb, var(--v2-cat-sky-ink) 32%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-cat-sky-ink) 6%, var(--v2-surface));
 }
 
 .snapshot-today > div {
@@ -264,7 +264,7 @@
 .snapshot-today span {
   display: block;
   margin-top: 0.5rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.5;
 }
 

@@ -17,7 +17,7 @@ export class PageJumpButtonComponent implements AfterViewInit, OnDestroy {
   private static readonly nearBottomThresholdPixels: number = 140;
   private static readonly measuredControlTokens: ReadonlyArray<readonly [string, string]> = [
     ['.app-mobile-bottom-nav', '--bottom-nav-height'],
-    ['app-admin-public-view-toolbar', '--app-admin-toolbar-height'],
+    ['app-admin-public-view-toolbar', '--admin-toolbar-height'],
   ];
 
   protected isVisible: boolean = false;

@@ -14,22 +14,22 @@
   align-items: center;
   gap: 0.55rem;
   padding: 0.5rem 1.05rem;
-  border-radius: var(--app-radius-sm);
-  border: 1px solid var(--app-border);
-  background: color-mix(in srgb, var(--app-surface) 84%, transparent);
-  color: var(--app-text-muted);
+  border-radius: var(--v2-radius-sm);
+  border: 1px solid var(--v2-line);
+  background: color-mix(in srgb, var(--v2-surface) 84%, transparent);
+  color: var(--v2-text-muted);
   font-size: 0.82rem;
   font-weight: 800;
   text-decoration: none;
-  transition: color var(--app-transition-base), border-color var(--app-transition-base), background-color var(--app-transition-base);
+  transition: color var(--transition), border-color var(--transition), background-color var(--transition);
 }
 
 .zone-tab:hover {
-  color: var(--app-heading);
-  border-color: var(--app-border-strong);
-  background: color-mix(in srgb, var(--app-primary-soft) 52%, var(--app-surface));
+  color: var(--v2-text);
+  border-color: var(--v2-line);
+  background: color-mix(in srgb, var(--v2-coral-soft) 52%, var(--v2-surface));
 }
 
 .zone-tab strong {
-  color: var(--app-primary);
+  color: var(--v2-coral);
 }

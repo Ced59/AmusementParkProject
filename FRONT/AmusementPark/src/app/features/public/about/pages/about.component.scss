@@ -13,7 +13,7 @@
   gap: clamp(1.5rem, 4vw, 3.6rem);
   align-items: center;
   overflow: hidden;
-  border-top: 4px solid var(--c-orange);
+  border-top: 4px solid var(--v2-cat-orange);
 }
 
 .about-hero::before {
@@ -23,11 +23,11 @@
   right: -7rem;
   width: 24rem;
   height: 24rem;
-  border: 1px solid color-mix(in srgb, var(--c-lime) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--v2-cat-lime) 22%, transparent);
   border-radius: 50%;
   box-shadow:
-    0 0 0 3.5rem color-mix(in srgb, var(--c-sky) 4%, transparent),
-    0 0 0 7rem color-mix(in srgb, var(--c-orange) 3%, transparent);
+    0 0 0 3.5rem color-mix(in srgb, var(--v2-cat-sky) 4%, transparent),
+    0 0 0 7rem color-mix(in srgb, var(--v2-cat-orange) 3%, transparent);
   pointer-events: none;
 }
 
@@ -45,8 +45,8 @@
 .about-hero__title {
   max-width: 10ch;
   margin: 0;
-  color: var(--heading);
-  font-family: var(--font-display);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(3.7rem, 8vw, 7.2rem);
   font-weight: 400;
   line-height: 1;
@@ -60,7 +60,7 @@
 .about-final-cta p {
   max-width: 64ch;
   margin: 0;
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   font-size: 1.03rem;
   line-height: 1.72;
 }
@@ -84,15 +84,15 @@
   position: absolute;
   inset: 10% 4% 8% 7%;
   z-index: -2;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--c-orange) 10%, var(--bg-card));
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-cat-orange) 10%, var(--v2-surface));
 }
 
 .about-ride__track {
   position: absolute;
   inset: 20% 3% 14% 2%;
   z-index: -1;
-  border: 3px dashed color-mix(in srgb, var(--c-lime) 66%, transparent);
+  border: 3px dashed color-mix(in srgb, var(--v2-cat-lime) 66%, transparent);
   border-radius: 50%;
   transform: rotate(14deg);
 }
@@ -104,10 +104,10 @@
   right: -0.35rem;
   width: 0.8rem;
   height: 0.8rem;
-  border: 0.22rem solid var(--bg-card);
+  border: 0.22rem solid var(--v2-surface);
   border-radius: 50%;
-  background: var(--c-lime);
-  box-shadow: 0 0 0 0.45rem color-mix(in srgb, var(--c-lime) 20%, transparent);
+  background: var(--v2-cat-lime);
+  box-shadow: 0 0 0 0.45rem color-mix(in srgb, var(--v2-cat-lime) 20%, transparent);
 }
 
 .about-ticket {
@@ -118,9 +118,9 @@
   gap: 0.8rem;
   width: min(22rem, 76vw);
   padding: 1.5rem;
-  border: 1px solid color-mix(in srgb, var(--c-orange) 48%, var(--border));
-  border-radius: var(--radius-md);
-  background: var(--bg-card);
+  border: 1px solid color-mix(in srgb, var(--v2-cat-orange) 48%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
   transform: translate(-50%, -50%);
 }
 
@@ -128,8 +128,8 @@
   content: "";
   position: absolute;
   inset: 0.48rem;
-  border: 1px dashed color-mix(in srgb, var(--text-muted) 30%, transparent);
-  border-radius: var(--radius-sm);
+  border: 1px dashed color-mix(in srgb, var(--v2-text-muted) 30%, transparent);
+  border-radius: var(--v2-radius-sm);
   pointer-events: none;
 }
 
@@ -139,7 +139,7 @@
 }
 
 .about-ticket__eyebrow {
-  color: var(--c-orange);
+  color: var(--v2-cat-orange);
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -148,8 +148,8 @@
 
 .about-ticket strong {
   max-width: 11ch;
-  color: var(--heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1.55rem, 3vw, 2.2rem);
   line-height: 1.05;
 }
@@ -166,14 +166,14 @@
   align-items: center;
   padding: 0.38rem 0.62rem;
   border-radius: 999px;
-  color: var(--text);
-  background: color-mix(in srgb, var(--bg-card) 78%, transparent);
+  color: var(--v2-text);
+  background: color-mix(in srgb, var(--v2-surface) 78%, transparent);
   font-size: 0.78rem;
   font-weight: 700;
 }
 
 .about-ticket__meta i {
-  color: var(--c-sky);
+  color: var(--v2-cat-sky);
 }
 
 .about-ride__pin {
@@ -183,32 +183,32 @@
   width: 3rem;
   height: 3rem;
   place-items: center;
-  border: 1px solid var(--border-2);
-  border-radius: var(--app-radius-md);
-  color: var(--heading);
-  background: var(--bg-card);
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-text);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
   font-size: 1.2rem;
 }
 
 .about-ride__pin--map {
   top: 8%;
   right: 12%;
-  color: var(--c-lime);
+  color: var(--v2-cat-lime);
   transform: rotate(8deg);
 }
 
 .about-ride__pin--star {
   bottom: 8%;
   left: 10%;
-  color: var(--c-gold);
+  color: var(--v2-cat-gold);
   transform: rotate(-10deg);
 }
 
 .about-ride__pin--camera {
   right: 2%;
   bottom: 22%;
-  color: var(--c-rose);
+  color: var(--v2-cat-rose);
   transform: rotate(11deg);
 }
 
@@ -216,8 +216,8 @@
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  border-top: 1px solid var(--v2-line);
+  border-bottom: 1px solid var(--v2-line);
 }
 
 .about-highlights span {
@@ -227,19 +227,19 @@
   justify-content: center;
   min-width: 0;
   padding: 0.95rem 1rem;
-  color: var(--text);
+  color: var(--v2-text);
   font-size: 0.84rem;
   font-weight: 750;
   text-align: center;
 }
 
 .about-highlights span + span {
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--v2-line);
 }
 
 .about-highlights i {
   flex: 0 0 auto;
-  color: var(--c-orange);
+  color: var(--v2-cat-orange);
 }
 
 .about-journey {
@@ -257,8 +257,8 @@
 .about-final-cta h2 {
   max-width: 15ch;
   margin: 0;
-  color: var(--heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(2rem, 4.5vw, 3.1rem);
   line-height: 1.04;
 }
@@ -270,11 +270,11 @@
 }
 
 .about-step-card {
-  --about-step-color: var(--c-orange);
+  --about-step-color: var(--v2-cat-orange);
   display: grid;
   gap: 0.75rem;
   min-width: 0;
-  border-color: color-mix(in srgb, var(--about-step-color) 30%, var(--border));
+  border-color: color-mix(in srgb, var(--about-step-color) 30%, var(--v2-line));
   transition: transform 180ms ease, border-color 180ms ease;
 }
 
@@ -291,21 +291,21 @@
 }
 
 .about-step-card:hover {
-  border-color: color-mix(in srgb, var(--about-step-color) 62%, var(--border));
+  border-color: color-mix(in srgb, var(--about-step-color) 62%, var(--v2-line));
   transform: translateY(-0.25rem) rotate(0deg);
 }
 
 .about-step-card--sky {
-  --about-step-color: var(--c-sky);
+  --about-step-color: var(--v2-cat-sky);
 }
 
 .about-step-card--lime {
-  --about-step-color: var(--c-lime);
+  --about-step-color: var(--v2-cat-lime);
 }
 
 .about-step-card__number {
-  color: color-mix(in srgb, var(--about-step-color) 72%, var(--text));
-  font-family: var(--font-display);
+  color: color-mix(in srgb, var(--about-step-color) 72%, var(--v2-text));
+  font-family: var(--v2-font-display);
   font-size: 1.25rem;
   letter-spacing: 0.08em;
 }
@@ -315,7 +315,7 @@
   width: 2.8rem;
   height: 2.8rem;
   place-items: center;
-  border-radius: var(--app-radius-md);
+  border-radius: var(--v2-radius-md);
   color: var(--about-step-color);
   background: color-mix(in srgb, var(--about-step-color) 12%, transparent);
   font-size: 1.25rem;
@@ -323,15 +323,15 @@
 
 .about-step-card h3 {
   margin: 0;
-  color: var(--heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: 1.25rem;
   line-height: 1.15;
 }
 
 .about-step-card p {
   margin: 0;
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.65;
 }
 
@@ -351,7 +351,7 @@
   width: 16rem;
   height: 16rem;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--c-sky) 8%, transparent);
+  background: color-mix(in srgb, var(--v2-cat-sky) 8%, transparent);
   pointer-events: none;
 }
 
@@ -368,9 +368,9 @@
   gap: 0.8rem;
   align-items: center;
   padding: 0.9rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--bg-card) 72%, transparent);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-surface) 72%, transparent);
 }
 
 .about-compass__points i {
@@ -379,8 +379,8 @@
   height: 2.5rem;
   place-items: center;
   border-radius: 50%;
-  color: var(--c-orange);
-  background: color-mix(in srgb, var(--c-orange) 10%, transparent);
+  color: var(--v2-cat-orange);
+  background: color-mix(in srgb, var(--v2-cat-orange) 10%, transparent);
 }
 
 .about-compass__points div {
@@ -389,12 +389,12 @@
 }
 
 .about-compass__points strong {
-  color: var(--text);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
 }
 
 .about-compass__points span {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.5;
 }
 
@@ -410,7 +410,7 @@
   bottom: -7rem;
   width: 18rem;
   height: 18rem;
-  border: 2rem solid color-mix(in srgb, var(--c-orange) 8%, transparent);
+  border: 2rem solid color-mix(in srgb, var(--v2-cat-orange) 8%, transparent);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -456,7 +456,7 @@
   }
 
   .about-highlights span + span {
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--v2-line);
     border-left: 0;
   }
 }

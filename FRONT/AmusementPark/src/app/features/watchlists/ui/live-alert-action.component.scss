@@ -34,13 +34,13 @@
   align-items: center;
   gap: 0.45rem;
   padding: 0.45rem;
-  border: 1px solid color-mix(in srgb, var(--c-lime) 30%, var(--app-border));
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--c-lime) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--v2-cat-lime) 30%, var(--v2-line));
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-cat-lime) 7%, transparent);
 }
 
 .live-alert__active-item time {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.8rem;
   overflow-wrap: anywhere;
 }
@@ -53,7 +53,7 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   cursor: pointer;
 }
 
@@ -74,8 +74,8 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--c-sky) 15%, transparent);
-  color: var(--c-sky);
+  background: color-mix(in srgb, var(--v2-cat-sky) 15%, transparent);
+  color: var(--v2-cat-sky);
 }
 
 .live-alert h3,
@@ -87,7 +87,7 @@
 .live-alert__heading p,
 .live-alert__proof,
 .live-alert__timing {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.4;
 }
 
@@ -100,9 +100,9 @@
 .live-alert__types button,
 .live-alert__duration button {
   min-width: 0;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-lg);
-  background: var(--app-surface-2);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
   color: inherit;
   font: inherit;
   cursor: pointer;
@@ -123,8 +123,8 @@
 
 .live-alert__types .live-alert__type--selected,
 .live-alert__duration .live-alert__duration--selected {
-  border-color: var(--c-sky);
-  background: color-mix(in srgb, var(--c-sky) 13%, var(--app-surface-2));
+  border-color: var(--v2-cat-sky);
+  background: color-mix(in srgb, var(--v2-cat-sky) 13%, var(--v2-surface-2));
 }
 
 .live-alert__threshold {
@@ -143,9 +143,9 @@
   width: 8rem;
   max-width: 100%;
   padding: 0.65rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface-2);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
   color: inherit;
   font: inherit;
 }
@@ -173,7 +173,7 @@
 }
 
 .live-alert__error {
-  color: var(--c-rose);
+  color: var(--v2-cat-rose);
 }
 
 @media (max-width: 30rem) {

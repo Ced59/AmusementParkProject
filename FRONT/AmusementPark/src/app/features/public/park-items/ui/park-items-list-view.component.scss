@@ -23,8 +23,8 @@
 .results-workbench__header h1 {
   margin: 0.8rem 0 0;
   max-width: 100%;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1.7rem, 4vw, 2.55rem);
   line-height: 1.05;
   letter-spacing: 0;
@@ -33,7 +33,7 @@
 
 .results-workbench__header p {
   margin: 0.45rem 0 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .results-workbench__back {
@@ -51,8 +51,8 @@
 :host ::ng-deep .results-workbench .app-search-panel {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-md);
-  background: var(--app-surface-2);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
 }
 
 :host ::ng-deep .results-workbench .app-search-panel::before {
@@ -60,7 +60,7 @@
   position: absolute;
   inset: 0 0 auto;
   height: 3px;
-  background: var(--app-primary);
+  background: var(--v2-coral);
 }
 
 .items-map-panel {
@@ -76,7 +76,7 @@
 :host ::ng-deep .items-map-panel__slot .leaflet-map-container {
   height: clamp(21rem, 36vw, 30rem);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--v2-radius-md);
   box-shadow: none;
 }
 
@@ -86,9 +86,9 @@
   min-height: 2.1rem;
   padding: 0.35rem 0.82rem;
   border: 1px solid rgba(255, 210, 140, 0.14);
-  border-radius: var(--radius-sm);
-  background: var(--app-field);
-  color: var(--app-text-muted);
+  border-radius: var(--v2-radius-sm);
+  background: var(--v2-surface-2);
+  color: var(--v2-text-muted);
   font-size: 0.74rem;
   font-weight: 900;
   line-height: 1.1;
@@ -99,9 +99,9 @@
 
 .items-map-panel__chip:hover,
 .items-map-panel__chip--active {
-  border-color: color-mix(in srgb, var(--app-primary) 44%, var(--app-border));
-  background: color-mix(in srgb, var(--app-primary) 16%, transparent);
-  color: var(--app-heading);
+  border-color: color-mix(in srgb, var(--v2-coral) 44%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-coral) 16%, transparent);
+  color: var(--v2-text);
 }
 
 .items-grid {
@@ -110,7 +110,7 @@
 }
 
 :host ::ng-deep .items-grid .ui-item-card {
-  border-radius: var(--radius-md);
+  border-radius: var(--v2-radius-md);
 }
 
 :host ::ng-deep .items-grid .ui-item-card__visual {
@@ -134,7 +134,7 @@
   z-index: 1;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: var(--radius-sm);
+  border-radius: var(--v2-radius-sm);
   font-size: 1.08rem;
 }
 
@@ -156,7 +156,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(21, 26, 23, 0.42);
+  background: color-mix(in srgb, var(--v2-night) 42%, transparent);
 }
 
 :host ::ng-deep .items-grid .ui-item-card__visual--photo .ui-item-card__icon {

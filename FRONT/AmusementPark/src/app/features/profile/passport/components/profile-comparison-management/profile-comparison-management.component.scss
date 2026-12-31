@@ -25,7 +25,7 @@ p {
 }
 .comparison-management__heading p,
 .comparison-management__state {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 .comparison-management__list {
   display: grid;
@@ -36,9 +36,9 @@ p {
   display: grid;
   gap: 0.8rem;
   padding: 1rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-md);
-  background: var(--app-surface);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
 }
 .comparison-management__identity {
   display: grid;
@@ -52,11 +52,11 @@ p {
   width: 2.6rem;
   height: 2.6rem;
   border-radius: 50%;
-  color: var(--c-sky);
-  background: color-mix(in srgb, var(--c-sky) 10%, transparent);
+  color: var(--v2-cat-sky);
+  background: color-mix(in srgb, var(--v2-cat-sky) 10%, transparent);
 }
 .comparison-management__identity span {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.75rem;
   text-transform: uppercase;
 }
@@ -71,7 +71,7 @@ p {
 .comparison-management li {
   padding: 0.35rem 0.55rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--c-lime) 8%, transparent);
+  background: color-mix(in srgb, var(--v2-cat-lime) 8%, transparent);
   font-size: 0.78rem;
   overflow-wrap: anywhere;
 }
@@ -89,14 +89,14 @@ p {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
   padding: 0.8rem;
-  border-radius: var(--app-radius-md);
-  background: color-mix(in srgb, var(--app-danger, #ff4f87) 8%, transparent);
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-cat-rose-ink, #ff4f87) 8%, transparent);
 }
 .comparison-management__confirm p {
   grid-column: 1 / -1;
 }
 .comparison-management__error {
-  color: var(--app-danger);
+  color: var(--v2-cat-rose-ink);
 }
 @media (max-width: 420px) {
   .comparison-management__actions,

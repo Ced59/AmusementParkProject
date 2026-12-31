@@ -10,7 +10,7 @@ export const completedIconAliases = {
   'pi-chart-pie': ['ChartPie'], 'pi-check-square': ['SquareCheck'], 'pi-pause-circle': ['CirclePause'],
   'pi-sort-amount-up': ['ArrowUpWideNarrow'], 'pi-question-circle': ['CircleQuestionMark'],
   'pi-comments': ['MessagesSquare'], 'pi-comment': ['MessageCircle'], 'pi-minus': ['Minus'],
-  'pi-question': ['CircleQuestionMark'], 'pi-wifi': ['Wifi'], 'pi-wallet': ['Wallet'],
+  'pi-question': ['CircleQuestionMark'], 'pi-wifi': ['Wifi'], 'pi-rss': ['Rss'], 'pi-wallet': ['Wallet'],
   'pi-lightbulb': ['Lightbulb'], 'pi-stop': ['Square', true], 'pi-equals': ['Equal'],
   'pi-crosshairs': ['Crosshair'], 'pi-file-pdf': ['FileText'], 'pi-passport': ['BookUser'],
   'pi-quote-left': ['Quote'], 'pi-trophy': ['Trophy'], 'pi-stop-circle': ['CircleStop'],
@@ -63,7 +63,7 @@ export function completedIconStyles(packageSource) {
     return `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="${filled ? 'black' : 'none'}" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${nodes}</svg>`;
   };
   return Object.entries(completedIconAliases).sort(([left], [right]) => left.localeCompare(right))
-    .map(([alias, [name, filled]]) => `.pi.${alias} {\n  --app-icon-mask: url("data:image/svg+xml,${encodeIconSvg(svg(name, filled))}");\n}`).join('\n\n') + '\n';
+    .map(([alias, [name, filled]]) => `.pi.${alias} {\n  --icon-mask: url("data:image/svg+xml,${encodeIconSvg(svg(name, filled))}");\n}`).join('\n\n') + '\n';
 }
 
 export function missingIconAliases(documents, compatibilityStyles) {

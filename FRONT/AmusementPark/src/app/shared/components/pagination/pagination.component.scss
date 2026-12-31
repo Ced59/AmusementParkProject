@@ -3,7 +3,7 @@
 }
 
 :host ::ng-deep .app-pagination .p-paginator {
-  border-radius: var(--radius-lg);
+  border-radius: var(--v2-radius-lg);
   flex-wrap: wrap;
   gap: 0.25rem;
 }

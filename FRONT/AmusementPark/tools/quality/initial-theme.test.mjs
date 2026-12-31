@@ -61,16 +61,19 @@ test('critical font preloads resolve to bundled fonts without duplicate credenti
 
 test('SSR critical CSS retains both palettes before the browser selects its theme', async () => {
   const themeDirectory = resolve(import.meta.dirname, '../../src/styles');
+  const designV2 = readFileSync(resolve(themeDirectory, '_design-v2.scss'), 'utf8');
+  const foundations = designV2.slice(0, designV2.indexOf('// --- Primitives'));
   const css = compileString(
+    foundations + '\n' +
     readFileSync(resolve(themeDirectory, '_theme-dark.scss'), 'utf8') + '\n' +
     readFileSync(resolve(themeDirectory, '_theme-light.scss'), 'utf8'),
     { style: 'compressed' }
   ).css;
   const critical = await new Beasties({ logLevel: 'silent' }).process(
-    `<html><head><style>${css}</style></head><body class="dark-mode"><app-root></app-root></body></html>`
+    `<html><head><style>${css}</style></head><body class="design-v2 light-mode"><app-root></app-root></body></html>`
   );
-  assert.match(critical, /body:not\(\.dark-mode\)/);
-  assert.match(critical, /--bg:\s*#f7f6f0/);
-  assert.match(critical, /body\.dark-mode/);
-  assert.match(critical, /--bg:\s*#151a17/);
+  assert.match(critical, /body\.design-v2\.light-mode/);
+  assert.match(critical, /--v2-bg:\s*#fdf6e9/);
+  assert.match(critical, /body\.design-v2/);
+  assert.match(critical, /--v2-bg:\s*#0e1a33/);
 });

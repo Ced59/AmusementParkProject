@@ -30,7 +30,7 @@
 .passport-section-heading p,
 .passport-success p {
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -42,10 +42,10 @@
   gap: 0.6rem;
   margin: 0;
   padding: 0.75rem 0.85rem;
-  border: 1px solid color-mix(in srgb, var(--app-primary) 25%, var(--app-border));
-  border-radius: var(--app-radius-md);
-  background: color-mix(in srgb, var(--app-primary) 7%, var(--app-surface-2));
-  color: var(--app-text-muted);
+  border: 1px solid color-mix(in srgb, var(--v2-coral) 25%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-coral) 7%, var(--v2-surface-2));
+  color: var(--v2-text-muted);
   font-size: 0.9rem;
   line-height: 1.45;
 }
@@ -53,15 +53,15 @@
 .passport-private-note i {
   flex: 0 0 auto;
   margin-top: 0.15rem;
-  color: var(--app-primary);
+  color: var(--v2-coral);
 }
 
 .passport-form-section {
   gap: 0.85rem;
   padding: 1rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-lg);
-  background: color-mix(in srgb, var(--app-surface-2) 75%, transparent);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-surface-2) 75%, transparent);
 }
 
 .passport-section-heading {
@@ -78,15 +78,15 @@
   height: 2rem;
   place-items: center;
   border-radius: 999px;
-  background: var(--app-primary);
-  color: var(--app-on-accent);
+  background: var(--v2-coral);
+  color: var(--v2-on-accent);
   font-weight: 900;
 }
 
 .passport-section-heading h2,
 .passport-success h2 {
   margin: 0;
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: 1rem;
 }
 
@@ -102,12 +102,12 @@
   align-items: center;
   min-width: 0;
   padding: 0.8rem;
-  border-radius: var(--app-radius-md);
-  background: var(--app-surface);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
 }
 
 .passport-selected-park i {
-  color: var(--app-primary);
+  color: var(--v2-coral);
 }
 
 .passport-selected-park strong {
@@ -118,7 +118,7 @@
 .passport-selected-park button {
   border: 0;
   background: transparent;
-  color: var(--app-primary);
+  color: var(--v2-coral);
   font-weight: 800;
   cursor: pointer;
 }
@@ -139,17 +139,17 @@
   min-width: 0;
   min-height: 3rem;
   padding: 0.7rem 0.8rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-md);
-  background: var(--app-surface);
-  color: var(--app-text);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+  color: var(--v2-text);
   text-align: left;
   cursor: pointer;
 }
 
 .passport-park-results button:hover,
 .passport-park-results button:focus-visible {
-  border-color: var(--app-primary);
+  border-color: var(--v2-coral);
 }
 
 .passport-park-results button > span {
@@ -166,7 +166,7 @@
 .passport-park-results small,
 .passport-search-status,
 .passport-field-hint {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .passport-search-status,
@@ -190,7 +190,7 @@
 
 .passport-precision legend {
   margin-bottom: 0.45rem;
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: 0.8rem;
   font-weight: 800;
   letter-spacing: 0.05em;
@@ -207,19 +207,19 @@
   min-width: 0;
   min-height: 2.75rem;
   padding: 0.6rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-sm);
-  background: var(--app-surface);
-  color: var(--app-text);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-sm);
+  background: var(--v2-surface);
+  color: var(--v2-text);
   font-weight: 750;
   overflow-wrap: anywhere;
   cursor: pointer;
 }
 
 .passport-precision button[aria-pressed='true'] {
-  border-color: var(--app-primary);
-  background: color-mix(in srgb, var(--app-primary) 14%, var(--app-surface));
-  color: var(--app-primary);
+  border-color: var(--v2-coral);
+  background: color-mix(in srgb, var(--v2-coral) 14%, var(--v2-surface));
+  color: var(--v2-coral);
 }
 
 .passport-date-fields {
@@ -242,7 +242,7 @@
   width: 1.15rem;
   height: 1.15rem;
   margin-top: 0.15rem;
-  accent-color: var(--app-primary);
+  accent-color: var(--v2-coral);
 }
 
 .passport-check span {
@@ -252,19 +252,19 @@
 }
 
 .passport-check small {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.4;
 }
 
 .passport-optional-details {
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-lg);
-  background: var(--app-surface-2);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface-2);
 }
 
 .passport-optional-details summary {
   padding: 0.9rem 1rem;
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-weight: 850;
   cursor: pointer;
   overflow-wrap: anywhere;
@@ -281,16 +281,16 @@
   min-height: 6rem;
   resize: vertical;
   padding: 0.8rem 0.95rem;
-  border: 1px solid color-mix(in srgb, var(--app-primary) 20%, var(--app-border-strong));
-  border-radius: var(--radius-lg);
-  background: var(--app-surface);
-  color: var(--app-text);
+  border: 1px solid color-mix(in srgb, var(--v2-coral) 20%, var(--v2-line));
+  border-radius: var(--v2-radius-lg);
+  background: var(--v2-surface);
+  color: var(--v2-text);
   font: inherit;
 }
 
 .passport-form-error,
 .passport-inline-error {
-  color: var(--app-danger, #dc2626);
+  color: var(--v2-cat-rose-ink, #dc2626);
 }
 
 .passport-form-error {
@@ -300,8 +300,8 @@
   align-items: flex-start;
   margin: 0;
   padding: 0.8rem;
-  border: 1px solid color-mix(in srgb, var(--app-danger, #dc2626) 35%, var(--app-border));
-  border-radius: var(--app-radius-md);
+  border: 1px solid color-mix(in srgb, var(--v2-cat-rose-ink, #dc2626) 35%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
   overflow-wrap: anywhere;
 }
 
@@ -316,7 +316,7 @@
   min-width: 0;
   padding-top: 0.85rem;
   padding-bottom: max(0.15rem, env(safe-area-inset-bottom));
-  background: var(--app-surface);
+  background: var(--v2-surface);
 }
 
 .passport-success {
@@ -331,8 +331,8 @@
   height: 3.5rem;
   place-items: center;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--app-success, #16a34a) 16%, var(--app-surface));
-  color: var(--app-success, #16a34a);
+  background: color-mix(in srgb, var(--v2-success-ink, #16a34a) 16%, var(--v2-surface));
+  color: var(--v2-success-ink, #16a34a);
   font-size: 1.5rem;
 }
 
@@ -346,7 +346,7 @@
     width: 100% !important;
     max-width: 100vw !important;
     max-height: calc(100dvh - env(safe-area-inset-top));
-    border-radius: var(--app-radius-lg) var(--app-radius-lg) 0 0;
+    border-radius: var(--v2-radius-lg) var(--v2-radius-lg) 0 0;
   }
 
   :host ::ng-deep .passport-visit-dialog .p-dialog-header {

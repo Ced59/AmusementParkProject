@@ -26,41 +26,41 @@
 }
 
 .passport-table h2 {
-  color: var(--app-heading);
+  color: var(--v2-text);
 }
 
 .passport-table header p,
 .passport-table__empty {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.5;
 }
 
 .passport-table__viewport {
   overflow-x: auto;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-lg);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
 }
 
 table {
   width: 100%;
   min-width: 42rem;
   border-collapse: collapse;
-  background: color-mix(in srgb, var(--app-surface-2) 82%, transparent);
+  background: color-mix(in srgb, var(--v2-surface-2) 82%, transparent);
 }
 
 th,
 td {
   padding: 0.78rem;
-  border-bottom: 1px solid var(--app-border);
-  color: var(--app-text);
+  border-bottom: 1px solid var(--v2-line);
+  color: var(--v2-text);
   text-align: left;
   vertical-align: middle;
   overflow-wrap: anywhere;
 }
 
 th {
-  background: color-mix(in srgb, var(--app-primary) 8%, var(--app-surface));
-  color: var(--app-heading);
+  background: color-mix(in srgb, var(--v2-coral) 8%, var(--v2-surface));
+  color: var(--v2-text);
   font-size: 0.78rem;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -121,9 +121,9 @@ tbody tr:last-child td {
 
   tr {
     padding: 0.35rem 0.75rem;
-    border: 1px solid var(--app-border);
-    border-radius: var(--app-radius-lg);
-    background: color-mix(in srgb, var(--app-surface-2) 82%, transparent);
+    border: 1px solid var(--v2-line);
+    border-radius: var(--v2-radius-lg);
+    background: color-mix(in srgb, var(--v2-surface-2) 82%, transparent);
   }
 
   td {
@@ -134,7 +134,7 @@ tbody tr:last-child td {
   }
 
   td::before {
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     font-size: 0.75rem;
     font-weight: 800;
     letter-spacing: 0.03em;

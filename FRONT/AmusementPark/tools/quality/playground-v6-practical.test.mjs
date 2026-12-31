@@ -48,7 +48,7 @@ test('practical browser recipe exercises actual dates, month controls, lazy hist
 });
 
 test('the today badge uses the per-theme gold foreground rather than a fixed dark label', () => {
-  assert.match(practicalStyles, /\.park-opening-hours-cell__today\s*\{[^}]*color:\s*var\(--app-on-gold\)/);
+  assert.match(practicalStyles, /\.park-opening-hours-cell__today\s*\{[^}]*color:\s*var\(--v2-on-cat\)/);
 });
 
 test('calendar labels reflow inside fixed grid tracks without shrinking the today label on mobile', () => {
@@ -109,7 +109,7 @@ test('practical pages share the full editorial shell without nested responsive g
 
 test('pricing breadcrumbs, kickers and audience chips use semantic text accents', () => {
   for (const selector of ['park-pricing-breadcrumb a', 'park-pricing-hero__kicker', 'park-price-card__audience', 'park-price-card__buy', 'park-weather-board__legend-item--max']) {
-    assert.match(practicalStyles, new RegExp(`\\.${selector}\\s*\\{[^}]*color:\\s*var\\(--app-primary-strong\\)`));
+    assert.match(practicalStyles, new RegExp(`\\.${selector}\\s*\\{[^}]*color:\\s*var\\(--v2-coral-strong\\)`));
   }
   assert.match(practicalStyles, /\.park-weather-board__legend-item--max::before\s*\{[^}]*background:\s*var\(--weather-max\)/);
 });
@@ -195,11 +195,11 @@ test('nearby and live panels preserve distance, refresh, offline, filters, forec
 });
 
 test('practical data surfaces use flat Playground panels without decorative gradients', () => {
-  assert.match(practicalStyles, /\.park-weather-card[\s\S]*?background:\s*var\(--app-surface/);
-  assert.match(practicalStyles, /\.park-opening-hours-card[\s\S]*?background:\s*var\(--app-surface/);
+  assert.match(practicalStyles, /\.park-weather-card[\s\S]*?background:\s*var\(--v2-surface/);
+  assert.match(practicalStyles, /\.park-opening-hours-card[\s\S]*?background:\s*var\(--v2-surface/);
   assert.match(practicalStyles, /\.park-pricing-hero\s*\{[^}]*@include m\.public-editorial-header/);
-  assert.match(read('src/styles/_mixins.scss'), /@mixin public-editorial-header\s*\{[^}]*border-top:\s*4px solid var\(--app-primary\)/);
-  assert.match(practicalStyles, /\.live-panel[\s\S]*?border-top:\s*4px solid var\(--app-accent-cyan\)/);
+  assert.match(read('src/styles/_mixins.scss'), /@mixin public-editorial-header\s*\{[^}]*border-top:\s*4px solid var\(--v2-coral\)/);
+  assert.match(practicalStyles, /\.live-panel[\s\S]*?border-top:\s*4px solid var\(--v2-cat-sky-ink\)/);
   assert.doesNotMatch(practicalStyles, /(?:linear|radial|conic|repeating-linear)-gradient\(/);
   assert.doesNotMatch(practicalStyles, /mask-image\s*:/);
 });

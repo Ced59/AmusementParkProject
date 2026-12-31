@@ -14,41 +14,41 @@
   align-items: center;
   gap: 0.85rem;
   padding: 1rem;
-  border-radius: var(--app-radius-md);
-  border: 1px solid var(--app-border);
-  background: var(--app-surface);
+  border-radius: var(--v2-radius-md);
+  border: 1px solid var(--v2-line);
+  background: var(--v2-surface);
   text-decoration: none;
   color: inherit;
   box-shadow: none;
-  transition: border-color var(--app-transition-base), background-color var(--app-transition-base);
+  transition: border-color var(--transition), background-color var(--transition);
 }
 
 .summary-card:hover {
-  border-color: var(--app-border-strong);
-  background: var(--app-surface-2);
+  border-color: var(--v2-line);
+  background: var(--v2-surface-2);
 }
 
 .summary-card:nth-child(3n + 1) {
-  border-left: 4px solid var(--app-primary);
+  border-left: 4px solid var(--v2-coral);
 }
 
 .summary-card:nth-child(3n + 2) {
-  border-left: 4px solid var(--app-accent-cyan);
+  border-left: 4px solid var(--v2-cat-sky-ink);
 }
 
 .summary-card:nth-child(3n + 3) {
-  border-left: 4px solid var(--app-accent-gold);
+  border-left: 4px solid var(--v2-cat-gold-ink);
 }
 
 .summary-card__icon {
   width: 3rem;
   height: 3rem;
-  border-radius: var(--app-radius-sm);
+  border-radius: var(--v2-radius-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: color-mix(in srgb, var(--app-primary-soft) 85%, transparent);
-  color: var(--app-primary);
+  background: color-mix(in srgb, var(--v2-coral-soft) 85%, transparent);
+  color: var(--v2-coral);
   flex-shrink: 0;
 }
 
@@ -61,7 +61,7 @@
 
 .summary-card__label {
   font-size: 0.8rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -70,13 +70,13 @@
 .summary-card__count {
   font-size: 1.55rem;
   line-height: 1;
-  color: var(--app-heading);
+  color: var(--v2-text);
   letter-spacing: 0;
 }
 
 .summary-card__arrow {
   margin-left: auto;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 @media (min-width: 768px) {

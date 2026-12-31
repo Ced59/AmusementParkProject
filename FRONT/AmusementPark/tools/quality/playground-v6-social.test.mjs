@@ -29,14 +29,14 @@ const parkSubpageHeroStyles = read('src/app/features/public/parks/ui/park-subpag
 
 test('small rating links and evidence actions use readable semantic colors', () => {
   for (const selector of ['rankings-hero__note a', 'rankings-evidence-summary__meta a', 'rankings-filters__button--active']) {
-    assert.match(rankingsStyles, new RegExp(`\\.${selector}\\s*\\{[^}]*color:\\s*var\\(--app-primary-strong\\)`));
+    assert.match(rankingsStyles, new RegExp(`\\.${selector}\\s*\\{[^}]*color:\\s*var\\(--v2-coral-strong\\)`));
   }
-  assert.match(methodologyStyles, /\.methodology-history a\s*\{[^}]*color:\s*var\(--app-primary-strong\)/);
+  assert.match(methodologyStyles, /\.methodology-history a\s*\{[^}]*color:\s*var\(--v2-coral-strong\)/);
   for (const selector of ['rating-stars__methodology', 'rating-stars__clear']) {
-    assert.match(ratingStarsStyles, new RegExp(`\\.${selector}\\s*\\{[^}]*color:\\s*var\\(--app-primary-strong\\)`));
+    assert.match(ratingStarsStyles, new RegExp(`\\.${selector}\\s*\\{[^}]*color:\\s*var\\(--v2-coral-strong\\)`));
   }
-  assert.match(ratingEvidenceStyles, /\.rating-evidence__action\s*\{[^}]*color:\s*var\(--app-primary-strong\)/);
-  assert.match(ratingEvidenceStyles, /\.rating-evidence__badge--provisional\s*\{[^}]*--evidence-tone:\s*var\(--app-warning\)/);
+  assert.match(ratingEvidenceStyles, /\.rating-evidence__action\s*\{[^}]*color:\s*var\(--v2-coral-strong\)/);
+  assert.match(ratingEvidenceStyles, /\.rating-evidence__badge--provisional\s*\{[^}]*--evidence-tone:\s*var\(--v2-warning-ink\)/);
 });
 
 test('rankings preserve filters, searches, methodology evidence and incremental loading', () => {
@@ -147,12 +147,12 @@ test('social surfaces use flat Playground panels without decorative gradients', 
     ratingInputStyles,
   ].join('\n');
 
-  assert.match(rankingsStyles, /\.rankings-hero[\s\S]*?border-top:\s*4px solid var\(--app-primary\)/);
+  assert.match(rankingsStyles, /\.rankings-hero[\s\S]*?border-top:\s*4px solid var\(--v2-coral\)/);
   assert.ok(commentsTemplate.includes('<app-park-subpage-hero'), 'comments hero must use the shared park subpage hero');
-  assert.match(parkSubpageHeroStyles, /\.park-subpage-hero-banner\s*\{[\s\S]*?border-top:\s*4px solid var\(--c-orange\)/);
-  assert.match(collectionsStyles, /\.collections-page__hero[\s\S]*?border-top:\s*4px solid var\(--c-rose\)/);
-  assert.match(notificationsStyles, /\.notifications-page__hero[\s\S]*?border-top:\s*4px solid var\(--c-sky\)/);
-  assert.match(shareStyles, /\.public-share-panel[\s\S]*?border-top:\s*4px solid var\(--app-accent-cyan\)/);
+  assert.match(parkSubpageHeroStyles, /\.park-subpage-hero-banner\s*\{[\s\S]*?border-top:\s*4px solid var\(--v2-cat-orange\)/);
+  assert.match(collectionsStyles, /\.collections-page__hero[\s\S]*?border-top:\s*4px solid var\(--v2-cat-rose\)/);
+  assert.match(notificationsStyles, /\.notifications-page__hero[\s\S]*?border-top:\s*4px solid var\(--v2-cat-sky\)/);
+  assert.match(shareStyles, /\.public-share-panel[\s\S]*?border-top:\s*4px solid var\(--v2-cat-sky-ink\)/);
   assert.doesNotMatch(styles, /(?:linear|radial|conic|repeating-linear)-gradient\(/);
   assert.doesNotMatch(styles, /backdrop-filter\s*:/);
 });

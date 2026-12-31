@@ -10,14 +10,14 @@
 .privacy-hero {
   display: grid;
   gap: 1rem;
-  border-top: 4px solid var(--app-primary);
+  border-top: 4px solid var(--v2-coral);
 }
 
 .privacy-hero__title {
   max-width: 24ch;
   margin: 0;
-  color: var(--app-heading);
-  font-family: var(--font-display);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1.75rem, 4.5vw, 3.6rem);
   line-height: 1.06;
   letter-spacing: 0.03em;
@@ -28,7 +28,7 @@
 .privacy-hero__lead {
   max-width: 78ch;
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: clamp(1rem, 1.4vw, 1.12rem);
   line-height: 1.75;
 }
@@ -57,8 +57,8 @@
 
 .privacy-consent h2 {
   margin: 0;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1.35rem, 3vw, 2rem);
 }
 
@@ -66,7 +66,7 @@
 .privacy-card p,
 .privacy-update p {
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.7;
 }
 
@@ -78,7 +78,7 @@
 }
 
 .privacy-consent__status strong {
-  color: var(--app-heading);
+  color: var(--v2-text);
 }
 
 .privacy-consent__actions {
@@ -119,16 +119,16 @@
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  border-radius: var(--radius-md);
+  border-radius: var(--v2-radius-md);
   color: #000000;
-  background: var(--c-orange);
-  box-shadow: var(--shadow-soft-orange);
+  background: var(--v2-cat-orange);
+  box-shadow: none;
 }
 
 .privacy-card h2 {
   margin: 0;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: 1.14rem;
 }
 

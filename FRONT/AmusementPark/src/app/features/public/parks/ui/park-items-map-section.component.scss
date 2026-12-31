@@ -2,9 +2,9 @@
   display: grid;
   gap: 1rem;
   padding: clamp(1.2rem, 3vw, 1.5rem);
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
   box-shadow: none;
 }
 
@@ -23,7 +23,7 @@
 
 .park-items-map__heading h2 {
   margin: 0;
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: clamp(1.45rem, 2.5vw, 2rem);
   letter-spacing: 0;
 }
@@ -31,7 +31,7 @@
 .park-items-map__heading p {
   max-width: 70ch;
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.65;
 }
 
@@ -47,13 +47,13 @@
 
 .park-items-map__zone-filter strong {
   margin-left: 0.15rem;
-  color: var(--app-heading);
+  color: var(--v2-text);
 }
 
 .park-items-map__zone-filter--active {
-  color: var(--app-primary);
-  border-color: color-mix(in srgb, var(--app-primary) 36%, transparent);
-  background: color-mix(in srgb, var(--app-primary-soft) 64%, transparent);
+  color: var(--v2-coral);
+  border-color: color-mix(in srgb, var(--v2-coral) 36%, transparent);
+  background: color-mix(in srgb, var(--v2-coral-soft) 64%, transparent);
 }
 
 .park-items-map__body {
@@ -71,13 +71,13 @@
   flex-direction: column;
   gap: 0.55rem;
   padding: 0.9rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface-2);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
 }
 
 .park-items-map__categories-title {
-  color: var(--app-text-faint);
+  color: var(--v2-text-muted);
   font-size: 0.72rem;
   font-weight: 900;
   letter-spacing: 0.09em;
@@ -91,21 +91,21 @@
   align-items: center;
   width: 100%;
   padding: 0.72rem 0.8rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--app-surface) 82%, transparent);
-  color: var(--app-text-muted);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-sm);
+  background: color-mix(in srgb, var(--v2-surface) 82%, transparent);
+  color: var(--v2-text-muted);
   font-size: 0.82rem;
   font-weight: 850;
   text-align: left;
-  transition: color var(--app-transition-base), border-color var(--app-transition-base), background-color var(--app-transition-base);
+  transition: color var(--transition), border-color var(--transition), background-color var(--transition);
 }
 
 .park-items-map__category-button:hover,
 .park-items-map__category-button--active {
-  color: var(--app-heading);
-  border-color: color-mix(in srgb, var(--app-accent-cyan) 34%, transparent);
-  background: color-mix(in srgb, var(--app-accent-cyan) 9%, var(--app-surface));
+  color: var(--v2-text);
+  border-color: color-mix(in srgb, var(--v2-cat-sky-ink) 34%, transparent);
+  background: color-mix(in srgb, var(--v2-cat-sky-ink) 9%, var(--v2-surface));
 }
 
 .park-items-map__category-icon {
@@ -113,22 +113,22 @@
   height: 2.1rem;
   display: inline-grid;
   place-items: center;
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--app-accent-cyan) 12%, transparent);
-  color: var(--app-accent-cyan);
+  border-radius: var(--v2-radius-sm);
+  background: color-mix(in srgb, var(--v2-cat-sky-ink) 12%, transparent);
+  color: var(--v2-cat-sky-ink);
 }
 
 .park-items-map__category-button strong {
-  color: var(--app-heading);
+  color: var(--v2-text);
 }
 
 :host ::ng-deep .park-items-map__slot .leaflet-map-container {
   height: 28rem;
-  border-radius: var(--radius-md);
+  border-radius: var(--v2-radius-md);
 }
 
 :host ::ng-deep .leaflet-popup-content .leaflet-map-popup__lines span:first-child {
-  color: var(--app-primary-strong);
+  color: var(--v2-coral-strong);
   font-weight: 700;
 }
 
