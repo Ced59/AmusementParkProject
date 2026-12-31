@@ -24,8 +24,8 @@
 .admin-seo-settings,
 .admin-seo-history,
 .admin-seo-generation-result {
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
   background: rgba(255, 210, 140, 0.035);
 }
 
@@ -36,7 +36,7 @@
 
   span,
   small {
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     font-size: 0.78rem;
     font-weight: 800;
     text-transform: uppercase;
@@ -44,8 +44,8 @@
   }
 
   strong {
-    color: var(--app-heading);
-    font-family: var(--font-heading);
+    color: var(--v2-text);
+    font-family: var(--v2-font-display);
     font-size: clamp(1.35rem, 3vw, 2rem);
     line-height: 1.05;
     overflow-wrap: anywhere;
@@ -66,7 +66,7 @@
   }
 
   span {
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     font-size: 0.82rem;
   }
 }
@@ -86,7 +86,7 @@
   }
 
   p {
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     margin-top: 0.25rem;
   }
 }
@@ -103,7 +103,7 @@
   padding: 0.42rem 0.7rem;
   border: 1px solid rgba(56, 197, 245, 0.22);
   border-radius: 999px;
-  color: var(--app-heading);
+  color: var(--v2-text);
   background: rgba(56, 197, 245, 0.08);
   font-weight: 800;
   font-size: 0.82rem;
@@ -120,8 +120,8 @@
   gap: 0.7rem;
   min-width: 0;
   padding: 0.95rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
   background: rgba(15, 11, 6, 0.22);
 
   strong,
@@ -136,7 +136,7 @@
   }
 
   dt {
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     font-size: 0.72rem;
     font-weight: 900;
     text-transform: uppercase;
@@ -153,7 +153,7 @@
   padding: 0.2rem 0.5rem;
   border-radius: 999px;
   background: rgba(255, 90, 31, 0.1);
-  color: var(--app-accent-cyan, #ff5a1f);
+  color: var(--v2-cat-sky-ink, #ff5a1f);
   font-size: 0.72rem;
   font-weight: 900;
   text-transform: uppercase;
@@ -170,12 +170,12 @@
   gap: 0.65rem;
   align-items: flex-start;
   padding: 0.85rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
   background: rgba(15, 11, 6, 0.2);
 
   span {
-    color: var(--app-heading);
+    color: var(--v2-text);
     font-weight: 800;
   }
 }
@@ -192,7 +192,7 @@
   }
 
   span {
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     font-size: 0.78rem;
     font-weight: 800;
     text-transform: uppercase;
@@ -217,7 +217,7 @@
 .admin-seo-history-table__muted {
   display: block;
   margin-top: 0.25rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.78rem;
   overflow-wrap: anywhere;
 }

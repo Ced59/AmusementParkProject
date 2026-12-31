@@ -19,15 +19,15 @@
 
 .admin-news__header h1 {
   margin: 0;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: 1.9rem;
   font-weight: 900;
 }
 
 .admin-news__header p {
   margin: 0.4rem 0 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .admin-news__filters {
@@ -48,15 +48,15 @@
 .admin-news__filters input {
   min-height: 2.5rem;
   padding: 0.45rem 0.7rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface);
-  color: var(--app-text);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+  color: var(--v2-text);
 }
 
 .admin-news__error {
   margin: 0;
-  color: var(--app-danger, #b3261e);
+  color: var(--v2-cat-rose-ink, #b3261e);
   font-weight: 700;
 }
 
@@ -72,7 +72,7 @@
 .admin-news__table th,
 .admin-news__table td {
   padding: 0.65rem 0.75rem;
-  border-bottom: 1px solid var(--app-border);
+  border-bottom: 1px solid var(--v2-line);
   text-align: left;
   vertical-align: top;
 }

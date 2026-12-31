@@ -4,10 +4,10 @@
 
 :host ::ng-deep .admin-list-card {
   width: 100%;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
   overflow: hidden;
-  background: var(--bg-card);
+  background: var(--v2-surface);
   box-shadow: none;
 }
 
@@ -20,8 +20,8 @@
 
   h2 {
     margin: 0.3rem 0 0;
-    color: var(--heading);
-    font-family: var(--font-heading);
+    color: var(--v2-text);
+    font-family: var(--v2-font-display);
     font-size: clamp(1.35rem, 2vw, 1.8rem);
     font-weight: 800;
     letter-spacing: 0;
@@ -29,7 +29,7 @@
 
   p {
     margin: 0.3rem 0 0;
-    color: var(--text-muted);
+    color: var(--v2-text-muted);
     font-size: 0.88rem;
   }
 }
@@ -40,15 +40,15 @@
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-faint);
+  color: var(--v2-text-muted);
 }
 
 .admin-total-pill {
   flex-shrink: 0;
   padding: 0.42rem 0.85rem;
   border: 1px solid rgba(56, 197, 245, 0.22);
-  border-radius: var(--radius-pill);
-  color: var(--c-sky);
+  border-radius: var(--v2-radius-pill);
+  color: var(--v2-cat-sky);
   background: rgba(56, 197, 245, 0.1);
   font-size: 0.78rem;
   font-weight: 800;
@@ -85,7 +85,7 @@
     top: 50%;
     left: 0.9rem;
     transform: translateY(-50%);
-    color: var(--text-faint);
+    color: var(--v2-text-muted);
   }
 
   input[appUiInputText] {
@@ -110,10 +110,10 @@
 .admin-field input[appUiInputText],
 .admin-search-field input[appUiInputText] {
   min-height: 2.55rem;
-  border: 1px solid var(--border-2);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
-  color: var(--text);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-bg) 72%, transparent);
+  color: var(--v2-text);
   outline: none;
   transition: var(--transition);
 }
@@ -141,9 +141,9 @@
   margin-bottom: 1rem;
   padding: 0.85rem 1rem;
   border: 1px solid rgba(196, 255, 39, 0.18);
-  border-radius: var(--radius-lg);
+  border-radius: var(--v2-radius-lg);
   background: rgba(196, 255, 39, 0.075);
-  color: var(--heading);
+  color: var(--v2-text);
   font-weight: 800;
 }
 
@@ -165,15 +165,15 @@
   margin-bottom: 1rem;
   padding: 0.85rem 1rem;
   border: 1px solid rgba(56, 197, 245, 0.2);
-  border-radius: var(--radius-lg);
+  border-radius: var(--v2-radius-lg);
   background: rgba(56, 197, 245, 0.075);
-  color: var(--heading);
+  color: var(--v2-text);
   font-weight: 800;
 }
 
 :host ::ng-deep .admin-data-table {
   .p-datatable-thead > tr > th {
-    color: var(--text-faint);
+    color: var(--v2-text-muted);
     font-size: 0.72rem;
     font-weight: 900;
     letter-spacing: 0.07em;
@@ -193,21 +193,21 @@
 .admin-selection-column input[type='checkbox'] {
   width: 1rem;
   height: 1rem;
-  accent-color: var(--c-orange);
+  accent-color: var(--v2-cat-orange);
 }
 
 .admin-row-title {
-  color: var(--heading);
+  color: var(--v2-text);
 }
 
 .admin-coordinate-value {
-  color: var(--text);
+  color: var(--v2-text);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .admin-coordinate-value--missing {
-  color: var(--text-faint);
+  color: var(--v2-text-muted);
 }
 
 .admin-opening-hours-status {
@@ -217,7 +217,7 @@
 }
 
 .admin-opening-hours-status span:not(.p-tag-label) {
-  color: var(--text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.78rem;
   font-weight: 700;
   line-height: 1.35;

@@ -5,10 +5,10 @@
   position: relative;
   overflow: hidden;
   min-height: 18rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-map);
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
+  box-shadow: var(--v2-shadow-card);
 }
 
 .map-shell-card::before,
@@ -20,8 +20,8 @@
   inset: 0;
   opacity: 0.18;
   background-image:
-    linear-gradient(var(--app-border) 1px, transparent 1px),
-    linear-gradient(90deg, var(--app-border) 1px, transparent 1px);
+    linear-gradient(var(--v2-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--v2-line) 1px, transparent 1px);
   background-size: 34px 34px;
   pointer-events: none;
 }
@@ -35,9 +35,9 @@
 
 .distance-panel,
 .app-distance-panel {
-  border: 1px solid color-mix(in srgb, var(--c-sky) 42%, var(--app-border));
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--c-sky) 10%, var(--app-surface));
+  border: 1px solid color-mix(in srgb, var(--v2-cat-sky) 42%, var(--v2-line));
+  border-radius: var(--v2-radius-sm);
+  background: color-mix(in srgb, var(--v2-cat-sky) 10%, var(--v2-surface));
   padding: 1rem;
 }
 
@@ -85,8 +85,8 @@
 
 .app-map-shell__title {
   margin: 0;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1.25rem, 3vw, 2rem);
   font-weight: 900;
   letter-spacing: 0;
@@ -95,7 +95,7 @@
 .app-map-shell__subtitle {
   margin: 0;
   max-width: 68ch;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.62;
 }
 
@@ -124,9 +124,9 @@
   display: grid;
   min-height: 18rem;
   overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-map);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface-2);
 }
 
 .app-map-slot > *:not(.app-map-slot__placeholder) {
@@ -143,7 +143,7 @@
   place-items: center;
   padding: 2rem;
   text-align: center;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .app-map-slot__placeholder i {
@@ -151,15 +151,15 @@
   width: 3.4rem;
   height: 3.4rem;
   place-items: center;
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--c-sky) 14%, var(--app-surface));
-  color: var(--c-sky);
+  border-radius: var(--v2-radius-sm);
+  background: color-mix(in srgb, var(--v2-cat-sky) 14%, var(--v2-surface));
+  color: var(--v2-cat-sky);
   font-size: 1.4rem;
 }
 
 .app-map-slot__placeholder strong {
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
 }
 
 .app-distance-panel {
@@ -182,21 +182,21 @@
   width: 2.6rem;
   height: 2.6rem;
   place-items: center;
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--c-sky) 14%, var(--app-surface));
-  color: var(--c-sky);
+  border-radius: var(--v2-radius-sm);
+  background: color-mix(in srgb, var(--v2-cat-sky) 14%, var(--v2-surface));
+  color: var(--v2-cat-sky);
 }
 
 .app-distance-panel h3 {
   margin: 0;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: 1rem;
 }
 
 .app-distance-panel p {
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.55;
 }
 
@@ -210,15 +210,15 @@
 
 .app-distance-panel__value {
   display: block;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1.8rem, 5vw, 2.8rem);
   line-height: 1;
   letter-spacing: 0;
 }
 
 .app-distance-panel__value span {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.95rem;
   letter-spacing: 0;
 }
@@ -233,7 +233,7 @@
 .app-distance-panel__note {
   align-items: start;
   padding-top: 0.75rem;
-  border-top: 1px solid var(--app-border);
+  border-top: 1px solid var(--v2-line);
   font-size: 0.88rem;
 }
 
@@ -257,7 +257,7 @@
 
 .parks-map .app-map-slot {
   min-height: 24rem;
-  background: var(--app-map);
+  background: var(--v2-surface-2);
 }
 
 .parks-map app-leaflet-map,
@@ -267,7 +267,7 @@
   height: 100%;
   min-height: 24rem;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--v2-radius-md);
   box-shadow: none;
 }
 
@@ -281,7 +281,7 @@
   align-content: center;
   padding: 2rem;
   text-align: center;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .parks-map__state i {
@@ -289,21 +289,21 @@
   width: 3.4rem;
   height: 3.4rem;
   place-items: center;
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--c-sky) 14%, var(--app-surface));
-  color: var(--c-sky);
+  border-radius: var(--v2-radius-sm);
+  background: color-mix(in srgb, var(--v2-cat-sky) 14%, var(--v2-surface));
+  color: var(--v2-cat-sky);
   font-size: 1.4rem;
 }
 
 .parks-map__state--error i {
-  background: color-mix(in srgb, var(--c-orange) 14%, var(--app-surface));
-  color: var(--c-orange);
+  background: color-mix(in srgb, var(--v2-cat-orange) 14%, var(--v2-surface));
+  color: var(--v2-cat-orange);
 }
 
 .parks-map__state strong,
 .parks-map__selected-card h3,
 .parks-map__entry strong {
-  color: var(--app-heading);
+  color: var(--v2-text);
 }
 
 .parks-map__side {
@@ -319,7 +319,7 @@
   gap: 0.75rem;
   align-items: center;
   justify-content: space-between;
-  color: var(--app-text-faint);
+  color: var(--v2-text-muted);
   font-size: 0.8rem;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -328,9 +328,9 @@
 
 .parks-map__selected-card,
 .parks-map__entry {
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-sm);
-  background: var(--app-surface-2);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-sm);
+  background: var(--v2-surface-2);
 }
 
 .parks-map__selected-card {
@@ -345,11 +345,11 @@
 }
 
 .parks-map__selected-card p {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .parks-map__eyebrow {
-  color: var(--c-sky);
+  color: var(--v2-cat-sky);
   font-size: 0.72rem;
   font-weight: 900;
   letter-spacing: 0.1em;
@@ -371,7 +371,7 @@
   align-items: start;
   width: 100%;
   padding: 0.85rem;
-  color: var(--app-text);
+  color: var(--v2-text);
   text-align: left;
   transition:
     border-color var(--transition),
@@ -380,14 +380,14 @@
 
 .parks-map__entry:hover,
 .parks-map__entry--selected {
-  border-color: color-mix(in srgb, var(--c-sky) 38%, var(--app-border));
-  background: color-mix(in srgb, var(--c-sky) 10%, var(--app-surface));
+  border-color: color-mix(in srgb, var(--v2-cat-sky) 38%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-cat-sky) 10%, var(--v2-surface));
 }
 
 .parks-map__entry small {
   display: block;
   margin-top: 0.18rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .parks-map__dot {
@@ -395,8 +395,8 @@
   height: 0.7rem;
   margin-top: 0.35rem;
   border-radius: 50%;
-  background: var(--c-sky);
-  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--c-sky) 14%, transparent);
+  background: var(--v2-cat-sky);
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--v2-cat-sky) 14%, transparent);
 }
 
 @media (max-width: 1180px) {
@@ -420,7 +420,7 @@
 }
 
 .app-leaflet-marker__pin:hover .app-leaflet-marker__head {
-  outline: 2px solid var(--app-primary-strong);
+  outline: 2px solid var(--v2-coral-strong);
   outline-offset: 2px;
 }
 
@@ -440,23 +440,23 @@
   inset: 0 0 auto;
   display: grid;
   place-items: center;
-  border: 2px solid var(--app-heading);
+  border: 2px solid var(--v2-text);
   border-top: 4px solid var(--marker-color);
-  background: var(--app-field);
-  box-shadow: 0 0 0 1px var(--app-field);
+  background: var(--v2-surface-2);
+  box-shadow: 0 0 0 1px var(--v2-surface-2);
 }
 
 .app-leaflet-marker__pin--park .app-leaflet-marker__head,
 .app-leaflet-marker__pin--location .app-leaflet-marker__head {
   width: 46px;
   height: 46px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--v2-radius-sm);
 }
 
 .app-leaflet-marker__pin--item .app-leaflet-marker__head {
   width: 42px;
   height: 42px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--v2-radius-sm);
 }
 
 .app-leaflet-marker__tip {
@@ -464,8 +464,8 @@
   left: 50%;
   z-index: -1;
   background: var(--marker-color);
-  border-right: 2px solid var(--app-heading);
-  border-bottom: 2px solid var(--app-heading);
+  border-right: 2px solid var(--v2-text);
+  border-bottom: 2px solid var(--v2-text);
   transform: translateX(-50%) rotate(45deg);
 }
 
@@ -474,20 +474,20 @@
   bottom: 3px;
   width: 20px;
   height: 20px;
-  border-radius: 0 0 var(--radius-sm) 0;
+  border-radius: 0 0 var(--v2-radius-sm) 0;
 }
 
 .app-leaflet-marker__pin--item .app-leaflet-marker__tip {
   bottom: 4px;
   width: 16px;
   height: 16px;
-  border-radius: 0 0 var(--radius-sm) 0;
+  border-radius: 0 0 var(--v2-radius-sm) 0;
 }
 
 .app-leaflet-marker__symbol {
   position: relative;
   z-index: 1;
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: 1.12rem;
   font-weight: 900;
   line-height: 1;
@@ -496,7 +496,7 @@
 .app-leaflet-marker--information .app-leaflet-marker__symbol,
 .app-leaflet-marker--parking .app-leaflet-marker__symbol,
 .app-leaflet-marker--photo .app-leaflet-marker__symbol {
-  font-family: var(--font-heading, system-ui, sans-serif);
+  font-family: var(--v2-font-display, system-ui, sans-serif);
   font-size: 1rem;
 }
 
@@ -518,12 +518,12 @@
 .app-leaflet-marker-cluster {
   display: grid;
   place-items: center;
-  border: 3px solid var(--c-sky);
+  border: 3px solid var(--v2-cat-sky);
   border-radius: 50%;
-  background: var(--app-field);
-  box-shadow: 0 0 0 1px var(--app-field);
-  color: var(--app-heading);
-  font-family: var(--font-heading, system-ui, sans-serif);
+  background: var(--v2-surface-2);
+  box-shadow: 0 0 0 1px var(--v2-surface-2);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display, system-ui, sans-serif);
   font-weight: 900;
 }
 

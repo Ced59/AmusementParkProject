@@ -10,20 +10,20 @@
 .park-fit-operational-controls {
   display: grid;
   gap: 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--app-success) 42%, var(--app-border));
-  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--v2-success-ink) 42%, var(--v2-line));
+  border-radius: var(--v2-radius-md);
   padding: 0.8rem;
-  background: color-mix(in srgb, var(--app-success) 7%, transparent);
+  background: color-mix(in srgb, var(--v2-success-ink) 7%, transparent);
 }
 
 .park-fit-operational-controls--suspended {
-  border-color: color-mix(in srgb, var(--app-danger) 48%, var(--app-border));
-  background: color-mix(in srgb, var(--app-danger) 7%, transparent);
+  border-color: color-mix(in srgb, var(--v2-cat-rose-ink) 48%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-cat-rose-ink) 7%, transparent);
 }
 
 .park-fit-operational-controls--inactive {
-  border-color: var(--app-border);
-  background: color-mix(in srgb, var(--app-surface-muted) 55%, transparent);
+  border-color: var(--v2-line);
+  background: color-mix(in srgb, var(--v2-surface-2) 55%, transparent);
 }
 
 .park-fit-operational-controls__status {
@@ -46,7 +46,7 @@
 }
 
 .park-fit-operational-controls span {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.82rem;
 }
 
@@ -73,7 +73,7 @@
   gap: 0.5rem;
   align-items: flex-start;
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.82rem;
   overflow-wrap: anywhere;
 }

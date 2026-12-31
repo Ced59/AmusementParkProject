@@ -1,23 +1,23 @@
 .app-empty-state,
 .app-error-state,
 .app-loading-state {
-  border: 1px dashed var(--app-border-strong);
-  border-radius: var(--radius-md);
-  background: var(--app-surface);
+  border: 1px dashed var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
   padding: 1.5rem;
   text-align: center;
 }
 
 .app-error-state {
-  border-color: color-mix(in srgb, var(--c-orange) 48%, var(--app-border));
-  background: color-mix(in srgb, var(--c-orange) 10%, var(--app-surface));
+  border-color: color-mix(in srgb, var(--v2-cat-orange) 48%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-cat-orange) 10%, var(--v2-surface));
 }
 
 .app-skeleton {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--app-surface-2) 84%, transparent);
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-surface-2) 84%, transparent);
 }
 
 .app-skeleton::after {
@@ -44,5 +44,5 @@
 
 :focus-visible {
   outline: none;
-  box-shadow: var(--shadow-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--v2-sky) 32%, transparent);
 }

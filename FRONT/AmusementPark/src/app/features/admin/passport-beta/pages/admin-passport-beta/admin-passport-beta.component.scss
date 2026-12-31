@@ -22,8 +22,8 @@
   max-width: 100%;
   margin: 0 0 1rem;
   padding: 1rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
   background: rgba(56, 189, 248, 0.045);
 
   label {
@@ -33,7 +33,7 @@
   }
 
   span {
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     font-size: 0.78rem;
     font-weight: 800;
     text-transform: uppercase;
@@ -62,9 +62,9 @@
   min-width: 0;
   margin-bottom: 1rem;
   padding: 1rem;
-  border: 1px solid color-mix(in srgb, var(--app-success) 42%, var(--app-border));
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--app-success) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--v2-success-ink) 42%, var(--v2-line));
+  border-radius: var(--v2-radius-lg);
+  background: color-mix(in srgb, var(--v2-success-ink) 8%, transparent);
 
   > div {
     min-width: 0;
@@ -76,18 +76,18 @@
   }
 
   h3 {
-    color: var(--app-heading);
+    color: var(--v2-text);
     font-size: 1.1rem;
   }
 
   p {
     margin-top: 0.35rem;
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     overflow-wrap: anywhere;
   }
 
   > strong {
-    color: var(--app-heading);
+    color: var(--v2-text);
     font-size: clamp(1.65rem, 4vw, 2.4rem);
     white-space: nowrap;
   }
@@ -96,7 +96,7 @@
 .admin-passport-beta-decision__eyebrow {
   display: block;
   margin-bottom: 0.3rem;
-  color: var(--app-success);
+  color: var(--v2-success-ink);
   font-size: 0.75rem;
   font-weight: 900;
   text-transform: uppercase;
@@ -115,29 +115,29 @@
     gap: 0.35rem;
     min-width: 0;
     padding: 1rem;
-    border: 1px solid var(--app-border);
-    border-radius: var(--radius-lg);
+    border: 1px solid var(--v2-line);
+    border-radius: var(--v2-radius-lg);
     background: rgba(255, 255, 255, 0.045);
   }
 
   span,
   small {
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     font-size: 0.8rem;
     font-weight: 800;
     overflow-wrap: anywhere;
   }
 
   strong {
-    color: var(--app-heading);
+    color: var(--v2-text);
     font-size: clamp(1.65rem, 3vw, 2.2rem);
     line-height: 1;
   }
 }
 
 .admin-passport-beta-kpis__north-star {
-  border-color: color-mix(in srgb, var(--app-primary) 48%, var(--app-border)) !important;
-  background: color-mix(in srgb, var(--app-primary) 9%, transparent) !important;
+  border-color: color-mix(in srgb, var(--v2-coral) 48%, var(--v2-line)) !important;
+  background: color-mix(in srgb, var(--v2-coral) 9%, transparent) !important;
 }
 
 .admin-passport-beta-chart,
@@ -145,8 +145,8 @@
   min-width: 0;
   max-width: 100%;
   padding: 1rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
   background: rgba(255, 255, 255, 0.04);
 }
 
@@ -168,13 +168,13 @@
   }
 
   h3 {
-    color: var(--app-heading);
+    color: var(--v2-text);
     font-size: 1.05rem;
   }
 
   p,
   > span {
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     font-size: 0.82rem;
   }
 
@@ -198,25 +198,25 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     font-size: 0.78rem;
     font-weight: 800;
 
     &::before {
       width: 0.75rem;
       height: 0.75rem;
-      border-radius: var(--app-radius-sm);
+      border-radius: var(--v2-radius-sm);
       content: '';
     }
   }
 }
 
 .admin-passport-beta-legend__completed::before {
-  background: var(--app-primary);
+  background: var(--v2-coral);
 }
 
 .admin-passport-beta-legend__second::before {
-  background: var(--app-success);
+  background: var(--v2-success-ink);
 }
 
 .admin-passport-beta-bars {
@@ -254,19 +254,19 @@
   display: block;
   width: 42%;
   height: var(--bar-height);
-  border-radius: var(--app-radius-sm) var(--app-radius-sm) 0 0;
+  border-radius: var(--v2-radius-sm) var(--v2-radius-sm) 0 0;
 }
 
 .admin-passport-beta-bar__fill--completed {
-  background: var(--c-orange);
+  background: var(--v2-cat-orange);
 }
 
 .admin-passport-beta-bar__fill--second {
-  background: var(--c-lime);
+  background: var(--v2-cat-lime);
 }
 
 .admin-passport-beta-bar__date {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.7rem;
   font-weight: 800;
   white-space: nowrap;
@@ -299,7 +299,7 @@
   th,
   td {
     padding: 0.7rem;
-    border-top: 1px solid var(--app-border);
+    border-top: 1px solid var(--v2-line);
     text-align: right;
     white-space: nowrap;
   }
@@ -310,7 +310,7 @@
   }
 
   thead th {
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -318,7 +318,7 @@
 
   tbody th,
   tbody td {
-    color: var(--app-text);
+    color: var(--v2-text);
   }
 }
 
@@ -330,7 +330,7 @@
 
   i {
     flex: 0 0 auto;
-    color: var(--app-success);
+    color: var(--v2-success-ink);
     font-size: 1.35rem;
   }
 
@@ -340,13 +340,13 @@
   }
 
   h3 {
-    color: var(--app-heading);
+    color: var(--v2-text);
     font-size: 1rem;
   }
 
   p {
     margin-top: 0.3rem;
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     overflow-wrap: anywhere;
   }
 }

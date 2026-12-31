@@ -28,9 +28,9 @@
 }
 
 .admin-card {
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
   box-shadow: none;
   min-width: 0;
   padding: clamp(1rem, 2vw, 1.25rem);
@@ -93,7 +93,7 @@
   border: 1px solid rgba(255, 210, 140, 0.16);
   border-radius: 999px;
   background: rgba(255, 210, 140, 0.08);
-  color: var(--app-heading);
+  color: var(--v2-text);
   cursor: pointer;
 
   &:hover {
@@ -132,9 +132,9 @@
 .admin-input,
 .json-editor {
   width: 100%;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  color: var(--app-text);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-text);
   background: rgba(15, 11, 6, 0.38);
   outline: none;
 }
@@ -156,8 +156,8 @@
 .selected-park,
 .park-result,
 .result-counts span {
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
   background: rgba(255, 210, 140, 0.045);
 }
 
@@ -174,7 +174,7 @@
   }
 
   span {
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     font-size: 0.82rem;
   }
 }
@@ -194,7 +194,7 @@
   padding: 0.15rem 0.55rem;
   border: 1px solid rgba(56, 197, 245, 0.24);
   border-radius: 999px;
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: 0.82rem;
 }
 
@@ -232,14 +232,14 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem;
-  color: var(--app-text);
+  color: var(--v2-text);
   cursor: pointer;
   text-align: left;
 
   small {
     display: block;
     margin-top: 0.15rem;
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
   }
 
   &.active,
@@ -265,11 +265,11 @@
   align-items: flex-start;
   min-width: 0;
   min-height: 2.8rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
   padding: 0.8rem 0.9rem;
   background: rgba(56, 197, 245, 0.07);
-  color: var(--app-text);
+  color: var(--v2-text);
   cursor: pointer;
 
   input {
@@ -277,7 +277,7 @@
     width: 1.1rem;
     height: 1.1rem;
     margin-top: 0.08rem;
-    accent-color: var(--c-orange, #ff5a1f);
+    accent-color: var(--v2-cat-orange, #ff5a1f);
   }
 
   span {
@@ -297,8 +297,8 @@
   display: grid;
   gap: 0.85rem;
   min-width: 0;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
   padding: 0.85rem;
   background: rgba(15, 11, 6, 0.24);
 }
@@ -331,7 +331,7 @@
 
 .merge-builder__fields span,
 .preview-filters span {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.82rem;
 }
 
@@ -345,7 +345,7 @@
   min-width: 0;
 
   > span {
-    color: var(--app-heading);
+    color: var(--v2-text);
     font-size: 0.82rem;
     font-weight: 800;
     overflow-wrap: anywhere;
@@ -358,14 +358,14 @@
   min-height: 2.35rem;
   overflow: hidden;
   border: 1px solid rgba(255, 210, 140, 0.16);
-  border-radius: var(--radius-md);
+  border-radius: var(--v2-radius-md);
 
   button {
     min-width: 0;
     border: 0;
     border-left: 1px solid rgba(255, 210, 140, 0.16);
     background: rgba(255, 210, 140, 0.04);
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     cursor: pointer;
     font-size: 0.78rem;
     font-weight: 800;
@@ -377,7 +377,7 @@
 
     &.active {
       background: rgba(56, 197, 245, 0.16);
-      color: var(--app-heading);
+      color: var(--v2-text);
     }
 
     &:hover {
@@ -397,7 +397,7 @@
   margin: 0;
   max-width: 100%;
   min-width: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--v2-radius-md);
   padding: 0.75rem 0.9rem;
   overflow-wrap: anywhere;
   word-break: break-word;
@@ -449,7 +449,7 @@
   min-width: 0;
 
   strong {
-    color: var(--app-heading);
+    color: var(--v2-text);
   }
 }
 
@@ -464,12 +464,12 @@
   span {
     min-width: 0;
     padding: 0.45rem 0.7rem;
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     overflow-wrap: anywhere;
   }
 
   strong {
-    color: var(--app-heading);
+    color: var(--v2-text);
   }
 }
 
@@ -479,8 +479,8 @@
 }
 
 .change-card {
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-lg);
   background: rgba(15, 11, 6, 0.28);
   overflow: hidden;
 
@@ -500,7 +500,7 @@
   small {
     display: block;
     margin-top: 0.15rem;
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
   }
 }
 
@@ -514,11 +514,11 @@
 }
 
 .change-status--created {
-  color: var(--app-success, #4ddf8a);
+  color: var(--v2-success-ink, #4ddf8a);
 }
 
 .change-status--updated {
-  color: var(--app-accent-cyan, #38c5f5);
+  color: var(--v2-cat-sky-ink, #38c5f5);
 }
 
 .change-status--deleted {
@@ -526,11 +526,11 @@
 }
 
 .change-status--warning {
-  color: var(--app-accent-gold, #ffb627);
+  color: var(--v2-cat-gold-ink, #ffb627);
 }
 
 .change-status--skipped {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .change-image-preview {
@@ -545,8 +545,8 @@
   width: 100%;
   max-height: 10rem;
   object-fit: contain;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
   background: rgba(15, 11, 6, 0.38);
 }
 
@@ -562,7 +562,7 @@
   border: 1px solid rgba(56, 197, 245, 0.28);
   border-radius: 999px;
   background: rgba(56, 197, 245, 0.09);
-  color: var(--app-accent-cyan, #38c5f5);
+  color: var(--v2-cat-sky-ink, #38c5f5);
   font-size: 0.78rem;
   font-weight: 900;
   overflow-wrap: anywhere;
@@ -578,7 +578,7 @@
   th,
   td {
     padding: 0.65rem;
-    border-top: 1px solid var(--app-border);
+    border-top: 1px solid var(--v2-line);
     text-align: left;
     vertical-align: top;
     overflow-wrap: anywhere;
@@ -674,7 +674,7 @@
   }
 
   .admin-mini-table tr {
-    border-top: 1px solid var(--app-border);
+    border-top: 1px solid var(--v2-line);
   }
 
   .admin-mini-table td {
@@ -685,7 +685,7 @@
       content: attr(data-label);
       display: block;
       margin-bottom: 0.25rem;
-      color: var(--app-text-muted);
+      color: var(--v2-text-muted);
       font-size: 0.72rem;
       font-weight: 800;
       text-transform: uppercase;

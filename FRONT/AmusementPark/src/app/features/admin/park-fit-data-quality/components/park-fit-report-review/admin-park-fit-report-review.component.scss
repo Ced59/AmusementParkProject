@@ -11,10 +11,10 @@
 .park-fit-report-review {
   display: grid;
   gap: 0.7rem;
-  border: 1px solid color-mix(in srgb, var(--app-warning) 45%, var(--app-border));
-  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--v2-warning-ink) 45%, var(--v2-line));
+  border-radius: var(--v2-radius-lg);
   padding: 0.9rem;
-  background: color-mix(in srgb, var(--app-warning) 7%, transparent);
+  background: color-mix(in srgb, var(--v2-warning-ink) 7%, transparent);
 }
 
 .park-fit-report-review header {
@@ -37,23 +37,23 @@
 
 .park-fit-report-review span,
 .park-fit-report-review time {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.8rem;
   overflow-wrap: anywhere;
 }
 
 .park-fit-report-review__reason {
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-weight: 850;
 }
 
 .park-fit-report-review__source-reference {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.85rem;
 }
 
 .park-fit-report-review a {
-  color: var(--app-primary);
+  color: var(--v2-coral);
   overflow-wrap: anywhere;
 }
 

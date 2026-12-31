@@ -4,26 +4,26 @@ $breakpoint-mobile: 680px;
 $breakpoint-phone: 480px;
 
 @mixin app-container {
-  width: min(100% - 2rem, var(--app-content-max-width));
+  width: min(100% - 2rem, var(--content-max-width));
   margin-inline: auto;
 }
 
 @mixin app-wide-container {
-  width: min(100% - 2rem, var(--app-content-wide-max-width));
+  width: min(100% - 2rem, var(--content-wide-max-width));
   margin-inline: auto;
 }
 
 @mixin app-card {
-  border-radius: var(--app-radius-md);
-  border: var(--app-border-width) solid var(--app-border);
-  background: var(--app-surface);
+  border-radius: var(--v2-radius-md);
+  border: 1px solid var(--v2-line);
+  background: var(--v2-surface);
   box-shadow: none;
 }
 
 @mixin app-surface-2 {
-  border-radius: var(--app-radius-md);
-  border: var(--app-border-width) solid var(--app-border);
-  background: var(--app-surface-2);
+  border-radius: var(--v2-radius-md);
+  border: 1px solid var(--v2-line);
+  background: var(--v2-surface-2);
 }
 
 // Editorial public subpages share the enclosing shell; they must not subtract
@@ -42,8 +42,8 @@ $breakpoint-phone: 480px;
   min-width: 0;
   padding: 18px 0;
   border: 0;
-  border-top: 4px solid var(--app-primary);
-  border-bottom: 1px solid var(--app-border);
+  border-top: 4px solid var(--v2-coral);
+  border-bottom: 1px solid var(--v2-line);
   border-radius: 0;
   background: transparent;
   box-shadow: none;
@@ -52,17 +52,17 @@ $breakpoint-phone: 480px;
 
 @mixin app-hover-lift {
   transition:
-    border-color var(--app-transition-base),
-    background-color var(--app-transition-base);
+    border-color var(--transition),
+    background-color var(--transition);
 
   &:hover {
-    border-color: var(--app-border-strong);
+    border-color: var(--v2-line);
   }
 }
 
 @mixin focus-ring {
   outline: none;
-  box-shadow: 0 0 0 3px var(--app-focus-ring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--v2-sky) 35%, transparent);
 }
 
 @mixin down($breakpoint) {

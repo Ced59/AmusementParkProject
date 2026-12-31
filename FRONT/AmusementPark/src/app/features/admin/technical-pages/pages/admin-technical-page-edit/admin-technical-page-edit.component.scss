@@ -1,7 +1,7 @@
 .admin-technical-edit__head h1 {
   margin: 0.35rem 0 0;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1.7rem, 4vw, 2.6rem);
   letter-spacing: 0;
 }
@@ -18,12 +18,12 @@
 
 .admin-technical-edit__section {
   padding-top: 1rem;
-  border-top: 1px solid var(--app-border);
+  border-top: 1px solid var(--v2-line);
 }
 
 .admin-technical-edit__section h2 {
   margin: 0;
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: 1.1rem;
 }
 
@@ -44,7 +44,7 @@
 
 .field label,
 .admin-technical-edit__checkbox {
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-weight: 800;
 }
 
@@ -52,10 +52,10 @@
 .field select {
   width: 100%;
   padding: 0.75rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-bg);
-  color: var(--app-text);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-bg);
+  color: var(--v2-text);
 }
 
 .field textarea {
@@ -73,7 +73,7 @@
 
 .admin-technical-edit__error {
   margin: 0;
-  color: var(--app-danger);
+  color: var(--v2-cat-rose-ink);
   font-weight: 800;
 }
 

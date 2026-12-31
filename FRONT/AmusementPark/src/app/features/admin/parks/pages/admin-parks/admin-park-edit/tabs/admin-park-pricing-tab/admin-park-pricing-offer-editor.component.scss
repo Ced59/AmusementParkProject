@@ -6,9 +6,9 @@
   display: grid;
   gap: 1rem;
   padding: 1rem;
-  border: 1px solid var(--app-border-stronger);
-  border-radius: var(--app-radius-md);
-  background: var(--app-surface);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
 }
 
 .pricing-offer-editor__header {
@@ -23,7 +23,7 @@
   }
 
   span {
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     font-size: 0.85rem;
   }
 }
@@ -47,7 +47,7 @@
   min-width: 0;
 
   > span {
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     font-size: 0.82rem;
     font-weight: 600;
   }
@@ -58,10 +58,10 @@
   width: 100%;
   min-height: 2.6rem;
   padding: 0.55rem 0.7rem;
-  border: 1px solid var(--app-border-stronger);
-  border-radius: var(--app-radius-sm);
-  background: var(--app-bg);
-  color: var(--app-text);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-sm);
+  background: var(--v2-bg);
+  color: var(--v2-text);
 }
 
 .pricing-offer-editor fieldset {
@@ -71,8 +71,8 @@
   min-width: 0;
   margin: 0;
   padding: 0.85rem;
-  border: 1px solid var(--app-border-stronger);
-  border-radius: var(--app-radius-sm);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-sm);
 
   legend {
     padding: 0 0.35rem;
@@ -80,7 +80,7 @@
   }
 
   small {
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
   }
 }
 

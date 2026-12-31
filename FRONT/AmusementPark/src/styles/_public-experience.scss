@@ -14,15 +14,15 @@
 .public-shell-card {
   position: relative;
   overflow: hidden;
-  border-radius: var(--app-radius-md);
-  border: 1px solid var(--app-border);
-  background: var(--app-surface);
-  box-shadow: var(--app-shadow-1);
+  border-radius: var(--v2-radius-md);
+  border: 1px solid var(--v2-line);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
 }
 
 .public-hero {
   padding: 1.1rem;
-  background: var(--app-surface-hero);
+  background: var(--v2-surface-2);
 }
 
 .public-hero__content,
@@ -50,8 +50,8 @@
   width: fit-content;
   min-height: 1.5rem;
   padding-left: 0.6rem;
-  border-left: 3px solid var(--app-primary);
-  color: var(--app-primary-strong);
+  border-left: 3px solid var(--v2-coral);
+  color: var(--v2-coral-strong);
   font-size: 0.72rem;
   font-weight: 900;
   letter-spacing: 0.1em;
@@ -62,12 +62,12 @@
   margin: 0;
   font-size: 0.99rem;
   line-height: 1.7;
-  color: var(--app-text);
+  color: var(--v2-text);
 }
 
 .public-muted {
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .public-cta-row {
@@ -83,18 +83,18 @@
 
 .public-stat-card {
   padding: 1rem 1.05rem;
-  border-top: 3px solid var(--app-line);
-  background: var(--app-surface);
+  border-top: 3px solid var(--v2-line);
+  background: var(--v2-surface);
 }
 
 .public-stat-card--accent {
-  border-top-color: var(--app-primary);
-  background: var(--app-surface-2);
+  border-top-color: var(--v2-coral);
+  background: var(--v2-surface-2);
 }
 
 .public-stat-card__label {
   display: block;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.78rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -104,7 +104,7 @@
 .public-stat-card__value {
   display: block;
   margin-top: 0.45rem;
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-size: clamp(1.25rem, 4vw, 2rem);
   font-weight: 800;
   letter-spacing: 0;
@@ -113,7 +113,7 @@
 .public-stat-card__hint {
   display: block;
   margin-top: 0.3rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.88rem;
 }
 
@@ -126,14 +126,14 @@
 .public-feature-card,
 .public-shell-card {
   padding: 1rem;
-  background: var(--app-surface);
+  background: var(--v2-surface);
 }
 
 .public-feature-card__eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -148,7 +148,7 @@
 
 .public-feature-card__text {
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.6;
 }
 
@@ -167,13 +167,13 @@
   margin: 0.25rem 0 0;
   max-width: 68ch;
   line-height: 1.65;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .public-filter-panel {
   padding: 1rem;
-  border-top: 3px solid var(--app-heading);
-  background: var(--app-surface-2);
+  border-top: 3px solid var(--v2-text);
+  background: var(--v2-surface-2);
 }
 
 .public-filter-grid {
@@ -190,7 +190,7 @@
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.05em;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   text-transform: uppercase;
 }
 
@@ -198,19 +198,19 @@
 .public-select {
   width: 100%;
   min-height: 3rem;
-  border-radius: var(--app-radius-sm);
-  border: 1px solid var(--app-border);
-  background: var(--app-field);
-  color: var(--app-text);
+  border-radius: var(--v2-radius-sm);
+  border: 1px solid var(--v2-line);
+  background: var(--v2-surface-2);
+  color: var(--v2-text);
   padding: 0.8rem 0.95rem;
-  transition: border-color var(--app-transition-fast), box-shadow var(--app-transition-fast), background-color var(--app-transition-fast);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
 }
 
 .public-input:focus,
 .public-select:focus {
   outline: none;
-  border-color: color-mix(in srgb, var(--app-primary) 40%, var(--app-border));
-  box-shadow: 0 0 0 3px var(--app-focus-ring);
+  border-color: color-mix(in srgb, var(--v2-coral) 40%, var(--v2-line));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--v2-sky) 35%, transparent);
 }
 
 .public-results-grid {
@@ -231,47 +231,47 @@
   gap: 0.4rem;
   min-height: 2rem;
   padding: 0.42rem 0.78rem;
-  border-radius: var(--app-radius-sm);
-  border: 1px solid color-mix(in srgb, var(--app-primary-soft) 70%, var(--app-border));
-  background: color-mix(in srgb, var(--app-primary-soft) 72%, transparent);
-  color: var(--app-heading);
+  border-radius: var(--v2-radius-sm);
+  border: 1px solid color-mix(in srgb, var(--v2-coral-soft) 70%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-coral-soft) 72%, transparent);
+  color: var(--v2-text);
   font-size: 0.82rem;
   font-weight: 700;
 }
 
 .public-pill--soft {
-  background: color-mix(in srgb, var(--app-surface-2) 94%, transparent);
-  border-color: var(--app-border);
-  color: var(--app-text);
+  background: color-mix(in srgb, var(--v2-surface-2) 94%, transparent);
+  border-color: var(--v2-line);
+  color: var(--v2-text);
 }
 
 .public-pill--cyan {
-  background: color-mix(in srgb, var(--app-accent-cyan) 14%, transparent);
-  border-color: color-mix(in srgb, var(--app-accent-cyan) 24%, var(--app-border));
+  background: color-mix(in srgb, var(--v2-cat-sky-ink) 14%, transparent);
+  border-color: color-mix(in srgb, var(--v2-cat-sky-ink) 24%, var(--v2-line));
 }
 
 .public-pill--gold {
-  background: color-mix(in srgb, var(--app-accent-gold) 14%, transparent);
-  border-color: color-mix(in srgb, var(--app-accent-gold) 26%, var(--app-border));
+  background: color-mix(in srgb, var(--v2-cat-gold-ink) 14%, transparent);
+  border-color: color-mix(in srgb, var(--v2-cat-gold-ink) 26%, var(--v2-line));
 }
 
 .public-inline-link {
-  color: var(--app-heading);
+  color: var(--v2-text);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--app-primary) 55%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--v2-coral) 55%, transparent);
 }
 
 .public-empty-state {
-  border-radius: var(--app-radius-md);
-  border: 1px dashed var(--app-border-strong);
-  background: var(--app-surface-2);
+  border-radius: var(--v2-radius-md);
+  border: 1px dashed var(--v2-line);
+  background: var(--v2-surface-2);
   padding: 1.5rem;
   text-align: center;
 }
 
 .public-empty-state i {
   font-size: 1.8rem;
-  color: var(--app-primary);
+  color: var(--v2-coral);
 }
 
 .public-empty-state h3 {
@@ -280,7 +280,7 @@
 
 .public-empty-state p {
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 @media (min-width: 768px) {
@@ -342,8 +342,8 @@
   overflow: hidden;
   padding: clamp(2.35rem, 5.5vw, 4.4rem) clamp(1.35rem, 4vw, 2.25rem) clamp(1.8rem, 3.8vw, 3rem);
   border: 0;
-  border-top: 4px solid var(--c-orange);
-  border-bottom: 3px solid var(--app-heading);
+  border-top: 4px solid var(--v2-cat-orange);
+  border-bottom: 3px solid var(--v2-text);
   border-radius: 0;
   background: transparent;
   box-shadow: none;
@@ -370,8 +370,8 @@
 
 .parks-page-title {
   margin: 0;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(3rem, 7vw, 6rem);
   font-weight: 900;
   line-height: 0.98;
@@ -379,7 +379,7 @@
 }
 
 .parks-page-title span {
-  color: var(--c-orange);
+  color: var(--v2-cat-orange);
 }
 
 .parks-hero__lead {
@@ -407,7 +407,7 @@
   width: calc(100% - 2rem);
   margin: 0 auto;
   padding: clamp(1rem, 2.5vw, 1.35rem);
-  border-top: 3px solid var(--app-heading);
+  border-top: 3px solid var(--v2-text);
 }
 
 .parks-results__head {
@@ -420,8 +420,8 @@
 
 .parks-results__head h2 {
   margin: 0.65rem 0 0;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1.4rem, 3.5vw, 2.15rem);
   letter-spacing: 0;
 }
@@ -429,19 +429,19 @@
 .parks-results__card-target {
   display: block;
   min-width: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--v2-radius-md);
   cursor: pointer;
   outline: none;
 }
 
 .parks-results__card-target:focus-visible,
 .parks-results__card-target--selected {
-  outline: 3px solid var(--app-focus-ring);
+  outline: 3px solid color-mix(in srgb, var(--v2-sky) 35%, transparent);
   outline-offset: 2px;
 }
 
 .parks-results__card-target--selected .ui-park-card {
-  border-color: color-mix(in srgb, var(--c-sky) 38%, var(--app-border));
+  border-color: color-mix(in srgb, var(--v2-cat-sky) 38%, var(--v2-line));
 }
 
 app-pagination {
@@ -525,7 +525,7 @@ app-pagination {
   .public-panel,
   .public-filter-panel,
   .public-shell-card {
-    border-radius: var(--radius-md);
+    border-radius: var(--v2-radius-md);
   }
 
   .public-cta-row .app-button,

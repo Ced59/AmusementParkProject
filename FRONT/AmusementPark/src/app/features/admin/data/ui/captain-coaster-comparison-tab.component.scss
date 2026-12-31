@@ -1,6 +1,6 @@
 :host {
   display: block;
-  color: var(--app-text, #f6eed9);
+  color: var(--v2-text, #f6eed9);
 }
 
 .card-header-row {
@@ -10,7 +10,7 @@
   gap: 1rem;
   padding: .5rem 0;
   width: 100%;
-  color: var(--app-heading, #fff);
+  color: var(--v2-text, #fff);
 }
 
 .not-loaded-hint {
@@ -18,15 +18,15 @@
   align-items: center;
   gap: .6rem;
   padding: 1.5rem;
-  border: 1px dashed var(--app-border-strong, rgba(255, 210, 140, .22));
-  border-radius: var(--app-radius-md);
-  background: color-mix(in srgb, var(--app-surface-2, #211a13) 86%, transparent);
-  color: var(--app-text-muted, #b09d7a);
+  border: 1px dashed var(--v2-line, rgba(255, 210, 140, .22));
+  border-radius: var(--v2-radius-md);
+  background: color-mix(in srgb, var(--v2-surface-2, #211a13) 86%, transparent);
+  color: var(--v2-text-muted, #b09d7a);
   font-size: .9rem;
 }
 
 .not-loaded-hint strong {
-  color: var(--app-heading, #fff);
+  color: var(--v2-text, #fff);
 }
 
 .session-stats {
@@ -42,12 +42,12 @@
   align-items: center;
   gap: .4rem;
   padding: .34rem .8rem;
-  border-radius: var(--app-radius-pill);
+  border-radius: var(--v2-radius-pill);
   font-size: .8rem;
   font-weight: 700;
-  background: color-mix(in srgb, var(--app-surface-2, #211a13) 90%, transparent);
-  border: 1px solid var(--app-border, rgba(255, 210, 140, .14));
-  color: var(--app-text, #f6eed9);
+  background: color-mix(in srgb, var(--v2-surface-2, #211a13) 90%, transparent);
+  border: 1px solid var(--v2-line, rgba(255, 210, 140, .14));
+  color: var(--v2-text, #f6eed9);
 }
 
 .stat-badge--warn {
@@ -88,7 +88,7 @@
 
 .filter-total {
   margin-left: auto;
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
   font-size: .85rem;
 }
 
@@ -100,16 +100,16 @@
   flex-wrap: wrap;
   margin-bottom: .75rem;
   padding: .8rem 1rem;
-  background: var(--app-surface, #1a140f);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--app-border, rgba(255, 210, 140, .14));
+  background: var(--v2-surface, #1a140f);
+  border-radius: var(--v2-radius-md);
+  border: 1px solid var(--v2-line, rgba(255, 210, 140, .14));
 }
 
 .bulk-actions__selection {
   display: flex;
   align-items: center;
   gap: .6rem;
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
 }
 
 .bulk-actions__buttons {
@@ -122,15 +122,15 @@
 .selected-count {
   font-size: .82rem;
   font-weight: 700;
-  color: var(--app-accent-cyan, var(--app-primary-strong, #3b82f6));
+  color: var(--v2-cat-sky-ink, var(--v2-coral-strong, #3b82f6));
 }
 
 .table-wrapper {
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--app-border, rgba(255, 210, 140, .14));
-  border-radius: var(--app-radius-md);
-  background: var(--app-surface, #1a140f);
+  border: 1px solid var(--v2-line, rgba(255, 210, 140, .14));
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface, #1a140f);
 }
 
 .table-wrapper--loading {
@@ -148,7 +148,7 @@
 
 .col-confidence {
   font-size: .82rem;
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
 }
 
 .row--applied {
@@ -164,25 +164,25 @@
 }
 
 .pending-icon {
-  color: var(--app-text-faint, #75644e);
+  color: var(--v2-text-muted, #75644e);
 }
 
 :host ::ng-deep .p-card,
 :host ::ng-deep .p-datatable,
 :host ::ng-deep .p-datatable-wrapper {
-  background: var(--app-surface, #1a140f);
-  color: var(--app-text, #f6eed9);
+  background: var(--v2-surface, #1a140f);
+  color: var(--v2-text, #f6eed9);
 }
 
 :host ::ng-deep .p-datatable .p-datatable-thead > tr > th,
 :host ::ng-deep .p-datatable .p-datatable-tbody > tr > td {
-  background: var(--app-surface, #1a140f);
-  color: var(--app-text, #f6eed9);
-  border-color: var(--app-border, rgba(255, 210, 140, .12));
+  background: var(--v2-surface, #1a140f);
+  color: var(--v2-text, #f6eed9);
+  border-color: var(--v2-line, rgba(255, 210, 140, .12));
 }
 
 :host ::ng-deep .p-datatable .p-datatable-thead > tr > th {
-  color: var(--app-text-muted, #b09d7a);
+  color: var(--v2-text-muted, #b09d7a);
   font-size: .75rem;
   text-transform: uppercase;
   letter-spacing: .06em;
@@ -191,9 +191,9 @@
 :host ::ng-deep .p-select,
 :host ::ng-deep .p-select-label,
 :host ::ng-deep .p-select-dropdown {
-  background: var(--app-surface-2, #211a13);
-  color: var(--app-text, #f6eed9);
-  border-color: var(--app-border, rgba(255, 210, 140, .14));
+  background: var(--v2-surface-2, #211a13);
+  color: var(--v2-text, #f6eed9);
+  border-color: var(--v2-line, rgba(255, 210, 140, .14));
 }
 
 @media (max-width: 900px) {

@@ -7,24 +7,24 @@
 }
 
 .layout-main {
-  width: min(100% - 1.5rem, calc(var(--app-content-max-width) + 8rem));
+  width: min(100% - 1.5rem, calc(var(--content-max-width) + 8rem));
   margin: 1rem auto 2rem;
   display: grid;
-  grid-template-columns: var(--app-sidebar-collapsed-width) minmax(0, 1fr);
+  grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr);
   gap: 1.25rem;
   align-items: start;
 }
 
 .layout-content {
   min-width: 0;
-  min-height: calc(100vh - var(--app-topbar-height) - 3rem);
+  min-height: calc(100vh - var(--topbar-height) - 3rem);
 }
 
 .page-shell {
-  border-radius: var(--app-radius-md);
-  border: var(--app-border-width) solid var(--app-border);
-  background: var(--app-page-surface);
-  box-shadow: var(--app-shadow-1);
+  border-radius: var(--v2-radius-md);
+  border: 1px solid var(--v2-line);
+  background: var(--v2-surface-2);
+  box-shadow: var(--v2-shadow-card);
   padding: 1.25rem;
 }
 
@@ -53,18 +53,18 @@
 }
 
 @mixin page-shell-reset {
-  border-radius: var(--app-radius-md);
-  border: var(--app-border-width) solid var(--app-border);
-  background: var(--app-page-surface);
-  box-shadow: var(--app-shadow-1);
+  border-radius: var(--v2-radius-md);
+  border: 1px solid var(--v2-line);
+  background: var(--v2-surface-2);
+  box-shadow: var(--v2-shadow-card);
   padding: 1.25rem;
 }
 
 @include m.tablet {
   .layout-main {
-    width: min(100% - 1rem, calc(var(--app-content-max-width) + 2rem));
+    width: min(100% - 1rem, calc(var(--content-max-width) + 2rem));
     grid-template-columns: 1fr;
-    margin-bottom: calc(var(--app-bottom-nav-height) + 1.5rem);
+    margin-bottom: calc(var(--bottom-nav-height) + 1.5rem);
   }
 
   .layout-content {
@@ -75,12 +75,12 @@
 @include m.mobile {
   .page-shell {
     padding: 1rem;
-    border-radius: var(--app-radius-md);
+    border-radius: var(--v2-radius-md);
   }
 
   .layout-main {
     margin-top: 0.5rem;
-    margin-bottom: calc(var(--app-bottom-nav-height) + 1.25rem);
+    margin-bottom: calc(var(--bottom-nav-height) + 1.25rem);
   }
 }
 
@@ -118,7 +118,7 @@
 }
 
 .app-admin-layout {
-  background: var(--app-page-bg);
+  background: var(--v2-bg);
 }
 
 .app-admin-layout__header {
@@ -130,16 +130,16 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.85rem max(1.25rem, calc((100vw - var(--content-wide-max-width)) / 2));
-  border-bottom: 1px solid var(--app-border);
-  background: var(--app-topbar-bg);
+  border-bottom: 1px solid var(--v2-line);
+  background: var(--v2-bg);
 }
 
 .app-admin-layout__brand {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  color: var(--app-heading);
-  font-family: var(--font-display);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: 1.75rem;
   letter-spacing: 0;
   white-space: nowrap;
@@ -150,10 +150,10 @@
   height: 36px;
   display: grid;
   place-items: center;
-  border-radius: var(--radius-sm);
-  color: var(--app-on-accent);
-  background: var(--c-orange);
-  box-shadow: var(--shadow-soft-orange);
+  border-radius: var(--v2-radius-sm);
+  color: var(--v2-on-accent);
+  background: var(--v2-cat-orange);
+  box-shadow: none;
 }
 
 .app-admin-layout__actions {
@@ -242,10 +242,10 @@
 .app-account-layout__content {
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface);
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
 }
 
 .app-account-layout__aside {
@@ -255,8 +255,8 @@
   gap: 1rem;
   min-height: 34rem;
   padding: clamp(20px, 3vw, 32px);
-  border-top: 4px solid var(--c-orange);
-  background: var(--app-surface-2);
+  border-top: 4px solid var(--v2-cat-orange);
+  background: var(--v2-surface-2);
 }
 
 .app-account-layout__aside .app-kicker {
@@ -269,8 +269,8 @@
   margin: 0;
   min-width: 0;
   max-width: 100%;
-  color: var(--app-heading);
-  font-family: var(--font-display);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1.75rem, 14cqi, 5rem);
   line-height: 1.08;
   letter-spacing: 0.025em;
@@ -283,7 +283,7 @@
   z-index: 1;
   max-width: 34ch;
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   line-height: 1.75;
 }
 
@@ -355,10 +355,10 @@
 .app-admin-layout__sidebar {
   position: sticky;
   top: calc(var(--topbar-height) + 1rem);
-  border: 1px solid var(--app-border);
+  border: 1px solid var(--v2-line);
   border-radius: var(--admin-radius, 0.5rem);
-  background: var(--app-surface);
-  box-shadow: var(--shadow-card);
+  background: var(--v2-surface);
+  box-shadow: var(--v2-shadow-card);
   overflow: hidden;
 }
 
@@ -367,12 +367,12 @@
   flex-direction: column;
   gap: 0.55rem;
   padding: 1rem;
-  border-bottom: 1px solid var(--app-border);
+  border-bottom: 1px solid var(--v2-line);
 }
 
 .app-admin-layout__sidebar-head strong {
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: 0.98rem;
 }
 
@@ -390,7 +390,7 @@
   min-height: 2.55rem;
   padding: 0.62rem 0.7rem;
   border-radius: var(--admin-radius, 0.5rem);
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.88rem;
   font-weight: 800;
   transition: var(--transition);
@@ -399,22 +399,22 @@
 .app-admin-layout__nav a > i {
   width: 1.15rem;
   flex: 0 0 1.15rem;
-  color: var(--app-text-faint);
+  color: var(--v2-text-muted);
   text-align: center;
 }
 
 .app-admin-layout__nav a:hover,
 .app-admin-layout__nav a.active {
-  color: var(--app-heading);
-  background: var(--app-surface-2);
+  color: var(--v2-text);
+  background: var(--v2-surface-2);
 }
 
 .app-admin-layout__nav a.active {
-  color: var(--c-orange);
+  color: var(--v2-cat-orange);
 }
 
 .app-admin-layout__nav a.active > i {
-  color: var(--c-orange);
+  color: var(--v2-cat-orange);
 }
 
 .app-admin-layout__body .app-admin-layout__main {
@@ -476,8 +476,8 @@
   .app-admin-layout__nav a {
     flex: 0 0 auto;
     scroll-snap-align: start;
-    border: 1px solid var(--app-border);
-    background: var(--app-surface-2);
+    border: 1px solid var(--v2-line);
+    background: var(--v2-surface-2);
   }
 }
 

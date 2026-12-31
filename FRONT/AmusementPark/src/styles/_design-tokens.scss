@@ -1,42 +1,18 @@
 :root {
-  /* Playground Edition V6 tokens. Theme files provide their light/dark values. */
-  --font-display: Arial, Helvetica, sans-serif;
-  --font-heading: Arial, Helvetica, sans-serif;
-  --font-body: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  /* Neutral design-system constants of the current design: mono font,
+     motion, spacing and layout metrics. The palette, typography, radii
+     and shadows live in the v2 foundations (_design-v2.scss) as --v2-*
+     tokens; the former v1 identity tokens were removed with the 7.4.0
+     token migration. */
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   // Transparent entity logos keep their authored dark ink in both themes.
   // This matte is not a page/card surface and never recolors image pixels.
-  --app-logo-surface: #f7f6f0;
-  --app-logo-surface-dark: #151a17;
-
-  --radius-xs: 0.125rem;
-  --radius-sm: 0.125rem;
-  --radius-md: 0.125rem;
-  --radius-lg: 0.125rem;
-  --radius-xl: 0.125rem;
-  --radius-2xl: 0.125rem;
-  --radius-pill: 999px;
-
-  --shadow-card: 0 1px 0 rgba(25, 32, 29, 0.08);
-  --shadow-lift: 0 8px 24px rgba(25, 32, 29, 0.1);
-  --shadow-soft-orange: none;
-  --shadow-soft-lime: none;
-  --shadow-soft-sky: none;
-  --shadow-focus: 0 0 0 3px rgba(12, 140, 163, 0.3);
+  --logo-matte: #f7f6f0;
+  --logo-matte-dark: #151a17;
 
   --transition-fast: 120ms ease-out;
   --transition: 180ms ease-out;
   --transition-slow: 240ms ease-out;
-
-  --c-orange: #e54b28;
-  --c-orange-2: #bd3518;
-  --c-lime: #d5ed60;
-  --c-lime-2: #bed643;
-  --c-sky: #0c8ca3;
-  --c-sky-2: #087286;
-  --c-rose: #bd315d;
-  --c-gold: #9a6500;
-  --c-purple: #7250a8;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -58,9 +34,9 @@
   --content-wide-max-width: 1840px;
   --topbar-height: 76px;
   --bottom-nav-height: 72px;
-  --app-admin-toolbar-height: 0px;
-  --app-floating-control-gap: clamp(8px, calc(32px - 1rem), 16px);
-  --app-page-jump-bottom: clamp(1rem, 2vw, 1.5rem);
+  --admin-toolbar-height: 0px;
+  --floating-control-gap: clamp(8px, calc(32px - 1rem), 16px);
+  --page-jump-bottom: clamp(1rem, 2vw, 1.5rem);
   --sidebar-width: 260px;
   --sidebar-collapsed-width: 76px;
 
@@ -85,9 +61,9 @@
 
 /* Light-ink transparent logos switch to the dark matte (appLogoMatte). */
 .logo-matte--dark.logo-matte--dark.logo-matte--dark {
-  background: var(--app-logo-surface-dark);
+  background: var(--logo-matte-dark);
 }
 
 .logo-matte--dark .ui-search-result-card__logo {
-  background: var(--app-logo-surface-dark);
+  background: var(--logo-matte-dark);
 }

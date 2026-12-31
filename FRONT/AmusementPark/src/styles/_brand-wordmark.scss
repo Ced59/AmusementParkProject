@@ -9,7 +9,7 @@
 
 .app-brand-wordmark {
   // Protected production lettering: do not inherit the new editorial ink.
-  --font-display: "Bebas Neue", "Syne", "Plus Jakarta Sans", sans-serif;
+  --wordmark-font: "Bebas Neue", "Syne", "Plus Jakarta Sans", sans-serif;
   --brand-wordmark-base-ink: #ffffff;
   --brand-wordmark-fun-size: 1.18em;
   --brand-wordmark-fun-lift: -0.17em;
@@ -51,7 +51,7 @@
   min-width: 0;
   max-width: 100%;
   color: var(--brand-wordmark-base-ink);
-  font-family: var(--font-display);
+  font-family: var(--wordmark-font);
   font-size: 1em;
   letter-spacing: 0.04em;
   line-height: 0.95;
@@ -98,7 +98,7 @@ body.light-mode .app-brand-wordmark {
 
 .app-brand-wordmark__dot {
   color: currentColor;
-  font-family: var(--font-display);
+  font-family: var(--wordmark-font);
   font-size: 0.92em;
   line-height: 0.95;
   text-shadow: none;
@@ -153,7 +153,7 @@ body.light-mode .app-brand-wordmark {
   right: calc(-0.22em + var(--brand-wordmark-fun-ink-padding-end));
   bottom: -0.28em;
   height: 0.075em;
-  border-radius: var(--radius-pill);
+  border-radius: var(--v2-radius-pill);
   background: linear-gradient(
     90deg,
     var(--brand-wordmark-underline-1),

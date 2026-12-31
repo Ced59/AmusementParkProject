@@ -2,9 +2,9 @@
    Editorial details stay in component styles, not legacy theme overrides. */
 
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 3px solid var(--app-accent-cyan);
+  outline: 3px solid var(--v2-cat-sky-ink);
   outline-offset: 3px;
-  box-shadow: var(--shadow-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--v2-sky) 32%, transparent);
 }
 
 :where(.app-button, .btn, .btn-nav, .app-category-chip__button, .app-public-nav__profile, .app-mobile-bottom-nav__item):focus-visible {
@@ -14,27 +14,27 @@
 
 body.light-mode {
   .home-hero-card--lime {
-    --hero-card-accent: var(--app-light-accent-lime);
-    --hero-card-soft: var(--app-light-accent-lime-soft);
+    --hero-card-accent: var(--v2-cat-lime-ink);
+    --hero-card-soft: color-mix(in srgb, var(--v2-cat-lime-ink) 12%, transparent);
   }
 
   .home-hero-card--sky {
-    --hero-card-accent: var(--app-light-accent-sky);
-    --hero-card-soft: var(--app-light-accent-sky-soft);
+    --hero-card-accent: var(--v2-cat-sky-ink);
+    --hero-card-soft: color-mix(in srgb, var(--v2-cat-sky-ink) 12%, transparent);
   }
 
   .home-hero-card--rose {
-    --hero-card-accent: var(--app-light-accent-rose);
-    --hero-card-soft: var(--app-light-accent-rose-soft);
+    --hero-card-accent: var(--v2-cat-rose-ink);
+    --hero-card-soft: color-mix(in srgb, var(--v2-cat-rose-ink) 12%, transparent);
   }
 
   .kicker--lime,
   .app-kicker--lime,
   .chip--lime,
   .app-chip--lime {
-    color: var(--app-light-accent-lime);
+    color: var(--v2-cat-lime-ink);
     border-color: rgba(79, 111, 0, 0.32);
-    background: var(--app-light-accent-lime-soft);
+    background: color-mix(in srgb, var(--v2-cat-lime-ink) 12%, transparent);
   }
 
   .kicker--sky,
@@ -42,9 +42,9 @@ body.light-mode {
   .chip--sky,
   .app-chip--sky,
   .public-pill--cyan {
-    color: var(--app-light-accent-sky);
+    color: var(--v2-cat-sky-ink);
     border-color: rgba(0, 109, 147, 0.32);
-    background: var(--app-light-accent-sky-soft);
+    background: color-mix(in srgb, var(--v2-cat-sky-ink) 12%, transparent);
   }
 
   .kicker--gold,
@@ -52,27 +52,27 @@ body.light-mode {
   .chip--gold,
   .app-chip--gold,
   .public-pill--gold {
-    color: var(--app-light-accent-gold);
+    color: var(--v2-cat-gold-ink);
     border-color: rgba(138, 79, 0, 0.34);
-    background: var(--app-light-accent-gold-soft);
+    background: color-mix(in srgb, var(--v2-cat-gold-ink) 14%, transparent);
   }
 
   .kicker--rose,
   .app-kicker--rose,
   .chip--rose,
   .app-chip--rose {
-    color: var(--app-light-accent-rose);
+    color: var(--v2-cat-rose-ink);
     border-color: rgba(198, 24, 85, 0.28);
-    background: var(--app-light-accent-rose-soft);
+    background: color-mix(in srgb, var(--v2-cat-rose-ink) 12%, transparent);
   }
 
   .kicker--purple,
   .app-kicker--purple,
   .chip--purple,
   .app-chip--purple {
-    color: var(--app-light-accent-purple);
+    color: var(--v2-cat-purple-ink);
     border-color: rgba(111, 54, 184, 0.28);
-    background: var(--app-light-accent-purple-soft);
+    background: color-mix(in srgb, var(--v2-cat-purple-ink) 12%, transparent);
   }
 
   .chip--soft,
@@ -81,15 +81,15 @@ body.light-mode {
   .btn--soft,
   .app-button--soft,
   .btn-nav--ghost {
-    color: var(--app-text);
-    border-color: var(--app-border-strong);
-    background: var(--app-light-soft-surface);
+    color: var(--v2-text);
+    border-color: var(--v2-line);
+    background: var(--v2-surface);
   }
 
   .btn--ghost,
   .app-button--ghost {
-    color: var(--app-text);
-    border-color: var(--app-border-stronger);
+    color: var(--v2-text);
+    border-color: var(--v2-line);
     background: rgba(255, 255, 255, 0.42);
   }
 
@@ -98,8 +98,8 @@ body.light-mode {
   .btn--soft:hover,
   .app-button--soft:hover,
   .btn-nav--ghost:hover {
-    color: var(--app-heading);
-    background: var(--app-light-soft-surface-strong);
+    color: var(--v2-text);
+    background: var(--v2-surface-2);
   }
 
   .parks-page-title span,
@@ -108,32 +108,32 @@ body.light-mode {
   .parks-map__state i,
   .app-distance-panel__icon,
   .admin-total-pill {
-    color: var(--app-light-accent-sky);
+    color: var(--v2-cat-sky-ink);
   }
 
   .ui-result-card[data-tone="lime"] .ui-result-card__icon,
   .app-stat-card--lime .app-stat-card__value,
   .public-stat-card--lime .public-stat-card__value {
-    color: var(--app-light-accent-lime);
+    color: var(--v2-cat-lime-ink);
   }
 
   .ui-result-card[data-tone="gold"] .ui-result-card__icon {
-    color: var(--app-light-accent-gold);
+    color: var(--v2-cat-gold-ink);
   }
 
   .ui-result-card[data-tone="purple"] .ui-result-card__icon {
-    color: var(--app-light-accent-purple);
+    color: var(--v2-cat-purple-ink);
   }
 
   .ui-result-card[data-tone="rose"] .ui-result-card__icon {
-    color: var(--app-light-accent-rose);
+    color: var(--v2-cat-rose-ink);
   }
 
   .ui-result-card__description :where(code),
   code {
-    color: var(--app-light-accent-lime);
+    color: var(--v2-cat-lime-ink);
     border-color: rgba(79, 111, 0, 0.25);
-    background: var(--app-light-accent-lime-soft);
+    background: color-mix(in srgb, var(--v2-cat-lime-ink) 12%, transparent);
   }
 
   .ui-park-card__detail,
@@ -144,25 +144,25 @@ body.light-mode {
   .auth-success-panel,
   .parks-map__selected-card,
   .parks-map__entry {
-    background: var(--app-light-soft-surface);
-    border-color: var(--app-border);
+    background: var(--v2-surface);
+    border-color: var(--v2-line);
   }
 
   .auth-feedback--success,
   .auth-success-panel {
-    background: var(--app-light-accent-lime-soft);
+    background: color-mix(in srgb, var(--v2-cat-lime-ink) 12%, transparent);
     border-color: rgba(79, 111, 0, 0.26);
   }
 
   .app-category-chip__button {
-    color: var(--app-text);
-    border-color: var(--app-border-strong);
-    background: var(--app-light-soft-surface);
+    color: var(--v2-text);
+    border-color: var(--v2-line);
+    background: var(--v2-surface);
   }
 
   .app-category-chip__button:hover,
   .app-category-chip--selected .app-category-chip__button {
-    color: var(--app-heading);
+    color: var(--v2-text);
     border-color: rgba(143, 58, 12, 0.44);
     background: rgba(255, 90, 31, 0.13);
   }
@@ -171,12 +171,12 @@ body.light-mode {
 
   .detail-data-row__value--link,
   .location-row__icon {
-    color: var(--app-light-accent-sky);
+    color: var(--v2-cat-sky-ink);
   }
 
   .detail-data-row__value--link:hover,
   .detail-data-row__value--link:focus-visible {
-    color: var(--app-primary);
+    color: var(--v2-coral);
   }
 
   .location-row:hover,
@@ -190,31 +190,31 @@ body.light-mode {
   }
 
   .access-condition-card[data-access-tone="height"] {
-    --access-tone: var(--app-light-accent-lime);
+    --access-tone: var(--v2-cat-lime-ink);
   }
 
   .access-condition-card[data-access-tone="restriction"] {
-    --access-tone: var(--app-light-accent-rose);
+    --access-tone: var(--v2-cat-rose-ink);
   }
 
   .access-condition-card[data-access-tone="sky"] {
-    --access-tone: var(--app-light-accent-sky);
+    --access-tone: var(--v2-cat-sky-ink);
   }
 
   .access-condition-card[data-access-tone="gold"] {
-    --access-tone: var(--app-light-accent-gold);
+    --access-tone: var(--v2-cat-gold-ink);
   }
 
   .access-condition-card,
   .location-row,
   .height-requirement-summary__item {
-    background: var(--app-light-soft-surface);
-    border-color: var(--app-border);
+    background: var(--v2-surface);
+    border-color: var(--v2-line);
   }
 
   .admin-data-table .p-datatable-thead > tr > th {
-    color: var(--app-text);
-    background: color-mix(in srgb, var(--bg-card-2) 82%, rgba(111, 54, 184, 0.14));
+    color: var(--v2-text);
+    background: color-mix(in srgb, var(--v2-surface-2) 82%, rgba(111, 54, 184, 0.14));
   }
 
   .admin-data-table .p-datatable-tbody > tr.admin-row--later {
@@ -238,17 +238,17 @@ body.light-mode {
   width: 3.2rem;
   height: 3.2rem;
   place-items: center;
-  border-radius: var(--radius-sm);
-  background: var(--app-primary-soft);
-  color: var(--app-primary-strong);
+  border-radius: var(--v2-radius-sm);
+  background: var(--v2-coral-soft);
+  color: var(--v2-coral-strong);
   font-size: 1.45rem;
 }
 
 .app-empty-state h3,
 .public-empty-state h3 {
   margin: 0.75rem 0 0.2rem;
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-weight: 900;
   letter-spacing: 0;
 }
@@ -257,7 +257,7 @@ body.light-mode {
 .public-empty-state p {
   max-width: 42rem;
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .app-page-state--loading .app-empty-state,
@@ -266,23 +266,23 @@ body.light-mode {
 }
 
 .app-page-state--loading .app-empty-state i {
-  color: var(--app-accent-cyan);
+  color: var(--v2-cat-sky-ink);
   background: rgba(56, 197, 245, 0.12);
 }
 
 .app-page-state--error .app-empty-state,
 .app-error-state {
-  border-color: color-mix(in srgb, var(--app-danger) 30%, var(--app-border));
+  border-color: color-mix(in srgb, var(--v2-cat-rose-ink) 30%, var(--v2-line));
   background: rgba(255, 77, 139, 0.07);
 }
 
 .app-page-state--error .app-empty-state i {
-  color: var(--app-danger);
+  color: var(--v2-cat-rose-ink);
   background: rgba(255, 77, 139, 0.12);
 }
 
 .app-page-state--empty .app-empty-state i {
-  color: var(--app-primary);
+  color: var(--v2-coral);
 }
 
 .app-skeleton {
@@ -301,7 +301,7 @@ body.light-mode {
 
 .app-skeleton--card {
   min-height: 12rem;
-  border-radius: var(--radius-xl);
+  border-radius: var(--v2-radius-xl);
 }
 
 .admin-shell {

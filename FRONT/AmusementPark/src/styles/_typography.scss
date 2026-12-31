@@ -1,7 +1,7 @@
 .app-display-title,
 .display-title {
-  font-family: var(--font-display);
-  color: var(--app-heading);
+  font-family: var(--v2-font-display);
+  color: var(--v2-text);
   line-height: 1.08;
   letter-spacing: 0.025em;
   text-transform: uppercase;
@@ -9,8 +9,8 @@
 
 .app-section-title,
 .section-title {
-  font-family: var(--font-display);
-  color: var(--app-heading);
+  font-family: var(--v2-font-display);
+  color: var(--v2-text);
   font-size: clamp(27px, 3.2vw, 39px);
   line-height: 1.08;
   letter-spacing: 0.025em;
@@ -20,18 +20,18 @@
 .app-lead,
 .public-lead {
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: clamp(1rem, 1.6vw, 1.18rem);
   line-height: 1.68;
 }
 
 .app-muted,
 .public-muted {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .app-eyebrow {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.075em;

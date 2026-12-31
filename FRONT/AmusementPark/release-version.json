@@ -1,6 +1,20 @@
 {
-  "version": "7.3.2",
+  "version": "7.4.0",
   "history": [
+    {
+      "version": "7.4.0",
+      "releasedAt": "2026-12-31",
+      "labels": {
+        "fr": "Le design du site est entièrement unifié, y compris dans l'administration : les derniers éléments de l'ancien design ont disparu",
+        "en": "The site's design is now fully unified, including the admin area: the last elements of the former design are gone",
+        "de": "Das Design der Website ist jetzt vollständig vereinheitlicht, auch im Verwaltungsbereich: die letzten Elemente des früheren Designs sind verschwunden",
+        "nl": "Het ontwerp van de site is nu volledig uniform, ook in het beheergedeelte: de laatste elementen van het oude ontwerp zijn verdwenen",
+        "it": "Il design del sito è ora completamente unificato, anche nell'amministrazione: gli ultimi elementi del vecchio design sono scomparsi",
+        "es": "El diseño del sitio está ahora totalmente unificado, también en la administración: han desaparecido los últimos elementos del diseño anterior",
+        "pl": "Wygląd serwisu jest teraz w pełni ujednolicony, także w panelu administracyjnym: zniknęły ostatnie elementy poprzedniego projektu",
+        "pt": "O design do site está agora totalmente unificado, incluindo a administração: desapareceram os últimos elementos do design anterior"
+      }
+    },
     {
       "version": "7.3.2",
       "releasedAt": "2026-12-28",

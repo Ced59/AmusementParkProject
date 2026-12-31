@@ -16,15 +16,15 @@
 }
 
 .admin-technical-pages__head h1 {
-  color: var(--app-heading);
-  font-family: var(--font-heading);
+  color: var(--v2-text);
+  font-family: var(--v2-font-display);
   font-size: clamp(1.7rem, 4vw, 2.7rem);
   letter-spacing: 0;
 }
 
 .admin-technical-pages__head p {
   margin-top: 0.45rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .admin-technical-pages__import {
@@ -34,7 +34,7 @@
 }
 
 .admin-technical-pages__import label {
-  color: var(--app-heading);
+  color: var(--v2-text);
   font-weight: 800;
 }
 
@@ -42,10 +42,10 @@
   width: 100%;
   resize: vertical;
   padding: 0.85rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-bg);
-  color: var(--app-text);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-bg);
+  color: var(--v2-text);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.86rem;
 }
@@ -58,12 +58,12 @@
 }
 
 .admin-technical-pages__message {
-  color: var(--app-accent-lime);
+  color: var(--v2-cat-lime-ink);
   font-weight: 800;
 }
 
 .admin-technical-pages__error {
-  color: var(--app-danger);
+  color: var(--v2-cat-rose-ink);
   font-weight: 800;
 }
 
@@ -75,7 +75,7 @@
 .admin-technical-pages__state {
   margin: 0;
   padding: 2rem 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
   text-align: center;
 }
 
@@ -88,13 +88,13 @@
 .admin-technical-pages__table th,
 .admin-technical-pages__table td {
   padding: 0.85rem;
-  border-bottom: 1px solid var(--app-border);
+  border-bottom: 1px solid var(--v2-line);
   text-align: left;
   vertical-align: middle;
 }
 
 .admin-technical-pages__table th {
-  color: var(--app-text-faint);
+  color: var(--v2-text-muted);
   font-size: 0.76rem;
   font-weight: 900;
   text-transform: uppercase;
@@ -107,7 +107,7 @@
 
 .admin-technical-pages__table td small {
   margin-top: 0.2rem;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 @media (max-width: 760px) {

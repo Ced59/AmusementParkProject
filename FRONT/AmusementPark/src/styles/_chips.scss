@@ -10,10 +10,10 @@
   min-height: 2rem;
   height: auto;
   padding: 0.38rem 0.9rem;
-  border: 1px solid color-mix(in srgb, var(--c-orange) 42%, var(--app-border));
-  border-radius: var(--radius-xs);
-  color: var(--app-primary-strong);
-  background: color-mix(in srgb, var(--c-orange) 10%, var(--app-surface));
+  border: 1px solid color-mix(in srgb, var(--v2-cat-orange) 42%, var(--v2-line));
+  border-radius: var(--v2-radius-sm);
+  color: var(--v2-coral-strong);
+  background: color-mix(in srgb, var(--v2-cat-orange) 10%, var(--v2-surface));
   font-size: 0.72rem;
   font-weight: 900;
   line-height: 1.25;
@@ -25,46 +25,46 @@
 
 .kicker--lime,
 .app-kicker--lime {
-  color: var(--c-lime);
-  border-color: color-mix(in srgb, var(--c-lime) 48%, var(--app-border));
-  background: color-mix(in srgb, var(--c-lime) 12%, var(--app-surface));
+  color: var(--v2-cat-lime);
+  border-color: color-mix(in srgb, var(--v2-cat-lime) 48%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-cat-lime) 12%, var(--v2-surface));
 }
 
 .kicker--sky,
 .app-kicker--sky {
-  color: var(--c-sky);
-  border-color: color-mix(in srgb, var(--c-sky) 48%, var(--app-border));
-  background: color-mix(in srgb, var(--c-sky) 12%, var(--app-surface));
+  color: var(--v2-cat-sky);
+  border-color: color-mix(in srgb, var(--v2-cat-sky) 48%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-cat-sky) 12%, var(--v2-surface));
 }
 
 .kicker--rose,
 .app-kicker--rose {
-  color: var(--c-rose);
-  border-color: color-mix(in srgb, var(--c-rose) 48%, var(--app-border));
-  background: color-mix(in srgb, var(--c-rose) 12%, var(--app-surface));
+  color: var(--v2-cat-rose);
+  border-color: color-mix(in srgb, var(--v2-cat-rose) 48%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-cat-rose) 12%, var(--v2-surface));
 }
 
 .kicker--gold,
 .app-kicker--gold {
-  color: var(--c-gold);
-  border-color: color-mix(in srgb, var(--c-gold) 48%, var(--app-border));
-  background: color-mix(in srgb, var(--c-gold) 12%, var(--app-surface));
+  color: var(--v2-cat-gold);
+  border-color: color-mix(in srgb, var(--v2-cat-gold) 48%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-cat-gold) 12%, var(--v2-surface));
 }
 
 .kicker--purple,
 .app-kicker--purple {
-  color: var(--c-purple);
-  border-color: color-mix(in srgb, var(--c-purple) 48%, var(--app-border));
-  background: color-mix(in srgb, var(--c-purple) 12%, var(--app-surface));
+  color: var(--v2-cat-purple);
+  border-color: color-mix(in srgb, var(--v2-cat-purple) 48%, var(--v2-line));
+  background: color-mix(in srgb, var(--v2-cat-purple) 12%, var(--v2-surface));
 }
 
 .kicker--ghost,
 .app-kicker--ghost,
 .kicker--soft,
 .app-kicker--soft {
-  color: var(--app-text-muted);
-  border-color: var(--app-border);
-  background: var(--app-surface);
+  color: var(--v2-text-muted);
+  border-color: var(--v2-line);
+  background: var(--v2-surface);
 }
 
 .chips,
@@ -87,7 +87,7 @@
   min-height: 2rem;
   height: auto;
   padding: 0.33rem 0.75rem;
-  border-radius: var(--radius-pill);
+  border-radius: var(--v2-radius-pill);
   font-size: 0.74rem;
   font-weight: 900;
   line-height: 1.25;
@@ -99,54 +99,54 @@
 
 .chip--orange,
 .app-chip--orange {
-  color: var(--app-primary-strong);
-  background: color-mix(in srgb, var(--c-orange) 14%, var(--app-surface));
+  color: var(--v2-coral-strong);
+  background: color-mix(in srgb, var(--v2-cat-orange) 14%, var(--v2-surface));
 }
 
 .chip--primary,
 .app-chip--primary,
 .public-pill {
-  color: var(--app-primary-strong);
-  background: color-mix(in srgb, var(--c-orange) 14%, var(--app-surface));
+  color: var(--v2-coral-strong);
+  background: color-mix(in srgb, var(--v2-cat-orange) 14%, var(--v2-surface));
 }
 
 .chip--ghost,
 .app-chip--ghost {
-  color: var(--app-text);
-  border: 1px solid var(--app-border-strong);
+  color: var(--v2-text);
+  border: 1px solid var(--v2-line);
   background: transparent;
 }
 
 .chip--lime,
 .app-chip--lime {
-  color: var(--c-lime);
-  background: color-mix(in srgb, var(--c-lime) 14%, var(--app-surface));
+  color: var(--v2-cat-lime);
+  background: color-mix(in srgb, var(--v2-cat-lime) 14%, var(--v2-surface));
 }
 
 .chip--sky,
 .app-chip--sky,
 .public-pill--cyan {
-  color: var(--c-sky);
-  background: color-mix(in srgb, var(--c-sky) 14%, var(--app-surface));
+  color: var(--v2-cat-sky);
+  background: color-mix(in srgb, var(--v2-cat-sky) 14%, var(--v2-surface));
 }
 
 .chip--rose,
 .app-chip--rose {
-  color: var(--c-rose);
-  background: color-mix(in srgb, var(--c-rose) 14%, var(--app-surface));
+  color: var(--v2-cat-rose);
+  background: color-mix(in srgb, var(--v2-cat-rose) 14%, var(--v2-surface));
 }
 
 .chip--gold,
 .app-chip--gold,
 .public-pill--gold {
-  color: var(--c-gold);
-  background: color-mix(in srgb, var(--c-gold) 14%, var(--app-surface));
+  color: var(--v2-cat-gold);
+  background: color-mix(in srgb, var(--v2-cat-gold) 14%, var(--v2-surface));
 }
 
 .chip--purple,
 .app-chip--purple {
-  color: var(--c-purple);
-  background: color-mix(in srgb, var(--c-purple) 14%, var(--app-surface));
+  color: var(--v2-cat-purple);
+  background: color-mix(in srgb, var(--v2-cat-purple) 14%, var(--v2-surface));
 }
 
 .app-chip i,
@@ -161,7 +161,7 @@
 .chip--soft,
 .app-chip--soft,
 .public-pill--soft {
-  color: var(--app-text-muted);
-  border: 1px solid var(--app-border);
-  background: var(--app-surface);
+  color: var(--v2-text-muted);
+  border: 1px solid var(--v2-line);
+  background: var(--v2-surface);
 }

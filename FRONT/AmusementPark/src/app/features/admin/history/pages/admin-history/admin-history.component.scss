@@ -42,9 +42,9 @@
 }
 
 .admin-card {
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  background: var(--app-surface);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  background: var(--v2-surface);
   box-shadow: none;
   min-width: 0;
   padding: clamp(1rem, 2vw, 1.25rem);
@@ -82,14 +82,14 @@
 
 .admin-history__state {
   margin: 0;
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .admin-history__table-wrap {
   max-height: 46rem;
   overflow: auto;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
 }
 
 .admin-history__table {
@@ -100,7 +100,7 @@
   th,
   td {
     padding: 0.8rem;
-    border-bottom: 1px solid var(--app-border);
+    border-bottom: 1px solid var(--v2-line);
     text-align: left;
     vertical-align: top;
   }
@@ -109,8 +109,8 @@
     position: sticky;
     top: 0;
     z-index: 1;
-    color: var(--app-text-muted);
-    background: var(--app-surface-2);
+    color: var(--v2-text-muted);
+    background: var(--v2-surface-2);
     font-size: 0.76rem;
     letter-spacing: 0;
     text-transform: uppercase;
@@ -125,7 +125,7 @@
 
   td small {
     margin-top: 0.25rem;
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
   }
 
   tr.is-selected {
@@ -157,11 +157,11 @@
 
 .admin-history__fieldset {
   padding-top: 1rem;
-  border-top: 1px solid var(--app-border);
+  border-top: 1px solid var(--v2-line);
 
   h3 {
     margin: 0;
-    color: var(--app-heading);
+    color: var(--v2-text);
     font-size: 1rem;
   }
 }
@@ -172,7 +172,7 @@ label {
   min-width: 0;
 
   > span {
-    color: var(--app-text-muted);
+    color: var(--v2-text-muted);
     font-size: 0.82rem;
   }
 }
@@ -182,21 +182,21 @@ label {
   grid-auto-columns: max-content;
   align-items: center;
   min-height: 2.8rem;
-  color: var(--app-text);
+  color: var(--v2-text);
 
   input {
     width: 1rem;
     height: 1rem;
-    accent-color: var(--c-sky);
+    accent-color: var(--v2-cat-sky);
   }
 }
 
 .admin-input,
 .admin-history__json {
   width: 100%;
-  border: 1px solid var(--app-border);
-  border-radius: var(--radius-md);
-  color: var(--app-text);
+  border: 1px solid var(--v2-line);
+  border-radius: var(--v2-radius-md);
+  color: var(--v2-text);
   background: rgba(15, 11, 6, 0.38);
   outline: none;
 
@@ -247,7 +247,7 @@ code {
   border: 1px solid rgba(255, 210, 140, 0.16);
   border-radius: 999px;
   background: rgba(255, 210, 140, 0.08);
-  color: var(--app-heading);
+  color: var(--v2-text);
   cursor: pointer;
 
   &:hover {

@@ -1,5 +1,5 @@
 .app-muted {
-  color: var(--app-text-muted);
+  color: var(--v2-text-muted);
 }
 
 .app-link-reset {
@@ -14,12 +14,12 @@
 }
 
 .app-container {
-  width: min(100% - 2rem, var(--app-content-max-width));
+  width: min(100% - 2rem, var(--content-max-width));
   margin-inline: auto;
 }
 
 .app-wide-container {
-  width: min(100% - 2rem, var(--app-content-wide-max-width));
+  width: min(100% - 2rem, var(--content-wide-max-width));
   margin-inline: auto;
 }
 
