@@ -86,6 +86,23 @@ class ResilientCatalogTest {
         assertEquals(CatalogResult.NetworkError, repo.parkItem("item-2"))
     }
 
+    @Test fun geoResultsSurviveTransientFailuresPerKey() = runTest {
+        // IMP-036: the radar's two reads ride the same bounded cache —
+        // same key falls back, another centre/radius/query does not.
+        val upstream = Fixture()
+        val repo = ResilientCatalogRepository(upstream) { 0L }
+        assertIs<CatalogResult.Data<List<apf.mobile.domain.ParkMapPoint>>>(repo.mapPoints("Lille"))
+        assertIs<CatalogResult.Data<apf.mobile.domain.GeoParkPage>>(repo.geoSearch(50.0, 3.0, 50, 1))
+        upstream.error = CatalogResult.NetworkError
+        val cachedPoints = assertIs<CatalogResult.Data<List<apf.mobile.domain.ParkMapPoint>>>(repo.mapPoints("Lille"))
+        assertEquals(CatalogResult.NetworkError, cachedPoints.fallback)
+        assertEquals(CatalogResult.NetworkError, repo.mapPoints("Paris"))
+        val cachedGeo = assertIs<CatalogResult.Data<apf.mobile.domain.GeoParkPage>>(repo.geoSearch(50.0, 3.0, 50, 1))
+        assertEquals(CatalogResult.NetworkError, cachedGeo.fallback)
+        assertEquals(CatalogResult.NetworkError, repo.geoSearch(50.0, 3.0, 100, 1))
+        assertEquals(CatalogResult.NetworkError, repo.geoSearch(48.0, 2.0, 50, 1))
+    }
+
     @Test fun searchAndStandaloneSurviveTransientFailures() = runTest {
         val upstream = Fixture()
         val repo = ResilientCatalogRepository(upstream) { 0L }
@@ -119,5 +136,9 @@ class ResilientCatalogTest {
             error ?: CatalogResult.Data(apf.mobile.domain.ParkItemPage(emptyList(), page, 1))
         override suspend fun parkItem(id: String): CatalogResult<apf.mobile.domain.ParkItem> =
             error ?: CatalogResult.Data(apf.mobile.domain.ParkItem(id, "park", "Élément test", null, null, null, null, null, null))
+        override suspend fun mapPoints(query: String): CatalogResult<List<apf.mobile.domain.ParkMapPoint>> =
+            error ?: CatalogResult.Data(emptyList())
+        override suspend fun geoSearch(latitude: Double, longitude: Double, radiusKm: Int, page: Int): CatalogResult<apf.mobile.domain.GeoParkPage> =
+            error ?: CatalogResult.Data(apf.mobile.domain.GeoParkPage(emptyList(), page, 0))
     }
 }

@@ -1654,6 +1654,69 @@
         ],
         "type": "string"
       },
+      "ParkMapPointDto": {
+        "additionalProperties": false,
+        "description": "Point cartographique public minimal pour un parc visible.",
+        "properties": {
+          "audienceClassification": {
+            "$ref": "#/components/schemas/ParkAudienceClassificationDto"
+          },
+          "city": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "countryCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "currentLogoImageId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "latitude": {
+            "format": "double",
+            "type": "number"
+          },
+          "longitude": {
+            "format": "double",
+            "type": "number"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "postalCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/ParkStatusDto"
+          },
+          "street": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "ParkOpeningHoursAdminSummaryDto": {
         "additionalProperties": false,
         "properties": {
@@ -2922,6 +2985,201 @@
                 "schema": {
                   "$ref": "#/components/schemas/ParkDtoPagedResponseDto",
                   "description": "Enveloppe HTTP paginée alignée sur le legacy."
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "Parks"
+        ]
+      }
+    },
+    "/api/parks/geo-search": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "latitude",
+            "required": true,
+            "schema": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "longitude",
+            "required": true,
+            "schema": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "Page",
+            "schema": {
+              "format": "int32",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "IncludeItems",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "Size",
+            "schema": {
+              "format": "int32",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "radiusMeters",
+            "schema": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "radiusKilometers",
+            "schema": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "radius",
+            "schema": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "closedFilter",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParkDtoPagedResponseDto",
+                  "description": "Enveloppe HTTP paginée alignée sur le legacy."
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParkDtoPagedResponseDto",
+                  "description": "Enveloppe HTTP paginée alignée sur le legacy."
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParkDtoPagedResponseDto",
+                  "description": "Enveloppe HTTP paginée alignée sur le legacy."
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "Parks"
+        ]
+      }
+    },
+    "/api/parks/map-visible": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "region",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "audienceClassification",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "closedFilter",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ParkMapPointDto",
+                    "description": "Point cartographique public minimal pour un parc visible."
+                  },
+                  "type": "array"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ParkMapPointDto",
+                    "description": "Point cartographique public minimal pour un parc visible."
+                  },
+                  "type": "array"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ParkMapPointDto",
+                    "description": "Point cartographique public minimal pour un parc visible."
+                  },
+                  "type": "array"
                 }
               }
             },

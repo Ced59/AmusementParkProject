@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="radar_title">Weltradar</string>
+    <string name="radar_intro">Finde Parks rund um einen Ort, einen Punkt auf der Karte oder deine Position. Entfernungen sind Luftlinie, niemals eine Route.</string>
+    <string name="radar_place_label">Stadt oder Ort</string>
+    <string name="radar_place_search">Diesen Ort suchen</string>
+    <string name="radar_place_none">Kein sichtbarer Park entspricht diesem Ort.</string>
+    <string name="radar_use_map_center">Kartenmitte verwenden</string>
+    <string name="radar_center_place">Rund um %1$s</string>
+    <string name="radar_center_map">Rund um die Kartenmitte</string>
+    <string name="radar_center_position">Rund um meine Position</string>
+    <string name="radar_radius">Radius: %1$d km</string>
+    <string name="radar_mode_map">Karte</string>
+    <string name="radar_mode_list">Liste</string>
+    <string name="radar_no_results">Kein Park innerhalb von %1$d km um diesen Punkt.</string>
+    <string name="radar_distance_km">%1$d,%2$d km Luftlinie</string>
+    <string name="radar_distance_m">%1$d m Luftlinie</string>
+    <string name="radar_count">%1$d Parks gefunden</string>
+    <string name="radar_more">Mehr anzeigen</string>
+    <string name="radar_map_unavailable">Die Karte kann hier nicht angezeigt werden. Die Liste unten zeigt dieselben Parks.</string>
+    <string name="radar_attribution">© OpenStreetMap contributors · Daten: Amusement Parks Fan</string>
+    <string name="radar_cluster">%1$d Parks</string>
+    <string name="radar_back">Zurück</string>
+    <string name="radar_entry">Weltradar</string>
+</resources>

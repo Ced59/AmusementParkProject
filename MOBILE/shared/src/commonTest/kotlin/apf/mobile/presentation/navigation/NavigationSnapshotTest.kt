@@ -125,6 +125,51 @@ class NavigationSnapshotTest {
         assertEquals("FR", NavigationSnapshot(filterCountry = "fr").normalized().filters().countryCode)
     }
 
+    @Test fun radarStateRoundTripsAndNormalizes() {
+        // IMP-036: radar fields ride the same snapshot; an old snapshot
+        // without them decodes with the radar closed and no centre.
+        val legacy = NavigationSnapshot.decode("""{"route":"EXPLORE","page":1}""")
+        assertFalse(legacy.radarOpen)
+        assertNull(legacy.radarCenter())
+
+        val snapshot = NavigationSnapshot(
+            route = "EXPLORE", page = 1, radarOpen = true, radarQuery = "Lille",
+            radarCenterLat = 50.6292, radarCenterLon = 3.0573,
+            radarCenterLabel = "Parc lointain", radarCenterSource = "PLACE",
+            radarRadiusKm = 100, radarMode = "LIST",
+        )
+        val restored = NavigationSnapshot.decode(NavigationSnapshot.encode(snapshot))
+        assertTrue(restored.radarOpen)
+        assertEquals(50.6292 to 3.0573, restored.radarCenter())
+        assertEquals("Parc lointain", restored.radarCenterLabel)
+        assertEquals("PLACE", restored.radarCenterSource)
+        assertEquals(100, restored.radarRadiusKm)
+        assertEquals("LIST", restored.radarMode)
+
+        // Out-of-range values are dropped, never sent anywhere.
+        val invalid = NavigationSnapshot(
+            radarCenterLat = 91.0, radarCenterLon = -181.0,
+            radarRadiusKm = 42, radarMode = "SIDEWAYS", radarCenterSource = "GPS",
+        ).normalized()
+        assertEquals(0.0, invalid.radarCenterLat)
+        assertEquals(0.0, invalid.radarCenterLon)
+        assertEquals(50, invalid.radarRadiusKm)
+        assertEquals("MAP", invalid.radarMode)
+        assertEquals("", invalid.radarCenterSource)
+    }
+
+    @Test fun backFromRadarReturnsToExploreThenHome() {
+        val radar = NavigationSnapshot(route = "EXPLORE", page = 1, radarOpen = true)
+        val explore = radar.back()
+        assertFalse(explore.radarOpen)
+        assertEquals("EXPLORE", explore.route)
+        // A park opened from the radar closes first; the radar stays open.
+        val detail = radar.copy(parkId = "park-1")
+        val backToRadar = detail.back()
+        assertTrue(backToRadar.radarOpen)
+        assertEquals("", backToRadar.parkId)
+    }
+
     @Test fun identityIsStableAndSeparateForEachLocalStore() {
         val a = FakeLocalPreferences("12345678-1234-4234-8234-123456789abc")
         val b = FakeLocalPreferences("87654321-4321-4321-8321-cba987654321")

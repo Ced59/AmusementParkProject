@@ -222,5 +222,10 @@ class CatalogStateHolderTest {
             itemCalls++
             return CatalogResult.Data(apf.mobile.domain.ParkItem(id, "park-1", "Élément test", null, null, null, null, null, null))
         }
+        override suspend fun mapPoints(query: String): CatalogResult<List<apf.mobile.domain.ParkMapPoint>> =
+            CatalogResult.NetworkError
+        override suspend fun geoSearch(
+            latitude: Double, longitude: Double, radiusKm: Int, page: Int,
+        ): CatalogResult<apf.mobile.domain.GeoParkPage> = CatalogResult.NetworkError
     }
 }

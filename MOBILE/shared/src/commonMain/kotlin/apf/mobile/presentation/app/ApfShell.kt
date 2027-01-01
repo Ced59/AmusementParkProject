@@ -24,7 +24,12 @@ import apf.mobile.presentation.features.catalog.CatalogRoute
 import apf.mobile.presentation.features.catalog.CatalogStateHolder
 import apf.mobile.presentation.features.deeplink.ParkDeepLinkScreen
 import apf.mobile.presentation.features.explore.ExploreMode
+import apf.mobile.presentation.features.downloads.PilotLocationStateHolder
 import apf.mobile.presentation.features.home.HomeScreen
+import apf.mobile.presentation.features.radar.RadarCenter
+import apf.mobile.presentation.features.radar.RadarCenterSource
+import apf.mobile.presentation.features.radar.RadarMode
+import apf.mobile.presentation.features.radar.RadarStateHolder
 import apf.mobile.presentation.features.settings.AppearanceScreen
 import apf.mobile.presentation.features.visit.VisitDashboardPanel
 import apf.mobile.presentation.features.visit.VisitDashboardStateHolder
@@ -70,6 +75,13 @@ internal fun ApfShell(
     }
     DisposableEffect(visitDashboard) { onDispose { visitDashboard?.close() } }
     LaunchedEffect(visitDashboard) { visitDashboard?.load() }
+    // IMP-036: the world radar holder and its foreground-location holder
+    // live in the shell like the catalog holder; the radar screen is a
+    // pure rendering of their state. The location holder is the IMP-024
+    // one, reused — the position stays in memory, never persisted.
+    val radar = remember(browse, shellScope) { RadarStateHolder(browse, shellScope) }
+    val radarLocationHolder = remember { PilotLocationStateHolder() }
+    val radarListState = rememberLazyListState()
 
     fun save(next: NavigationSnapshot) {
         val normalized = next.normalized()
@@ -210,8 +222,104 @@ internal fun ApfShell(
             save(navigation.copy(filterCountry = next))
         }
     }
+    // IMP-036 radar transitions: every change writes the snapshot (so a
+    // process kill restores the radar as it was) and drives the holder.
+    fun radarCenterOf(snapshot: NavigationSnapshot): RadarCenter? =
+        snapshot.radarCenter()?.let { (latitude, longitude) ->
+            RadarCenter(
+                latitude, longitude, snapshot.radarCenterLabel,
+                when (snapshot.radarCenterSource) {
+                    "PLACE" -> RadarCenterSource.PLACE
+                    "POSITION" -> RadarCenterSource.POSITION
+                    else -> RadarCenterSource.MAP
+                },
+            )
+        }
+    fun openRadar() {
+        radar.restore(
+            navigation.radarQuery, radarCenterOf(navigation), navigation.radarRadiusKm,
+            if (navigation.radarMode == NavigationSnapshot.RADAR_MODE_LIST) RadarMode.LIST else RadarMode.MAP,
+        )
+        save(navigation.copy(radarOpen = true, parkId = "", standaloneId = "", itemId = ""))
+    }
+    fun radarQueryChange(query: String) {
+        radar.setQuery(query)
+        save(navigation.copy(radarQuery = query.take(80)))
+    }
+    fun radarPlaceSearch() {
+        // Suggestions only: the world point set behind the map is a
+        // separate load and is never filtered by the query (IMP-036).
+        radar.searchPlaces()
+    }
+    fun radarPickPlace(point: apf.mobile.domain.ParkMapPoint) {
+        val center = RadarCenter(point.latitude, point.longitude, point.name, RadarCenterSource.PLACE)
+        radar.useCenter(center)
+        save(navigation.copy(
+            radarCenterLat = point.latitude, radarCenterLon = point.longitude,
+            radarCenterLabel = point.name, radarCenterSource = "PLACE",
+        ))
+    }
+    fun radarCenterChosen(center: RadarCenter) {
+        radar.useCenter(center)
+        if (center.source == RadarCenterSource.POSITION) {
+            // The GPS position is never persisted (IMP-024 guarantee,
+            // Codex review): the centre lives in the holder for this
+            // session only, and any previously persisted centre is
+            // cleared from the snapshot.
+            save(navigation.copy(
+                radarCenterLat = 0.0, radarCenterLon = 0.0,
+                radarCenterLabel = "", radarCenterSource = "",
+            ))
+        } else {
+            save(navigation.copy(
+                radarCenterLat = center.latitude, radarCenterLon = center.longitude,
+                radarCenterLabel = center.label,
+                radarCenterSource = when (center.source) {
+                    RadarCenterSource.PLACE -> "PLACE"
+                    RadarCenterSource.POSITION -> "POSITION"
+                    RadarCenterSource.MAP -> "MAP"
+                },
+            ))
+        }
+    }
+    fun openRadarPark(id: String) {
+        // A radar selection must work on a fresh installation too:
+        // normalized() only keeps a parkId when a catalogue page exists
+        // (page > 0), so the radar claims page 1 the way the deep-link
+        // flow does, instead of silently dropping the selection
+        // (Codex review).
+        session.resetDetail()
+        detailState.requestScrollToItem(0)
+        save(navigation.copy(
+            parkId = id, standaloneId = "", itemId = "",
+            page = if (navigation.page > 0) navigation.page else 1,
+            detailIndex = 0, detailOffset = 0, itemIndex = 0, itemOffset = 0,
+        ))
+        session.requestReload()
+    }
+    fun radarRadiusChange(radiusKm: Int) {
+        radar.useRadius(radiusKm)
+        save(navigation.copy(radarRadiusKm = radiusKm))
+    }
+    fun radarModeChange(mode: RadarMode) {
+        radar.setMode(mode)
+        save(navigation.copy(
+            radarMode = if (mode == RadarMode.LIST) NavigationSnapshot.RADAR_MODE_LIST
+            else NavigationSnapshot.RADAR_MODE_MAP,
+        ))
+    }
+    fun radarMapUnavailable() {
+        radar.onMapUnavailable()
+        save(navigation.copy(radarMode = NavigationSnapshot.RADAR_MODE_LIST))
+    }
+
     fun retryVisible() {
         when {
+            navigation.radarOpen && navigation.parkId.isBlank() &&
+                navigation.standaloneId.isBlank() && navigation.itemId.isBlank() -> {
+                radar.retryPoints()
+                radar.retryResults()
+            }
             navigation.itemId.isNotBlank() -> session.refreshItem()
             navigation.standaloneId.isNotBlank() -> session.refreshStandalone()
             navigation.parkId.isNotBlank() -> session.refresh(true)
@@ -252,6 +360,27 @@ internal fun ApfShell(
             }
         }
     }
+    // IMP-036: opening the radar — by the entry button or by a restored
+    // route after process death — first re-initializes the holder from
+    // the decoded snapshot (query, centre, radius, mode), then loads
+    // its world points for the current place query (the holder reuses
+    // a completed load for the same query; the geo results load from
+    // the centre actions themselves). restore() is guarded: an
+    // already-loaded result set is never reloaded (Codex review).
+    var radarRestored by remember { mutableStateOf(false) }
+    LaunchedEffect(destination, navigation.radarOpen) {
+        if (destination == Destination.EXPLORE && navigation.radarOpen) {
+            if (!radarRestored) {
+                radarRestored = true
+                radar.restore(
+                    navigation.radarQuery, radarCenterOf(navigation), navigation.radarRadiusKm,
+                    if (navigation.radarMode == NavigationSnapshot.RADAR_MODE_LIST) RadarMode.LIST else RadarMode.MAP,
+                )
+            }
+            radar.loadPoints()
+        }
+    }
+
     // IMP-037: the practical sections follow the loaded detail — pricing is
     // requested only when the summary advertises a current pricing document.
     val detailData = (session.detail as? CatalogResult.Data)?.value
@@ -360,7 +489,24 @@ internal fun ApfShell(
                             ::changeMode, ::changeFilters, ::resetFilters, ::changeCountry, ::changeCategory,
                             ::open, ::openStandalone, ::openItem,
                             { shellScope.launch { session.loadMoreItems(navigation.parkId) } },
-                            ::goBack, ::retryVisible, pilot, onOpenWebUrl)
+                            ::goBack, ::retryVisible, pilot, onOpenWebUrl,
+                            radarOpen = navigation.radarOpen,
+                            radar = radar.state,
+                            radarListState = radarListState,
+                            radarLocationHolder = radarLocationHolder,
+                            onOpenRadar = ::openRadar,
+                            onRadarQueryChange = ::radarQueryChange,
+                            onRadarPlaceSearch = ::radarPlaceSearch,
+                            onRadarPickPlace = ::radarPickPlace,
+                            onRadarCenterChosen = ::radarCenterChosen,
+                            onRadarRadiusChange = ::radarRadiusChange,
+                            onRadarModeChange = ::radarModeChange,
+                            onRadarOpenPark = ::openRadarPark,
+                            onRadarLoadMore = { radar.loadMore() },
+                            onRadarRetryResults = { radar.retryResults() },
+                            onRadarRefreshResults = { radar.refreshResults() },
+                            onRadarRetryPoints = { radar.retryPoints() },
+                            onRadarMapUnavailable = ::radarMapUnavailable)
                         Destination.ME -> AppearanceScreen(appearance, if (environment == Environment.DEV) diagnostics else null, version, if (environment == Environment.DEV) packRecipeProbe else null, pilot, visitDashboard?.sessionHolder) { next ->
                             preferences.writeAppearance(next.name)
                             appearance = next

@@ -24,7 +24,15 @@ class GeneratorTests(unittest.TestCase):
                    city=string, countryCode=string,
                    openingDate={"type": ["string", "null"], "format": "date-time"},
                    type={"type": "string", "enum": ["ThemePark"]},
-                   status=ref("ParkStatus"), audienceClassification=ref("ParkAudience"))
+                   status=ref("ParkStatus"), audienceClassification=ref("ParkAudience"),
+                   latitude={"type": "number", "format": "double"},
+                   longitude={"type": "number", "format": "double"})
+        map_point = obj(id=string, name=string, countryCode=string,
+                        audienceClassification=ref("ParkAudience"), status=ref("ParkStatus"),
+                        city=string, street=string, postalCode=string,
+                        latitude={"type": "number", "format": "double"},
+                        longitude={"type": "number", "format": "double"},
+                        currentLogoImageId=string)
         hit = obj(originalId=string, category=string, resourceType=string, title=string,
                   subtitle=string, description=string, city=string, countryCode=string,
                   logoImageId=string, attractionCount=integer, parkStatus=ref("ParkStatus"),
@@ -108,6 +116,8 @@ class GeneratorTests(unittest.TestCase):
                 "/api/Parks/{parkId}/pricing": operation(ref("ParkPricingDto")),
                 "/api/Park-items/{id}": operation(ref("ParkItemDto")),
                 "/api/Park-items/park/{parkId}": operation(ref("ParkItemDtoPagedResponseDto")),
+                "/api/Parks/geo-search": operation(ref("Page")),
+                "/api/Parks/map-visible": operation({"type": "array", "items": ref("ParkMapPointDto")}),
             },
             "components": {"schemas": {
                 "Park": park,
@@ -135,6 +145,7 @@ class GeneratorTests(unittest.TestCase):
                 "AttractionDetailsDto": details,
                 "ParkItemCategoryDto": {"type": "string", "enum": ["Attraction"]},
                 "ParkItemDto": item,
+                "ParkMapPointDto": map_point,
                 "ParkItemDtoPagedResponseDto": obj(data={"type": "array", "items": ref("ParkItemDto")},
                                 pagination=ref("Pagination")),
                 "Stats": obj(attractionCount=integer, showCount=integer,
@@ -167,6 +178,9 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("val creditOffers: List<CreditOfferDto>? = null", first)
         self.assertIn("val accessConditions: List<AccessConditionDto>? = null", first)
         self.assertIn("val data: List<ItemDto>", first)
+        self.assertIn("val latitude: Double = 0.0", first)
+        self.assertIn("internal data class MapPointDto", first)
+        self.assertIn("val latitude: Double", first)
 
     def test_new_enum_value_keeps_wire_model_compatible(self):
         document = self.fixture()

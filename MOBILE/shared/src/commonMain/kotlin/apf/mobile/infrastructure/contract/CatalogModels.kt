@@ -13,7 +13,9 @@ internal data class ParkDto(
     val openingDate: String? = null,
     val type: String? = null,
     val status: String? = null,
-    val audienceClassification: String? = null
+    val audienceClassification: String? = null,
+    val latitude: Double = 0.0,
+    val longitude: Double = 0.0
 )
 
 @Serializable
@@ -277,4 +279,19 @@ internal data class ItemDto(
 internal data class ItemPageDto(
     val data: List<ItemDto>,
     val pagination: PaginationDto? = null
+)
+
+@Serializable
+internal data class MapPointDto(
+    val id: String?,
+    val name: String?,
+    val countryCode: String? = null,
+    val audienceClassification: String? = null,
+    val status: String? = null,
+    val city: String? = null,
+    val street: String? = null,
+    val postalCode: String? = null,
+    val latitude: Double,
+    val longitude: Double,
+    val currentLogoImageId: String? = null
 )

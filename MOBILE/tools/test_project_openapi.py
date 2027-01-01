@@ -24,6 +24,10 @@ class ProjectionTests(unittest.TestCase):
                     "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Item"}}}}}}},
                 "/Park-items/park/{parkId}": {"get": {"responses": {"200": {
                     "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ItemPage"}}}}}}},
+                "/Parks/geo-search": {"get": {"responses": {"200": {"content": {"application/json": {
+                    "schema": {"$ref": "#/components/schemas/Page"}}}}}}},
+                "/Parks/map-visible": {"get": {"responses": {"200": {"content": {"application/json": {
+                    "schema": {"type": "array", "items": {"$ref": "#/components/schemas/MapPoint"}}}}}}}},
                 "/admin": {"get": {}},
             },
             "components": {"schemas": {
@@ -36,6 +40,7 @@ class ProjectionTests(unittest.TestCase):
                 "Pricing": {"type": "object", "properties": {"park": {"$ref": "#/components/schemas/Park"}}},
                 "Item": {"type": "object", "properties": {"park": {"$ref": "#/components/schemas/Park"}}},
                 "ItemPage": {"type": "object", "properties": {"data": {"type": "array", "items": {"$ref": "#/components/schemas/Item"}}}},
+                "MapPoint": {"type": "object", "properties": {"name": {"type": ["string", "null"]}}},
                 "Admin": {"type": "object"},
             }, "securitySchemes": {"Bearer": {"type": "http", "scheme": "bearer"}}},
         }
@@ -47,11 +52,13 @@ class ProjectionTests(unittest.TestCase):
                                                    "/api/parks/{parkId}/opening-hours",
                                                    "/api/parks/{parkId}/pricing",
                                                    "/api/park-items/{id}",
-                                                   "/api/park-items/park/{parkId}"})
+                                                   "/api/park-items/park/{parkId}",
+                                                   "/api/parks/geo-search",
+                                                   "/api/parks/map-visible"})
         self.assertEqual(set(projected["paths"]["/api/parks"]), {"get"})
         self.assertEqual(set(projected["components"]["schemas"]),
                          {"Page", "Park", "SearchPage", "SearchHit", "Standalone",
-                          "Hours", "Pricing", "Item", "ItemPage"})
+                          "Hours", "Pricing", "Item", "ItemPage", "MapPoint"})
         self.assertEqual(projected["security"], [{"Bearer": []}])
         self.assertEqual(set(projected["components"]["securitySchemes"]), {"Bearer"})
         self.assertEqual(encode(projected), encode(project(self.fixture())))
@@ -83,7 +90,7 @@ class ProjectionTests(unittest.TestCase):
         document["components"]["schemas"]["Park"]["properties"]["parent"] = {"$ref": "#/components/schemas/Park"}
         self.assertEqual(set(project(document)["components"]["schemas"]),
                          {"Page", "Park", "SearchPage", "SearchHit", "Standalone",
-                          "Hours", "Pricing", "Item", "ItemPage"})
+                          "Hours", "Pricing", "Item", "ItemPage", "MapPoint"})
 
 
 if __name__ == "__main__":
