@@ -21,6 +21,23 @@ public sealed class SocialPublicationDocument : MongoDocumentBase
     [BsonElement("url")]
     public string Url { get; set; } = string.Empty;
 
+    // Absent des documents créés avant le format photo : vaut alors Link.
+    [BsonElement("format")]
+    [BsonIgnoreIfNull]
+    public string? Format { get; set; }
+
+    [BsonElement("imageId")]
+    [BsonIgnoreIfNull]
+    public string? ImageId { get; set; }
+
+    [BsonElement("externalCommentId")]
+    [BsonIgnoreIfNull]
+    public string? ExternalCommentId { get; set; }
+
+    [BsonElement("commentStatus")]
+    [BsonIgnoreIfNull]
+    public string? CommentStatus { get; set; }
+
     [BsonElement("sourceEntityType")]
     [BsonIgnoreIfNull]
     public string? SourceEntityType { get; set; }
