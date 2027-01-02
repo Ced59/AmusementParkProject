@@ -8,5 +8,7 @@ public sealed record SocialLinkPublicationRequest(
     SocialNetwork Network,
     string? Message,
     string? Url,
-    string? PreviewImageId = null);
-
+    string? PreviewImageId = null,
+    SocialPublicationFormat? Format = null,
+    string? ResolvedImageId = null,
+    string? ResolvedImageUrl = null);

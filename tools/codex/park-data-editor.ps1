@@ -78,6 +78,9 @@ param(
 
     [string]$Message,
 
+    [ValidateSet('Link', 'PhotoWithLinkComment')]
+    [string]$Format,
+
     [ValidateRange(1, 1000000)]
     [int]$ImagePage = 1,
 
@@ -1639,15 +1642,19 @@ switch ($Action) {
         Wait-ParkDataEditorAvailability | Out-Null
         $publicationMessage = if ([string]::IsNullOrWhiteSpace($Message)) { $null } else { $Message.Trim() }
         $previewImageId = if ([string]::IsNullOrWhiteSpace($ImageId)) { $null } else { $ImageId.Trim() }
+        $publishBody = @{
+            network = 'Facebook'
+            url = $Url.Trim()
+            message = $publicationMessage
+            previewImageId = $previewImageId
+        }
+        if (-not [string]::IsNullOrWhiteSpace($Format)) {
+            $publishBody.format = $Format.Trim()
+        }
         Invoke-ParkDataEditorJsonApi `
             -Method POST `
             -RelativePath 'park-data-editor/social-publications/facebook' `
-            -Body @{
-                network = 'Facebook'
-                url = $Url.Trim()
-                message = $publicationMessage
-                previewImageId = $previewImageId
-            }
+            -Body $publishBody
     }
     'DeleteOwnFacebookPublication' {
         if ([string]::IsNullOrWhiteSpace($PublicationId)) {

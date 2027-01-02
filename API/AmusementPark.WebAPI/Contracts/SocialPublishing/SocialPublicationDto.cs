@@ -17,6 +17,14 @@ public sealed class SocialPublicationDto
 
     public string Url { get; set; } = string.Empty;
 
+    public string Format { get; set; } = string.Empty;
+
+    public string? ImageId { get; set; }
+
+    public string? ExternalCommentId { get; set; }
+
+    public string CommentStatus { get; set; } = string.Empty;
+
     public string? SourceEntityType { get; set; }
 
     public string? SourceEntityId { get; set; }

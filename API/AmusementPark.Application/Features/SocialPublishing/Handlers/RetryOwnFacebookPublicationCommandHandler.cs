@@ -60,11 +60,18 @@ public sealed class RetryOwnFacebookPublicationCommandHandler
         // while the human-readable message ends with the canonical page URL.
         // Accept only that one known query parameter to keep reconciliation
         // bound to the same destination.
+        // Photo-format publications are the exception: their message never
+        // carries the URL (it lives in the first comment), so only the
+        // destination itself must stay resolvable; reconciliation then
+        // checks the post and its link comment instead of the message tail.
         string? messageDestinationUrl = GetMessageDestinationUrl(publication.Url);
         bool failedBeforeFacebookRequest = publication.FailureCode is
-            "preview-page-not-ready" or "preview-page-unavailable";
+            "preview-page-not-ready" or "preview-page-unavailable"
+            or SocialPublicationService.PhotoImageMissingFailureCode;
+        bool isPhotoFormat = publication.Format == SocialPublicationFormat.PhotoWithLinkComment;
         if (messageDestinationUrl is null
-            || (!failedBeforeFacebookRequest
+            || (!isPhotoFormat
+                && !failedBeforeFacebookRequest
                 && !publication.Message.TrimEnd().EndsWith(messageDestinationUrl, StringComparison.Ordinal)))
         {
             return ApplicationResult<SocialPublication>.Failure(

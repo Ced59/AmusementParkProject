@@ -16,7 +16,13 @@ internal static class SocialPublishingHttpMappers
             },
             dto.Message,
             dto.Url,
-            dto.PreviewImageId);
+            dto.PreviewImageId,
+            dto.Format switch
+            {
+                SocialPublicationFormatDto.Link => SocialPublicationFormat.Link,
+                SocialPublicationFormatDto.PhotoWithLinkComment => SocialPublicationFormat.PhotoWithLinkComment,
+                _ => null,
+            });
     }
 
     public static SocialPublicationDraftDto ToHttp(this SocialPublicationDraft draft)
@@ -71,6 +77,10 @@ internal static class SocialPublishingHttpMappers
             Trigger = publication.Trigger.ToString(),
             Message = publication.Message,
             Url = publication.Url,
+            Format = publication.Format.ToString(),
+            ImageId = publication.ImageId,
+            ExternalCommentId = publication.ExternalCommentId,
+            CommentStatus = publication.CommentStatus.ToString(),
             SourceEntityType = publication.SourceEntityType,
             SourceEntityId = publication.SourceEntityId,
             RequestedAtUtc = publication.RequestedAtUtc,

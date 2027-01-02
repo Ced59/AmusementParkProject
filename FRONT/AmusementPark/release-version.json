@@ -1,6 +1,20 @@
 {
-  "version": "7.4.1",
+  "version": "7.5.0",
   "history": [
+    {
+      "version": "7.5.0",
+      "releasedAt": "2027-01-02",
+      "labels": {
+        "fr": "Les publications Facebook affichent désormais une belle photo du parc, avec le lien vers sa fiche en premier commentaire",
+        "en": "Facebook posts now feature a nice photo of the park, with the link to its page in the first comment",
+        "de": "Facebook-Beiträge zeigen jetzt ein schönes Foto des Parks, mit dem Link zu seiner Seite im ersten Kommentar",
+        "nl": "Facebookberichten tonen nu een mooie foto van het park, met de link naar zijn pagina in de eerste reactie",
+        "it": "I post su Facebook ora mostrano una bella foto del parco, con il link alla sua scheda nel primo commento",
+        "es": "Las publicaciones de Facebook ahora muestran una bonita foto del parque, con el enlace a su ficha en el primer comentario",
+        "pl": "Posty na Facebooku pokazują teraz ładne zdjęcie parku, a link do jego strony znajduje się w pierwszym komentarzu",
+        "pt": "As publicações no Facebook mostram agora uma bela foto do parque, com a ligação para a sua ficha no primeiro comentário"
+      }
+    },
     {
       "version": "7.4.1",
       "releasedAt": "2027-01-02",

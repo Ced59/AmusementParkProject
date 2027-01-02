@@ -11,6 +11,18 @@ public interface ISocialPublisher
 
     Task<SocialPublisherResult> PublishLinkAsync(SocialPublisherRequest request, CancellationToken cancellationToken);
 
+    Task<SocialPublisherResult> PublishPhotoWithLinkCommentAsync(SocialPublisherRequest request, CancellationToken cancellationToken);
+
+    Task<SocialPublisherCommentResult> PublishLinkCommentAsync(
+        string externalPostId,
+        string commentMessage,
+        CancellationToken cancellationToken);
+
+    Task<SocialPublisherCommentLookupResult> FindLinkCommentAsync(
+        string externalPostId,
+        string commentMessage,
+        CancellationToken cancellationToken);
+
     Task<SocialPublisherLinkReconciliationResult> ReconcilePublishedLinkAsync(
         SocialPublisherLinkReconciliationRequest request,
         CancellationToken cancellationToken);

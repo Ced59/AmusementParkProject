@@ -1,13 +1,18 @@
+using AmusementPark.Application.Common.Results;
 using AmusementPark.Application.Errors;
+using AmusementPark.Application.Features.Images.Contracts;
+using AmusementPark.Application.Features.Images.Ports;
 using AmusementPark.Application.Features.Seo.Models;
 using AmusementPark.Application.Features.Seo.Ports;
 using AmusementPark.Application.Features.SocialPublishing.Contracts;
 using AmusementPark.Application.Features.SocialPublishing.Ports;
 using AmusementPark.Application.Features.SocialPublishing.Services;
 using AmusementPark.Application.Ports;
+using AmusementPark.Core.Domain.Images;
 using AmusementPark.Core.Domain.Parks;
 using AmusementPark.Core.Domain.SocialPublishing;
 using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 using Xunit;
 
 namespace AmusementPark.Application.Tests.Features.SocialPublishing.Services;
@@ -25,7 +30,8 @@ public sealed class SocialPublicationServiceTests
             new SocialLinkPublicationRequest(
                 SocialNetwork.Facebook,
                 " Découvrez ce parc ! ",
-                "https://amusement-parks.fun/fr/park/park-1/test#gallery"),
+                "https://amusement-parks.fun/fr/park/park-1/test#gallery",
+                Format: SocialPublicationFormat.Link),
             "admin-1",
             CancellationToken.None);
 
@@ -83,11 +89,25 @@ public sealed class SocialPublicationServiceTests
         Assert.Contains("New park added to Amusement-Parks.Fun", first.Message, StringComparison.Ordinal);
         Assert.Contains("Tu l’as déjà visité ?", first.Message, StringComparison.Ordinal);
         Assert.Contains("Have you visited it?", first.Message, StringComparison.Ordinal);
-        Assert.Contains("https://amusement-parks.fun/fr/park/park-1/parc-etincelle", first.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("https://amusement-parks.fun/fr/park/park-1/parc-etincelle", first.Message, StringComparison.Ordinal);
+        Assert.Contains("en premier commentaire", first.Message, StringComparison.Ordinal);
         Assert.Contains("#AmusementParks", first.Message, StringComparison.Ordinal);
         Assert.Contains("#ThemeParks", first.Message, StringComparison.Ordinal);
         Assert.Equal("https://amusement-parks.fun/fr/park/park-1/parc-etincelle", first.Url);
-        Assert.Equal(1, publisher.PublishCallCount);
+        Assert.Equal(SocialPublicationFormat.PhotoWithLinkComment, first.Format);
+        Assert.Equal("image-park-1", first.ImageId);
+        Assert.Equal("facebook-photo-post-1", first.ExternalPostId);
+        Assert.Equal("facebook-comment-1", first.ExternalCommentId);
+        Assert.Equal(SocialPublicationCommentStatus.Published, first.CommentStatus);
+        Assert.Equal(0, publisher.PublishCallCount);
+        Assert.Equal(1, publisher.PublishPhotoCallCount);
+        Assert.NotNull(publisher.LastPhotoRequest);
+        Assert.Equal(
+            "https://amusement-parks.fun/api/images/binary/image-park-1/social-preview-v2?expectedOwnerType=PARK&expectedOwnerId=park-1&expectedCategory=PARK",
+            publisher.LastPhotoRequest!.ImageUrl);
+        Assert.Equal(
+            "https://amusement-parks.fun/fr/park/park-1/parc-etincelle",
+            publisher.LastPhotoRequest.LinkCommentMessage);
         Assert.Single(repository.Publications);
     }
 
@@ -114,7 +134,7 @@ public sealed class SocialPublicationServiceTests
             CancellationToken.None);
 
         Assert.NotNull(publication);
-        Assert.Equal(new[] { "invalidate", "publish" }, events);
+        Assert.Equal(new[] { "invalidate", "publish-photo" }, events);
         SsrPageCacheInvalidationRequest request = Assert.Single(invalidator.Requests);
         Assert.Equal(new[] { "/fr/park/park-1/parc-etincelle" }, request.Paths);
         Assert.Empty(request.Prefixes);
@@ -219,6 +239,12 @@ public sealed class SocialPublicationServiceTests
             "https://www.facebook.com/123/posts/456",
             null,
             null);
+        publisher.LinkCommentLookupResult = new SocialPublisherCommentLookupResult(
+            true,
+            true,
+            "facebook-comment-1",
+            null,
+            null);
         SocialPublicationService service = CreateService(repository, publisher);
         Park park = new Park
         {
@@ -237,8 +263,10 @@ public sealed class SocialPublicationServiceTests
         Assert.NotNull(publication);
         Assert.Equal(SocialPublicationStatus.Published, publication.Status);
         Assert.Equal("123_456", publication.ExternalPostId);
+        Assert.Equal("facebook-comment-1", publication.ExternalCommentId);
+        Assert.Equal(SocialPublicationCommentStatus.Published, publication.CommentStatus);
         Assert.Null(publication.FailureCode);
-        Assert.Equal(1, publisher.PublishCallCount);
+        Assert.Equal(1, publisher.PublishPhotoCallCount);
         Assert.Equal(1, publisher.ReconcileCallCount);
         Assert.Single(repository.Publications);
     }
@@ -650,6 +678,217 @@ public sealed class SocialPublicationServiceTests
         Assert.Equal(SocialPublicationService.MaximumMessageLength - 1, publication.Message.Length);
     }
 
+    [Fact]
+    public async Task PublishManualAsync_WhenFormatIsAbsent_ShouldDefaultToPhotoWithLinkComment()
+    {
+        InMemorySocialPublicationRepository repository = new InMemorySocialPublicationRepository();
+        StubSocialPublisher publisher = StubSocialPublisher.Configured();
+        SocialPublicationService service = CreateService(repository, publisher);
+
+        ApplicationResult<SocialPublication> result = await service.PublishManualAsync(
+            new SocialLinkPublicationRequest(
+                SocialNetwork.Facebook,
+                "Un message photo sans lien",
+                "https://amusement-parks.fun/fr/park/park-1/test",
+                ResolvedImageId: "image-park-1",
+                ResolvedImageUrl: "https://amusement-parks.fun/api/images/binary/image-park-1/social-preview-v2"),
+            "admin-1",
+            CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.NotNull(result.Value);
+        Assert.Equal(SocialPublicationFormat.PhotoWithLinkComment, result.Value.Format);
+        Assert.Equal("image-park-1", result.Value.ImageId);
+        Assert.Equal("facebook-photo-post-1", result.Value.ExternalPostId);
+        Assert.Equal("facebook-comment-1", result.Value.ExternalCommentId);
+        Assert.Equal(SocialPublicationCommentStatus.Published, result.Value.CommentStatus);
+        Assert.Equal(0, publisher.PublishCallCount);
+        Assert.Equal(1, publisher.PublishPhotoCallCount);
+        Assert.NotNull(publisher.LastPhotoRequest);
+        Assert.Equal(
+            "https://amusement-parks.fun/fr/park/park-1/test",
+            publisher.LastPhotoRequest!.LinkCommentMessage);
+        Assert.Single(repository.Publications);
+    }
+
+    [Fact]
+    public async Task PublishManualAsync_WhenPhotoHasNoImage_ShouldFailExplicitlyWithoutCallingPublisher()
+    {
+        InMemorySocialPublicationRepository repository = new InMemorySocialPublicationRepository();
+        StubSocialPublisher publisher = StubSocialPublisher.Configured();
+        SocialPublicationService service = CreateService(repository, publisher);
+
+        ApplicationResult<SocialPublication> result = await service.PublishManualAsync(
+            new SocialLinkPublicationRequest(
+                SocialNetwork.Facebook,
+                "Un message photo sans image",
+                "https://amusement-parks.fun/fr/park/park-1/test",
+                Format: SocialPublicationFormat.PhotoWithLinkComment),
+            "admin-1",
+            CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.NotNull(result.Value);
+        Assert.Equal(SocialPublicationStatus.Failed, result.Value.Status);
+        Assert.Equal("photo-image-missing", result.Value.FailureCode);
+        Assert.Equal(SocialPublicationFormat.PhotoWithLinkComment, result.Value.Format);
+        Assert.Equal(0, publisher.PublishCallCount);
+        Assert.Equal(0, publisher.PublishPhotoCallCount);
+        Assert.Single(repository.Publications);
+    }
+
+    [Fact]
+    public async Task RetryAsync_WhenPhotoCommentIsMissing_ShouldPublishOnlyTheComment()
+    {
+        InMemorySocialPublicationRepository repository = new InMemorySocialPublicationRepository();
+        SocialPublication failedPublication = new SocialPublication
+        {
+            Id = "publication-1",
+            Network = SocialNetwork.Facebook,
+            Status = SocialPublicationStatus.Failed,
+            Trigger = SocialPublicationTrigger.Manual,
+            Message = "Un message photo sans lien",
+            Url = "https://amusement-parks.fun/fr/park/park-1/test",
+            Format = SocialPublicationFormat.PhotoWithLinkComment,
+            ImageId = "image-park-1",
+            ExternalPostId = "123_789",
+            ExternalPostUrl = "https://www.facebook.com/123_789",
+            CommentStatus = SocialPublicationCommentStatus.Missing,
+            FailureCode = "link-comment-missing",
+        };
+        repository.Publications.Add(failedPublication);
+        StubSocialPublisher publisher = StubSocialPublisher.Configured();
+        SocialPublicationService service = CreateService(repository, publisher);
+
+        ApplicationResult<SocialPublication> result = await service.RetryAsync(
+            "publication-1",
+            "admin-2",
+            CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(SocialPublicationStatus.Published, failedPublication.Status);
+        Assert.Equal("facebook-comment-1", failedPublication.ExternalCommentId);
+        Assert.Equal(SocialPublicationCommentStatus.Published, failedPublication.CommentStatus);
+        Assert.Null(failedPublication.FailureCode);
+        Assert.Equal(0, publisher.PublishPhotoCallCount);
+        Assert.Equal(0, publisher.PublishCallCount);
+        Assert.Equal(1, publisher.PublishLinkCommentCallCount);
+        Assert.Single(repository.Publications);
+    }
+
+    [Fact]
+    public async Task RetryAsync_WhenPhotoCommentAlreadyExists_ShouldNotDuplicateIt()
+    {
+        InMemorySocialPublicationRepository repository = new InMemorySocialPublicationRepository();
+        SocialPublication failedPublication = new SocialPublication
+        {
+            Id = "publication-1",
+            Network = SocialNetwork.Facebook,
+            Status = SocialPublicationStatus.Failed,
+            Trigger = SocialPublicationTrigger.Manual,
+            Message = "Un message photo sans lien",
+            Url = "https://amusement-parks.fun/fr/park/park-1/test",
+            Format = SocialPublicationFormat.PhotoWithLinkComment,
+            ImageId = "image-park-1",
+            ExternalPostId = "123_789",
+            ExternalPostUrl = "https://www.facebook.com/123_789",
+            CommentStatus = SocialPublicationCommentStatus.Missing,
+            FailureCode = "link-comment-missing",
+        };
+        repository.Publications.Add(failedPublication);
+        StubSocialPublisher publisher = StubSocialPublisher.Configured();
+        publisher.LinkCommentLookupResult = new SocialPublisherCommentLookupResult(
+            true,
+            true,
+            "facebook-comment-existing",
+            null,
+            null);
+        SocialPublicationService service = CreateService(repository, publisher);
+
+        ApplicationResult<SocialPublication> result = await service.RetryAsync(
+            "publication-1",
+            "admin-2",
+            CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(SocialPublicationStatus.Published, failedPublication.Status);
+        Assert.Equal("facebook-comment-existing", failedPublication.ExternalCommentId);
+        Assert.Equal(SocialPublicationCommentStatus.Published, failedPublication.CommentStatus);
+        Assert.Equal(1, publisher.FindLinkCommentCallCount);
+        Assert.Equal(0, publisher.PublishLinkCommentCallCount);
+        Assert.Equal(0, publisher.PublishPhotoCallCount);
+        Assert.Single(repository.Publications);
+    }
+
+    [Fact]
+    public async Task PublishParkAnnouncementAsync_WhenLinkFormatIsExplicit_ShouldKeepLinkBehavior()
+    {
+        InMemorySocialPublicationRepository repository = new InMemorySocialPublicationRepository();
+        StubSocialPublisher publisher = StubSocialPublisher.Configured();
+        SocialPublicationService service = CreateService(repository, publisher);
+        Park park = new Park
+        {
+            Id = "park-1",
+            Name = "Parc Étincelle",
+            IsVisible = true,
+            Status = ParkStatus.Operating,
+            AdminReviewStatus = AdminReviewStatus.Validated,
+        };
+
+        SocialPublication? publication = await service.PublishParkAnnouncementAsync(
+            park,
+            "admin-1",
+            CancellationToken.None,
+            SocialPublicationFormat.Link);
+
+        Assert.NotNull(publication);
+        Assert.Equal(SocialPublicationStatus.Published, publication.Status);
+        Assert.Equal(SocialPublicationFormat.Link, publication.Format);
+        Assert.Contains("https://amusement-parks.fun/fr/park/park-1/parc-etincelle", publication.Message, StringComparison.Ordinal);
+        Assert.Equal(SocialPublicationCommentStatus.NotApplicable, publication.CommentStatus);
+        Assert.Equal(1, publisher.PublishCallCount);
+        Assert.Equal(0, publisher.PublishPhotoCallCount);
+        Assert.Single(repository.Publications);
+    }
+
+    [Fact]
+    public async Task PublishParkAnnouncementAsync_WhenParkHasNoEligibleImage_ShouldFailExplicitly()
+    {
+        InMemorySocialPublicationRepository repository = new InMemorySocialPublicationRepository();
+        StubSocialPublisher publisher = StubSocialPublisher.Configured();
+        SocialPublicationService service = CreateService(repository, publisher, null, CreateEmptyImageResolver());
+        Park park = new Park
+        {
+            Id = "park-1",
+            Name = "Parc Étincelle",
+            IsVisible = true,
+            Status = ParkStatus.Operating,
+            AdminReviewStatus = AdminReviewStatus.Validated,
+        };
+
+        SocialPublication? publication = await service.PublishParkAnnouncementAsync(park, "admin-1", CancellationToken.None);
+
+        Assert.NotNull(publication);
+        Assert.Equal(SocialPublicationStatus.Failed, publication.Status);
+        Assert.Equal("photo-image-missing", publication.FailureCode);
+        Assert.Equal(SocialPublicationFormat.PhotoWithLinkComment, publication.Format);
+        Assert.Equal(0, publisher.PublishCallCount);
+        Assert.Equal(0, publisher.PublishPhotoCallCount);
+        Assert.Single(repository.Publications);
+    }
+
+    private static SocialPublicationImageResolver CreateEmptyImageResolver()
+    {
+        Mock<IImageRepository> images = new Mock<IImageRepository>(MockBehavior.Loose);
+        images.Setup(repository => repository.GetPageAsync(
+                It.IsAny<int>(),
+                It.IsAny<int>(),
+                It.IsAny<ImageSearchCriteria>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PagedResult<Image>(Array.Empty<Image>(), 1, 24, 0));
+        return new SocialPublicationImageResolver(images.Object, new StubPublicSeoContextProvider());
+    }
+
     private static SocialPublication CreatePublishedPublication()
     {
         return new SocialPublication
@@ -670,6 +909,15 @@ public sealed class SocialPublicationServiceTests
         StubSocialPublisher publisher,
         ISsrPageCacheInvalidator? ssrPageCacheInvalidator = null)
     {
+        return CreateService(repository, publisher, ssrPageCacheInvalidator, CreateImageResolver());
+    }
+
+    private static SocialPublicationService CreateService(
+        InMemorySocialPublicationRepository repository,
+        StubSocialPublisher publisher,
+        ISsrPageCacheInvalidator? ssrPageCacheInvalidator,
+        SocialPublicationImageResolver imageResolver)
+    {
         return new SocialPublicationService(
             repository,
             new[] { publisher },
@@ -677,7 +925,49 @@ public sealed class SocialPublicationServiceTests
             ssrPageCacheInvalidator ?? new RecordingSsrPageCacheInvalidator(),
             new SocialPublicationReconciler(
                 repository,
-                NullLogger<SocialPublicationReconciler>.Instance));
+                NullLogger<SocialPublicationReconciler>.Instance),
+            imageResolver);
+    }
+
+    private static SocialPublicationImageResolver CreateImageResolver()
+    {
+        Mock<IImageRepository> images = new Mock<IImageRepository>(MockBehavior.Loose);
+        images.Setup(repository => repository.GetPageAsync(
+                It.IsAny<int>(),
+                It.IsAny<int>(),
+                It.IsAny<ImageSearchCriteria>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PagedResult<Image>(
+                new[]
+                {
+                    new Image
+                    {
+                        Id = "image-park-1",
+                        OwnerId = "park-1",
+                        OwnerType = ImageOwnerType.Park,
+                        Category = ImageCategory.Park,
+                        IsPublished = true,
+                        IsCurrent = true,
+                        Width = 1200,
+                        Height = 630,
+                    },
+                },
+                1,
+                24,
+                1));
+        images.Setup(repository => repository.GetByIdAsync("image-park-1", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Image
+            {
+                Id = "image-park-1",
+                OwnerId = "park-1",
+                OwnerType = ImageOwnerType.Park,
+                Category = ImageCategory.Park,
+                IsPublished = true,
+                IsCurrent = true,
+                Width = 1200,
+                Height = 630,
+            });
+        return new SocialPublicationImageResolver(images.Object, new StubPublicSeoContextProvider());
     }
 
 }

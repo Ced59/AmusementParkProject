@@ -99,6 +99,231 @@ public sealed class FacebookPageSocialPublisher : ISocialPublisher
             null);
     }
 
+    public async Task<SocialPublisherResult> PublishPhotoWithLinkCommentAsync(
+        SocialPublisherRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!this.settings.IsConfigured())
+        {
+            return Failure("publisher-not-configured", "La Page Facebook n'est pas configurée.");
+        }
+
+        if (string.IsNullOrWhiteSpace(request.ImageUrl))
+        {
+            return Failure("photo-image-missing", "Aucune image publique n'est disponible pour cette publication photo.");
+        }
+
+        if (string.IsNullOrWhiteSpace(request.LinkCommentMessage))
+        {
+            return Failure("link-comment-missing", "Le commentaire porteur du lien n'a pas été préparé.");
+        }
+
+        string endpoint = $"{GraphApiBaseUrl}/{this.settings.ApiVersion}/{Uri.EscapeDataString(this.settings.PageId)}/photos";
+        using HttpRequestMessage httpRequest = new HttpRequestMessage(HttpMethod.Post, endpoint);
+        httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", this.settings.PageAccessToken);
+        httpRequest.Content = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["url"] = request.ImageUrl,
+            ["message"] = request.Message,
+            ["published"] = "true",
+        });
+
+        HttpClient client = this.httpClientFactory.CreateClient(HttpClientName);
+        using HttpResponseMessage response = await client.SendAsync(httpRequest, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        string responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return ParseFailure(responseBody, ((int)response.StatusCode).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+
+        // La réponse /photos renvoie l'identifiant de la photo (« id ») et
+        // celui du post de Page créé (« post_id ») : seul « post_id »
+        // identifie la publication (permalink, commentaires, suppression).
+        string? externalPostId = ParseGraphStringField(responseBody, "post_id");
+        if (string.IsNullOrWhiteSpace(externalPostId))
+        {
+            return Failure("facebook-invalid-response", "Facebook n'a pas renvoyé d'identifiant de publication pour la photo.");
+        }
+
+        string externalPostUrl = BuildExternalPostUrl(externalPostId);
+        SocialPublisherCommentResult commentResult = await this.PublishLinkCommentAsync(
+            externalPostId,
+            request.LinkCommentMessage,
+            cancellationToken);
+        if (!commentResult.IsSuccess)
+        {
+            return new SocialPublisherResult(
+                false,
+                externalPostId,
+                externalPostUrl,
+                "link-comment-missing",
+                commentResult.FailureMessage ?? "Le commentaire porteur du lien n'a pas pu être publié.");
+        }
+
+        return new SocialPublisherResult(
+            true,
+            externalPostId,
+            externalPostUrl,
+            null,
+            null,
+            commentResult.ExternalCommentId);
+    }
+
+    public async Task<SocialPublisherCommentResult> PublishLinkCommentAsync(
+        string externalPostId,
+        string commentMessage,
+        CancellationToken cancellationToken)
+    {
+        if (!this.settings.IsConfigured())
+        {
+            return new SocialPublisherCommentResult(
+                false,
+                null,
+                "publisher-not-configured",
+                "La Page Facebook n'est pas configurée.");
+        }
+
+        string endpoint = $"{GraphApiBaseUrl}/{this.settings.ApiVersion}/{Uri.EscapeDataString(externalPostId)}/comments";
+        using HttpRequestMessage httpRequest = new HttpRequestMessage(HttpMethod.Post, endpoint);
+        httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", this.settings.PageAccessToken);
+        httpRequest.Content = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["message"] = commentMessage,
+        });
+
+        HttpClient client = this.httpClientFactory.CreateClient(HttpClientName);
+        using HttpResponseMessage response = await client.SendAsync(httpRequest, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        string responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            SocialPublisherResult failure = ParseFailure(
+                responseBody,
+                ((int)response.StatusCode).ToString(System.Globalization.CultureInfo.InvariantCulture));
+            return new SocialPublisherCommentResult(false, null, failure.FailureCode, failure.FailureMessage);
+        }
+
+        string? externalCommentId = ParsePostId(responseBody);
+        return string.IsNullOrWhiteSpace(externalCommentId)
+            ? new SocialPublisherCommentResult(
+                false,
+                null,
+                "facebook-invalid-response",
+                "Facebook n'a pas renvoyé d'identifiant de commentaire.")
+            : new SocialPublisherCommentResult(true, externalCommentId, null, null);
+    }
+
+    public async Task<SocialPublisherCommentLookupResult> FindLinkCommentAsync(
+        string externalPostId,
+        string commentMessage,
+        CancellationToken cancellationToken)
+    {
+        if (!this.settings.IsConfigured())
+        {
+            return new SocialPublisherCommentLookupResult(
+                false,
+                false,
+                null,
+                "publisher-not-configured",
+                "La Page Facebook n'est pas configurée.");
+        }
+
+        string fields = Uri.EscapeDataString("id,message,from{id}");
+        string baseEndpoint = $"{GraphApiBaseUrl}/{this.settings.ApiVersion}/{Uri.EscapeDataString(externalPostId)}"
+            + $"/comments?fields={fields}&limit=100";
+        string? afterCursor = null;
+        try
+        {
+            for (int pageNumber = 1; pageNumber <= MaximumReconciliationPageCount; pageNumber++)
+            {
+                string endpoint = afterCursor is null
+                    ? baseEndpoint
+                    : $"{baseEndpoint}&after={Uri.EscapeDataString(afterCursor)}";
+                using HttpRequestMessage httpRequest = this.CreateAuthorizedRequest(HttpMethod.Get, endpoint);
+                HttpClient client = this.httpClientFactory.CreateClient(HttpClientName);
+                using HttpResponseMessage response = await client.SendAsync(
+                    httpRequest,
+                    HttpCompletionOption.ResponseHeadersRead,
+                    cancellationToken);
+                string responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
+                if (!response.IsSuccessStatusCode)
+                {
+                    SocialPublisherResult failure = ParseFailure(
+                        responseBody,
+                        ((int)response.StatusCode).ToString(System.Globalization.CultureInfo.InvariantCulture));
+                    return new SocialPublisherCommentLookupResult(
+                        false,
+                        false,
+                        null,
+                        failure.FailureCode,
+                        failure.FailureMessage);
+                }
+
+                using JsonDocument document = JsonDocument.Parse(responseBody);
+                if (!document.RootElement.TryGetProperty("data", out JsonElement dataElement)
+                    || dataElement.ValueKind != JsonValueKind.Array)
+                {
+                    return new SocialPublisherCommentLookupResult(
+                        false,
+                        false,
+                        null,
+                        "facebook-invalid-response",
+                        "Facebook a renvoyé une liste de commentaires invalide.");
+                }
+
+                foreach (JsonElement comment in dataElement.EnumerateArray())
+                {
+                    string? candidateMessage = TryGetString(comment, "message");
+                    string? candidateId = TryGetString(comment, "id");
+                    string? authorId = null;
+                    if (comment.TryGetProperty("from", out JsonElement fromElement)
+                        && fromElement.ValueKind == JsonValueKind.Object)
+                    {
+                        authorId = TryGetString(fromElement, "id");
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(candidateId)
+                        && string.Equals(candidateMessage, commentMessage, StringComparison.Ordinal)
+                        && string.Equals(authorId, this.settings.PageId, StringComparison.Ordinal))
+                    {
+                        return new SocialPublisherCommentLookupResult(true, true, candidateId, null, null);
+                    }
+                }
+
+                if (!TryGetNextCursor(document.RootElement, out bool hasNextPage, out afterCursor))
+                {
+                    return new SocialPublisherCommentLookupResult(
+                        false,
+                        false,
+                        null,
+                        "facebook-invalid-response",
+                        "Facebook a renvoyé une pagination de commentaires invalide.");
+                }
+
+                if (!hasNextPage)
+                {
+                    return new SocialPublisherCommentLookupResult(true, false, null, null, null);
+                }
+            }
+
+            return new SocialPublisherCommentLookupResult(
+                false,
+                false,
+                null,
+                "facebook-comment-lookup-limit",
+                "Facebook a renvoyé trop de pages de commentaires pour confirmer l'absence du commentaire porteur du lien.");
+        }
+        catch (JsonException)
+        {
+            return new SocialPublisherCommentLookupResult(
+                false,
+                false,
+                null,
+                "facebook-invalid-response",
+                "Facebook a renvoyé une liste de commentaires invalide.");
+        }
+    }
+
     public async Task<SocialPublisherLinkReconciliationResult> ReconcilePublishedLinkAsync(
         SocialPublisherLinkReconciliationRequest request,
         CancellationToken cancellationToken)
@@ -513,12 +738,17 @@ public sealed class FacebookPageSocialPublisher : ISocialPublisher
 
     private static string? ParsePostId(string responseBody)
     {
+        return ParseGraphStringField(responseBody, "id");
+    }
+
+    private static string? ParseGraphStringField(string responseBody, string fieldName)
+    {
         try
         {
             using JsonDocument document = JsonDocument.Parse(responseBody);
-            return document.RootElement.TryGetProperty("id", out JsonElement idElement)
-                && idElement.ValueKind == JsonValueKind.String
-                    ? idElement.GetString()
+            return document.RootElement.TryGetProperty(fieldName, out JsonElement fieldElement)
+                && fieldElement.ValueKind == JsonValueKind.String
+                    ? fieldElement.GetString()
                     : null;
         }
         catch (JsonException)
