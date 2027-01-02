@@ -41,7 +41,8 @@ public interface ISocialPublicationService
     Task<SocialPublication?> PublishParkAnnouncementAsync(
         Park park,
         string? requestedByUserId,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        SocialPublicationFormat format = SocialPublicationFormat.PhotoWithLinkComment);
 
     Task<SocialPublication?> GetParkAnnouncementAsync(
         string parkId,

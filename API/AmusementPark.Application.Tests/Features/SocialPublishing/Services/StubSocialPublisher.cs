@@ -29,6 +29,35 @@ internal sealed class StubSocialPublisher : ISocialPublisher
 
     public int PublishCallCount { get; private set; }
 
+    public int PublishPhotoCallCount { get; private set; }
+
+    public int PublishLinkCommentCallCount { get; private set; }
+
+    public int FindLinkCommentCallCount { get; private set; }
+
+    public SocialPublisherRequest? LastPhotoRequest { get; private set; }
+
+    public SocialPublisherResult PhotoResult { get; set; } = new SocialPublisherResult(
+        true,
+        "facebook-photo-post-1",
+        "https://www.facebook.com/facebook-photo-post-1",
+        null,
+        null,
+        "facebook-comment-1");
+
+    public SocialPublisherCommentResult LinkCommentResult { get; set; } = new SocialPublisherCommentResult(
+        true,
+        "facebook-comment-1",
+        null,
+        null);
+
+    public SocialPublisherCommentLookupResult LinkCommentLookupResult { get; set; } = new SocialPublisherCommentLookupResult(
+        true,
+        false,
+        null,
+        null,
+        null);
+
     public int UpdateCallCount { get; private set; }
 
     public int RefreshPreviewCallCount { get; private set; }
@@ -109,6 +138,37 @@ internal sealed class StubSocialPublisher : ISocialPublisher
             "https://www.facebook.com/facebook-post-1",
             null,
             null));
+    }
+
+    public Task<SocialPublisherResult> PublishPhotoWithLinkCommentAsync(SocialPublisherRequest request, CancellationToken cancellationToken)
+    {
+        this.events?.Add("publish-photo");
+        this.PublishPhotoCallCount++;
+        this.LastPhotoRequest = request;
+        if (this.PublishException is not null)
+        {
+            return Task.FromException<SocialPublisherResult>(this.PublishException);
+        }
+
+        return Task.FromResult(this.PhotoResult);
+    }
+
+    public Task<SocialPublisherCommentResult> PublishLinkCommentAsync(
+        string externalPostId,
+        string commentMessage,
+        CancellationToken cancellationToken)
+    {
+        this.PublishLinkCommentCallCount++;
+        return Task.FromResult(this.LinkCommentResult);
+    }
+
+    public Task<SocialPublisherCommentLookupResult> FindLinkCommentAsync(
+        string externalPostId,
+        string commentMessage,
+        CancellationToken cancellationToken)
+    {
+        this.FindLinkCommentCallCount++;
+        return Task.FromResult(this.LinkCommentLookupResult);
     }
 
     public Task<SocialPublisherLinkReconciliationResult> ReconcilePublishedLinkAsync(

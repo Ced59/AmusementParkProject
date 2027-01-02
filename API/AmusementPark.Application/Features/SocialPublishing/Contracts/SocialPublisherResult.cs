@@ -9,5 +9,5 @@ public sealed record SocialPublisherResult(
     string? ExternalPostId,
     string? ExternalPostUrl,
     string? FailureCode,
-    string? FailureMessage);
-
+    string? FailureMessage,
+    string? ExternalCommentId = null);
