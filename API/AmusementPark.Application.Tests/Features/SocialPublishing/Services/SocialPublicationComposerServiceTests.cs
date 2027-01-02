@@ -265,7 +265,8 @@ public sealed class SocialPublicationComposerServiceTests
             new SocialLinkPublicationRequest(
                 SocialNetwork.Facebook,
                 null,
-                "https://amusement-parks.fun/fr/attraction/standalone-1/pendolino"),
+                "https://amusement-parks.fun/fr/attraction/standalone-1/pendolino",
+                Format: SocialPublicationFormat.Link),
             "codex-user",
             CancellationToken.None);
 
@@ -302,7 +303,8 @@ public sealed class SocialPublicationComposerServiceTests
                 SocialNetwork.Facebook,
                 null,
                 "https://amusement-parks.fun/fr/park/park-1/park-test?utm_source=admin",
-                "image-current"),
+                "image-current",
+                SocialPublicationFormat.Link),
             "codex-user",
             CancellationToken.None);
 
@@ -386,6 +388,155 @@ public sealed class SocialPublicationComposerServiceTests
         Assert.Contains("Park tour", draft.DefaultMessage, StringComparison.Ordinal);
         videos.VerifyAll();
         images.VerifyAll();
+    }
+
+    [Fact]
+    public async Task PublishAsync_WithoutFormat_ShouldDefaultToPhotoWithResolvedImage()
+    {
+        Mock<IStandaloneAttractionRepository> standaloneAttractions = new Mock<IStandaloneAttractionRepository>(MockBehavior.Strict);
+        standaloneAttractions.Setup(repository => repository.GetByIdAsync(
+                "standalone-1",
+                false,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new StandaloneAttraction
+            {
+                Id = "standalone-1",
+                Name = "Pendolino",
+                IsVisible = true,
+                AdminReviewStatus = AdminReviewStatus.Validated,
+            });
+        Mock<IImageRepository> images = new Mock<IImageRepository>(MockBehavior.Strict);
+        images.Setup(repository => repository.GetPageAsync(
+                1,
+                24,
+                It.Is<ImageSearchCriteria>(criteria =>
+                    criteria.OwnerType == ImageOwnerType.StandaloneAttraction
+                    && criteria.OwnerId == "standalone-1"
+                    && criteria.Category == ImageCategory.StandaloneAttraction
+                    && criteria.IsPublished == true),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PagedResult<Image>(
+                new[]
+                {
+                    CreateImage(
+                        "standalone-image",
+                        "standalone-1",
+                        true,
+                        true,
+                        ImageOwnerType.StandaloneAttraction,
+                        ImageCategory.StandaloneAttraction),
+                },
+                1,
+                24,
+                1));
+        Mock<ISocialPublicationService> publisher = new Mock<ISocialPublicationService>(MockBehavior.Strict);
+        SocialPublication published = new SocialPublication { Id = "publication-standalone" };
+        publisher.Setup(service => service.PublishManualAsync(
+                It.Is<SocialLinkPublicationRequest>(request =>
+                    request.Format == SocialPublicationFormat.PhotoWithLinkComment
+                    && request.ResolvedImageId == "standalone-image"
+                    && request.ResolvedImageUrl == "https://amusement-parks.fun/api/images/binary/standalone-image/social-preview-v2"
+                    && request.Message != null
+                    && !request.Message.Contains("https://amusement-parks.fun/fr/attraction/standalone-1/pendolino", StringComparison.Ordinal)),
+                "codex-user",
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ApplicationResult<SocialPublication>.Success(published));
+        SocialPublicationComposerService service = CreateService(
+            new Mock<IParkRepository>(MockBehavior.Strict),
+            images,
+            publisher: publisher,
+            standaloneAttractions: standaloneAttractions);
+
+        ApplicationResult<SocialPublication> result = await service.PublishAsync(
+            new SocialLinkPublicationRequest(
+                SocialNetwork.Facebook,
+                null,
+                "https://amusement-parks.fun/fr/attraction/standalone-1/pendolino"),
+            "codex-user",
+            CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Same(published, result.Value);
+        standaloneAttractions.VerifyAll();
+        images.VerifyAll();
+        publisher.VerifyAll();
+    }
+
+    [Fact]
+    public async Task PublishAsync_InPhotoModeWithUrlInMessage_ShouldRejectBeforePublishing()
+    {
+        Mock<IStandaloneAttractionRepository> standaloneAttractions = new Mock<IStandaloneAttractionRepository>(MockBehavior.Strict);
+        standaloneAttractions.Setup(repository => repository.GetByIdAsync(
+                "standalone-1",
+                false,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new StandaloneAttraction
+            {
+                Id = "standalone-1",
+                Name = "Pendolino",
+                IsVisible = true,
+                AdminReviewStatus = AdminReviewStatus.Validated,
+            });
+        Mock<ISocialPublicationService> publisher = new Mock<ISocialPublicationService>(MockBehavior.Strict);
+        SocialPublicationComposerService service = CreateService(
+            new Mock<IParkRepository>(MockBehavior.Strict),
+            new Mock<IImageRepository>(MockBehavior.Strict),
+            publisher: publisher,
+            standaloneAttractions: standaloneAttractions);
+
+        ApplicationResult<SocialPublication> result = await service.PublishAsync(
+            new SocialLinkPublicationRequest(
+                SocialNetwork.Facebook,
+                "Regarde : https://amusement-parks.fun/fr/attraction/standalone-1/pendolino",
+                "https://amusement-parks.fun/fr/attraction/standalone-1/pendolino"),
+            "codex-user",
+            CancellationToken.None);
+
+        Assert.False(result.IsSuccess);
+        Assert.Contains(result.Errors, error => error.Code == "social-publishing.message.contains-publication-url");
+        publisher.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task PublishAsync_InPhotoModeWithoutEligibleImage_ShouldFailExplicitly()
+    {
+        Mock<IStandaloneAttractionRepository> standaloneAttractions = new Mock<IStandaloneAttractionRepository>(MockBehavior.Strict);
+        standaloneAttractions.Setup(repository => repository.GetByIdAsync(
+                "standalone-1",
+                false,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new StandaloneAttraction
+            {
+                Id = "standalone-1",
+                Name = "Pendolino",
+                IsVisible = true,
+                AdminReviewStatus = AdminReviewStatus.Validated,
+            });
+        Mock<IImageRepository> images = new Mock<IImageRepository>(MockBehavior.Strict);
+        images.Setup(repository => repository.GetPageAsync(
+                1,
+                24,
+                It.IsAny<ImageSearchCriteria>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PagedResult<Image>(Array.Empty<Image>(), 1, 24, 0));
+        Mock<ISocialPublicationService> publisher = new Mock<ISocialPublicationService>(MockBehavior.Strict);
+        SocialPublicationComposerService service = CreateService(
+            new Mock<IParkRepository>(MockBehavior.Strict),
+            images,
+            publisher: publisher,
+            standaloneAttractions: standaloneAttractions);
+
+        ApplicationResult<SocialPublication> result = await service.PublishAsync(
+            new SocialLinkPublicationRequest(
+                SocialNetwork.Facebook,
+                null,
+                "https://amusement-parks.fun/fr/attraction/standalone-1/pendolino"),
+            "codex-user",
+            CancellationToken.None);
+
+        Assert.False(result.IsSuccess);
+        Assert.Contains(result.Errors, error => error.Code == "social-publishing.photo-image.missing");
+        publisher.VerifyNoOtherCalls();
     }
 
     [Fact]
@@ -919,7 +1070,8 @@ public sealed class SocialPublicationComposerServiceTests
         return new SocialPublicationComposerService(
             effectivePublisher.Object,
             targetResolver,
-            images.Object);
+            images.Object,
+            new SocialPublicationImageResolver(images.Object, seoContext.Object));
     }
 
     private static Mock<IParkRepository> CreateParkRepository()
