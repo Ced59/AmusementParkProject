@@ -50,9 +50,16 @@ Pour recevoir automatiquement les modifications ou suppressions faites directeme
 
 Le callback vérifie systématiquement la signature `X-Hub-Signature-256`. Seules les publications déjà suivies par le site sont mises à jour ; les autres contenus de la Page ne sont pas importés.
 
+## Formats de publication
+
+Deux formats coexistent, choisis par publication (`format` du contrat) :
+
+- **`PhotoWithLinkComment` (défaut)** : le backend envoie l’image publique de la cible à `POST /{page-id}/photos` (`url` + `message`, `published=true`), retient le `post_id` de la réponse (jamais l’identifiant de la photo), puis publie l’URL canonique de la page en **premier commentaire** du post via `POST /{post-id}/comments`, avec l’identité de la Page. Le texte du post ne contient pas le lien. Aucune permission Meta supplémentaire n’est requise par rapport au format lien : le même Page Access Token et `pages_manage_posts` couvrent l’envoi de la photo et du commentaire. Si le commentaire échoue après la création du post, l’enregistrement conserve le `post_id` avec le statut de commentaire `Missing` ; la reprise ne publie alors que le commentaire manquant, après vérification de son absence sous le post.
+- **`Link` (ancien comportement)** : post lien classique décrit ci-dessous, toujours sélectionnable.
+
 ## Fonctionnement des liens et de l’image Open Graph
 
-Le backend envoie le texte dans `message` et l’URL du site dans le champ Graph API `link`. Facebook explore alors la page liée et construit son aperçu depuis les balises Open Graph SSR, notamment `og:title`, `og:description` et `og:image`.
+En format `Link`, le backend envoie le texte dans `message` et l’URL du site dans le champ Graph API `link`. Facebook explore alors la page liée et construit son aperçu depuis les balises Open Graph SSR, notamment `og:title`, `og:description` et `og:image`.
 
 Les liens manuels sont volontairement limités à l’origine publique configurée par `Seo:PublicBaseUrl`. Cela empêche l’outil d’administration d’être détourné pour publier des liens externes.
 

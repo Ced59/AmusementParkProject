@@ -527,11 +527,20 @@ Le résolveur accepte les pages publiques qui ont quelque chose à partager : pa
      -ImageId 'id-retourne-par-le-brouillon'
    ```
 
-   Omettre `-Message` conserve le texte automatique du brouillon. Fournir `-Message '...'` applique le texte explicite de l’utilisateur. Omettre `-ImageId` conserve exactement les règles et l’image Open Graph actuelles.
+   Omettre `-Message` conserve le texte automatique du brouillon. Fournir `-Message '...'` applique le texte explicite de l’utilisateur.
+
+   Le format de publication se choisit avec `-Format` :
+
+   - **Par défaut (`PhotoWithLinkComment`)** : le post Facebook porte une **photo jointe** et le **lien de la page part en premier commentaire**, publié par la Page juste après le post. Le texte du post ne doit **pas** contenir l’URL de la page : un message qui la contient est refusé (`social-publishing.message.contains-publication-url`). Le texte automatique du brouillon est adapté (aucun lien, mention du premier commentaire pour les parcs). Une image éligible est obligatoire : `-ImageId` choisit parmi les images du brouillon, sinon l’image courante de la cible est utilisée ; sans aucune image éligible, la publication échoue explicitement (`social-publishing.photo-image.missing`), sans repli silencieux vers l’ancien format.
+   - **`Link` (ancien comportement, toujours sélectionnable)** : le post est un lien classique dont l’aperçu Open Graph porte l’image. Omettre `-ImageId` conserve exactement les règles et l’image Open Graph actuelles ; `-ImageId` force l’image d’aperçu parmi les images éligibles du brouillon.
+
+   L’annonce automatique de première publication d’un parc suit le même défaut : format photo, sauf demande explicite du format `Link`.
 4. Ne jamais deviner un identifiant, reprendre une image d’un autre parc ou appeler directement l’administration. Le serveur revalide au moment de la publication la visibilité, la catégorie et le propriétaire de l’image ; un choix devenu privé ou étranger est refusé.
 5. Rapporter séparément le résultat Facebook et celui d’une éventuelle publication de données. Une annonce automatique de première publication d’un parc reste indépendante : ne pas la doubler par une publication manuelle sans instruction explicite.
 
-Si une publication Facebook manuelle créée avec ce jeton finit en `Failed` après une réponse perdue ou un délai dépassé, reprendre **le même enregistrement** avec `RetryOwnFacebookPublication -PublicationId <id>`. Le serveur vérifie d’abord la page Facebook pour retrouver le message exact. Le message doit se terminer par l’URL publique exacte : elle distingue les annonces qui auraient le même texte. Il marque l’enregistrement `Published` sans nouvel envoi si ce message existe ; il ne réessaie l’envoi que si l’absence est confirmée. Un résultat ambigu, une URL absente du message ou une vérification indisponible arrête la reprise. Cette action est limitée aux publications manuelles Facebook créées par le même compte. Ne pas appeler `PublishFacebook` une deuxième fois pour ce cas.
+Si une publication Facebook manuelle créée avec ce jeton finit en `Failed` après une réponse perdue ou un délai dépassé, reprendre **le même enregistrement** avec `RetryOwnFacebookPublication -PublicationId <id>`. Le serveur vérifie d’abord la page Facebook pour retrouver le message exact. Pour le format `Link`, le message doit se terminer par l’URL publique exacte : elle distingue les annonces qui auraient le même texte. Il marque l’enregistrement `Published` sans nouvel envoi si ce message existe ; il ne réessaie l’envoi que si l’absence est confirmée. Un résultat ambigu, une URL absente du message ou une vérification indisponible arrête la reprise. Cette action est limitée aux publications manuelles Facebook créées par le même compte. Ne pas appeler `PublishFacebook` une deuxième fois pour ce cas.
+
+Pour le format photo, la reprise ne republie jamais la photo quand le post existe déjà : le serveur vérifie aussi la présence du commentaire porteur du lien sous le post. Si le commentaire existe, l’enregistrement est réconcilié sans aucun envoi ; s’il manque, la reprise publie **uniquement ce commentaire**. Si le post lui-même est absent et que son absence est confirmée, la reprise refait le post photo puis son commentaire.
 
 Lorsqu’une annonce automatique de parc existe avec le statut `Failed`, le workflow du backlog peut relancer exclusivement ce même enregistrement, après un nouveau contrôle d’activité global :
 
