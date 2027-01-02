@@ -48,9 +48,19 @@ public sealed class SocialPublicationReconciler
         }
 
         publication.RequestedByUserId = requestedByUserId;
+        if (publication.Format == SocialPublicationFormat.PhotoWithLinkComment)
+        {
+            return await this.RecoverPhotoPublicationAsync(
+                publisher,
+                publication,
+                reconciliation,
+                cancellationToken);
+        }
+
         SocialPublication recovered = await this.MarkAsPublishedAsync(
             publication,
             reconciliation,
+            null,
             cancellationToken);
         return ApplicationResult<SocialPublicationRecovery>.Success(
             new SocialPublicationRecovery(true, recovered));
@@ -75,9 +85,101 @@ public sealed class SocialPublicationReconciler
             publisher,
             publication,
             cancellationToken);
-        return reconciliation.IsSuccess && reconciliation.IsFound && !reconciliation.IsAmbiguous
-            ? await this.MarkAsPublishedAsync(publication, reconciliation, cancellationToken)
-            : null;
+        if (!reconciliation.IsSuccess || !reconciliation.IsFound || reconciliation.IsAmbiguous)
+        {
+            return null;
+        }
+
+        if (publication.Format == SocialPublicationFormat.PhotoWithLinkComment)
+        {
+            ApplicationResult<SocialPublicationRecovery> recovery = await this.RecoverPhotoPublicationAsync(
+                publisher,
+                publication,
+                reconciliation,
+                cancellationToken);
+            if (!recovery.IsSuccess)
+            {
+                return null;
+            }
+
+            // Publication récupérée complète, ou post retrouvé avec le
+            // commentaire manquant déjà persisté par la récupération.
+            return recovery.Value?.Publication ?? publication;
+        }
+
+        return await this.MarkAsPublishedAsync(publication, reconciliation, null, cancellationToken);
+    }
+
+    private async Task<ApplicationResult<SocialPublicationRecovery>> RecoverPhotoPublicationAsync(
+        ISocialPublisher publisher,
+        SocialPublication publication,
+        SocialPublisherLinkReconciliationResult reconciliation,
+        CancellationToken cancellationToken)
+    {
+        // Le post photo retrouvé ne suffit pas : la publication n'est
+        // complète que si le commentaire porteur du lien est présent.
+        string commentMessage = SocialPublicationMessageBuilder.BuildLinkCommentMessage(
+            new Uri(publication.Url, UriKind.Absolute));
+        SocialPublisherCommentLookupResult lookup;
+        try
+        {
+            lookup = await publisher.FindLinkCommentAsync(
+                reconciliation.ExternalPostId!,
+                commentMessage,
+                cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            this.logger.LogWarning(
+                exception,
+                "Social publication {PublicationId} link comment could not be checked.",
+                publication.Id);
+            return ApplicationResult<SocialPublicationRecovery>.Failure(
+                SocialPublishingApplicationErrors.PublisherOperationFailed(null));
+        }
+
+        if (!lookup.IsSuccess)
+        {
+            return ApplicationResult<SocialPublicationRecovery>.Failure(
+                SocialPublishingApplicationErrors.PublisherOperationFailed(lookup.FailureMessage));
+        }
+
+        if (!lookup.IsFound)
+        {
+            // Post présent, commentaire absent : conserver l'échec explicite
+            // et laisser la reprise ne refaire que le commentaire manquant.
+            await this.MarkCommentMissingAsync(publication, reconciliation, cancellationToken);
+            return ApplicationResult<SocialPublicationRecovery>.Success(
+                new SocialPublicationRecovery(false, null));
+        }
+
+        SocialPublication recovered = await this.MarkAsPublishedAsync(
+            publication,
+            reconciliation,
+            lookup.ExternalCommentId,
+            cancellationToken);
+        return ApplicationResult<SocialPublicationRecovery>.Success(
+            new SocialPublicationRecovery(true, recovered));
+    }
+
+    private async Task<SocialPublication> MarkCommentMissingAsync(
+        SocialPublication publication,
+        SocialPublisherLinkReconciliationResult reconciliation,
+        CancellationToken cancellationToken)
+    {
+        publication.Status = SocialPublicationStatus.Failed;
+        publication.PublishedAtUtc = null;
+        publication.ExternalPostId = reconciliation.ExternalPostId;
+        publication.ExternalPostUrl = reconciliation.ExternalPostUrl;
+        publication.CommentStatus = SocialPublicationCommentStatus.Missing;
+        publication.FailureCode = SocialPublicationService.LinkCommentMissingFailureCode;
+        publication.FailureMessage = "Le post photo existe, mais le commentaire porteur du lien est absent.";
+        publication.Touch();
+        return await this.repository.UpdateAsync(publication, cancellationToken);
     }
 
     private async Task<SocialPublisherLinkReconciliationResult> TryReconcileAsync(
@@ -117,6 +219,7 @@ public sealed class SocialPublicationReconciler
     private async Task<SocialPublication> MarkAsPublishedAsync(
         SocialPublication publication,
         SocialPublisherLinkReconciliationResult reconciliation,
+        string? externalCommentId,
         CancellationToken cancellationToken)
     {
         publication.Status = SocialPublicationStatus.Published;
@@ -126,6 +229,12 @@ public sealed class SocialPublicationReconciler
         publication.ExternalPostUrl = reconciliation.ExternalPostUrl;
         publication.FailureCode = null;
         publication.FailureMessage = null;
+        if (publication.Format == SocialPublicationFormat.PhotoWithLinkComment)
+        {
+            publication.ExternalCommentId = externalCommentId;
+            publication.CommentStatus = SocialPublicationCommentStatus.Published;
+        }
+
         publication.Touch();
         return await this.repository.UpdateAsync(publication, cancellationToken);
     }

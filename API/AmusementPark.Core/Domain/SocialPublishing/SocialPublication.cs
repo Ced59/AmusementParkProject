@@ -14,6 +14,14 @@ public sealed class SocialPublication : AuditableEntity
 
     public string Url { get; set; } = string.Empty;
 
+    public SocialPublicationFormat Format { get; set; } = SocialPublicationFormat.Link;
+
+    public string? ImageId { get; set; }
+
+    public string? ExternalCommentId { get; set; }
+
+    public SocialPublicationCommentStatus CommentStatus { get; set; } = SocialPublicationCommentStatus.NotApplicable;
+
     public string? SourceEntityType { get; set; }
 
     public string? SourceEntityId { get; set; }

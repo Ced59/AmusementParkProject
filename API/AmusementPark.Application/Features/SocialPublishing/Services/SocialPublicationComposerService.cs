@@ -19,15 +19,18 @@ public sealed class SocialPublicationComposerService : ISocialPublicationCompose
     private readonly ISocialPublicationService socialPublicationService;
     private readonly SocialPublicationTargetResolver targetResolver;
     private readonly IImageRepository imageRepository;
+    private readonly SocialPublicationImageResolver imageResolver;
 
     public SocialPublicationComposerService(
         ISocialPublicationService socialPublicationService,
         SocialPublicationTargetResolver targetResolver,
-        IImageRepository imageRepository)
+        IImageRepository imageRepository,
+        SocialPublicationImageResolver imageResolver)
     {
         this.socialPublicationService = socialPublicationService;
         this.targetResolver = targetResolver;
         this.imageRepository = imageRepository;
+        this.imageResolver = imageResolver;
     }
 
     public async Task<ApplicationResult<SocialPublicationDraft>> ResolveDraftAsync(
@@ -86,8 +89,35 @@ public sealed class SocialPublicationComposerService : ISocialPublicationCompose
             return ApplicationResult<SocialPublication>.Failure(SocialPublishingApplicationErrors.InvalidUrl());
         }
 
-        string publicationUrl = target.Url.AbsoluteUri;
+        SocialPublicationFormat format = request.Format ?? SocialPublicationFormat.PhotoWithLinkComment;
         string? previewImageId = NormalizeOptional(request.PreviewImageId);
+        string? customMessage = NormalizeOptional(request.Message);
+        if (target.Kind == SocialPublicationTargetKind.Park
+            && target.Park is not null
+            && customMessage is null
+            && previewImageId is null)
+        {
+            SocialPublication? parkAnnouncement = await this.socialPublicationService.PublishParkAnnouncementAsync(
+                target.Park,
+                requestedByUserId,
+                cancellationToken,
+                format);
+            return parkAnnouncement is null
+                ? ApplicationResult<SocialPublication>.Failure(SocialPublishingApplicationErrors.InvalidUrl())
+                : ApplicationResult<SocialPublication>.Success(parkAnnouncement);
+        }
+
+        if (format == SocialPublicationFormat.PhotoWithLinkComment)
+        {
+            return await this.PublishPhotoAsync(
+                target,
+                customMessage,
+                previewImageId,
+                requestedByUserId,
+                cancellationToken);
+        }
+
+        string publicationUrl = target.Url.AbsoluteUri;
         if (previewImageId is not null)
         {
             bool isEligible = await this.IsEligibleImageAsync(target, previewImageId, cancellationToken);
@@ -99,27 +129,57 @@ public sealed class SocialPublicationComposerService : ISocialPublicationCompose
             publicationUrl = AddQueryParameter(target.Url, FacebookImageQueryParameter, previewImageId);
         }
 
-        string? customMessage = NormalizeOptional(request.Message);
         string message = customMessage ?? SocialPublicationMessageBuilder.BuildDefaultMessage(target);
-        if (target.Kind == SocialPublicationTargetKind.Park
-            && target.Park is not null
-            && customMessage is null
-            && previewImageId is null)
+        return await this.socialPublicationService.PublishManualAsync(
+            new SocialLinkPublicationRequest(
+                SocialNetwork.Facebook,
+                message,
+                publicationUrl,
+                Format: SocialPublicationFormat.Link),
+            requestedByUserId,
+            cancellationToken);
+    }
+
+    private async Task<ApplicationResult<SocialPublication>> PublishPhotoAsync(
+        ResolvedSocialPublicationTarget target,
+        string? customMessage,
+        string? previewImageId,
+        string? requestedByUserId,
+        CancellationToken cancellationToken)
+    {
+        string publicationUrl = target.Url.AbsoluteUri;
+        string message = customMessage
+            ?? SocialPublicationMessageBuilder.BuildDefaultMessage(target, SocialPublicationFormat.PhotoWithLinkComment);
+        if (message.Contains(publicationUrl, StringComparison.Ordinal))
         {
-            SocialPublication? parkAnnouncement = await this.socialPublicationService.PublishParkAnnouncementAsync(
-                target.Park,
-                requestedByUserId,
-                cancellationToken);
-            return parkAnnouncement is null
-                ? ApplicationResult<SocialPublication>.Failure(SocialPublishingApplicationErrors.InvalidUrl())
-                : ApplicationResult<SocialPublication>.Success(parkAnnouncement);
+            return ApplicationResult<SocialPublication>.Failure(
+                SocialPublishingApplicationErrors.MessageContainsPublicationUrl());
+        }
+
+        ResolvedSocialPublicationImage? image = await this.imageResolver.ResolveAsync(
+            target.ImageOwnerType,
+            target.ImageOwnerId,
+            target.ImageCategory,
+            target.DirectImageId,
+            previewImageId,
+            cancellationToken);
+        if (image is null)
+        {
+            return ApplicationResult<SocialPublication>.Failure(
+                previewImageId is not null
+                    ? SocialPublishingApplicationErrors.InvalidPreviewImage()
+                    : SocialPublishingApplicationErrors.NoEligiblePhotoImage());
         }
 
         return await this.socialPublicationService.PublishManualAsync(
             new SocialLinkPublicationRequest(
                 SocialNetwork.Facebook,
                 message,
-                publicationUrl),
+                publicationUrl,
+                previewImageId,
+                SocialPublicationFormat.PhotoWithLinkComment,
+                image.ImageId,
+                image.PublicUrl),
             requestedByUserId,
             cancellationToken);
     }

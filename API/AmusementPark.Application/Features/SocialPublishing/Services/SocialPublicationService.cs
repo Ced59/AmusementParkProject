@@ -5,6 +5,7 @@ using AmusementPark.Application.Features.Seo.Services;
 using AmusementPark.Application.Features.SocialPublishing.Contracts;
 using AmusementPark.Application.Features.SocialPublishing.Ports;
 using AmusementPark.Application.Ports;
+using AmusementPark.Core.Domain.Images;
 using AmusementPark.Core.Domain.Parks;
 using AmusementPark.Core.Domain.SocialPublishing;
 
@@ -13,23 +14,28 @@ namespace AmusementPark.Application.Features.SocialPublishing.Services;
 public sealed class SocialPublicationService : ISocialPublicationService
 {
     internal const int MaximumMessageLength = 5000;
+    internal const string LinkCommentMissingFailureCode = "link-comment-missing";
+    internal const string PhotoImageMissingFailureCode = "photo-image-missing";
     private readonly ISocialPublicationRepository repository;
     private readonly IReadOnlyCollection<ISocialPublisher> publishers;
     private readonly IPublicSeoContextProvider publicSeoContextProvider;
     private readonly ISsrPageCacheInvalidator ssrPageCacheInvalidator;
     private readonly SocialPublicationReconciler reconciler;
+    private readonly SocialPublicationImageResolver imageResolver;
     public SocialPublicationService(
         ISocialPublicationRepository repository,
         IEnumerable<ISocialPublisher> publishers,
         IPublicSeoContextProvider publicSeoContextProvider,
         ISsrPageCacheInvalidator ssrPageCacheInvalidator,
-        SocialPublicationReconciler reconciler)
+        SocialPublicationReconciler reconciler,
+        SocialPublicationImageResolver imageResolver)
     {
         this.repository = repository;
         this.publishers = publishers.ToList();
         this.publicSeoContextProvider = publicSeoContextProvider;
         this.ssrPageCacheInvalidator = ssrPageCacheInvalidator;
         this.reconciler = reconciler;
+        this.imageResolver = imageResolver;
     }
     public async Task<ApplicationResult<SocialPublication>> PublishManualAsync(
         SocialLinkPublicationRequest request,
@@ -45,6 +51,9 @@ public sealed class SocialPublicationService : ISocialPublicationService
             null,
             requestedByUserId,
             null,
+            request.Format ?? SocialPublicationFormat.PhotoWithLinkComment,
+            request.ResolvedImageId,
+            request.ResolvedImageUrl,
             cancellationToken);
     }
 
@@ -74,7 +83,7 @@ public sealed class SocialPublicationService : ISocialPublicationService
         {
             return ApplicationResult<SocialPublication>.Failure(SocialPublishingApplicationErrors.PublicationCannotBeRetried());
         }
-        publication = await this.AttemptPublicationAsync(publication, cancellationToken);
+        publication = await this.AttemptPublicationAsync(publication, null, cancellationToken);
         return ApplicationResult<SocialPublication>.Success(publication);
     }
     public async Task<ApplicationResult<SocialPublication>> UpdateAsync(
@@ -279,7 +288,8 @@ public sealed class SocialPublicationService : ISocialPublicationService
     public async Task<SocialPublication?> PublishParkAnnouncementAsync(
         Park park,
         string? requestedByUserId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        SocialPublicationFormat format = SocialPublicationFormat.PhotoWithLinkComment)
     {
         ArgumentNullException.ThrowIfNull(park);
 
@@ -299,10 +309,24 @@ public sealed class SocialPublicationService : ISocialPublicationService
         string parkSlug = SeoSlugService.ToSlug(park.Name, "park");
         string parkPath = $"/fr/park/{Uri.EscapeDataString(park.Id!)}/{parkSlug}";
         string url = $"{context.PublicBaseUrl.TrimEnd('/')}{parkPath}";
-        string message = SocialPublicationMessageBuilder.BuildParkAnnouncementMessage(
-            park.Name!,
-            park.Name!,
-            new Uri(url, UriKind.Absolute));
+        bool isPhotoFormat = format == SocialPublicationFormat.PhotoWithLinkComment;
+        string message = isPhotoFormat
+            ? SocialPublicationMessageBuilder.BuildParkAnnouncementPhotoMessage(
+                park.Name!,
+                park.Name!)
+            : SocialPublicationMessageBuilder.BuildParkAnnouncementMessage(
+                park.Name!,
+                park.Name!,
+                new Uri(url, UriKind.Absolute));
+        ResolvedSocialPublicationImage? image = isPhotoFormat
+            ? await this.imageResolver.ResolveAsync(
+                ImageOwnerType.Park,
+                park.Id,
+                ImageCategory.Park,
+                null,
+                null,
+                cancellationToken)
+            : null;
 
         await this.PreservePublicPageDuringSocialPreparationAsync(parkPath, cancellationToken);
 
@@ -315,6 +339,9 @@ public sealed class SocialPublicationService : ISocialPublicationService
             park.Id,
             requestedByUserId,
             deduplicationKey,
+            format,
+            image?.ImageId,
+            image?.PublicUrl,
             cancellationToken);
 
         return result.Value;
@@ -461,6 +488,9 @@ public sealed class SocialPublicationService : ISocialPublicationService
         string? sourceEntityId,
         string? requestedByUserId,
         string? deduplicationKey,
+        SocialPublicationFormat format,
+        string? imageId,
+        string? imageUrl,
         CancellationToken cancellationToken)
     {
         ISocialPublisher? publisher = this.publishers.FirstOrDefault(candidate => candidate.Network == network);
@@ -490,6 +520,11 @@ public sealed class SocialPublicationService : ISocialPublicationService
             Trigger = trigger,
             Message = normalizedMessage,
             Url = normalizedUrl,
+            Format = format,
+            ImageId = imageId,
+            CommentStatus = format == SocialPublicationFormat.PhotoWithLinkComment
+                ? SocialPublicationCommentStatus.Pending
+                : SocialPublicationCommentStatus.NotApplicable,
             SourceEntityType = sourceEntityType,
             SourceEntityId = sourceEntityId,
             RequestedByUserId = requestedByUserId,
@@ -501,11 +536,14 @@ public sealed class SocialPublicationService : ISocialPublicationService
         };
 
         publication = await this.repository.CreateAsync(publication, cancellationToken);
-        publication = await this.AttemptPublicationAsync(publication, cancellationToken);
+        publication = await this.AttemptPublicationAsync(publication, imageUrl, cancellationToken);
         return ApplicationResult<SocialPublication>.Success(publication);
     }
 
-    private async Task<SocialPublication> AttemptPublicationAsync(SocialPublication publication, CancellationToken cancellationToken)
+    private async Task<SocialPublication> AttemptPublicationAsync(
+        SocialPublication publication,
+        string? imageUrl,
+        CancellationToken cancellationToken)
     {
         ISocialPublisher? publisher = this.publishers.FirstOrDefault(candidate => candidate.Network == publication.Network);
         SocialPublisherDescriptor? descriptor = publisher?.Describe();
@@ -523,9 +561,11 @@ public sealed class SocialPublicationService : ISocialPublicationService
         SocialPublisherResult result;
         try
         {
-            result = await publisher.PublishLinkAsync(
-                new SocialPublisherRequest(publication.Message, publication.Url),
-                cancellationToken);
+            result = publication.Format == SocialPublicationFormat.PhotoWithLinkComment
+                ? await this.AttemptPhotoPublicationAsync(publication, publisher, imageUrl, cancellationToken)
+                : await publisher.PublishLinkAsync(
+                    new SocialPublisherRequest(publication.Message, publication.Url),
+                    cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -556,12 +596,113 @@ public sealed class SocialPublicationService : ISocialPublicationService
 
         publication.Status = result.IsSuccess ? SocialPublicationStatus.Published : SocialPublicationStatus.Failed;
         publication.PublishedAtUtc = result.IsSuccess ? DateTime.UtcNow : null;
-        publication.ExternalPostId = result.ExternalPostId;
-        publication.ExternalPostUrl = result.ExternalPostUrl;
+        publication.ExternalPostId = result.ExternalPostId ?? publication.ExternalPostId;
+        publication.ExternalPostUrl = result.ExternalPostUrl ?? publication.ExternalPostUrl;
         publication.FailureCode = result.FailureCode;
         publication.FailureMessage = result.FailureMessage;
+        if (publication.Format == SocialPublicationFormat.PhotoWithLinkComment)
+        {
+            publication.ExternalCommentId = result.ExternalCommentId ?? publication.ExternalCommentId;
+            if (result.IsSuccess)
+            {
+                publication.CommentStatus = SocialPublicationCommentStatus.Published;
+            }
+            else if (string.Equals(result.FailureCode, LinkCommentMissingFailureCode, StringComparison.Ordinal)
+                && !string.IsNullOrWhiteSpace(publication.ExternalPostId))
+            {
+                publication.CommentStatus = SocialPublicationCommentStatus.Missing;
+            }
+        }
+
         publication.Touch();
         return await this.repository.UpdateAsync(publication, cancellationToken);
+    }
+
+    private async Task<SocialPublisherResult> AttemptPhotoPublicationAsync(
+        SocialPublication publication,
+        ISocialPublisher publisher,
+        string? imageUrl,
+        CancellationToken cancellationToken)
+    {
+        string commentMessage = SocialPublicationMessageBuilder.BuildLinkCommentMessage(
+            new Uri(publication.Url, UriKind.Absolute));
+        if (!string.IsNullOrWhiteSpace(publication.ExternalPostId))
+        {
+            // Reprise d'une publication dont le post photo existe déjà :
+            // ne jamais republier la photo, seul le commentaire manquant
+            // est complété, après vérification qu'il n'est pas déjà là.
+            SocialPublisherCommentLookupResult lookup = await publisher.FindLinkCommentAsync(
+                publication.ExternalPostId,
+                commentMessage,
+                cancellationToken);
+            if (!lookup.IsSuccess)
+            {
+                return new SocialPublisherResult(
+                    false,
+                    publication.ExternalPostId,
+                    publication.ExternalPostUrl,
+                    lookup.FailureCode ?? "facebook-comment-lookup-failed",
+                    lookup.FailureMessage ?? "Facebook n'a pas pu confirmer l'absence du commentaire porteur du lien.");
+            }
+
+            if (lookup.IsFound)
+            {
+                return new SocialPublisherResult(
+                    true,
+                    publication.ExternalPostId,
+                    publication.ExternalPostUrl,
+                    null,
+                    null,
+                    lookup.ExternalCommentId);
+            }
+
+            SocialPublisherCommentResult commentResult = await publisher.PublishLinkCommentAsync(
+                publication.ExternalPostId,
+                commentMessage,
+                cancellationToken);
+            return commentResult.IsSuccess
+                ? new SocialPublisherResult(
+                    true,
+                    publication.ExternalPostId,
+                    publication.ExternalPostUrl,
+                    null,
+                    null,
+                    commentResult.ExternalCommentId)
+                : new SocialPublisherResult(
+                    false,
+                    publication.ExternalPostId,
+                    publication.ExternalPostUrl,
+                    LinkCommentMissingFailureCode,
+                    commentResult.FailureMessage ?? "Le commentaire porteur du lien n'a pas pu être publié.");
+        }
+
+        string? resolvedImageUrl = imageUrl;
+        if (string.IsNullOrWhiteSpace(resolvedImageUrl) && !string.IsNullOrWhiteSpace(publication.ImageId))
+        {
+            ResolvedSocialPublicationImage? resolvedImage = await this.imageResolver.ResolveByImageIdAsync(
+                publication.ImageId,
+                cancellationToken);
+            resolvedImageUrl = resolvedImage?.PublicUrl;
+        }
+
+        if (string.IsNullOrWhiteSpace(resolvedImageUrl))
+        {
+            return new SocialPublisherResult(
+                false,
+                null,
+                null,
+                PhotoImageMissingFailureCode,
+                "Aucune image publique éligible n'est disponible pour cette publication photo.");
+        }
+
+        return await publisher.PublishPhotoWithLinkCommentAsync(
+            new SocialPublisherRequest(
+                publication.Message,
+                publication.Url,
+                SocialPublicationFormat.PhotoWithLinkComment,
+                resolvedImageUrl,
+                commentMessage),
+            cancellationToken);
     }
 
     private Task PreservePublicPageDuringSocialPreparationAsync(string path, CancellationToken cancellationToken)

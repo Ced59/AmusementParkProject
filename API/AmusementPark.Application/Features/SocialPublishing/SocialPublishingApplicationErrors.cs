@@ -25,6 +25,20 @@ public static class SocialPublishingApplicationErrors
             "Le lien doit être une URL publique du site Amusement Parks.");
     }
 
+    public static ApplicationError MessageContainsPublicationUrl()
+    {
+        return ApplicationError.Validation(
+            "social-publishing.message.contains-publication-url",
+            "En format photo, le texte de publication ne doit pas contenir l’URL de la page : elle part en premier commentaire. Retirer le lien du texte ou publier explicitement en format lien.");
+    }
+
+    public static ApplicationError NoEligiblePhotoImage()
+    {
+        return ApplicationError.Validation(
+            "social-publishing.photo-image.missing",
+            "Aucune image publique éligible n’est rattachée à cette cible : la publication en format photo est impossible. Choisir une image éligible ou publier explicitement en format lien.");
+    }
+
     public static ApplicationError InvalidPreviewImage()
     {
         return ApplicationError.Validation(
