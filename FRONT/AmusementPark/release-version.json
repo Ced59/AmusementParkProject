@@ -1,6 +1,20 @@
 {
-  "version": "7.4.0",
+  "version": "7.4.1",
   "history": [
+    {
+      "version": "7.4.1",
+      "releasedAt": "2027-01-02",
+      "labels": {
+        "fr": "Renforcement de la sécurité des dépendances du site",
+        "en": "Stronger security for the site dependencies",
+        "de": "Mehr Sicherheit für die Abhängigkeiten der Website",
+        "nl": "Sterkere beveiliging voor de afhankelijkheden van de site",
+        "it": "Sicurezza rafforzata per le dipendenze del sito",
+        "es": "Seguridad reforzada para las dependencias del sitio",
+        "pl": "Wzmocnione bezpieczeństwo zależności serwisu",
+        "pt": "Segurança reforçada para as dependências do site"
+      }
+    },
     {
       "version": "7.4.0",
       "releasedAt": "2026-12-31",
